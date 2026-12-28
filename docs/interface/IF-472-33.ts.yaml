@@ -673,6 +673,40 @@ flows:
         item: scenarios[正常シナリオ]
         type: references
         when: フロー「正常系（改行を持つ map の図）」を変えるときに、シナリオ『文書をHTMLに書き出す』の「正常シナリオ」の手順と期待値に一致するかを確認する。
+  - name: 正常系（モジュールの取得先が応答しない）
+    summary: 応答しないモジュールを上限で打ち切って警告に出し、ほかを埋めて書き出す
+    setup:
+      - name: URL のモジュールを指すフォルダ
+        description: '`libraries` の `test-lib` に代役の URL を、`timeouts.moduleSec` に `1` を記載した設定と、`test-lib` のマーカーを持つ文書'
+      - name: Mock
+        description: 外部ライブラリの配信元の代役は、接続を受け付けて応答を返却しない
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant C as mdmark CLI
+        participant X as 配信元の代役
+        participant H as 出力の HTML
+        W->>C: mdmark export {文書}
+        C->>X: モジュールを取得する
+        X--xC: 上限まで応答なし
+        C->>H: 読み込めたもののみを埋めて記載する
+        C-->>W: 時間切れの警告・終了コード 0
+      ```
+
+      <!-- /map -->
+    expected:
+      - 終了コードが 0 で HTML が記載されている
+      - 標準エラーの `test-lib` の警告に、上限の `1` 秒と `timeouts.moduleSec` が出る
+      - file:// で開くと `test-lib` のマーカーの場所に通知ブロックが出て、本文のほかの部分は描かれる
+    test: test_normal_when_module_stalled
+    refs:
+      - to: SC-472-56
+        item: scenarios[正常シナリオ（モジュールの取得先が応答しない）]
+        type: references
+        when: フロー「正常系（モジュールの取得先が応答しない）」を変える際に、シナリオ『文書をHTMLに書き出す』の「正常シナリオ（モジュールの取得先が応答しない）」の手順と期待値に一致するかを確認する。
 lead: 文書の作成者が Markdown を 1 つ、配布物・利用側の CSS・外部ライブラリのモジュール・拡張・画像を埋めた 1 枚の HTML に書き出す。開いた HTML は `mount` で文書を描き、外へ要求しない。
 idempotent: true
 side_effects: 出力のパスに HTML を書き込む（既にあれば上書きする）。文書が指す動画・音声を、出力の隣の `_files/` のフォルダへコピーする（同じ名前のファイルは上書きする）。文書が使用する外部ライブラリの設定の `libraries` の URL の先と、そのモジュールが import する先を読み込む。色分けの対象のコードブロックがあるとき、`syntax.url` の先の core と、使用する言語のモジュールを読み込む
@@ -863,6 +897,9 @@ constraints:
   - item: 文書のキー
     constraint: 開いたときに、文書のパス（制約「埋める本文」の `path` と同じ値）を `mount` の `documentKey` に指定し、読者が変えた部品の状態を同じタブで開き直したときに戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）
     notes: 書き出した HTML でも読者の見え方を変えないため、今と同じく状態を保つ（要件の #909）
+  - item: モジュールの取得を待つ上限
+    constraint: 埋めるモジュール（外部ライブラリ・色分け・mermaid と、それらと拡張が import する先）を URL から取得する要求は、1 回ごとに重ねた設定の `timeouts.moduleSec`（既定 60 秒）を上限にし、本文を読み終えるまでにかける。超えたら要求を打ち切り、届かないモジュールと同じく埋めずに警告に出して書き出しを続ける。警告の文に、上限の秒数と `timeouts.moduleSec` を含める。同じ URL は再度要求しない
+    decided_by: NFR-472-1#requirements[モジュールと配布物の応答を待つ上限]
 test_file: tests/integration/lib/export.test.ts
 tags:
   - name: topic:書き出し
@@ -870,3 +907,4 @@ tags:
   - name: tool:html
   - name: topic:cli
   - name: topic:画像
+  - name: topic:タイムアウト

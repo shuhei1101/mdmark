@@ -17,6 +17,8 @@ constants:
         value: '`actions/setup-node` で 24'
       - key: 公開の工程
         value: '`npm --prefix vscode exec -- vsce publish --oidc --packagePath vscode/mdmark-{バージョン}.vsix`。`--skip-duplicate` と `--pat`・`secrets.*` は使用しない'
+      - key: timeout-minutes
+        value: '`30`'
     refs:
       - to: IF-472-23
         type: requires
@@ -30,3 +32,4 @@ tags:
     main: true
   - name: action:配布
   - name: tool:vscode
+  - name: topic:タイムアウト

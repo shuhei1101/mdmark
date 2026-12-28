@@ -33,10 +33,13 @@ test("test_app_when_render_error", async () => {
   const boot = {
     root,
     distJs: undefined,
+    distCss: undefined,
     version: undefined,
     status: undefined,
     configPath: "",
     extensions: [],
+    startedAt: Date.now(),
+    timeoutSec: 60,
     test: false,
   };
   // 実行

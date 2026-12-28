@@ -5,13 +5,15 @@ import {
   lucideIconUrl,
   missingIconMessage,
 } from "../inline-icons.ts";
-import { loadPartModule } from "../part-modules.ts";
+import { pageModuleLimit } from "../module-limit.ts";
+import { loadPartModule, reportPartFailureOnce } from "../part-modules.ts";
 import { openEnclosing } from "../section/section.interact.ts";
 import { isFocusLost } from "../shared/focus-target.interact.ts";
 import { iconNodeSvg } from "../shared/icon-node.logic.ts";
 import { bundledIconNode } from "../shared/icons.part.ts";
 import { renderNotice } from "../shared/notice.part.ts";
 import { renderSyntaxWarning } from "../shared/syntax-warning.part.ts";
+import type { TimeoutLimit } from "../shared/timeout.logic.ts";
 import { createCommentBodyDrawer } from "./comment-body.ts";
 import type { CommentFocusRecord } from "./comment-focus.interact.ts";
 import type { CommentsController } from "./index.ts";
@@ -57,11 +59,14 @@ type ResolvedAction = MdmarkSelectionAction & { svg?: string };
 /** 選んだ箇所のボタンの指定ごとに、アイコンの名前を配布物にまとめたアイコン → Lucide のモジュールの順に探して svg を付け、Lucide に無い名前を返却する */
 export const resolveActionIcons = async ({
   actions,
+  limit,
   importModule,
   fetchHead,
 }: {
   /** `checkSelectionActions` の `actions` */
   actions: Array<MdmarkSelectionAction & { index: number }>;
+  /** アイコンの読み込みの上限 */
+  limit: TimeoutLimit;
   /** モジュールを読み込む関数（省くと `findIconNode` の既定） */
   importModule?: ImportIconModule;
   /** `HEAD` を送信する関数（省くと `findIconNode` の既定） */
@@ -81,6 +86,7 @@ export const resolveActionIcons = async ({
         const result = await findIconNode({
           name,
           icons: {},
+          limit,
           ...(importModule === undefined ? {} : { importModule }),
           ...(fetchHead === undefined ? {} : { fetchHead }),
         });
@@ -90,6 +96,7 @@ export const resolveActionIcons = async ({
         if (!result.notFound) {
           console.error(
             `mdmark: Lucide のアイコンを読み込めません: ${lucideIconUrl(name)}`,
+            result.error,
           );
           return [name, undefined];
         }
@@ -402,7 +409,10 @@ export class MdmarkCommentsElement extends BaseElement {
       this.#focusRecord = undefined;
       return false;
     }
-    const resolved = resolveActionIcons({ actions });
+    const resolved = resolveActionIcons({
+      actions,
+      limit: pageModuleLimit(),
+    });
     const [controller] = await Promise.all([
       this.#attachModule({
         comments: [...comments],
@@ -485,7 +495,12 @@ export class MdmarkCommentsElement extends BaseElement {
   }): Promise<CommentsController | undefined> {
     try {
       const [{ module }, buttons] = await Promise.all([
-        loadPartModule({ name: "comments" }),
+        loadPartModule({ name: "comments", limit: pageModuleLimit() }).catch(
+          (error: unknown) => {
+            reportPartFailureOnce({ name: "comments", error });
+            throw error;
+          },
+        ),
         buttonsPromise,
       ]);
       return await module.attachComments({

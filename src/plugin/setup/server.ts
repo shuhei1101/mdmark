@@ -6,16 +6,23 @@ import {
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
 import { errorCodeOf } from "../../shared/narrow.logic.ts";
-import { CONNECT_TIMEOUT_MS, isPortListening } from "../port.ts";
+import {
+  type TimeoutLimit,
+  timeoutMessage,
+  withTimeout,
+} from "../../shared/timeout.logic.ts";
+import { isPortListening, probePort } from "../port.ts";
 import {
   type Launcher,
   type LauncherSetting,
   readLauncherSetting,
+  readServeTimeouts,
   readSessionName,
   readUnitName,
   readYamlFile,
   resolveSetupPaths,
   resolveUnitPath,
+  type ServeTimeouts,
   SetupError,
   type SetupPaths,
 } from "./paths.ts";
@@ -32,6 +39,8 @@ import {
 export type RunCommand = (args: {
   command: string;
   args: string[];
+  /** この実行の上限のミリ秒（外側の待ちの残り時間）。省くと、関数を作る際に指定した上限のみを使用する */
+  timeoutMs?: number;
 }) => Promise<{ code: number; stdout: string }>;
 
 /** ファイルを書き込む */
@@ -43,14 +52,8 @@ export type WriteTextFile = (args: {
 /** 待つ */
 export type Sleep = (ms: number) => Promise<void>;
 
-/** `MDMARK_START_TIMEOUT_SEC` が無いときの、待ち受けを待つ上限の秒数 */
-export const START_TIMEOUT_SEC = 120;
-
 /** 待ち受けを確認する間隔（ミリ秒） */
 export const POLL_INTERVAL_MS = 1000;
-
-/** 移し替えで止めた常駐サーバーのポートが解放されるまで待つ上限の秒数 */
-export const PORT_RELEASE_TIMEOUT_SEC = 10;
 
 /** 失敗したときに添えるログの末尾の行数 */
 const LOG_TAIL_LINES = 20;
@@ -120,20 +123,27 @@ export const buildTmuxArgs = ({
   `${command} 2>&1 | tee -a ${quote(logPath)}`,
 ];
 
-/** 常駐サーバーへ `initialize` と `tools/list` を送信し、ツールの名前を返却する */
+/** 常駐サーバーへ `initialize` と `tools/list` を送信し、ツールの名前を返却する。接続から応答までが `limit` を超えたら `TimeoutError` で打ち切る */
 export const listToolNames = async ({
   port,
+  limit,
 }: {
   port: number;
+  limit: TimeoutLimit;
 }): Promise<string[]> => {
   const client = new Client({ name: "mdmark-setup", version: "0.0.0" });
   const transport = new StreamableHTTPClientTransport(
     new URL(`http://127.0.0.1:${String(port)}/mcp`),
   );
-  await client.connect(transport);
   try {
-    const { tools } = await client.listTools();
-    return tools.map((tool) => tool.name);
+    return await withTimeout({
+      run: async () => {
+        await client.connect(transport);
+        const { tools } = await client.listTools();
+        return tools.map((tool) => tool.name);
+      },
+      limit,
+    });
   } finally {
     await client.close();
   }
@@ -201,18 +211,27 @@ const isExecutable = (file: string): boolean => {
   }
 };
 
-/** 待ち受けを待つ上限の秒数を読み込む */
-const readTimeoutSec = (env: NodeJS.ProcessEnv): number => {
+/** 待ち受けを待つ上限を決める。`MDMARK_START_TIMEOUT_SEC` を端末の設定より優先する */
+export const resolveStartLimit = ({
+  env,
+  timeouts,
+}: {
+  env: NodeJS.ProcessEnv;
+  timeouts: ServeTimeouts;
+}): TimeoutLimit => {
   const value = env["MDMARK_START_TIMEOUT_SEC"];
   if (value === undefined || value === "") {
-    return START_TIMEOUT_SEC;
+    return {
+      sec: timeouts.startSec,
+      key: "端末の設定 serve.timeouts.startSec",
+    };
   }
   if (!/^\d+$/.test(value)) {
     throw new SetupError({
       message: `MDMARK_START_TIMEOUT_SEC の値 ${value} は 0 以上の整数で記載してください。`,
     });
   }
-  return Number(value);
+  return { sec: Number(value), key: "環境変数 MDMARK_START_TIMEOUT_SEC" };
 };
 
 /** ポートが使用されているときの誤り */
@@ -262,55 +281,74 @@ export const resolveLauncher = ({
   return { launcher, migrate: argument === undefined };
 };
 
-/** `POLL_INTERVAL_MS` ごとに、終わったか・待ち受けたか・上限を超えたかを確認する */
+/** `POLL_INTERVAL_MS` ごとに、終わったか・待ち受けたか・上限を超えたかを確認する。内側の確認の上限は、残り時間を超えない */
 export const waitForListening = async ({
   timeoutSec,
+  connectSec,
   hasExited,
   port,
   sleep,
 }: {
   port: number;
   timeoutSec: number;
-  hasExited: () => Promise<boolean>;
+  /** 接続 1 回の上限の秒数 */
+  connectSec: number;
+  /** 残り時間（ミリ秒）を受けて、終わったかを返却する */
+  hasExited: (timeoutMs: number) => Promise<boolean>;
   sleep: Sleep;
 }): Promise<"listening" | "exited" | "timed_out"> => {
   const deadline = Date.now() + timeoutSec * 1000;
-  for (;;) {
-    if (await hasExited()) {
-      return "exited";
+  const remaining = () => deadline - Date.now();
+  while (remaining() > 0) {
+    if (await hasExited(Math.max(1, remaining()))) {
+      // 残り時間で強制終了した確認の結果は、終了とみなさない
+      return remaining() > 0 ? "exited" : "timed_out";
     }
     if (
       await isPortListening({
         port,
-        timeoutMs: CONNECT_TIMEOUT_MS,
+        timeoutMs: Math.min(connectSec * 1000, remaining()),
       })
     ) {
       return "listening";
     }
-    if (Date.now() >= deadline) {
-      return "timed_out";
-    }
-    await sleep(POLL_INTERVAL_MS);
+    await sleep(Math.max(0, Math.min(POLL_INTERVAL_MS, remaining())));
   }
+  return "timed_out";
 };
 
 /** 止めた常駐サーバーのポートが解放されるまで待つ。上限を超えたら `SetupError`（1） */
-const waitForPortReleased = async ({
+export const waitForPortReleased = async ({
   port,
+  timeouts,
   sleep,
 }: {
   port: number;
+  timeouts: ServeTimeouts;
   sleep: Sleep;
 }): Promise<void> => {
-  const deadline = Date.now() + PORT_RELEASE_TIMEOUT_SEC * 1000;
-  while (await isPortListening({ port, timeoutMs: CONNECT_TIMEOUT_MS })) {
+  const limit: TimeoutLimit = {
+    sec: timeouts.portReleaseSec,
+    key: "端末の設定 serve.timeouts.portReleaseSec",
+  };
+  const deadline = Date.now() + limit.sec * 1000;
+  // 接続の確認が上限を超えた場合は、解放されたかを判別できないため、解放されていないものとして扱う
+  while (
+    (await probePort({
+      port,
+      timeoutMs: Math.min(timeouts.connectSec * 1000, deadline - Date.now()),
+    })) !== "refused"
+  ) {
     if (Date.now() >= deadline) {
       throw portInUse({
         port,
-        detail: `止めた常駐サーバーの待ち受けが ${String(PORT_RELEASE_TIMEOUT_SEC)} 秒の間に解放されません`,
+        detail: timeoutMessage({
+          limit,
+          event: "停止した常駐サーバーの待ち受けが解放されません",
+        }),
       });
     }
-    await sleep(POLL_INTERVAL_MS);
+    await sleep(Math.max(0, Math.min(POLL_INTERVAL_MS, deadline - Date.now())));
   }
 };
 
@@ -322,6 +360,8 @@ type LaunchOptions = {
   session: string;
   command: string;
   migrate: boolean;
+  /** 待ちの上限 */
+  timeouts: ServeTimeouts;
   run: RunCommand;
   sleep: Sleep;
 };
@@ -336,9 +376,11 @@ const startWithSystemd = async ({
   command,
   session,
   migrate,
+  timeouts,
   writeFile,
 }: LaunchOptions & { writeFile: WriteTextFile }): Promise<LaunchOutcome> => {
   const changes: StartChange[] = [];
+  const limit = resolveStartLimit({ env, timeouts });
   if (
     await closeTmuxSession({
       paths,
@@ -349,6 +391,7 @@ const startWithSystemd = async ({
       command,
       session,
       migrate,
+      timeouts,
     })
   ) {
     changes.push("tmux_session_closed");
@@ -366,7 +409,7 @@ const startWithSystemd = async ({
   const active = state.activeState === "active";
   const listening = await isPortListening({
     port: paths.port,
-    timeoutMs: CONNECT_TIMEOUT_MS,
+    timeoutMs: timeouts.connectSec * 1000,
   });
   if (
     await isUnitRunning({
@@ -392,8 +435,10 @@ const startWithSystemd = async ({
   });
   const waited = await waitForListening({
     port: paths.port,
-    timeoutSec: readTimeoutSec(env),
-    hasExited: async () => hasUnitExited(await readUnitState({ run, unit })),
+    timeoutSec: limit.sec,
+    connectSec: timeouts.connectSec,
+    hasExited: async (timeoutMs) =>
+      hasUnitExited(await readUnitState({ run, unit, timeoutMs })),
     sleep,
   });
   if (waited === "listening") {
@@ -403,7 +448,7 @@ const startWithSystemd = async ({
       launcher: "systemd",
     };
   }
-  return await failSystemdStart({ waited, run, unit });
+  return await failSystemdStart({ waited, run, unit, limit });
 };
 
 /** 同じ unit が待ち受けていれば（自動で起動しなければ自動で起動にして）`true` を返却する。unit の外のプロセスが待ち受けていればポートが使用されている `SetupError` を投げる */
@@ -465,24 +510,31 @@ const closeTmuxSession = async ({
   run,
   sleep,
   migrate,
+  timeouts,
 }: LaunchOptions): Promise<boolean> => {
   if (!migrate || !(await hasSession({ run, session }))) {
     return false;
   }
   await run({ command: "tmux", args: ["kill-session", "-t", `=${session}`] });
-  await waitForPortReleased({ port: paths.port, sleep });
+  await waitForPortReleased({ port: paths.port, timeouts, sleep });
   return true;
 };
+
+/** 待ち受けの時間切れの文 */
+const startTimeoutText = (limit: TimeoutLimit): string =>
+  timeoutMessage({ limit, event: "常駐サーバーが待ち受けを始めません" });
 
 /** 待ち受けなかった unit を止め、journal の末尾を添えた `SetupError` を投げる */
 const failSystemdStart = async ({
   waited,
   run,
   unit,
+  limit,
 }: {
   waited: "exited" | "timed_out";
   run: RunCommand;
   unit: string;
+  limit: TimeoutLimit;
 }): Promise<never> => {
   await run({
     command: "systemctl",
@@ -495,7 +547,7 @@ const failSystemdStart = async ({
     });
   }
   throw new SetupError({
-    message: `常駐サーバーが待ち受けるまでの上限を超えたため、unit ${unit} を止めました。journalctl --user -u ${unit} の末尾:\n${journal}\n取得に時間がかかっているので、もう一度 /mdmark:global-setup を呼んでください。`,
+    message: `${startTimeoutText(limit)}。unit ${unit} を止めました。journalctl --user -u ${unit} の末尾:\n${journal}\n取得に時間がかかっているので、もう一度 /mdmark:global-setup を呼んでください。`,
     exitCode: 3,
   });
 };
@@ -511,10 +563,15 @@ const startWithTmux = async ({
   env,
   unit,
   migrate,
+  timeouts,
 }: LaunchOptions & { systemdAvailable: boolean }): Promise<LaunchOutcome> => {
   const changes: StartChange[] = [];
+  const limit = resolveStartLimit({ env, timeouts });
   const listening = () =>
-    isPortListening({ port: paths.port, timeoutMs: CONNECT_TIMEOUT_MS });
+    isPortListening({
+      port: paths.port,
+      timeoutMs: timeouts.connectSec * 1000,
+    });
   if (systemdAvailable) {
     const unitStep = await settleUnit({
       paths,
@@ -525,6 +582,7 @@ const startWithTmux = async ({
       env,
       unit,
       migrate,
+      timeouts,
       listening,
     });
     if (unitStep === "running") {
@@ -562,14 +620,22 @@ const startWithTmux = async ({
   });
   const waited = await waitForListening({
     port: paths.port,
-    timeoutSec: readTimeoutSec(env),
-    hasExited: async () => !(await hasSession({ run, session })),
+    timeoutSec: limit.sec,
+    connectSec: timeouts.connectSec,
+    hasExited: async (timeoutMs) =>
+      !(await hasSession({ run, session, timeoutMs })),
     sleep,
   });
   if (waited === "listening") {
     return { result, changes, launcher: "tmux" };
   }
-  return await failTmuxStart({ waited, run, session, logPath: paths.logPath });
+  return await failTmuxStart({
+    waited,
+    run,
+    session,
+    logPath: paths.logPath,
+    limit,
+  });
 };
 
 /** tmux で起動する前の unit の扱い: 移すときは動いている unit を止め（`disabled`）、移さないときに unit が待ち受けていれば `running`、どちらでもなければ `none` */
@@ -579,6 +645,7 @@ const settleUnit = async ({
   run,
   sleep,
   migrate,
+  timeouts,
   listening,
 }: LaunchOptions & { listening: () => Promise<boolean> }): Promise<
   "disabled" | "running" | "none"
@@ -590,7 +657,7 @@ const settleUnit = async ({
       command: "systemctl",
       args: ["--user", "disable", "--now", unit],
     });
-    await waitForPortReleased({ port: paths.port, sleep });
+    await waitForPortReleased({ port: paths.port, timeouts, sleep });
     return "disabled";
   }
   if (!migrate && active && (await listening())) {
@@ -605,11 +672,13 @@ const failTmuxStart = async ({
   run,
   session,
   logPath,
+  limit,
 }: {
   waited: "exited" | "timed_out";
   run: RunCommand;
   session: string;
   logPath: string;
+  limit: TimeoutLimit;
 }): Promise<never> => {
   if (waited === "exited") {
     throw new SetupError({
@@ -618,15 +687,27 @@ const failTmuxStart = async ({
   }
   await run({ command: "tmux", args: ["kill-session", "-t", `=${session}`] });
   throw new SetupError({
-    message: `常駐サーバーが待ち受けるまでの上限を超えたため、セッション ${session} を閉じました。${logPath} の末尾:\n${await readLogTail(logPath)}\n取得に時間がかかっているので、もう一度 /mdmark:global-setup を呼んでください。`,
+    message: `${startTimeoutText(limit)}。セッション ${session} を閉じました。${logPath} の末尾:\n${await readLogTail(logPath)}\n取得に時間がかかっているので、もう一度 /mdmark:global-setup を呼んでください。`,
     exitCode: 3,
   });
 };
 
 /** 待ち受けているプロセスから MCP のツールの名前を受け取る。受け取れなければポートが使用されている `SetupError` を投げる */
-const listServerTools = async (port: number): Promise<string[]> => {
+const listServerTools = async ({
+  port,
+  timeouts,
+}: {
+  port: number;
+  timeouts: ServeTimeouts;
+}): Promise<string[]> => {
   try {
-    return await listToolNames({ port });
+    return await listToolNames({
+      port,
+      limit: {
+        sec: timeouts.responseSec,
+        key: "端末の設定 serve.timeouts.responseSec",
+      },
+    });
   } catch (error) {
     throw portInUse({
       port,
@@ -662,6 +743,7 @@ export const startServer = async ({
   });
   const unit = readUnitName(settings?.raw);
   const session = readSessionName(settings?.raw);
+  const timeouts = readServeTimeouts(settings?.raw);
   const systemdAvailable = await hasSystemd(run);
   const choice = resolveLauncher({
     argument: launcher,
@@ -678,6 +760,7 @@ export const startServer = async ({
     session,
     command,
     migrate: choice.migrate,
+    timeouts,
     run,
     sleep,
   };
@@ -685,19 +768,25 @@ export const startServer = async ({
     choice.launcher === "systemd"
       ? await startWithSystemd({ ...launch, writeFile })
       : await startWithTmux({ ...launch, systemdAvailable });
-  const tools = await listServerTools(paths.port);
-  const bySystemd = outcome.launcher === "systemd";
+  const tools = await listServerTools({ port: paths.port, timeouts });
   return {
     result: outcome.result,
     launcher: outcome.launcher,
     changes: outcome.changes,
-    unit: bySystemd ? unit : null,
-    session: bySystemd ? null : session,
     url: `http://127.0.0.1:${String(paths.port)}/mcp`,
     tools,
-    log: bySystemd ? `journalctl --user -u ${unit}` : paths.logPath,
-    stop: bySystemd
-      ? `systemctl --user disable --now ${unit}`
-      : `tmux kill-session -t =${session}`,
+    ...(outcome.launcher === "systemd"
+      ? {
+          unit,
+          session: null,
+          log: `journalctl --user -u ${unit}`,
+          stop: `systemctl --user disable --now ${unit}`,
+        }
+      : {
+          unit: null,
+          session,
+          log: paths.logPath,
+          stop: `tmux kill-session -t =${session}`,
+        }),
   };
 };

@@ -30,6 +30,7 @@ export const runIntegrationTests = async (): Promise<void> => {
     distTags: { ...DEFAULT_DIST_TAGS },
     mode: { registry: "ok", dist: "ok" },
     requests: [],
+    headRequests: [],
     registryRequests: [],
   };
   // 配布物は、このブランチのソースを一時フォルダにビルドして配る（`dist/` は書き換えない）

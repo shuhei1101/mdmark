@@ -2,6 +2,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { createServer } from "node:net";
 import { resolve } from "node:path";
 import type { TestProject } from "vitest/node";
+import { WAIT_TIMEOUT_MS } from "../timeouts.ts";
 
 declare module "vitest" {
   interface ProvidedContext {
@@ -21,12 +22,12 @@ const READY_TIMEOUT_MS = 180_000;
 const POLL_INTERVAL_MS = 1_000;
 // 起動する試行の上限
 const START_ATTEMPTS = 3;
-/** 共有の Chromium への接続を待つ上限（ミリ秒。ハングの検知だけが役目のため、外側の beforeAll の上限 60 秒の内側に収め、残りを余裕にする） */
+/** 共有の Chromium への接続を待つ上限（ミリ秒。ハングの検知だけが役目のため、外側の beforeAll の上限 120 秒の内側に収め、残りを余裕にする） */
 export const CONNECT_TIMEOUT_MS = 30_000;
 /** Chromium の起動を待つ上限（ミリ秒。ハングの検知だけが役目のため、接続と同じ値にする） */
 export const LAUNCH_TIMEOUT_MS = 30_000;
-/** 最初のストーリーを開いて、Vite が依存をまとめ終えるまで待つ上限（ミリ秒。測った起動の直後の読み込み 56 秒の約 5 倍） */
-export const WARM_UP_TIMEOUT_MS = 300_000;
+/** 全てのストーリーの温めの合計の上限（ミリ秒）。起動の直後の読み込みの実測 56 秒の 10 倍（560 秒）を、起動と接続を含めて 10 分に収めた値。ページを開く待ちと描画の待ちは、それぞれ残り時間を上限にする */
+export const WARM_UP_TIMEOUT_MS = 480_000;
 /** 温めに開くストーリー（React の部品と、部品の HTML の描画のインターフェースの両方を経由する） */
 export const WARM_UP_STORIES = [
   "vscode-previewstatus--offline",
@@ -34,12 +35,8 @@ export const WARM_UP_STORIES = [
 ];
 /** browser-server.ts が温めを終えて標準出力へ出す、接続先の行の先頭 */
 export const BROWSER_READY_PREFIX = "browser-ws-endpoint:";
-// browser-server.ts が接続先を出すまで待つ上限（起動・接続と、温めのストーリーごとの読み込みと描画の待ちの合計に、その 50% の余裕を足した）
-const BROWSER_READY_TIMEOUT_MS =
-  (LAUNCH_TIMEOUT_MS +
-    CONNECT_TIMEOUT_MS +
-    WARM_UP_STORIES.length * 2 * WARM_UP_TIMEOUT_MS) *
-  1.5;
+// browser-server.ts が接続先を出すまで待つ上限（ミリ秒）。起動・接続・温めの上限の合計 540 秒に、60 秒の余裕を加えた値
+const BROWSER_READY_TIMEOUT_MS = 600_000;
 
 /** 空いているポートを、互いに違うものとして count 個返す */
 const findFreePorts = async (count: number): Promise<number[]> => {
@@ -112,7 +109,12 @@ const waitUntilReady = async ({
     if (storybook.child.exitCode !== null) {
       throw new Error(`Storybook が終了した:\n${storybook.output()}`);
     }
-    const ready = await fetch(`${url}/index.json`).then(
+    // 照会 1 回は、残り時間を超えない
+    const ready = await fetch(`${url}/index.json`, {
+      signal: AbortSignal.timeout(
+        Math.max(1, Math.min(WAIT_TIMEOUT_MS, deadline - Date.now())),
+      ),
+    }).then(
       (response) => response.ok,
       () => false,
     );
@@ -121,7 +123,9 @@ const waitUntilReady = async ({
     }
     await new Promise((done) => setTimeout(done, POLL_INTERVAL_MS));
   }
-  throw new Error(`Storybook が時間内に立たなかった:\n${storybook.output()}`);
+  throw new Error(
+    `Storybook が ${String(READY_TIMEOUT_MS / 1000)} 秒以内に起動しない（tests/integration/storybook-setup.ts の READY_TIMEOUT_MS）:\n${storybook.output()}`,
+  );
 };
 
 /** 部品の描画のインターフェースと Storybook を空きポートで起動し、立った Storybook の URL と止める関数を返却する */
@@ -210,7 +214,9 @@ const startBrowserServer = async (
     await new Promise((done) => setTimeout(done, POLL_INTERVAL_MS));
   }
   stop(server.child);
-  throw new Error(`Chromium が時間内に立たなかった:\n${server.output()}`);
+  throw new Error(
+    `Chromium の準備が ${String(BROWSER_READY_TIMEOUT_MS / 1000)} 秒以内に終わらない（tests/integration/storybook-setup.ts の BROWSER_READY_TIMEOUT_MS）:\n${server.output()}`,
+  );
 };
 
 /** Storybook と、各ファイルが接続する Chromium を 1 つ起動して温め、閲覧 URL と接続先をテストへ指定する */

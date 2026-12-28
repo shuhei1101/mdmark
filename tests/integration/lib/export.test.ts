@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { textMatching } from "../../matchers.ts";
 import { STRENGTH_TEXT, wrapDirective } from "../../unit/helpers/diagrams.ts";
+import { startStalledServer } from "../../unit/helpers/stalled.ts";
 import { textAt, valueAt } from "../../value-at.ts";
 import {
   copyMermaidVendor,
@@ -170,6 +171,39 @@ test("test_normal", async () => {
     page.locator('article p a[href="api.md"]').count(),
   ).resolves.toBe(1);
   await expect(page.evaluate(() => "__ran" in window)).resolves.toBe(false);
+  await page.close();
+});
+
+// 応答しないモジュールを上限で打ち切って警告に出し、ほかを埋めて書き出す（正常系（モジュールの取得先が応答しない））
+test("test_normal_when_module_stalled", async () => {
+  // 準備
+  const dir = await createTempDir();
+  const { url } = await startStalledServer();
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": `libraries:\n  test-lib: ${url}test-lib.js\ntimeouts:\n  moduleSec: 1\n`,
+      "guide.md":
+        '# ガイド\n\n<!-- test-lib: {"items": ["a"]} -->\n\n本文のほかの部分\n',
+    },
+  });
+  // 実行
+  const result = await runCli({ args: ["export", "guide.md"], cwd: dir });
+  // 検証
+  expect(result.code).toBe(0);
+  const warning = linesOf(result.stderr).find((line) =>
+    line.includes("test-lib"),
+  );
+  expect(warning).toContain("1 秒");
+  expect(warning).toContain("timeouts.moduleSec");
+  const { page } = await browser.openHtml({
+    htmlFile: join(dir, "guide.html"),
+  });
+  await page.waitForSelector(".zq-notice");
+  await expect(page.locator(".zq-notice").count()).resolves.toBe(1);
+  await expect(page.locator("article").innerText()).resolves.toContain(
+    "本文のほかの部分",
+  );
   await page.close();
 });
 
@@ -1072,13 +1106,10 @@ test("test_normal_when_mermaid_embedded", async () => {
   });
   await page.waitForSelector(
     'article figure.zq-diagram[data-diagram="mermaid"] .zq-mermaid > svg',
-    {
-      timeout: 60_000,
-    },
   );
   expect(externalRequests()).toEqual([]);
   await page.close();
-}, 180_000);
+});
 
 // 設定の map を埋める設定にコピーし、開いた HTML の map の図を設定の種類と線で描く（正常系（map の設定））
 test("test_normal_when_map_config", async () => {
@@ -1106,7 +1137,7 @@ test("test_normal_when_map_config", async () => {
   });
   expect(externalRequests()).toEqual([]);
   await page.close();
-}, 180_000);
+});
 
 /** 隠す書き出しの結合テストのフォルダを作り、隠した書き出しと `--keep-traces` の書き出しの両方を書き出す */
 const exportBothTraces = async (): Promise<{
@@ -1133,9 +1164,6 @@ const openTraces = async (file: string) => {
   const opened = await browser.openWithCsp(file);
   await opened.page.waitForSelector(
     'article figure[data-diagram="mermaid"] svg[aria-roledescription]',
-    {
-      timeout: 60_000,
-    },
   );
   await opened.page.waitForFunction(
     () =>
@@ -1199,7 +1227,7 @@ test("test_normal_when_traces_hidden", async () => {
   ).resolves.toContain("<zq-chart>{}</zq-chart>");
   await hiddenPage.close();
   await keptPage.close();
-}, 240_000);
+});
 
 // --keep-traces のとき、名前を置き換えず、コメントとバージョンを残して書き出す（正常系（隠さない書き出しを指定する））
 test("test_normal_when_traces_kept", async () => {
@@ -1225,7 +1253,7 @@ test("test_normal_when_traces_kept", async () => {
   expect(textAt({ value: doc, path: ["rendered", "html"] })).toMatch(
     /class="[^"]*\bmdmark-/,
   );
-}, 240_000);
+});
 
 // 図の文字の `<br>` を、書き出した HTML でも改行として出す（正常系（改行を持つ map の図））
 test("test_normal_when_map_labels_have_line_breaks", async () => {
@@ -1279,4 +1307,4 @@ test("test_normal_when_map_labels_have_line_breaks", async () => {
     ).toEqual([lines]);
   }
   await page.close();
-}, 180_000);
+});

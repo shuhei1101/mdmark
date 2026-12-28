@@ -168,6 +168,7 @@ suite("プレビューのリンクを開く", () => {
       },
       options: { message: "見出しへ移らない" },
     });
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(300);
     assert.strictEqual(
       record.received.filter((message) => message.type === "openLink").length,
@@ -241,6 +242,7 @@ suite("プレビューのリンクを開く", () => {
       (item) => item.text === "注意の段落",
     );
     assert.ok((note?.height ?? 0) > 0, "注意の段落が表示されていない");
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(300);
     assert.strictEqual(
       record.received.filter((message) => message.type === "openLink").length,
@@ -259,6 +261,7 @@ suite("プレビューのリンクを開く", () => {
     ).length;
     // 実行
     deliver({ record, message: { type: "openLink", href: "./missing.md" } });
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(700);
     // 検証
     assert.strictEqual(vscode.window.visibleTextEditors.length, editors);
@@ -313,6 +316,7 @@ suite("プレビューのリンクを開く", () => {
         ?.attributes["style"];
     const before = await styleOf();
     dragInPreview({ record, selector: linkOf("web"), dx: 100 });
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(500);
     assert.notStrictEqual(await styleOf(), before);
     assert.strictEqual(
@@ -323,6 +327,7 @@ suite("プレビューのリンクを開く", () => {
     // 実行・検証: 外部の URL のノードを押すと、既定のブラウザで 1 回だけ開き、プレビューの文書は変わらない
     clickInPreview({ record, selector: linkOf("web") });
     await waitFor({ condition: () => opened.length === 1 });
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(300);
     assert.deepStrictEqual(opened, ["https://aka.ms/mdmark"]);
     assert.strictEqual(renders(record).length, rendersBefore);

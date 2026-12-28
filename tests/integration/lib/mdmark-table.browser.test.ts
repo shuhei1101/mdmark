@@ -4127,8 +4127,6 @@ test("test_normal_when_resized_table_width_restored", async () => {
 
 /** 多数の表を並べた画面で、代入してから全ての表の列の幅を決定するまでの時間の上限（ミリ秒） */
 const MANY_TABLES_COLUMN_WIDTH_MS = 1500;
-/** 多数の表を並べるテスト全体の制限時間（ミリ秒）。ハングを検知する値で、手元での実測 6.1 秒の 10 倍を切り上げ、`waitForWidths` の待ちの上限（30 秒）より長くする */
-const MANY_TABLES_TEST_TIMEOUT_MS = 65_000;
 /** 多数の表を並べた画面の表の数 */
 const MANY_TABLE_COUNT = 16;
 /** 計算の回数を比べる、表の少ない画面の表の数 */
@@ -4319,9 +4317,7 @@ const rowTexts = (list: MdmarkTableRow[]): string[][] =>
   );
 
 // 多数の表を並べても、計算を表の数だけ繰り返さず、1 つのみの場合と同じに描く（正常系（多数の表を並べた画面を描く））
-test("test_normal_when_many_elements_rendered", {
-  timeout: MANY_TABLES_TEST_TIMEOUT_MS,
-}, async () => {
+test("test_normal_when_many_elements_rendered", async () => {
   await withPrintPage(async () => {
     // 準備
     const manyFeatures: MdmarkTableFeatures = {
@@ -4448,9 +4444,7 @@ const manyState = (): MdmarkTableState => ({
 });
 
 // 多数の表の状態を戻しても、計算を表の数だけ繰り返さず、1 つのみの場合と同じ状態にする（正常系（多数の表の状態をまとめて戻す））
-test("test_normal_when_many_element_states_restored", {
-  timeout: MANY_TABLES_TEST_TIMEOUT_MS,
-}, async () => {
+test("test_normal_when_many_element_states_restored", async () => {
   await withPrintPage(async () => {
     // 準備
     /** 状態と、見出しのセルの幅 */
@@ -5500,7 +5494,7 @@ test("test_normal_when_unpressable_focus_clear_of_sticky", async () => {
     window.scrollTo(0, 0);
     await page.viewport(original.width, original.height);
   }
-}, 30_000);
+});
 
 // アプリが行を処理する、行を押せない表の行を代入し直しても、フォーカスを同じ行と列のセルに保ち、無ければ最初のセル・表のスクロールする要素の順に移す（正常系（行を押せない表の行を代入し直す））
 test("test_normal_when_rows_replaced_in_unpressable_rows", async () => {
@@ -5826,7 +5820,6 @@ test.each([
       await page.viewport(original.width, original.height);
     }
   },
-  60_000,
 );
 
 /** 幅 900px に収まり 400px で折り返す文章の列と、600px 以下で隠す列を持つ 4 列 */
@@ -5957,7 +5950,7 @@ test("test_normal_when_many_elements_resized", async () => {
   } finally {
     await page.viewport(original.width, original.height);
   }
-}, 60_000);
+});
 
 // 一部の要素の再計算が例外を投げても、ほかの要素の再計算を続け、例外を通知する（異常系（一部の表の再計算が失敗する））
 test("test_error_when_some_elements_resize_fails", async () => {
@@ -6013,7 +6006,7 @@ test("test_error_when_some_elements_resize_fails", async () => {
     stop();
     await page.viewport(original.width, original.height);
   }
-}, 60_000);
+});
 
 /** 要素の高さに収める確認の要素の高さ（px） */
 const FILL_HEIGHT = 400;
@@ -6363,7 +6356,6 @@ test.each([{ isPressable: true }, { isPressable: false }])(
       await page.viewport(original.width, original.height);
     }
   },
-  60_000,
 );
 
 // 印刷では要素の高さの制限を解除し、描いている行を全て、後ろの内容と重ねずに出す（正常系（要素の高さに収めた表を印刷する））
@@ -6539,7 +6531,6 @@ test.runIf(scrollbarWidth() > 0)(
       );
     }
   },
-  60_000,
 );
 
 // 行の追加の入力行が要素の高さを超える場合は、要素の中身全体を縦にスクロールさせる（正常系（要素の高さに収めた表で行の追加の入力行を開く））
@@ -6784,7 +6775,7 @@ test("test_normal_when_filled_table_overscrolled_across_browsers", async () => {
       label: `${name}・3 行から 50 行`,
     });
   }
-}, 60_000);
+});
 
 /** 767px 以下の幅で隠す備考の列を持つ 5 列の定義 */
 const noteColumns = (): MdmarkTableColumn[] => [
@@ -6861,7 +6852,7 @@ test("test_normal_when_filled_table_assigned_with_hidden_columns", async () => {
   await vi.waitFor(() => {
     expect(shownNotes()).toBeGreaterThan(0);
   });
-}, 60_000);
+});
 
 /** 先頭へ戻す確認で、表の中をスクロールする位置（px） */
 const RESET_SCROLL = { left: 300, top: 900 };
@@ -7007,7 +6998,6 @@ test.each([{ isApp: false }, { isApp: true }])(
     expect(before).toEqual([600, 300]);
     expect(place()).toEqual(before);
   },
-  60_000,
 );
 
 /** フォーカスの確認の画面の大きさ（px）。表と後ろのボタンの全体が入り、フォーカスを移してもブラウザがスクロールしない */

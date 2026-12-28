@@ -2,6 +2,11 @@ import { iconNodeSvg, type MdmarkIconNode } from "./shared/icon-node.logic.ts";
 import { isRecord } from "./shared/narrow.logic.ts";
 import { renderNotice } from "./shared/notice.part.ts";
 import { renderSyntaxWarning } from "./shared/syntax-warning.part.ts";
+import {
+  TimeoutError,
+  type TimeoutLimit,
+  withTimeout,
+} from "./shared/timeout.logic.ts";
 
 declare const __MDMARK_LUCIDE_VERSION__: string;
 
@@ -70,10 +75,11 @@ const blockOf = ({
   return block;
 };
 
-/** アイコンの名前を `icons` → Lucide のモジュールの順に探し、見つからなければ Lucide に無い名前か（`HEAD` が 404 か）を返却する */
+/** アイコンの名前を `icons` → Lucide のモジュールの順に探し、見つからなければ Lucide に無い名前であること（`HEAD` が 404）か、読み込めなかった元のエラーを返却する */
 export const findIconNode = async ({
   name,
   icons,
+  limit,
   importModule = importByUrl,
   fetchHead = fetchHeadByUrl,
 }: {
@@ -81,27 +87,46 @@ export const findIconNode = async ({
   name: string;
   /** `icons`（`<mdmark-comments>` は空のオブジェクト） */
   icons: Record<string, MdmarkIconNode>;
+  /** モジュールの読み込みと `HEAD` の、それぞれの上限 */
+  limit: TimeoutLimit;
   /** モジュールを読み込む関数（既定 `(url) => import(url)`） */
   importModule?: ImportIconModule;
   /** `HEAD` を送信する関数（既定 `(url) => fetch(url, { method: "HEAD" })`） */
   fetchHead?: FetchHead;
 }): Promise<
-  { node: MdmarkIconNode } | { node: undefined; notFound: boolean }
+  | { node: MdmarkIconNode }
+  | { node: undefined; notFound: true }
+  | { node: undefined; notFound: false; error: unknown }
 > => {
   const own = Object.hasOwn(icons, name) ? icons[name] : undefined;
   if (own !== undefined) {
     return { node: own };
   }
   const url = lucideIconUrl(name);
-  const node = await importModule(url).then(iconNodeOf, () => undefined);
-  if (node !== undefined) {
-    return { node };
+  let importError: unknown;
+  try {
+    const node = iconNodeOf(
+      await withTimeout({ run: () => importModule(url), limit }),
+    );
+    if (node !== undefined) {
+      return { node };
+    }
+    importError = new Error("既定のエクスポートがアイコンの形状ではありません");
+  } catch (error) {
+    importError = error;
   }
-  const notFound = await fetchHead(url).then(
-    (response) => response.status === 404,
-    () => false,
-  );
-  return { node: undefined, notFound };
+  // 応答が無い読み込み先へは、HEAD を送信しない
+  if (importError instanceof TimeoutError) {
+    return { node: undefined, notFound: false, error: importError };
+  }
+  try {
+    const { status } = await withTimeout({ run: () => fetchHead(url), limit });
+    return status === 404
+      ? { node: undefined, notFound: true }
+      : { node: undefined, notFound: false, error: importError };
+  } catch (error) {
+    return { node: undefined, notFound: false, error };
+  }
 };
 
 /** Lucide に無いアイコンの名前の記載の警告の本文を返却する */
@@ -139,6 +164,7 @@ export const loadInlineIcons = async ({
   root,
   icons,
   isCurrent,
+  limit,
   importModule = importByUrl,
   fetchHead = fetchHeadByUrl,
 }: {
@@ -148,6 +174,8 @@ export const loadInlineIcons = async ({
   icons: Record<string, MdmarkIconNode>;
   /** 描いた文書がまだ今のものか。`import()`・`HEAD` の後に偽なら DOM に触れずに戻る */
   isCurrent: () => boolean;
+  /** モジュールの読み込みと `HEAD` の、それぞれの上限 */
+  limit: TimeoutLimit;
   /** モジュールを読み込む関数（既定 `(url) => import(url)`） */
   importModule?: ImportIconModule;
   /** `HEAD` を送信する関数（既定 `(url) => fetch(url, { method: "HEAD" })`） */
@@ -169,6 +197,7 @@ export const loadInlineIcons = async ({
       const found = await findIconNode({
         name,
         icons,
+        limit,
         importModule,
         fetchHead,
       });
@@ -182,12 +211,12 @@ export const loadInlineIcons = async ({
         }
         return;
       }
-      const { notFound } = found;
-      revertIcons({ root, name, elements, notFound });
-      if (!notFound) {
+      revertIcons({ root, name, elements, notFound: found.notFound });
+      if (!found.notFound) {
         status.offline = true;
         console.error(
           `mdmark: Lucide のアイコンを読み込めません: ${lucideIconUrl(name)}`,
+          found.error,
         );
       }
     }),

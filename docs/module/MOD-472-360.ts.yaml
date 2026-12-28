@@ -79,11 +79,12 @@ functions:
       description: '`claude plugin test` の終了コード。`validate` が失敗したらその終了コード'
     process: |-
       1. `mkdtemp` で一時フォルダを作り、テストをプラグインの横に並べる
-      2. `claude plugin validate {フォルダ}` を実行し、0 でなければその終了コードを返却する
+      2. `claude plugin validate {フォルダ}` を `runInherited` で実行し（手順 3 も同じ。上限は `SCRIPT_COMMAND_LIMIT`）、0 でなければその終了コードを返却する
       3. `claude plugin test {フォルダ}` を実行し、標準出力と標準エラーをそのまま流す
       4. 一時フォルダを削除して終了コードを返却する
     callees:
       - '#functions[stagePluginTests]'
+      - MOD-1142-4#functions[runInherited]
 notes:
   実行する場所: 結合テストは `npm run build` の後に `npm run test:mdmark-style` で実行する。`claude plugin test` は Claude Code のエンジンを使用するため vitest の結合テストとは分け、`vitest.config.ts` の対象から `tests/integration/ClaudeCodeプラグイン/mdmark-style/` を除く
 tags:
@@ -92,3 +93,4 @@ tags:
   - name: tool:claude-code
   - name: topic:プラグイン
   - name: action:実行
+  - name: topic:タイムアウト

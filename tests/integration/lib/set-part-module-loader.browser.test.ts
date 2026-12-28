@@ -12,9 +12,6 @@ type PartModule = Record<string, unknown>;
 /** 部品の名前 */
 type PartName = "map" | "view" | "comments";
 
-/** map の図が描かれるまで待つ時間（dist/map.js の評価を含む） */
-const MAP_WAIT_MS = 10_000;
-
 /** map の範囲 */
 const MAP_MARKDOWN = mapRange({
   mermaid: "flowchart LR\n  a[入力] --> b[出力]\n",
@@ -188,14 +185,9 @@ test("test_normal", async () => {
     }),
   );
   // 検証
-  await vi.waitFor(
-    () => {
-      expect(el.querySelector(MAP_FIGURE)).not.toBeNull();
-    },
-    {
-      timeout: MAP_WAIT_MS,
-    },
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelector(MAP_FIGURE)).not.toBeNull();
+  });
   await vi.waitFor(() => {
     expect(el.querySelector(".mdmark-view-switch")).not.toBeNull();
   });
@@ -229,14 +221,9 @@ test("test_normal_when_partially_set", async () => {
     mdmark.mount({ el, markdown: `${MAP_MARKDOWN}\n${VIEW_MARKDOWN}\n` }),
   );
   // 検証
-  await vi.waitFor(
-    () => {
-      expect(el.querySelector(MAP_FIGURE)).not.toBeNull();
-    },
-    {
-      timeout: MAP_WAIT_MS,
-    },
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelector(MAP_FIGURE)).not.toBeNull();
+  });
   await vi.waitFor(() => {
     expect(el.querySelector(".mdmark-view-switch")).not.toBeNull();
   });
@@ -355,14 +342,9 @@ test("test_error_when_args_invalid", async () => {
     set({ name: "map", loader: "map.js" });
   }).toThrow(/loader/);
   handles.push(mdmark.mount({ el, markdown: MAP_MARKDOWN }));
-  await vi.waitFor(
-    () => {
-      expect(el.querySelector(MAP_FIGURE)).not.toBeNull();
-    },
-    {
-      timeout: MAP_WAIT_MS,
-    },
-  );
+  await vi.waitFor(() => {
+    expect(el.querySelector(MAP_FIGURE)).not.toBeNull();
+  });
 });
 
 // 指定した関数で mermaid を読み込み、mermaid.url へ要求せずに mermaid の図を描く（正常系）

@@ -16,6 +16,7 @@ import { INQUIRY_COUNT_TEXT, wrapHtml } from "../helpers/charts.ts";
 import { restoreClipboard, stubClipboard } from "../helpers/clipboard.ts";
 import { STRENGTH_TEXT, wrapDirective } from "../helpers/diagrams.ts";
 import { addStyles } from "../helpers/dom.ts";
+import { LONG_LIMIT } from "../helpers/limits.ts";
 import { enlargeMap, mapViewportOf } from "../helpers/map.ts";
 import {
   countCopies,
@@ -485,41 +486,37 @@ const MERMAID_MARKDOWN = [
 ].join("\n");
 
 // mermaid のコードブロックを図にし、再描画する前と片付けで mermaid の図を削除する（正常系）
-test(
-  "test_mount_when_mermaid",
-  async () => {
-    // 準備
-    addStyles();
-    const el = createElement();
-    const disconnect = vi.spyOn(MutationObserver.prototype, "disconnect");
-    const config = { mermaid: { url: MERMAID_URL } };
-    const handle = await mountTracked({
-      el,
-      opts: {
-        markdown: MERMAID_MARKDOWN,
-        config,
-      },
-    });
-    await vi.waitFor(
-      () => {
-        expect(
-          el.querySelectorAll('figure.mdmark-diagram[data-diagram="mermaid"]'),
-        ).toHaveLength(1);
-      },
-      { timeout: MERMAID_WAIT_MS },
-    );
-    const beforeUpdate = disconnect.mock.calls.length;
-    // 実行
-    handle.update({ markdown: MERMAID_MARKDOWN });
-    const afterUpdate = disconnect.mock.calls.length;
-    handle.destroy();
-    // 検証
-    expect(afterUpdate).toBeGreaterThan(beforeUpdate);
-    expect(disconnect.mock.calls.length).toBeGreaterThan(afterUpdate);
-    expect(el.innerHTML).toBe("");
-  },
-  MERMAID_WAIT_MS + 30_000,
-);
+test("test_mount_when_mermaid", async () => {
+  // 準備
+  addStyles();
+  const el = createElement();
+  const disconnect = vi.spyOn(MutationObserver.prototype, "disconnect");
+  const config = { mermaid: { url: MERMAID_URL } };
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: MERMAID_MARKDOWN,
+      config,
+    },
+  });
+  await vi.waitFor(
+    () => {
+      expect(
+        el.querySelectorAll('figure.mdmark-diagram[data-diagram="mermaid"]'),
+      ).toHaveLength(1);
+    },
+    { timeout: MERMAID_WAIT_MS },
+  );
+  const beforeUpdate = disconnect.mock.calls.length;
+  // 実行
+  handle.update({ markdown: MERMAID_MARKDOWN });
+  const afterUpdate = disconnect.mock.calls.length;
+  handle.destroy();
+  // 検証
+  expect(afterUpdate).toBeGreaterThan(beforeUpdate);
+  expect(disconnect.mock.calls.length).toBeGreaterThan(afterUpdate);
+  expect(el.innerHTML).toBe("");
+});
 
 // 機能 mermaid をオフにした設定では mermaid を読み込まない（正常系）
 test("test_mount_when_mermaid_disabled", async () => {
@@ -531,6 +528,7 @@ test("test_mount_when_mermaid_disabled", async () => {
   };
   // 実行
   await mountTracked({ el, opts: { markdown: MERMAID_MARKDOWN, config } });
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 200));
   // 検証
   const requested = performance
@@ -1181,6 +1179,7 @@ test("test_mount_when_diff_blocks_stale", async () => {
     expect(addedParagraphs(el)).toEqual(["二回目の追加"]);
   });
   answer({ calls: pending.slice(0, 2), afterText: first });
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 50));
   // 検証
   expect(addedParagraphs(el)).toEqual(["二回目の追加"]);
@@ -1320,10 +1319,11 @@ test("test_mount_when_base_with_diff_source", async () => {
     el: buttonEl,
     opts: { ...options, diffMode: "button" },
   });
-  await new Promise((resolve) => setTimeout(resolve, 50));
   // 検証
-  expect(blockParagraphs({ el: blocksEl, kind: "add" })).toEqual(["B"]);
-  expect(blockParagraphs({ el: buttonEl, kind: "add" })).toEqual(["B"]);
+  await vi.waitFor(() => {
+    expect(blockParagraphs({ el: blocksEl, kind: "add" })).toEqual(["B"]);
+    expect(blockParagraphs({ el: buttonEl, kind: "add" })).toEqual(["B"]);
+  });
   expect(buttonEl.querySelector(".mdmark-diff-toggle")).not.toBeNull();
   expect(calls).toEqual([]);
 });
@@ -3287,7 +3287,7 @@ const readBelowMap = async () => {
     name: "map",
     loader: () => import("../../../src/map/index.ts"),
   });
-  await loadPartModule({ name: "map" });
+  await loadPartModule({ limit: LONG_LIMIT, name: "map" });
   const el = createElement();
   const handle = await mountTracked({ el, opts: { markdown: mapDocument(2) } });
   await settlePart("map");

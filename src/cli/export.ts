@@ -9,7 +9,7 @@ import {
   sep,
 } from "node:path";
 import { build } from "esbuild";
-import { bundleModule } from "../bundle-module.ts";
+import { bundleModule, createFetchText } from "../bundle-module.ts";
 import {
   COLOR_THEMES,
   DEFAULT_COLOR_THEME,
@@ -27,6 +27,7 @@ import {
 import { type MdmarkRendered, renderForMount } from "../mount.ts";
 import { usedLibraryMarks } from "../render/used.ts";
 import type { MdmarkIconNode } from "../shared/icon-node.logic.ts";
+import { configLimit } from "../shared/timeout.logic.ts";
 import { loadAliases } from "./aliases.ts";
 import { copyMedia } from "./assets.ts";
 import { type LoadedConfig, requireConfig } from "./config.ts";
@@ -955,7 +956,9 @@ export const exportDocument = async ({
     ? resolve(cwd, out)
     : join(dirname(docFile), `${basename(docFile, extname(docFile))}.html`);
   const display = out ?? toPosix(relative(cwd, outFile));
-  const fetchText = cacheFetchText();
+  const fetchText = cacheFetchText(
+    createFetchText(configLimit({ config: loaded.config, name: "moduleSec" })),
+  );
   const hide = keepTraces !== true;
   const { payload, embeds, themeCss, warnings } = await prepareEmbeds({
     loaded,

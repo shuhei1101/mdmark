@@ -8,6 +8,7 @@ import { renderCodeBlock } from "../../../src/code-block/code-block.part.ts";
 import type * as HighlightModule from "../../../src/highlight.ts";
 import type { SyntaxImport } from "../../../src/highlight.ts";
 import { defined } from "../../../src/shared/narrow.logic.ts";
+import { LONG_LIMIT, SHORT_LIMIT } from "../helpers/limits.ts";
 import { renderDoc } from "../helpers/render.ts";
 
 /** 色分けの処理を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ち、ほかのテストも巻き込むため、URL を組んで読み込む） */
@@ -87,6 +88,7 @@ const lineShape = (root: HTMLElement): string[] =>
   );
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -100,6 +102,7 @@ test("test_highlight_code_blocks", async () => {
   const importModule = createImport();
   // 実行
   await highlightCodeBlocks({
+    limit: LONG_LIMIT,
     root,
     url: BASE_URL,
     isCurrent: () => true,
@@ -115,6 +118,37 @@ test("test_highlight_code_blocks", async () => {
   expect(lineShape(root)).toEqual(shape);
 });
 
+// 上限まで読み込みが完了しない言語のみ色分けせずに残す（異常系）
+test("test_highlight_code_blocks_when_stalled", async () => {
+  // 準備
+  const { highlightCodeBlocks } = await loadHighlight();
+  const root = createRoot();
+  const importReady = createImport();
+  const importModule = vi.fn<SyntaxImport>((url) =>
+    url === YAML_URL ? new Promise(() => {}) : importReady(url),
+  );
+  const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  // 実行
+  const highlighting = highlightCodeBlocks({
+    root,
+    url: BASE_URL,
+    isCurrent: () => true,
+    modules: new Map(),
+    limit: SHORT_LIMIT,
+    importModule,
+  });
+  await vi.advanceTimersByTimeAsync(1000);
+  await highlighting;
+  // 検証
+  const colored = coloredCodes(root);
+  expect(colored).toHaveLength(1);
+  expect(colored[0]?.getAttribute("data-mdmark-syntax")).toBe("typescript");
+  const logged = consoleError.mock.calls.flat().map(String).join(" ");
+  expect(logged).toContain("1 秒");
+  expect(logged).toContain(SHORT_LIMIT.key);
+});
+
 // 色分けの対象が無ければ何も読み込まない（正常系）
 test("test_highlight_code_blocks_when_no_target", async () => {
   // 準備
@@ -124,6 +158,7 @@ test("test_highlight_code_blocks_when_no_target", async () => {
   const importModule = createImport();
   // 実行
   await highlightCodeBlocks({
+    limit: LONG_LIMIT,
     root,
     url: BASE_URL,
     isCurrent: () => true,
@@ -144,6 +179,7 @@ test("test_highlight_code_blocks_when_core_fails", async () => {
   const importModule = createImport({ [CORE_URL]: new Error("404") });
   // 実行
   await highlightCodeBlocks({
+    limit: LONG_LIMIT,
     root,
     url: BASE_URL,
     isCurrent: () => true,
@@ -169,6 +205,7 @@ test("test_highlight_code_blocks_when_language_fails", async () => {
   const importModule = createImport({ [YAML_URL]: new Error("404") });
   // 実行
   await highlightCodeBlocks({
+    limit: LONG_LIMIT,
     root,
     url: BASE_URL,
     isCurrent: () => true,
@@ -192,6 +229,7 @@ test("test_highlight_code_blocks_when_stale", async () => {
   const before = root.innerHTML;
   // 実行
   await highlightCodeBlocks({
+    limit: LONG_LIMIT,
     root,
     url: BASE_URL,
     isCurrent: () => false,
@@ -213,6 +251,7 @@ test("test_highlight_code_blocks_when_cached", async () => {
   // 実行
   for (const root of [first, second]) {
     await highlightCodeBlocks({
+      limit: LONG_LIMIT,
       root,
       url: BASE_URL,
       isCurrent: () => true,
@@ -241,6 +280,7 @@ test("test_highlight_code_blocks_when_embedded", async () => {
   try {
     // 実行
     await highlightCodeBlocks({
+      limit: LONG_LIMIT,
       root,
       url: BASE_URL,
       isCurrent: () => true,
@@ -272,6 +312,7 @@ test("test_highlight_code_blocks_when_embedded_without_core", async () => {
   try {
     // 実行
     await highlightCodeBlocks({
+      limit: LONG_LIMIT,
       root,
       url: BASE_URL,
       isCurrent: () => true,
@@ -310,6 +351,7 @@ test("test_highlight_code_blocks_when_dockerfile_and_diff", async () => {
   const importModule = createImport();
   // 実行
   await highlightCodeBlocks({
+    limit: LONG_LIMIT,
     root,
     url: BASE_URL,
     isCurrent: () => true,
@@ -357,6 +399,7 @@ test("test_highlight_code_blocks_when_notified", async () => {
       });
     }
     await highlightCodeBlocks({
+      limit: LONG_LIMIT,
       root,
       url: BASE_URL,
       isCurrent: () => true,

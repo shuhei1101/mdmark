@@ -6,6 +6,7 @@ import { clearGitLocalEnv } from "./tests/git-env.ts";
 import { fixturesPlugin } from "./tests/integration/fixtures-plugin.ts";
 import { mediaCommands } from "./tests/integration/media-commands.ts";
 import { pointerCommands } from "./tests/integration/pointer-commands.ts";
+import { TEST_TIMEOUT_MS, WAIT_TIMEOUT_MS } from "./tests/timeouts.ts";
 
 /** Webview の部品（vscode/）とテストの道具（直下）が同じものを使用する依存 */
 const WEBVIEW_DEPENDENCIES = [
@@ -24,6 +25,17 @@ const WEBVIEW_DEPENDENCIES = [
 const ACROSS_BROWSERS_ELEMENT_TESTS = [
   "tests/integration/lib/mdmark-*.browser.test.ts",
 ];
+
+/** 条件の成立を待つ関数の既定の上限を置き換える準備のファイル */
+const WAIT_SETUP = "tests/wait-setup.ts";
+
+/** 全てのプロジェクトに共通の、テスト 1 件・準備と片付け・条件の成立を待つ上限 */
+const WAITS = {
+  testTimeout: TEST_TIMEOUT_MS,
+  hookTimeout: TEST_TIMEOUT_MS,
+  expect: { poll: { timeout: WAIT_TIMEOUT_MS } },
+  setupFiles: [WAIT_SETUP],
+};
 
 /** ブラウザの結合テストの画面から呼ぶ操作 */
 const browserCommands = { ...pointerCommands, ...mediaCommands };
@@ -55,12 +67,11 @@ export default defineConfig({
     projects: [
       {
         test: {
+          ...WAITS,
           name: "unit",
           environment: "node",
           include: ["tests/unit/**/*.test.ts"],
           exclude: ["tests/unit/**/*.browser.test.ts"],
-          // 全ファイルを並列に実行すると、最初の import で CLI のビルドの負荷に重なり 5 秒を超えることがある
-          testTimeout: 30_000,
         },
       },
       {
@@ -80,6 +91,7 @@ export default defineConfig({
           ],
         },
         test: {
+          ...WAITS,
           name: "unit-browser",
           include: ["tests/unit/**/*.browser.test.{ts,tsx}"],
           exclude: ["tests/unit/**/*.scrollbar.browser.test.ts"],
@@ -95,6 +107,7 @@ export default defineConfig({
       {
         // 幅を占めるスクロールバーを表示した Chromium で実行する（Playwright の既定では、スクロールバーを隠して起動する）
         test: {
+          ...WAITS,
           name: "unit-browser-scrollbar",
           include: ["tests/unit/**/*.scrollbar.browser.test.ts"],
           sequence: { groupOrder: UNIT_BROWSER_GROUP_ORDER },
@@ -110,10 +123,9 @@ export default defineConfig({
       },
       {
         test: {
+          ...WAITS,
           name: "integration-node",
           environment: "node",
-          // CLI を子プロセスで実行し、書き出した HTML をブラウザで開くテストを含む
-          testTimeout: 60_000,
           include: ["tests/integration/**/*.test.ts"],
           exclude: [
             "tests/integration/**/*.browser.test.ts",
@@ -129,13 +141,11 @@ export default defineConfig({
       {
         // 部品のストーリーを Playwright で開くため、Storybook の開発サーバーを起動する
         test: {
+          ...WAITS,
           name: "integration-storybook",
           environment: "node",
           include: ["tests/integration/**/*.story.test.ts"],
           globalSetup: ["tests/integration/storybook-setup.ts"],
-          testTimeout: 60_000,
-          // 各ファイルの beforeAll の接続と、テストの終わりにページを閉じる処理のハングを検知する。外側の作業の上限の testTimeout と同じ値
-          hookTimeout: 60_000,
           maxWorkers: INTEGRATION_MAX_WORKERS,
           sequence: { groupOrder: INTEGRATION_GROUP_ORDER },
         },
@@ -147,6 +157,7 @@ export default defineConfig({
         plugins: [fixturesPlugin()],
         optimizeDeps: INTEGRATION_OPTIMIZE_DEPS,
         test: {
+          ...WAITS,
           name: "integration-browser",
           include: ["tests/integration/**/*.browser.test.ts"],
           globalSetup: ["tests/integration/global-setup.ts"],
@@ -166,10 +177,11 @@ export default defineConfig({
         server: { fs: { allow: [tmpdir(), "."] } },
         plugins: [fixturesPlugin()],
         test: {
+          ...WAITS,
           name: "integration-browser-touch",
           include: ["tests/integration/lib/mount.browser.test.ts"],
           globalSetup: ["tests/integration/global-setup.ts"],
-          setupFiles: ["tests/integration/touch-setup.ts"],
+          setupFiles: [WAIT_SETUP, "tests/integration/touch-setup.ts"],
           maxWorkers: INTEGRATION_MAX_WORKERS,
           sequence: { groupOrder: INTEGRATION_GROUP_ORDER },
           browser: {
@@ -185,10 +197,11 @@ export default defineConfig({
         server: { fs: { allow: [tmpdir(), "."] } },
         plugins: [fixturesPlugin()],
         test: {
+          ...WAITS,
           name: "integration-browser-scrollbar",
           include: ["tests/integration/lib/mdmark-table.browser.test.ts"],
           globalSetup: ["tests/integration/global-setup.ts"],
-          setupFiles: ["tests/integration/scrollbar-setup.ts"],
+          setupFiles: [WAIT_SETUP, "tests/integration/scrollbar-setup.ts"],
           maxWorkers: INTEGRATION_MAX_WORKERS,
           sequence: { groupOrder: INTEGRATION_GROUP_ORDER },
           browser: {
@@ -207,13 +220,17 @@ export default defineConfig({
         plugins: [fixturesPlugin()],
         optimizeDeps: INTEGRATION_OPTIMIZE_DEPS,
         test: {
+          ...WAITS,
           name: "integration-browser-webkit",
           include: [
             "tests/integration/lib/mount.browser.test.ts",
             ...ACROSS_BROWSERS_ELEMENT_TESTS,
           ],
           globalSetup: ["tests/integration/global-setup.ts"],
-          setupFiles: ["tests/integration/across-browsers-setup.ts"],
+          setupFiles: [
+            WAIT_SETUP,
+            "tests/integration/across-browsers-setup.ts",
+          ],
           maxWorkers: INTEGRATION_MAX_WORKERS,
           sequence: { groupOrder: INTEGRATION_GROUP_ORDER },
           browser: {
@@ -231,11 +248,15 @@ export default defineConfig({
         plugins: [fixturesPlugin()],
         optimizeDeps: INTEGRATION_OPTIMIZE_DEPS,
         test: {
+          ...WAITS,
           name: "integration-browser-tap",
           provide: { hasTouch: true },
           include: ["tests/integration/lib/mdmark-table.browser.test.ts"],
           globalSetup: ["tests/integration/global-setup.ts"],
-          setupFiles: ["tests/integration/across-browsers-setup.ts"],
+          setupFiles: [
+            WAIT_SETUP,
+            "tests/integration/across-browsers-setup.ts",
+          ],
           maxWorkers: INTEGRATION_MAX_WORKERS,
           sequence: { groupOrder: INTEGRATION_GROUP_ORDER },
           browser: {

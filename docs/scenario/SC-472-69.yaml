@@ -404,6 +404,35 @@ scenarios:
       - '`MDMARK_PORT` のポートは、ほかのプロセスが待ち受けたまま'
       - 最後の報告に、ポートが使用されていることと、`settings.json` の `env` の `MDMARK_PORT` を空いたポートに変え、セッションをもう一度開いて `global-setup` をもう一度呼ぶ修正方法が出る
     test: test_error_when_port_in_use
+  - name: 異常シナリオ（常駐サーバーが上限まで待ち受けない）
+    setup:
+      - name: 空の端末
+        description: 正常シナリオと同じ
+      - name: systemd --user が使用できる端末と空いたポート
+        description: 正常シナリオと同じ
+      - name: Mock
+        description: 正常シナリオと同じ。起動を待つ上限のキーには短い値を回答し、起動するコマンドを、待ち受けずに動き続けるものに差し替える
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant C as Claude Code（global-setup）
+        participant D as systemd --user
+        W->>C: /mdmark:global-setup
+        C->>D: unit を記載して enable --now する
+        C->>C: 上限まで待ち受けない
+        C->>D: unit を disable --now する
+        C-->>W: 時間切れになったこと・上限の時間・変更方法・ログの末尾
+      ```
+
+      <!-- /map -->
+    expected:
+      - 最後の報告に、常駐サーバーが上限の時間内に待ち受けなかったこと、上限の時間、上限を変更する端末の設定のキー、ログの末尾が出る
+      - unit の `is-enabled` が `enabled` ではなく、`is-active` が `active` ではない
+      - 端末の設定は書き込まれたまま残り、上限を延長して `global-setup` をもう一度呼べる
+    test: test_error_when_start_timed_out
 lead: 文書の作成者が Claude Code で `global-setup` を呼び、端末の設定を作る・移行し、systemd --user の unit か tmux のセッションで常駐サーバーを起動して、つながりとフックを確認する。
 primary_actor: 文書の作成者
 stakeholders:
@@ -416,7 +445,7 @@ preconditions:
   - Claude Code に mdmark のプラグインを入れている
   - 文書の作成者の手元に Node 24 以降と、systemd --user か tmux 3.4 以降のどちらかがある
 success_guarantee: 端末の設定が文書の作成者の回答した値で今のバージョンの記載方法になり、常駐サーバーが、systemd --user が使用できる端末では unit で、使用できない端末か端末の設定で tmux に固定した端末では tmux のセッションの中で、1 つだけ待ち受け、`tools/list` がツールの一覧を返却する。
-minimal_guarantee: 文書の作成者が書き込むことを認めなかったときは、端末の設定と `settings.json` を書き換えない。端末の設定が無いまま書き込むことを認めなかったときは、unit のファイルも記載せずに tmux のセッションで起動する。ほかのプロセスが待ち受けているポートは、そのプロセスのまま変わらない。unit と tmux のセッションの両方で常駐サーバーを動かさない。
+minimal_guarantee: 文書の作成者が書き込むことを認めなかったときは、端末の設定と `settings.json` を書き換えない。端末の設定が無いまま書き込むことを認めなかったときは、unit のファイルも記載せずに tmux のセッションで起動する。常駐サーバーが上限まで待ち受けないときは、起動した unit か tmux のセッションを止める。ほかのプロセスが待ち受けているポートは、そのプロセスのまま変わらない。unit と tmux のセッションの両方で常駐サーバーを動かさない。
 test_file: tests/e2e/単一ユースケース/端末にmdmarkをセットアップする.spec.ts
 tags:
   - name: topic:セットアップ
@@ -424,3 +453,4 @@ tags:
   - name: topic:端末
   - name: topic:設定
   - name: tool:claude-code
+  - name: topic:タイムアウト

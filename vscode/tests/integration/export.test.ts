@@ -21,6 +21,7 @@ import {
   objectOf,
   recordOf,
 } from "../../../src/shared/narrow.logic.ts";
+import { LONG_TEST_TIMEOUT_MS } from "../../../tests/timeouts.ts";
 import { checked } from "../checked.ts";
 import { recordAt, valueAt } from "../value-at.ts";
 import {
@@ -32,12 +33,14 @@ import {
   guideMarkdown,
   installMessages,
   installOpenExternal,
+  installProgress,
   installRecorder,
   type LibraryServer,
   messages,
   opened,
   openMarkdown,
   paramMarkdown,
+  progresses,
   REPO_ROOT,
   readFixture,
   replaceFirstLine,
@@ -287,6 +290,7 @@ suite("HTML に書き出す", () => {
     installRecorder();
     installMessages();
     installOpenExternal();
+    installProgress();
   });
   suiteTeardown(async () => {
     await browser?.close();
@@ -303,9 +307,13 @@ suite("HTML に書き出す", () => {
     await openGuide();
     messages.answer = "ブラウザで開く";
     trackFile("docs/guide.html");
+    const started = performance.now();
     // 実行
     await vscode.commands.executeCommand("mdmark.exportHtml");
-    // 検証
+    // 検証: 1 秒未満で終わったら、進捗の通知を出さない（負荷の高い端末で 1 秒を超えた場合は、出てよい）
+    if (performance.now() - started < 1000) {
+      assert.deepStrictEqual(progresses, []);
+    }
     await waitFor({
       condition: () => opened.length === 1,
       options: {
@@ -429,6 +437,7 @@ suite("HTML に書き出す", () => {
     });
     await rm(join(workspaceDir(), "docs", "guide.html"));
     await setSetting({ key: "version", value: "develop" });
+    await setSetting({ key: "timeouts.responseSec", value: 2 });
     await stub.setMode({ registry: "hang", dist: "ok" });
     await stub.clear();
     clearMessages();
@@ -511,6 +520,7 @@ suite("HTML に書き出す", () => {
     await rm(path);
     const saved = await savedDistFiles();
     assert.ok(saved.some((file) => file.startsWith(version)));
+    await setSetting({ key: "timeouts.responseSec", value: 2 });
     await stub.setMode({ registry: "ok", dist: "drop" });
     clearMessages();
     // 実行
@@ -523,10 +533,36 @@ suite("HTML に書き出す", () => {
     assert.deepStrictEqual(await savedDistFiles(), saved);
   });
 
+  // 配布物の応答が無いときは、設定した上限で打ち切り、進捗の通知を閉じてから理由を通知する（異常系（配布物の応答が上限まで返らない・通知））
+  test("test_error_when_dist_stalled", async () => {
+    // 準備
+    await resetSavedDist([]);
+    await setSetting({ key: "timeouts.responseSec", value: 2 });
+    await openGuide();
+    trackFile("docs/guide.html");
+    await stub.setMode({ registry: "ok", dist: "hang" });
+    clearMessages();
+    // 実行
+    const result = await vscode.commands.executeCommand("mdmark.exportHtml");
+    // 検証
+    assert.strictEqual(result, undefined);
+    assert.ok(!existsSync(join(workspaceDir(), "docs", "guide.html")));
+    assert.strictEqual(messages.error.length, 1);
+    const [message = ""] = messages.error;
+    assert.ok(message.includes("2 秒"));
+    assert.ok(message.includes("mdmark.timeouts.responseSec"));
+    assert.deepStrictEqual(progresses, [
+      { title: "mdmark を読み込んでいます", errorsAtClose: 0 },
+    ]);
+    assert.ok(
+      !(await savedDistFiles()).some((file) => file.endsWith("index.js")),
+    );
+  });
+
   // 相対パスの mermaid.url を、本体と chunk をまとめた data: の URL で埋め、Chromium で file:// で開いて描く
   test("test_normal_when_relative_mermaid", async function () {
     // 5MB の mermaid を esbuild-wasm でまとめる書き出しを最大 120 秒待つ
-    this.timeout(150000);
+    this.timeout(LONG_TEST_TIMEOUT_MS);
     // 準備
     const dist = join(REPO_ROOT, "node_modules", "mermaid", "dist");
     await cp(
@@ -580,9 +616,7 @@ suite("HTML に書き出す", () => {
   });
 
   // 相対パスの syntax.url の本体と文書が使用する言語のモジュールを data: の URL にして import map で割り当て、Chromium で file:// で開いて色分けし、ツールチップを参照の下に出す（正常系（ツールチップの位置と相対パスの色分けのライブラリ））
-  test("test_normal_when_tooltips_and_relative_syntax", async function () {
-    // 本体と言語のモジュールを esbuild-wasm でまとめる書き出しを最大 60 秒待つ
-    this.timeout(90000);
+  test("test_normal_when_tooltips_and_relative_syntax", async () => {
     // 準備
     await copyHighlight();
     const unused = join(workspaceDir(), "hljs", "languages", "python.min.js");
@@ -880,6 +914,7 @@ suite("ブラウザで開く", () => {
     installRecorder();
     installMessages();
     installOpenExternal();
+    installProgress();
   });
   suiteTeardown(async () => {
     await browser?.close();
@@ -1014,6 +1049,7 @@ suite("PDF に印刷", () => {
     installRecorder();
     installMessages();
     installOpenExternal();
+    installProgress();
   });
   suiteTeardown(async () => {
     await browser?.close();
@@ -1027,11 +1063,16 @@ suite("PDF に印刷", () => {
   });
 
   /** 外部ライブラリのマーカーと閉じた `details` を持つ見本を開く */
-  const openPrintGuide = async (delayMs: number | "hang"): Promise<void> => {
-    library = await startLibraryServer({ delayMs });
+  const openPrintGuide = async ({
+    config = "",
+  }: {
+    /** 設定ファイルに追加する行 */
+    config?: string;
+  } = {}): Promise<void> => {
+    library = await startLibraryServer({ delayMs: 500 });
     await writeFixture({
       relative: "mdmark.config.yaml",
-      content: `libraries:\n  my-lib: ${library.url}\n`,
+      content: `libraries:\n  my-lib: ${library.url}\n${config}`,
     });
     await openGuide({
       extra:
@@ -1043,7 +1084,7 @@ suite("PDF に印刷", () => {
   // 描き終えた後に印刷のダイアログを出す HTML を書き出して開く
   test("test_normal", async () => {
     // 準備
-    await openPrintGuide(500);
+    await openPrintGuide();
     // 実行
     await vscode.commands.executeCommand("mdmark.printToPdf");
     // 検証
@@ -1055,6 +1096,7 @@ suite("PDF に印刷", () => {
         const prints: unknown = Reflect.get(window, "__prints");
         return Array.isArray(prints) && prints.length > 0;
       });
+      // 発生しないこと・変わらないことの確認のため、固定時間待つ
       await sleep(500);
       const calls = await prints(exported.page);
       assert.strictEqual(calls.length, 1);
@@ -1068,6 +1110,7 @@ suite("PDF に印刷", () => {
     const again = await openExported({ path, setup: recordPrint });
     try {
       await again.page.waitForSelector(".mdmark-embed[data-mdmark-drawn]");
+      // 発生しないこと・変わらないことの確認のため、固定時間待つ
       await sleep(1000);
       assert.deepStrictEqual(await prints(again.page), []);
     } finally {
@@ -1076,43 +1119,73 @@ suite("PDF に印刷", () => {
     assert.ok((await readFixture("docs/guide.html")).length > 0);
   });
 
-  // 外部ライブラリが待ちの上限まで読み込み終わらなければ、そのまま印刷する
-  test("test_normal_when_wait_limit_reached", async () => {
-    // 準備
-    await openPrintGuide("hang");
+  /** 印刷する HTML を書き出し、フォントを読み込み終えないページで開いて、待ちの上限（秒）の前では印刷せず、上限で 1 回だけ印刷することを確認する。`console.warn` に出た文を返却する */
+  const assertPrintedAt = async (limitSec: number): Promise<string[]> => {
     await vscode.commands.executeCommand("mdmark.printToPdf");
-    const path = join(workspaceDir(), "docs", "guide.html");
+    const warnings: string[] = [];
     const exported = await openExported({
-      path,
+      path: join(workspaceDir(), "docs", "guide.html"),
       setup: async (page) => {
+        page.on("console", (message) => {
+          if (message.type() === "warning") {
+            warnings.push(message.text());
+          }
+        });
         await recordPrint(page);
-        await page.clock.install();
+        await page.addInitScript(() => {
+          Object.defineProperty(document.fonts, "ready", {
+            get: () => new Promise(() => undefined),
+          });
+        });
+        // 読み込みにかかった時間を数えないよう、ページの時計を止めて開く
+        await page.clock.install({ time: 0 });
+        await page.clock.pauseAt(1000);
       },
     });
     try {
-      await exported.page.waitForSelector(".mdmark-embed");
-      await waitFor({
-        condition: () => library?.requests() === 1,
-        options: {
-          message: "外部ライブラリを要求しない",
-        },
-      });
-      // 実行: 待ちの上限の前では呼ばれない
-      await exported.page.clock.runFor(9000);
-      await sleep(300);
+      // 実行・検証: 上限の直前では呼ばれない
+      await exported.page.clock.runFor(limitSec * 1000 - 1);
       assert.deepStrictEqual(await prints(exported.page), []);
-      // 上限を超えたところで 1 回呼ばれる
-      await exported.page.clock.runFor(1500);
-      await waitFor({
-        condition: async () => (await prints(exported.page)).length === 1,
-        options: {
-          message: "上限を超えても印刷しない",
-        },
-      });
-      await sleep(300);
+      // 上限で 1 回呼ばれ、その後は呼ばれない
+      await exported.page.clock.runFor(1);
+      assert.strictEqual((await prints(exported.page)).length, 1);
+      await exported.page.clock.runFor(limitSec * 1000);
       assert.strictEqual((await prints(exported.page)).length, 1);
     } finally {
       await exported.close();
+    }
+    return warnings;
+  };
+
+  // 描き終えたことを確認できないまま待ちの上限（既定は 90 秒）を超えたら、そのまま印刷する
+  test("test_normal_when_wait_limit_reached", async () => {
+    // 準備
+    await openPrintGuide();
+    // 実行・検証
+    await assertPrintedAt(90);
+  });
+
+  // 印刷を待つ上限は、モジュールの読み込みの上限の 1.5 倍か、mdmark.timeouts.printSec にする
+  test("test_normal_when_print_limit_configured", async () => {
+    // 準備: printSec は既定（null）のまま、モジュールの読み込みの上限のみを変える
+    await openPrintGuide({ config: "timeouts:\n  moduleSec: 100\n" });
+    // 実行・検証
+    const derived = await assertPrintedAt(150);
+    // 準備: printSec を指定する
+    await setSetting({ key: "timeouts.printSec", value: 5 });
+    // 実行・検証
+    const configured = await assertPrintedAt(5);
+    for (const [warnings, limit] of [
+      [derived, "150 秒"],
+      [configured, "5 秒"],
+    ] as const) {
+      assert.ok(
+        warnings.some(
+          (text) =>
+            text.includes(limit) && text.includes("mdmark.timeouts.printSec"),
+        ),
+        `${limit}の警告が無い: ${warnings.join(" / ")}`,
+      );
     }
   });
 

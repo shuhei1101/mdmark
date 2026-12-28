@@ -6,6 +6,8 @@ export type PreviewState = {
   line: number;
   /** 保存したときに描いていた Markdown の URI の文字列。同じ Markdown を描くときだけ `line` を戻す */
   uri: string;
+  /** 保存した時点の HTML が持つ、待ち始めた時刻（ミリ秒）。同じ HTML から再作成した Webview かを見分ける */
+  startedAt?: number;
 };
 
 /** `acquireVsCodeApi()` が返却する API のうち、Webview が使用するもの */

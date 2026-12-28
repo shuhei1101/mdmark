@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { parse, YAMLParseError } from "yaml";
 import { resolveSettingsPath } from "../../config-files.ts";
 import { errorCodeOf, isRecord } from "../../shared/narrow.logic.ts";
+import { isTimeoutSec } from "../../shared/timeout.logic.ts";
 import { readPort } from "../port.ts";
 
 /** 端末の設定に `serve.tmuxSession` が無いときのセッション名 */
@@ -117,6 +118,47 @@ export const readLauncherSetting = (
 ): LauncherSetting => {
   const value = readServeValue({ settings, key: "launcher" });
   return value === "systemd" || value === "tmux" ? value : "auto";
+};
+
+/** 端末の設定の `serve.timeouts` に既定を適用した秒数 */
+export type ServeTimeouts = {
+  /** 待ち受けを待つ上限 */
+  startSec: number;
+  /** 移し替えで停止した常駐サーバーのポートの解放を待つ上限 */
+  portReleaseSec: number;
+  /** ポートへの接続 1 回の上限 */
+  connectSec: number;
+  /** `systemctl`・`journalctl`・`tmux` の実行 1 回の上限 */
+  commandSec: number;
+  /** 常駐サーバーへの接続から `tools/list` の応答までの上限 */
+  responseSec: number;
+};
+
+/** 端末の設定の `serve.timeouts` のキーが無い場合と、値が範囲外の場合の秒数 */
+export const DEFAULT_SERVE_TIMEOUTS: ServeTimeouts = {
+  startSec: 240,
+  portReleaseSec: 10,
+  connectSec: 10,
+  commandSec: 10,
+  responseSec: 60,
+};
+
+/** 端末の設定の `serve.timeouts` のキーごとに、使用できる秒数ならその値、ほかは既定を返却する（値の誤りは `mdmark check` が通知する） */
+export const readServeTimeouts = (
+  settings: Record<string, unknown> | undefined,
+): ServeTimeouts => {
+  const timeouts = readServeValue({ settings, key: "timeouts" });
+  const secOf = (key: keyof ServeTimeouts): number => {
+    const value = isRecord(timeouts) ? timeouts[key] : undefined;
+    return isTimeoutSec(value) ? value : DEFAULT_SERVE_TIMEOUTS[key];
+  };
+  return {
+    startSec: secOf("startSec"),
+    portReleaseSec: secOf("portReleaseSec"),
+    connectSec: secOf("connectSec"),
+    commandSec: secOf("commandSec"),
+    responseSec: secOf("responseSec"),
+  };
 };
 
 /** unit のファイルのパス（`${XDG_CONFIG_HOME:-~/.config}/systemd/user/{unit}.service`）を返却する */

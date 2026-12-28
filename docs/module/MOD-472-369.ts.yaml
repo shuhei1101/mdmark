@@ -15,9 +15,9 @@ functions:
     side_effects: バージョンがリリースバージョン（`{X}.{Y}.{Z}`）の場合は `storageDir` の `dist/{バージョン}/index.js` に書き込む（無い場合のみ）。それ以外（`develop` の `{X}.{Y}.{Z}-develop.g{短縮 SHA}` などのプレリリース）は `dist/{バージョン}/{内容の SHA-256 の先頭 16 桁}.js` に書き込み、同じフォルダのほかの `.js` と、`dist/` のほかのフォルダのうち名前がリリースバージョンでないものを削除する
     args:
       - name: options
-        type: '{ version: string; storageDir: string; distBase: string; log: Logger; fetchText?: (url: string) => Promise<string> }'
+        type: '{ version: string; storageDir: string; distBase: string; limit: TimeoutLimit; log: Logger; fetchText?: (url: string) => Promise<string> }'
         required: true
-        description: バージョン・保存先のフォルダ（`ExtensionContext.globalStorageUri` の `fsPath`）・配布物の配信元（`ExtensionDeps.distBase`）・ログの出力先（`ExtensionDeps.log`）。`fetchText` は省くと `fetch` で取得する（テストで差し替える）。`vscode` を読み込まないため、単体テスト（`unit` プロジェクト）で実行できる
+        description: バージョン・保存先のフォルダ（`ExtensionContext.globalStorageUri` の `fsPath`）・配布物の配信元（`ExtensionDeps.distBase`）・取得の上限（設定 `mdmark.timeouts.responseSec`）・ログの出力先（`ExtensionDeps.log`）。`fetchText` は省くと `fetch` で取得し、本文を読み終えるまでを `limit` で打ち切る（`withAbort`。テストで差し替える）。`vscode` を読み込まないため、単体テスト（`unit` プロジェクト）で実行できる
     returns:
       type: 'Promise<{ kind: "ok"; renderForMount: (options: { markdown: string } & Record<string, unknown>) => Promise<{ rendered: MdmarkRendered; pureMarkdown: string }> } | { kind: "unavailable"; reason: string } | { kind: "unsupported" }>'
       description: 書き出す文書を描く公開関数か、取得できない理由か、描いた HTML から起動できないバージョンであること
@@ -80,6 +80,12 @@ functions:
         condition: 保存先の `dist/` に `9.9.8-develop.gaaaaaaa`・`9.9.9-develop.gaaaaaaa` のフォルダがあり、前者の削除のみが誤りを投げる。`version` が `9.9.9-develop.gbbbbbbb`
         mock: '`fetchText`・一時フォルダの `storageDir`・`node:fs/promises` の `rm`（前者のフォルダのみ誤りを投げ、ほかは元の関数を呼ぶ）・`log`（記録する代役）'
         expected: '`ok` で、`log.warn` が 1 回呼ばれ、引数に `9.9.8-develop.gaaaaaaa` と誤りの文を持つ。`9.9.9-develop.gaaaaaaa` のフォルダは削除される'
+      - name: test_load_dist_renderer_when_stalled
+        case: 異常
+        summary: 上限まで応答が無い場合は、上限と設定のキーを理由にする
+        condition: 接続を受け付けて応答を返却しないサーバーを `distBase` にし、`limit` を 1 秒にする
+        mock: '`node:http` のサーバー・一時フォルダの `storageDir`'
+        expected: '`unavailable` で、`reason` が `1 秒以内に応答がありませんでした。待つ時間は設定 mdmark.timeouts.responseSec で変更できます`。保存先にファイルを残さない'
     refs:
       - to: IF-472-51
         item: constraints[対応の判定]
@@ -89,8 +95,13 @@ functions:
         item: constraints[バージョンと描く処理]
         type: requires
         when: 関数 `loadDistRenderer` を変えるときに、インターフェース定義『HTMLに書き出す』の制約「バージョンと描く処理」を守っているかを確認する。
+      - to: IF-472-15
+        item: constraints[応答の待ち]
+        type: requires
+        when: 関数 `loadDistRenderer` を変える際に、インターフェース定義『HTMLに書き出す』の制約「応答の待ち」を守っているかを確認する。
     callees:
       - MOD-472-92#functions[distUrl]
+      - MOD-1142-1#functions[withAbort]
 lead: 書き出しで使用する配布物の取得・保存・読み込みを受け持ち、書き出しで描く配布物の読み込み方を変えるときに参照する。
 tags:
   - name: topic:書き出し
@@ -98,6 +109,7 @@ tags:
   - name: tool:vscode
   - name: action:読み込み
   - name: topic:配布物
+  - name: topic:タイムアウト
 constants:
   - name: RELEASE_VERSION
     title: 保存した配布物を再利用するバージョン

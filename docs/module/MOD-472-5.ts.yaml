@@ -215,9 +215,9 @@ functions:
     is_async: true
     args:
       - name: options
-        type: '{ run: RunCommand; unit: string }'
+        type: '{ run: RunCommand; unit: string; timeoutMs?: number }'
         required: true
-        description: コマンドの実行と unit の名前
+        description: コマンドの実行・unit の名前・`run` に指定する上限（外側の待ちの残り時間。省くと `run` の上限のみ）
     returns:
       type: Promise<UnitState>
       description: unit の状態

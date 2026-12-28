@@ -6,6 +6,12 @@ files:
     related:
       - to: MOD-472-119
         type: implements
+  - path: module-limit.ts
+    description: ブラウザのモジュールの読み込みを待つ上限の既定と、ページ全体での変更を受け持ち、部品と外部ライブラリの読み込みの待ち方を変える際に参照する。
+    tags: [topic:タイムアウト, action:読み込み]
+    related:
+      - to: MOD-1142-2
+        type: implements
   - path: config-files.ts
     description: モジュール構成『ライブラリ本体 / 設定を重ねて読み込む』を受け持ち、端末の設定と上のフォルダの設定ファイルを探して重ね、設定の構造を検め、設定の読み込み方を変える際に参照する。
     tags: [topic:設定]
@@ -95,6 +101,12 @@ files:
     tags: [topic:cli, topic:書き出し, tool:svg]
     related:
       - to: MOD-472-365
+        type: implements
+  - path: cli/exec-file.ts
+    description: 子プロセスのコマンドを上限つきで実行し、上限を超えたら打ち切る処理を受け持ち、CLI とプラグインが実行するコマンドの待ち方を変える際に参照する。
+    tags: [topic:cli, topic:タイムアウト]
+    related:
+      - to: MOD-1142-3
         type: implements
   - path: cli/git.ts
     description: モジュール構成『ライブラリ本体 / CLI』のうち「比べる基準から変わったファイルの引き出し」を受け持ち、CLI のコマンドの振る舞いを変える際に参照する。
@@ -342,6 +354,12 @@ files:
       - to: MOD-472-223
         type: implements
       - to: CMP-472-34
+        type: implements
+  - path: shared/timeout.logic.ts
+    description: 待ちの上限の判定・時間切れの文・上限での打ち切りを受け持ち、外部の応答や処理の完了を待つ処理を変える際に参照する。
+    tags: [topic:タイムアウト]
+    related:
+      - to: MOD-1142-1
         type: implements
   - path: shared/clipboard.interact.ts
     description: モジュール構成『ライブラリ本体 / 記法の共通』のうち「クリップボードへ書き込む（表・行の URL・コードブロック・ファイルツリーが使用する）」を受け持ち、描いた文書での読者の操作を変える際に参照する。

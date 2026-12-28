@@ -31,7 +31,7 @@ functions:
     usecase: 共通
     role: エントリーポイント
     summary: サブコマンドを振り分け、結果の JSON を標準出力に 1 行書き、終了コードを返却する
-    description: まとめた `plugin/bin/setup.js` をエントリーポイントとして実行したときだけ `process.argv`・`process.env` で呼び、戻り値を終了コードにする（`import.meta.main`）
+    description: まとめた `plugin/bin/setup.js` をエントリーポイントとして実行したときだけ `process.argv`・`process.env` で呼び、戻り値を終了コードにする（`import.meta.main`）。`run` は、端末の設定の `serve.timeouts.commandSec`（端末の設定を読み込めない場合は既定。読み込めない理由はサブコマンドが出す）を指定した `createRunExternal` の戻り値にする
     scope: public
     is_async: true
     args:
@@ -72,9 +72,51 @@ functions:
       - to: IF-472-7
         type: requires
         when: 関数 `runSetup` を変えるときに、インターフェース定義『常駐サーバーを起動する』の入出力と制約を満たすかを確認する。
+  - name: createRunExternal
+    title: 外部のコマンドを実行する関数を作る
+    kind: 関数
+    container: src/plugin/setup/main.ts
+    usecase: 共通
+    role: 処理
+    summary: '`commandSec` を上限にしてコマンドを実行し、終了コードと標準出力を返却する `RunCommand` を返却する'
+    scope: internal
+    is_async: false
+    args:
+      - name: options
+        type: '{ commandSec: number }'
+        required: true
+        description: 実行 1 回の上限の秒数
+    returns:
+      type: RunCommand
+      description: コマンドの実行
+    process: |-
+      1. `execFile` を `killSignal: "SIGKILL"` で呼ぶ。`timeout` は `commandSec` と、呼ぶ側が指定した `timeoutMs` の短い方（1 ミリ秒以上）にする
+      2. 0 で終われば 0、0 以外で終わればその終了コード、見つからないコマンドと上限を超えたコマンドは 127 を返却する
+    unit_tests:
+      - name: test_create_run_external_when_timed_out
+        case: 異常
+        summary: 上限を超えたコマンドを強制終了し、0 以外を返却する
+        condition: '`commandSec` が 60 で、`SIGTERM` を無視して動き続けるスクリプトを `timeoutMs: 500` で実行する'
+        mock: 一時フォルダのスクリプト
+        expected: '`code` が 127 で、プロセスが残っていない'
+    refs:
+      - to: IF-472-7
+        item: constraints[待ち]
+        type: requires
+        when: 関数 `createRunExternal` を変える際に、インターフェース定義『常駐サーバーを起動する』の制約「待ち」を守っているかを確認する。
+      - to: IF-472-11
+        item: constraints[コマンドの待ち]
+        type: requires
+        when: 関数 `createRunExternal` を変える際に、インターフェース定義『端末の状態を調べる』の制約「コマンドの待ち」を守っているかを確認する。
 tags:
   - name: topic:セットアップ
     main: true
   - name: tool:claude-code
   - name: topic:設定
   - name: topic:cli
+  - name: topic:タイムアウト
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `createRunExternal` | execFile・外部のコマンド・上限 | 同じファイルの `runExternal`、`src/cli/exec-file.ts` の `execFileWithin` | 既存の `runExternal` を広げる（上限を受けて関数を作る）。`execFileWithin` は失敗を reject にし、終了コードを返却する `RunCommand` の契約と異なる |

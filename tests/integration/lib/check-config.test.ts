@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { readFile, writeFile } from "node:fs/promises";
+import { delimiter, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, inject, test } from "vitest";
 import type * as IndexModule from "../../../src/index.ts";
@@ -18,6 +18,7 @@ import {
 } from "../../unit/helpers/diagrams.ts";
 import { shopEr } from "../../unit/helpers/er.ts";
 import { plainText } from "../../unit/helpers/html.ts";
+import { placeStubbornCommand } from "../../unit/helpers/stalled.ts";
 import {
   BASE_TAG,
   createChangeTogetherDir,
@@ -435,6 +436,72 @@ test("test_error_when_base_unknown", async () => {
   expect(result.stderr).toContain("fetch-depth");
   expect(await snapshot(dir)).toEqual(before);
 });
+
+// 終わらない git を上限で強制終了し、上限と変更方法を出す（異常系（git が上限まで終わらない・終了コード 1））
+test("test_error_when_base_timed_out", async () => {
+  // 準備
+  const dir = await createChangeTogetherDir(createTempDir);
+  const configPath = join(dir, "mdmark.config.yaml");
+  await writeFile(
+    configPath,
+    `${await readFile(configPath, "utf8")}timeouts:\n  commandSec: 1\n`,
+  );
+  const before = await snapshot(dir);
+  const command = await placeStubbornCommand({
+    path: join(await createTempDir(), "git"),
+  });
+  // 実行
+  const result = await runCli({
+    args: ["check", "--base", BASE_TAG],
+    cwd: dir,
+    env: {
+      PATH: `${dirname(command.file)}${delimiter}${process.env["PATH"] ?? ""}`,
+    },
+  });
+  // 検証
+  expect(result.code).toBe(1);
+  expect(result.stderr).toContain(BASE_TAG);
+  expect(result.stderr).toContain("1 秒");
+  expect(result.stderr).toContain("timeouts.commandSec");
+  expect(result.stdout).not.toContain("missed_change_together");
+  await command.waitGone();
+  expect(await snapshot(dir)).toEqual(before);
+});
+
+// 待ちの上限の範囲外の値と、オブジェクトでない timeouts を schema のずれにする（正常系（待ちの上限の設定に誤りがある））
+test.each([
+  {
+    yaml: "timeouts:\n  moduleSec: 0\n",
+    where: "timeouts.moduleSec",
+    range: true,
+  },
+  {
+    yaml: "timeouts:\n  commandSec: 3601\n",
+    where: "timeouts.commandSec",
+    range: true,
+  },
+  { yaml: "timeouts: 60\n", where: "timeouts", range: false },
+])(
+  "test_normal_when_timeouts_invalid[$where]",
+  async ({ yaml, where, range }) => {
+    // 準備
+    const dir = await createCleanDir();
+    const configPath = join(dir, "mdmark.config.yaml");
+    await writeFile(configPath, `${await readFile(configPath, "utf8")}${yaml}`);
+    // 実行
+    const result = await runCli({ args: ["check"], cwd: dir });
+    // 検証
+    expect(result.code).toBe(1);
+    const drifts = linesOf(result.stdout).filter((line) =>
+      line.startsWith(`mdmark.config.yaml:${where}: schema:`),
+    );
+    expect(drifts).toHaveLength(1);
+    expect(linesOf(result.stdout).at(-1)).toBe("ずれ 1 件");
+    if (range) {
+      expect(drifts[0]).toContain("1〜3600");
+    }
+  },
+);
 
 // エイリアスの行とレコードのずれを出し、終了コード 1 で終わる（正常系（エイリアスにずれがある））
 test("test_normal_when_alias_drift", async () => {
@@ -2454,7 +2521,7 @@ test("test_normal_when_map_id_link_warned", async () => {
   const { page } = await browser.openHtml({ htmlFile: join(dir, "a.html") });
   // 書き出した HTML では class の名前が変わるため、役割で指す
   const warnings = page.locator('[role="note"]');
-  await expect.poll(() => warnings.count(), { timeout: 20_000 }).toBe(2);
+  await expect.poll(() => warnings.count()).toBe(2);
   const shown = (await warnings.allTextContents()).join("").replace(/\s+/g, "");
   for (const message of messages) {
     expect(shown).toContain(message.replace(/\s+/g, ""));

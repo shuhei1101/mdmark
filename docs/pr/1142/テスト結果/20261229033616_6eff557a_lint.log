@@ -1,0 +1,50 @@
+テスト実行方法の lint 層の全件実行を、2 つに分けて同時に実行した
+$ npm run lint
+
+> lint
+> biome check .
+
+
+$ npm run typecheck
+
+> typecheck
+> tsc --noEmit
+
+終了コード: 0
+
+$ npm --prefix vscode run typecheck
+
+> mdmark-vscode@0.4.4 typecheck
+> tsc --noEmit
+
+終了コード: 0
+
+$ npm run lint:py
+
+> lint:py
+> uv run ruff check && uv run ruff format --check
+
+All checks passed!
+156 files already formatted
+終了コード: 0
+
+$ npm run typecheck:py
+
+> typecheck:py
+> uv run basedpyright --baselinemode=lock
+
+0 errors, 0 warnings, 0 notes
+終了コード: 0
+
+$ actionlint
+終了コード: 0
+
+$ uses: の実在の検査
+ok: actions/cache@v4
+ok: actions/checkout@v4
+ok: actions/setup-node@v4
+ok: actions/upload-artifact@v4
+
+$ python -m ai_monitor.design_docs validate --root . --format json
+設計書の検証: 違反なし
+exit 0

@@ -1,4 +1,3 @@
-import { execFile, execFileSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
@@ -9,10 +8,14 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { promisify } from "node:util";
 import { build, type Metafile } from "esbuild";
+import { execFileWithin } from "../src/cli/exec-file.ts";
 import { releaseVersionOf } from "../src/cli/versions.ts";
 import { isRecord } from "../src/shared/narrow.logic.ts";
+import {
+  TimeoutError,
+  type TimeoutLimit,
+} from "../src/shared/timeout.logic.ts";
 import { FEATURE_DEFINITIONS } from "../src/syntax-definitions.ts";
 import { findBaselineViolations } from "./baseline.ts";
 import {
@@ -32,6 +35,7 @@ import {
   readLicenseBlock,
 } from "./bundle.ts";
 import { checkMigrations, versionTags } from "./migrations.ts";
+import { SCRIPT_COMMAND_LIMIT } from "./spawn.ts";
 
 // 埋めるバージョンが合うべき書式
 const VERSION_PATTERN = /^v\d+\.\d+\.\d+$/;
@@ -60,20 +64,29 @@ const DEVELOP_OPTION = "--develop";
 // 型定義を記載する tsc の設定
 const DECLARATION_TSCONFIG = "tsconfig.dist.json";
 
-const execFileAsync = promisify(execFile);
-
 /** バージョンの書式が違うときに投げる */
 export class VersionFormatError extends Error {}
 
-/** ビルドした作業ツリーの HEAD の短縮 SHA を返却する。参照できなければ投げる */
-const headShortSha = (root: string): string => {
+/** ビルドした作業ツリーの HEAD の短縮 SHA を返却する。参照できなければ投げ、時間切れは `TimeoutError` のまま投げる */
+const headShortSha = async ({
+  root,
+  limit,
+}: {
+  root: string;
+  limit: TimeoutLimit;
+}): Promise<string> => {
   try {
-    return execFileSync("git", ["rev-parse", "--short=7", "HEAD"], {
+    const { stdout } = await execFileWithin({
+      file: "git",
+      args: ["rev-parse", "--short=7", "HEAD"],
       cwd: root,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
-  } catch {
+      limit,
+    });
+    return stdout.trim();
+  } catch (error) {
+    if (error instanceof TimeoutError) {
+      throw error;
+    }
     throw new Error(
       `--develop のビルドで HEAD の commit を参照できない: ${root}（git の作業ツリーでビルドする）`,
     );
@@ -81,13 +94,16 @@ const headShortSha = (root: string): string => {
 };
 
 /** `--version` があればその値、無ければ `version.ini` の先頭行を返却し、書式を検査する。`--develop` があれば `+develop.{短縮 SHA}` を添える */
-export const resolveVersion = ({
+export const resolveVersion = async ({
   argv,
   root,
+  limit = SCRIPT_COMMAND_LIMIT,
 }: {
   argv: string[];
   root: string;
-}): string => {
+  /** `git rev-parse` の上限（単体テストで短くする） */
+  limit?: TimeoutLimit;
+}): Promise<string> => {
   const index = argv.indexOf(VERSION_OPTION);
   const version =
     index >= 0
@@ -101,7 +117,7 @@ export const resolveVersion = ({
     );
   }
   return argv.includes(DEVELOP_OPTION)
-    ? `${version}+develop.${headShortSha(root)}`
+    ? `${version}+develop.${await headShortSha({ root, limit })}`
     : version;
 };
 
@@ -131,15 +147,26 @@ export const writeThirdPartyLicenses = ({
   writeFileSync(join(root, outfile), blocks.join("\n\n"));
 };
 
-/** 作業ツリーの `tsc` を実行し、`src/index.ts` から辿れる型定義を `dist/` に書き込む。`tsc` が失敗したら、その出力を含む例外を投げる */
-export const emitDeclarations = async (root: string): Promise<void> => {
+/** 作業ツリーの `tsc` を実行し、`src/index.ts` から辿れる型定義を `dist/` に書き込む。`tsc` が失敗したら、その出力を含む例外を投げ、時間切れは `TimeoutError` のまま投げる */
+export const emitDeclarations = async ({
+  root,
+  limit = SCRIPT_COMMAND_LIMIT,
+}: {
+  root: string;
+  /** `tsc` の上限（単体テストで短くする） */
+  limit?: TimeoutLimit;
+}): Promise<void> => {
   try {
-    await execFileAsync(
-      join(root, "node_modules", ".bin", "tsc"),
-      ["--project", DECLARATION_TSCONFIG],
-      { cwd: root },
-    );
+    await execFileWithin({
+      file: join(root, "node_modules", ".bin", "tsc"),
+      args: ["--project", DECLARATION_TSCONFIG],
+      cwd: root,
+      limit,
+    });
   } catch (error) {
+    if (error instanceof TimeoutError) {
+      throw error;
+    }
     const stdout: unknown = isRecord(error) ? error["stdout"] : undefined;
     const stderr: unknown = isRecord(error) ? error["stderr"] : undefined;
     throw new Error(
@@ -268,7 +295,7 @@ export const unreleasedMigrationFolders = async ({
   scripts: readonly string[];
 }): Promise<string[]> => {
   const migrations = join(root, "migrations");
-  const released = new Set(await versionTags(root));
+  const released = new Set(await versionTags({ root }));
   return readdirSync(migrations, { withFileTypes: true })
     .filter(
       (entry) =>
@@ -415,7 +442,7 @@ export const buildDist = async ({
     // 失敗の理由は例外として返り、`main` が標準エラーに 1 回だけ出す
     logLevel: "silent",
   });
-  await emitDeclarations(root);
+  await emitDeclarations({ root });
   const outputs = Object.fromEntries(
     Object.entries(result.metafile.outputs).map(([path, output]) => [
       path,
@@ -548,7 +575,7 @@ export const main = async ({
   rmSync(distDir, { recursive: true, force: true });
   removePluginOutputs(root);
   try {
-    const version = resolveVersion({ argv, root });
+    const version = await resolveVersion({ argv, root });
     writeConfigFeatures(root);
     // 移行の手順の配置漏れは、配布物を書き込む前に止める
     const migrated = reportProblems(

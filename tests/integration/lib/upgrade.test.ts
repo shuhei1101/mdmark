@@ -19,6 +19,7 @@ import { main as buildMain } from "../../../scripts/build.ts";
 import type * as IndexModule from "../../../src/index.ts";
 import { failureOf } from "../../checked.ts";
 import { migrationsDirOf } from "../../migrations-dir.ts";
+import { LONG_TEST_TIMEOUT_MS } from "../../timeouts.ts";
 import { unchecked } from "../../unchecked.ts";
 import { shopEr } from "../../unit/helpers/er.ts";
 import {
@@ -33,6 +34,7 @@ import {
   RETIRED_ER_LINE,
   RETIRED_ER_REPORT_ITEMS,
 } from "../../unit/helpers/retired-er-document.ts";
+import { placeStubbornCommand } from "../../unit/helpers/stalled.ts";
 import { recordAt, valueAt } from "../../value-at.ts";
 import {
   type CliResult,
@@ -50,9 +52,6 @@ const REPO_ROOT = resolve(import.meta.dirname, "../../..");
 
 // 配布ファイル 1 つの上限（jsDelivr の 20MB）
 const MAX_BYTES = 20 * 1024 * 1024;
-
-// バージョンを埋めたパッケージをビルドする待つ上限（ミリ秒）
-const BUILD_TIMEOUT_MS = 180_000;
 
 const createTempDir = useTempDirs();
 
@@ -123,7 +122,7 @@ beforeAll(async () => {
   await buildPackage({ version: "v0.5.0" });
   await buildPackage({ version: "v0.4.0" });
   await buildPackage({ version: "v0.5.0", options: { develop: true } });
-}, BUILD_TIMEOUT_MS * 3);
+}, LONG_TEST_TIMEOUT_MS);
 
 afterAll(async () => {
   await Promise.all(
@@ -661,6 +660,46 @@ test("test_error_when_step_fails", async () => {
   const work = await readWork(dir);
   expect(work.config).toBe(OLD_CONFIG);
   expect(work.a).toBe(WORK_FILES["docs/a.md"]);
+});
+
+// 終わらないスクリプトを上限で強制終了し、前のバージョンで適用した分もコピーから戻す（異常系（スクリプトが上限まで終わらない・終了コード 1））
+test("test_error_when_step_timed_out", async () => {
+  // 準備
+  const pkg = packageOf("v0.5.0");
+  await setMigrations({
+    pkg,
+    files: migrationFiles({
+      stepsV050: [
+        "steps:",
+        "  - op: call",
+        "    description: 設定をスクリプトで修正する",
+        "    script: stall.mjs",
+        "    files: [config]",
+        "",
+      ].join("\n"),
+    }),
+  });
+  const command = await placeStubbornCommand({
+    path: join(pkg, "migrations", "v0.5.0", "stall.mjs"),
+  });
+  const config = `${OLD_CONFIG}timeouts:\n  commandSec: 1\n`;
+  const dir = await createWork(config);
+  // 実行
+  const result = await runUpgrade({ pkg, options: { cwd: dir } });
+  // 検証
+  expect(result.code).toBe(1);
+  const work = await readWork(dir);
+  expect(work.config).toBe(config);
+  expect(work.a).toBe(WORK_FILES["docs/a.md"]);
+  for (const text of [
+    "v0.5.0",
+    "設定をスクリプトで修正する",
+    "1 秒",
+    "timeouts.commandSec",
+  ]) {
+    expect(result.stderr).toContain(text);
+  }
+  await command.waitGone();
 });
 
 // 適用した後の点検でずれがあると、コピーから戻してずれを出す（異常系）

@@ -70,8 +70,8 @@ elements:
       - name: state
         value: '`loading`'
     position: 描く先を包む要素
-    description: 配布物を読み込んでいる間、文書の代わりに出す
-    visible_when: Webview に HTML を入れてから 1 秒経っても、最初の `rendered` を送信しておらず描けない理由も出ていないとき。`rendered` か描けない理由で削除する
+    description: registry の応答を待つ間と、配布物を読み込んでいる間、文書の代わりに出す
+    visible_when: パネルを開いてから（リロードした場合はリロードしてから）1 秒経っても、最初の `rendered` を送信しておらず描けない理由も出ていないとき。バージョンの決定後に HTML を入れ替えても、経過した時間を引き継ぐ。`rendered` か描けない理由で削除する
     reason: 1 秒未満で描き終えるときに読み込み中が一瞬だけ出てちらつかないようにする（計画書『VS Code 拡張機能』の読み込み中）
   - name: 描けない理由
     id: preview-error
@@ -83,7 +83,7 @@ elements:
       - name: version
         value: 読み込もうとしたバージョン（`versionUndecidable` では指定しない）
     position: 描く先を包む要素
-    description: 配布物を読み込めないときと、差分のパネルで読み込んだ配布物が差分の表示に対応しないとき、文書の代わりに理由と「リロード」を出す
+    description: 配布物を読み込めないときと、差分のパネルで読み込んだ配布物が差分の表示に対応しないとき、文書の代わりに理由と「リロード」を出す。配布物の応答が待ちの上限を超えた場合は `offline`、registry の応答が超えてバージョンを決められない場合は `versionUndecidable` の理由を出し、上限の秒数と設定のキーは出力チャネルに記載する
     visible_when: Webview が `loadFailed` を送信したときか、拡張機能がバージョンを決められず配布物を読み込まない HTML を入れたとき
     action: 「リロード」を押すと `reload` を送信する
     action_ref: IF-472-20#
@@ -141,3 +141,4 @@ tags:
   - name: topic:画面
   - name: action:拡大
   - name: action:縮小
+  - name: topic:タイムアウト

@@ -10,6 +10,7 @@ import {
 } from "../shared/layout-steps.logic.ts";
 import { isRecord } from "../shared/narrow.logic.ts";
 import { renderSyntaxWarning } from "../shared/syntax-warning.part.ts";
+import { configLimit, type TimeoutLimit } from "../shared/timeout.logic.ts";
 import { attachMapArchitecture } from "./architecture-view.ts";
 import { attachMapAxisGrid } from "./axis-grid-view.ts";
 import { attachMapC4 } from "./c4-view.ts";
@@ -490,6 +491,8 @@ export type MapHooks = {
   wheelZoom?: boolean | undefined;
   /** `mount` の `icons`。まとめていない名前の図のアイコンを先にここから探す */
   icons?: Record<string, MdmarkIconNode> | undefined;
+  /** まとめていない名前のアイコンの読み込みの上限。省くと 60 秒 */
+  moduleLimit?: TimeoutLimit | undefined;
   /** `mount` が指定する図の状態の記録。省くと `attachMap` ごとに空の記録を作る */
   states?: Map<string, Partial<MapState>> | undefined;
   /** 図を描く処理が例外を投げた範囲ごとに、全ての図を付けた後に 1 回呼ぶ。省くと、付けた操作を全て解除してから最初の例外を投げ直す（map の図のカスタム要素） */
@@ -674,9 +677,12 @@ type IconLookup = Promise<MdmarkIconNode | undefined | null>;
 const attachMapIcons = ({
   root,
   icons,
+  limit,
 }: {
   root: HTMLElement;
   icons: Record<string, MdmarkIconNode>;
+  /** 名前 1 つの読み込みの上限 */
+  limit: TimeoutLimit;
 }): (() => void) => {
   /** 片付けておらず、描いた図に残っていて、まだ形状を入れていない場所か */
   const writable = (element: HTMLElement): boolean =>
@@ -704,13 +710,19 @@ const attachMapIcons = ({
   const lookup = (name: string): IconLookup => {
     let found = lookups.get(name);
     if (found === undefined) {
-      found = findIconNode({ name, icons }).then((result) =>
-        result.node !== undefined
-          ? result.node
-          : result.notFound
-            ? undefined
-            : null,
-      );
+      found = findIconNode({ name, icons, limit }).then((result) => {
+        if (result.node !== undefined) {
+          return result.node;
+        }
+        if (result.notFound) {
+          return undefined;
+        }
+        console.error(
+          `mdmark: map の図のアイコンを読み込めません: ${name}`,
+          result.error,
+        );
+        return null;
+      });
       lookups.set(name, found);
     }
     return found;
@@ -721,10 +733,7 @@ const attachMapIcons = ({
     if (name === "" || element.childElementCount > 0) return;
     void lookup(name).then(async (node) => {
       if (!writable(element)) return;
-      if (node === null) {
-        console.error(`mdmark: map の図のアイコンを読み込めません: ${name}`);
-        return;
-      }
+      if (node === null) return;
       const shape = node ?? (await lookup(MAP_DEFAULT_ICON));
       if (!writable(element) || !shape) return;
       element.innerHTML = iconNodeSvg(shape);
@@ -782,7 +791,14 @@ export const attachMap = ({
     ranges.filter(isSequence),
   ])
     runLayoutSteps(targets.map((range) => guardRangeSteps({ context, range })));
-  context.destroyers.push(attachMapIcons({ root, icons: hooks.icons ?? {} }));
+  context.destroyers.push(
+    attachMapIcons({
+      root,
+      icons: hooks.icons ?? {},
+      limit:
+        hooks.moduleLimit ?? configLimit({ config: {}, name: "moduleSec" }),
+    }),
+  );
   const detach = (): void => {
     for (const destroy of context.destroyers.splice(0)) destroy();
   };

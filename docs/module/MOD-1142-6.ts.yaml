@@ -1,0 +1,52 @@
+id: MOD-1142-6
+visibility: internal
+title: ライブラリ本体 / 検査 / timeouts.ts
+lead: テスト 1 件・準備と片付け・条件の成立を待つ上限の値を受け持ち、テストの待ちの上限を変える場合に参照する。
+constants:
+  - name: TEST_TIMEOUT_MS
+    title: テスト 1 件の上限
+    container: tests/timeouts.ts
+    summary: '`vitest.config.ts` の全てのプロジェクトの `testTimeout` と `hookTimeout`、VS Code 拡張機能の mocha の `timeout` に使用するミリ秒'
+    value: '120000'
+  - name: LONG_TEST_TIMEOUT_MS
+    title: 長い処理を実行するテスト 1 件の上限
+    container: tests/timeouts.ts
+    summary: 配布物・拡張機能・プラグインのビルド、`.vsix` の作成、VS Code の取得を実行するテストと準備に、個別に指定するミリ秒
+    value: '600000'
+  - name: WAIT_TIMEOUT_MS
+    title: 条件の成立を待つ上限
+    container: tests/timeouts.ts
+    summary: '`vi.waitFor`・`vi.waitUntil`・`expect.poll`・Testing Library の `waitFor` の既定に使用するミリ秒'
+    value: '10000'
+notes:
+  テスト 1 件の上限の根拠: |-
+    過去の作業 PR の単体・結合テストのログ 2,112 件から、成功したテスト 1 件の所要時間の最大を実測にする。時間切れで打ち切られたテストは、所要時間が不明なため含めない。
+
+    | 対象 | 成功したテストの最大 | 上限 | 余裕 |
+    | --- | --- | --- | --- |
+    | ビルドを実行しないテスト（Node） | 28.3 秒 | 120 秒 | 約 4.2 倍 |
+    | ブラウザ・Storybook のテスト | 37.8 秒 | 120 秒 | 約 3.2 倍 |
+    | ビルドを実行するテスト | 194.0 秒 | 600 秒 | 約 3.1 倍 |
+
+    時間切れの記録（`Test timed out`）は 223 行ある。
+
+    | 当時の上限 | 行数 | 上限を決める際の扱い |
+    | --- | --- | --- |
+    | 15 秒・30 秒 | 205 | 原因の調査では、Node とブラウザの 2 つのプロジェクトが同時に起動し、1 つの親プロセスがモジュールの変換を取り合うことが主な原因だった。順に実行する構造に変更した後は、load average 41.5〜52.0 の全件実行 45 回で発生せず、`unit` のみの最大は 3.4 秒（ビルドのテストを除く）。変更後に残る記録は、クリックの完了待ちが 15 秒を超えた 1 テストのみ |
+    | 60〜200 秒 | 18 | 全てビルドを実行するテストで、10 月 24 日〜11 月 16 日の記録。12 月以降は発生せず、成功したテストの最大は 22.8 秒 |
+
+    規約『資源値の決め方』の長い処理の下限値（10 分）を全てのテストに適用すると、ハングした軽いテスト 1 件に 10 分待つ。軽いテストには、規約の「値の妥当性」に従い、実測に余裕を加えた 2 分を使用する。テストの中の条件の待ち（10 秒）を複数回含んでも収まる
+  個別の指定: |-
+    - 10 秒未満の `timeout` は削除し、既定を使用する。上限を超えることを確認するテストの短い値は残す
+    - 10 秒を超える `timeout` は、実測を根拠に記載したもののみ残す
+    - 固定時間の待機は、条件の確認に置き換え可能なものを置き換える。発生しないことを確認する待機は残し、理由をコメントに記載する
+    - VS Code 拡張機能のテストは、mocha の suite か test の `this.timeout(LONG_TEST_TIMEOUT_MS)` で個別に指定する
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `TEST_TIMEOUT_MS`・`LONG_TEST_TIMEOUT_MS`・`WAIT_TIMEOUT_MS` | testTimeout・BUILD_TIMEOUT_MS・上限 | テストごとの `BUILD_TIMEOUT_MS` などの定数、`vitest.config.ts` の `testTimeout` | 既存を広げる（共通の配置先へ移す）。値が箇所ごとに分かれているため 1 か所にまとめる |
+tags:
+  - name: topic:タイムアウト
+    main: true
+  - name: topic:テスト
+  - name: tool:vitest

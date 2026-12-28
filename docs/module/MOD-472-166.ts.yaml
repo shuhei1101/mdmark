@@ -143,10 +143,10 @@ functions:
     container: scripts/build.ts
     kind: 関数
     scope: public
-    summary: '`--develop` があれば、決めたバージョンに `git rev-parse --short=7 HEAD` の短縮 SHA を `+develop.{短縮 SHA}` で添える（HEAD を参照できなければ失敗）。バージョンは、`--version` があればその値、無ければ `version.ini` の先頭行を返却し、書式を検査する'
+    summary: '`--develop` があれば、決めたバージョンに `git rev-parse --short=7 HEAD` の短縮 SHA を `+develop.{短縮 SHA}` で添える（HEAD を参照できなければ失敗。`execFileWithin` で実行し、時間切れは `TimeoutError` のまま投げる）。バージョンは、`--version` があればその値、無ければ `version.ini` の先頭行を返却し、書式を検査する'
     args:
       - name: params
-        type: '{ argv: string[]; root: string }'
+        type: '{ argv: string[]; root: string; limit?: TimeoutLimit }'
         required: true
         description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
       - name: params.argv
@@ -155,13 +155,19 @@ functions:
       - name: params.root
         type: string
         description: '`version.ini` を配置したフォルダ'
+      - name: params.limit
+        type: TimeoutLimit
+        required: false
+        description: '`git rev-parse` の上限（省くと `SCRIPT_COMMAND_LIMIT`。単体テストで短くする）'
     returns:
-      type: string
+      type: Promise<string>
       description: 埋めるバージョン
     exceptions:
       - name: VersionFormatError
         condition: バージョンが `VERSION_PATTERN` に合わない
         message: 'バージョンの書式が違う: {バージョン}（v{MAJOR}.{MINOR}.{PATCH}）'
+      - name: TimeoutError
+        condition: '`git rev-parse` が上限までに終わらない'
     unit_tests:
       - name: test_resolve_version
         case: 正常
@@ -182,6 +188,16 @@ functions:
         mock: なし
         expected: '`VersionFormatError` を投げる'
         exception: VersionFormatError
+      - name: test_resolve_version_when_git_timed_out
+        case: 異常
+        summary: 終わらない git の時間切れを、上限の秒数を保って投げる
+        condition: '`--develop`、`limit` が 1 秒'
+        mock: '`PATH` の先頭に、動き続ける git の代役を配置する'
+        expected: '`TimeoutError` を投げ、メッセージに `1 秒` と `limit.key` を含む'
+        exception: TimeoutError
+    is_async: true
+    callees:
+      - MOD-1142-3#functions[execFileWithin]
   - name: buildDist
     title: 配布物を書き込む
     container: scripts/build.ts
@@ -449,12 +465,12 @@ functions:
     scope: public
     is_async: true
     summary: 作業ツリーの `node_modules/.bin/tsc` を `--project tsconfig.dist.json` で子プロセスとして実行し、`src/index.ts` から辿れる型定義を `dist/` に書き込む（`dist/index.d.ts` と、`src/` と同じ並びの `.d.ts`）
-    description: 'リポジトリの直下に配置する `tsconfig.dist.json` は `tsconfig.json` を継いで `noEmit: false`・`declaration: true`・`emitDeclarationOnly: true`・`rootDir: "src"`・`outDir: "dist"`・`files: ["src/index.ts"]` にする。型定義の import は `.ts` のまま残るが、TypeScript 7.0.2 の `moduleResolution` が `bundler` と `nodenext` の利用側で型検査が通ることを確認した（2026-10-14）。`tsc` が 0 以外で終われば、その出力を含む例外を投げる'
+    description: 'リポジトリの直下に配置する `tsconfig.dist.json` は `tsconfig.json` を継いで `noEmit: false`・`declaration: true`・`emitDeclarationOnly: true`・`rootDir: "src"`・`outDir: "dist"`・`files: ["src/index.ts"]` にする。型定義の import は `.ts` のまま残るが、TypeScript 7.0.2 の `moduleResolution` が `bundler` と `nodenext` の利用側で型検査が通ることを確認した（2026-10-14）。`tsc` は `execFileWithin` で実行する。0 以外で終われば、その出力を含む例外を投げ、時間切れは `TimeoutError` のまま投げる'
     args:
-      - name: root
-        type: string
+      - name: options
+        type: '{ root: string; limit?: TimeoutLimit }'
         required: true
-        description: 作業ツリーの場所
+        description: 作業ツリーの場所と、`tsc` の上限（省くと `SCRIPT_COMMAND_LIMIT`。単体テストで短くする）
     returns:
       type: Promise<void>
       description: 書き込み終えたら解決する
@@ -472,6 +488,14 @@ functions:
         condition: '`src/index.ts` が `export const x: number = "a"` を持つ'
         mock: なし
         expected: メッセージに `tsc` のエラーを含む例外
+      - name: test_emit_declarations_when_timed_out
+        case: 異常
+        summary: 終わらない tsc の時間切れを、上限の秒数を保って投げる
+        condition: '`limit` が 1 秒'
+        mock: 一時フォルダの `node_modules/.bin/tsc` に、動き続けるスクリプトを配置する
+        expected: '`TimeoutError` を投げ、メッセージに `1 秒` と `limit.key` を含む'
+    callees:
+      - MOD-1142-3#functions[execFileWithin]
   - name: unreleasedMigrationFolders
     title: 出していないバージョンの移行の手順のフォルダを選ぶ
     container: scripts/build.ts
@@ -552,3 +576,6 @@ tags:
   - name: topic:ライセンス
   - name: topic:図
   - name: tool:esbuild
+  - name: topic:タイムアウト
+notes:
+  子プロセスの上限: '`git rev-parse` と `tsc` は `execFileWithin`（`src/cli/exec-file.ts`）で実行し、上限は `SCRIPT_COMMAND_LIMIT`（`scripts/spawn.ts`）にする。`TimeoutError` は、HEAD を参照できない旨や `tsc` の失敗の文に置き換えず、そのまま投げる'

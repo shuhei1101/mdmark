@@ -2,27 +2,40 @@ import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
-import { env, type TextDocument, Uri, window, workspace } from "vscode";
+import {
+  env,
+  ProgressLocation,
+  type TextDocument,
+  Uri,
+  window,
+  workspace,
+} from "vscode";
 import { readFrontmatterValues } from "../../../src/cli/documents.ts";
 import { formatCheckIssue } from "../../../src/cli/issues.ts";
+import { VERSION_PATTERN } from "../../../src/cli/versions.ts";
 import type { MdmarkAlias } from "../../../src/knowledge/aliases.ts";
 import { readFrontmatterMetadata } from "../../../src/knowledge/references.ts";
+import {
+  configLimit,
+  type TimeoutLimit,
+} from "../../../src/shared/timeout.logic.ts";
 import type { PreviewConfig } from "../config.ts";
 import { applyColorTheme, isFile, loadConfig } from "../config.ts";
 import { type ExtensionDeps, LAST_VERSION_KEY } from "../deps.ts";
 import { bundleExtensions } from "../extensions-bundle.ts";
+import { startSlowProgress } from "../loading.ts";
 import { distUrl } from "../preview/html.ts";
 import { readIncludes } from "../preview/includes.ts";
-import { readSettings } from "../settings.ts";
 import {
-  decideVersion,
-  fetchDistTags,
-  REGISTRY_TIMEOUT_MS,
-} from "../version.ts";
+  type PreviewSettings,
+  readSettings,
+  responseLimit,
+} from "../settings.ts";
+import { decideVersion, fetchDistTags, registryLimit } from "../version.ts";
 import { baseDirOf } from "../workspace.ts";
 import { loadDistRenderer } from "./dist.ts";
 import { embedLocalLibraries, embedLocalSyntax } from "./embed.ts";
-import { buildExportHtml, resolveExportPath } from "./html.ts";
+import { buildExportHtml, printWaitSec, resolveExportPath } from "./html.ts";
 import { writeFileAtomically } from "./write.ts";
 
 /** 書き出す HTML の文書のキー。Markdown を含むワークスペースのフォルダからの相対パスを `/` 区切りにした値で、ワークスペースの外ならファイル名 */
@@ -126,7 +139,11 @@ const embedExportLibraries = async ({
     ...rest
   } = loaded;
   const bundle = (paths: string[]) =>
-    bundleExtensions({ paths, extensionPath: deps.context.extensionPath });
+    bundleExtensions({
+      paths,
+      extensionPath: deps.context.extensionPath,
+      limit: configLimit({ config: loaded, name: "moduleSec" }),
+    });
   // 相対パスは重ねる前に絶対パスにしてある
   const embedded = await embedLocalLibraries({
     markdown: document.getText(),
@@ -196,15 +213,19 @@ const readThemeCss = async ({
 /** `extensions` をまとめる。まとめられない拡張はログに出して除く */
 const bundleExportExtensions = async ({
   paths,
+  limit,
   deps,
 }: {
   paths: string[];
+  /** URL の取得 1 回の上限 */
+  limit: TimeoutLimit;
   deps: ExtensionDeps;
 }): Promise<string[]> => {
   const extensions: string[] = [];
   for (const result of await bundleExtensions({
     paths,
     extensionPath: deps.context.extensionPath,
+    limit,
   })) {
     if ("error" in result) {
       deps.log.warn("拡張をまとめられない", result.path, result.error);
@@ -253,12 +274,102 @@ const readExportConfig = async ({
   return {
     config,
     themeCss: await readThemeCss({ theme: load.theme, log: deps.log }),
-    extensions: await bundleExportExtensions({ paths: load.extensions, deps }),
+    extensions: await bundleExportExtensions({
+      paths: load.extensions,
+      limit: configLimit({ config: load.config, name: "moduleSec" }),
+      deps,
+    }),
     importMap,
     aliases: load.aliases,
     includeRoot:
       load.nearest === undefined ? markdownDir : dirname(load.nearest),
   };
+};
+
+/** 応答を待つ間の進捗の通知。1 秒経っても終わらない場合のみ出す */
+const startLoadingProgress = () =>
+  startSlowProgress({
+    show: (done) =>
+      window.withProgress(
+        {
+          location: ProgressLocation.Notification,
+          title: "mdmark を読み込んでいます",
+          cancellable: false,
+        },
+        () => done,
+      ),
+  });
+
+/** 書き出しに使用する、決めたバージョン・重ねた設定・配布物の描く処理 */
+type ExportSource =
+  | { kind: "undecidable" }
+  | {
+      kind: "loaded";
+      version: string;
+      exported: Awaited<ReturnType<typeof readExportConfig>>;
+      renderer: Awaited<ReturnType<typeof loadDistRenderer>>;
+    };
+
+/** 読み込むバージョンを決め、設定と、決めたバージョンの配布物の描く処理を読み込む。応答を待つ間の進捗の通知は、終わるか失敗したら閉じてから返却する */
+const loadExportSource = async ({
+  document,
+  settings,
+  deps,
+}: {
+  document: TextDocument;
+  settings: PreviewSettings;
+  deps: ExtensionDeps;
+}): Promise<ExportSource> => {
+  const { log } = deps;
+  const lastVersion = deps.context.globalState.get<string>(LAST_VERSION_KEY);
+  // registry を照会しない場合は、配布物の読み込みから待ち始める
+  let progress = VERSION_PATTERN.test(settings.version)
+    ? undefined
+    : startLoadingProgress();
+  try {
+    const decision = await decideVersion({
+      setting: settings.version,
+      lastVersion,
+      fetchDistTags: () =>
+        fetchDistTags({
+          url: deps.registryUrl,
+          limit: registryLimit({
+            setting: settings.version,
+            lastVersion,
+            timeouts: settings.timeouts,
+          }),
+          fetch: globalThis.fetch,
+          log,
+        }),
+      log,
+    });
+    if (decision.kind === "undecidable") {
+      return decision;
+    }
+    if (decision.lastVersion !== undefined) {
+      await deps.context.globalState.update(
+        LAST_VERSION_KEY,
+        decision.lastVersion,
+      );
+    }
+    const { version } = decision;
+    const exported = await readExportConfig({
+      document,
+      configPath: settings.configPath,
+      deps,
+    });
+    progress ??= startLoadingProgress();
+    const renderer = await loadDistRenderer({
+      version,
+      storageDir: deps.context.globalStorageUri.fsPath,
+      distBase: deps.distBase,
+      limit: responseLimit(settings.timeouts),
+      log,
+    });
+    return { kind: "loaded", version, exported, renderer };
+  } finally {
+    await progress?.finish();
+  }
 };
 
 /** Markdown を HTML に書き出し、`mode` に合わせて通知するか開く。書き出した HTML の `Uri` を返却する。書き出せなかったときは `undefined` */
@@ -277,36 +388,14 @@ export const exportMarkdown = async ({
   const { log } = deps;
   const configuration = workspace.getConfiguration("mdmark", document.uri);
   const settings = readSettings((key) => configuration.get(key));
-  // 読み込むバージョンを決める
-  const decision = await decideVersion({
-    setting: settings.version,
-    lastVersion: deps.context.globalState.get<string>(LAST_VERSION_KEY),
-    fetchDistTags: () =>
-      fetchDistTags({
-        url: deps.registryUrl,
-        timeoutMs: REGISTRY_TIMEOUT_MS,
-        fetch: globalThis.fetch,
-        log,
-      }),
-    log,
-  });
-  if (decision.kind === "undecidable") {
+  const source = await loadExportSource({ document, settings, deps });
+  if (source.kind === "undecidable") {
     await window.showErrorMessage(
       "HTML を書き出せませんでした。読み込む mdmark のバージョンを決められません。ネットワークにつながっているかを確認してから、もう一度実行してください。",
     );
     return undefined;
   }
-  if (decision.lastVersion !== undefined) {
-    await deps.context.globalState.update(
-      LAST_VERSION_KEY,
-      decision.lastVersion,
-    );
-  }
-  const exported = await readExportConfig({
-    document,
-    configPath: settings.configPath,
-    deps,
-  });
+  const { version, exported, renderer } = source;
   const config = applyColorTheme({
     config: exported.config,
     colorTheme: settings.colorTheme,
@@ -319,24 +408,17 @@ export const exportMarkdown = async ({
     workspaceDir: baseDirOf(document.uri),
   });
   const markdown = document.getText();
-  // 決めたバージョンの配布物の描く処理で、全文を描いた結果と純粋な Markdown にする
-  const renderer = await loadDistRenderer({
-    version: decision.version,
-    storageDir: deps.context.globalStorageUri.fsPath,
-    distBase: deps.distBase,
-    log: deps.log,
-  });
   if (renderer.kind === "unavailable") {
-    log.error("配布物を取得できない", decision.version, renderer.reason);
+    log.error("配布物を取得できない", version, renderer.reason);
     await window.showErrorMessage(
-      `HTML を書き出せませんでした。mdmark ${decision.version} の配布物を取得できません（${renderer.reason}）。ネットワークにつながっているかを確認してから、もう一度実行してください。`,
+      `HTML を書き出せませんでした。mdmark ${version} の配布物を取得できません（${renderer.reason}）。ネットワークにつながっているかを確認してから、もう一度実行してください。`,
     );
     return undefined;
   }
   if (renderer.kind === "unsupported") {
-    log.error("描いた HTML から起動できないバージョン", decision.version);
+    log.error("描いた HTML から起動できないバージョン", version);
     await window.showErrorMessage(
-      `HTML を書き出せませんでした。mdmark ${decision.version} はこの書き出しに対応していません。設定 mdmark.version を latest か、より新しいバージョンに修正してください。`,
+      `HTML を書き出せませんでした。mdmark ${version} はこの書き出しに対応していません。設定 mdmark.version を latest か、より新しいバージョンに修正してください。`,
     );
     return undefined;
   }
@@ -365,16 +447,24 @@ export const exportMarkdown = async ({
     title: exportTitle({ markdownPath, markdown }),
     distJs: distUrl({
       base: deps.distBase,
-      version: decision.version,
+      version,
       file: "index.js",
     }),
     distCss: distUrl({
       base: deps.distBase,
-      version: decision.version,
+      version,
       file: "index.css",
     }),
     baseHref: `${pathToFileURL(dirname(markdownPath)).href}/`,
-    print: mode === "print",
+    print:
+      mode === "print"
+        ? {
+            waitSec: printWaitSec({
+              printSec: settings.timeouts.printSec,
+              config,
+            }),
+          }
+        : undefined,
     themeCss: exported.themeCss,
     extensions: exported.extensions,
     importMap: exported.importMap,
@@ -391,7 +481,7 @@ export const exportMarkdown = async ({
     );
     return undefined;
   }
-  log.info("HTML を書き出した", path, decision.version, mode);
+  log.info("HTML を書き出した", path, version, mode);
   const uri = Uri.file(path);
   if (mode === "export") {
     // 通知の応答は待たずに返却する

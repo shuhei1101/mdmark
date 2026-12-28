@@ -246,6 +246,38 @@ scenarios:
       - 見出しと段落のほかの本文が描かれている
       - 文書に、Lucide のアイコンを読み込めないことを記載した通知ブロックが 1 つだけある（アイコンの数だけ並べない）
     test: test_error_when_lucide_unavailable
+  - name: 異常シナリオ（外部ライブラリの応答が上限まで返らない）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ。設定で、モジュールの読み込みを待つ上限を短くする
+      - name: 外部ライブラリのマーカーを持つ Markdown
+        description: 正常シナリオと同じ文書
+      - name: Mock
+        description: 外部ライブラリの代役は、上限を過ぎてからモジュールを返却する。ほかは正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        participant X as 外部ライブラリ
+        P->>M: 設定と Markdown を指定して描かせる
+        M->>X: モジュールを要求
+        M-->>P: マーカーの場所に読み込み中のブロック、ほかは本文を描く
+        X--xM: 上限まで応答なし
+        M-->>P: 読み込み中のブロックを通知ブロックに替える
+        P-->>U: 通知ブロックと本文を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 設定した上限を過ぎると、マーカーの場所の読み込み中のブロックが通知ブロックに替わる
+      - 上限を過ぎる前から、マーカーの前後の段落が描かれている
+      - 代役が遅れてモジュールを返却しても、通知ブロックのまま変わらない
+      - ブラウザのコンソールに、上限の時間と、上限を変更する設定のキーが記録される
+    test: test_error_when_library_stalled
 lead: mdmark が、文書に外部ライブラリを使用するマーカーがあるときだけ、バージョンを固定した URL からそのモジュールを読み込む。読み込めない箇所には通知ブロックを出し、ほかの本文は描く。
 primary_actor: mdmark を使用するアプリのページ
 stakeholders:
@@ -257,9 +289,10 @@ trigger: 利用側のページが、外部ライブラリを使用するマー�
 preconditions:
   - ページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込んでいる
 success_guarantee: 文書が使用する外部ライブラリだけが読み込まれ、マーカーの場所に描かれる。
-minimal_guarantee: 外部ライブラリを読み込めなくても、その場所に通知ブロックが出て、ほかの本文は描かれる。引数が JSON のオブジェクトでないマーカーの場所には、移行を案内する記載の警告が出る。
+minimal_guarantee: 外部ライブラリを読み込めなくても、応答が上限まで返らなくても、その場所に通知ブロックが出て、ほかの本文は描かれる。引数が JSON のオブジェクトでないマーカーの場所には、移行を案内する記載の警告が出る。
 test_file: tests/e2e/単一ユースケース/外部ライブラリを使用するときだけ読み込む.spec.ts
 tags:
   - name: topic:ライブラリ
     main: true
   - name: action:読み込み
+  - name: topic:タイムアウト

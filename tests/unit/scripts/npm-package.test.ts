@@ -501,6 +501,69 @@ test("test_wait_for_published_version_when_error", async () => {
   ).rejects.toThrow("500");
 });
 
+/** 照会が受けた上限を記録し、1 回目は時間切れになり、2 回目は公開済みのバージョンを返却する registry と時計の代役を作る */
+const createStalledRegistry = async () => {
+  const { TimeoutError } = await import("../../../src/shared/timeout.logic.ts");
+  let clock = 0;
+  const timeouts: Array<number | undefined> = [];
+  return {
+    timeouts,
+    options: {
+      registry: "http://127.0.0.1:1/",
+      version: "0.0.2",
+      intervalMs: 30000,
+      fetchJson: ({ timeoutMs }: { timeoutMs?: number }) => {
+        timeouts.push(timeoutMs);
+        if (timeouts.length === 1) {
+          clock += timeoutMs ?? 0;
+          return Promise.reject(
+            new TimeoutError({ limit: { sec: 60, key: "FETCH_TIMEOUT_MS" } }),
+          );
+        }
+        return Promise.resolve({
+          status: 200,
+          body: { versions: { "0.0.2": {} } },
+        });
+      },
+      sleep: (ms: number) => {
+        clock += ms;
+        return Promise.resolve();
+      },
+      now: () => clock,
+    },
+  };
+};
+
+// 照会 1 回の上限が外側の残り時間を超えず、時間切れの照会の後も上限まで続ける（異常系）
+test("test_wait_for_published_version_when_stalled", async () => {
+  // 準備
+  const { waitForPublishedVersion } = await loadPackage();
+  const { options, timeouts } = await createStalledRegistry();
+  // 実行
+  const visible = await waitForPublishedVersion({
+    ...options,
+    timeoutMs: 120000,
+  });
+  // 検証
+  expect(visible).toBe(true);
+  expect(timeouts).toEqual([60000, 30000]);
+});
+
+// 残り時間が無い場合は照会しない（異常系）
+test("test_wait_for_published_version_when_no_time_left", async () => {
+  // 準備
+  const { waitForPublishedVersion } = await loadPackage();
+  const { options, timeouts } = await createStalledRegistry();
+  // 実行
+  const visible = await waitForPublishedVersion({
+    ...options,
+    timeoutMs: 90000,
+  });
+  // 検証
+  expect(visible).toBe(false);
+  expect(timeouts).toHaveLength(1);
+});
+
 /** サイトの設定の見本（コメントと他のキーを持つ） */
 const SITE_CONFIG = `# GitHub Pages 用 Jekyll 設定
 title: mdmark

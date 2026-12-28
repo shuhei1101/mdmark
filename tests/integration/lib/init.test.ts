@@ -17,6 +17,7 @@ import { parse } from "yaml";
 import { main as buildMain } from "../../../scripts/build.ts";
 import { validateConfig } from "../../../src/cli/config.ts";
 import { normalizeIndex } from "../../../src/knowledge/index-shape.ts";
+import { LONG_TEST_TIMEOUT_MS } from "../../timeouts.ts";
 import { valueAt } from "../../value-at.ts";
 import { linesOf, runCli, useTempDirs, writeFiles } from "../cli.ts";
 import { copyPluginInputs, writeRootPackageJson } from "../plugin-inputs.ts";
@@ -202,9 +203,6 @@ test("test_error_when_unwritable", async () => {
 // リポジトリの直下
 const REPO_ROOT = resolve(import.meta.dirname, "../../..");
 
-// develop のビルドを待つ上限（ミリ秒。upgrade の結合テストのビルドの上限と同じ）
-const DEVELOP_BUILD_TIMEOUT_MS = 180_000;
-
 /** 作業ツリーを git の一時フォルダへ写して commit し、`--develop` でビルドしたパッケージの直下を返却する */
 const buildDevelopPackage = async (): Promise<string> => {
   const root = await mkdtemp(join(tmpdir(), "mdmark-integration-init-"));
@@ -249,7 +247,7 @@ const buildDevelopPackage = async (): Promise<string> => {
 
 // develop のビルドの CLI は、設定の version を develop にして配置する（正常系（develop のビルドの CLI））
 test("test_normal_when_cli_built_from_develop", {
-  timeout: DEVELOP_BUILD_TIMEOUT_MS,
+  timeout: LONG_TEST_TIMEOUT_MS,
 }, async () => {
   // 準備
   const pkg = await buildDevelopPackage();

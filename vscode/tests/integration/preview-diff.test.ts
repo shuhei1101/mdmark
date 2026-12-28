@@ -24,6 +24,7 @@ import {
   settledStart,
   sleep,
   waitFor,
+  waitForQuiet,
   waitForRendered,
   watchChildProcesses,
   writeFixture,
@@ -322,6 +323,7 @@ suite("差分ビューの変更をプレビューで確認する", () => {
         message: "再描画されない",
       },
     });
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(600);
     const sent = renders(record).slice(before);
     assert.strictEqual(sent.length, 1);
@@ -341,15 +343,13 @@ suite("差分ビューの変更をプレビューで確認する", () => {
   });
 
   // 差分のパネルは変更後の側のエディタと合わせ、削除したブロックを飛ばしてその行のブロックを先頭に配置する
-  test("test_normal_when_diff_preview", async function () {
-    // 長い文書の差分の描画と、先頭の行が止まるまでの待ちに時間がかかる
-    this.timeout(60000);
+  test("test_normal_when_diff_preview", async () => {
     // 準備
     const after = longDocument(true);
     const view = await createDiffRepo({ before: longDocument(false), after });
     const record = await openWorkingTreePreview(view);
     await waitForBlocks(DELETED);
-    await sleep(500);
+    await waitForQuiet(record);
     const editor = modifiedEditor(view.modified);
     const heading = after.split("\n").indexOf("## セクション 8");
     const scrolls = () =>

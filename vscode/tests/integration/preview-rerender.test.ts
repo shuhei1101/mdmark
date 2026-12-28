@@ -42,6 +42,7 @@ import {
   settledStart,
   sleep,
   waitFor,
+  waitForQuiet,
   waitForRendered,
   workspaceDir,
   writeFixture,
@@ -122,7 +123,7 @@ const scrollPreviewTo = async ({
     },
   });
   // スクロールの通知で見えている先頭の行を保存し終えるまで待つ
-  await sleep(500);
+  await waitForQuiet(record);
   const top = await headingTop("見出し A");
   assert.ok(top !== undefined, "見出し A が無い");
   return top;
@@ -267,7 +268,7 @@ const openTwoFolders = async (): Promise<{
   await vscode.commands.executeCommand("mdmark.openPreviewToSide");
   const record = lastPanel();
   await waitForRendered({ record });
-  await sleep(500);
+  await waitForQuiet(record);
   return { a, b, bStart, record };
 };
 
@@ -423,6 +424,7 @@ suite("プレビューを再描画する", () => {
     try {
       for (const text of ["# 見出し 1", "# 見出し 2", "# 見出し 3"]) {
         await replaceFirstLine({ editor, text });
+        // 続けて入力する間隔を空ける
         await sleep(100);
       }
     } finally {
@@ -430,6 +432,7 @@ suite("プレビューを再描画する", () => {
     }
     // 検証
     await waitFor({ condition: () => renders(record).length > before });
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(600);
     const sent = renders(record).slice(before);
     assert.strictEqual(sent.length, 1);
@@ -455,6 +458,7 @@ suite("プレビューを再描画する", () => {
     const before = renders(record).length;
     // 実行・検証: 保存する前は送信しない
     await replaceFirstLine({ editor, text: "# 書き換えた見出し" });
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(700);
     assert.strictEqual(renders(record).length, before);
     // 保存すると 1 回送る
@@ -710,6 +714,7 @@ suite("プレビューを再描画する", () => {
       vscode.Uri.file(join(workspaceDir(), "docs/other.md")),
     );
     await other.save();
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(700);
     // 検証
     assert.strictEqual(renders(record).length, before);
@@ -758,16 +763,14 @@ suite("プレビューを再描画する", () => {
   });
 
   // 背面の間は送信せず、ready を受けて最後の全文を送信し、再作成した Webview を背面に回す前の位置へ戻す
-  test("test_normal_when_revealed", async function () {
-    // 長い文書の描画と、スクロールが止まるまでの待ちに時間がかかる
-    this.timeout(60000);
+  test("test_normal_when_revealed", async () => {
     // 準備: 左の列のエディタと右の列のプレビューで長い文書を開き、プレビューを見えている範囲の先頭が見出し A の途中に該当するまでスクロールして位置を記録する
     await writeFixture({ relative: "long.md", content: longMarkdown() });
     const editor = await openMarkdown("long.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
     await waitForRendered({ record });
-    await sleep(500);
+    await waitForQuiet(record);
     const savedTop = await scrollPreviewTo({ record, line: WITHIN_HEADING_A });
     await assertWithinHeadingA(savedTop);
     // 右の列で別の Markdown を開き、プレビューのパネルをその後ろに回す
@@ -776,8 +779,10 @@ suite("プレビューを再描画する", () => {
     // 実行: 背面の間に、エディタのスクロールを動かさずに見出し B を 3 回書き換える
     for (const text of ["## 見出し B 1", "## 見出し B 2", "## 見出し B 3"]) {
       await replaceLine({ editor, line: HEADING_B_LINE, text });
+      // 続けて入力する間隔を空ける
       await sleep(100);
     }
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(700);
     assert.strictEqual(renders(record).length, before);
     const editorStart = editor.visibleRanges[0]?.start.line;
@@ -818,9 +823,7 @@ suite("プレビューを再描画する", () => {
   });
 
   // 差分のパネルも、再作成した Webview を背面に回す前の位置へ戻す
-  test("test_normal_when_diff_revealed", async function () {
-    // 長い文書の差分の描画と、スクロールが止まるまでの待ちに時間がかかる
-    this.timeout(60000);
+  test("test_normal_when_diff_revealed", async () => {
     // 準備: 最初の段落だけを書き換えた長い文書の差分ビューから差分のプレビューを開き、見えている範囲の先頭が見出し A の途中に該当するまでスクロールして位置を記録する
     const dir = await createRepo({
       name: "diff-repo-revealed",
@@ -846,7 +849,7 @@ suite("プレビューを再描画する", () => {
         (await inspect({ selector: ".mdmark-diff-block" })).length > 0,
       options: { message: "差分のブロックが出ない" },
     });
-    await sleep(500);
+    await waitForQuiet(record);
     const savedTop = await scrollPreviewTo({ record, line: WITHIN_HEADING_A });
     await assertWithinHeadingA(savedTop);
     // 同じ列で別の Markdown を開き、差分のパネルをその後ろに回す
@@ -875,9 +878,7 @@ suite("プレビューを再描画する", () => {
   });
 
   // アクティブなエディタを別のフォルダの Markdown に替えると、その文書のフォルダを <base> にした HTML をもう一度入れて、その文書と設定で描き、エディタの見えている行へ合わせる
-  test("test_normal_when_editor_switched", async function () {
-    // 長い文書の描画と、スクロールが止まるまでの待ちに時間がかかる
-    this.timeout(60000);
+  test("test_normal_when_editor_switched", async () => {
     // 準備
     const { b, bStart: start, record } = await openTwoFolders();
     const sentBefore = record.sent.length;
@@ -897,8 +898,9 @@ suite("プレビューを再描画する", () => {
     assert.deepStrictEqual(render.config.features, { callout: false });
     assert.strictEqual(recordedPanels().length, 1);
     assert.strictEqual(record.panel.title, "プレビュー b.md");
-    // フォルダの設定と HTML の入れ替えの間に待ちを挟まない（挟むと、読み込み直された前の HTML に b.md を描く）
-    assert.deepStrictEqual(updates, ["options", "html", "wait"]);
+    // 始めに、registry の応答を待つ間の HTML に入れ替える
+    // 続くフォルダの設定と HTML の入れ替えの間には待ちを挟まない（挟むと、読み込み直された前の HTML に b.md を描く）
+    assert.deepStrictEqual(updates, ["html", "options", "html", "wait"]);
     assert.ok(
       record.received
         .slice(receivedBefore)
@@ -954,6 +956,7 @@ suite("プレビューを再描画する", () => {
     const before = renders(record).length;
     // 実行
     await openMarkdown("notes.txt");
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(700);
     // 検証
     assert.strictEqual(renders(record).length, before);
@@ -1031,14 +1034,14 @@ suite("プレビューを再描画する", () => {
         vscode.window.activeTextEditor?.document.uri.scheme === "git",
       options: { message: "変更前の側にフォーカスが移らない" },
     });
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(700);
     // 検証
     assert.strictEqual(renders(record).length, before);
   });
 
   // パネルが背面の間にアクティブなエディタを替えると、表に戻したときに替えた文書を描き、替えた先のエディタの行へ合わせる
-  test("test_normal_when_switched_while_hidden", async function () {
-    this.timeout(60000);
+  test("test_normal_when_switched_while_hidden", async () => {
     // 準備: プレビューを a.md の 3 番目のセクションまでスクロールしてから、右の列で notes.txt を開いてパネルを背面に回す
     const { b, bStart: start, record } = await openTwoFolders();
     await record.postRaw({ type: "scrollToLine", line: sectionLine({ n: 3 }) });
@@ -1049,11 +1052,12 @@ suite("プレビューを再描画する", () => {
       },
     });
     // スクロールの通知で見えている先頭の行を保存し終えるまで待つ
-    await sleep(500);
+    await waitForQuiet(record);
     await hidePanel(record);
     // 実行: 左の列で b.md のタブを選ぶ
     const before = renders(record).length;
     await selectTab({ editor: b, start });
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(700);
     // 検証: 背面の間は送信しない
     assert.strictEqual(renders(record).length, before);
@@ -1081,8 +1085,7 @@ suite("プレビューを再描画する", () => {
   });
 
   // アクティブなエディタを同じフォルダの別の Markdown に替えると、HTML を入れずに render だけで描き、エディタの見えている行へ合わせる
-  test("test_normal_when_editor_switched_in_same_folder", async function () {
-    this.timeout(60000);
+  test("test_normal_when_editor_switched_in_same_folder", async () => {
     // 準備
     const cMarkdown = sectionLines("C セクション").join("\n");
     await writeFixture({
@@ -1096,7 +1099,7 @@ suite("プレビューを再描画する", () => {
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
     await waitForRendered({ record });
-    await sleep(500);
+    await waitForQuiet(record);
     const sentBefore = record.sent.length;
     const receivedBefore = record.received.length;
     // 実行
@@ -1134,8 +1137,7 @@ suite("プレビューを再描画する", () => {
   });
 
   // Markdown の uri を文書のキーにして描き、別の Markdown へ切り替えて戻ると、読者が変えた部品の状態で描く
-  test("test_normal_when_switched_back", async function () {
-    this.timeout(60000);
+  test("test_normal_when_switched_back", async () => {
     // 準備
     const doc = (title: string) =>
       [
@@ -1300,6 +1302,7 @@ suite("プレビューを再描画する", () => {
       error?.type === "configError" ? error.path : "",
       "mdmark.config.yaml",
     );
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(500);
     assert.strictEqual(renders(record).length, before);
     await waitFor({
@@ -1460,9 +1463,7 @@ suite("プレビューを再描画する", () => {
   });
 
   // アクティブなエディタの Markdown へ替える処理が失敗すると、ログに出力し、同じ Markdown へ戻ったときも替える処理をやり直す
-  test("test_error_when_switch_fails", async function () {
-    // HTML の入れ直しを 3 回待つ
-    this.timeout(60000);
+  test("test_error_when_switch_fails", async () => {
     // 準備
     await writeFixture({ relative: "a.md", content: "# A の文書\n" });
     await writeFixture({ relative: "docs/b.md", content: "# B の文書\n" });
@@ -1493,6 +1494,7 @@ suite("プレビューを再描画する", () => {
     restoreHtml();
     // 実行: Markdown でないエディタへ移る
     await openMarkdown("notes.txt");
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(700);
     // 検証
     assert.strictEqual(record.panel.title, "プレビュー b.md");

@@ -14,6 +14,9 @@ import { tmpdir } from "node:os";
 import { join, relative, resolve, sep } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import type { Logger } from "../../../../../vscode/src/log.ts";
+import { LONG_TEST_TIMEOUT_MS } from "../../../../timeouts.ts";
+import { LONG_LIMIT } from "../../../helpers/limits.ts";
+import { startStalledServer } from "../../../helpers/stalled.ts";
 
 // フォルダの削除の失敗を再現できるようにする（既定は実際の処理を呼ぶ）
 vi.mock("node:fs/promises", async (importOriginal) => {
@@ -34,8 +37,6 @@ const VERSION = "9.9.9";
 const DEVELOP = "9.9.9-develop.g1234567";
 /** `vscode/` の複製から除外する、依存と生成物・取得物（`vscode/` からの相対パス） */
 const EXCLUDED = ["node_modules", ".vscode-test", "out", "dist", "media"];
-/** 拡張機能のビルドの待ち（`tests/unit/vscode/scripts/build.test.ts` の `BUILD_TIMEOUT_MS` と同じ） */
-const BUILD_TIMEOUT_MS = 120_000;
 
 /** `renderForMount` を公開する ES モジュール */
 const SUPPORTED = [
@@ -116,6 +117,7 @@ test("test_load_dist_renderer", async () => {
     version: await decidedVersion("latest"),
     storageDir,
     distBase: DIST_BASE,
+    limit: LONG_LIMIT,
     log: createLog(),
     fetchText,
   };
@@ -148,6 +150,7 @@ test("test_load_dist_renderer_when_unavailable", async () => {
     version: VERSION,
     storageDir,
     distBase: DIST_BASE,
+    limit: LONG_LIMIT,
     log: createLog(),
     fetchText,
   });
@@ -155,6 +158,29 @@ test("test_load_dist_renderer_when_unavailable", async () => {
   expect(result.kind).toBe("unavailable");
   if (result.kind !== "unavailable") throw new Error("unavailable でない");
   expect(result.reason).toContain("接続できません");
+  expect(existsSync(join(storageDir, "dist", VERSION, "index.js"))).toBe(false);
+});
+
+// 上限まで応答が無い場合は、上限と設定のキーを理由にする（異常系）
+test("test_load_dist_renderer_when_stalled", async () => {
+  // 準備
+  const { loadDistRenderer } = await loadDist();
+  const storageDir = await storageOf();
+  const { url } = await startStalledServer();
+  // 実行
+  const result = await loadDistRenderer({
+    version: VERSION,
+    storageDir,
+    distBase: `${url}mdmark`,
+    limit: { sec: 1, key: "設定 mdmark.timeouts.responseSec" },
+    log: createLog(),
+  });
+  // 検証
+  expect(result).toEqual({
+    kind: "unavailable",
+    reason:
+      "1 秒以内に応答がありませんでした。待つ時間は設定 mdmark.timeouts.responseSec で変更できます",
+  });
   expect(existsSync(join(storageDir, "dist", VERSION, "index.js"))).toBe(false);
 });
 
@@ -168,6 +194,7 @@ test("test_load_dist_renderer_when_unsupported", async () => {
     version: VERSION,
     storageDir,
     distBase: DIST_BASE,
+    limit: LONG_LIMIT,
     log: createLog(),
     fetchText: () => Promise.resolve(UNSUPPORTED),
   });
@@ -187,6 +214,7 @@ test("test_load_dist_renderer_when_develop", async () => {
     version: await decidedVersion("develop"),
     storageDir,
     distBase: DIST_BASE,
+    limit: LONG_LIMIT,
     log: createLog(),
     fetchText,
   };
@@ -217,6 +245,7 @@ test("test_load_dist_renderer_when_develop_replaced", async () => {
     version: "9.9.9-develop.gbbbbbbb",
     storageDir,
     distBase: DIST_BASE,
+    limit: LONG_LIMIT,
     log: createLog(),
     fetchText: () => Promise.resolve(SUPPORTED),
   });
@@ -242,6 +271,7 @@ test("test_load_dist_renderer_when_develop_unavailable", async () => {
     version: "9.9.9-develop.gbbbbbbb",
     storageDir,
     distBase: DIST_BASE,
+    limit: LONG_LIMIT,
     log: createLog(),
     fetchText,
   };
@@ -279,6 +309,7 @@ test("test_load_dist_renderer_when_old_dist_undeletable", async () => {
     version: "9.9.9-develop.gbbbbbbb",
     storageDir,
     distBase: DIST_BASE,
+    limit: LONG_LIMIT,
     log,
     fetchText: () => Promise.resolve(SUPPORTED),
   });
@@ -341,5 +372,5 @@ test(
     expect(body).not.toContain("require(");
     expect(await readdir(join(root, "dist"))).toContain("extension.cjs");
   },
-  BUILD_TIMEOUT_MS,
+  LONG_TEST_TIMEOUT_MS,
 );

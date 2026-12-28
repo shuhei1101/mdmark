@@ -83,3 +83,24 @@ test("test_resolve_unit_path", async () => {
     "/h/.config/systemd/user/u.service",
   );
 });
+
+// 使用できる値のみを読み込み、ほかは既定にする（正常系）
+test("test_read_serve_timeouts", async () => {
+  // 準備
+  const { readServeTimeouts } = await loadPaths();
+  const defaults = {
+    startSec: 240,
+    portReleaseSec: 10,
+    connectSec: 10,
+    commandSec: 10,
+    responseSec: 60,
+  };
+  // 実行
+  const missing = readServeTimeouts(undefined);
+  const partial = readServeTimeouts({
+    serve: { timeouts: { startSec: 2, connectSec: 0, commandSec: "5" } },
+  });
+  // 検証
+  expect(missing).toEqual(defaults);
+  expect(partial).toEqual({ ...defaults, startSec: 2 });
+});

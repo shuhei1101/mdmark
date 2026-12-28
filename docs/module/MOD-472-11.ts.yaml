@@ -28,7 +28,7 @@ functions:
       3. `run("tmux", ["-V"])` が失敗すれば `tmux.available` を偽、成功なら `has-session -t ={セッション名}` の終了コードでセッションの有無を取る
       4. `hasSystemd` で `systemd.available` を取り、真なら `readUnitState` で `server.unit_active`（`activeState` が `active`）と `server.unit_enabled` を取る。偽ならどちらも偽
       5. `launcher.resolved` は設定が `systemd`・`tmux` ならその値、`auto` なら `systemd.available` で `systemd`、ほかは `tmux`
-      6. `isPortListening` で待ち受けを確認する
+      6. `isPortListening`（上限は `readServeTimeouts` の `connectSec`）で待ち受けを確認する
     callees:
       - MOD-472-7#functions[resolveSetupPaths]
       - MOD-472-7#functions[readSessionName]
@@ -38,6 +38,7 @@ functions:
       - MOD-472-7#functions[resolveUnitPath]
       - MOD-472-5#functions[hasSystemd]
       - MOD-472-5#functions[readUnitState]
+      - MOD-472-7#functions[readServeTimeouts]
     unit_tests:
       - name: test_read_terminal_status
         case: 正常
@@ -96,9 +97,9 @@ functions:
     is_async: true
     args:
       - name: options
-        type: '{ run: RunCommand; session: string }'
+        type: '{ run: RunCommand; session: string; timeoutMs?: number }'
         required: true
-        description: コマンドの実行とセッション名
+        description: コマンドの実行・セッション名・`run` に指定する上限（外側の待ちの残り時間。省くと `run` の上限のみ）
     returns:
       type: Promise<boolean>
       description: 終了コードが 0 か
@@ -114,3 +115,4 @@ tags:
     main: true
   - name: tool:claude-code
   - name: topic:設定
+  - name: topic:タイムアウト

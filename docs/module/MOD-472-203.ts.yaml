@@ -795,9 +795,11 @@ tags:
   - name: topic:markdown
   - name: topic:文書
   - name: topic:スクロール
+  - name: topic:タイムアウト
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `MountOptions` の `mediaAutoplay`（再生のダイアログを開くたびに再生を始めるかを返却する関数） | `autoplay`・再生・自動で再生・関数の指定 | `MountOptions` の `onColumnsChange`（利用側の関数を受け取り `attachInteractions` へ指定する）と、設定の `features.media` | 別に新規作成する。`onColumnsChange` は利用側へ通知する関数で、`mediaAutoplay` は mdmark が利用側に問い合わせる関数のため役割が違う。受け取り方（関数でなければ `TypeError`・`attachInteractions` へ指定）はそろえる。`features.media` は文書ごとに描いた時点で決定するオン・オフで、開くたびに切り替わる値を持てない |
     | `checkCallbacks`（利用側の関数を受け取る指定が関数かを確認する） | check・検める・関数で指定 | 同じファイルの `checkBaseMarkdown`（文字列か `null` かを確認する）・`checkRendered`（`rendered` と一緒に指定できない引数を確認する）と、`src/comments/` の `checkCommentStore` | 別に新規作成する。どれも確認する値の型が違う。`mount` の中に `onColumnsChange`・`mediaAutoplay` の 2 つの確認を並べると、ESLint の複雑さの上限を超えるため、同じ型の 2 つを 1 つの関数にまとめる |
+  モジュールの読み込みの上限: 描くたびに `mountModuleLimit(config)` で決めた `TimeoutLimit` を、`loadInlineIcons`・`loadLibraries`・`highlightCodeBlocks`・`attachMermaid`・`runHtmlScripts` の `limit` に指定する（`attachParts` は `config` から自身で決める）

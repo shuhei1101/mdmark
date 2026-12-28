@@ -502,7 +502,6 @@ export const readMapStore = async (
 }> => {
   await page.waitForSelector(
     'article figure.zq-diagram[data-diagram="map"] .zq-diagram-node[data-node="doc"] .zq-diagram-node-kind svg',
-    { timeout: 60_000 },
   );
   return page.evaluate(() => {
     const node = document.querySelector<HTMLElement>(

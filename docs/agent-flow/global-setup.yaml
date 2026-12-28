@@ -8,6 +8,7 @@ tags:
   - topic:常駐
   - topic:サーバー
   - topic:スキル
+  - topic:タイムアウト
 skill:
   path: plugin/skills/global-setup/SKILL.md
   name: global-setup
@@ -25,7 +26,11 @@ steps:
         command: node ${CLAUDE_PLUGIN_ROOT}/bin/setup.js status
   - name: 端末の設定を移行する
     when: 端末の設定があり、`settings.version` が `settings.target_version` より前のバージョンのとき
-    body: '`--plan` で適用する手順を示し、利用者が認めたら `--plan` を削除して実行する。'
+    body: '`--plan` で適用する手順を示し、利用者が認めたら `--plan` を削除して実行する。
+
+      どちらの実行も、Bash の `timeout` に 600000（10 分。環境変数 `BASH_MAX_TIMEOUT_MS` があればその値）を指定する。
+
+      コマンドがバックグラウンドへ移った場合は、完了の通知を待って結果を示す（再実行しない）。'
     calls:
       - type: command
         command: npx -y github:shuhei1101/mdmark#{target_version} upgrade --settings --plan
@@ -44,6 +49,7 @@ steps:
         command: node ${CLAUDE_PLUGIN_ROOT}/bin/setup.js write-settings --set {キー}={値} ...
   - name: 常駐サーバーを起動する
     body: |-
+      - 待ちの上限: Bash の `timeout` に 600000（10 分。環境変数 `BASH_MAX_TIMEOUT_MS` があればその値）を指定する
       - 終了コード 2: 使用する起動の方法（systemd --user・tmux）が使えない。標準エラーのコマンドを、端末を開いたまま動かすよう利用者に示す
       - 終了コード 1・3: 標準エラーの理由と修正方法を利用者に示す
     calls:

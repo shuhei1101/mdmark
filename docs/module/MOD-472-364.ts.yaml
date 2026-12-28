@@ -91,7 +91,7 @@ functions:
     scope: public
     is_async: true
     summary: 設定の `extensions` を登録してから `toPureMarkdown` を呼び、`figure` で `figureToSvg` の SVG を集めて図の場所の Markdown を返却し、書き込まずにファイルの中身を返却する（MCP の `export_markdown` と共有する）
-    description: 図の場所は `chart`・`param` が `**{タイトル}**`・`![{タイトル}](images/figure-{n}.svg)`・系列が 2 つ以上のときの `- {系列}` の行、埋め込んだ HTML は画像のリンクだけ（代替の文字はタイトルか `図 {n}`）。拡張の登録は `mdmark check` と同じく Node で登録する側のモジュールを読み込む。読み込めない拡張は警告にして続ける
+    description: 図の場所は `chart`・`param` が `**{タイトル}**`・`![{タイトル}](images/figure-{n}.svg)`・系列が 2 つ以上のときの `- {系列}` の行、埋め込んだ HTML は画像のリンクだけ（代替の文字はタイトルか `図 {n}`）。拡張の登録は `mdmark check` と同じく Node で登録する側のモジュールを読み込む（URL の import は、重ねた設定の `configLimit` の `moduleSec` を上限にした `createFetchText` で取得する）。読み込めない拡張は警告にして続ける
     args:
       - name: options
         type: '{ file: string; loaded: LoadedConfig; distDir: string }'
@@ -156,3 +156,4 @@ tags:
     main: true
   - name: topic:cli
   - name: topic:markdown
+  - name: topic:タイムアウト

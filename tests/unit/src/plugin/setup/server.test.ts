@@ -1,11 +1,12 @@
 import { execFile, execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
-import { createServer } from "node:net";
+import { createServer, type Socket } from "node:net";
 import { join } from "node:path";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import type { WriteTextFile } from "../../../../../src/plugin/setup/server.ts";
-import { portOf } from "../../../../checked.ts";
+import { errorOf, portOf } from "../../../../checked.ts";
 import { useTempDirs, writeFiles } from "../../../helpers/cli.ts";
+import { LONG_LIMIT } from "../../../helpers/limits.ts";
 
 /** start-server の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadServer = () => import("../../../../../src/plugin/setup/server.ts");
@@ -126,49 +127,43 @@ test("test_build_tmux_args", async () => {
 });
 
 // 起動して待ち受けを待つ（正常系）
-test.skipIf(!hasTmux)(
-  "test_start_with_tmux",
-  async () => {
-    // 準備
-    const { startServer } = await loadServer();
-    const tmuxDir = await createTempDir();
-    const { env } = await createTerminal({
-      TMUX_TMPDIR: tmuxDir,
-      MDMARK_SERVE_COMMAND: `'${process.execPath}' '${join(REPO, "dist", "cli.js")}' serve`,
+test.skipIf(!hasTmux)("test_start_with_tmux", async () => {
+  // 準備
+  const { startServer } = await loadServer();
+  const tmuxDir = await createTempDir();
+  const { env } = await createTerminal({
+    TMUX_TMPDIR: tmuxDir,
+    MDMARK_SERVE_COMMAND: `'${process.execPath}' '${join(REPO, "dist", "cli.js")}' serve`,
+  });
+  const run = runReal(env);
+  cleanups.push(async () => {
+    await run({
+      command: "tmux",
+      args: ["kill-session", "-t", "=mdmark-mcp"],
     });
-    const run = runReal(env);
-    cleanups.push(async () => {
-      await run({
-        command: "tmux",
-        args: ["kill-session", "-t", "=mdmark-mcp"],
-      });
-    });
-    // 実行
-    const result = await startServer({
-      env,
-      pluginRoot: join(REPO, "plugin"),
-      version: "v0.0.0",
-      launcher: undefined,
-      run,
-      sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-      writeFile: writeText,
-    });
-    // 検証
-    expect(result.result).toBe("started");
-    expect(result.launcher).toBe("tmux");
-    expect(result.changes).toEqual([]);
-    expect(result.session).toBe("mdmark-mcp");
-    expect(result.url).toBe(
-      `http://127.0.0.1:${String(env["MDMARK_PORT"])}/mcp`,
-    );
-    // 起動するのはコミット済みの dist/cli.js で、ビルドした時点のツールを返却するため、3 つを含むことを確認する
-    expect(result.tools).toEqual(
-      expect.arrayContaining(["build_site", "check", "export_html"]),
-    );
-    expect(result.stop).toBe("tmux kill-session -t =mdmark-mcp");
-  },
-  60_000,
-);
+  });
+  // 実行
+  const result = await startServer({
+    env,
+    pluginRoot: join(REPO, "plugin"),
+    version: "v0.0.0",
+    launcher: undefined,
+    run,
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    writeFile: writeText,
+  });
+  // 検証
+  expect(result.result).toBe("started");
+  expect(result.launcher).toBe("tmux");
+  expect(result.changes).toEqual([]);
+  expect(result.session).toBe("mdmark-mcp");
+  expect(result.url).toBe(`http://127.0.0.1:${String(env["MDMARK_PORT"])}/mcp`);
+  // 起動するのはコミット済みの dist/cli.js で、ビルドした時点のツールを返却するため、3 つを含むことを確認する
+  expect(result.tools).toEqual(
+    expect.arrayContaining(["build_site", "check", "export_html"]),
+  );
+  expect(result.stop).toBe("tmux kill-session -t =mdmark-mcp");
+});
 
 // systemd も tmux も使えなければ 2（異常系）
 test("test_start_server_when_launcher_missing", async () => {
@@ -271,7 +266,7 @@ test("test_list_tool_names", async () => {
   });
   await expect.poll(() => lines.length).toBeGreaterThan(0);
   // 実行
-  const names = await listToolNames({ port });
+  const names = await listToolNames({ port, limit: LONG_LIMIT });
   // 検証
   expect(names).toEqual(
     expect.arrayContaining(["build_site", "check", "export_html"]),
@@ -497,6 +492,7 @@ test("test_wait_for_listening", async () => {
   const result = await waitForListening({
     port,
     timeoutSec: 60,
+    connectSec: 10,
     hasExited: () => {
       checked += 1;
       return Promise.resolve(checked >= 2);
@@ -505,6 +501,165 @@ test("test_wait_for_listening", async () => {
   });
   // 検証
   expect(result).toBe("exited");
+});
+
+// 内側の上限が外側の残り時間を超えない（正常系）
+test("test_wait_for_listening_when_remaining_short", async () => {
+  // 準備
+  const { waitForListening } = await loadServer();
+  const port = await findFreePort();
+  const received: number[] = [];
+  // 実行
+  const result = await waitForListening({
+    port,
+    timeoutSec: 1,
+    connectSec: 10,
+    hasExited: (timeoutMs: number) => {
+      received.push(timeoutMs);
+      return Promise.resolve(false);
+    },
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  });
+  // 検証
+  expect(result).toBe("timed_out");
+  expect(received.length).toBeGreaterThan(0);
+  for (const timeoutMs of received) {
+    expect(timeoutMs).toBeGreaterThanOrEqual(1);
+    expect(timeoutMs).toBeLessThanOrEqual(1000);
+  }
+});
+
+// 残り時間で強制終了した確認の結果を、終了とみなさない（異常系）
+test("test_wait_for_listening_when_exit_check_killed", async () => {
+  // 準備
+  const { waitForListening } = await loadServer();
+  const port = await findFreePort();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+  cleanups.push(() => {
+    vi.useRealTimers();
+  });
+  // 実行
+  const waiting = waitForListening({
+    port,
+    timeoutSec: 1,
+    connectSec: 10,
+    hasExited: (timeoutMs: number) =>
+      new Promise((resolve) => {
+        setTimeout(() => {
+          resolve(true);
+        }, timeoutMs);
+      }),
+    sleep: noSleep,
+  });
+  await vi.advanceTimersByTimeAsync(1000);
+  // 検証
+  expect(await waiting).toBe("timed_out");
+});
+
+/** 接続を受け付けて応答を返却しない TCP のサーバーを起動し、ポートと、受けた接続が全て閉じるのを待つ関数を返却する */
+const listenSilently = async (): Promise<{
+  port: number;
+  waitClosed: () => Promise<void>;
+}> => {
+  const sockets = new Set<Socket>();
+  let opened = 0;
+  const server = createServer((socket) => {
+    opened += 1;
+    sockets.add(socket);
+    // 相手の切断を受け取るため、届いた内容を読み捨てる
+    socket.resume();
+    socket.on("error", () => undefined);
+    socket.once("close", () => sockets.delete(socket));
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  cleanups.push(async () => {
+    for (const socket of sockets) {
+      socket.destroy();
+    }
+    await new Promise<void>((resolve) => {
+      server.close(() => {
+        resolve();
+      });
+    });
+  });
+  return {
+    port: portOf(server),
+    waitClosed: () =>
+      vi.waitFor(() => {
+        expect(opened).toBeGreaterThan(0);
+        expect(sockets.size).toBe(0);
+      }),
+  };
+};
+
+// 応答しないサーバーを上限で打ち切る（異常系）
+test("test_list_tool_names_when_stalled", async () => {
+  // 準備
+  const { listToolNames } = await loadServer();
+  const { TimeoutError } = await import(
+    "../../../../../src/shared/timeout.logic.ts"
+  );
+  const { port, waitClosed } = await listenSilently();
+  // 実行
+  const error = await listToolNames({
+    port,
+    limit: { sec: 1, key: "端末の設定 serve.timeouts.responseSec" },
+  }).catch((caught: unknown) => caught);
+  // 検証
+  expect(error).toBeInstanceOf(TimeoutError);
+  expect(errorOf(error).message).toContain("1 秒");
+  expect(errorOf(error).message).toContain("serve.timeouts.responseSec");
+  await waitClosed();
+});
+
+/** 端末の設定の待ちの上限 */
+const SERVE_TIMEOUTS = {
+  startSec: 5,
+  portReleaseSec: 1,
+  connectSec: 1,
+  commandSec: 1,
+  responseSec: 1,
+};
+
+// 環境変数を端末の設定より優先する（正常系）
+test("test_resolve_start_limit", async () => {
+  // 準備
+  const { resolveStartLimit } = await loadServer();
+  const envs: NodeJS.ProcessEnv[] = [
+    { MDMARK_START_TIMEOUT_SEC: "2" },
+    { MDMARK_START_TIMEOUT_SEC: "" },
+    {},
+  ];
+  // 実行
+  const limits = envs.map((env) =>
+    resolveStartLimit({ env, timeouts: SERVE_TIMEOUTS }),
+  );
+  // 検証
+  expect(limits.map(({ sec }) => sec)).toEqual([2, 5, 5]);
+  expect(
+    limits.map(({ key }) => key.includes("MDMARK_START_TIMEOUT_SEC")),
+  ).toEqual([true, false, false]);
+});
+
+// 解放されなければ上限と設定のキーを返却する（異常系）
+test("test_wait_for_port_released_when_timed_out", async () => {
+  // 準備
+  const { waitForPortReleased } = await loadServer();
+  const { SetupError } = await import(
+    "../../../../../src/plugin/setup/paths.ts"
+  );
+  const { port } = await listenSilently();
+  // 実行
+  const error = await waitForPortReleased({
+    port,
+    timeouts: SERVE_TIMEOUTS,
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  }).catch((caught: unknown) => caught);
+  // 検証
+  expect(error).toBeInstanceOf(SetupError);
+  expect(error).toMatchObject({ exitCode: 1 });
+  expect(errorOf(error).message).toContain("1 秒");
+  expect(errorOf(error).message).toContain("serve.timeouts.portReleaseSec");
 });
 
 /** systemd --user が使える端末の環境変数と、unit の名前 */
@@ -579,7 +734,7 @@ test("test_start_with_systemd", async () => {
     "utf8",
   );
   expect(unitFile).toContain(`Environment="MDMARK_PORT=${String(port)}"`);
-}, 60_000);
+});
 
 // 呼んだ側の PATH の関係の無いフォルダが変わっても起動し直さない（正常系）
 test("test_start_with_systemd_when_path_differs", async () => {
@@ -629,7 +784,7 @@ test("test_start_with_systemd_when_path_differs", async () => {
   expect(has({ command: "systemctl", args: ["--user", "restart", unit] })).toBe(
     false,
   );
-}, 60_000);
+});
 
 // unit が active でなくポートが待ち受けていれば記載しない（異常系）
 test("test_start_with_systemd_when_port_taken", async () => {
@@ -820,7 +975,7 @@ test("test_start_with_tmux_when_migrating", async () => {
   const start = indexOf({ command: "tmux", args: ["new-session"] });
   expect(disable).toBeGreaterThanOrEqual(0);
   expect(start).toBeGreaterThan(disable);
-}, 60_000);
+});
 
 // 引数の tmux で unit が動いていれば unit に触れずに already_running（正常系）
 test("test_start_with_tmux_when_unit_running", async () => {
@@ -857,4 +1012,4 @@ test("test_start_with_tmux_when_unit_running", async () => {
     false,
   );
   expect(has({ command: "tmux", args: ["new-session"] })).toBe(false);
-}, 60_000);
+});

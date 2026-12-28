@@ -1,24 +1,33 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import type { Transpiler } from "../../../src/html-scripts.ts";
-import { checked } from "../../checked.ts";
+import type * as TimeoutModule from "../../../src/shared/timeout.logic.ts";
+import { checked, errorOf } from "../../checked.ts";
 import { createRootFromHtml, removeRoots } from "../helpers/dom.ts";
+import { loadSource } from "../helpers/lazy.ts";
+import { LONG_LIMIT, SHORT_LIMIT } from "../helpers/limits.ts";
 import { renderDoc } from "../helpers/render.ts";
 
 /** 範囲のスクリプトの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadHtmlScripts = () => import("../../../src/html-scripts.ts");
 
+/** 待ちの上限の処理を読み込む */
+const loadTimeout = () =>
+  loadSource(
+    import.meta.glob<typeof TimeoutModule>(
+      "../../../src/shared/timeout.logic.ts",
+    ),
+  );
+
 /** 手元の @babel/standalone を読み込む `importModule` */
 const importBabel = () => import("@babel/standalone");
-
-/** @babel/standalone の読み込みを待つ上限（ミリ秒）。負荷の高い端末での全件実行で、読み込みを含む最初のテストの最大 11.7 秒の 10 倍を 10 秒単位で切り上げた */
-const BABEL_LOAD_TIMEOUT_MS = 120_000;
 
 // 約 4MB のモジュールの初回の読み込みを、各テストの待ちに含めない
 beforeAll(async () => {
   await importBabel();
-}, BABEL_LOAD_TIMEOUT_MS);
+});
 
 afterEach(async () => {
+  vi.useRealTimers();
   const { setEmbeddedHtmlScripts } = await loadHtmlScripts();
   setEmbeddedHtmlScripts(undefined);
   removeRoots();
@@ -76,6 +85,7 @@ test("test_run_html_scripts", async () => {
   const scriptsBefore = document.head.querySelectorAll("script").length;
   // 実行
   const destroy = await runHtmlScripts({
+    limit: LONG_LIMIT,
     root,
     url: "/babel.mjs",
     isCurrent: () => true,
@@ -103,6 +113,7 @@ test("test_run_html_scripts_when_js", async () => {
   ]);
   // 実行
   await runHtmlScripts({
+    limit: LONG_LIMIT,
     root,
     url: "/babel.mjs",
     isCurrent: () => true,
@@ -132,6 +143,7 @@ test("test_run_html_scripts_when_invalid", async () => {
   ]);
   // 実行
   await runHtmlScripts({
+    limit: LONG_LIMIT,
     root,
     url: "/babel.mjs",
     isCurrent: () => true,
@@ -171,6 +183,7 @@ test("test_run_html_scripts_when_transpiler_unavailable", async () => {
   ]);
   // 実行
   const run = runHtmlScripts({
+    limit: LONG_LIMIT,
     root,
     url: "/babel.mjs",
     isCurrent: () => true,
@@ -206,6 +219,7 @@ test("test_run_html_scripts_when_embedded", async () => {
   ]);
   // 実行
   await runHtmlScripts({
+    limit: LONG_LIMIT,
     root,
     url: "/babel.mjs",
     isCurrent: () => true,
@@ -229,6 +243,7 @@ test("test_run_html_scripts_when_stale", async () => {
   ]);
   // 実行
   await runHtmlScripts({
+    limit: LONG_LIMIT,
     root,
     url: "/babel.mjs",
     isCurrent: () => false,
@@ -253,11 +268,13 @@ test("test_load_transpiler", async () => {
   const cache = new Map<string, Promise<Transpiler>>();
   // 実行
   const first = await loadTranspiler({
+    limit: LONG_LIMIT,
     url: "/babel.mjs",
     cache,
     importModule,
   });
   const second = await loadTranspiler({
+    limit: LONG_LIMIT,
     url: "/babel.mjs",
     cache,
     importModule,
@@ -275,12 +292,34 @@ test("test_load_transpiler_when_no_transform", async () => {
   const { loadTranspiler } = await loadHtmlScripts();
   // 実行
   const loaded = loadTranspiler({
+    limit: LONG_LIMIT,
     url: "/babel.mjs",
     cache: new Map(),
     importModule: () => Promise.resolve({}),
   });
   // 検証
   await expect(loaded).rejects.toBeInstanceOf(Error);
+});
+
+// 上限まで読み込みが完了しないライブラリを拒否する（異常系）
+test("test_load_transpiler_when_stalled", async () => {
+  // 準備
+  const { loadTranspiler } = await loadHtmlScripts();
+  const { TimeoutError } = await loadTimeout();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  // 実行
+  const loading = loadTranspiler({
+    url: "/babel.mjs",
+    cache: new Map(),
+    limit: SHORT_LIMIT,
+    importModule: () => new Promise(() => {}),
+  }).catch((caught: unknown) => caught);
+  await vi.advanceTimersByTimeAsync(1000);
+  const error = errorOf(await loading);
+  // 検証
+  expect(error).toBeInstanceOf(TimeoutError);
+  expect(error.message).toContain("1 秒");
+  expect(error.message).toContain(SHORT_LIMIT.key);
 });
 
 // 登録の呼び出しで包み、行のコメントと `</script` で壊れない（正常系）

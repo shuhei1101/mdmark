@@ -350,6 +350,9 @@ exceptions:
   - name: ツールのエラー（引数の組が誤り・ファイルを読み込めない・キーが無い）
     condition: '`mdmark check` が引数の組の誤り・点検するファイルを読み込めない・キーが無いで終わるときと同じ条件'
     notes: '`mdmark check` が標準エラーに出すのと同じ文を書き込む'
+  - name: ツールのエラー（git が上限まで終わらない）
+    condition: '`base` を指定し、git の 1 回の実行が設定の `timeouts.commandSec` を超えた'
+    notes: '`mdmark check` が標準エラーに出すのと同じ文を書き込む'
 error_format: 'ツールの結果を `isError: true` にし、内容のテキストに `mdmark check` が標準エラーに出すのと同じ文を書き込む。'
 constraints:
   - item: CLI との一致
@@ -365,4 +368,5 @@ tags:
   - name: action:点検
     main: true
   - name: tool:mcp
+  - name: topic:タイムアウト
 read_only: true

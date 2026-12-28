@@ -389,7 +389,7 @@ scenarios:
       - name: 見本のワークスペース
         description: 正常シナリオと同じ。`mdmark.version` は `develop` で、一度書き出した後のもの
       - name: Mock
-        description: 正常シナリオと同じ。npm の registry は応え、配布物を配る手元のサーバーは応えない
+        description: 正常シナリオと同じ。npm の registry は応え、配布物を配る手元のサーバーは応えない。VS Code の設定で、応答を待つ上限を短くする
     flow: |-
       <!-- map -->
 
@@ -409,6 +409,32 @@ scenarios:
       - 保存した配布物があっても使用せず、配布物を取得できないことを示す通知が出る
       - 前に書き出した `.html` の内容が変わらない
     test: test_error_when_develop_dist_unavailable
+  - name: 異常シナリオ（配布物の応答が上限まで返らない）
+    setup:
+      - name: 見本のワークスペース
+        description: 正常シナリオと同じ。拡張機能の保存先に配布物が無い。VS Code の設定で、応答を待つ上限を短くする
+      - name: Mock
+        description: 正常シナリオと同じ。npm の registry は応え、配布物を配る手元のサーバーは、接続を受け付けて応答を返却しない
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant EX as 拡張機能
+        participant R as registry と配布物のサーバー
+        W->>EX: mdmark: HTML に書き出す
+        EX->>R: バージョンと配布物を取得する
+        R--xEX: 配布物は上限まで応答なし
+        EX-->>W: 配布物を取得できないことの通知
+      ```
+
+      <!-- /map -->
+    expected:
+      - 設定した上限を過ぎると、配布物を取得できないことを示す通知が出て、通知に上限の時間と、上限を変更する設定のキーがある
+      - '`.html` と、書き込みかけの配布物が残らない'
+      - 応答を待つ間、mdmark を読み込み中であることを示す進捗の通知が出て、上限を過ぎると消える
+    test: test_error_when_dist_stalled
 lead: 文書の作成者が、開いている Markdown をコマンドパレットから HTML に書き出し、既定のブラウザで開く。
 primary_actor: 文書の作成者
 stakeholders:
@@ -419,7 +445,7 @@ preconditions:
   - Markdown のファイルをエディタで開いている
   - 既定のブラウザから jsDelivr に届く
 success_guarantee: 書き出し先に HTML が 1 つ書き込まれ、ブラウザで開くとプレビューと同じ文書が描かれる。
-minimal_guarantee: 書き出せないときは理由を通知に出し、書き込みかけのファイルを残さない。Markdown は書き換えない。
+minimal_guarantee: 書き出せないとき・配布物の応答が上限まで返らないときは理由を通知に出し、書き込みかけのファイルを残さない。Markdown は書き換えない。
 test_file: tests/e2e/単一ユースケース/HTMLに書き出す.spec.ts
 tags:
   - name: topic:書き出し
@@ -428,3 +454,4 @@ tags:
   - name: tool:vscode
   - name: topic:フロントマター
   - name: topic:配布物
+  - name: topic:タイムアウト

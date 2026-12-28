@@ -742,6 +742,34 @@
           "type": "string"
         }
       }
+    },
+    "timeouts": {
+      "title": "待ちの上限",
+      "description": "応答や完了を待つ上限の秒数。",
+      "type": "object",
+      "properties": {
+        "moduleSec": {
+          "title": "モジュールの応答を待つ上限",
+          "description": "外部ライブラリ・拡張・色分け・mermaid・変換のライブラリ・アイコン・部品のモジュール 1 つの読み込みを待つ上限の秒数。上限を超えたモジュールは、読み込めないモジュールと同じ扱いにする。`mount` はほかの値を無視して既定を適用し、CLI はほかの値を設定ファイルの誤りにする。",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600,
+          "default": 60
+        },
+        "commandSec": {
+          "title": "外部のコマンドの完了を待つ上限",
+          "description": "CLI が起動する子プロセス 1 つ（`check --base` の git と、`upgrade` の移行の手順のスクリプト）の完了を待つ上限の秒数。上限を超えた子プロセスは強制終了し、CLI のコマンドを失敗にする。`mount` は使用しない。",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600,
+          "default": 600
+        }
+      },
+      "examples": [
+        {
+          "moduleSec": 120
+        }
+      ]
     }
   },
   "additionalProperties": true

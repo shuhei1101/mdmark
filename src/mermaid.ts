@@ -17,6 +17,7 @@ import { bundledIconNode } from "./shared/icons.part.ts";
 import { isRecord } from "./shared/narrow.logic.ts";
 import { renderNotice } from "./shared/notice.part.ts";
 import { renderSyntaxWarning } from "./shared/syntax-warning.part.ts";
+import { type TimeoutLimit, withTimeout } from "./shared/timeout.logic.ts";
 
 /** `import()` で読み込んだ mermaid の ES モジュールが既定のエクスポートで持つ構造 */
 export type MermaidModule = {
@@ -422,6 +423,7 @@ export const attachMermaid = ({
   mountId,
   isCurrent,
   modules,
+  limit,
   placement,
   heights,
   importModule = importByUrl,
@@ -433,6 +435,8 @@ export const attachMermaid = ({
   isCurrent: () => boolean;
   modules: Map<string, Promise<{ default?: unknown }>>;
   placement: TooltipPlacement;
+  /** mermaid のモジュールの読み込みの上限 */
+  limit: TimeoutLimit;
   /** 図の高さの記録（`attachDiagrams` の `heights` に指定する） */
   heights?: Map<string, number>;
   importModule?: SyntaxImport;
@@ -459,7 +463,7 @@ export const attachMermaid = ({
 
   /** mermaid のモジュールを決める。読み込めなければ `undefined` */
   const loadMermaid = async (): Promise<MermaidModule | undefined> => {
-    const byLoader = loadMermaidByLoader();
+    const byLoader = loadMermaidByLoader(limit);
     if (byLoader !== undefined) {
       try {
         const loaded = (await byLoader)["default"];
@@ -483,7 +487,7 @@ export const attachMermaid = ({
     const url = new URL(config.mermaid.url, document.baseURI).href;
     let pending = modules.get(url);
     if (!pending) {
-      pending = importModule(url);
+      pending = withTimeout({ run: () => importModule(url), limit });
       modules.set(url, pending);
     }
     try {

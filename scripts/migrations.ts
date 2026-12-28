@@ -1,12 +1,16 @@
-import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { promisify } from "node:util";
 import { parse } from "yaml";
+import { execFileWithin } from "../src/cli/exec-file.ts";
 import { MIGRATIONS_DIR, readStepsFile } from "../src/cli/migrations.ts";
 import { compareVersions, VERSION_PATTERN } from "../src/cli/versions.ts";
 import { isRecord } from "../src/shared/narrow.logic.ts";
+import {
+  TimeoutError,
+  type TimeoutLimit,
+} from "../src/shared/timeout.logic.ts";
+import { SCRIPT_COMMAND_LIMIT } from "./spawn.ts";
 
 /** 変えたら移行の手順を求める `schemas/` のファイル */
 const CHECKED_SCHEMAS = [
@@ -18,8 +22,6 @@ const CHECKED_SCHEMAS = [
 
 /** 手順なしの一覧の SHA-256 の書式 */
 const SHA256_PATTERN = /^[0-9a-f]{64}$/;
-
-const execFileAsync = promisify(execFile);
 
 /** 手順なしの一覧の行 */
 type NoStepsEntry = {
@@ -67,20 +69,37 @@ const isFile = async (path: string): Promise<boolean> => {
 const git = async ({
   root,
   args,
+  limit,
 }: {
   root: string;
   args: string[];
+  limit: TimeoutLimit;
 }): Promise<string> => {
-  const { stdout } = await execFileAsync("git", args, { cwd: root });
+  const { stdout } = await execFileWithin({
+    file: "git",
+    args,
+    cwd: root,
+    limit,
+  });
   return stdout;
 };
 
-/** `git tag --list v*` のうちバージョンの書式に合うタグを返却する。git の作業ツリーでないときは空 */
-export const versionTags = async (root: string): Promise<string[]> => {
+/** `git tag --list v*` のうちバージョンの書式に合うタグを返却する。git の作業ツリーでないときは空、時間切れは `TimeoutError` のまま投げる */
+export const versionTags = async ({
+  root,
+  limit = SCRIPT_COMMAND_LIMIT,
+}: {
+  root: string;
+  /** git の上限（単体テストで短くする） */
+  limit?: TimeoutLimit;
+}): Promise<string[]> => {
   let output: string;
   try {
-    output = await git({ root, args: ["tag", "--list", "v*"] });
-  } catch {
+    output = await git({ root, args: ["tag", "--list", "v*"], limit });
+  } catch (error) {
+    if (error instanceof TimeoutError) {
+      throw error;
+    }
     return [];
   }
   return output
@@ -93,7 +112,7 @@ export const versionTags = async (root: string): Promise<string[]> => {
 export const latestVersionTag = async (
   root: string,
 ): Promise<string | undefined> => {
-  return (await versionTags(root))
+  return (await versionTags({ root }))
     .sort((...[a, b]) => compareVersions({ a, b }))
     .at(-1);
 };
@@ -257,8 +276,15 @@ const schemaChangeProblem = async ({
   const current = await readFile(currentPath, "utf8");
   let released: string;
   try {
-    released = await git({ root, args: ["show", `${tag}:schemas/${name}`] });
-  } catch {
+    released = await git({
+      root,
+      args: ["show", `${tag}:schemas/${name}`],
+      limit: SCRIPT_COMMAND_LIMIT,
+    });
+  } catch (error) {
+    if (error instanceof TimeoutError) {
+      throw error;
+    }
     // タグに無い Schema は比べない
     return undefined;
   }

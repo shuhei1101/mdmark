@@ -23,13 +23,13 @@ functions:
     scope: internal
     args:
       - name: options
-        type: '{ root: HTMLElement; icons: Record<string, MdmarkIconNode>; isCurrent: () => boolean; importModule?: ImportModule; fetchHead?: (url: string) => Promise<Response> }'
+        type: '{ root: HTMLElement; icons: Record<string, MdmarkIconNode>; isCurrent: () => boolean; limit: TimeoutLimit; importModule?: ImportModule; fetchHead?: (url: string) => Promise<Response> }'
         required: true
-        description: '`root` は描く先の要素、`icons` は `icons`、`isCurrent` は描いた文書がまだ今のものか（`import()`・`HEAD` の後に偽なら DOM に触れずに戻る）、`importModule` はモジュールを読み込む関数（既定 `(url) => import(url)`）、`fetchHead` は `HEAD` を送信する関数（既定 `(url) => fetch(url, { method: "HEAD" })`）'
+        description: '`root` は描く先の要素、`icons` は `icons`、`isCurrent` は描いた文書がまだ今のものか（`import()`・`HEAD` の後に偽なら DOM に触れずに戻る）、`limit` は `findIconNode` に指定する上限、`importModule` はモジュールを読み込む関数（既定 `(url) => import(url)`）、`fetchHead` は `HEAD` を送信する関数（既定 `(url) => fetch(url, { method: "HEAD" })`）'
     returns:
       type: Promise<void>
       description: 全て入れ終えたら解決する
-    side_effects: jsDelivr のモジュールを `import()` し、失敗した名前だけ `HEAD` を送信する。描く先の要素の中を書き換える。404 でなく読み込めなかった名前の URL を `console.error` に出す
+    side_effects: jsDelivr のモジュールを `import()` し、失敗した名前のみ `HEAD` を送信する（`import()` が時間切れの場合は送信しない）。描く先の要素の中を書き換える。404 でなく読み込めなかった名前の URL と元のエラーを `console.error` に出す
     callees:
       - '#functions[lucideIconUrl]'
       - MOD-589-3#functions[iconNodeSvg]
@@ -91,18 +91,20 @@ functions:
     side_effects: '`icons` に無い名前は jsDelivr のモジュールを `import()` し、読み込めなければ `HEAD` を送信する'
     args:
       - name: options
-        type: '{ name: string; icons: Record<string, MdmarkIconNode>; importModule?: ImportIconModule; fetchHead?: FetchHead }'
+        type: '{ name: string; icons: Record<string, MdmarkIconNode>; limit: TimeoutLimit; importModule?: ImportIconModule; fetchHead?: FetchHead }'
         required: true
-        description: 'アイコンの名前・`icons`（`<mdmark-comments>` は空のオブジェクト）・モジュールを読み込む関数（既定 `(url) => import(url)`）・`HEAD` を送信する関数（既定 `(url) => fetch(url, { method: "HEAD" })`）'
+        description: 'アイコンの名前・`icons`（`<mdmark-comments>` は空のオブジェクト）・`import()` と `HEAD` のそれぞれの上限・モジュールを読み込む関数（既定 `(url) => import(url)`）・`HEAD` を送信する関数（既定 `(url) => fetch(url, { method: "HEAD" })`）'
     returns:
-      type: 'Promise<{ node: MdmarkIconNode } | { node: undefined; notFound: boolean }>'
-      description: 見つかった形状か、見つからないときの Lucide に無い名前か（`HEAD` が 404 なら `true`）
+      type: 'Promise<{ node: MdmarkIconNode } | { node: undefined; notFound: true } | { node: undefined; notFound: false; error: unknown }>'
+      description: 見つかった形状か、Lucide に無い名前であること（`HEAD` が 404）か、読み込めなかった場合の元のエラー
     process: |-
       1. `icons` が名前を持てばその形状を返却する
-      2. `lucideIconUrl(name)` を `importModule` で読み込み、既定の export が形状の構造ならそれを返却する
-      3. 読み込めないか構造が合わなければ、同じ URL へ `fetchHead` で `HEAD` を送信し、404 なら `notFound: true`、それ以外の応答か送信できなければ `notFound: false` を返却する
+      2. `lucideIconUrl(name)` を `importModule` で読み込み（`limit` で時間切れにする）、既定の export が形状の構造ならそれを返却する
+      3. `TimeoutError` の場合、`HEAD` を送信せずに、そのエラーを `error` に持つ `notFound: false` を返却する
+      4. ほかの理由で読み込めないか構造が合わなければ、同じ URL へ `fetchHead` で `HEAD` を送信し（`limit` で時間切れにする）、404 なら `notFound: true`、それ以外の応答は読み込みのエラー、送信できないか時間切れの場合はそのエラーを持つ `notFound: false` を返却する
     callees:
       - '#functions[lucideIconUrl]'
+      - MOD-1142-1#functions[withTimeout]
     unit_tests:
       - name: test_find_icon_node
         case: 正常
@@ -121,7 +123,13 @@ functions:
         summary: HEAD を送信できなければ Lucide に無い名前にしない
         condition: '`sailboat`'
         mock: '`importModule` と `fetchHead` は reject する'
-        expected: '`{ node: undefined, notFound: false }`'
+        expected: '`notFound` が `false` で、`error` が `fetchHead` のエラー'
+      - name: test_find_icon_node_when_stalled
+        case: 異常
+        summary: 読み込みが時間切れの場合は HEAD を送信しない
+        condition: '`sailboat`、`limit` が 1 秒'
+        mock: 解決しない `importModule` と、呼ばれたかを記録する `fetchHead`。タイマーをフェイクにする
+        expected: '`notFound` が `false` で `error` が `TimeoutError`。`fetchHead` が呼ばれない'
     refs:
       - to: IF-797-2
         item: exceptions[なし（記載の警告・Lucide に無いアイコンの名前）]
@@ -162,6 +170,7 @@ tags:
   - name: topic:文書
   - name: action:読み込み
   - name: action:まとめ
+  - name: topic:タイムアウト
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

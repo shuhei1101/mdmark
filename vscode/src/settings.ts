@@ -1,3 +1,8 @@
+import {
+  isTimeoutSec,
+  type TimeoutLimit,
+} from "../../src/shared/timeout.logic.ts";
+
 /** 拡張機能の設定 */
 export type PreviewSettings = {
   /** `mdmark.version` */
@@ -23,6 +28,15 @@ export type PreviewSettings = {
     | "theme-paper"
     | "theme-slate"
     | "theme-contrast";
+  /** `mdmark.timeouts.*` の待ちの上限の秒数（範囲の外の値は既定に戻す） */
+  timeouts: {
+    /** サーバーの応答を待つ上限 */
+    responseSec: number;
+    /** 前回のバージョンがある場合に、最新のバージョンの確認を待つ上限 */
+    versionCheckSec: number;
+    /** 印刷の前に描画の完了を待つ上限。`null` は設定ファイルの `timeouts.moduleSec` から決める */
+    printSec: number | null;
+  };
 };
 
 /** 設定が無いか型が違うときに使用する値。`package.json` の `contributes.configuration` の `default` と同じ値 */
@@ -36,6 +50,7 @@ export const SETTING_DEFAULTS: PreviewSettings = {
   theme: "auto",
   outputDir: "",
   colorTheme: "",
+  timeouts: { responseSec: 60, versionCheckSec: 3, printSec: null },
 };
 
 /** `mdmark.preview.updateDelayMs` に許すミリ秒の最小と最大 */
@@ -74,6 +89,27 @@ const booleanOf = ({
 }): boolean => {
   return typeof value === "boolean" ? value : fallback;
 };
+
+/** 待ちの上限の設定を読み込む。使用できる秒数でなければ既定 */
+const secOf = <T extends number | null>({
+  value,
+  fallback,
+}: {
+  value: unknown;
+  fallback: T;
+}): number | T => {
+  return isTimeoutSec(value) ? value : fallback;
+};
+
+/** 設定 `mdmark.timeouts.responseSec` の上限 */
+export const responseLimit = ({
+  responseSec,
+}: {
+  responseSec: number;
+}): TimeoutLimit => ({
+  sec: responseSec,
+  key: "設定 mdmark.timeouts.responseSec",
+});
 
 /** `mdmark` の設定の値を読み込み、型が違う値と範囲の外の値を `SETTING_DEFAULTS` に戻して返却する。`get` は `mdmark.` を除いたキーの値を返却する */
 export const readSettings = (
@@ -118,5 +154,19 @@ export const readSettings = (
     colorTheme:
       COLOR_THEMES.find((name) => name === colorTheme) ??
       SETTING_DEFAULTS.colorTheme,
+    timeouts: {
+      responseSec: secOf({
+        value: get("timeouts.responseSec"),
+        fallback: SETTING_DEFAULTS.timeouts.responseSec,
+      }),
+      versionCheckSec: secOf({
+        value: get("timeouts.versionCheckSec"),
+        fallback: SETTING_DEFAULTS.timeouts.versionCheckSec,
+      }),
+      printSec: secOf({
+        value: get("timeouts.printSec"),
+        fallback: SETTING_DEFAULTS.timeouts.printSec,
+      }),
+    },
   };
 };

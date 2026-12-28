@@ -10,7 +10,7 @@ components:
     usecase: 共通
     summary: 画面設計『VSCodeのプレビュー』の要素を並べ、配布物の読み込み・拡張機能のメッセージ・スクロール・リンクを hook でつなぐ
     description: |-
-      描く順は 状態の表示（`status` があるとき）→ 帯（`configError` があるとき）→ 描く先の要素（`status` があるときは `hidden`）。描く先の要素は子を持たない `div` で、中身は `DocumentView` が mdmark で描く。配布物を読み込んだ後、`boot.extensions` を登録してから（拡張を登録する）`ready` を送信する。メッセージは `type` ごとに次のとおり処理する（`settled`・`assetsId` は ref に持つ）
+      描く順は 状態の表示（`status` があるとき）→ 帯（`configError` があるとき）→ 描く先の要素（`status` があるときは `hidden`）。描く先の要素は子を持たない `div` で、中身は `DocumentView` が mdmark で描く。配布物を読み込んだ後、`boot.extensions` を登録してから（拡張を登録する。上限を超えた拡張は `extensionTimedOut` を送信する）`ready` を送信する。配布物を読み込めない場合は `loadFailed` を送信し、上限を超えたなら `timedOut: true` を持たせる。`boot.status` が `versionPending` の場合は、配布物を読み込まず `ready` も送信せずに、読み込み中の表示のみを扱う。メッセージは `type` ごとに次のとおり処理する（`settled`・`assetsId` は ref に持つ）
 
       - `render`: `previous` を持ち `view.supportsDiff()` が false なら、描かずに `status` を `diffUnsupported` にして `loadFailed`（`diffUnsupported`）を送信する。それ以外は `view.render` の後に `status` を削除して `render` の `uri` を持つ `rendered` を送信し、`view.snapshot()` が値を返却したら `setState` で保存する。`collectAssetPaths` が 1 つ以上返せば `assetsId` を増やして `resolveAssets` を送信する
       - `assetsResolved`: `id` が `assetsId` と同じときだけ `applyAssetUrls` を呼ぶ
@@ -50,7 +50,7 @@ components:
     state:
       - name: status
         type: '{ state: PreviewStatusState; version?: string } | undefined'
-        initial: '`boot.status` が `versionUndecidable` か `boot.distJs` が無いとき `{ state: "versionUndecidable" }`、それ以外は `undefined`'
+        initial: '`boot.status` が `versionPending` なら `undefined`、`versionUndecidable` か `boot.distJs` が無ければ `{ state: "versionUndecidable" }`、それ以外は `undefined`'
         description: 文書の代わりに出す状態の表示
         notes: '`useState`'
       - name: configError
@@ -155,6 +155,18 @@ components:
         condition: '描いた後に `{ type: "zoom", level: 1.5 }` を送信する'
         mock: '`api` を代役にする。mdmark を代役にする'
         expected: 描く先の要素の `style.zoom` が `1.5` で、`rendered` が追加で送信されない
+      - name: test_panel_screen_when_version_pending
+        case: 正常
+        summary: registry の応答を待つ間は、1 秒を過ぎたら読み込み中のみを出す
+        condition: '`status` が `versionPending`、`startedAt` が今の時刻の `boot` で描き、999 ミリ秒と 1 ミリ秒に分けて進める'
+        mock: '`api` を代役にする。`load` を呼ばれたかを記録する代役にする。タイマーをフェイクにする'
+        expected: 999 ミリ秒では状態の表示が無く、1000 ミリ秒でタイトル「mdmark を読み込んでいます」がある。`load` が呼ばれず、メッセージを送信しない
+      - name: test_panel_screen_when_load_stalled
+        case: 異常
+        summary: 配布物と拡張の上限を超えたことを拡張機能へ伝える
+        condition: '`timeoutSec` が 2 の `boot` で、解決しない `load` の場合と、`load` は解決して `a.js` の拡張のみ解決しない場合'
+        mock: '`api` を代役にする。`load` と拡張を読み込む関数を代役にする。タイマーをフェイクにする'
+        expected: '前者は `loadFailed`（`offline`・`timedOut: true`）を送信して理由を出す。後者は `extensionTimedOut`（`a.js`）の後に `ready` を送信する'
     refs:
       - to: SCR-472-2
         type: requires
@@ -174,3 +186,4 @@ tags:
   - name: tool:vscode
   - name: topic:webview
   - name: topic:プレビュー
+  - name: topic:タイムアウト

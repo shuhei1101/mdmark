@@ -1,0 +1,115 @@
+id: MOD-1142-2
+visibility: internal
+title: ライブラリ本体 / 設定と機能 / module-limit.ts
+lead: ブラウザでのモジュールの読み込みの上限の決定と、ページ全体の既定の記録を受け持ち、読み込みの上限の決め方を変える場合に参照する。
+test_files:
+  - tests/unit/src/module-limit.test.ts
+constants:
+  - name: pageModuleSec
+    title: ページ全体の上限の既定
+    container: src/module-limit.ts
+    summary: '`setDefaultTimeouts` が入れる秒数。無ければ `DEFAULT_TIMEOUTS_SEC.moduleSec` を使用する。モジュールの中の `let` で持つ'
+    value: undefined
+functions:
+  - name: setDefaultTimeouts
+    title: 待ちの上限の既定を指定する
+    kind: 関数
+    container: src/module-limit.ts
+    usecase: 部品をJavaScriptから使用する
+    summary: '`moduleSec` を確認し、`pageModuleSec` に記録する。`dist/index.js` の公開関数'
+    scope: public
+    is_async: false
+    side_effects: '`pageModuleSec` を書き換える'
+    args:
+      - name: options
+        type: '{ moduleSec: number }'
+        required: true
+        description: 上限の秒数（1〜3600 の整数）
+    returns:
+      type: void
+      description: '-'
+    exceptions:
+      - name: TypeError
+        condition: '`moduleSec` が `isTimeoutSec` に合わない。`pageModuleSec` を変えずに同期で投げる'
+        message: 'moduleSec は 1〜3600 の整数で指定してください: {値}'
+    callees:
+      - MOD-1142-1#functions[isTimeoutSec]
+    unit_tests:
+      - name: test_set_default_timeouts_when_out_of_range
+        case: 異常
+        summary: 範囲外の値を拒み、前の値を保つ
+        condition: '`{ moduleSec: 1 }` の後に `0`・`3601`・`1.5`・`"1"` で呼ぶ'
+        mock: なし
+        expected: 4 通りとも `TypeError` で `moduleSec` を含み、`pageModuleLimit().sec` が 1 のまま
+    refs:
+      - to: IF-1142-1
+        type: requires
+        when: 関数 `setDefaultTimeouts` を変える際に、インターフェース定義『待ちの上限の既定を指定する』の入出力と制約を満たすかを確認する。
+  - name: mountModuleLimit
+    title: mount の読み込みの上限を決める
+    kind: 関数
+    container: src/module-limit.ts
+    usecase: 共通
+    summary: 設定の `timeouts.moduleSec`、`pageModuleSec`、既定の順に最初にある秒数を使用し、`key` を `設定 timeouts.moduleSec` にした `TimeoutLimit` を返却する
+    scope: internal
+    is_async: false
+    args:
+      - name: config
+        type: ResolvedConfig
+        required: true
+        description: 既定を適用した設定
+    returns:
+      type: TimeoutLimit
+      description: 上限
+    unit_tests:
+      - name: test_mount_module_limit
+        case: 正常
+        summary: 設定、ページ全体の既定、60 秒の順に使用する
+        condition: '`timeouts.moduleSec` が 10 の設定と無い設定を、`setDefaultTimeouts({ moduleSec: 5 })` の前と後で指定する'
+        mock: テストごとにモジュールを再度読み込む
+        expected: 設定ありは前後とも 10、設定なしは前が 60・後が 5。`key` は全て `設定 timeouts.moduleSec`
+    refs:
+      - to: IF-1142-1
+        item: constraints[上限の優先]
+        type: requires
+        when: 関数 `mountModuleLimit` を変える際に、インターフェース定義『待ちの上限の既定を指定する』の制約「上限の優先」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[モジュールの読み込みを待つ上限]
+        type: requires
+        when: 関数 `mountModuleLimit` を変える際に、インターフェース定義『文書を描く』の制約「モジュールの読み込みを待つ上限」を守っているかを確認する。
+  - name: pageModuleLimit
+    title: 設定を受け取らない読み込みの上限を決める
+    kind: 関数
+    container: src/module-limit.ts
+    usecase: 共通
+    summary: '`pageModuleSec`、既定の順に最初にある秒数を使用し、`key` を `setDefaultTimeouts` にした `TimeoutLimit` を返却する。`mountView`・`mountComments`・カスタム要素が使用する'
+    scope: internal
+    is_async: false
+    returns:
+      type: TimeoutLimit
+      description: 上限
+    unit_tests:
+      - name: test_page_module_limit
+        case: 正常
+        summary: ページ全体の既定、60 秒の順に使用する
+        condition: '`setDefaultTimeouts({ moduleSec: 5 })` の前と後で呼ぶ'
+        mock: テストごとにモジュールを再度読み込む
+        expected: 前が 60、後が 5。`key` は `setDefaultTimeouts`
+    refs:
+      - to: IF-1142-1
+        item: constraints[上限の優先]
+        type: requires
+        when: 関数 `pageModuleLimit` を変える際に、インターフェース定義『待ちの上限の既定を指定する』の制約「上限の優先」を守っているかを確認する。
+notes:
+  配布物ごとのコピー: '`dist/index.js` と `dist/map.js` などの部品は別々にまとめ、共通のファイルを持たない。このファイルを部品側から呼ぶと、`setDefaultTimeouts` の値を持たないコピーを読み取るため、`src/map/index.ts`・`src/views/index.ts`・`src/comments/index.ts` からは呼ばない。`dist/index.js` 側が決めた `TimeoutLimit` を引数で指定する（map のアイコンは `MapHooks` の `moduleLimit`）'
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `setDefaultTimeouts`・`pageModuleSec` | 既定・ページ全体・setPartModuleLoader・let | `src/part-modules.ts` の `setPartModuleLoader`・`partModuleLoaders` | 別に新規作成する。どちらもページ全体に有効な値を記録するが、記録する値と確認が違う |
+    | `mountModuleLimit`・`pageModuleLimit` | 上限・limit・timeouts | `src/shared/timeout.logic.ts` の `configLimit` | 別に新規作成する。ページ全体の既定の優先と、変更方法の呼び名が違う |
+tags:
+  - name: topic:タイムアウト
+    main: true
+  - name: topic:設定
+  - name: topic:既定値
+  - name: action:読み込み

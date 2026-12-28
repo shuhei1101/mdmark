@@ -1,6 +1,7 @@
 import type { CommentsPartModule } from "./comments/index.ts";
 import type { ResolvedConfig } from "./config.ts";
 import type { MapHooks } from "./map/index.ts";
+import { type TimeoutLimit, withTimeout } from "./shared/timeout.logic.ts";
 import type { ViewPartModule } from "./views/index.ts";
 
 /** 部品のモジュールの名前 */
@@ -107,15 +108,17 @@ const withUrl = ({ error, url }: { error: unknown; url: string }): Error => {
 const readPartModule = async <Name extends PartName>({
   name,
   url,
+  limit,
   importModule,
 }: {
   name: Name;
   url: string;
+  limit: TimeoutLimit;
   importModule: ImportModule;
 }): Promise<LoadedPart<Name>> => {
   let module: Record<string, unknown>;
   try {
-    module = await importModule(url);
+    module = await withTimeout({ run: () => importModule(url), limit });
   } catch (error) {
     throw withUrl({ error, url });
   }
@@ -136,10 +139,12 @@ const readPartModule = async <Name extends PartName>({
 /** `baseUrl` の隣の配布ファイルを読み込む。URL を作れないときは同期で投げずに reject し、エラーの `cause` に配布ファイルの名前を持たせる */
 const readSiblingPartModule = async <Name extends PartName>({
   name,
+  limit,
   importModule,
   baseUrl,
 }: {
   name: Name;
+  limit: TimeoutLimit;
   importModule: ImportModule;
   baseUrl: string;
 }): Promise<LoadedPart<Name>> => {
@@ -149,16 +154,19 @@ const readSiblingPartModule = async <Name extends PartName>({
   } catch (error) {
     throw withUrl({ error, url: PART_MODULE_FILES[name] });
   }
-  return readPartModule({ name, url, importModule });
+  return readPartModule({ name, url, limit, importModule });
 };
 
-/** 部品の配布ファイルをページの中で 1 回だけ読み込み、export の構造を確認して返却する。読み込めない・構造が合わない・隣の URL を作れないときは元のエラーで reject し、エラーの `cause` に URL（作れないときは配布ファイルの名前）を持たせる */
+/** 部品の配布ファイルをページの中で 1 回だけ読み込み、export の構造を確認して返却する。読み込めない・構造が合わない・隣の URL を作れないときは元のエラーで reject し、エラーの `cause` に URL（作れないときは配布ファイルの名前）を持たせる。`limit` までに読み込みが完了しなければ `TimeoutError` で reject し、その失敗も記録する */
 export const loadPartModule = <Name extends PartName>({
   name,
+  limit,
   importModule = importByUrl,
   baseUrl = import.meta.url,
 }: {
   name: Name;
+  /** 読み込みの上限。最初に読み込みを始めた側の値を使用する */
+  limit: TimeoutLimit;
   importModule?: ImportModule;
   baseUrl?: string;
 }): Promise<LoadedPart<Name>> => {
@@ -169,10 +177,11 @@ export const loadPartModule = <Name extends PartName>({
   const loader = partModuleLoaders.get(name);
   const loading =
     loader === undefined
-      ? readSiblingPartModule({ name, importModule, baseUrl })
+      ? readSiblingPartModule({ name, limit, importModule, baseUrl })
       : readPartModule({
           name,
           url: PART_MODULE_FILES[name],
+          limit,
           importModule: loader,
         });
   const cache: PartCache = { [name]: loading };
@@ -180,10 +189,10 @@ export const loadPartModule = <Name extends PartName>({
   return loading;
 };
 
-/** `setPartModuleLoader` で `mermaid` に指定した関数をページの中で 1 回だけ呼び、その Promise を返却する。指定が無ければ `undefined` を返却する。関数が拒否するか同期で投げたときは元のエラーで reject する。構造の確認は呼ぶ側（mermaid.ts）がする */
-export const loadMermaidByLoader = ():
-  | Promise<Record<string, unknown>>
-  | undefined => {
+/** `setPartModuleLoader` で `mermaid` に指定した関数をページの中で 1 回だけ呼び、その Promise を返却する。指定が無ければ `undefined` を返却する。関数が拒否するか同期で投げたときは元のエラー、`limit` までに解決しなければ `TimeoutError` で reject する。構造の確認は呼ぶ側（mermaid.ts）がする */
+export const loadMermaidByLoader = (
+  limit: TimeoutLimit,
+): Promise<Record<string, unknown>> | undefined => {
   const loaded = mermaidByLoader.get("mermaid");
   if (loaded !== undefined) {
     return loaded;
@@ -192,9 +201,44 @@ export const loadMermaidByLoader = ():
   if (loader === undefined) {
     return undefined;
   }
-  const loading = (async () => loader())();
+  const loading = withTimeout({ run: loader, limit });
   mermaidByLoader.set("mermaid", loading);
   return loading;
+};
+
+/** 読み込みの失敗のエラーが `cause` に持つ URL。持っていなければ空 */
+const failedUrlOf = (error: unknown): string =>
+  error instanceof Error && typeof error.cause === "string" ? error.cause : "";
+
+/** 読み込めなかった部品の名前・URL・元のエラーを `console.error` に出す */
+export const reportPartFailure = ({
+  name,
+  error,
+}: {
+  name: PartName;
+  error: unknown;
+}): void => {
+  console.error(
+    "[mdmark] 部品のモジュールを読み込めません",
+    name,
+    failedUrlOf(error),
+    error,
+  );
+};
+
+/** `reportPartFailureOnce` が出した、部品の名前と URL の組 */
+const reportedFailures = new Set<string>();
+
+/** 同じ部品と URL の読み込みの失敗を、ページの中で 1 回だけ `console.error` に出す */
+export const reportPartFailureOnce = (failure: {
+  name: PartName;
+  error: unknown;
+}): void => {
+  const key = `${failure.name}:${failedUrlOf(failure.error)}`;
+  if (!reportedFailures.has(key)) {
+    reportedFailures.add(key);
+    reportPartFailure(failure);
+  }
 };
 
 /** 部品か mermaid のモジュールの読み込みを、モジュールを返却する関数に差し替える。`dist/index.js` の公開関数で、書き出した HTML の起動の処理も呼ぶ。名前か関数が誤っていると `TypeError` を投げ、差し替えを変えない */

@@ -179,6 +179,12 @@ files:
     related:
       - to: MOD-472-103
         type: implements
+  - path: src/loading.ts
+    description: 応答を待つ間の読み込み中の表示を、1 秒を過ぎた場合のみ出す処理を受け持ち、書き出しと印刷の進捗の通知を変える際に参照する。
+    tags: [tool:vscode, topic:タイムアウト]
+    related:
+      - to: MOD-1142-5
+        type: implements
   - path: src/version.ts
     description: モジュール構成『VS Code 拡張機能 / 読み込むバージョン』のうち「dist-tags の取得・読み込むバージョンの決め方」を受け持ち、プレビューが読み込む mdmark のバージョンの決め方を変える際に参照する。
     tags: [tool:vscode, topic:バージョン]

@@ -200,6 +200,7 @@ test("test_normal", async () => {
   place(outside);
   // 実行: 要素の外の文字を選ぶ
   select({ paragraph: outside, start: 0, end: 3 });
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 100));
   // 検証: ボタンは出ない
   expect(visibleButton()).toBeUndefined();
@@ -333,6 +334,7 @@ test("test_error_when_data_invalid", async () => {
     if (paragraph) {
       select({ paragraph, start: 0, end: 5 });
     }
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(visibleButton()).toBeUndefined();
   }
@@ -372,6 +374,7 @@ test("test_normal_when_quote_sent", async () => {
   await userEvent.dblClick(
     must({ value: visibleButton(), what: "コメントのボタン" }),
   );
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 100));
   // 検証: 選んだ箇所が 1 回だけ届き、入力欄は開かない
   expect(externalEvents.quotes).toEqual([
@@ -413,6 +416,7 @@ test("test_normal_when_quote_sent", async () => {
   // 実行: 要素の外の文字を選ぶ
   document.querySelector(".mdmark-comment-form")?.remove();
   select({ paragraph: outside, start: 0, end: 3 });
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 100));
   // 検証: ボタンは出ない
   expect(visibleButton()).toBeUndefined();
@@ -586,6 +590,7 @@ test("test_normal_when_selection_action_pressed", async () => {
   expect(document.activeElement).toBe(action);
   // 実行: ボタンをダブルクリックする
   await userEvent.dblClick(action);
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 100));
   // 検証: 1 回だけ届き、入力欄は開かず、ボタンを隠す
   expect(details).toEqual([
@@ -925,6 +930,7 @@ test("test_normal_when_comment_markdown_body", async () => {
 /** 選択を解除し、選びの受け取りが動き終わるのを待つ（送信した後の同じ選びでは、ボタンを出し直さないため） */
 const releaseSelection = async (): Promise<void> => {
   window.getSelection()?.removeAllRanges();
+  // 受け取りの処理が動き終わるまで待つ（終わったことを外から確認できない）
   await new Promise((resolve) => setTimeout(resolve, 100));
 };
 
@@ -1012,9 +1018,6 @@ test("test_normal_when_comment_range_extended", async () => {
   );
 });
 
-/** iframe に開いたページが、配布物を読み込み終えるまでの待ちの上限（端末の負荷が高いと 1 秒を超える） */
-const FRESH_PAGE_WAIT_MS = 10_000;
-
 /** Vitest が動的な `import()` の書き換えに使用するオブジェクトの、`window` のキー */
 const VITEST_RUNNER_KEY = "__vitest_browser_runner__";
 
@@ -1071,9 +1074,8 @@ const openFreshPage = async ({
     window.mdmarkMount = mdmark.mount;
   `;
   opened.document.head.append(script);
-  const mount = await vi.waitFor(
-    () => must({ value: opened.mdmarkMount, what: "配布物" }),
-    { timeout: FRESH_PAGE_WAIT_MS },
+  const mount = await vi.waitFor(() =>
+    must({ value: opened.mdmarkMount, what: "配布物" }),
   );
   return {
     window: opened,
@@ -1308,14 +1310,11 @@ test("test_normal_when_comment_focused_in_closed_parts", async () => {
   expect(el.querySelector('pre [class^="hljs-"]')).toBeNull();
   await fetch("/fixtures/highlight-send/held-closed-parts");
   // 検証
-  await vi.waitFor(
-    () => {
-      expect(
-        el.querySelector('pre [class^="hljs-"] mark.mdmark-comment-mark'),
-      ).not.toBeNull();
-    },
-    { timeout: 5000 },
-  );
+  await vi.waitFor(() => {
+    expect(
+      el.querySelector('pre [class^="hljs-"] mark.mdmark-comment-mark'),
+    ).not.toBeNull();
+  });
   expect(
     commentMarks(el.querySelector("pre") ?? el)
       .map((found) => found.textContent)
@@ -1383,6 +1382,7 @@ test("test_error_when_comment_not_focusable", async () => {
         held.document.body.append(element);
         element.comments = comments;
         const moved = focusComment({ element, id: "c-1" });
+        // 受け取りの処理が動き終わるまで待つ（終わったことを外から確認できない）
         await new Promise((resolve) => setTimeout(resolve, 50));
         element.remove();
         return moved;

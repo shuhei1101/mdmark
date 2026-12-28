@@ -753,6 +753,7 @@ nav:
             - page: interface/IF-472-30
             - page: interface/IF-472-27
             - page: interface/IF-655-1
+            - page: interface/IF-1142-1
             - page: interface/IF-472-29
         - group: カスタム要素
           items:

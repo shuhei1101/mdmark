@@ -1,0 +1,60 @@
+id: MOD-1142-4
+visibility: internal
+title: ライブラリ本体 / 検査 / spawn.ts
+lead: 開発のスクリプトが入出力を引き継いで子プロセスを実行する処理を受け持ち、開発のコマンドの待ちを変える場合に参照する。
+test_files:
+  - tests/unit/scripts/spawn.test.ts
+constants:
+  - name: SCRIPT_COMMAND_LIMIT
+    title: 開発のコマンドの完了を待つ上限
+    container: scripts/spawn.ts
+    summary: ビルド・検査・公開のスクリプトが実行するコマンド 1 つの上限。長い処理の下限値で、ハングの検知のみを役目にする（実測が無い）
+    value: '{ sec: 600, key: "scripts/spawn.ts の SCRIPT_COMMAND_LIMIT" }'
+functions:
+  - name: runInherited
+    title: 入出力を引き継いで実行する
+    kind: 関数
+    container: scripts/spawn.ts
+    usecase: 共通
+    summary: 入出力を引き継いで子プロセスを起動し、終了コードを返却する。上限を超えたら `SIGKILL` で強制終了し、時間切れの文を標準エラーに出して 1 を返却する
+    scope: public
+    is_async: true
+    side_effects: 子プロセスを実行する
+    args:
+      - name: options
+        type: '{ command: string; args: string[]; cwd?: string; limit?: TimeoutLimit }'
+        required: true
+        description: コマンド・引数・実行するフォルダ（省くと今のフォルダ）・上限（省くと `SCRIPT_COMMAND_LIMIT`。単体テストで短くする）
+    returns:
+      type: Promise<number>
+      description: 終了コード。シグナルで終わった場合と時間切れの場合は 1
+    process: |-
+      1. `spawn` を `stdio: "inherit"` で呼び、上限の後に `SIGKILL` を送信するタイマーを配置する
+      2. `exit` を受けたらタイマーを解除し、終了コードを返却する。タイマーが送信した場合は、コマンドの名前と `timeoutMessage`（事象は `終わりません`）の文を `console.error` に出して 1 を返却する
+      3. 起動できない場合は元のエラーで reject する
+    callees:
+      - MOD-1142-1#functions[timeoutMessage]
+    unit_tests:
+      - name: test_run_inherited
+        case: 正常
+        summary: 終了コードを返却する
+        condition: 3 で終わるスクリプト
+        mock: なし
+        expected: '3'
+      - name: test_run_inherited_when_timed_out
+        case: 異常
+        summary: 上限で強制終了して 1 を返却する
+        condition: 動き続けるスクリプト、上限 1 秒
+        mock: '`console.error` を記録する関数で包む'
+        expected: 1 を返却し、`console.error` にコマンドの名前と `1 秒` を含む
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `SCRIPT_COMMAND_LIMIT` | 上限・timeout・コマンド・600 | `src/shared/timeout.logic.ts` の `DEFAULT_TIMEOUTS_SEC.commandSec`（600 秒） | 別に新規作成する。値は同じだが、候補は利用者が設定 `timeouts.commandSec` で変更できる CLI の既定で、この定数は開発のスクリプトのみが使用し、変更方法も違う。片方のみを変える場合があるため、同じ知識ではない |
+    | `runInherited` | spawn・inherit・終了コード・runClaude | `scripts/eslint.ts` の `runInherited`、`scripts/test-mdmark-style.ts` の `runClaude` | 既存を広げる（共通の配置先へ移す）。2 つは同じ処理で、上限の知識を加えるため 1 か所にまとめる。`scripts/npm-package.ts` の `runCommandBySpawn` は出力を集めて返却するため対象にしない |
+tags:
+  - name: topic:タイムアウト
+    main: true
+  - name: topic:検査
+  - name: action:実行

@@ -44,11 +44,11 @@ constraints:
     constraint: 'step「単体テストを回す」の `timeout-minutes: 75`'
     notes: 判定フローチャート『タイムアウトの決め方』の「実測の 10 倍」。実測は過去の作業 PR の単体テストのログの最長（443 秒）。GitHub Actions は無出力の時間で止める設定を持たない
   - item: タイムアウト（結合テスト）
-    constraint: 'step「結合テストを回す」の `timeout-minutes: 305`、step「VS Code 拡張機能の結合テストを回す」の `timeout-minutes: 50`'
-    notes: 実測の 10 倍。実測は過去の作業 PR のログの最長（Vitest 1,816 秒・VS Code 拡張機能 5 分）。合計は GitHub Actions の 1 ジョブの上限（360 分）より短い
+    constraint: 'step「結合テストを回す」の `timeout-minutes: 240`、step「VS Code 拡張機能の結合テストを回す」の `timeout-minutes: 50`'
+    notes: 実測は過去の作業 PR のログの最長（Vitest 1,816 秒・VS Code 拡張機能 5 分）。VS Code 拡張機能は実測の 10 倍。Vitest の実測の 10 倍（約 303 分）は、VS Code 拡張機能の 50 分とその他の step を加えると、延長できない 1 ジョブの上限（360 分）に収まらないため、残り時間に収まる値（実測の約 8 倍）にする。その他の step に 70 分が残る
   - item: タイムアウト（その他の step）
-    constraint: GitHub Actions の 1 ジョブの上限
-    notes: 実測の無いインストールの step は外側の作業の上限
+    constraint: 'ジョブの `timeout-minutes: 360`（1 ジョブの上限を明示する）。依存のキャッシュを作るジョブは `timeout-minutes: 60`'
+    notes: 実測の無いインストールの step は、外側のジョブの上限で打ち切る。キャッシュを作るジョブは、取得と導入の step の数 6 に、長い処理の下限値 10 分を乗じた値
   - item: 依存
     constraint: 両方の層で、step「依存とブラウザを復元する」が制約「依存とブラウザのキャッシュ」のキーで復元し、復元できなかったときだけ step「依存をインストールする」が `npm ci` と `npm --prefix vscode ci` を実行する
     notes: 単体テストの `tests/unit/vscode/` は `vscode/src/` を読み込み、VS Code 拡張機能の結合テストは `vscode/` の依存でビルドする
@@ -372,3 +372,4 @@ tags:
   - name: topic:結合テスト
   - name: action:実行
   - name: tool:vscode
+  - name: topic:タイムアウト

@@ -1,6 +1,8 @@
 import { join, resolve } from "node:path";
+import { createFetchText } from "../bundle-module.ts";
 import type { BuildConfig } from "../config-files.ts";
 import { normalizePath } from "../knowledge/paths.ts";
+import { configLimit } from "../shared/timeout.logic.ts";
 import { type LoadedConfig, requireConfig } from "./config.ts";
 import { collectBuildDocuments } from "./documents.ts";
 import {
@@ -128,7 +130,9 @@ export const buildSite = async ({
   warnings.push(...glossaryWarnings({ build, included }));
 
   const out = resolve(loaded.dir, build.out);
-  const fetchText = cacheFetchText();
+  const fetchText = cacheFetchText(
+    createFetchText(configLimit({ config: loaded.config, name: "moduleSec" })),
+  );
   const {
     payload,
     embeds,

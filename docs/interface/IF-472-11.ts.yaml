@@ -226,7 +226,7 @@ exceptions:
     condition: 端末の設定が YAML として読み込めない
 constraints:
   - item: ポートの確認
-    constraint: '`127.0.0.1:{ポート}` へ TCP でつなぎ、接続を受けたら待ち受けているとする。待ちは 1 秒'
+    constraint: '`127.0.0.1:{ポート}` へ TCP でつなぎ、接続を受けたら待ち受けているとする。待ちは端末の設定の `serve.timeouts.connectSec`（既定 10 秒）'
   - item: systemd --user の確認
     constraint: '`systemctl --user is-system-running` の標準出力で判定し、終了コードは見ない（`degraded` でも 0 以外になる）'
     decided_by: LIB-472-25#catalogs
@@ -237,8 +237,11 @@ constraints:
   - item: 動く Node のバージョン
     constraint: Node 24 以降
     decided_by: NFR-472-1#requirements[CLI が動く Node のバージョン]
+  - item: コマンドの待ち
+    constraint: '`systemctl`・`tmux` の実行 1 回の待ちは、端末の設定の `serve.timeouts.commandSec`（既定 10 秒）。超えたら子プロセスを強制終了し、0 以外で終わった場合と同じ扱いにする'
 tags:
   - name: topic:端末
     main: true
   - name: topic:状態
   - name: topic:セットアップ
+  - name: topic:タイムアウト

@@ -165,3 +165,6 @@ tags:
     main: true
   - name: topic:cli
   - name: action:まとめ
+  - name: topic:タイムアウト
+notes:
+  URL の読み込みの上限: URL を読み込む関数は `cacheFetchText(createFetchText(上限))` で作り、上限は重ねた設定の `configLimit` の `moduleSec` にする

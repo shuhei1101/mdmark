@@ -1,0 +1,49 @@
+id: MOD-1142-7
+visibility: internal
+title: ライブラリ本体 / 検査 / wait-setup.ts
+lead: テストの中で条件の成立を待つ関数の既定の上限の置き換えを受け持ち、テストの待ちの既定を変える場合に参照する。
+test_files:
+  - tests/unit/wait-setup.test.ts
+functions:
+  - name: withWaitDefault
+    title: 待ちの既定を補う
+    kind: 関数
+    container: tests/wait-setup.ts
+    usecase: 共通
+    summary: '`vi.waitFor`・`vi.waitUntil` の 2 つ目の引数に、`timeout` が無い場合のみ `WAIT_TIMEOUT_MS` を補った値を返却する'
+    description: このファイルは `vitest.config.ts` の全てのプロジェクトの `setupFiles` で読み込み、読み込んだ時点で `vi.waitFor`・`vi.waitUntil` を、この関数を経由して元の関数を呼ぶ関数に置き換える。Vitest は `vi.waitFor` の既定（1 秒）を変える設定を持たない。`expect.poll` の既定は `vitest.config.ts` の `expect.poll.timeout` で、Testing Library の既定は `@testing-library/react` を使用するテストの準備の `configure({ asyncUtilTimeout })` で、同じ値にする
+    scope: internal
+    is_async: false
+    args:
+      - name: options
+        type: 'number | { timeout?: number; interval?: number } | undefined'
+        required: false
+        description: テストが記載した値。数か `timeout` を記載した場合は、その値を優先する
+    returns:
+      type: 'number | { timeout: number; interval?: number }'
+      description: 元の関数に指定する値
+    unit_tests:
+      - name: test_with_wait_default
+        case: 正常
+        summary: 省いた場合は 10 秒、記載した場合はその値で待つ
+        condition: '1.5 秒後に成立する条件を `vi.waitFor` で待つ。続けて、成立しない条件を `{ timeout: 100 }` で待つ'
+        mock: なし
+        expected: 1 つ目は解決し、2 つ目は 1 秒より前に失敗する
+    refs:
+      - to: LIB-472-33
+        type: references
+        when: 関数 `withWaitDefault` を変える際に、外部ライブラリ『vitest』の使用方法と、採用しているバージョンの動作を確認する。
+      - to: MOD-1142-6
+        item: constants[WAIT_TIMEOUT_MS]
+        type: references
+        when: 関数 `withWaitDefault` を変える際に、モジュール構成『timeouts.ts』の定数 `WAIT_TIMEOUT_MS` の値と矛盾しないかを確認する。
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `withWaitDefault` | waitFor・setupFiles・既定 | `tests/integration/touch-setup.ts` などの準備のファイル | 別に新規作成する。特定のプロジェクトの環境を作る処理で、待ちの既定を持たない |
+tags:
+  - name: topic:タイムアウト
+    main: true
+  - name: topic:テスト
+  - name: tool:vitest

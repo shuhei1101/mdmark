@@ -72,7 +72,7 @@ functions:
     usecase: 共通
     summary: 読み込んだ値を `schemas/mdmark.config.schema.json` と同じ構造で検め、合わないところを `schema` のずれで返却する
     description: |-
-      検めるのは、最上位がオブジェクトであること・`version` が `isLocalVersion` で受け付ける文字列（`VERSION_PATTERN` か `develop`）・`features` の値が真偽値・`libraries` の値が文字列でキーがマーカーの名前・`index`・`theme`・`colorTheme`・`colorScheme` が文字列（`colorTheme` の知らない名前と `colorScheme` の知らない値はここでは拒まず、設定に残す）・`extensions` が文字列の配列・`build` があれば `include`（1 つ以上の文字列）と `out`（`.html` の文字列）を持ち `exclude`・`glossary` が文字列の配列で `entry` が文字列であること・`check` があれば `ignore` がマーカーの名前（`MARK_NAME_PATTERN`）の文字列の配列で、`suggestMarkExtension` が（あれば）真偽値、`map` と `map.idLinks` が（あれば）オブジェクト、`map.idLinks.mode` が（あれば）`skip` か `warn` であること（合わなければ `check.map` を設定から落とし、`check` のほかのキーは残す）・`tooltips` があれば `placement` と `diagramPlacement` がどちらも（あれば）`top` か `bottom` であること・`labels` があればオブジェクトで `paramCopy` があれば空でない文字列であること（合わなければ `labels` を設定から落とす。知らないキーは拒まない）・`side-toc` があればオブジェクトで `mode` が `hover` か `fixed` であること・`media` があればオブジェクトで `width`・`max-height` が（あれば）`MEDIA_PERCENT_PATTERN` に合う文字列であること・`code` があればオブジェクトで `wrap` が（あれば）真偽値であること・`table` があればオブジェクトで `pin` が（あれば）`each` か `through`、`pin_default` が（あれば）真偽値、`long_column_min` が（あれば）0 より大きい有限の数、`column_max_ratio` が（あれば）0 より大きく 1 以下の有限の数であること（合わなければ `table` を設定から落とす）・`syntax` があればオブジェクトで `url` が文字列であること・`html-scripts` があればオブジェクトで `url` が文字列であること（合わなければ `html-scripts` を設定から落とす）・`mermaid` があればオブジェクトで、`url`・`theme` が（あれば）文字列、`themeVariables` が（あれば）オブジェクトであること（合わなければ `mermaid` を設定から落とす。`theme` の知らない名前はここでは拒まず、設定に残す）・`assets` があればオブジェクトで `root` が文字列であること・`map` があればオブジェクトであること（合わなければ `map` を設定から落とす。値はここでは拒まず設定に残し、描くときに既定にする）。
+      検めるのは、最上位がオブジェクトであること・`version` が `isLocalVersion` で受け付ける文字列（`VERSION_PATTERN` か `develop`）・`features` の値が真偽値・`libraries` の値が文字列でキーがマーカーの名前・`index`・`theme`・`colorTheme`・`colorScheme` が文字列（`colorTheme` の知らない名前と `colorScheme` の知らない値はここでは拒まず、設定に残す）・`extensions` が文字列の配列・`build` があれば `include`（1 つ以上の文字列）と `out`（`.html` の文字列）を持ち `exclude`・`glossary` が文字列の配列で `entry` が文字列であること・`check` があれば `ignore` がマーカーの名前（`MARK_NAME_PATTERN`）の文字列の配列で、`suggestMarkExtension` が（あれば）真偽値、`map` と `map.idLinks` が（あれば）オブジェクト、`map.idLinks.mode` が（あれば）`skip` か `warn` であること（合わなければ `check.map` を設定から落とし、`check` のほかのキーは残す）・`tooltips` があれば `placement` と `diagramPlacement` がどちらも（あれば）`top` か `bottom` であること・`labels` があればオブジェクトで `paramCopy` があれば空でない文字列であること（合わなければ `labels` を設定から落とす。知らないキーは拒まない）・`side-toc` があればオブジェクトで `mode` が `hover` か `fixed` であること・`media` があればオブジェクトで `width`・`max-height` が（あれば）`MEDIA_PERCENT_PATTERN` に合う文字列であること・`code` があればオブジェクトで `wrap` が（あれば）真偽値であること・`table` があればオブジェクトで `pin` が（あれば）`each` か `through`、`pin_default` が（あれば）真偽値、`long_column_min` が（あれば）0 より大きい有限の数、`column_max_ratio` が（あれば）0 より大きく 1 以下の有限の数であること（合わなければ `table` を設定から落とす）・`syntax` があればオブジェクトで `url` が文字列であること・`html-scripts` があればオブジェクトで `url` が文字列であること（合わなければ `html-scripts` を設定から落とす）・`mermaid` があればオブジェクトで、`url`・`theme` が（あれば）文字列、`themeVariables` が（あれば）オブジェクトであること（合わなければ `mermaid` を設定から落とす。`theme` の知らない名前はここでは拒まず、設定に残す）・`assets` があればオブジェクトで `root` が文字列であること・`timeouts` があればオブジェクトで、`moduleSec`・`commandSec` が（あれば）`isTimeoutSec` に合う整数であること（合わないキーごとに 1 件のずれにし、そのキーのみを設定から落とす。オブジェクトでなければ `timeouts` を設定から落とす。範囲外のずれの `message` に 1〜3600 を含める）・`map` があればオブジェクトであること（合わなければ `map` を設定から落とす。値はここでは拒まず設定に残し、描くときに既定にする）。
       `aliases` があれば配列であることを確認し、行は `validateAliasRows` で検める（ずれをそのまま `schema` のずれに加え、返った行を `config.aliases` に入れる）。
       知らない最上位のキーは拒まない。
       `aliases` の行のほかの構造の検査は手書きで、ライブラリを追加しない（索引の `normalizeIndex` と同じやり方）。
@@ -258,6 +258,12 @@ functions:
         condition: '`check` が `{ ignore: ["a"], map: … }` で、`map` が `{ idLinks: { mode: "error" } }`・`"warn"`・`{ idLinks: "warn" }` の 3 通り。ほかに `{ idLinks: { mode: "warn" } }`'
         mock: なし
         expected: 3 通りの `where` が順に `check.map.idLinks.mode`・`check.map`・`check.map.idLinks` の `schema` のずれ 1 件で、`message` に `skip` と `warn` があり、`config.check` が `ignore` のみを持つ。最後はずれが無く、値が残る
+      - name: test_validate_config_when_timeouts_invalid
+        case: 異常
+        summary: 範囲外の `timeouts` の値を schema のずれにし、合う値は残す
+        condition: '`timeouts` が `{ moduleSec: 0, commandSec: 5 }`・`{ commandSec: 3601 }`・`60` の 3 通り'
+        mock: なし
+        expected: '`where` が順に `timeouts.moduleSec`・`timeouts.commandSec`・`timeouts` の `schema` のずれ 1 件で、前の 2 つの `message` に `1〜3600` を含む。1 つ目の `config.timeouts` は `{ commandSec: 5 }`'
     notes:
       配置場所: 設定を重ねて読み込む処理と VS Code 拡張機能からも呼ぶため、`src/config-files.ts` に配置し、`src/cli/config.ts` は import して使用する。使用する `schemaIssue`・`validateBuild`・`validateCheck`・`isValid*` も同じファイルへ移す。`CliError` には依存しない
   - name: loadLayeredConfig
@@ -527,7 +533,7 @@ functions:
     kind: 関数
     container: src/config-files.ts
     usecase: 共通
-    summary: 端末の設定の `config` がマップで、`config.cascade`・`config.applyToExport` が真偽値かを検め、合わないところを `schema` のずれで返却する
+    summary: 端末の設定の `config` がマップで、`config.cascade`・`config.applyToExport` が真偽値か、`serve` があればマップで、`serve.timeouts` があればマップで各キーが `isTimeoutSec` に合う整数かを検め、合わないところを `schema` のずれで返却する
     scope: internal
     args:
       - name: params
@@ -544,11 +550,16 @@ functions:
         description: ずれの `file` に入れる端末の設定の絶対パス
     returns:
       type: CheckIssue[]
-      description: '`config`・`config.cascade`・`config.applyToExport` のずれ。合うときは空'
+      description: '`config`・`config.cascade`・`config.applyToExport`・`serve`・`serve.timeouts`・`serve.timeouts.{キー}` のずれ。合うときは空'
     process: |-
-      1. `raw.config` が無ければ空を返却する
-      2. `raw.config` がマップでなければ、`config` の `schema` のずれを返却する
-      3. `cascade`・`applyToExport` のうち、あって真偽値でないものごとに `config.{キー}` の `schema` のずれを返却する（知らないキーは拒まない）
+      1. `raw.config` があれば検査する
+         - マップでなければ、`config` の `schema` のずれにする
+         - `cascade`・`applyToExport` のうち、あって真偽値でないものごとに `config.{キー}` の `schema` のずれにする（知らないキーは拒まない）
+      2. `raw.serve` があれば検査する
+         - マップでなければ、`serve` の `schema` のずれにする
+         - `timeouts` があってマップでなければ、`serve.timeouts` の `schema` のずれにする
+         - `ServeTimeouts` のキーのうち、あって `isTimeoutSec` に合わないものごとに `serve.timeouts.{キー}` の `schema` のずれにする（知らないキーは拒まない。`message` に 1〜3600 を含める）
+      3. 手順 1・2 のずれをまとめて返却する。どちらのキーも無ければ空を返却する
     unit_tests:
       - name: test_validate_settings_keys
         case: 正常
@@ -568,6 +579,24 @@ functions:
         condition: '`config: true`'
         mock: なし
         expected: '`where` が `config` の `schema` のずれ 1 件'
+      - name: test_validate_settings_keys_when_serve_timeouts_invalid
+        case: 異常
+        summary: 範囲外の `serve.timeouts` の値をずれにする
+        condition: '`serve.timeouts` が `{ startSec: 0, connectSec: 10 }` と `5` の 2 通り'
+        mock: なし
+        expected: '`where` が `serve.timeouts.startSec` と `serve.timeouts` の `schema` のずれ 1 件ずつ'
+      - name: test_validate_settings_keys_when_serve_not_map
+        case: 異常
+        summary: '`serve` がマップでない'
+        condition: '`serve: true`'
+        mock: なし
+        expected: '`where` が `serve` の `schema` のずれ 1 件'
+      - name: test_validate_settings_keys_when_both_invalid
+        case: 異常
+        summary: '`config` と `serve.timeouts` のずれをまとめて返却する'
+        condition: '`config: true` と `serve.timeouts` の `{ startSec: 0 }`'
+        mock: なし
+        expected: '`where` が `config` と `serve.timeouts.startSec` の 2 件'
   - name: relativizeConfigPaths
     title: パスを相対パスに戻す
     kind: 関数
@@ -598,3 +627,4 @@ tags:
   - name: topic:設定
   - name: action:読み込み
   - name: action:検査
+  - name: topic:タイムアウト

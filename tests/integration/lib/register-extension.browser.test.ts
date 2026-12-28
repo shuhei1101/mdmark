@@ -179,6 +179,7 @@ test("test_normal_when_no_mark", async () => {
   built.registerExtension(extension);
   // 実行
   mountTracked({ built, el, markdown: "段落\n" });
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 200));
   // 検証
   expect(load).not.toHaveBeenCalled();
@@ -257,6 +258,7 @@ test("test_error_when_legacy_args", async () => {
   expect(text).toContain("JSON のオブジェクト");
   expect(text).toContain("mdmark upgrade");
   expect(text).toContain("移行の報告");
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 200));
   expect(validate).not.toHaveBeenCalled();
   expect(load).not.toHaveBeenCalled();

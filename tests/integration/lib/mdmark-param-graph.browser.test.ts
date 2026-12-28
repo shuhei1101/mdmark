@@ -241,4 +241,4 @@ test("test_normal_when_reading_position_kept_across_browsers", async () => {
       },
     ],
   });
-}, 60_000);
+});

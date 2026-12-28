@@ -1,0 +1,139 @@
+id: IF-1142-1
+visibility: internal
+title: 待ちの上限の既定を指定する
+lead: 利用側のページが、モジュールの読み込みを待つ上限の既定を、ページ全体に指定する。設定を受け取らない `mountView`・`mountComments` とカスタム要素の待ちを変更する場合に使用する。
+entry:
+  kind: operation
+  value: '`setDefaultTimeouts({ moduleSec })`（配布物 `dist/index.js` の公開関数）'
+test_file: tests/integration/lib/set-default-timeouts.browser.test.ts
+callers:
+  - SC-472-81#scenarios[異常シナリオ（部品のモジュールの応答が上限まで返らない）]
+request:
+  - name: moduleSec
+    location: argument
+    type: number
+    required: true
+    description: モジュール 1 つの読み込みを待つ上限の秒数
+    constraints: 1〜3600 の整数
+    example: '120'
+request_example: |-
+  ```js
+  setDefaultTimeouts({ moduleSec: 120 });
+  await mountView({ el, columns, items });
+  ```
+response:
+  - name: (戻り値)
+    type: undefined
+    description: 返却しない
+side_effects: 上限の既定をページの中に記録する。以降に始まるモジュールの読み込みに使用する
+idempotent: true
+exclusivity: 2 回目を呼ぶと、後の値で置き換える。既に始まっている読み込みの上限は変わらない
+exceptions:
+  - name: なし（正常終了）
+    condition: 値が正しい
+  - name: TypeError
+    condition: '`moduleSec` が 1〜3600 の整数でない'
+    notes: 記録を変えずに同期で投げる。メッセージに `moduleSec` と記載できる範囲を含める
+constraints:
+  - item: 上限の優先
+    constraint: '`mount` は `config.timeouts.moduleSec`、この関数で指定した値、既定の 60 秒の順に、最初にある値を使用する。`mountView`・`mountComments`・`<mdmark-view>`・`<mdmark-comments>`・`<mdmark-map>` は、この関数で指定した値、既定の 60 秒の順'
+    decided_by: NFR-472-1#requirements[モジュールと配布物の応答を待つ上限]
+  - item: 呼ぶ時期
+    constraint: 部品を使用する関数とカスタム要素のプロパティの代入より前に呼ぶ
+    notes: 部品のモジュールはページの中で 1 回のみ読み込み、上限は読み込みを始めた時点で決定する
+  - item: 時間切れの扱い
+    constraint: インターフェース定義『文書を描く』の制約「モジュールの読み込みを待つ上限」と同じ
+  - item: 型の配布
+    constraint: '`setDefaultTimeouts` の型は `dist/index.d.ts` が持つ'
+flows:
+  - name: 正常系
+    summary: 指定した上限で部品のモジュールの読み込みを時間切れにする
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '`dist/index.js` と `dist/index.css` を読み込み、空の `div` を 2 つと、`<mdmark-view>`・`<mdmark-comments>`・`<mdmark-map>` を 1 つずつ持つページ。`setDefaultTimeouts({ moduleSec: 1 })` を先に呼ぶ'
+        notes: 5 つの経路（`mountView`・`mountComments`・3 つのカスタム要素）を、対象の部品のモジュールを読み込んでいない状態で 1 つずつ確認する
+      - name: Mock
+        description: '`dist/view.js`・`dist/comments.js`・`dist/map.js` の要求に、3 秒遅れて応答する'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        participant X as 配布物の配信元
+        P->>M: setDefaultTimeouts（1 秒）
+        P->>M: 部品を描かせる
+        M->>X: 部品のモジュールを import()
+        X--xM: 上限まで応答なし
+        M-->>P: 読み込みの失敗
+        X-->>M: 遅れてモジュールを返却（使用しない）
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`mountView`・`mountComments` は、1 秒を過ぎると戻り値の Promise を拒否する'
+      - '`mountView` の `el` と 3 つのカスタム要素に、通知ブロックが出る'
+      - どの経路でも `console.error` の引数に、部品の名前・上限の `1` 秒・`setDefaultTimeouts` を含む
+      - モジュールが届いた後も、部品が描かれない
+    test: test_normal
+  - name: 正常系（mount の設定を優先する）
+    summary: '`config.timeouts.moduleSec` がある `mount` は、指定した既定を使用しない'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '`setDefaultTimeouts({ moduleSec: 1 })` を呼んだ後、外部ライブラリのマーカーを持つ文書を、`config.timeouts.moduleSec` が `10` の `mount` と、`config.timeouts` を持たない `mount` で描く'
+      - name: Mock
+        description: 外部ライブラリの配信元の代役は、3 秒遅れてモジュールを返却する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        participant X as 外部ライブラリの配信元
+        P->>M: setDefaultTimeouts（1 秒）
+        P->>M: mount（設定は 10 秒）・mount（設定なし）
+        M->>X: import()
+        M-->>P: 設定なしの文書を通知ブロックに替える
+        X-->>M: 3 秒後にモジュール
+        M-->>P: 設定が 10 秒の文書に描く
+      ```
+
+      <!-- /map -->
+    expected:
+      - 設定が 10 秒の文書は、マーカーの場所がライブラリで描かれる
+      - 設定を持たない文書は、1 秒を過ぎると通知ブロックに替わる
+    test: test_normal_when_mount_config_given
+  - name: 異常系（引数の誤り・TypeError）
+    summary: 範囲外の値を受け付けず、前の値を保持する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ。`setDefaultTimeouts({ moduleSec: 1 })` を呼んだ後に、`moduleSec` を `0`・`3601`・`1.5`・`"1"` にして呼ぶ'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: setDefaultTimeouts（範囲外の値）
+        M-->>P: TypeError
+        P->>M: mountView
+        M-->>P: 前に指定した 1 秒で時間切れ
+      ```
+
+      <!-- /map -->
+    expected:
+      - 4 通りとも `TypeError` を同期で投げ、メッセージに `moduleSec` を含む
+      - その後の `mountView` が、1 秒を過ぎると拒否される
+    test: test_error_when_timeout_out_of_range
+tags:
+  - name: topic:タイムアウト
+    main: true
+  - name: topic:api
+  - name: topic:部品
+  - name: topic:既定値
+  - name: action:読み込み

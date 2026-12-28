@@ -396,8 +396,8 @@ exceptions:
     condition: '`source` が文字列でないか、`options.unsupported` が `mermaid` でないときに map が描けない種類、`data` が補足の検査に通らない、`options` が受け付けないキーを持つか、`before` が文字列でない、`raw`・`wheelZoom`・`fill` が真偽値でない、`unsupported` が `notice`・`mermaid` でない'
     notes: プロパティの代入は例外を投げない。通知ブロックのタイトルは `この図を表示できません`
   - name: なし（通知ブロック・モジュールを読み込めない）
-    condition: map の部品のモジュールを読み込めない
-    notes: 文書の map の範囲と同じ読み込めない旨の通知ブロックを配置する
+    condition: map の部品のモジュールを読み込めないか、インターフェース定義『文書を描く』の制約「モジュールの読み込みを待つ上限」までに読み込み終わらない
+    notes: 文書の map の範囲と同じ読み込めない旨の通知ブロックを配置する。部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める
 constraints:
   - item: 要素の登録
     constraint: '`dist/index.js` を読み込んだとき、`customElements` があり `mdmark-map` がまだ登録されていなければ登録する'
@@ -492,3 +492,4 @@ tags:
   - name: topic:フォーカス
   - name: topic:状態
   - name: topic:スクロール
+  - name: topic:タイムアウト

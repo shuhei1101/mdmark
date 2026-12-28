@@ -60,6 +60,12 @@ files:
     related:
       - to: MOD-472-252
         type: implements
+  - path: spawn.ts
+    description: 開発用のスクリプトが子プロセスのコマンドを上限つきで実行する処理を受け持ち、スクリプトのコマンドの待ち方を変える際に参照する。
+    tags: [topic:タイムアウト]
+    related:
+      - to: MOD-1142-4
+        type: implements
   - path: mermaid-fixtures.ts
     description: 「mermaid の見本の SVG を記載する writeMermaidFixtures」を受け持ち、mermaid のバージョンを変えたときや、mermaid の図のストーリーの見本を変える際に参照する。
     tags: [tool:storybook, tool:playwright, topic:図]

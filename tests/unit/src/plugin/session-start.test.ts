@@ -1,4 +1,4 @@
-import { mkdtemp, readFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { createServer, type Server } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -181,4 +181,31 @@ test("test_run_session_start_when_prompt_missing", async () => {
   // 検証
   expect(code).toBe(0);
   expect(stdout).toEqual([]);
+});
+
+// 端末の設定を読み込めない場合も、既定の上限で確認する（正常系）
+test("test_run_session_start_when_settings_unreadable", async () => {
+  // 準備
+  const { runSessionStart } = await loadSessionStart();
+  const dir = await mkdtemp(join(tmpdir(), "mdmark-session-start-"));
+  const settingsPath = join(dir, "settings.yaml");
+  await writeFile(settingsPath, "serve: [\n");
+  const stdout: string[] = [];
+  // 実行
+  const code = await runSessionStart({
+    env: {
+      MDMARK_PORT: String(await closedPort()),
+      MDMARK_CONFIG: settingsPath,
+    },
+    stdout: (line) => stdout.push(line),
+    root: PLUGIN_ROOT,
+  });
+  // 検証
+  expect(code).toBe(0);
+  expect(
+    textAt({
+      value: JSON.parse(stdout[0] ?? ""),
+      path: ["hookSpecificOutput", "additionalContext"],
+    }),
+  ).toContain("/mdmark:global-setup");
 });

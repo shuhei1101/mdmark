@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { beforeAll, expect, test, vi } from "vitest";
 import { useTempDirs, writeFiles } from "../../helpers/cli.ts";
+import { LONG_LIMIT } from "../../helpers/limits.ts";
 
 /** 拡張をまとめる処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadModule = () => import("../../../../vscode/src/extensions-bundle.ts");
@@ -48,6 +49,7 @@ test("test_bundle_extensions", async () => {
   const fetchText = vi.fn(() => Promise.resolve('export const suffix = "-x";'));
   // 実行
   const [result] = await bundleExtensions({
+    limit: LONG_LIMIT,
     paths: [join(dir, "entry.ts")],
     extensionPath,
     fetchText,
@@ -74,6 +76,7 @@ test("test_bundle_extensions_when_error", async () => {
   });
   // 実行
   const results = await bundleExtensions({
+    limit: LONG_LIMIT,
     paths: [join(dir, "missing.ts"), join(dir, "entry.ts")],
     extensionPath,
   });

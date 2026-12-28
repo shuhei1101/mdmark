@@ -7,7 +7,7 @@ functions:
     kind: 関数
     container: vscode/tests/integration/index.ts
     usecase: 共通
-    summary: '`out/test/` の `*.test.mjs` を mocha（`ui: "tdd"`・`timeout: 20000`）で走らせ、落ちた数が 1 以上なら reject する'
+    summary: '`out/test/` の `*.test.mjs` を mocha（`ui: "tdd"`・`timeout: TEST_TIMEOUT_MS`）で走らせ、落ちた数が 1 以上なら reject する'
     scope: public
     is_async: true
     returns:
@@ -29,3 +29,4 @@ tags:
   - name: action:ビルド
   - name: action:配布
   - name: action:実行
+  - name: topic:タイムアウト

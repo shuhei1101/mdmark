@@ -36,6 +36,7 @@ import {
 } from "./markdown/pure-markdown.ts";
 import { deferMediaLoads } from "./media/media-load.interact.ts";
 import { attachMermaid } from "./mermaid.ts";
+import { mountModuleLimit } from "./module-limit.ts";
 import { attachParts, type PartsHandle } from "./mount-parts.ts";
 import { attachPrint } from "./print.ts";
 import { checkRenderFlags, renderDocument } from "./render/index.ts";
@@ -666,6 +667,8 @@ export const mount = ({
   const mountId = mountCount;
   const diffMode = normalizeDiffMode(opts.diffMode);
   const config = resolveConfig({ config: opts.config });
+  /** モジュールの読み込みの上限（ページ全体の既定が変わるため、描くたびに決める） */
+  const moduleLimit = () => mountModuleLimit(config);
   const renderDiffHtml = createDiffHtmlRenderer({ config, opts });
   // 描く世代: 再描画するたびに進め、古い描画の読み込みの結果を捨てるのに使用する
   let generation = 0;
@@ -828,6 +831,7 @@ export const mount = ({
       root: body,
       icons: opts.icons ?? {},
       isCurrent,
+      limit: moduleLimit(),
       // 書き出した HTML（外部ライブラリを埋めたとき）は外へ要求せず、表に無い名前を Lucide に無い名前として扱う
       ...(embeddedLibraries === undefined
         ? {}
@@ -851,6 +855,7 @@ export const mount = ({
       url: config.htmlScripts.url,
       isCurrent,
       cache: transpilers,
+      limit: moduleLimit(),
     }).then((destroy) => {
       if (isCurrent()) {
         detachers.scripts = destroy;
@@ -875,6 +880,7 @@ export const mount = ({
       root: body,
       libraries: config.libraries,
       isCurrent,
+      limit: moduleLimit(),
       definitions: rendered.extensionDefinitions,
     });
     // 色分けの対象があるときだけ読み込む。読み込みの完了は待たない
@@ -883,6 +889,7 @@ export const mount = ({
       url: config.syntax.url,
       isCurrent,
       modules: syntaxModules,
+      limit: moduleLimit(),
     });
     // mermaid のコードブロックがあるときだけ読み込む。マーカーの場所を取得した後に読み込み中のブロックを配置する。描き終えるのは待たない
     if (features["mermaid"] === true) {
@@ -894,6 +901,7 @@ export const mount = ({
         isCurrent,
         modules: mermaidModules,
         placement: config.tooltips.diagramPlacement,
+        limit: moduleLimit(),
         heights: mountStates.diagramHeights,
       }).detach;
     }

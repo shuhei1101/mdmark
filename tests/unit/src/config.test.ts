@@ -97,6 +97,7 @@ test("test_resolve_config", async () => {
     colorTheme: "dev-swiss",
     colorScheme: "auto",
     labels: { paramCopy: "今の値をコピーする" },
+    timeouts: { moduleSec: undefined },
     map: {
       node_fit: "height",
       url_state: true,
@@ -526,4 +527,33 @@ test("test_resolve_config_when_media_max_height_given", async () => {
   );
   // 検証
   expect(result).toEqual(["60%", undefined, undefined, undefined]);
+});
+
+// 使用できる秒数のみを残す（正常系）
+test("test_resolve_config_when_timeouts", async () => {
+  // 準備
+  const { resolveConfig } = await loadConfig();
+  const configs = [
+    { timeouts: { moduleSec: 10 } },
+    { timeouts: { moduleSec: 0 } },
+    { timeouts: { moduleSec: 1.5 } },
+    { timeouts: { moduleSec: "1" } },
+    { timeouts: 60 },
+    {},
+  ];
+  // 実行
+  const seconds = configs.map(
+    (config) =>
+      resolveConfig({ config: unchecked<MdmarkConfig>(config) }).timeouts
+        .moduleSec,
+  );
+  // 検証
+  expect(seconds).toEqual([
+    10,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+  ]);
 });

@@ -27,6 +27,32 @@ data_models:
         item: settings[serve.launcher]
         type: requires
         when: 型 `LauncherSetting` を変えるときに、設定の設計書『ライブラリ本体』の設定 `serve.launcher` と、キー・既定・許す値が一致するかを確認する。
+  - name: ServeTimeouts
+    title: 常駐サーバーの待ちの上限
+    container: src/plugin/setup/paths.ts
+    usecase: 常駐サーバーを起動する
+    summary: 端末の設定の `serve.timeouts` に既定を適用した秒数
+    properties:
+      - name: startSec
+        type: number
+        description: 待ち受けを待つ上限
+      - name: portReleaseSec
+        type: number
+        description: 移し替えで停止した常駐サーバーのポートの解放を待つ上限
+      - name: connectSec
+        type: number
+        description: ポートへの接続 1 回の上限
+      - name: commandSec
+        type: number
+        description: '`systemctl`・`journalctl`・`tmux` の実行 1 回の上限'
+      - name: responseSec
+        type: number
+        description: 常駐サーバーへの接続から `tools/list` の応答までの上限
+    refs:
+      - to: IF-472-7
+        item: constraints[待ち]
+        type: requires
+        when: 型 `ServeTimeouts` を変える際に、インターフェース定義『常駐サーバーを起動する』の制約「待ち」を守っているかを確認する。
 classes:
   - name: SetupError
     title: setup.js の誤り
@@ -64,6 +90,27 @@ constants:
     usecase: 常駐サーバーを起動する
     summary: 状態の配置場所の下のログのファイル名
     value: serve.log
+  - name: DEFAULT_SERVE_TIMEOUTS
+    title: 常駐サーバーの待ちの上限の既定
+    container: src/plugin/setup/paths.ts
+    usecase: 常駐サーバーを起動する
+    summary: 端末の設定の `serve.timeouts` のキーが無い場合と、値が範囲外の場合の秒数
+    entries:
+      - key: startSec
+        value: '240'
+      - key: portReleaseSec
+        value: '10'
+      - key: connectSec
+        value: '10'
+      - key: commandSec
+        value: '10'
+      - key: responseSec
+        value: '60'
+    refs:
+      - to: CFG-472-3
+        item: settings[serve.timeouts.startSec]
+        type: requires
+        when: 定数 `DEFAULT_SERVE_TIMEOUTS` を変える際に、設定の設計書『ライブラリ本体』の `serve.timeouts` の各キーの既定と一致するかを確認する。
 functions:
   - name: resolveSetupPaths
     title: 端末のパスを決める
@@ -269,6 +316,38 @@ functions:
         item: exceptions
         type: requires
         when: 関数 `readYamlFile` を変えるときに、インターフェース定義『端末の状態を調べる』の例外の条件とメッセージに合うかを確認する。
+  - name: readServeTimeouts
+    title: 常駐サーバーの待ちの上限を読み込む
+    kind: 関数
+    container: src/plugin/setup/paths.ts
+    usecase: 常駐サーバーを起動する
+    role: 処理
+    summary: 端末の設定の `serve.timeouts` のキーごとに、使用できる秒数ならその値、ほかは `DEFAULT_SERVE_TIMEOUTS` の値を返却する
+    scope: public
+    is_async: false
+    args:
+      - name: settings
+        type: Record<string, unknown> | undefined
+        required: true
+        description: 読み込んだ端末の設定。無ければ `undefined`
+    returns:
+      type: ServeTimeouts
+      description: 上限
+    process: 1. `serve.timeouts` のキーごとに `isTimeoutSec` で確認し、合わない値を既定にして返却する（値の誤りは `mdmark check` が通知する）
+    callees:
+      - MOD-1142-1#functions[isTimeoutSec]
+    unit_tests:
+      - name: test_read_serve_timeouts
+        case: 正常
+        summary: 使用できる値のみを読み込み、ほかは既定にする
+        condition: '`undefined` と、`serve.timeouts` が `{ startSec: 2, connectSec: 0, commandSec: "5" }` の設定'
+        mock: なし
+        expected: 1 つ目は全て既定。2 つ目は `startSec` が 2 で、ほかは既定
+    refs:
+      - to: CFG-472-3
+        item: settings[serve.timeouts.startSec]
+        type: requires
+        when: 関数 `readServeTimeouts` を変える際に、設定の設計書『ライブラリ本体』の `serve.timeouts` の各キーと、名前・既定・許す値が一致するかを確認する。
 tags:
   - name: topic:セットアップ
     main: true
@@ -277,3 +356,9 @@ tags:
   - name: action:読み取り
   - name: action:配置
   - name: action:起動
+  - name: topic:タイムアウト
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `ServeTimeouts`・`DEFAULT_SERVE_TIMEOUTS`・`readServeTimeouts` | タイムアウト・上限・既定・settings | `src/shared/timeout.logic.ts` の `configLimit`・`DEFAULT_TIMEOUTS_SEC` | 別に新規作成する。端末の設定のみが持つキーで、名前と既定が `mdmark.config.yaml` の `timeouts` と異なる。値の範囲の確認は `isTimeoutSec` を使用する |

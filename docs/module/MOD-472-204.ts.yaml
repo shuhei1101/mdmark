@@ -44,13 +44,13 @@ functions:
 
       `embeddedLibraries` があるときは、URL を読み込まずに表の関数でモジュールを読み込み、表に無い名前は読み込めないものとして通知ブロックにする（ページの隣のファイルや CDN へ要求しない）。
 
-      読み込みと `draw` に時間の上限は配置しない'
+      URL の読み込みと拡張の `load` は、`limit` で時間切れにして読み込めない場合と同じ扱いにする（`withTimeout`）。埋めた外部ライブラリと `draw` に上限は配置しない'
     side_effects: マーカーの場所の要素の属性を書き換え、失敗した場所を通知ブロックに置き換える。失敗を `console.error` に出す
     args:
       - name: options
-        type: '{ root: HTMLElement; libraries: Record<string, LibraryEntry>; isCurrent: () => boolean; importModule?: ImportModule }'
+        type: '{ root: HTMLElement; libraries: Record<string, LibraryEntry>; isCurrent: () => boolean; limit: TimeoutLimit; importModule?: ImportModule }'
         required: true
-        description: '`root` は描いた要素、`libraries` は既定を適用した対応表、`isCurrent` は描いた文書がまだ今のものか、`importModule` はモジュールを読み込む関数（既定 `(url) => import(url)`）'
+        description: '`root` は描いた要素、`libraries` は既定を適用した対応表、`isCurrent` は描いた文書がまだ今のものか、`limit` はモジュール 1 つの読み込みの上限、`importModule` はモジュールを読み込む関数（既定 `(url) => import(url)`）'
     returns:
       type: Promise<void>
       description: 全てのマーカーの場所を描き終えるか通知ブロックに替えたら解決する。失敗しても拒否しない
@@ -70,6 +70,7 @@ functions:
       - MOD-472-314#functions[renderSyntaxWarning]
       - MOD-472-201#functions[extensionFor]
       - MOD-472-201#functions[validateMarkArgs]
+      - MOD-1142-1#functions[withTimeout]
     unit_tests:
       - name: test_load_libraries
         case: 正常
@@ -143,6 +144,12 @@ functions:
         condition: '`setEmbeddedLibraries({ "test-lib": 関数 })` の後に、`test-lib` と `other` のマーカーの場所。対応表は両方を持つ。終えたら `setEmbeddedLibraries(undefined)`'
         mock: '`importModule` を見張る。表の関数は `draw` を持つモジュールを返却する'
         expected: '`importModule` が呼ばれず、`test-lib` の場所が `data-mdmark-drawn` を持ち、`other` の場所が `renderNotice` の HTML に替わる'
+      - name: test_load_libraries_when_stalled
+        case: 異常
+        summary: 上限まで読み込みが完了しない場所を通知ブロックに替え、遅れて届いても描かない
+        condition: '`test-lib` の場所と、`load` が解決しない拡張の場所。`limit` は 1 秒。上限の後にモジュールを返却する'
+        mock: タイマーをフェイクにし、`importModule` と `load` を後から解決できる代役にする。`console.error` を記録する
+        expected: どちらも通知ブロックになり、`draw` が呼ばれない。`console.error` の誤りに `1 秒` と `limit.key` を含む
   - name: setEmbeddedLibraries
     title: 埋めた外部ライブラリを入れる
     container: src/libraries.ts
@@ -178,3 +185,4 @@ tags:
   - name: topic:markdown
   - name: topic:文書
   - name: action:読み込み
+  - name: topic:タイムアウト

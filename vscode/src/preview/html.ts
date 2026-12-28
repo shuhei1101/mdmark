@@ -50,7 +50,7 @@ export const buildCsp = ({
   ].join("; ");
 };
 
-/** Webview の HTML を組む。CSP・`<base>`・配布物の CSS・パネルの CSS・描く先を包む要素・nonce 付きのパネルのスクリプトを持つ。属性に入れる値はエスケープする。バージョンを決められないときは配布物の `link` と `data-dist-js` を持たず `data-status="versionUndecidable"` を持つ */
+/** Webview の HTML を組む。CSP・`<base>`・パネルの CSS・描く先を包む要素・nonce 付きのパネルのスクリプトを持つ。属性に入れる値はエスケープする。配布物の CSS は、応答を待つ間に描画とスクリプトの実行を止めないよう、`link` にせず `data-dist-css` に入れる。バージョンを決められないときは配布物の `data-dist-js` と `data-dist-css` を持たず `data-status="versionUndecidable"`（registry の応答を待つ間は `versionPending`）を持つ */
 export const buildPreviewHtml = ({
   nonce,
   distJs,
@@ -64,6 +64,9 @@ export const buildPreviewHtml = ({
   baseHref,
   styleUri,
   scriptUri,
+  pending = false,
+  startedAt,
+  timeoutSec,
 }: {
   /** 全ての `script` に付ける nonce */
   nonce: string;
@@ -89,22 +92,29 @@ export const buildPreviewHtml = ({
   extensions: string[];
   /** テストのときだけ `data-test` を持つ */
   test: boolean;
+  /** registry の応答を待つ間の HTML か */
+  pending?: boolean;
+  /** 待ち始めた時刻（ミリ秒） */
+  startedAt: number;
+  /** 配布物と拡張の応答を待つ上限の秒数 */
+  timeoutSec: number;
 }): string => {
   const attributes = [
     'id="mdmark-preview"',
     distJs === undefined ? "" : `data-dist-js="${escapeHtml(distJs)}"`,
+    distCss === undefined ? "" : `data-dist-css="${escapeHtml(distCss)}"`,
     version === undefined ? "" : `data-version="${escapeHtml(version)}"`,
-    distJs === undefined ? 'data-status="versionUndecidable"' : "",
+    distJs === undefined
+      ? `data-status="${pending ? "versionPending" : "versionUndecidable"}"`
+      : "",
+    `data-started-at="${String(startedAt)}"`,
+    `data-timeout-sec="${String(timeoutSec)}"`,
     `data-config-path="${escapeHtml(configPath)}"`,
     extensions.length === 0
       ? ""
       : `data-extensions="${escapeHtml(JSON.stringify(extensions))}"`,
     test ? "data-test" : "",
   ].filter((attribute) => attribute !== "");
-  const distLink =
-    distCss === undefined
-      ? ""
-      : `<link rel="stylesheet" href="${escapeHtml(distCss)}">\n`;
   const themeLink =
     themeHref === undefined
       ? ""
@@ -116,7 +126,7 @@ export const buildPreviewHtml = ({
 <meta http-equiv="Content-Security-Policy" content="${escapeHtml(csp)}">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <base href="${escapeHtml(baseHref)}">
-${distLink}${themeLink}<link rel="stylesheet" href="${escapeHtml(styleUri)}">
+${themeLink}<link rel="stylesheet" href="${escapeHtml(styleUri)}">
 <title>mdmark プレビュー</title>
 </head>
 <body>

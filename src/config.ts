@@ -6,6 +6,7 @@ import {
 } from "./map/packet.ts";
 import type { MapKind, MapLine, ResolvedMapConfig } from "./map/spec.ts";
 import { isRecord } from "./shared/narrow.logic.ts";
+import { isTimeoutSec } from "./shared/timeout.logic.ts";
 import { featureDefaults } from "./syntax-definitions.ts";
 import {
   DEFAULT_COLUMN_MAX_RATIO,
@@ -15,6 +16,8 @@ import {
 
 /** 利用側が `config` に指定する設定。他のキーを持っていても読み込まない */
 export type MdmarkConfig = {
+  /** 待ちの上限の秒数。`moduleSec` はモジュール 1 つの読み込みの上限。範囲外の値も受けて `resolveConfig` が既定にするため、型は `unknown`。`commandSec` は CLI のみが読み込む */
+  timeouts?: { moduleSec?: unknown; commandSec?: unknown };
   /** 機能のオン・オフの既定 */
   features?: Record<string, boolean>;
   /** マーカーの名前からモジュールの URL を参照する対応表 */
@@ -79,6 +82,7 @@ const MDMARK_CONFIG_KEY_SET = {
   "html-scripts": true,
   mermaid: true,
   map: true,
+  timeouts: true,
 } as const satisfies Record<keyof MdmarkConfig, true>;
 
 /** `MdmarkConfig` の全てのキーを実行時の値で持つ配列 */
@@ -142,6 +146,8 @@ export type LibraryEntry = {
 
 /** 全てのキーに値を持つ、内部で使用する設定 */
 export type ResolvedConfig = {
+  /** 設定の `timeouts.moduleSec` が 1〜3600 の整数ならその値、それ以外は `undefined`（ページ全体の既定か 60 秒を使用する） */
+  timeouts: { moduleSec: number | undefined };
   /** 機能のオン・オフ（キーはこのバージョンが知っている機能だけ） */
   features: Record<string, boolean>;
   /** 既定の対応表に設定の `libraries` を重ねたもの */
@@ -424,7 +430,14 @@ export const resolveConfig = ({
       DEFAULT_COLOR_SCHEME,
     labels: resolveLabels(config.labels),
     map: resolveMapConfig(config.map),
+    timeouts: resolveTimeouts(config.timeouts),
   };
+};
+
+/** 待ちの上限の設定: `moduleSec` は使用できる秒数のときだけその値にする */
+const resolveTimeouts = (timeouts: unknown): ResolvedConfig["timeouts"] => {
+  const moduleSec = isRecord(timeouts) ? timeouts["moduleSec"] : undefined;
+  return { moduleSec: isTimeoutSec(moduleSec) ? moduleSec : undefined };
 };
 
 /** コードブロックとファイルツリーの設定: `wrap` は `true` のときだけ `true` */

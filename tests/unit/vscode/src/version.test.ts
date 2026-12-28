@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { unchecked } from "../../../unchecked.ts";
+import { LONG_LIMIT, SHORT_LIMIT } from "../../helpers/limits.ts";
 
 /** 読み込むバージョンの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadVersion = () => import("../../../../vscode/src/version.ts");
@@ -45,7 +46,7 @@ test("test_fetch_dist_tags", async () => {
   // 実行
   const distTags = await fetchDistTags({
     url: REGISTRY,
-    timeoutMs: 3000,
+    limit: LONG_LIMIT,
     fetch: fetchMock,
     log: createLog(),
   });
@@ -70,7 +71,7 @@ test("test_fetch_dist_tags_when_not_ok", async () => {
   // 実行
   const distTags = await fetchDistTags({
     url: REGISTRY,
-    timeoutMs: 3000,
+    limit: LONG_LIMIT,
     fetch: unchecked<typeof fetch>(fetchMock),
     log,
   });
@@ -86,6 +87,7 @@ test("test_fetch_dist_tags_when_not_ok", async () => {
 test("test_fetch_dist_tags_when_timeout", async () => {
   // 準備
   const { fetchDistTags } = await loadVersion();
+  const log = createLog();
   // 中断の合図が来るまで応えず、合図が来たら reject する
   const fetchMock = vi.fn(
     (...[, init]: [_url: string | URL | Request, init?: RequestInit]) =>
@@ -98,12 +100,17 @@ test("test_fetch_dist_tags_when_timeout", async () => {
   // 実行
   const distTags = await fetchDistTags({
     url: REGISTRY,
-    timeoutMs: 50,
+    limit: SHORT_LIMIT,
     fetch: unchecked<typeof fetch>(fetchMock),
-    log: createLog(),
+    log,
   });
   // 検証
   expect(distTags).toBeUndefined();
+  expect(log.warn).toHaveBeenCalledTimes(1);
+  const logged = log.warn.mock.calls.flat().join(" ");
+  for (const expected of [REGISTRY, "1 秒", SHORT_LIMIT.key]) {
+    expect(logged).toContain(expected);
+  }
 });
 
 // URL に入れられない値は持たない（正常系）
@@ -119,7 +126,7 @@ test("test_fetch_dist_tags_when_invalid_value", async () => {
   // 実行
   const distTags = await fetchDistTags({
     url: REGISTRY,
-    timeoutMs: 3000,
+    limit: LONG_LIMIT,
     fetch: unchecked<typeof fetch>(fetchMock),
     log,
   });
@@ -232,4 +239,26 @@ test("test_decide_version_when_develop_undecidable", async () => {
   });
   // 検証
   expect(decision).toEqual({ kind: "undecidable" });
+});
+
+// 前回のバージョンで代用できる場合のみ短い上限にする（正常系）
+test("test_registry_limit", async () => {
+  // 準備
+  const { registryLimit } = await loadVersion();
+  const timeouts = { responseSec: 60, versionCheckSec: 3 };
+  const cases = [
+    { setting: "latest", lastVersion: "v0.10.0" },
+    { setting: "latest", lastVersion: undefined },
+    { setting: "develop", lastVersion: "v0.10.0" },
+  ];
+  // 実行
+  const limits = cases.map((options) =>
+    registryLimit({ ...options, timeouts }),
+  );
+  // 検証
+  expect(limits).toEqual([
+    { sec: 3, key: "設定 mdmark.timeouts.versionCheckSec" },
+    { sec: 60, key: "設定 mdmark.timeouts.responseSec" },
+    { sec: 60, key: "設定 mdmark.timeouts.responseSec" },
+  ]);
 });

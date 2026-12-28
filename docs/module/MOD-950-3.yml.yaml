@@ -20,6 +20,10 @@ constants:
         value: インターフェース定義のフローのノードと同じ（既定のブランチを取得する・Node と npm を入れる・公開先とタグを検証する・テスト用の registry を起動する・タグの dist を取り出す・バージョンを照合する・公開済みかを確認する・公開用のパッケージを作って公開する・失敗の Issue を起票するかコメントする・テスト用の registry の中身を上げる）。「バージョンを照合する」は `prepare --check-only`、「公開済みかを確認する」は `prepare` を呼ぶ
       - key: タグの dist を取り出す
         value: タグに無いパスを `git archive` に指定すると失敗するため、あるパスのみを指定する。`dist` が無いタグは、今のとおり step を失敗にする。パスの一覧は既定のブランチのスクリプトが持ち、workflow には記載しない
+      - key: timeout-minutes
+        value: '`30`'
+      - key: テスト用の registry を起動する
+        value: 応答するまで `curl --max-time 10` を繰り返し、全体で 30 秒を超えたら、上限の秒数を出して step を失敗にする
     refs:
       - to: IF-950-1
         type: requires
@@ -29,5 +33,6 @@ tags:
     main: true
   - name: tool:npm
   - name: topic:ci
+  - name: topic:タイムアウト
 notes:
   テスト用の registry への公開の確認: '2026-12-18 に手元の npm 11.9.0 で 127.0.0.1 の代役のサーバーへ `npm publish --registry http://127.0.0.1:{port}/ --tag latest` を実行した。認証情報の無い userconfig では `npm error need auth This command requires you to be logged in` で要求を送信せずに失敗し、`//127.0.0.1:{port}/:_authToken=dummy` を記載した userconfig（`NPM_CONFIG_USERCONFIG`）では `GET /mdmark`（`404`）の後に `PUT /mdmark` を `Authorization: Bearer dummy` で送信して公開できた'

@@ -23,6 +23,7 @@ import {
   objectOf,
   oneOf,
 } from "../../../src/shared/narrow.logic.ts";
+import { WAIT_TIMEOUT_MS } from "../../../tests/timeouts.ts";
 import type {
   AxeViolation,
   HostMessage,
@@ -438,7 +439,7 @@ export const waitFor = async ({
     message?: string | (() => string | Promise<string>);
   };
 }): Promise<void> => {
-  const timeout = options.timeout ?? 15000;
+  const timeout = options.timeout ?? WAIT_TIMEOUT_MS;
   const start = Date.now();
   while (!(await condition())) {
     if (Date.now() - start > timeout) {
@@ -451,6 +452,26 @@ export const waitFor = async ({
     }
     await new Promise((resolveWait) => setTimeout(resolveWait, 50));
   }
+};
+
+/** 通知が止まったとみなす、通知の増えない時間（ミリ秒） */
+const QUIET_NOTICE_MS = 500;
+
+/** パネルとの送受信が止まるまで待つ（開いた直後の位置合わせと、スクロールの通知の保存が終わったことの確認） */
+export const waitForQuiet = async (record: RecordedPanel): Promise<void> => {
+  let last = -1;
+  let since = Date.now();
+  await waitFor({
+    condition: () => {
+      const count = record.sent.length + record.received.length;
+      if (count !== last) {
+        last = count;
+        since = Date.now();
+      }
+      return Date.now() - since >= QUIET_NOTICE_MS;
+    },
+    options: { message: "パネルとの送受信が止まらない" },
+  });
 };
 
 /** 指定した時間待つ */
@@ -655,8 +676,8 @@ export const stub = {
   },
   /** 振る舞いを決める */
   async setMode(mode: {
-    registry: "ok" | "hang" | "forbidden";
-    dist: "ok" | "drop" | "slow";
+    registry: "ok" | "hang" | "forbidden" | "slow";
+    dist: "ok" | "drop" | "slow" | "hang";
   }): Promise<void> {
     await fetch(`${STUB_ORIGIN}/mode`, {
       method: "PUT",
@@ -667,6 +688,13 @@ export const stub = {
   async requests(): Promise<string[]> {
     return checked({
       value: await (await fetch(`${STUB_ORIGIN}/requests`)).json(),
+      is: arrayOf(isString),
+    });
+  },
+  /** 受けた要求のうち、メソッドが `HEAD` のものの経路 */
+  async headRequests(): Promise<string[]> {
+    return checked({
+      value: await (await fetch(`${STUB_ORIGIN}/head-requests`)).json(),
       is: arrayOf(isString),
     });
   },
@@ -738,8 +766,8 @@ export const extensionLogSince = async (offset: number): Promise<string[]> => {
     .filter((line) => line !== "");
 };
 
-/** 拡張機能が書き出しの配布物を保存するフォルダ（`ExtensionContext.globalStorageUri` の `dist/`） */
-const savedDistDir = (): string => {
+/** 拡張機能の保存先（`ExtensionContext.globalStorageUri`）の下の場所 */
+const globalStoragePath = (name: string): string => {
   const userDataDir = process.env["MDMARK_TEST_USER_DATA_DIR"];
   assert.ok(userDataDir, "ユーザーデータの場所が無い");
   return join(
@@ -747,8 +775,19 @@ const savedDistDir = (): string => {
     "User",
     "globalStorage",
     EXTENSION_ID.toLowerCase(),
-    "dist",
+    name,
   );
+};
+
+/** 拡張機能が書き出しの配布物を保存するフォルダ */
+const savedDistDir = (): string => globalStoragePath("dist");
+
+/** まとめた拡張の保存先のフォルダの代わりに、同じ名前のファイルを配置し、書き込めなくする */
+export const blockExtensionStorage = async (): Promise<void> => {
+  const path = globalStoragePath("extensions");
+  await rm(path, { recursive: true, force: true });
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, "");
 };
 
 /** 保存した配布物を、`versions` のフォルダのみがある状態にする */
@@ -762,6 +801,8 @@ export const resetSavedDist = async (versions: string[]): Promise<void> => {
 
 /** 保存した配布物のファイルの、`dist/` からの相対パス */
 export const savedDistFiles = async (): Promise<string[]> => {
+  // 1 つも保存していなければ、フォルダが無い
+  await mkdir(savedDistDir(), { recursive: true });
   const entries = await readdir(savedDistDir(), {
     recursive: true,
     withFileTypes: true,
@@ -850,6 +891,8 @@ export const resetEnvironment = async (): Promise<void> => {
     "preview.theme",
     "colorTheme",
     "export.outputDir",
+    "timeouts.responseSec",
+    "timeouts.printSec",
   ]) {
     await setSetting({ key, value: undefined });
   }
@@ -858,6 +901,7 @@ export const resetEnvironment = async (): Promise<void> => {
   }
   createdFiles.clear();
   await resetSavedDist([]);
+  await rm(globalStoragePath("extensions"), { recursive: true, force: true });
   await writeZoom(undefined);
   await stub.setDistTags({ ...DEFAULT_DIST_TAGS });
   await stub.setMode({ registry: "ok", dist: "ok" });
@@ -905,8 +949,48 @@ export const installMessages = (): void => {
   });
 };
 
+/** 進捗の通知（`window.withProgress`）1 つの記録 */
+type ProgressRecord = {
+  title: string | undefined;
+  /** 通知を閉じた時点で出ていた誤りの通知の数。まだ閉じていなければ `undefined` */
+  errorsAtClose: number | undefined;
+};
+
+/** 進捗の通知の記録 */
+export const progresses: ProgressRecord[] = [];
+
+let progressInstalled = false;
+
+/** `window.withProgress` を、通知を出さずに処理を実行して記録する関数に替える（1 度だけ） */
+export const installProgress = (): void => {
+  if (progressInstalled) {
+    return;
+  }
+  progressInstalled = true;
+  Reflect.set(
+    vscode.window,
+    "withProgress",
+    async (
+      ...[options, task]: [
+        options: vscode.ProgressOptions,
+        task: () => PromiseLike<unknown>,
+      ]
+    ) => {
+      const record: ProgressRecord = {
+        title: options.title,
+        errorsAtClose: undefined,
+      };
+      progresses.push(record);
+      const result = await task();
+      record.errorsAtClose = messages.error.length;
+      return result;
+    },
+  );
+};
+
 /** 通知の記録を空にする */
 export const clearMessages = (): void => {
+  progresses.length = 0;
   messages.info.length = 0;
   messages.error.length = 0;
   messages.infoItems.length = 0;
@@ -944,19 +1028,16 @@ export type LibraryServer = {
   close: () => Promise<void>;
 };
 
-/** `delayMs` 遅らせてモジュールを返却する（`hang` のときは応えない）代役の配信を起動する */
+/** `delayMs` 遅らせてモジュールを返却する代役の配信を起動する */
 export const startLibraryServer = async ({
   delayMs,
 }: {
-  delayMs: number | "hang";
+  delayMs: number;
 }): Promise<LibraryServer> => {
   let count = 0;
   const sockets = new Set<NetModule.Socket>();
   const server: Server = createServer((...[, response]) => {
     count += 1;
-    if (delayMs === "hang") {
-      return;
-    }
     setTimeout(() => {
       response.writeHead(200, {
         "Content-Type": "text/javascript; charset=utf-8",

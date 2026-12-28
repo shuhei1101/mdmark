@@ -433,6 +433,7 @@ test("test_normal_when_raw_and_wheel_enabled", async () => {
       }),
     ),
   ).toBe(false);
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 100));
   expect(zoomPercent(plainFigure)).toBe(before);
 });
@@ -490,39 +491,33 @@ const serveMermaidLocally = async (): Promise<() => Promise<void>> => {
 };
 
 // map が描かない種類を、代わりの表示に Mermaid を指定したときは mermaid の図で描く（正常系（描かない種類を Mermaid で描く））
-test(
-  "test_normal_when_unsupported_drawn_by_mermaid",
-  async () => {
-    // 準備
-    await loadBuilt();
-    const restore = await serveMermaidLocally();
-    try {
-      const element = place(
-        document.createElement("mdmark-map") satisfies MapElement,
-      );
-      // 実行
-      element.source =
-        'pie title 内訳\n  "設計" : 3\n  "実装" : 5\n  "確認" : 2\n';
-      element.options = { unsupported: "mermaid" };
-      // 検証
-      await vi.waitFor(
-        () => {
-          expect(
-            element.querySelectorAll(
-              "figure.mdmark-diagram svg path.pieCircle",
-            ),
-          ).toHaveLength(3);
-        },
-        { timeout: MERMAID_WAIT_MS },
-      );
-      expect(element.querySelectorAll("figure.mdmark-diagram")).toHaveLength(1);
-      expect(element.querySelector(".mdmark-notice")).toBeNull();
-    } finally {
-      await restore();
-    }
-  },
-  MERMAID_WAIT_MS + 10_000,
-);
+test("test_normal_when_unsupported_drawn_by_mermaid", async () => {
+  // 準備
+  await loadBuilt();
+  const restore = await serveMermaidLocally();
+  try {
+    const element = place(
+      document.createElement("mdmark-map") satisfies MapElement,
+    );
+    // 実行
+    element.source =
+      'pie title 内訳\n  "設計" : 3\n  "実装" : 5\n  "確認" : 2\n';
+    element.options = { unsupported: "mermaid" };
+    // 検証
+    await vi.waitFor(
+      () => {
+        expect(
+          element.querySelectorAll("figure.mdmark-diagram svg path.pieCircle"),
+        ).toHaveLength(3);
+      },
+      { timeout: MERMAID_WAIT_MS },
+    );
+    expect(element.querySelectorAll("figure.mdmark-diagram")).toHaveLength(1);
+    expect(element.querySelector(".mdmark-notice")).toBeNull();
+  } finally {
+    await restore();
+  }
+});
 
 /** ノード 20 個を一列につないだ縦長の図 */
 const TALL_SOURCE = `flowchart TB\n${Array.from(
@@ -593,127 +588,119 @@ const expectFits = (element: Element): void => {
 };
 
 // fill: true のとき、図の枠を要素の高さいっぱいに広げ、図の全体を表示する枠の幅と高さの両方で収める倍率で描く（正常系（要素の高さいっぱいに描く））
-test(
-  "test_normal_when_fill_given",
-  async () => {
-    // 準備
-    await loadBuilt();
-    const restore = await serveMermaidLocally();
-    try {
-      for (const source of [SOURCE, TALL_SOURCE]) {
-        const element = place(
-          document.createElement("mdmark-map") satisfies MapElement,
-        );
-        element.style.width = "800px";
-        element.style.height = "600px";
-        // 実行
-        element.source = source;
-        element.options = { fill: true };
-        // 検証
-        const figure = await settledFigure(element);
-        expect(getComputedStyle(element).display).toBe("flex");
-        expect(getComputedStyle(element).flexDirection).toBe("column");
-        const host = element.getBoundingClientRect();
-        const frame = figure.getBoundingClientRect();
-        expect(Math.abs(frame.top - host.top)).toBeLessThanOrEqual(1);
-        expect(Math.abs(frame.bottom - host.bottom)).toBeLessThanOrEqual(1);
-        const viewport = viewportIn(element);
-        const head = figure.querySelector(".mdmark-diagram-head");
-        const legend = figure.querySelector(".mdmark-diagram-legend");
-        const others =
-          (head?.getBoundingClientRect().height ?? 0) +
-          (legend?.getBoundingClientRect().height ?? 0);
-        expect(viewport.getBoundingClientRect().height).toBeLessThanOrEqual(
-          host.height - others,
-        );
-        expect(viewport.clientHeight).toBeGreaterThan(host.height / 2);
-        expectFits(element);
-        expect(zoomTextIn(element)).toBe("100%");
-        expect(
-          element.querySelector(".mdmark-diagram-resize:not([hidden])"),
-        ).toBeNull();
-      }
-      // 実行: 縦長の図の要素の高さを 400px に変える
-      const tall = defined(placed.at(-1)?.querySelector("mdmark-map"));
-      const before = stageScaleIn(tall);
-      tall.style.height = "400px";
-      // 検証
-      await vi.waitFor(() => {
-        expect(stageScaleIn(tall)).toBeLessThan(before);
-      });
-      expect(zoomTextIn(tall)).toBe("100%");
-      expectFits(tall);
-      // 実行: 拡大のボタンを押してから高さを 500px に変える
-      must({
-        value: tall.querySelector<HTMLButtonElement>(
-          'button[aria-label="拡大"]',
-        ),
-        what: "拡大のボタン",
-      }).click();
-      const zoomed = stageScaleIn(tall);
-      tall.style.height = "500px";
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      // 検証: 倍率を保つ
-      expect(stageScaleIn(tall)).toBeCloseTo(zoomed, 5);
-
-      // 実行: 高さを指定しない要素と fill を省いた要素
-      const loose = place(
+test("test_normal_when_fill_given", async () => {
+  // 準備
+  await loadBuilt();
+  const restore = await serveMermaidLocally();
+  try {
+    for (const source of [SOURCE, TALL_SOURCE]) {
+      const element = place(
         document.createElement("mdmark-map") satisfies MapElement,
       );
-      loose.style.width = "800px";
-      loose.source = TALL_SOURCE;
-      loose.options = { fill: true };
-      const plain = place(
-        document.createElement("mdmark-map") satisfies MapElement,
-      );
-      plain.style.width = "800px";
-      plain.source = TALL_SOURCE;
+      element.style.width = "800px";
+      element.style.height = "600px";
+      // 実行
+      element.source = source;
+      element.options = { fill: true };
       // 検証
-      await settledFigure(loose);
-      await settledFigure(plain);
-      expect(viewportIn(loose).clientHeight).toBe(
-        viewportIn(plain).clientHeight,
+      const figure = await settledFigure(element);
+      expect(getComputedStyle(element).display).toBe("flex");
+      expect(getComputedStyle(element).flexDirection).toBe("column");
+      const host = element.getBoundingClientRect();
+      const frame = figure.getBoundingClientRect();
+      expect(Math.abs(frame.top - host.top)).toBeLessThanOrEqual(1);
+      expect(Math.abs(frame.bottom - host.bottom)).toBeLessThanOrEqual(1);
+      const viewport = viewportIn(element);
+      const head = figure.querySelector(".mdmark-diagram-head");
+      const legend = figure.querySelector(".mdmark-diagram-legend");
+      const others =
+        (head?.getBoundingClientRect().height ?? 0) +
+        (legend?.getBoundingClientRect().height ?? 0);
+      expect(viewport.getBoundingClientRect().height).toBeLessThanOrEqual(
+        host.height - others,
       );
-      expect(stageScaleIn(loose)).toBeCloseTo(stageScaleIn(plain), 5);
-
-      // 実行: map が描かない種類
-      const pie = place(
-        document.createElement("mdmark-map") satisfies MapElement,
-      );
-      pie.style.width = "800px";
-      pie.style.height = "600px";
-      pie.source = 'pie title 内訳\n  "設計" : 3\n  "実装" : 5\n  "確認" : 2\n';
-      pie.options = { fill: true, unsupported: "mermaid" };
-      // 検証
-      await vi.waitFor(
-        () => {
-          expect(
-            pie.querySelectorAll("figure.mdmark-diagram svg path.pieCircle"),
-          ).toHaveLength(3);
-        },
-        { timeout: MERMAID_WAIT_MS },
-      );
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      const pieFigure = must({
-        value: pie.querySelector<HTMLElement>("figure.mdmark-diagram"),
-        what: "図の枠",
-      });
+      expect(viewport.clientHeight).toBeGreaterThan(host.height / 2);
+      expectFits(element);
+      expect(zoomTextIn(element)).toBe("100%");
       expect(
-        Math.abs(
-          pieFigure.getBoundingClientRect().bottom -
-            pie.getBoundingClientRect().bottom,
-        ),
-      ).toBeLessThanOrEqual(1);
-      expect(
-        pie.querySelector(".mdmark-diagram-resize:not([hidden])"),
+        element.querySelector(".mdmark-diagram-resize:not([hidden])"),
       ).toBeNull();
-    } finally {
-      await restore();
     }
-  },
-  MERMAID_WAIT_MS + 20_000,
-);
+    // 実行: 縦長の図の要素の高さを 400px に変える
+    const tall = defined(placed.at(-1)?.querySelector("mdmark-map"));
+    const before = stageScaleIn(tall);
+    tall.style.height = "400px";
+    // 検証
+    await vi.waitFor(() => {
+      expect(stageScaleIn(tall)).toBeLessThan(before);
+    });
+    expect(zoomTextIn(tall)).toBe("100%");
+    expectFits(tall);
+    // 実行: 拡大のボタンを押してから高さを 500px に変える
+    must({
+      value: tall.querySelector<HTMLButtonElement>('button[aria-label="拡大"]'),
+      what: "拡大のボタン",
+    }).click();
+    const zoomed = stageScaleIn(tall);
+    tall.style.height = "500px";
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    // 検証: 倍率を保つ
+    expect(stageScaleIn(tall)).toBeCloseTo(zoomed, 5);
+
+    // 実行: 高さを指定しない要素と fill を省いた要素
+    const loose = place(
+      document.createElement("mdmark-map") satisfies MapElement,
+    );
+    loose.style.width = "800px";
+    loose.source = TALL_SOURCE;
+    loose.options = { fill: true };
+    const plain = place(
+      document.createElement("mdmark-map") satisfies MapElement,
+    );
+    plain.style.width = "800px";
+    plain.source = TALL_SOURCE;
+    // 検証
+    await settledFigure(loose);
+    await settledFigure(plain);
+    expect(viewportIn(loose).clientHeight).toBe(viewportIn(plain).clientHeight);
+    expect(stageScaleIn(loose)).toBeCloseTo(stageScaleIn(plain), 5);
+
+    // 実行: map が描かない種類
+    const pie = place(
+      document.createElement("mdmark-map") satisfies MapElement,
+    );
+    pie.style.width = "800px";
+    pie.style.height = "600px";
+    pie.source = 'pie title 内訳\n  "設計" : 3\n  "実装" : 5\n  "確認" : 2\n';
+    pie.options = { fill: true, unsupported: "mermaid" };
+    // 検証
+    await vi.waitFor(
+      () => {
+        expect(
+          pie.querySelectorAll("figure.mdmark-diagram svg path.pieCircle"),
+        ).toHaveLength(3);
+      },
+      { timeout: MERMAID_WAIT_MS },
+    );
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    const pieFigure = must({
+      value: pie.querySelector<HTMLElement>("figure.mdmark-diagram"),
+      what: "図の枠",
+    });
+    expect(
+      Math.abs(
+        pieFigure.getBoundingClientRect().bottom -
+          pie.getBoundingClientRect().bottom,
+      ),
+    ).toBeLessThanOrEqual(1);
+    expect(
+      pie.querySelector(".mdmark-diagram-resize:not([hidden])"),
+    ).toBeNull();
+  } finally {
+    await restore();
+  }
+});
 
 /** ノード `a`・`b` と、グループ `g1` の中の `c`。`a` から `b` への線が 2 本と、`b` から `c` への線が 1 本 */
 const FOCUS_SOURCE = `flowchart LR
@@ -739,155 +726,151 @@ type LoaderModule = {
 };
 
 // source・data の代入の前後で、ノード・線・グループ・図の枠の操作の要素のフォーカスを保つ（正常系（図のデータを代入し直してもフォーカスを保つ））
-test(
-  "test_normal_when_focus_kept_on_source_assigned_across_browsers",
-  async () => {
-    // 準備
-    await loadBuilt();
-    const element = place(
-      document.createElement("mdmark-map") satisfies MapElement,
-    );
-    const outside = placeAfter(element);
-    const clicks: string[] = [];
-    element.addEventListener("mdmark-node-click", (event) => {
-      clicks.push(event.detail.id);
-    });
-    const data = { version: 1, notes: { a: { text: "始めに実行する" } } };
-    Object.assign(element, { source: FOCUS_SOURCE, data });
-    await settled(element);
-    const at = selectIn(element);
-    const node = (id: string) =>
-      at(`[data-node="${id}"] .mdmark-diagram-node-hit`);
-    const wire = (id: string) =>
-      at(`.map-wire-hit[data-wire="${id}"] [tabindex]`);
-    const toggle = (id: string) =>
-      at(`.map-group[data-group="${id}"] .map-disclosure`);
-    const tool = (name: string) => at(`[data-tool="${name}"]`);
-    const viewport = at(".mdmark-diagram-viewport");
-    const check = (
-      focusCase: Omit<FocusCase, "assign" | "replaced"> & { spec?: object },
-    ): Promise<void> => {
-      const { spec = { source: FOCUS_SOURCE, data }, ...rest } = focusCase;
-      return expectFocusAfter({
-        vertical: () => outside.getBoundingClientRect().top,
-        ...rest,
-        assign: () => {
-          Object.assign(element, spec);
-        },
-        replaced: at("figure.mdmark-diagram"),
-      });
-    };
-    // 実行・検証: 同じ内容
-    for (const [label, target] of Object.entries({
-      説明のボタン: at('[data-node="a"] .mdmark-diagram-info'),
-      線: wire("a->b#2"),
-      開閉のボタン: toggle("g1"),
-      倍率のボタン: tool("fit"),
-      表示する枠: viewport,
-      リサイズハンドル: at(".mdmark-diagram-resize"),
-      ノード: node("b"),
-    })) {
-      await check({ label, from: target, to: target });
-    }
-    expect(clicks).toEqual([]);
-    await userEvent.keyboard("{Enter}");
-    expect(clicks).toEqual(["b"]);
-    clicks.length = 0;
-    // 実行・検証: 無くなったノード
-    await check({
-      label: "b を除く",
-      from: node("b"),
-      spec: {
-        source: "flowchart LR\n  a\n  subgraph g1 [中]\n    c\n  end\n",
+test("test_normal_when_focus_kept_on_source_assigned_across_browsers", async () => {
+  // 準備
+  await loadBuilt();
+  const element = place(
+    document.createElement("mdmark-map") satisfies MapElement,
+  );
+  const outside = placeAfter(element);
+  const clicks: string[] = [];
+  element.addEventListener("mdmark-node-click", (event) => {
+    clicks.push(event.detail.id);
+  });
+  const data = { version: 1, notes: { a: { text: "始めに実行する" } } };
+  Object.assign(element, { source: FOCUS_SOURCE, data });
+  await settled(element);
+  const at = selectIn(element);
+  const node = (id: string) =>
+    at(`[data-node="${id}"] .mdmark-diagram-node-hit`);
+  const wire = (id: string) =>
+    at(`.map-wire-hit[data-wire="${id}"] [tabindex]`);
+  const toggle = (id: string) =>
+    at(`.map-group[data-group="${id}"] .map-disclosure`);
+  const tool = (name: string) => at(`[data-tool="${name}"]`);
+  const viewport = at(".mdmark-diagram-viewport");
+  const check = (
+    focusCase: Omit<FocusCase, "assign" | "replaced"> & { spec?: object },
+  ): Promise<void> => {
+    const { spec = { source: FOCUS_SOURCE, data }, ...rest } = focusCase;
+    return expectFocusAfter({
+      vertical: () => outside.getBoundingClientRect().top,
+      ...rest,
+      assign: () => {
+        Object.assign(element, spec);
       },
-      to: node("c"),
+      replaced: at("figure.mdmark-diagram"),
     });
-    await check({
-      label: "c を除く",
-      spec: { source: "flowchart LR\n  a\n" },
-      to: node("a"),
-    });
-    await check({
-      label: "ノードが無い",
-      spec: { source: "flowchart LR\n" },
-      to: viewport,
-    });
-    // 実行・検証: 無くなった線
-    await check({
-      label: "元に戻す",
-      from: () => outside,
-      to: () => outside,
-    });
-    await check({
-      label: "b --> c を除く",
-      from: wire("b->c"),
-      spec: { source: FOCUS_SOURCE.replace("  b --> c\n", "") },
-      to: wire("a->b#2"),
-    });
-    await check({
-      label: "線が無い",
-      spec: { source: FOCUS_SOURCE.replaceAll(/^.*-->.*\n/gm, "") },
-      to: viewport,
-    });
-    // 実行・検証: 閉じたグループの中のノードと、無くなったグループ
-    await check({
-      label: "g1 を閉じる",
-      from: node("c"),
-      spec: {
-        source: FOCUS_SOURCE,
-        data: { ...data, layout: { g1: { collapsed: true } } },
-      },
-      to: at('.map-closed-group[data-group="g1"] .map-group-title'),
-    });
-    await check({ label: "g1 を開く", from: () => outside, to: () => outside });
-    await check({
-      label: "g2 を残す",
-      from: toggle("g1"),
-      spec: {
-        source: "flowchart LR\n  a\n  subgraph g2 [外]\n    b\n  end\n",
-      },
-      to: toggle("g2"),
-    });
-    await check({
-      label: "グループが無い",
-      spec: { source: "flowchart LR\n  a\n" },
-      to: viewport,
-    });
-    // 実行・検証: パネルを開いた間のみ出るボタン
-    press(tool("more")());
-    await check({ label: "拡大", from: tool("in"), to: tool("more") });
-    // 実行・検証: mermaid で描く種類
-    const { setPartModuleLoader } = unchecked<LoaderModule>(await built);
-    setPartModuleLoader({
-      name: "mermaid",
-      loader: () => import(/* @vite-ignore */ MERMAID_FIXTURE),
-    });
-    const pie = {
-      source: 'pie\n  "設計" : 3\n  "実装" : 5\n',
-      data: undefined,
-      options: { unsupported: "mermaid" },
-    };
-    Object.assign(element, pie);
-    await vi.waitFor(
-      () => {
-        expect(
-          element.querySelector('figure[data-diagram="mermaid"]'),
-        ).not.toBeNull();
-      },
-      { timeout: MERMAID_WAIT_MS },
-    );
-    await check({
-      label: "mermaid の倍率のボタン",
-      from: tool("fit"),
-      spec: pie,
-      to: tool("fit"),
-      // 画面の更新の後に描き終える図の高さの変化は、ブラウザの表示位置の調整に任せる
-      vertical: null,
-    });
-    expect(clicks).toEqual([]);
-  },
-  MERMAID_WAIT_MS * 2,
-);
+  };
+  // 実行・検証: 同じ内容
+  for (const [label, target] of Object.entries({
+    説明のボタン: at('[data-node="a"] .mdmark-diagram-info'),
+    線: wire("a->b#2"),
+    開閉のボタン: toggle("g1"),
+    倍率のボタン: tool("fit"),
+    表示する枠: viewport,
+    リサイズハンドル: at(".mdmark-diagram-resize"),
+    ノード: node("b"),
+  })) {
+    await check({ label, from: target, to: target });
+  }
+  expect(clicks).toEqual([]);
+  await userEvent.keyboard("{Enter}");
+  expect(clicks).toEqual(["b"]);
+  clicks.length = 0;
+  // 実行・検証: 無くなったノード
+  await check({
+    label: "b を除く",
+    from: node("b"),
+    spec: {
+      source: "flowchart LR\n  a\n  subgraph g1 [中]\n    c\n  end\n",
+    },
+    to: node("c"),
+  });
+  await check({
+    label: "c を除く",
+    spec: { source: "flowchart LR\n  a\n" },
+    to: node("a"),
+  });
+  await check({
+    label: "ノードが無い",
+    spec: { source: "flowchart LR\n" },
+    to: viewport,
+  });
+  // 実行・検証: 無くなった線
+  await check({
+    label: "元に戻す",
+    from: () => outside,
+    to: () => outside,
+  });
+  await check({
+    label: "b --> c を除く",
+    from: wire("b->c"),
+    spec: { source: FOCUS_SOURCE.replace("  b --> c\n", "") },
+    to: wire("a->b#2"),
+  });
+  await check({
+    label: "線が無い",
+    spec: { source: FOCUS_SOURCE.replaceAll(/^.*-->.*\n/gm, "") },
+    to: viewport,
+  });
+  // 実行・検証: 閉じたグループの中のノードと、無くなったグループ
+  await check({
+    label: "g1 を閉じる",
+    from: node("c"),
+    spec: {
+      source: FOCUS_SOURCE,
+      data: { ...data, layout: { g1: { collapsed: true } } },
+    },
+    to: at('.map-closed-group[data-group="g1"] .map-group-title'),
+  });
+  await check({ label: "g1 を開く", from: () => outside, to: () => outside });
+  await check({
+    label: "g2 を残す",
+    from: toggle("g1"),
+    spec: {
+      source: "flowchart LR\n  a\n  subgraph g2 [外]\n    b\n  end\n",
+    },
+    to: toggle("g2"),
+  });
+  await check({
+    label: "グループが無い",
+    spec: { source: "flowchart LR\n  a\n" },
+    to: viewport,
+  });
+  // 実行・検証: パネルを開いた間のみ出るボタン
+  press(tool("more")());
+  await check({ label: "拡大", from: tool("in"), to: tool("more") });
+  // 実行・検証: mermaid で描く種類
+  const { setPartModuleLoader } = unchecked<LoaderModule>(await built);
+  setPartModuleLoader({
+    name: "mermaid",
+    loader: () => import(/* @vite-ignore */ MERMAID_FIXTURE),
+  });
+  const pie = {
+    source: 'pie\n  "設計" : 3\n  "実装" : 5\n',
+    data: undefined,
+    options: { unsupported: "mermaid" },
+  };
+  Object.assign(element, pie);
+  await vi.waitFor(
+    () => {
+      expect(
+        element.querySelector('figure[data-diagram="mermaid"]'),
+      ).not.toBeNull();
+    },
+    { timeout: MERMAID_WAIT_MS },
+  );
+  await check({
+    label: "mermaid の倍率のボタン",
+    from: tool("fit"),
+    spec: pie,
+    to: tool("fit"),
+    // 画面の更新の後に描き終える図の高さの変化は、ブラウザの表示位置の調整に任せる
+    vertical: null,
+  });
+  expect(clicks).toEqual([]);
+});
 
 /** グループ `g1`・`g2` と、グループの外の `e` を持つ構成図。`extra` は `g1` の外に加える行 */
 const keptSource = (extra = ""): string => `flowchart LR
@@ -1119,7 +1102,7 @@ test("test_normal_when_state_kept_on_assign_across_browsers", async () => {
     mounted.destroy();
     history.replaceState(null, "", location.pathname);
   }
-}, 60_000);
+});
 
 // 変わった開閉と focus の指定は指定のとおりにし、変わらない指定は利用者の操作を保つ（正常系（開閉と focus の指定・図の種類を変えて代入する））
 test("test_normal_when_initial_options_changed_across_browsers", async () => {
@@ -1227,4 +1210,4 @@ test("test_normal_when_reading_position_kept_across_browsers", async () => {
       })),
     });
   }
-}, 120_000);
+});

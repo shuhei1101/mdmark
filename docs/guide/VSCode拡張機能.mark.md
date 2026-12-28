@@ -149,6 +149,7 @@ Markdown のエディタと同じ列のタブに、プレビューを開く。
 | --- | --- | --- |
 | なし（正常終了） | もう一度決めたバージョンと設定で描く。描けないときは、プレビューを開くときと同じ理由を出す |  |
 | なし（プレビューが無い） | mdmark のパネルが 1 つも開いていない | 何もしない。コマンドは mdmark のプレビューが 1 つ以上開いているときだけコマンドパレットに出す |
+| ファイルの書き込みの例外 | まとめた拡張か `mdmark.lastVersion` を保存できない（ディスクの空き容量の不足など） | 応答を待つ間の HTML に入れ替えていた場合は、直前の HTML に戻してから例外を再送出する。直前の HTML が無ければ（プレビューを開いた時点の失敗）、空の HTML に戻す |
 
 ## 設定ファイルを開く
 
@@ -233,6 +234,8 @@ VS Code の設定画面を、mdmark の拡張機能の項目だけに絞って�
 書き出すときに、`mdmark.version` で決めたバージョンの配布物で描いた結果と純粋な Markdown を HTML に埋め、元の Markdown は埋めない。開いたときは、埋めた描いた結果から起動する。
 書き出すとき（そのバージョンを初めて書き出し、拡張機能の保存先に配布物が無いとき）と、書き出した HTML を開くときは、jsDelivr へ届く必要がある。
 配布物を取得できないとき、またはそのバージョンが書き出しに対応していないときは、書き出さずに通知を出す。
+読み込みが 1 秒を過ぎても終わらない場合は、終わるまで進捗の通知を出す。
+応答を待つ上限は `mdmark.timeouts.responseSec` で変更できる。
 
 ### 引数
 
@@ -250,7 +253,7 @@ VS Code の設定画面を、mdmark の拡張機能の項目だけに絞って�
 | なし（書き出せない） | 書き出す先に書き込めない | 例外を投げず、書き出す先のパスと理由を `showErrorMessage` で出す。一時ファイルは削除する |
 | なし（バージョンを決められない） | `mdmark.version` が `latest` で、registry の dist-tags を取れず `mdmark.lastVersion` も無いか、`mdmark.version` が `develop` で registry の `dist-tags.develop` を取れない | 記載せずに、理由を `showErrorMessage` で出す |
 | なし（aliases の YAML を使用できない） | `aliases` の行の `paths` に該当するファイルが無い・YAML として読み込めない・行やレコードが `buildAliases` で使用できない | 例外を投げず、使用できない行・レコードを除いたエイリアスを埋めて書き出し、出力チャネルに警告を記載する |
-| なし（配布物を取得できない） | 決めたバージョンの `dist/index.js` を jsDelivr から取得できない。リリースバージョンは、拡張機能の保存先にもそのバージョンが無い場合に限る。`develop` などのプレリリースは、保存先の有無によらない | 記載せずに、取得できないバージョンと理由を `showErrorMessage` で出す |
+| なし（配布物を取得できない） | 決めたバージョンの `dist/index.js` を jsDelivr から取得できない。リリースバージョンは、拡張機能の保存先にもそのバージョンが無い場合に限る。`develop` などのプレリリースは、保存先の有無によらない | 記載せずに、取得できないバージョンと理由を `showErrorMessage` で出す。応答が上限まで返らない場合の理由には、上限の秒数と `mdmark.timeouts.responseSec` を含める |
 | なし（描いた HTML から起動できないバージョン） | 決めたバージョンの配布物が `renderForMount` を公開していない（`renderForMount` を追加したバージョンより前） | 元の Markdown を埋めずには書き出せないため記載せずに、そのバージョンでは書き出せない旨と `mdmark.version` を上げる旨を `showErrorMessage` で出す |
 
 <!-- /table -->
@@ -313,7 +316,7 @@ VS Code の設定画面を、mdmark の拡張機能の項目だけに絞って�
 | --- | --- |
 | コマンドパレット | `mdmark: PDF に印刷` |
 
-外部ライブラリの描画を待つのは 10 秒まで。
+描き終えるまで待つ上限は `mdmark.timeouts.printSec` で変更でき、超えた場合はそのまま印刷のダイアログを出す。
 書き出した HTML は、後から手で開くと、また印刷のダイアログが出る。
 
 ### 引数
@@ -343,7 +346,7 @@ PDF は、印刷のダイアログの送信先で「PDF に保存」を選んで
 
 | 名前 | 値 |
 | --- | --- |
-| 印刷のダイアログを出すまでの待ちの上限 | 10 秒 |
+| 印刷のダイアログを出すまでの待ちの上限 | 90 秒（既定。設定 `mdmark.timeouts.printSec` で変更できる） |
 
 ## プレビューを拡大
 
@@ -455,6 +458,9 @@ PDF は、印刷のダイアログの送信先で「PDF に保存」を選んで
 | `mdmark.preview.theme` | `"auto" \| "light" \| "dark"` | `auto` |  | `auto` は設定ファイルの `colorScheme`、無ければ VS Code のテーマの明暗に合わせ、`light`・`dark` はその配色に固定する。文書の先頭の `<!-- page: {"scheme": …} -->` はこの設定より優先する。書き出す HTML には使用しない | 即時 |
 | `mdmark.export.outputDir` | `string` | `""` | 空・相対パス・絶対パス | `mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf` が HTML を書き込むフォルダ。空のときは Markdown と同じフォルダ。相対パスは Markdown を含むワークスペースのフォルダから解決する | 即時 |
 | `mdmark.colorTheme` | `"" \| "dev-swiss" \| "theme-paper" \| "theme-slate" \| "theme-contrast"` | `""` | `package.json` の `enum` の値だけ | プレビューと、`mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf` が書き出す HTML の配色のテーマ。空のときは設定ファイルの `colorTheme` に従い、そこにも無ければ mdmark の既定（dev-swiss）で描く。設定画面の表示は「Mdmark: Color Theme」、空の選択肢の文言は「（設定ファイルに従う）」（`package.json` の `enumItemLabels`）。明暗は `mdmark.preview.theme` が決める | 即時 |
+| `mdmark.timeouts.responseSec` | `integer` | `60` | 1〜3600 の整数。ほかの値は既定の値として扱う | npm の registry と配布物の配信元への要求 1 回の応答を待つ上限の秒数。前回のバージョンが無い場合と `develop` の場合の dist-tags、書き出しに使用する配布物、プレビューが読み込む配布物と拡張、読み込めない配布物の確認に使用する | 再読み込み |
+| `mdmark.timeouts.versionCheckSec` | `integer` | `3` | 1〜3600 の整数。ほかの値は既定の値として扱う | `mdmark.version` が `latest` で前回のバージョンがある場合に、npm の registry の応答を待つ上限の秒数。超えた場合は前回のバージョンを使用する | 再読み込み |
+| `mdmark.timeouts.printSec` | `integer \| null` | `null`（重ねた設定の `timeouts.moduleSec` の 1.5 倍を切り上げた秒数。`timeouts.moduleSec` が既定の場合は 90 秒） | 1〜3600 の整数か `null`。ほかの値は `null` として扱う | `mdmark.printToPdf` で開いた HTML が、描き終えるまで印刷のダイアログを出さずに待つ上限の秒数。描き終えた場合は、上限を待たずに出す | 即時 |
 
 <!-- /table -->
 
@@ -485,6 +491,7 @@ PDF は、印刷のダイアログの送信先で「PDF に保存」を選んで
 | `media` | `Record<string, unknown>` | なし（`mount` に指定せず mdmark の既定の大きさで描く） | 拡張機能は値がマップのときだけ、記載した値をそのまま `mount` の `config.media` に指定する。プレビューと書き出した HTML の動画の幅と、動画と画像の高さの上限になる | 即時 |
 | `theme` | `string` | なし（配布物の CSS のみで描く） | その値を記載した設定ファイルのフォルダから解決する。プレビューでは配布物の CSS の後に読み込み、書き出す HTML には埋める。`mount` には指定しない | 即時 |
 | `extensions` | `string[]` | なし（拡張を登録しない） | その値を記載した設定ファイルのフォルダから解決し、`mount` の前に `registerExtension` で登録する。書き出す HTML には、拡張ごとに import する先も含めて 1 つのモジュールにまとめて埋める。`mount` には指定しない | 即時 |
+| `timeouts` | `Record<string, unknown>` | なし（`mount` に指定せず mdmark の既定の上限で描く） | 拡張機能は値がマップの場合のみ、記載した値をそのまま `mount` の `config.timeouts` に指定する。書き出す HTML にまとめて埋めるモジュールの取得の待ちと、`mdmark.timeouts.printSec` の既定にも `timeouts.moduleSec` を使用する | 即時 |
 
 <!-- /table -->
 

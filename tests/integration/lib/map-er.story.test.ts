@@ -464,16 +464,13 @@ test("test_fanout_tip", async () => {
     });
   // 実行（操作を付け終えるまで、フォーカスを外してからフォーカスし直す。既にフォーカスを持つ要素の focus() は focus を発火しない）
   await expect
-    .poll(
-      async () => {
-        await marker.evaluate((element) => {
-          (element as HTMLElement).blur();
-        });
-        await marker.focus();
-        return (await tipOf()).open;
-      },
-      { timeout: 10_000 },
-    )
+    .poll(async () => {
+      await marker.evaluate((element) => {
+        (element as HTMLElement).blur();
+      });
+      await marker.focus();
+      return (await tipOf()).open;
+    })
     .toBe(true);
   // 検証
   const tip = await tipOf();

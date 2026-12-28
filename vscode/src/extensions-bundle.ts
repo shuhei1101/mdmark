@@ -5,8 +5,10 @@ import {
   type BuildFunction,
   bundleModule,
   cacheFetchText,
+  createFetchText,
   type FetchText,
 } from "../../src/bundle-module.ts";
+import type { TimeoutLimit } from "../../src/shared/timeout.logic.ts";
 
 /** esbuild-wasm の初期化。1 つのプロセスで 1 回だけ */
 let ready: Promise<void> | undefined;
@@ -23,14 +25,17 @@ const ensureEsbuild = (extensionPath: string): Promise<void> => {
 export const bundleExtensions = async ({
   paths,
   extensionPath,
-  fetchText: fetchTextOption,
+  limit,
+  fetchText: fetchTextOption = createFetchText(limit),
 }: {
   /** `extensions` の絶対パス */
   paths: string[];
   /** 拡張機能のフォルダ（`dist/esbuild.wasm` を読み込む） */
   extensionPath: string;
-  /** URL を読み込む関数 */
-  fetchText?: FetchText | undefined;
+  /** URL の取得 1 回の上限 */
+  limit: TimeoutLimit;
+  /** URL を読み込む関数（省くと `limit` を上限にして取得する） */
+  fetchText?: FetchText;
 }): Promise<
   Array<{ path: string; code: string } | { path: string; error: string }>
 > => {

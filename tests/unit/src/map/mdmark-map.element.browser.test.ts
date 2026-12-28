@@ -286,35 +286,29 @@ test("test_render_now_when_options_extended", async () => {
 });
 
 // 描かない種類を unsupported: mermaid では mermaid の図で描く（正常系）
-test(
-  "test_render_now_when_unsupported_drawn_by_mermaid",
-  async () => {
-    // 準備
-    await loadElement();
-    const { setPartModuleLoader } = await loadPartModules();
-    setPartModuleLoader({
-      name: "mermaid",
-      loader: () => import(/* @vite-ignore */ MERMAID_URL),
-    });
-    const element = createMap();
-    // 実行
-    element.source = 'pie\n  "設計" : 3\n  "実装" : 5\n  "確認" : 2\n';
-    element.options = { unsupported: "mermaid" };
-    // 検証
-    await vi.waitFor(
-      () => {
-        expect(
-          element.querySelector(
-            'figure.mdmark-diagram[data-diagram="mermaid"]',
-          ),
-        ).not.toBeNull();
-      },
-      { timeout: MERMAID_WAIT_MS },
-    );
-    expect(element.querySelector(".mdmark-notice")).toBeNull();
-  },
-  MERMAID_WAIT_MS + 5_000,
-);
+test("test_render_now_when_unsupported_drawn_by_mermaid", async () => {
+  // 準備
+  await loadElement();
+  const { setPartModuleLoader } = await loadPartModules();
+  setPartModuleLoader({
+    name: "mermaid",
+    loader: () => import(/* @vite-ignore */ MERMAID_URL),
+  });
+  const element = createMap();
+  // 実行
+  element.source = 'pie\n  "設計" : 3\n  "実装" : 5\n  "確認" : 2\n';
+  element.options = { unsupported: "mermaid" };
+  // 検証
+  await vi.waitFor(
+    () => {
+      expect(
+        element.querySelector('figure.mdmark-diagram[data-diagram="mermaid"]'),
+      ).not.toBeNull();
+    },
+    { timeout: MERMAID_WAIT_MS },
+  );
+  expect(element.querySelector(".mdmark-notice")).toBeNull();
+});
 
 // 追加した指定の型の誤りは通知ブロックにする（異常系）
 test("test_render_now_when_options_invalid", async () => {

@@ -1397,6 +1397,70 @@ flows:
       - 3 通りとも、設定ファイルの `check.map.idLinks.mode`・`check.map`・`check.map.idLinks` を指す `schema` のずれが 1 件ずつ出て、内容に記載できる値がある
       - '`id:` のリンク先は既定の `skip` と同じくずれにならない'
     test: test_normal_when_map_id_link_mode_invalid
+  - name: 異常系（git が上限まで終わらない・終了コード 1）
+    summary: 終わらない git を上限で強制終了し、上限の変更方法を出す
+    setup:
+      - name: 組で修正する文書を持つ git のフォルダ
+        description: 正常系（比べる基準を指定する）と同じ。設定の `timeouts.commandSec` を `1` にする
+      - name: Mock
+        description: '`PATH` の先頭に、プロセスの ID をファイルに書き込んで `SIGTERM` を無視し続ける git の代役を配置する'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant C as mdmark CLI
+        participant G as git の代役
+        W->>C: mdmark check --base base
+        C->>G: 変わったファイルを参照する
+        G--xC: 上限まで終わらない
+        C->>G: 強制終了する
+        C-->>W: 上限の秒数・設定のキー・終了コード 1
+      ```
+
+      <!-- /map -->
+    expected:
+      - 終了コードが 1
+      - 標準エラーに、`base`・上限の `1` 秒・`timeouts.commandSec` が出て、ずれの行は出ない
+      - git の代役のプロセスが残っていない
+      - 設定・索引・文書が変わっていない
+    test: test_error_when_base_timed_out
+    refs:
+      - to: SC-472-78
+        item: scenarios[異常シナリオ（変わったファイルの取得が上限まで終わらない）]
+        type: references
+        when: フロー「異常系（git が上限まで終わらない・終了コード 1）」を変える際に、シナリオ『設定と索引を点検する』の「異常シナリオ（変わったファイルの取得が上限まで終わらない）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（待ちの上限の設定に誤りがある）
+    summary: '`timeouts` の範囲外の値と、オブジェクトでない `timeouts` を `schema` のずれにする'
+    setup:
+      - name: 待ちの上限に誤りがあるフォルダ
+        description: '正常系のフォルダの設定に、`timeouts.moduleSec: 0`・`timeouts.commandSec: 3601`・`timeouts: 60` を記載した 3 通り'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant C as mdmark CLI
+        W->>C: mdmark check
+        C->>C: 設定の構造を点検する
+        C-->>W: timeouts を指す schema のずれ・終了コード 1
+      ```
+
+      <!-- /map -->
+    expected:
+      - 3 通りとも、設定ファイルの `timeouts.moduleSec`・`timeouts.commandSec`・`timeouts` を指す `schema` のずれが 1 件ずつ出る
+      - 範囲外の値のずれの内容に、記載できる範囲（1〜3600）がある
+      - 終了コードが 1
+    test: test_normal_when_timeouts_invalid
+    refs:
+      - to: SC-472-78
+        item: scenarios[正常シナリオ（待ちの上限に誤った値がある）]
+        type: references
+        when: フロー「正常系（待ちの上限の設定に誤りがある）」を変える際に、シナリオ『設定と索引を点検する』の「正常シナリオ（待ちの上限に誤った値がある）」の手順と期待値に一致するかを確認する。
 lead: 文書の作成者が、設定ファイルの構造・索引と文書のずれ（`checkIndex`）・`build` の対象の有無・文書の本文にある知らないマーカー・文書が指す見つからないファイル・文書の図の部品の定義を点検し、ファイル・場所・種類・内容の一覧を受け取る。`--text` か `--file` と `--key` を指定したときは、設定と索引の点検の代わりに、指定した Markdown を描いたときの記載の警告と図の定義のずれを同じ一覧で受け取る。点検は設定・索引・文書を書き換えない。
 idempotent: true
 side_effects: なし（設定・索引・文書を書き換えない）
@@ -1483,6 +1547,9 @@ exceptions:
   - name: キーが無い（終了コード 1）
     condition: '`--key` のキーが `--file` の YAML に無いか、その値が文字列でない'
     notes: 標準エラーに、ファイルと指定したキーと、たどれたところまでのキーか値の型と、キーを修正する修正方法を出す
+  - name: git が上限まで終わらない（終了コード 1）
+    condition: '`--base` を指定し、git の 1 回の実行が制約「git の完了を待つ上限」を超えた'
+    notes: git を強制終了し、標準エラーに、指定した ref・上限の秒数・`timeouts.commandSec` で上限を変更できることを出す。ずれの点検はしない
 constraints:
   - item: 設定の点検
     constraint: '`schemas/mdmark.config.schema.json` に合わないところごとに `schema` のずれにする。空の設定ファイル（読み込んだ値がオブジェクトでない）も `schema` のずれにする。`build.glossary`・`build.entry` がまとめる文書に該当しないものも `schema` のずれにする。`theme`・`extensions` のファイルが無いものも `schema` のずれにする'
@@ -1591,6 +1658,9 @@ constraints:
     constraint: '`checkIndex` には、索引のフォルダの各文書の先頭のフロントマターの中身を YAML として解析した値を `frontmatter` に指定する。解析できない文書は指定せず、ずれにもしない'
   - item: 用語集の表のエイリアスの行の点検
     constraint: 点検する文書ごと（`--text`・`--file` のときを除く）に、`glossary` のマーカーの `alias_row` が、設定の `aliases` の `alias_type` が `term` で `enabled` が `false` でない行の `id` のどれでもないとき、1 つのマーカーにつき 1 件の `glossary_alias_row_missing` のずれにする。ファイルは文書の相対パス、場所はマーカーの行の番号（1 から）、内容は指した行の id と、設定の `aliases` に `term` の行を記載するか `alias_row` を修正する修正方法
+  - item: git の完了を待つ上限
+    constraint: git の実行 1 回ごとに、重ねた設定の `timeouts.commandSec`（既定 600 秒）を上限にし、超えたら git のプロセスを強制終了して例外「git が上限まで終わらない」にする。`timeouts.commandSec` が `schema` のずれになる値の場合は既定を使用する
+    notes: 規約『資源値の決め方』の長い処理の下限値。実測が無く、ハングの検知のみを役目にする
 test_file: tests/integration/lib/check-config.test.ts
 tags:
   - name: action:点検
@@ -1599,3 +1669,4 @@ tags:
   - name: topic:索引
   - name: topic:cli
   - name: topic:map
+  - name: topic:タイムアウト

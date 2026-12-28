@@ -2649,6 +2649,7 @@ test("test_reserve_render_when_cell_press_pending", async () => {
   await holdMouse(button);
   draws.push(takeDraws());
   await releaseMouse(button);
+  // 押した操作の後のタスクが終わるまで待つ
   await new Promise((resolve) => setTimeout(resolve, 20));
   // 検証: click の処理が終わるまで描かず、次のタスクで 1 回ずつ描く
   draws.push(takeDraws());
@@ -2691,6 +2692,7 @@ test("test_render_reserved_when_rows_assigned_during_press", async () => {
     await holdMouse(button);
     assign(element);
     await releaseMouse(button);
+    // 押した操作の後のタスクが終わるまで待つ
     await new Promise((resolve) => setTimeout(resolve, 20));
     const shown = ownerCell({ element, row: 0 }).textContent;
     element.columns = columns();
@@ -2742,6 +2744,7 @@ test("test_render_reserved_when_edit_resumed", async () => {
     defined(cell.querySelector("input")).value = "田中";
     // 実行
     await pressMouse(ownerCell({ element, row: 1 }));
+    // 押した操作の後のタスクが終わるまで待つ
     await new Promise((resolve) => setTimeout(resolve, 20));
     const values = editorValues(element);
     const isFocused =

@@ -1,10 +1,11 @@
 import { readFile } from "node:fs/promises";
-import { CONNECT_TIMEOUT_MS, isPortListening } from "../port.ts";
+import { isPortListening } from "../port.ts";
 import {
   type Launcher,
   type LauncherSetting,
   type ReadYaml,
   readLauncherSetting,
+  readServeTimeouts,
   readSessionName,
   readUnitName,
   readYamlFile,
@@ -47,14 +48,18 @@ export const hasTmux = async (run: RunCommand): Promise<boolean> =>
 export const hasSession = async ({
   run,
   session,
+  timeoutMs,
 }: {
   run: RunCommand;
   session: string;
+  /** 外側の待ちの残り時間。省くと `run` の上限のみ */
+  timeoutMs?: number;
 }): Promise<boolean> =>
   (
     await run({
       command: "tmux",
       args: ["has-session", "-t", `=${session}`],
+      ...(timeoutMs === undefined ? {} : { timeoutMs }),
     })
   ).code === 0;
 
@@ -132,7 +137,7 @@ export const readTerminalStatus = async ({
       unit_enabled: unitState?.enabled === true,
       listening: await isPortListening({
         port: paths.port,
-        timeoutMs: CONNECT_TIMEOUT_MS,
+        timeoutMs: readServeTimeouts(settings?.raw).connectSec * 1000,
       }),
     },
     tmux: { available },

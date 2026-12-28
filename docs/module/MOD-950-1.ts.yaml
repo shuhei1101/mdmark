@@ -33,8 +33,8 @@ constants:
   - name: VISIBLE_TIMEOUT_MS
     title: 公開の反映を待つ上限
     container: scripts/npm-package.ts
-    summary: 公開したバージョンが `GET /{package}` に現れるまで待つ上限（ミリ秒。実測の約 5 分に余裕 50% を加えた 7.5 分を切り上げた 8 分）
-    value: '480000'
+    summary: 公開したバージョンが `GET /{package}` に現れるまで待つ上限（ミリ秒。実測の最大 454 秒に余裕 50% を加えた約 11.4 分を切り上げた 15 分）
+    value: '900000'
     refs:
       - to: API-950-1
         item: endpoints[GET /{package}]
@@ -51,6 +51,16 @@ constants:
         item: constraints[CLI が実行時に読み込むファイル]
         type: requires
         when: 定数 `CLI_RUNTIME_PATHS` を変える際に、インターフェース定義『配布物をnpmへ公開する』の制約「CLI が実行時に読み込むファイル」と一致するかを確認する。
+  - name: FETCH_TIMEOUT_MS
+    title: registry への照会 1 回の上限
+    container: scripts/npm-package.ts
+    summary: registry への照会 1 回の、本文を読み終えるまでの上限（ミリ秒）
+    value: '60000'
+    refs:
+      - to: IF-950-1
+        item: constraints[タイムアウト]
+        type: requires
+        when: 定数 `FETCH_TIMEOUT_MS` を変える際に、インターフェース定義『配布物をnpmへ公開する』の制約「タイムアウト」を守っているかを確認する。
 functions:
   - name: readDistVersion
     title: 配布物のバージョンを参照する
@@ -132,9 +142,9 @@ functions:
     is_async: true
     args:
       - name: options
-        type: '{ registry: string; fetchJson: FetchJson }'
+        type: '{ registry: string; fetchJson: FetchJson; timeoutMs?: number }'
         required: true
-        description: 'registry の URL と、取得する関数（`({ url, headers }) => Promise<{ status: number; body: unknown }>`。本番は `fetch` を包む）'
+        description: 'registry の URL・取得する関数（`FetchJson`。本番は `fetch` を包む）・`fetchJson` に指定する照会 1 回の上限（省くと `FETCH_TIMEOUT_MS`）'
     returns:
       type: Promise<string[]>
       description: 公開済みのバージョン
@@ -285,7 +295,7 @@ functions:
       - name: options
         type: '{ dir: string; distTag: string; registry: string; runCommand: RunCommand }'
         required: true
-        description: '公開用のパッケージのフォルダ・付ける dist-tag・registry の URL・コマンドを実行する関数（`({ command, args }) => Promise<{ exitCode: number; output: string }>`。本番は `node:child_process` の `spawn` を包み、標準出力と標準エラーをまとめて返却する）'
+        description: '公開用のパッケージのフォルダ・付ける dist-tag・registry の URL・コマンドを実行する関数（`({ command, args }) => Promise<{ exitCode: number; output: string }>`。本番は `node:child_process` の `spawn` を包み、標準出力と標準エラーをまとめて返却する。`SCRIPT_COMMAND_LIMIT` を超えたら `SIGKILL` で強制終了し、`exit` を受けた時点で出力の受け取りを閉じて、時間切れの文を出力に追加した終了コード 1 を返却する。孫プロセスが標準出力を保持していると `close` が届かないため、`exit` で判定する）'
     returns:
       type: Promise<"published" | "already_published">
       description: 公開したか、公開済みだったか
@@ -326,7 +336,7 @@ functions:
     kind: 関数
     container: scripts/npm-package.ts
     usecase: developの配布物を再作成する
-    summary: '`fetchPublishedVersions` が `version` を含むまで `intervalMs` おきに照会し、現れたら `true`、経過が `timeoutMs` を超えたら `false` を返却する。照会が `Error` を投げたらそのまま投げる'
+    summary: '`fetchPublishedVersions` が `version` を含むまで `intervalMs` おきに照会し、現れたら `true`、上限までに現れなければ `false` を返却する。照会の `TimeoutError` は現れていない場合と同じ扱いにし、ほかの `Error` はそのまま投げる'
     scope: public
     is_async: true
     args:
@@ -356,6 +366,18 @@ functions:
         condition: '`500`'
         mock: '`fetchJson` を代役にする'
         expected: '`500` を含む `Error` を投げる'
+      - name: test_wait_for_published_version_when_stalled
+        case: 異常
+        summary: 照会 1 回の上限が外側の残り時間を超えず、時間切れの照会の後も上限まで続ける
+        condition: '`timeoutMs` が 120 秒、`intervalMs` が 30 秒で、1 回目の照会が時間切れになる'
+        mock: '`fetchJson` を、受けた `timeoutMs` を記録し、1 回目は `TimeoutError` で reject して時計をその分進め、2 回目は公開済みのバージョンを返却する代役にする。`sleep` は時計を待つ分だけ進め、`now` は時計を返却する代役にする'
+        expected: '`true`。記録した `timeoutMs` が順に 60000・30000'
+      - name: test_wait_for_published_version_when_no_time_left
+        case: 異常
+        summary: 残り時間が無い場合は照会しない
+        condition: '`timeoutMs` が 90 秒、`intervalMs` が 30 秒で、1 回目の照会が 60 秒で時間切れになる'
+        mock: '`test_wait_for_published_version_when_stalled` と同じ'
+        expected: '`false`。照会は 1 回のみ'
     callees:
       - '#functions[fetchPublishedVersions]'
     refs:
@@ -367,6 +389,13 @@ functions:
         item: endpoints[GET /{package}]
         type: references
         when: 関数 `waitForPublishedVersion` を変えるときに、外部 API『npm registry』のエンドポイント「GET /{package}」のリクエストとレスポンスの形式を確認する。
+    process: |-
+      1. `timeoutMs` までの残り時間が 0 以下なら、照会せずに `false` を返却する
+      2. `fetchPublishedVersions` で照会する（`timeoutMs` は `FETCH_TIMEOUT_MS` と残り時間の短い方）
+         - `version` を含む場合、`true` を返却する
+         - `TimeoutError` の場合、照会を続ける
+         - ほかの `Error` の場合、そのまま投げる
+      3. `intervalMs` を待ち、手順 1 へ戻る
   - name: writeSiteVersion
     title: 公開ドキュメントのサイトの読み込み先を書き換える
     kind: 関数
@@ -424,6 +453,7 @@ notes:
     | `NPM_PACKAGE_NAME`・`toNpmVersion`（移す） | パッケージ名・npm のバージョン | VS Code 拡張機能の registry の取得先と `mdmark.version` の変換が同じ知識を要する | 既存を広げる（`src/cli/versions.ts` へ移し、このファイルと拡張機能が import する） |
     | `publishPackage`・`RunCommand` | publish・spawn・exec・子プロセス | `src/cli/` の esbuild の呼び出し（ライブラリの API） | 別に新規作成する（npm の公開はライブラリを持たず、コマンドを実行して出力を判定する役割が無い） |
     | `waitForPublishedVersion` | wait・poll・待つ | `fetchPublishedVersions` | 既存を使用する（照会は `fetchPublishedVersions` を呼び、待ちのみを新規作成する） |
+    | `FETCH_TIMEOUT_MS`・`FetchJson` | 上限・timeout・応答・fetch・60 | `src/shared/timeout.logic.ts` の `DEFAULT_TIMEOUTS_SEC.moduleSec`（60 秒）、このファイルの `fetchJson` の引数の型 | 定数は別に新規作成する。値は同じだが、候補は利用者が変更できる設定の既定で、この定数は公開のスクリプトのみが使用する。片方のみを変える場合があるため、同じ知識ではない。型は既存を広げる（引数の型に名前を付け、上限を加える） |
     | `CLI_RUNTIME_PATHS` | パス・templates・prompts・migrations・files | `package.json` の `files`（無い）・`src/cli/main.ts`・`src/cli/migrations.ts` の個々のパス | 別に新規作成する。個々のパスは読み込むコマンドが持ち、公開する一覧を持つものが無い。漏れは、起動して全てのコマンドを呼ぶ E2E で検出する |
     | 公開用の `dependencies` の名前 | external・依存 | `bundle.ts` の `CLI_EXTERNALS` | 既存を使用する |
     | `writeSiteVersion` | _config.yml・site・yaml の書き換え | `src/config-files.ts` の設定の読み込み | 別に新規作成する（Jekyll の設定の 1 行をコメントを保って書き換える役割で、mdmark の設定と対象も入出力も違う） |
@@ -434,6 +464,7 @@ tags:
   - name: topic:配布物
   - name: topic:バージョン
   - name: action:照合
+  - name: topic:タイムアウト
 function_types:
   - name: RunCommand
     title: コマンドを実行する関数
@@ -447,3 +478,15 @@ function_types:
         type: '{ command: string; args: readonly string[] }'
         required: true
         description: 実行するコマンドと引数
+  - name: FetchJson
+    title: registry から JSON を取得する関数
+    container: scripts/npm-package.ts
+    summary: URL・ヘッダー・上限を受け、ステータスコードと本文を返却する。本番は `withAbort` で `fetch` を打ち切る
+    args:
+      - name: request
+        type: '{ url: string; headers: Record<string, string>; timeoutMs?: number }'
+        required: true
+        description: '`timeoutMs` は省くと `FETCH_TIMEOUT_MS`。`waitForPublishedVersion` は、残り時間と `FETCH_TIMEOUT_MS` の短い方を指定する'
+    returns:
+      type: 'Promise<{ status: number; body: unknown }>'
+      description: 応答

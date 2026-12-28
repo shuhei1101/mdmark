@@ -1,8 +1,15 @@
+import { readFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CliError } from "../cli/errors.ts";
-import { CONNECT_TIMEOUT_MS, isPortListening, readPort } from "./port.ts";
+import { isPortListening, readPort } from "./port.ts";
 import { loadPrompt, PromptError, renderPrompt } from "./prompt.ts";
+import {
+  DEFAULT_SERVE_TIMEOUTS,
+  readServeTimeouts,
+  readYamlFile,
+  resolveSetupPaths,
+} from "./setup/paths.ts";
 
 /** 常駐サーバーが待ち受けていないときの文のプロンプト（変数 `port`） */
 export const PROMPT_NOT_LISTENING = "hooks/session-start-not-listening";
@@ -51,6 +58,19 @@ const writePrompt = async ({
   writeContext({ stdout, context });
 };
 
+/** ポートへの接続 1 回の上限の秒数を、端末の設定から読み込む。端末の設定を読み込めない場合は既定を返却する（誤りは `/mdmark:global-setup` が通知する） */
+const readConnectSec = async (env: NodeJS.ProcessEnv): Promise<number> => {
+  try {
+    const settings = await readYamlFile({
+      path: resolveSetupPaths(env).settingsPath,
+      readFile: (path) => readFile(path, "utf8"),
+    });
+    return readServeTimeouts(settings?.raw).connectSec;
+  } catch {
+    return DEFAULT_SERVE_TIMEOUTS.connectSec;
+  }
+};
+
 /** ポートが待ち受けていなければ、そのことと `/mdmark:global-setup` で起動できることを 1 行で標準出力に書き込む。どの場合も 0 を返却する */
 export const runSessionStart = async ({
   root,
@@ -77,7 +97,8 @@ export const runSessionStart = async ({
     }
     throw error;
   }
-  if (await isPortListening({ port, timeoutMs: CONNECT_TIMEOUT_MS })) {
+  const connectSec = await readConnectSec(env);
+  if (await isPortListening({ port, timeoutMs: connectSec * 1000 })) {
     return 0;
   }
   await writePrompt({ root, id: PROMPT_NOT_LISTENING, vars: { port }, stdout });

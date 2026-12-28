@@ -23,10 +23,11 @@ flows:
         participant PV as Webview
         participant CDN as jsDelivr
         U->>EX: mdmark.openPreviewToSide
+        EX->>PV: 横の列にパネルを開く
         EX-->>R: dist-tags を取る
         R-->>EX: latest 0.10.0・develop 0.11.0-develop.gabc1234
         EX->>EX: v0.10.0 として mdmark.lastVersion に記載する
-        EX->>PV: 横の列にパネルを開き HTML を入れる
+        EX->>PV: 配布物を読み込む HTML を入れる
         PV-->>CDN: 0.10.0 の index.js・index.css
         PV->>EX: ready
         EX->>PV: render（全文・設定・theme）
@@ -145,6 +146,7 @@ flows:
         participant R as npm の registry
         participant PV as Webview
         U->>EX: mdmark.openPreviewToSide
+        EX->>PV: パネルを開く
         EX-->>R: dist-tags を取る
         R--xEX: 待ちの上限まで応答なし
         EX->>PV: 前回の v0.6.0 で HTML を入れる
@@ -153,7 +155,7 @@ flows:
 
       <!-- /map -->
     expected:
-      - コマンドを呼んでから待ちの上限（3 秒）を少し過ぎたところで `@0.6.0/dist/index.js` が要求される
+      - コマンドを呼んでから前回のバージョンがある場合の待ちの上限（3 秒）を少し過ぎたところで `@0.6.0/dist/index.js` が要求される
       - 描けない理由を出さず、`rendered` が届く
       - '`mdmark.lastVersion` が `v0.6.0` のまま'
     test: test_normal_when_registry_unreachable
@@ -356,7 +358,7 @@ flows:
       - name: 見本のワークスペース
         description: 正常系と同じ。`mdmark.lastVersion` は空
       - name: Mock
-        description: registry の代役は応えない。配布物のサーバーは要求を数える
+        description: registry の代役は応えない。配布物のサーバーは要求を数える。`mdmark.timeouts.responseSec` を `2` にする
     flow: |-
       <!-- map -->
 
@@ -367,6 +369,7 @@ flows:
         participant R as npm の registry
         participant PV as Webview
         U->>EX: mdmark.openPreviewToSide
+        EX->>PV: パネルを開く
         EX-->>R: dist-tags を取る
         R--xEX: 待ちの上限まで応答なし
         EX->>PV: 配布物を読み込まない HTML で理由を出す
@@ -534,7 +537,7 @@ flows:
       <!-- /map -->
     expected:
       - '`demo.mp3`・`demo.mp4` の要素の `src` が `docs/media/` の、`intro.mp3` の要素の `src` が `assets/media/intro.mp3` の `asWebviewUri` の URL'
-      - '`play()` の 1 秒後に、`demo.mp4` の映像の `currentTime` が 0.5 秒以上進む。`demo.mp3` と `intro.mp3` は `readyState` が 4 で、再生できない動画・音声の通知に替わっていない（Webview は音声の `play()` に利用者の操作を求めるため、音声は読み込めたことで確認する）'
+      - '`play()` の後、`demo.mp4` の映像の `currentTime` が 0.5 秒以上進む。`demo.mp3` と `intro.mp3` は `readyState` が 4 で、再生できない動画・音声の通知に替わっていない（Webview は音声の `play()` に利用者の操作を求めるため、音声は読み込めたことで確認する）'
       - Webview の HTML の CSP が `media-src` を持つ
     test: test_normal_when_relative_media
     refs:
@@ -795,6 +798,7 @@ flows:
         participant PV as Webview
         participant CDN as jsDelivr
         U->>EX: mdmark.openPreviewToSide
+        EX->>PV: パネルを開く
         EX-->>R: dist-tags を取る
         R-->>EX: develop 0.11.0-develop.gabc1234
         EX->>PV: 0.11.0-develop.gabc1234 で HTML を入れる
@@ -840,7 +844,7 @@ flows:
       <!-- /map -->
     expected:
       - 再生のボタンの `data-media-src` が `docs/media/demo.mp4` の `asWebviewUri` の URL
-      - ボタンを押した後、ダイアログの `video` の `src` が同じ URL で、`play()` の 1 秒後に `currentTime` が 0.5 秒以上進む
+      - ボタンを押した後、ダイアログの `video` の `src` が同じ URL で、`play()` の後、`currentTime` が 0.5 秒以上進む
     test: test_normal_when_modal_relative_media
     refs:
       - to: SC-472-31
@@ -920,7 +924,7 @@ flows:
       - name: 見本のワークスペース
         description: 正常系と同じ。ワークスペースの設定で `mdmark.version` を `develop` にする。`mdmark.lastVersion` は `v0.6.0`
       - name: Mock
-        description: registry の代役は待ちの上限を超えても応えない。配布物のサーバーは要求を数える
+        description: registry の代役は待ちの上限を超えても応えない。配布物のサーバーは要求を数える。`mdmark.timeouts.responseSec` を `2` にする
     flow: |-
       <!-- map -->
 
@@ -931,6 +935,7 @@ flows:
         participant R as npm の registry
         participant PV as Webview
         U->>EX: mdmark.openPreviewToSide
+        EX->>PV: パネルを開く
         EX-->>R: dist-tags を取る
         R--xEX: 待ちの上限まで応答なし
         EX->>PV: 配布物を読み込まない HTML で理由を出す
@@ -985,6 +990,68 @@ flows:
         item: elements[読み込み中の表示]
         type: requires
         when: フロー「正常系（読み込み中の表示）」を変えるときに、画面設計『VSCodeのプレビュー』の要素「読み込み中の表示」が定める外観と動作を満たすかを確認する。
+  - name: 正常系（前回のバージョンが無く registry の応答が遅い）
+    summary: 切り替え先が無い場合は長い上限まで待ち、待つ間に読み込み中を出す
+    setup:
+      - name: 見本のワークスペース
+        description: 正常系と同じ。`mdmark.lastVersion` は空
+      - name: Mock
+        description: 正常系と同じ。registry の代役は、4 秒遅れて応答する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant R as npm の registry
+        participant PV as Webview
+        U->>EX: mdmark.openPreviewToSide
+        EX->>PV: パネルを開く（配布物を読み込まない HTML）
+        EX-->>R: dist-tags を取る
+        PV->>PV: 1 秒を過ぎたら読み込み中を出す
+        R-->>EX: 遅れて latest 0.10.0
+        EX->>PV: 0.10.0 を読み込む HTML を入れる（経過した時間を引き継ぐ）
+        PV->>EX: rendered
+      ```
+
+      <!-- /map -->
+    expected:
+      - registry の応答より前にパネルがあり、開いてから 1 秒を過ぎると、`role="status"` の読み込み中の要素がある
+      - '`@0.10.0/dist/index.js` が要求され、描けない理由を出さずに `rendered` が届く'
+      - '`rendered` を受けた後、読み込み中の要素が無い'
+    test: test_normal_when_registry_slow_without_last_version
+  - name: 異常系（配布物の応答が上限まで返らない）
+    summary: 配布物の応答が無い場合、設定した上限で描けない理由に切り替える
+    setup:
+      - name: 見本のワークスペース
+        description: 正常系と同じ。`mdmark.timeouts.responseSec` を `2` にする
+      - name: Mock
+        description: 正常系と同じ。配布物を配る手元のサーバーは、接続を受け付けて応答を返却せず、受けた要求のメソッドを記録する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as Webview
+        participant CDN as jsDelivr
+        U->>EX: mdmark.openPreviewToSide
+        EX->>PV: 上限 2 秒を埋めた HTML を入れる
+        PV-->>CDN: index.js
+        CDN--xPV: 上限まで応答なし
+        PV->>EX: loadFailed（offline・timedOut）
+        EX->>EX: 上限の秒数と設定のキーを出力チャネルに記載する
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`loadFailed` の `reason` が `offline`、`timedOut` が `true`'
+      - パネルに描けない理由と「リロード」のボタンがあり、読み込み中の要素が無い
+      - 出力チャネルに `2` 秒と `mdmark.timeouts.responseSec` が出る
+      - 配布物のサーバーが `HEAD` を受けていない
+    test: test_error_when_distribution_stalled
 lead: 文書の作成者が、開いている Markdown の横の列か同じ列に、mdmark で描くプレビューのパネルを開く。拡張機能は読み込む mdmark のバージョンを決め、Webview に jsDelivr の配布物を読み込ませて描かせる。差分ビューから開いたときは、変更前と変更後の Markdown を読み込み、変更後の文書のブロックを色分けして描かせる。
 idempotent: true
 side_effects: Webview のパネルを開く。`mdmark.version` が `latest` のとき npm の registry の dist-tags を 1 回取り、選んだバージョンを拡張機能の `globalState` の `mdmark.lastVersion` に記載する。差分ビューのときは、変更前と変更後の文書を `workspace.openTextDocument` で読み込む。設定に `aliases` があるときは、その行の `paths` の YAML を読み込む。Markdown・設定ファイル・Git のリポジトリは書き換えない
@@ -1037,8 +1104,9 @@ constraints:
     constraint: '`mdmark.version` が `latest`・`develop` の場合は、npm の registry の `GET /@shuhei_nishikawa/mdmark` を `Accept: application/vnd.npm.install-v1+json`（短いメタデータ）で 1 回取り、`dist-tags.latest`・`dist-tags.develop` の完全なバージョンを使用する。`v{X}.{Y}.{Z}` の場合は記載した値の先頭の `v` を除いて使用し、registry を照会しない。registry はプレビューを開く際とリロードした際のみ照会し、再描画するたびには照会しない'
     notes: docs/external-api/API-950-1
   - item: registry の待ち
-    constraint: 待ちの上限は応答の本文を読み終えるまでにかけ、超えたら要求を打ち切る。上限を超えた場合・ネットワークのエラー・200 以外・使用する dist-tag（`latest` か `develop`）が無いか semver として不正な場合は、取れなかったものとする。`latest` は前回のバージョンを使用し、`develop` は前回のバージョンで代用せずにバージョンを決められない描けない理由を出す（前回のバージョンは `latest` で決めたリリースのバージョンのため）。再試行しない
+    constraint: 待ちの上限は、`latest` で前回のバージョンがある場合は設定 `mdmark.timeouts.versionCheckSec`（既定 3 秒）、前回のバージョンが無い場合と `develop` の場合は `mdmark.timeouts.responseSec`（既定 60 秒）。応答の本文を読み終えるまでにかけ、超えたら要求を打ち切り、上限の秒数と使用した設定のキーを出力チャネルに記載する。上限を超えた場合・ネットワークのエラー・200 以外・使用する dist-tag（`latest` か `develop`）が無いか semver として不正な場合は、取れなかったものとする。`latest` は前回のバージョンを使用し、`develop` は前回のバージョンで代用せずにバージョンを決められない描けない理由を出す（前回のバージョンは `latest` で決めたリリースのバージョンのため）。再試行しない
     decided_by: NFR-472-1#requirements[registry の dist-tags を取る待ちの上限]
+    notes: 切り替え先が無い場合の上限は、非機能要件『モジュールと配布物の応答を待つ上限』
   - item: 前回のバージョン
     constraint: '`dist-tags.latest` で決めたバージョンを先頭に `v` を付けて `globalState` の `mdmark.lastVersion` に記載し、取れないときに読み込む。`latest` でないバージョンを記載したときは書き換えない'
   - item: パネル
@@ -1050,10 +1118,10 @@ constraints:
   - item: 相対パスの基準
     constraint: Webview の HTML に `<base href="{Markdown のフォルダの asWebviewUri}/">` を配置し、本文の相対パスの画像を Markdown のフォルダから読み込む。`localResourceRoots` の外の画像は Webview が読み込まず、`alt` が出る
   - item: Webview とのメッセージ
-    constraint: '拡張機能 → Webview: `{ type: "render", uri, markdown, previous?, config, theme, includes, aliases? }`（`uri` は描く Markdown（差分のパネルは変更後の文書）の URI の文字列、`aliases` は制約「エイリアス」のエイリアスの配列で、設定に `aliases` が無いときは持たない、`includes` は制約「取り込む文書」の取り込む文書の表、`previous` は差分のパネルだけが持つ変更前の Markdown、`config` はプレビューを再描画する.ts の制約「設定の取り出し方」で取り出した設定、`theme` は `mdmark.preview.theme` の値）・`{ type: "scrollToLine", line }`・`{ type: "configError", path, line?, settingKey? }`（`line` と `settingKey` はどちらか一方）・`{ type: "configOk" }`・`{ type: "zoom", level }`（プレビューを拡大・縮小する.ts の制約「倍率の適用」）・`{ type: "theme", href }`・`{ type: "assetsResolved", id, urls }`（`urls` は `paths` の各パスから Webview の URL か `null` を参照するオブジェクト）・`{ type: "inspect", id, selector }`・`{ type: "axe", id }`（どちらもテストのときだけ）。Webview → 拡張機能: `{ type: "ready" }`（配布物を読み込み終えた）・`{ type: "rendered" }`（`mount` か `update` を呼び終えた）・`{ type: "loadFailed", reason }`（`reason` は `offline`・`versionMissing`・`diffUnsupported`）・`{ type: "openLink", href }`・`{ type: "revealLine", line }`・`{ type: "reload" }`・`{ type: "openConfig" }`・`{ type: "resolveAssets", id, paths }`（制約「動画・音声とアセットのルートの解決」）・`{ type: "openAsset", path }`（制約「再生できない動画・音声」）・`{ type: "inspected", id, elements }`（テストのときだけ。`elements` は `selector` に該当する要素ごとの `{ tagName, className, attributes, text, naturalWidth?, top, height, width, clientWidth, clientHeight, scrollWidth, maxHeight }`。`top` は見えている範囲の先頭からの位置、`height` は高さ、`width` は幅で、単位は px。`maxHeight` は `getComputedStyle` の `max-height` の値）・`{ type: "axed", id, violations }`（テストのときだけ。`violations` は axe-core の違反ごとの `{ id, impact, targets }`）。`render` は初回と `config` か `aliases` が変わったときは `mount`（前の描画は `destroy`）、それ以外は戻り値の `update` で描く'
+    constraint: '拡張機能 → Webview: `{ type: "render", uri, markdown, previous?, config, theme, includes, aliases? }`（`uri` は描く Markdown（差分のパネルは変更後の文書）の URI の文字列、`aliases` は制約「エイリアス」のエイリアスの配列で、設定に `aliases` が無いときは持たない、`includes` は制約「取り込む文書」の取り込む文書の表、`previous` は差分のパネルだけが持つ変更前の Markdown、`config` はプレビューを再描画する.ts の制約「設定の取り出し方」で取り出した設定、`theme` は `mdmark.preview.theme` の値）・`{ type: "scrollToLine", line }`・`{ type: "configError", path, line?, settingKey? }`（`line` と `settingKey` はどちらか一方）・`{ type: "configOk" }`・`{ type: "zoom", level }`（プレビューを拡大・縮小する.ts の制約「倍率の適用」）・`{ type: "theme", href }`・`{ type: "assetsResolved", id, urls }`（`urls` は `paths` の各パスから Webview の URL か `null` を参照するオブジェクト）・`{ type: "inspect", id, selector }`・`{ type: "axe", id }`（どちらもテストのときだけ）。Webview → 拡張機能: `{ type: "ready" }`（配布物を読み込み終えた）・`{ type: "rendered" }`（`mount` か `update` を呼び終えた）・`{ type: "loadFailed", reason, timedOut? }`（`reason` は `offline`・`versionMissing`・`diffUnsupported`。`timedOut` は、待ちの上限を超えた場合のみ `true`）・`{ type: "extensionTimedOut", url }`（拡張のモジュールが待ちの上限を超えた）・`{ type: "openLink", href }`・`{ type: "revealLine", line }`・`{ type: "reload" }`・`{ type: "openConfig" }`・`{ type: "resolveAssets", id, paths }`（制約「動画・音声とアセットのルートの解決」）・`{ type: "openAsset", path }`（制約「再生できない動画・音声」）・`{ type: "inspected", id, elements }`（テストのときだけ。`elements` は `selector` に該当する要素ごとの `{ tagName, className, attributes, text, naturalWidth?, top, height, width, clientWidth, clientHeight, scrollWidth, maxHeight }`。`top` は見えている範囲の先頭からの位置、`height` は高さ、`width` は幅で、単位は px。`maxHeight` は `getComputedStyle` の `max-height` の値）・`{ type: "axed", id, violations }`（テストのときだけ。`violations` は axe-core の違反ごとの `{ id, impact, targets }`）。`render` は初回と `config` か `aliases` が変わったときは `mount`（前の描画は `destroy`）、それ以外は戻り値の `update` で描く'
     notes: '`line` は 0 始まりの元の行番号（文書をHTML文字列にする.ts の制約「元の行番号」）'
   - item: 描けない理由の見分け方
-    constraint: Webview は `import()` が失敗したら、同じ `index.js` の URL を `fetch` の `HEAD` で確認する。404 なら `versionMissing`、それ以外（ネットワークのエラーを含む）は `offline` を拡張機能へ通知し、パネルに描けない理由を出す。バージョンを決められないときは、拡張機能が配布物を読み込まない HTML で理由を出す
+    constraint: Webview は `import()` が失敗したら、同じ `index.js` の URL を `fetch` の `HEAD` で確認する。404 なら `versionMissing`、それ以外（ネットワークのエラーを含む）は `offline` を拡張機能へ通知し、パネルに描けない理由を出す。`import()` と `HEAD` の待ちの上限は、それぞれ設定 `mdmark.timeouts.responseSec`（既定 60 秒）で、拡張機能が HTML に埋めて指定する。`import()` が上限を超えたら、`HEAD` を送信せずに `offline` を通知し、後から読み込みが完了しても使用しない。拡張のモジュールの `import()` にも同じ上限を適用し、超えた拡張は読み込めない拡張と同じく登録せずに続ける。上限を超えた場合は、拡張機能が上限の秒数と設定のキーを出力チャネルに記載する。バージョンを決められない場合は、拡張機能が配布物を読み込まない HTML で理由を出す
   - item: 配色
     constraint: '`mdmark.preview.theme` が `light`・`dark` のときは、Webview の描く先の要素を包む要素に `mdmark-theme-light`・`mdmark-theme-dark` を付ける。`auto` のときは付けず、設定ファイルの `colorScheme` を `config` で指定し、無ければ VS Code が `body` に付ける class に任せる。`light`・`dark` のときは `config` から `colorScheme` を除く。明暗は、文書の page のマーカー → `mdmark.preview.theme`（`auto` 以外）→ 設定ファイルの `colorScheme` → VS Code のテーマの順に決定する。設定を変えると開いているパネルへ `render` をもう一度送信する'
     notes: docs/interface/IF-472-35.ts の制約「配色の切り替え」。明暗の優先の順は確認ログの決定
@@ -1105,8 +1173,12 @@ constraints:
     notes: 書き出す HTML も同じ読み込み方でエイリアスを埋める（HTMLに書き出す.ts の制約「エイリアス」）
   - item: コマンドの表示
     constraint: "コマンドパレットの表示は「mdmark: プレビューを横に開く」「mdmark: プレビューを開く」で、`when` は `editorLangId == markdown || activeWebviewPanelId == 'mdmark.preview'`。`openPreviewToSide` は、既定のショートカット `shift+alt+d`（macOS は `shift+option+d`）と、エディタのタイトルのボタン（アイコンは `$(open-preview)`）も持ち、どちらも `when` は `editorLangId == markdown`"
+  - item: 待つ間の表示
+    constraint: registry を照会する場合は、応答を待たずにパネルを開き、配布物を読み込まない HTML を入れる。パネルを開いてから（リロードの場合はリロードしてから）1 秒を過ぎても描き終えておらず、描けない理由も出ていない場合に、読み込み中の表示を出す。バージョンが決まって HTML を入れ替える際は、経過した時間を引き継ぎ、読み込み中の表示を出した後であれば直ちに出す。配布物の CSS の応答を待つ間も、描画と待ちの上限の計測を止めない。背面から戻したパネルの Webview が再作成された場合は、戻した時点から数える。応答を待つ間にパネルを閉じた場合と、次の読み込みを始めた場合は、届いた結果を使用しない
+    notes: 表示する要素と文言は画面設計『VSCodeのプレビュー』
 tags:
   - name: topic:プレビュー
     main: true
   - name: tool:vscode
   - name: action:表示
+  - name: topic:タイムアウト

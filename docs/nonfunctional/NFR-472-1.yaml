@@ -100,10 +100,10 @@ requirements:
     external_constraint: npm の registry の `GET /{package}` は応答の時間の保証が無く、短いメタデータも公開したバージョンが増えるほど大きくなる
     source_kind: 外部 API の制限
     source: API-950-1#
-    value: '3'
+    value: '3（既定。前回のバージョンがある場合。設定 `mdmark.timeouts.versionCheckSec` で変更できる）'
     unit: 秒
-    rationale: '取れないときは前回のバージョンで描けるため、長く待たずに描き始める。プレビューは開いてから 1 秒経っても描けないときだけ読み込み中を出し、[PoC: VS Code の Webview で jsDelivr の mdmark を描く](https://github.com/shuhei1101/mdmark/pull/70)の配布物の読み込みは 641〜1,400 ms だった。registry の待ちを追加しても、前回のバージョンで描き始めるまでを 5 秒前後に収める'
-    overflow: 上限を超えたら要求を打ち切り、取れなかったときと同じく前回のバージョンを使用する。前回のバージョンも無ければ、または `develop` を指定した場合は、プレビューにバージョンを決められない理由を出す（書き出しは書き出せない通知を出す）
+    rationale: '取れないときは前回のバージョンで描けるため、長く待たずに描き始める。利用者が画面で待機し、直ちに前回のバージョンへ切り替え可能なため、外部の応答の下限値 60 秒より短くする。切り替え先が無い場合（前回のバージョンが無い・`develop` を指定した）は、この値を使用せず『モジュールと配布物の応答を待つ上限』に従う。プレビューは開いてから 1 秒経っても描けないときだけ読み込み中を出し、[PoC: VS Code の Webview で jsDelivr の mdmark を描く](https://github.com/shuhei1101/mdmark/pull/70)の配布物の読み込みは 641〜1,400 ms だった。registry の待ちを追加しても、前回のバージョンで描き始めるまでを 5 秒前後に収める'
+    overflow: 上限を超えたら要求を打ち切り、取れなかったときと同じく前回のバージョンを使用する。切り替え先が無い場合に『モジュールと配布物の応答を待つ上限』を超えたときは、プレビューにバージョンを決められない理由を出す（書き出しは書き出せない通知を出す）
   - id: NFR-9
     name: 再描画するまでの待ち
     english_name: preview_update_delay
@@ -120,10 +120,10 @@ requirements:
     category: 耐障害
     external_constraint: 制限なし
     source_kind: 制限なし
-    value: '10'
-    unit: 秒
-    rationale: '書き出した HTML は jsDelivr から配布物と外部ライブラリを読み込むため、描き終えるまで待ってから印刷する。[PoC: VS Code の Webview で jsDelivr の mdmark を描く](https://github.com/shuhei1101/mdmark/pull/70)の jsDelivr のキャッシュが冷えた初回の読み込みは 5,045 ms だったため、その倍に近い値を上限にする'
-    overflow: 上限までに外部ライブラリのマーカーの読み込みが終わらなければ、そのまま印刷のダイアログを出す（読み込み中のマーカーの場所は読み込み中のブロックのまま印刷される）
+    value: '90'
+    unit: 秒（既定。設定 `mdmark.timeouts.printSec` で変更できる）
+    rationale: '書き出した HTML は jsDelivr から配布物と外部ライブラリを読み込むため、描き終えるまで待ってから印刷する。内側の待ちは外部ライブラリの読み込みの上限（設定 `timeouts.moduleSec`。既定 60 秒）で、余裕の実測が無いため、規約『資源値の決め方』の仮の値 50% を加える。`timeouts.moduleSec` を変更した場合は、同じ計算で導いた値を既定にする。[PoC: VS Code の Webview で jsDelivr の mdmark を描く](https://github.com/shuhei1101/mdmark/pull/70)の jsDelivr のキャッシュが冷えた初回の読み込み 5,045 ms の 10 倍も上回る。描き終えた時点で印刷するため、上限まで待つのは応答が無い場合のみ'
+    overflow: 描き終えたことを確認できないまま上限を超えた場合は、そのまま印刷のダイアログを出し、上限の秒数と `mdmark.timeouts.printSec` を `console.warn` に出す。`mdmark.timeouts.printSec` を `timeouts.moduleSec` より短くした場合は、読み込み中のマーカーの場所が、読み込み中のブロックのまま印刷される
   - id: NFR-11
     name: 確認した Claude Code のバージョン
     english_name: claude_code_version
@@ -381,9 +381,46 @@ requirements:
       負荷の高い端末でも結合テストが安定するよう、CPU を制限した試作の最大（1,040 ms）に負荷のぶれの余裕（約 3 割）を加えて切り上げた値にする。`Range` で包む方法では、1,000 個でもこの上限を超える
     measurement: 結合テストで、500 行の色分けするコードブロックを Playwright 同梱の Chromium で描き、全体に 1 件のコメントを付けて測る（インターフェース定義『文書を描く』の「正常系（長いコードブロックの全体のコメントを開く）」）。付け直しは `reloadComments` を呼んでから解決するまで、開閉はマーカーの押下と Esc から次のレイアウトの計算までの時間にする
     overflow: 上限を超えても、マーカーは全て付け、吹き出しも開く。結合テストが失敗し、プロファイルで時間を占める処理を特定して減らす。確認する時点は、作業 PR で実行する結合テストと、バージョンのタグを打つ前。事前確認は不要（処理がブラウザの中で完結し、外部への到達・利用枠・費用に依存せず、上限を超えてもマーカーを付け終えるため）
+  - id: NFR-21
+    name: モジュールと配布物の応答を待つ上限
+    english_name: module_response_timeout
+    category: 耐障害
+    external_constraint: jsDelivr と npm の registry は、応答の時間を保証していない
+    source_kind: 外部 API の制限
+    source: API-472-2#
+    value: 60（既定。ライブラリ本体は設定 `timeouts.moduleSec` か公開関数 `setDefaultTimeouts`、VS Code 拡張機能は設定 `mdmark.timeouts.responseSec` で変更できる）
+    unit: 秒（要求 1 回）
+    rationale: 応答の実測が 1,000 回に満たず、公開仕様の値も無いため、規約『資源値の決め方』の外部の応答の下限値を使用する。ブラウザの `import()`・`HEAD`・CLI と拡張機能の `fetch` に適用し、本文を読み終えるまでを含む
+    overflow: 読み込めない場合と同じ扱い（通知ブロック・色分けなし・書き出しの警告・描けない理由・書き出せない通知）に切り替える。上限の秒数と、上限を変更する設定のキーを、コンソール・標準エラー・出力チャネル・通知のいずれかに出す。再試行はしない
+  - id: NFR-22
+    name: 常駐サーバーの待ち受けを待つ上限
+    english_name: server_start_timeout
+    category: 耐障害
+    external_constraint: 起動のコマンドを呼ぶ Claude Code の Bash は、待ちの上限を最大 10 分までしか指定できない
+    source_kind: 外部ライブラリの制限
+    source: LIB-472-1#limitations[Bash のコマンドの待ち]
+    value: 240（既定。端末の設定の `serve.timeouts.startSec` で変更できる）
+    unit: 秒
+    rationale: 起動の実測は、空の npm のキャッシュから 53 秒、GitHub へつながらない場合で約 2 分半（インターフェース定義『常駐サーバーを起動する』の制約「unit のファイル」）。53 秒の 10 倍の約 9 分は、外側の 10 分にほかの待ちと余裕を加えて収まらないため、外側から逆算した値にする。最も遅い実測の 1.6 倍にあたる
+    overflow: 起動した unit か tmux のセッションを停止し、上限の秒数・上限を変更する設定のキー・ログの末尾を出して終了コード 3 で終わる
+    breakdown:
+      - part: Claude Code の Bash の待ちの上限
+        value: 600 秒
+        notes: スキルが起動のコマンドに指定する
+      - part: systemctl・tmux の実行
+        value: 70 秒
+        notes: 1 回 10 秒。起動に成功する経路で、待ち受けを待つ前後に最大 7 回
+      - part: 停止した常駐サーバーのポートの解放
+        value: 10 秒
+      - part: '`tools/list` の応答'
+        value: 60 秒
+      - part: 余裕
+        value: 190 秒
+        notes: 内側の合計 380 秒（この値の 240 秒を含む）の 50%。ほかの処理の実測が無いため、規約の仮の値を使用する
 tags:
   - name: topic:要件
     main: true
   - name: topic:動画
   - name: topic:音声
+  - name: topic:タイムアウト
 lead: 外部の制約から逆算した mdmark の決定値（動作環境・上限・所要時間など）を定め、これらの値を決める・変えるときに参照する。

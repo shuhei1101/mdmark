@@ -1069,7 +1069,7 @@ test("test_normal_when_filled_view_overscrolled_across_browsers", async () => {
       change: { items: fillItems() },
     });
   }
-}, 60_000);
+});
 
 /** 5 種の状態に同じ件数ずつ分けた、12 列の `count` 件の項目 */
 const evenItems = (count: number): MdmarkViewItem[] =>
@@ -1170,7 +1170,6 @@ test.each([
     // 検証
     expect(place()).toEqual([600, 200]);
   },
-  60_000,
 );
 
 /** 要素の幅を変えて、描画の更新を 2 回待つ */

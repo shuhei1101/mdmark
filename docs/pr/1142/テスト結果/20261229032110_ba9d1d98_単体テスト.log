@@ -1,0 +1,16 @@
+$ npm run test:unit
+（GitHub Actions の利用制限でランナーのジョブが開始されないため、手元で実行した）
+
+> test:unit
+> vitest run --project 'unit*'
+
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-align-resource-values
+
+
+ Test Files  406 passed (406)
+      Tests  4399 passed (4399)
+   Start at  03:16:00
+   Duration  236.57s (worker 91%, tests 6%, import 2%, setup 1%)
+
+exit 0

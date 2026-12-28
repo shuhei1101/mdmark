@@ -192,7 +192,7 @@ classes:
         process: |-
           1. `pending` を `false` にし、要素がページに無いか `columns`・`items` のどちらかが `undefined` なら何もしない
           2. `items` が配列でないか `items[].key` が文字列でないか重なるとき、`renderCard` が `undefined` でも関数でもないとき、`selected` が `undefined` でも文字列でもないとき、`checkViewOptions` が `TypeError` を投げたとき、または `checkViewElementOptions` が誤りを返却したときは、要素の中を `div.mdmark` の中の `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）にして終える
-          3. `loadPartModule({ name: "view" })` でモジュールを読み込む。読み込めなければ、文書のビューのマーカーと同じ読み込めない旨の通知ブロックにして終える
+          3. `loadPartModule({ name: "view", limit: pageModuleLimit() })` でモジュールを読み込む。読み込めなければ、`reportPartFailureOnce` で失敗を出し、文書のビューのマーカーと同じ読み込めない旨の通知ブロックにして終える
           4. 前の描画があれば、`viewElements` で探した自分の要素から、表示しているビュー・並べ替え・絞り込みと、`captureViewFocus` でフォーカスの場所を記録し、`detach` を呼ぶ
              1. `fill` の指定によらず、`SCROLL_AREAS` の要素ごとの縦と横のスクロールの位置も記録する
              2. `fill` が `true` の場合は要素に `data-fill` を付け、それ以外は取り除く（手順 2・3 で通知ブロックにする場合も取り除く）

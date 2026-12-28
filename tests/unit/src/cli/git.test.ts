@@ -4,6 +4,8 @@ import { expect, test } from "vitest";
 import { errorOf } from "../../../checked.ts";
 import { useTempDirs, writeFiles } from "../../helpers/cli.ts";
 import { BASE_TAG, commitAll, git, initRepository } from "../../helpers/git.ts";
+import { LONG_LIMIT } from "../../helpers/limits.ts";
+import { useStubbornGit } from "../../helpers/stalled.ts";
 
 /** 比べる基準から変わったファイルの引き出しを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadGit = () => import("../../../../src/cli/git.ts");
@@ -55,6 +57,7 @@ test("test_changed_paths_since", async () => {
   const dir = await createChangedRepository();
   // 実行
   const paths = await changedPathsSince({
+    limit: LONG_LIMIT,
     cwd: dir,
     base: BASE_TAG,
     indexDir: join(dir, "docs"),
@@ -71,6 +74,7 @@ test("test_changed_paths_since_when_ref_unknown", async () => {
   const dir = await createChangedRepository();
   // 実行
   const error = await changedPathsSince({
+    limit: LONG_LIMIT,
     cwd: dir,
     base: "no-such-ref",
     indexDir: join(dir, "docs"),
@@ -89,6 +93,7 @@ test("test_changed_paths_since_when_not_repository", async () => {
   const dir = await createTempDir();
   // 実行
   const error = await changedPathsSince({
+    limit: LONG_LIMIT,
     cwd: dir,
     base: "main",
     indexDir: dir,
@@ -106,6 +111,7 @@ test("test_changed_paths_since_when_ref_starts_with_dash", async () => {
   const dir = await createChangedRepository();
   // 実行
   const error = await changedPathsSince({
+    limit: LONG_LIMIT,
     cwd: dir,
     base: "--output=x",
     indexDir: join(dir, "docs"),
@@ -113,4 +119,26 @@ test("test_changed_paths_since_when_ref_starts_with_dash", async () => {
   // 検証
   expect(error).toBeInstanceOf(CliError);
   await expect(access(join(dir, "x"))).rejects.toThrow();
+});
+
+// 終わらない git を強制終了し、上限と設定のキーを返却する（異常系）
+test("test_changed_paths_since_when_timed_out", async () => {
+  // 準備
+  const { changedPathsSince } = await loadGit();
+  const { CliError } = await loadErrors();
+  const dir = await createTempDir();
+  const command = await useStubbornGit();
+  // 実行
+  const error = await changedPathsSince({
+    cwd: dir,
+    base: BASE_TAG,
+    indexDir: dir,
+    limit: { sec: 1, key: "設定 timeouts.commandSec" },
+  }).catch((caught: unknown) => caught);
+  // 検証
+  expect(error).toBeInstanceOf(CliError);
+  for (const expected of [BASE_TAG, "1 秒", "timeouts.commandSec"]) {
+    expect(errorOf(error).message).toContain(expected);
+  }
+  await command.waitGone();
 });

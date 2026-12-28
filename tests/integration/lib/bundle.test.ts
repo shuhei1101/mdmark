@@ -851,9 +851,6 @@ test("test_normal_when_mermaid_embedded", async () => {
   await page.locator('article p a[href="#/b.md"]').click();
   await page.waitForSelector(
     'article figure.zq-diagram[data-diagram="mermaid"] .zq-mermaid > svg',
-    {
-      timeout: 60_000,
-    },
   );
   expect(externalRequests()).toEqual([]);
   await page.close();
@@ -867,7 +864,7 @@ test("test_normal_when_mermaid_embedded", async () => {
   const plainHtml = await readFile(join(dir, "dist", "docs.html"), "utf8");
   expect(plainHtml).not.toContain("mermaidModule");
   expect(plainHtml.length).toBeLessThan(html.length - 1_000_000);
-}, 240_000);
+});
 
 /** 段落 200 個を持ち、100 個目の段落に b.md へのリンクを持つ a.md（entry）と、段落 200 個の末尾に a.md へのリンクを持つ b.md をまとめたフォルダを作る */
 const createLongDir = async (): Promise<string> => {
@@ -1234,7 +1231,7 @@ test("test_normal_when_switch_clears_map_query", async () => {
   const enter = page.locator(
     'article figure[data-diagram="map"] [data-group-enter="place"]',
   );
-  await enter.waitFor({ timeout: 60_000 });
+  await enter.waitFor();
   await enter.click();
   const params = () =>
     new URL(page.url()).searchParams.toString().split("&").sort();
@@ -1245,7 +1242,7 @@ test("test_normal_when_switch_clears_map_query", async () => {
   // 検証: map- のキーが消え、ほかのキーは変わらず、b.md の図を全体から描く
   await page
     .locator('article figure[data-diagram="map"] [data-group-enter="place"]')
-    .waitFor({ timeout: 60_000 });
+    .waitFor();
   expect(params()).toEqual(["keep=1"]);
   await expect(
     page
@@ -1261,10 +1258,9 @@ test("test_normal_when_switch_clears_map_query", async () => {
         'article figure[data-diagram="map"] .map-group-title.is-current',
       )?.textContent === "配置",
     undefined,
-    { timeout: 60_000 },
   );
   await page.close();
-}, 180_000);
+});
 
 // 文書ごとに文書のパスを documentKey にして描き、同じグループの ID を持つ図の開閉を文書の間で引き継がない（正常系（文書ごとに図の状態を分ける））
 test("test_normal_when_map_state_per_document", async () => {
@@ -1300,7 +1296,7 @@ test("test_normal_when_map_state_per_document", async () => {
   const placeClosed = async (): Promise<boolean> => {
     await page
       .locator('article figure[data-diagram="map"] [data-group="place"]')
-      .waitFor({ timeout: 60_000 });
+      .waitFor();
     return page.evaluate(
       () =>
         document.querySelector(
@@ -1327,7 +1323,7 @@ test("test_normal_when_map_state_per_document", async () => {
   await waitForTitle({ page, title: "A" });
   await expect.poll(placeClosed).toBe(true);
   await page.close();
-}, 180_000);
+});
 
 // 設定の map を埋める設定にコピーし、まとめた全ての文書の map の図を設定の種類と線で描く（正常系（map の設定））
 test("test_normal_when_map_config", async () => {
@@ -1367,7 +1363,7 @@ test("test_normal_when_map_config", async () => {
   await waitForTitle({ page, title: "B" });
   await expect(readMapStore(page)).resolves.toEqual(expected);
   await page.close();
-}, 180_000);
+});
 
 /** 隠す書き出しの結合テストのフォルダを 2 つ作り、隠したまとめと `--keep-traces` のまとめを書き出す */
 const buildBothTraces = async (): Promise<{
@@ -1392,9 +1388,6 @@ const openBundleTraces = async (file: string) => {
   const opened = await browser.openWithCsp(file);
   await opened.page.waitForSelector(
     'article figure[data-diagram="mermaid"] svg[aria-roledescription]',
-    {
-      timeout: 60_000,
-    },
   );
   await opened.page.waitForFunction(
     () =>
@@ -1454,7 +1447,7 @@ test("test_normal_when_traces_hidden", async () => {
   );
   await hiddenPage.close();
   await keptPage.close();
-}, 240_000);
+});
 
 // --keep-traces のとき、名前を置き換えず、コメントとバージョンを残してまとめる（正常系（隠さない書き出しを指定する））
 test("test_normal_when_traces_kept", async () => {
@@ -1467,4 +1460,4 @@ test("test_normal_when_traces_kept", async () => {
   expect(html).toContain('class="mdmark"');
   expect(html).toContain(":root{--mdmark-version:");
   expect(html).toContain('id="mdmark-payload"');
-}, 240_000);
+});

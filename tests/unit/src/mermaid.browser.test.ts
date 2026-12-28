@@ -7,6 +7,7 @@ import { defined } from "../../../src/shared/narrow.logic.ts";
 import { unchecked } from "../../unchecked.ts";
 import { recordAt, valueAt } from "../../value-at.ts";
 import { addStyles, createRootFromHtml, removeRoots } from "../helpers/dom.ts";
+import { LONG_LIMIT, SHORT_LIMIT } from "../helpers/limits.ts";
 
 /** mermaid の処理を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
 const loadMermaid = (): Promise<typeof _MermaidModule> =>
@@ -16,9 +17,6 @@ const loadMermaid = (): Promise<typeof _MermaidModule> =>
 
 /** 手元の mermaid 12.3.0 の ES モジュール（依存の mermaid の dist） */
 const MERMAID_MODULE_URL = "/node_modules/mermaid/dist/mermaid.esm.min.mjs";
-
-/** 明暗を変えた後の再描画を待つ上限（ミリ秒）。ハングの検知のみに使用し、ブラウザのテストの既定の上限（15 秒）と同じ値にした */
-const RENDER_WAIT_MS = 15_000;
 
 /** mermaid のモジュールを読み込む */
 const importMermaid = (): Promise<{ default?: unknown }> =>
@@ -94,7 +92,11 @@ const attachOptions = ({
   overrides = {},
 }: {
   root: HTMLElement;
-  overrides?: { importModule?: SyntaxImport; isCurrent?: () => boolean };
+  overrides?: {
+    importModule?: SyntaxImport;
+    isCurrent?: () => boolean;
+    limit?: { sec: number; key: string };
+  };
 }) => ({
   root,
   scope: root,
@@ -103,19 +105,19 @@ const attachOptions = ({
   isCurrent: overrides.isCurrent ?? (() => true),
   modules: new Map<string, Promise<{ default?: unknown }>>(),
   placement: "bottom" as const,
+  limit: overrides.limit ?? LONG_LIMIT,
   importModule: overrides.importModule ?? vi.fn<SyntaxImport>(importMermaid),
 });
 
 const detachers: Array<() => void> = [];
-
-// 全件を並べて実行すると、5MB の mermaid のモジュールの読み込みに既定の 15 秒を超えることがある
-vi.setConfig({ testTimeout: 60_000 });
 
 beforeAll(() => {
   addStyles();
 });
 
 afterEach(async () => {
+  // 時間切れで止まったテストの後も、元のタイマーに戻す
+  vi.useRealTimers();
   for (const detach of detachers.splice(0)) {
     detach();
   }
@@ -313,6 +315,43 @@ test("test_attach_mermaid_when_embedded_without_module", async () => {
   }
 });
 
+// 上限まで読み込みが完了しない場合はコードブロックに戻す（異常系）
+test("test_attach_mermaid_when_stalled", async () => {
+  // 準備
+  const { attachMermaid } = await loadMermaid();
+  const root = createMermaidRoot([FLOWCHART]);
+  const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    // 実行
+    const handle = attachMermaid(
+      attachOptions({
+        root,
+        overrides: {
+          importModule: () => new Promise(() => {}),
+          limit: SHORT_LIMIT,
+        },
+      }),
+    );
+    detachers.push(handle.detach);
+    await vi.advanceTimersByTimeAsync(1000);
+    await handle.ready;
+    // 検証
+    const block = defined(
+      root.querySelector<HTMLElement>("[data-mdmark-mermaid]"),
+    );
+    expect(block.hidden).toBe(false);
+    expect(
+      block.previousElementSibling?.classList.contains("mdmark-notice"),
+    ).toBe(true);
+    const logged = consoleError.mock.calls.flat().map(String).join(" ");
+    expect(logged).toContain("1 秒");
+    expect(logged).toContain(SHORT_LIMIT.key);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 /** 部品のモジュールの読み込みを差し替える処理を読み込み、読み込みの差し替えと関数で読み込んだ mermaid の記録を空にして返却する */
 const freshPartModules = async () => {
   const partModules = await import("../../../src/part-modules.ts");
@@ -405,9 +444,7 @@ test("test_attach_mermaid_when_loader_fails", async () => {
 });
 
 // 祖先の明暗の class が変わったら再描画し、変わらなければ再描画しない（正常系）
-test("test_attach_mermaid_when_scheme_changed", {
-  timeout: RENDER_WAIT_MS * 3,
-}, async () => {
+test("test_attach_mermaid_when_scheme_changed", async () => {
   // 準備
   const { attachMermaid } = await loadMermaid();
   const root = createMermaidRoot([FLOWCHART]);
@@ -421,27 +458,22 @@ test("test_attach_mermaid_when_scheme_changed", {
   const before = render.mock.calls.length;
   // 実行: 暗い配色にする
   document.body.classList.add("mdmark-theme-dark");
-  await vi.waitFor(
-    () => {
-      expect(render.mock.calls.length).toBe(before + 2);
-    },
-    { timeout: RENDER_WAIT_MS },
-  );
-  await vi.waitFor(
-    () => {
-      const node = root.querySelector<SVGElement>(
-        ".mdmark-mermaid > svg g.node rect, .mdmark-mermaid > svg g.node path",
-      );
-      expect(node).not.toBeNull();
-      expect(getComputedStyle(node as Element).fill).toBe(
-        computedColor({ scope: root, value: "var(--mdmark-color-surface)" }),
-      );
-    },
-    { timeout: RENDER_WAIT_MS },
-  );
+  await vi.waitFor(() => {
+    expect(render.mock.calls.length).toBe(before + 2);
+  });
+  await vi.waitFor(() => {
+    const node = root.querySelector<SVGElement>(
+      ".mdmark-mermaid > svg g.node rect, .mdmark-mermaid > svg g.node path",
+    );
+    expect(node).not.toBeNull();
+    expect(getComputedStyle(node as Element).fill).toBe(
+      computedColor({ scope: root, value: "var(--mdmark-color-surface)" }),
+    );
+  });
   const afterDark = render.mock.calls.length;
   // 実行: 明暗に関わらない class を付ける
   document.body.classList.add("x");
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 100));
   // 検証
   expect(render.mock.calls.length).toBe(afterDark);
@@ -466,6 +498,7 @@ test("test_attach_mermaid_when_detached", async () => {
   // 実行
   handle.detach();
   document.body.classList.add("mdmark-theme-dark");
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 100));
   root.querySelector<HTMLButtonElement>('button[aria-label="拡大"]')?.click();
   // 検証

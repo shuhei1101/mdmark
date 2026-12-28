@@ -16,9 +16,9 @@ functions:
     side_effects: URL の先を読み込む。初めて呼んだときだけ esbuild-wasm を初期化する
     args:
       - name: options
-        type: '{ paths: string[]; extensionPath: string; fetchText?: (url: string) => Promise<string> }'
+        type: '{ paths: string[]; extensionPath: string; limit: TimeoutLimit; fetchText?: (url: string) => Promise<string> }'
         required: true
-        description: '`ConfigLoad` の `extensions`（絶対パス）・拡張機能のフォルダ（`dist/esbuild.wasm` を `node:fs/promises` で読み込む）・URL を読み込む関数'
+        description: '`ConfigLoad` の `extensions`（絶対パス）・拡張機能のフォルダ（`dist/esbuild.wasm` を `node:fs/promises` で読み込む）・URL の取得 1 回の上限（重ねた設定の `configLimit` の `moduleSec`）・URL を読み込む関数（省くと `createFetchText(limit)`。テストで差し替える）'
     returns:
       type: 'Promise<Array<{ path: string; code: string } | { path: string; error: string }>>'
       description: '`paths` の順の、まとめたコードかまとめられない理由'
@@ -42,6 +42,7 @@ functions:
     callees:
       - MOD-472-119#functions[bundleModule]
       - MOD-472-119#functions[cacheFetchText]
+      - MOD-472-119#functions[createFetchText]
     refs:
       - to: LIB-472-11
         type: references
@@ -54,3 +55,4 @@ tags:
   - name: topic:設定
   - name: action:書き出し
   - name: action:まとめ
+  - name: topic:タイムアウト

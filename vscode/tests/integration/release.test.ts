@@ -5,6 +5,7 @@ import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import { parse } from "yaml";
 import { defined } from "../../../src/shared/narrow.logic.ts";
+import { LONG_TEST_TIMEOUT_MS } from "../../../tests/timeouts.ts";
 import { failureOf } from "../checked.ts";
 import { listAt, textAt, valueAt } from "../value-at.ts";
 import { REPO_ROOT } from "./helpers.ts";
@@ -69,7 +70,7 @@ const readVsix = async ({
 };
 
 suite("拡張機能の配布物を作る", () => {
-  const vsix = join(EXTENSION_DIR, "mdmark-0.4.3.vsix");
+  const vsix = join(EXTENSION_DIR, "mdmark-0.4.4.vsix");
 
   teardown(async () => {
     await rm(vsix, { force: true });
@@ -77,16 +78,16 @@ suite("拡張機能の配布物を作る", () => {
 
   // バージョンが合うとき、.vsix を作り、ワークフローが Release に添えた後に Marketplace へ公開する構成になっている
   test("test_normal", async function () {
-    this.timeout(PACKAGE_TIMEOUT_MS + 10000);
+    this.timeout(LONG_TEST_TIMEOUT_MS);
     // 準備
     const manifest: unknown = JSON.parse(
       await readFile(join(EXTENSION_DIR, "package.json"), "utf8"),
     );
-    assert.strictEqual(textAt({ value: manifest, path: ["version"] }), "0.4.3");
+    assert.strictEqual(textAt({ value: manifest, path: ["version"] }), "0.4.4");
     // 実行
     const check = await runScript({
       script: "release:check",
-      args: ["vscode-v0.4.3"],
+      args: ["vscode-v0.4.4"],
     });
     const packaged = await runScript({ script: "package" });
     // 検証
@@ -99,7 +100,7 @@ suite("拡張機能の配布物を作る", () => {
     const icon = textAt({ value: packageJson, path: ["icon"] });
     assert.strictEqual(
       textAt({ value: packageJson, path: ["version"] }),
-      "0.4.3",
+      "0.4.4",
     );
     assert.ok(files.includes(`extension/${icon}`));
     assert.ok(!files.some((name) => name.endsWith(".svg")));
@@ -170,12 +171,12 @@ suite("拡張機能の配布物を作る", () => {
     });
     const malformed = await runScript({
       script: "release:check",
-      args: ["vscode-0.4.3"],
+      args: ["vscode-0.4.4"],
     });
     // 検証
     assert.strictEqual(mismatch.code, 1);
     assert.ok(mismatch.stderr.includes("0.5.0"));
-    assert.ok(mismatch.stderr.includes("0.4.3"));
+    assert.ok(mismatch.stderr.includes("0.4.4"));
     assert.strictEqual(malformed.code, 1);
   });
 });

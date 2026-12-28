@@ -10,6 +10,8 @@ import type {
 import { errorOf } from "../../../checked.ts";
 import { valueAt } from "../../../value-at.ts";
 import { useTempDirs, writeFiles } from "../../helpers/cli.ts";
+import { LONG_LIMIT } from "../../helpers/limits.ts";
+import { placeStubbornCommand } from "../../helpers/stalled.ts";
 
 /** 移行の手順の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadModule = () => import("../../../../src/cli/migrations.ts");
@@ -64,6 +66,7 @@ const createTarget = async ({
       indexPath: undefined,
       documents: [],
       answers: new Map(),
+      commandLimit: LONG_LIMIT,
       ...overrides,
     },
   };
@@ -426,6 +429,7 @@ test("test_step_files", async () => {
     indexPath: join(root, "docs", "index.yaml"),
     documents: [join(root, "docs", "a.md"), join(root, "docs", "b.md")],
     answers: new Map(),
+    commandLimit: LONG_LIMIT,
   };
   const versions = [
     createVersion({
@@ -471,6 +475,7 @@ test("test_step_files_when_no_index", async () => {
     indexPath: undefined,
     documents: [],
     answers: new Map(),
+    commandLimit: LONG_LIMIT,
   };
   const versions = [
     createVersion({
@@ -539,6 +544,7 @@ test("test_apply_step_when_asked", async () => {
     config: "title: タイトル\n",
     overrides: {
       answers: new Map([[step, "3"]]),
+      commandLimit: LONG_LIMIT,
     },
   });
   const version = createVersion({ steps: [step] });
@@ -665,4 +671,45 @@ test("test_apply_step_when_script_fails_with_stderr", async () => {
   // 検証
   expect(error).toBeInstanceOf(CliError);
   expect(errorOf(error).message.split("\n")[1]).toBe("行を分けてください");
+});
+
+// 終わらないスクリプトを強制終了し、上限と設定のキーを返却する（異常系）
+test("test_apply_step_when_script_timed_out", async () => {
+  // 準備
+  const { applyStep } = await loadModule();
+  const { CliError } = await loadMain();
+  const scriptDir = await createTempDir();
+  const command = await placeStubbornCommand({
+    path: join(scriptDir, "stubborn.mjs"),
+  });
+  const step: MigrationStep = {
+    op: "call",
+    description: "設定をスクリプトで修正する",
+    script: "stubborn.mjs",
+    files: ["config"],
+  };
+  const { target } = await createTarget({
+    config: "title: タイトル\n",
+    overrides: { commandLimit: { sec: 1, key: "設定 timeouts.commandSec" } },
+  });
+  const version = createVersion({
+    steps: [step],
+    version: "v0.5.0",
+    dir: scriptDir,
+  });
+  // 実行
+  const error = await applyStep({ step, version, target }).catch(
+    (caught: unknown) => caught,
+  );
+  // 検証
+  expect(error).toBeInstanceOf(CliError);
+  for (const expected of [
+    "v0.5.0",
+    "設定をスクリプトで修正する",
+    "1 秒",
+    "timeouts.commandSec",
+  ]) {
+    expect(errorOf(error).message).toContain(expected);
+  }
+  await command.waitGone();
 });

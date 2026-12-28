@@ -1,0 +1,11 @@
+$ sh docs/pr/1142/反映作業/VS Code 拡張機能の入れ替え/疎通確認.sh
+拡張機能の package.json: ok
+npm: ok
+code コマンド: ok
+終了コード: 0
+
+$ sh docs/pr/1142/反映作業/VS Code 拡張機能の入れ替え/確認.sh
+<3>WSL (71157 - ) ERROR: UtilAcceptVsock:271: accept4 failed 110
+入っている拡張機能: なし
+拡張機能のバージョン: failed
+終了コード: 1

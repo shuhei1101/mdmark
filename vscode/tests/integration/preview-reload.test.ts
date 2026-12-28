@@ -1,6 +1,7 @@
 import * as assert from "node:assert";
 import * as vscode from "vscode";
 import {
+  blockExtensionStorage,
   deliver,
   distPath,
   distRequests,
@@ -17,6 +18,7 @@ import {
   sleep,
   stub,
   waitFor,
+  waitForQuiet,
   waitForRendered,
   writeFixture,
 } from "./helpers.ts";
@@ -105,6 +107,49 @@ suite("プレビューをリロードする", () => {
     assert.strictEqual(recordedPanels().length, 1);
   });
 
+  // 応答を待つ間の HTML に入れ替えた後に失敗しても、読み込み中の表示を残さず、直前の描画に戻す
+  test("test_error_when_extension_save_failed", async () => {
+    // 準備
+    await writeFixture({
+      relative: "guide.md",
+      content: await guideMarkdown(),
+    });
+    await openMarkdown("guide.md");
+    await vscode.commands.executeCommand("mdmark.openPreviewToSide");
+    const record = lastPanel();
+    await waitForRendered({ record });
+    await blockExtensionStorage();
+    await writeFixture({
+      relative: "greet.js",
+      content:
+        'export default { name: "greet", directive: "greet", load: async () => ({ draw() {} }) };\n',
+    });
+    await writeFixture({
+      relative: "mdmark.config.yaml",
+      content: "extensions:\n  - ./greet.js\n",
+    });
+    // 設定ファイルの作成による再読み込みが終わってから、リロードを確認する
+    await waitForQuiet(record);
+    const before = record.received.filter(
+      ({ type }) => type === "rendered",
+    ).length;
+    // 実行・検証
+    await assert.rejects(async () => {
+      await vscode.commands.executeCommand("mdmark.refreshPreview");
+    });
+    await waitForRendered({ record, count: before + 1 });
+    assert.ok(
+      !(await inspect({ selector: '[role="status"]' })).some(({ text }) =>
+        text.includes("読み込んでいます"),
+      ),
+    );
+    assert.ok(
+      (await inspect({ selector: "h1" })).some((item) =>
+        item.text.includes("見出し"),
+      ),
+    );
+  });
+
   // プレビューを開いていないときは何もしない
   test("test_error_when_no_preview", async () => {
     // 準備
@@ -115,6 +160,7 @@ suite("プレビューをリロードする", () => {
     await openMarkdown("guide.md");
     // 実行
     await vscode.commands.executeCommand("mdmark.refreshPreview");
+    // 発生しないこと・変わらないことの確認のため、固定時間待つ
     await sleep(500);
     // 検証
     assert.strictEqual(recordedPanels().length, 0);

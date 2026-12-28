@@ -1,6 +1,8 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as ModuleLimitModule from "../../../src/module-limit.ts";
 import type * as MountPartsModule from "../../../src/mount-parts.ts";
 import type * as PartModulesModule from "../../../src/part-modules.ts";
+import type * as TimeoutModule from "../../../src/shared/timeout.logic.ts";
 import { unchecked } from "../../unchecked.ts";
 import { valueAt } from "../../value-at.ts";
 import { loadSource } from "../helpers/lazy.ts";
@@ -16,6 +18,20 @@ const loadMountParts = () =>
 const loadPartModules = () =>
   loadSource(
     import.meta.glob<typeof PartModulesModule>("../../../src/part-modules.ts"),
+  );
+
+/** 待ちの上限の処理を読み込む */
+const loadTimeout = () =>
+  loadSource(
+    import.meta.glob<typeof TimeoutModule>(
+      "../../../src/shared/timeout.logic.ts",
+    ),
+  );
+
+/** 読み込みの上限の処理を読み込む */
+const loadModuleLimit = () =>
+  loadSource(
+    import.meta.glob<typeof ModuleLimitModule>("../../../src/module-limit.ts"),
   );
 
 /** 代役の部品のモジュールが呼ばれたことを記録する場所 */
@@ -317,6 +333,35 @@ test("test_mount_comments_when_module_unavailable", async () => {
   ).rejects.toBeDefined();
   expect(el.innerHTML).toBe("前の中身");
   expect(store.load).not.toHaveBeenCalled();
+});
+
+// 上限まで読み込みが完了しない場合は、上限と変更方法を出して reject する（異常系）
+test("test_mount_comments_when_stalled", async () => {
+  // 準備
+  const { mountComments } = await loadMountParts();
+  await resetParts();
+  const { setPartModuleLoader } = await loadPartModules();
+  const { setDefaultTimeouts } = await loadModuleLimit();
+  const { TimeoutError } = await loadTimeout();
+  setPartModuleLoader({
+    name: "comments",
+    loader: () => new Promise(() => {}),
+  });
+  setDefaultTimeouts({ moduleSec: 1 });
+  const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+  const store = { load: vi.fn(() => Promise.resolve([])), save: vi.fn() };
+  try {
+    // 実行・検証
+    await expect(
+      mountComments({ el: createHost(), store, docId: "panel-setup" }),
+    ).rejects.toBeInstanceOf(TimeoutError);
+    for (const expected of ["comments", "1 秒", "setDefaultTimeouts"]) {
+      expect(loggedText(spy)).toContain(expected);
+    }
+  } finally {
+    setDefaultTimeouts({ moduleSec: 60 });
+    spy.mockRestore();
+  }
 });
 
 // ビューのマーカーごとに attachView を呼ぶ（正常系）

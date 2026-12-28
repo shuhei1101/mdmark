@@ -13,7 +13,7 @@ files:
     manages: 端末の設定。`mdmark.config.yaml` と同じキーと、重ね方の切り替えの `config.*` を持ち、重ねる最初の層になる
     notes: 環境変数 `MDMARK_CONFIG` があればそのパスを読み込む。無ければ空の設定として扱う。重ね方はインターフェース定義『設定を重ねて読み込む』
   - file: schemas/mdmark.settings.schema.json
-    manages: 端末の設定の JSON Schema。`mdmark.config.schema.json` のキーに `config.cascade`・`config.applyToExport`・`serve.tmuxSession`・`serve.launcher`・`serve.systemdUnit` を追加したもの
+    manages: 端末の設定の JSON Schema。`mdmark.config.schema.json` のキーに `config.cascade`・`config.applyToExport`・`serve.tmuxSession`・`serve.launcher`・`serve.systemdUnit`・`serve.timeouts` を追加したもの
     notes: 構造を変えるときは `migrations/next/` に移行の手順か `migrations/no-steps.yaml` の行を配置する
 settings:
   - key: features
@@ -1534,6 +1534,153 @@ settings:
             idLinks:
               mode: warn
         ```
+  - key: timeouts.moduleSec
+    title: モジュールの応答を待つ上限
+    file: mdmark.config.yaml
+    type: integer
+    required: false
+    default: '60'
+    description: 外部ライブラリ・拡張・色分け・mermaid・変換のライブラリ・アイコン・部品のモジュール 1 つの読み込みを待つ上限の秒数。`mount` の動的 `import()` と `HEAD`、CLI の `export`・`build` が URL のモジュールを取得する要求に使用する。上限を超えたモジュールは、読み込めないモジュールと同じ扱いにする
+    allowed: 1〜3600 の整数。`mount` はほかの値を無視して既定を適用し、CLI はほかの値を設定ファイルの誤りにする
+    reload: reload
+    refs:
+      - to: IF-472-35
+        item: constraints[モジュールの読み込みを待つ上限]
+        type: requires
+        when: 設定 `timeouts.moduleSec` を変える際に、インターフェース定義『文書を描く』の制約「モジュールの読み込みを待つ上限」に従っているかを確認する。
+      - to: NFR-472-1
+        item: requirements[モジュールと配布物の応答を待つ上限]
+        type: requires
+        when: 設定 `timeouts.moduleSec` を変える際に、非機能要件の要件「モジュールと配布物の応答を待つ上限」が定める値と一致するかを確認する。
+    notes:
+      記載例: |-
+        ```yaml
+        timeouts:
+          moduleSec: 120
+        ```
+    visibility: user
+  - key: timeouts.commandSec
+    title: 外部のコマンドの完了を待つ上限
+    file: mdmark.config.yaml
+    type: integer
+    required: false
+    default: '600'
+    description: CLI が起動する子プロセス 1 つの完了を待つ上限の秒数。`check --base` の git と、`upgrade` の移行の手順のスクリプトに使用する。上限を超えた子プロセスは強制終了し、CLI のコマンドを失敗にする
+    allowed: 1〜3600 の整数。ほかの値は設定ファイルの誤りにする。`mount` は使用しない
+    reload: reload
+    refs:
+      - to: IF-472-39
+        item: constraints[git の完了を待つ上限]
+        type: requires
+        when: 設定 `timeouts.commandSec` を変える際に、インターフェース定義『設定と索引を点検する』の制約「git の完了を待つ上限」に従っているかを確認する。
+      - to: IF-472-28
+        item: constraints[スクリプトの呼び方]
+        type: requires
+        when: 設定 `timeouts.commandSec` を変える際に、インターフェース定義『バージョンを上げる』の制約「スクリプトの呼び方」に従っているかを確認する。
+    reason: 役目はハングの検知のみで、実測が無いため、長い処理の下限値の 10 分にする
+    notes:
+      記載例: |-
+        ```yaml
+        timeouts:
+          commandSec: 1200
+        ```
+      補足: MCP のツールの `check` は、`base` を指定した場合に git を 4 回実行し、合計 60 分で Claude Code に打ち切られる（プラグインが指定する、ツールの応答を待つ上限）。900 秒より長くして合計が 60 分を超える場合は、CLI の `mdmark check --base` を使用する。
+    visibility: user
+  - key: serve.timeouts.startSec
+    title: 常駐サーバーの待ち受けを待つ上限
+    file: settings.yaml
+    type: integer
+    required: false
+    default: '240'
+    description: '`global-setup` が起動した常駐サーバー（`mdmark serve`）の待ち受けを待つ上限の秒数。環境変数 `MDMARK_START_TIMEOUT_SEC` があれば、その値を優先する'
+    allowed: 1〜3600 の整数。端末の設定のみが持ち、`mdmark.config.yaml` に書き込んでも読み込まない
+    reload: restart
+    refs:
+      - to: IF-472-7
+        item: constraints[待ち]
+        type: requires
+        when: 設定 `serve.timeouts.startSec` を変える際に、インターフェース定義『常駐サーバーを起動する』の制約「待ち」に従っているかを確認する。
+      - to: NFR-472-1
+        item: requirements[常駐サーバーの待ち受けを待つ上限]
+        type: requires
+        when: 設定 `serve.timeouts.startSec` を変える際に、非機能要件の要件「常駐サーバーの待ち受けを待つ上限」が定める値と一致するかを確認する。
+    notes:
+      補足: '起動のコマンドが待つ最大は `startSec` + `portReleaseSec` + `commandSec` × 7 + `responseSec` で、既定は 380 秒（`commandSec` は 1 回の実行の上限で、起動に成功するまでに最大 7 回実行する）。延長してこの値が 600 秒を超える場合は、Claude Code の環境変数 `BASH_MAX_TIMEOUT_MS` も延長する。'
+      記載例: |-
+        ```yaml
+        serve:
+          timeouts:
+            startSec: 300
+        ```
+    visibility: user
+  - key: serve.timeouts.portReleaseSec
+    title: 停止した常駐サーバーのポートの解放を待つ上限
+    file: settings.yaml
+    type: integer
+    required: false
+    default: '10'
+    description: 起動の方法を移す際に停止した常駐サーバーのポートが、解放されるまで待つ上限の秒数
+    allowed: 1〜3600 の整数。端末の設定のみが持ち、`mdmark.config.yaml` に書き込んでも読み込まない
+    reload: restart
+    refs:
+      - to: IF-472-7
+        item: constraints[移し替え]
+        type: requires
+        when: 設定 `serve.timeouts.portReleaseSec` を変える際に、インターフェース定義『常駐サーバーを起動する』の制約「移し替え」に従っているかを確認する。
+    reason: 条件の成立を待つ待機の下限値
+    visibility: user
+  - key: serve.timeouts.connectSec
+    title: 常駐サーバーのポートへの接続を待つ上限
+    file: settings.yaml
+    type: integer
+    required: false
+    default: '10'
+    description: ポートが待ち受けているかを確認する TCP の接続 1 回を待つ上限の秒数。`global-setup`・`setup`・SessionStart のフックが使用する
+    allowed: 1〜3600 の整数。端末の設定のみが持ち、`mdmark.config.yaml` に書き込んでも読み込まない
+    reload: immediate
+    refs:
+      - to: IF-472-6
+        item: constraints[待ち]
+        type: requires
+        when: 設定 `serve.timeouts.connectSec` を変える際に、インターフェース定義『常駐サーバーの状態を伝える』の制約「待ち」に従っているかを確認する。
+      - to: IF-472-11
+        item: constraints[ポートの確認]
+        type: requires
+        when: 設定 `serve.timeouts.connectSec` を変える際に、インターフェース定義『端末の状態を調べる』の制約「ポートの確認」に従っているかを確認する。
+    reason: 条件の成立を待つ待機の下限値
+    visibility: user
+  - key: serve.timeouts.commandSec
+    title: systemctl・tmux の完了を待つ上限
+    file: settings.yaml
+    type: integer
+    required: false
+    default: '10'
+    description: '`setup.js` が呼ぶ `systemctl`・`journalctl`・`tmux` 1 回の完了を待つ上限の秒数。上限を超えたコマンドは強制終了し、失敗した場合と同じ扱いにする'
+    allowed: 1〜3600 の整数。端末の設定のみが持ち、`mdmark.config.yaml` に書き込んでも読み込まない
+    reload: immediate
+    refs:
+      - to: IF-472-7
+        item: constraints[待ち]
+        type: requires
+        when: 設定 `serve.timeouts.commandSec` を変える際に、インターフェース定義『常駐サーバーを起動する』の制約「待ち」に従っているかを確認する。
+    reason: 起動・停止・状態の取得は条件の成立を待つ待機のため、その下限値にする
+    visibility: user
+  - key: serve.timeouts.responseSec
+    title: 常駐サーバーの応答を待つ上限
+    file: settings.yaml
+    type: integer
+    required: false
+    default: '60'
+    description: 起動の確認で、常駐サーバーへの接続から `tools/list` の応答までを待つ上限の秒数
+    allowed: 1〜3600 の整数。端末の設定のみが持ち、`mdmark.config.yaml` に書き込んでも読み込まない
+    reload: immediate
+    refs:
+      - to: IF-472-7
+        item: constraints[待ち]
+        type: requires
+        when: 設定 `serve.timeouts.responseSec` を変える際に、インターフェース定義『常駐サーバーを起動する』の制約「待ち」に従っているかを確認する。
+    reason: MCP の応答を待つ待機の下限値。MCP-SDK の既定値に頼らず明示する
+    visibility: user
 refs:
   - to: IF-472-35
     type: references
@@ -1543,3 +1690,4 @@ tags:
     main: true
   - name: topic:ライブラリ
   - name: topic:map
+  - name: topic:タイムアウト

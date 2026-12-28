@@ -858,6 +858,9 @@ constraints:
     decided_by: IF-472-33#constraints[mdmark の痕跡]
   - item: 文書のタイトル
     constraint: 文書の一覧・帯のタイトル・ページのタイトルに出す文書のタイトルは、参照の表の `docs` のその文書の `title`（索引の `title`、無ければフロントマターの `title`）、無ければ本文の最初の h1、無ければ拡張子を除いたファイル名。設定に `index` が無いときも、文書の先頭のフロントマターの使用できる `title`（インターフェース定義『参照の表を作る』の制約「フロントマターのメタデータ」と同じ判定）を本文の最初の h1 より先に使用する
+  - item: モジュールの取得を待つ上限
+    constraint: インターフェース定義『文書をHTMLに書き出す』の制約「モジュールの取得を待つ上限」と同じ。複数の文書が使用する同じ URL は 1 回のみ要求し、時間切れの結果も共有する
+    decided_by: NFR-472-1#requirements[モジュールと配布物の応答を待つ上限]
 test_file: tests/integration/lib/bundle.test.ts
 tags:
   - name: tool:html
@@ -865,3 +868,4 @@ tags:
   - name: action:まとめ
   - name: topic:cli
   - name: topic:画像
+  - name: topic:タイムアウト

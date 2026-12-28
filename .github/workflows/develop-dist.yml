@@ -46,6 +46,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # 実測の最長（503 秒）の 10 倍の約 84 分を切り上げた値
+    timeout-minutes: 90
     # 入力は run に直接記載せず、環境変数で参照する
     env:
       REF: ${{ inputs.ref || 'develop' }}
@@ -75,11 +77,15 @@ jobs:
         run: |
           port=4873
           nohup node scripts/fake-npm-registry.ts --mode "$TEST_REGISTRY" --port "$port" --state-dir "$RUNNER_TEMP/npm-registry-state" > "$RUNNER_TEMP/fake-npm-registry.log" 2>&1 &
-          for _ in $(seq 1 30); do
-            curl -sf "http://127.0.0.1:${port}/" > /dev/null && break
+          # 照会 1 回は 10 秒、全体は 30 秒で打ち切る
+          deadline=$((SECONDS + 30))
+          until curl -sf --max-time 10 "http://127.0.0.1:${port}/" > /dev/null; do
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "テスト用の registry が 30 秒以内に応答しません" >&2
+              exit 1
+            fi
             sleep 1
           done
-          curl -sf "http://127.0.0.1:${port}/" > /dev/null
           printf '//127.0.0.1:%s/:_authToken=dummy\n' "$port" > "$RUNNER_TEMP/test-registry.npmrc"
           echo "TEST_REGISTRY_URL=http://127.0.0.1:${port}/" >> "$GITHUB_ENV"
       # 埋めるバージョンは version.ini の値に +develop.{ビルドの元の commit の短縮 SHA} を添えたもの
@@ -108,7 +114,7 @@ jobs:
         run: |
           : > failed-purges.txt
           for file in $(git diff --name-only HEAD~1 HEAD -- dist); do
-            response=$(curl -s --max-time 30 -w '\n%{http_code}' "${PURGE_URL_PREFIX}${REF}/${file}" || printf '\n000')
+            response=$(curl -s --max-time 60 -w '\n%{http_code}' "${PURGE_URL_PREFIX}${REF}/${file}" || printf '\n000')
             code=$(printf '%s' "$response" | tail -n 1)
             throttled=$(printf '%s' "$response" | sed '$d' | jq -r '[.paths[]?.throttled] | any' 2>/dev/null || echo true)
             echo "${file}: HTTP ${code} throttled=${throttled}"

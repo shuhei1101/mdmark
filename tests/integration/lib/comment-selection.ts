@@ -82,6 +82,7 @@ export const waitCommentButton = (): Promise<HTMLElement> =>
 
 /** 選びの受け取りが動き終わるのを待ち、コメントのボタンが出ないことを確認する */
 export const expectNoCommentButton = async (label: string): Promise<void> => {
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
   await new Promise((resolve) => setTimeout(resolve, 100));
   expect(shownCommentButtons(), label).toEqual([]);
 };

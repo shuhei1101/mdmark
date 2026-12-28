@@ -101,6 +101,10 @@ classes:
         type: boolean
         access: private
         description: パネルが閉じられたか。`onDidDispose` で `true` にする
+      - name: settledHtml
+        type: string
+        access: private
+        description: 最後に入れた、応答を待つ間のものでない HTML（まだ無ければ空）。`load` が失敗した場合に、保留の HTML から戻す先に使用する
     methods:
       - name: load
         title: 読み込む
@@ -112,21 +116,25 @@ classes:
           type: Promise<void>
           description: HTML を入れたら解決する
         process: |-
-          1. `loadToken` を増やして記録する
+          1. `loadToken` を増やして記録し、待ち始めた時刻（`Date.now()`）を `startedAt` にする
           2. 設定を読み込み（設定を読み込む）、読み込むバージョンを決める（読み込むバージョンを決める）
-             - `lastVersion` がある場合、その値を `mdmark.lastVersion` に記載する（`fetchDistTags` は `deps.registryUrl`・`REGISTRY_TIMEOUT_MS`・`globalThis.fetch` で呼ぶ）
+             - `mdmark.version` が registry を照会する値（`latest`・`develop`）の場合、照会の前に、`ready` を `false` にして、配布物を読み込まない保留の HTML（`pending: true` と `startedAt` を指定した `buildPreviewHtml`）を `webview.html` に入れる
+             - バージョンを決めた後に、記録した番号が今の `loadToken` と違うか、パネルが閉じていれば、結果を使用せずに終わる
+             - `lastVersion` がある場合、その値を `mdmark.lastVersion` に記載する（`fetchDistTags` は `deps.registryUrl`・`registryLimit` の上限・`globalThis.fetch` で呼ぶ）
           3. 設定を再読み込みする（設定を再読み込みする）
           4. 記録した番号が今の `loadToken` と違えば、後の呼び出しに任せて終わる
           5. `extensions` のパスの並びかそのファイルが `loaded` と違う場合、拡張をまとめ（拡張をまとめる）、まとめたコードを `{globalStorageUri}/extensions/{コードの SHA-256}.mjs` に記載する。まとめられない拡張は飛ばす
              - `[warn]` 拡張をまとめられない（パス・理由）
           6. `webview.options` の `localResourceRoots` を、描いている Markdown を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ）・拡張機能の `media/`・`assets.root` のフォルダ・`theme` のファイルのフォルダ・`{globalStorageUri}/extensions` にする。設定すると VS Code が今の HTML を読み込み直し、前の HTML から `ready` が届くため、間に待ちを挟まずに手順 7 で HTML を入れる。CSP には `extensions` のための origin を追加しない（URL の import はまとめに取り込む）
-          7. `ready` を `false` にし、HTML を組んで（Webview の HTML を組む。`themeHref` は `theme` の `asWebviewUri`、`extensions` は記載した各ファイルの `asWebviewUri`。配布物の URL は決めた npm のバージョンで組み、描けない理由に出す `version` は `mdmark.version` が `v{X}.{Y}.{Z}` ならその値、それ以外は決めた npm のバージョン）`webview.html` に入れる。入れたら `switchFailed` を `false` にする。入れた `theme`・`extensions` のパスを記録する。決められないときは配布物を読み込まない HTML（`status: "versionUndecidable"`）
+          7. `ready` を `false` にし、HTML を組んで（Webview の HTML を組む。`themeHref` は `theme` の `asWebviewUri`、`extensions` は記載した各ファイルの `asWebviewUri`、`startedAt` は手順 1 の時刻、`timeoutSec` は設定 `mdmark.timeouts.responseSec`。配布物の URL は決めた npm のバージョンで組み、描けない理由に出す `version` は `mdmark.version` が `v{X}.{Y}.{Z}` ならその値、それ以外は決めた npm のバージョン）`webview.html` に入れる。入れたら `switchFailed` を `false` にする。入れた `theme`・`extensions` のパスを記録する。決められないときは配布物を読み込まない HTML（`status: "versionUndecidable"`）。入れた HTML を `settledHtml` に記録する
+          8. 手順 2〜7 が例外で終わった場合、記録した番号が今の `loadToken` と同じで、パネルが開いていて、今の HTML が `settledHtml` と違えば（保留の HTML が残っていれば）、`ready` を `false` にして `settledHtml` を再度入れる。続けて例外を再送出する
         callees:
           - MOD-472-22#functions[decideVersion]
           - MOD-472-22#functions[fetchDistTags]
           - MOD-472-103#functions[readSettings]
           - MOD-472-92#functions[buildPreviewHtml]
           - MOD-472-106#functions[bundleExtensions]
+          - MOD-472-22#functions[registryLimit]
         refs:
           - to: IF-472-22
             type: requires
@@ -238,7 +246,9 @@ classes:
              - `inspected` の場合、`pendingInspects` の同じ `id` に指定して削除する
                        - `axed` の場合、`pendingAudits` の同じ `id` に指定して削除する
              - `loadFailed` の場合、描けない理由は Webview が出す
-               - `[warn]` 配布物を読み込めない（`reason`・バージョン・`index.js` の URL）。`reason` が `diffUnsupported` のときは `[warn]` 差分の色分けに対応しないバージョン（バージョン）
+               - `[warn]` 配布物を読み込めない（`reason`・バージョン・`index.js` の URL。`timedOut` が `true` の場合は `timeoutMessage` の文を追加する）。`reason` が `diffUnsupported` のときは `[warn]` 差分の色分けに対応しないバージョン（バージョン）
+             - `extensionTimedOut` の場合、描画は続ける
+               - `[warn]` 拡張を読み込めない（拡張の URL・`timeoutMessage` の文）
              - `rendered` の場合、`syncEditorOnRendered` が `true` で `uri` が描く Markdown の URI と同じなら `false` に戻し、`mdmark.preview.scrollPreviewWithEditor` が `true` でその Markdown のエディタが見えていれば、`visibleRanges[0].start.line` を `scrollToLine` で送信する。それ以外は何もしない（結合テストが受けたことを `onDidReceiveMessage` で確認する）
         callees:
           - MOD-472-91#classes[EditorScrollGuard]
@@ -287,7 +297,7 @@ classes:
       - name: inspect
         title: 要素を調べさせる
         kind: メソッド
-        summary: 新規の `id` で `inspect` を送信し、`inspected` を受けたら解決する（テストのときだけ呼ばれる）
+        summary: 新規の `id` で `inspect` を送信し、`inspected` を受けたら解決する（テストのときだけ呼ばれる）。`INSPECT_TIMEOUT_MS`（`play` の場合は `INSPECT_LONG_TIMEOUT_MS`）までに受けなければ、秒数を含むエラーで reject する
         is_async: true
         args:
           - name: params
@@ -332,7 +342,7 @@ classes:
       - name: audit
         title: axe で検査させる
         kind: メソッド
-        summary: '`inspect` と同じ番号の列の新規の `id` で `axe` を送信し、`axed` を受けたら解決する（テストのときだけ呼ばれる。待ちの上限は `inspect` と同じ）'
+        summary: '`inspect` と同じ番号の列の新規の `id` で `axe` を送信し、`axed` を受けたら解決する（テストのときだけ呼ばれる。待ちの上限は `INSPECT_LONG_TIMEOUT_MS`）'
         is_async: true
         returns:
           type: Promise<AxeViolation[]>
@@ -423,6 +433,7 @@ tags:
     main: true
   - name: tool:vscode
   - name: action:描画
+  - name: topic:タイムアウト
 functions:
   - name: createPreviewPanel
     title: プレビューのパネルを作る
@@ -444,3 +455,14 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `createPreviewPanel` | create・PreviewPanel・クロージャ | 同じ処理を持つクラス `PreviewPanel` を関数に置き換える。ほかに `PreviewPanel` を作る関数は無い。作り方は `createDocumentView`（`vscode/src/webview/features/preview/panel/document-view.ts`）に合わせる | 新規作成する |
+constants:
+  - name: INSPECT_TIMEOUT_MS
+    title: 調べた結果を待つ上限
+    container: vscode/src/preview/panel.ts
+    summary: '再生を伴わない `inspect` を送信してから結果を受けるまでの上限（ミリ秒。テストの場合のみ使用する）。Webview の準備の前に送信した要求には応答が来ないため、再度送信するテストの条件の待ち（10 秒）の半分にする'
+    value: '5000'
+  - name: INSPECT_LONG_TIMEOUT_MS
+    title: 再生と axe の結果を待つ上限
+    container: vscode/src/preview/panel.ts
+    summary: 再生を伴う `inspect` と `axe` を送信してから結果を受けるまでの上限（ミリ秒。テストの場合のみ使用する）。Webview の中の再生の待ち（10 秒）の 1.5 倍
+    value: '15000'

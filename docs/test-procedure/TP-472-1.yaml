@@ -78,7 +78,7 @@ layers:
     location: runner
     run_runner: |-
       ```bash
-      run_url=$(gh workflow run test.yml --ref "$(git branch --show-current)" -f layer=integration -f paths="{結合テストのパス}" | grep -o 'https://[^ ]*/actions/runs/[0-9]*') && run_id=${run_url##*/} && (n=0; until gh api "repos/{owner}/{repo}/actions/runs/$run_id?exclude_pull_requests=true" > /dev/null 2>&1; do n=$((n+1)); if [ $n -ge 10 ]; then echo "実行 $run_id を 10 秒参照できません" >&2; exit 1; fi; sleep 1; done) && (
+      run_url=$(gh workflow run test.yml --ref "$(git branch --show-current)" -f layer=integration -f paths="{結合テストのパス}" | grep -o 'https://[^ ]*/actions/runs/[0-9]*') && run_id=${run_url##*/} && (end=$(($(date +%s) + 60)); until timeout -k 5 10 gh api "repos/{owner}/{repo}/actions/runs/$run_id?exclude_pull_requests=true" > /dev/null 2>&1; do if [ "$(date +%s)" -ge "$end" ]; then echo "実行 $run_id を 60 秒以内に参照できません" >&2; exit 1; fi; sleep 5; done) && (
         # 上限の 21900 秒は、GitHub Actions の 1 ジョブの上限（360 分）に、ランナーの割り当てを待つ 5 分を加えた値
         end=$(($(date +%s) + 21900))
         while :; do
@@ -127,7 +127,7 @@ layers:
     location: runner
     run_runner: |-
       ```bash
-      run_url=$(gh workflow run test.yml --ref "$(git branch --show-current)" -f layer=unit | grep -o 'https://[^ ]*/actions/runs/[0-9]*') && run_id=${run_url##*/} && (n=0; until gh api "repos/{owner}/{repo}/actions/runs/$run_id?exclude_pull_requests=true" > /dev/null 2>&1; do n=$((n+1)); if [ $n -ge 10 ]; then echo "実行 $run_id を 10 秒参照できません" >&2; exit 1; fi; sleep 1; done) && (
+      run_url=$(gh workflow run test.yml --ref "$(git branch --show-current)" -f layer=unit | grep -o 'https://[^ ]*/actions/runs/[0-9]*') && run_id=${run_url##*/} && (end=$(($(date +%s) + 60)); until timeout -k 5 10 gh api "repos/{owner}/{repo}/actions/runs/$run_id?exclude_pull_requests=true" > /dev/null 2>&1; do if [ "$(date +%s)" -ge "$end" ]; then echo "実行 $run_id を 60 秒以内に参照できません" >&2; exit 1; fi; sleep 5; done) && (
         # 上限の 5700 秒は、単体テストの step の timeout-minutes（75 分）に、ほかの step の 15 分と、ランナーの割り当てを待つ 5 分を加えた値
         end=$(($(date +%s) + 5700))
         while :; do

@@ -114,6 +114,16 @@ const visibleButton = (): HTMLElement | undefined => {
   return button && !button.hidden ? button : undefined;
 };
 
+/** コメントのボタンが出るまで待ち、そのボタンを返却する */
+const waitForButton = (): Promise<HTMLElement> =>
+  vi.waitFor(() => {
+    const button = visibleButton();
+    if (button === undefined) {
+      throw new Error("コメントのボタンが出ない");
+    }
+    return button;
+  });
+
 /** 文字を選んでボタンを押し、開いた入力欄を返却する */
 const openForm = async (root: HTMLElement): Promise<HTMLElement> => {
   const paragraph = root.querySelector("p");
@@ -1522,11 +1532,7 @@ const selectAcross = async ({
   const [, last] = textsOf(to);
   window.getSelection()?.setBaseAndExtent(first, 0, last, last.length);
   document.dispatchEvent(new Event("selectionchange"));
-  await nextFrames(2);
-  const button = visibleButton();
-  if (!button) {
-    throw new Error("ボタンが出ない");
-  }
+  const button = await waitForButton();
   return button;
 };
 
@@ -1694,8 +1700,7 @@ test("test_attach_comments_when_overlapped", async () => {
   // 実行: `変数で変える` を選んで保存する
   window.getSelection()?.setBaseAndExtent(node, 4, last, last.length);
   document.dispatchEvent(new Event("selectionchange"));
-  await nextFrames(2);
-  visibleButton()?.click();
+  (await waitForButton()).click();
   await saveForm();
   // 検証
   expect(store.saved[1]?.quote).toBe("変数で変える");
@@ -1950,9 +1955,8 @@ test("test_attach_comments_when_selected_in_mark", async () => {
   const [node] = textsOf(root);
   window.getSelection()?.setBaseAndExtent(node, 0, node, 3);
   press(2);
-  await nextFrames(2);
+  await waitForButton();
   expect(bubble()).toBeNull();
-  expect(visibleButton()).toBeDefined();
   // 実行・検証: 余白のマーカーと同じ、スクリプトの押下では選びがあっても開く
   mark?.click();
   expect(bubble()).not.toBeNull();
@@ -1979,9 +1983,8 @@ test("test_attach_comments_when_triple_clicked", async () => {
   }
   // 実行
   window.getSelection()?.setBaseAndExtent(textsOf(first)[0], 0, second, 0);
-  await nextFrames(2);
   // 検証
-  expect(visibleButton()?.previousElementSibling).toBe(first);
+  expect((await waitForButton()).previousElementSibling).toBe(first);
   document.dispatchEvent(new Event("selectionchange"));
   await nextFrames(2);
   expect(visibleButton()?.previousElementSibling).toBe(first);
@@ -2027,14 +2030,13 @@ test("test_attach_comments_when_reloaded_with_selection", async () => {
   const [node] = textsOf(root);
   window.getSelection()?.setBaseAndExtent(node, 4, node, 6);
   document.dispatchEvent(new Event("selectionchange"));
-  await nextFrames(2);
+  await waitForButton();
   // 実行・検証: ボタンのみを出している
   await reload();
-  await nextFrames(2);
+  const button = await waitForButton();
   expect(window.getSelection()?.toString()).toBe("変数");
-  expect(visibleButton()).toBeDefined();
   // 実行・検証: 入力欄を開いている
-  visibleButton()?.click();
+  button.click();
   const form = document.querySelector<HTMLElement>(".mdmark-comment-form");
   const { left, top } = form?.getBoundingClientRect() ?? {};
   await reload();
