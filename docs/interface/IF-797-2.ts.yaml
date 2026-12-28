@@ -325,12 +325,154 @@ flows:
         item: scenarios[正常シナリオ（Markdown のコメントを読む・編集する）]
         type: references
         when: フロー「正常系（Markdown のコメントの本文）」を変えるときに、シナリオ『部品をカスタム要素で描く』の「正常シナリオ（Markdown のコメントを読む・編集する）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（コード・複数のブロック・重なる範囲を選ぶ）
+    summary: 文書と同じ範囲の文字を選ぶと、選んだ文字を全て持つイベントを送信し、指定し直したコメントを全てマーカーから開ける
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ配布物を読み込み、文中のコードを含む `p`、`pre > code`、2 列の `table` を中に持つ `<mdmark-comments>` を持つページ。`mdmark-comment-save` を受け、`id` を振ったコメントを配列に追加して `comments` に指定し直す
+      - name: コメント
+        description: 最初は空の配列
+        notes: '`p` の全体、`p` から `pre` まで、表の 2 つのセル、1 件目のマーカーの中から始まる文字の 4 件を保存する'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant C as mdmark-comments
+        A->>C: 4 通りの文字を選び、それぞれコメントを保存する
+        C-->>A: mdmark-comment-save（選んだ文字を全て持つ quote）
+        A->>C: コメントを追加した comments を指定し直す
+        C->>A: 入れ子にならないマーカー
+        A->>C: 同じ本文と comments を持つ要素を配置し直す
+        C->>A: 同じ文字のマーカー
+      ```
+
+      <!-- /map -->
+    expected:
+      - 4 通りとも `mdmark-comment-save` が 1 回届き、`detail` のキーが `quote`・`prefix`・`suffix`・`body` のままで、`quote` が選んだ文字を全て持つ
+      - '`externalForm` が `true` の要素の `mdmark-comment-quote` と、`selectionActions` の `mdmark-selection-action` も、同じ `quote`・`prefix`・`suffix` を持つ'
+      - 重なる文字のマーカーの吹き出しに両方のコメントが並び、マーカーの中にマーカーが無い
+      - 要素を配置し直しても、4 件とも同じ文字にマーカーが付き、箇所が見つからないコメントの一覧が無い
+    test: test_normal_when_comment_range_extended
+    refs:
+      - to: SC-797-2
+        item: scenarios[正常シナリオ（コード・複数のブロック・コメント済みの文字にコメントを付ける）]
+        type: references
+        when: フロー「正常系（コード・複数のブロック・重なる範囲を選ぶ）」を変える際に、シナリオ『部品をカスタム要素で描く』の「正常シナリオ（コード・複数のブロック・コメント済みの文字にコメントを付ける）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（ID を指定してマーカーへ移る）
+    summary: '`focusComment` で、同じ文字が複数ある本文でもそのコメントのマーカーへ移り、付け直しの前に呼んだ場合も終わってから移る'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ配布物を読み込み、`確認の手順` を先頭の段落・末尾の段落・閉じた `details` の中の段落に 1 つずつ持つ `<mdmark-comments>` を持つページ。末尾の段落は画面の外になる
+      - name: コメントのデータ
+        description: 末尾の段落の `確認の手順` に付いた `c-1`、`details` の中の `確認の手順` に付いた `c-2`、本文に無い文字に付いた `c-3` の 3 件
+      - name: Mock
+        description: コメントの部品のモジュール（`dist/comments.js`）の応答を、テストの合図まで待たせる
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant C as mdmark-comments
+        A->>C: comments を代入し、続けて focusComment(c-2)、focusComment(c-1) を呼ぶ
+        A->>C: モジュールの応答を返却する
+        C-->>A: c-2 は false、c-1 は true
+        A->>C: focusComment(c-2)
+        C-->>A: true（details を開き、マーカーを強調する）
+        A->>C: focusComment(c-3)
+        C-->>A: false
+        A->>C: comments を代入し直し、続けて focusComment(c-1) を呼ぶ
+        C-->>A: true
+      ```
+
+      <!-- /map -->
+    expected:
+      - 代入の直後に続けて呼ぶと、`c-2` の戻り値が `false`、`c-1` が `true` で、末尾の段落のマーカーが画面に入り、フォーカスと `data-focused` を持つ。`details` は閉じたまま
+      - 付け直しを待っていない場合は、`focusComment("c-2")` を呼んだ直後に `details` が開き、マーカーが `document.activeElement` になる。戻り値は `true` で、`c-1` のマーカーの `data-focused` が無くなる
+      - '`focusComment("c-3")` の戻り値が `false` で、スクロールの位置・フォーカス・`data-focused` が変わらない'
+      - '`comments` を代入し直した直後の `focusComment("c-1")` も `true` で、末尾の段落のマーカーがフォーカスを持つ'
+      - どの呼び出しでも吹き出しが開かず、`console.error` が呼ばれない
+    test: test_normal_when_comment_focused
+    refs:
+      - to: SC-797-2
+        item: scenarios[正常シナリオ（ID を指定してコメントの箇所へ移る）]
+        type: references
+        when: フロー「正常系（ID を指定してマーカーへ移る）」を変える際に、シナリオ『部品をカスタム要素で描く』の「正常シナリオ（ID を指定してコメントの箇所へ移る）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（閉じたセクション・タブ・行の詳細の中のマーカーへ移る）
+    summary: 中の要素に `mount` で描いた文書の、閉じた中のマーカーを開いて移り、色分けの後もマーカーを残す
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ配布物を読み込み、`<mdmark-comments>` の中の要素に、コメントの機能をオフにした `mount` で文書を描くページ
+      - name: 閉じた部品を持つ Markdown
+        description: 閉じたセクションの中の閉じたセクション、2 つのタブ、詳細を持つ行のある表、言語 `ts` のコードブロックを持つ文書
+      - name: コメントのデータ
+        description: 内側のセクション・2 つ目のタブ・行の詳細・コードブロックの中の単語に付いた `c-1`〜`c-4`
+      - name: Mock
+        description: 色分けのモジュールの応答を、テストの合図まで待たせる
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant C as mdmark-comments
+        A->>C: 文書を描いた後に comments を代入する
+        A->>C: focusComment(c-1)
+        C-->>A: true（外側と内側のセクションを開く）
+        A->>C: focusComment(c-2)
+        C-->>A: true（2 つ目のタブを選ぶ）
+        A->>C: focusComment(c-3)
+        C-->>A: true（行の詳細を開く）
+        A->>C: 色分けのモジュールの応答を返却する
+        C->>A: 付け直したコードブロックのマーカー
+      ```
+
+      <!-- /map -->
+    expected:
+      - 3 件とも戻り値が `true` で、囲む要素が開き、マーカーが画面に入ってフォーカスと `data-focused` を持つ
+      - 開いたセクションと行の詳細のボタンの `aria-expanded` と、タブの `aria-selected` が、読者が開いた場合と同じ値になる
+      - 色分けの後も、`c-4` のマーカーがコードブロックにあり、`c-3` のマーカーのフォーカスと `data-focused` が残る
+    test: test_normal_when_comment_focused_in_closed_parts
+    refs:
+      - to: SC-797-2
+        item: scenarios[正常シナリオ（閉じたセクション・タブ・行の詳細の中のコメントの箇所へ移る）]
+        type: references
+        when: フロー「正常系（閉じたセクション・タブ・行の詳細の中のマーカーへ移る）」を変える際に、シナリオ『部品をカスタム要素で描く』の「正常シナリオ（閉じたセクション・タブ・行の詳細の中のコメントの箇所へ移る）」の手順と期待値に一致するかを確認する。
+  - name: 異常系（コメントの箇所へ移れない）
+    summary: マーカーを付けられない状態で `focusComment` を呼ぶと、例外を投げずに `false` で解決する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 移れない状態
+        description: '`comments` を代入していない要素、文書に配置していない要素、`comments` に文字列を代入した要素、モジュールを待つ間に文書から取り除く要素、モジュールの応答が 404 の要素の 5 通り'
+      - name: Mock
+        description: コメントの部品のモジュールの応答を、テストの合図まで待たせる場合と、404 を返却する場合に切り替える
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant C as mdmark-comments
+        A->>C: focusComment(c-1)
+        C-->>A: false
+      ```
+
+      <!-- /map -->
+    expected:
+      - 5 通りとも、戻り値の Promise が reject せずに `false` で解決する
+      - スクロールの位置とフォーカスが変わらない
+    test: test_error_when_comment_not_focusable
 idempotent: true
 side_effects: 要素の中の本文にコメントのマーカー・ボタン・入力欄・吹き出しを配置し、`document` の選択を受け取る。初めて付けるときにコメントの部品のモジュール（`dist/comments.js`）を読み込む。要素から `mdmark-comment-save`・`mdmark-comment-edit`・`mdmark-comment-remove`・`mdmark-comment-quote`・`mdmark-selection-action` を送信する。`selectionActions` に配布物がまとめていないアイコンの名前があると、行内のアイコンと同じく Lucide のモジュールを読み込む。保存はしない
 callers:
   - SC-797-2#
   - SC-797-1#
-exclusivity: 要素ごとに独立して付ける。同じマイクロタスクの中の複数の代入は、まとめて 1 回だけ付け直す
+exclusivity: 要素ごとに独立して付ける。同じマイクロタスクの中の複数の代入は、まとめて 1 回だけ付け直す。`focusComment` を続けて呼ぶと、最後の呼び出しだけが移る
 request:
   - name: comments
     type: MdmarkComment[]
@@ -372,6 +514,13 @@ request:
     description: 本文を選んだときにコメントのボタンの直後へ並べるアイコンだけのボタン。1 件が `id`・`label`・`icon`。データ『コメントのカスタム要素の指定』の `selectionActions[]`
     constraints: '`id`・`label`・`icon` は空でない文字列で、`id` は重ならない'
     example: '[{"id": "ask", "label": "AI に質問", "icon": "message-circle-question"}]'
+  - name: focusComment(id)
+    type: string
+    required: false
+    location: argument
+    default: なし（呼ばなければ移らない）
+    description: 要素のメソッドの引数。マーカーへ移るコメントの `id`
+    example: c-1
 response:
   - name: mdmark-comment-save.detail
     type: MdmarkCommentDraft
@@ -391,6 +540,10 @@ response:
   - name: mdmark-selection-action.detail
     type: MdmarkSelectionActionDetail
     description: 押した選んだ箇所のボタンの `id` と、選んだ箇所の `quote`・`prefix`・`suffix`。`quote`・`prefix`・`suffix` は `mdmark-comment-quote.detail` と同じ値
+  - name: focusComment(id) の戻り値
+    type: Promise<boolean>
+    description: そのコメントのマーカーへ移ったら `true`、移らなかったら `false`
+    notes: reject しない。`false` になる場合は、例外の「なし（コメントの箇所へ移れない）」
 response_notes: 5 つのイベントは `<mdmark-comments>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ。送信したら、保存は入力欄を、編集は編集欄を、削除は削除の確認を閉じ、アプリが `comments` を指定し直すまでマーカーと吹き出しは変えない。保存に失敗したことは要素へ伝えず、アプリが自分の画面で伝える。`mdmark-comment-quote` は `externalForm` が `true` の要素だけが送信し、`mdmark-comment-save` は `externalForm` が `true` の要素では送信しない。`mdmark-selection-action` は `externalForm` の値によらず、`selectionActions` を指定した要素だけが送信する
 exceptions:
   - name: なし（正常終了）
@@ -404,6 +557,9 @@ exceptions:
   - name: なし（記載の警告・Lucide に無いアイコンの名前）
     condition: '`selectionActions[].icon` が配布物にまとめたアイコンにも Lucide にも無い名前（Lucide のモジュールの URL の `HEAD` が 404）'
     notes: ボタンは並べ、アイコンの代わりに `label` の先頭の 1 文字を出す。要素の中の先頭に、行内のアイコンと同じ文の記載の警告（`selectionActions[{位置}].icon` の名前）を配置する。404 でなく読み込めないときは警告を出さずに同じく 1 文字を出す
+  - name: なし（コメントの箇所へ移れない）
+    condition: '`focusComment` の `id` のマーカーが無い（`comments` に無い・箇所が見つからない・文字列でない）、`comments` を 1 度も代入していない、`comments` などの指定に誤りがある、コメントの部品のモジュールを読み込めない、要素が文書に無いか、移る前に文書から取り除かれた、移る前に次の `focusComment` を呼んだ'
+    notes: 例外を投げずに `false` で解決し、`console.error` も出さない。スクロールの位置・フォーカス・`data-focused` を変えない。次の `focusComment` を呼んだ場合は、前の呼び出しだけが `false` になる
 constraints:
   - item: 要素の登録
     constraint: '`dist/index.js` を読み込んだとき、`customElements` があり `mdmark-comments` がまだ登録されていなければ登録する'
@@ -426,7 +582,7 @@ constraints:
   - item: アプリの入力欄
     constraint: '`externalForm` が `true` の要素は、コメントのボタンを押すと入力欄を開かずに `mdmark-comment-quote` を 1 回送信し、ボタンを閉じる。続けて押した（ダブルクリックの 2 回目を含む）操作では送信しない。選択は解除しない。ボタンを出す条件（要素の中の文字を選んだときだけ）とマーカー・吹き出しは `false` のときと同じ'
   - item: 箇所の比べ方
-    constraint: '`matchIgnore` を指定した要素は、インターフェース定義『コメントを付ける』の制約「箇所の比べ方」と同じ比べ方で箇所を探す'
+    constraint: 'コメントを付けられる範囲と箇所の探し方は、インターフェース定義『文書を描く』の制約「コメントの本文の文字」「コメントの箇所の探し方」と同じにする。`matchIgnore` を指定した要素は、インターフェース定義『コメントを付ける』の制約「箇所の比べ方」と同じ比べ方で箇所を探す'
   - item: 選んだ箇所のボタン
     constraint: '`selectionActions` を指定した要素は、コメントのボタンを出すたびに、その右に 4px 空けて 1 件ごとに `button.mdmark-selection-action`（`type="button"`・`aria-label` と `title` が `label`・`data-action-id` が `id`・`icon` のアイコンだけを持つ 2rem 四方）を並べ、コメントのボタンを隠すと一緒に隠す。DOM の順はコメントのボタンの直後で、Tab の順もコメントのボタンの直後になる。コメントのボタンと並びが画面の左右の端から 8px の内側に 1 行で収まるときは同じ行に並べ（右端を超えるときは 2 つをまとめて左へずらす）、収まらないときはコメントのボタンの下に 4px 空けて、画面の左端から 8px の位置から折り返して並べる。押すと入力欄を開かずに `mdmark-selection-action` を 1 回送信し、コメントのボタンと並びを隠す。続けて押した（ダブルクリックの 2 回目を含む）操作では送信しない。選択は解除しない。`selectionActions` を代入し直すと並びを付け直す'
     notes: 並びと見出しはモック作成で案 A に決定（確認ログ）。アイコンは配布物にまとめたアイコン → Lucide のモジュールの順に探す。`<mdmark-comments>` は `mount` の `icons` を受け取らない
@@ -449,7 +605,22 @@ constraints:
 
       箇所が見つからないコメントは、マーカーが無いため候補にしない。
       マーカーが 1 つも無い場合は、前のマーカーを含んでいたブロックへフォーカスを移す。ブロックは `tabindex="-1"` を付けてフォーカスを移し、本文から無くなっていれば要素自身（`<mdmark-comments>`）にする
-    notes: 入力欄・吹き出しを閉じる動作は変えない（制約「付け直し」）。ブロックへ移す動作は、コメントの削除でマーカーが無くなる場合の今の移動先と同じ。指定の誤りで通知ブロックを描く場合は、フォーカスを戻さない
+    notes: 入力欄・吹き出しを閉じる動作は変えない（制約「付け直し」）。ブロックへ移す動作は、コメントの削除でマーカーが無くなる場合の今の移動先と同じ。指定の誤りで通知ブロックを描く場合は、フォーカスを戻さない。候補のマーカーは、Tab で止まるマーカーから選ぶ。付け直しを待つ `focusComment` がマーカーへ移る場合は、フォーカスを戻さずにそのマーカーへ移す
+  - item: ID を指定した移動
+    constraint: |-
+      `focusComment(id)` は、付け直し（モジュールとアイコンの読み込みを含む）を待っていなければ、呼んだ時点で移る。待っている場合は、終わってから移る。
+      待つ間に `comments` などを代入した場合は、最後の代入の付け直しが終わってから、その結果のマーカーへ移る。
+      移った後の表示・フォーカス・スクロールは、インターフェース定義『文書を描く』の制約「コメントの箇所へ移る」と同じにする。待つ間に利用者がフォーカスを移した場合も、マーカーへ移す。
+
+      マーカーを囲む次の要素は、開いてから移る。入れ子の場合は外側も開く。
+
+      | 要素 | 開く条件 |
+      | --- | --- |
+      | 閉じた `details` | 常に開く |
+      | 閉じたセクション・選択されていないタブ・閉じた行の詳細 | mdmark が開閉の操作を付けたもの（中の要素に `mount` で描いた文書など）だけを開く |
+
+      アプリが独自に実装した開閉と、開閉の操作を付けていない HTML は開かない。その中のマーカーへ移った場合も、戻り値は `true` にする
+    notes: '`mount` の `focusComment` は `load` を待たず、戻り値も持たない。要望が `<mdmark-comments>` のみを対象にしているため変えない'
 refs:
   - to: DATA-797-2
     type: requires
@@ -471,3 +642,6 @@ tags:
   - name: action:選択
   - name: topic:フォーカス
   - name: topic:markdown
+  - name: topic:コード
+  - name: topic:ブロック
+  - name: action:移動
