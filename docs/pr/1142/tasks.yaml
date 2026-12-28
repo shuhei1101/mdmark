@@ -80,8 +80,10 @@ tasks:
     updated_at: '2026-12-28T13:08:24.779422+00:00'
     note: 画面設計『VSCodeのプレビュー』の読み込み中の表示の表示条件と、『VSCodeのコマンドと通知』の書き出しの進捗の通知（判定フローチャート『画面設計要否』の Q2 YES）
   - process: モジュール構成設計
-    status: todo
+    status: done
     note: テスト 1 件の上限を確定する
+    updated_by: planner
+    updated_at: '2026-12-28T16:34:23.907629+00:00'
   - process: ドキュメント修正
     status: todo
     note: ガイド・開発コマンド・テスト実行方法・外部ライブラリの設計書。リファレンスのガイドは設計書から生成する
