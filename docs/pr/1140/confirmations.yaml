@@ -35,3 +35,9 @@ confirmations:
     approver: shuhei1101
     commit: 70683b96
     thread: https://github.com/shuhei1101/mdmark/pull/1140#discussion_r5070502333
+  - topic: 吹き出しを開いている間に、線で囲む範囲
+    decision: 同じコメントの組み合わせを持つ全てのマーカーを囲む（推奨案 B）。文中のコードの境界と、コードブロックの行ごとに線を閉じる
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 70683b96
+    thread: https://github.com/shuhei1101/mdmark/pull/1140#discussion_r5070725219
