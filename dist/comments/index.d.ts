@@ -7,8 +7,8 @@ export type CommentsController = {
     detach: () => void;
     /** `load` をもう一度呼んでマーカーをもう一度付ける */
     reload: () => Promise<void>;
-    /** その `id` のコメントのマーカーへ移って強調する */
-    focus: (id: string) => void;
+    /** その `id` のコメントのマーカーへ移って強調し、移れたかを返却する */
+    focus: (id: string) => boolean;
     /** マーカー・吹き出し・入力欄・ボタンのフォーカスの場所を記録する。`detach` より先に呼ぶ */
     captureFocus: () => CommentFocusRecord | undefined;
     /** 記録に対応するマーカーかブロックへフォーカスを戻す */

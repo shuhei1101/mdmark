@@ -37,13 +37,21 @@ export declare const renderCommentForm: ({ quote, body, state, id, }: {
     id: string;
 }) => string;
 /** コメントが付いた本文の文字を包むマーカーの HTML を返却する */
-export declare const renderCommentMark: ({ text, expanded, focused, }: {
+export declare const renderCommentMark: ({ text, expanded, focused, overlap, interactive, joinStart, joinEnd, }: {
     /** 包む本文の文字 */
     text: string;
     /** 吹き出しを開いているか（既定 `false`） */
     expanded?: boolean;
     /** `focusComment` で移ったマーカーか（既定 `false`） */
     focused?: boolean;
+    /** 2 件以上のコメントを持つか（既定 `false`） */
+    overlap?: boolean;
+    /** 持つコメントの組み合わせが同じマーカーのうち、本文で最初のものか（既定 `true`）。偽なら Tab で止めない */
+    interactive?: boolean;
+    /** 直前のマーカーと線をつなぐか（既定 `false`） */
+    joinStart?: boolean;
+    /** 直後のマーカーと線をつなぐか（既定 `false`） */
+    joinEnd?: boolean;
 }) => string;
 /** 吹き出しのコメント 1 件の `li` の HTML を、本文の表示・入力欄・削除の確認のどれかで返却する */
 export declare const renderCommentItem: ({ body, drawBody, id, canEdit, canRemove, edit, confirm, }: {
@@ -68,16 +76,37 @@ export declare const renderCommentItem: ({ body, drawBody, id, canEdit, canRemov
         state: CommentRemoveState;
     } | undefined;
 }) => string;
-/** マーカーの下に開く、その箇所に付いたコメントの本文を並べた吹き出しの HTML を返却する */
-export declare const renderCommentBubble: ({ quote, bodies, drawBody, ids, canEdit, canRemove, editIndex, draft, editState, confirmIndex, removeState, id, }: {
-    /** マーカーの文字 */
+/** 吹き出しのタイトル。まとまりが 1 つなら選んだ文字、2 つ以上なら件数を出す（エスケープしない） */
+export declare const commentBubbleTitle: (groups: Array<{
     quote: string;
-    /** 付いたコメントの本文（保存した順） */
+    count: number;
+}>) => string;
+/** 吹き出しの、同じ範囲のコメントのまとまりの HTML を返却する */
+export declare const renderCommentGroup: ({ quote, items, id, labelled, }: {
+    /** 選んだ文字 */
+    quote: string;
+    /** `li` の HTML */
+    items: string;
+    /** 先頭の文字の `id` */
+    id: string;
+    /** 先頭の文字を出すか（まとまりが 2 つ以上か） */
+    labelled: boolean;
+}) => string;
+/** マーカーの下に開く、その箇所に付いたコメントの本文を並べた吹き出しの HTML を返却する */
+export declare const renderCommentBubble: ({ quote, bodies, drawBody, ids, groups, canEdit, canRemove, editIndex, draft, editState, confirmIndex, removeState, id, }: {
+    /** 選んだ文字（まとまりが 2 つ以上なら最初のまとまりのもの） */
+    quote: string;
+    /** 付いたコメントの本文（まとまりの順、まとまりの中は保存した順） */
     bodies: string[];
     /** 本文を描く関数 */
     drawBody: DrawCommentBody;
     /** コメントの `id`（`bodies` と同じ順） */
     ids?: string[];
+    /** 同じ範囲のコメントのまとまり。`bodies` を先頭から `count` 件ずつ区切る。省くと 1 つにまとめる */
+    groups?: Array<{
+        quote: string;
+        count: number;
+    }> | undefined;
     /** 「編集」を配置するか */
     canEdit?: boolean;
     /** 「削除」を配置するか */
@@ -111,7 +140,7 @@ export declare const renderCommentOrphans: ({ comments, id, drawBody, }: {
 export declare const renderCommentMarker: ({ quote, count, current, closed, }: {
     /** 行の最初の箇所の選んだ文字 */
     quote: string;
-    /** 同じ行の箇所の数（既定 1） */
+    /** 同じ行の箇所の、異なる範囲の数（既定 1） */
     count?: number;
     /** 箇所のうち吹き出しを開いているものがあるか（既定 `false`） */
     current?: boolean;

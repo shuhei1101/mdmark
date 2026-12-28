@@ -20,8 +20,13 @@ export declare const layoutMarkers: ({ lines, markerSize, }: {
     indexes: number[];
 }>;
 /** 本文の列の右に余白の列を配置し、マーカーの行の縦の中ほどに余白のマーカーを配置して、押すとマーカーへ移る操作と再配置を付け、削除する関数を返却する */
-export declare const attachMarginMarkers: ({ content, }: {
+export declare const attachMarginMarkers: ({ content, describe, }: {
     /** 本文の列（`div.mdmark-content`） */
     content: HTMLElement;
+    /** マーカーが持つ最初のコメントの `quote` と、範囲を見分ける値の並びを返却する */
+    describe: (mark: HTMLElement) => {
+        quote: string;
+        ranges: string[];
+    };
 }) => (() => void);
 export {};

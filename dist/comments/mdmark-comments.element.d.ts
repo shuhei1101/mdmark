@@ -69,9 +69,11 @@ export declare class MdmarkCommentsElement extends BaseElement {
     connectedCallback(): void;
     /** マーカーを削除して文字を元に戻し、`document` の受け取りを解除する */
     disconnectedCallback(): void;
+    /** その `id` のコメントの最初のマーカーへ、囲む閉じたセクション・タブ・行の詳細・`details` を開いて移り、移れたかを返却する。付け直しを待つ間は、終わってから移る */
+    focusComment(id: string): Promise<boolean>;
     /** 付け直しを次のマイクロタスクに 1 回だけ予約する */
     scheduleAttach(): void;
-    /** 指定を確認し、誤りがあれば先頭に通知ブロックを配置し、無ければイベントを送信する読み込みと保存の関数で `attachComments` を呼ぶ */
+    /** 付け直しを終え、続く付け直しが無ければ、待っている移動の要求を解決する */
     attachNow(): Promise<void>;
 }
 /** 登録先に `mdmark-comments` が登録されていなければ `MdmarkCommentsElement` を登録する */

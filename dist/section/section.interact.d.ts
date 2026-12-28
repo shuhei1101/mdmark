@@ -6,7 +6,7 @@ export type SectionStates = Map<string, {
 }>;
 /** 要素を囲む閉じたセクションを外側から開き、要素がセクションの見出しなら見出し自身のセクションも開き、選ばれていないタブの中ならそのタブも選び、閉じた行の詳細の中ならその行の詳細を開き、表の行（`tr`）でなければ `scrollIntoView` する。URL の `#ID` で移るときと右側の目次の項目で移るときに使用する */
 export declare const revealTarget: (target: HTMLElement) => void;
-/** 要素を囲む閉じたセクションとタブを開き、閉じた行の詳細の中なら、その行の開閉のボタンを押した状態にして詳細の行を出す。スクロールしない。コメントのマーカーへ移るときに使用する */
+/** 要素を囲む閉じたセクション・タブ・行の詳細と、全ての閉じた `details` を開く。スクロールしない。コメントのマーカーと脚注へ移るときに使用する */
 export declare const openEnclosing: (target: HTMLElement) => void;
 /** `root` の中の、操作を付けた全てのセクションを、`open` が `true` なら開く。`false` なら、見出しが h1 のセクションを開き、h2〜h4 のセクションを閉じる */
 export declare const foldAllSections: ({ root, open, }: {
