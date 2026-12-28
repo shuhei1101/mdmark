@@ -39,6 +39,51 @@ states:
         value: 'true'
     notes:
       配置: OnCalloutTitle と同じ
+  - name: Overlap
+    description: 2 件以上のコメントが重なる文字。下線が二重になる
+    args:
+      - name: text
+        value: 変数
+      - name: overlap
+        value: 'true'
+  - name: FocusedOverlap
+    description: 強調している、重なる文字のマーカー。線の内側で二重の下線を見分けられる
+    args:
+      - name: text
+        value: 変数
+      - name: overlap
+        value: 'true'
+      - name: focused
+        value: 'true'
+  - name: Secondary
+    description: 組み合わせが同じ 2 つ目からのマーカー。外観は最初のマーカーと同じで、Tab で止まらない
+    args:
+      - name: text
+        value: テーマの変数
+      - name: interactive
+        value: 'false'
+  - name: ExpandedJoined
+    description: 吹き出しを開いた 1 件のコメントの、連続する 2 つのマーカー。1 つの線で囲む
+    args:
+      - name: text
+        value: テーマの
+      - name: expanded
+        value: 'true'
+      - name: joinEnd
+        value: 'true'
+    notes:
+      配置: 直後に、文中のコードの中の `変数` のマーカー（`interactive` が `false`・`expanded` と `joinStart` が `true`）を配置する
+  - name: FocusedInCode
+    description: 色分けした 2 行のコードの中の、強調しているマーカー。単語ごとに分かれても行ごとに 1 つの線で囲み、文字の位置と行の高さが、マーカーの無いコードと同じ。文字と背景のコントラストが 4.5 以上
+    args:
+      - name: text
+        value: const
+      - name: focused
+        value: 'true'
+      - name: joinEnd
+        value: 'true'
+    notes:
+      配置: 部品『コードブロック』の、色分けした言語 `ts` の 2 行の全体を、単語ごとのマーカーで包む。最初のマーカーのみ `interactive` を `true` にする
 lead: コメントが付いた本文の文字を包むマーカー。本文の文字は変えず、押すと付いたコメントの吹き出しを開く。HTML 文字列を返却する。
 args:
   - name: text
@@ -48,11 +93,29 @@ args:
   - name: expanded
     type: boolean
     default: 'false'
-    description: 吹き出しを開いているか。`aria-expanded` に入れる
+    description: 持つコメントの組み合わせが同じマーカーの吹き出しを開いているか。`true` なら `data-expanded` を付け、2px の `--mdmark-color-comment-line` の線で囲む（背景色と文字の色は変えない）。`interactive` が `true` の場合は `aria-expanded` にも入れる
   - name: focused
     type: boolean
     default: 'false'
     description: '`focusComment` で移ったマーカーか。`true` なら `data-focused` を付け、背景色を `--mdmark-color-comment-line` を 22% 混ぜた色に濃くし、中の文字（リンクを含む）を `--mdmark-color-text` の色にし、2px の `--mdmark-color-comment-line` の線で全周を囲む（線と文字の間は 2px）'
+  - name: overlap
+    type: boolean
+    default: 'false'
+    description: 2 件以上のコメントを持つか。`true` なら `data-overlap` を付け、下線を二重にする。背景色と文字の色は変えない
+  - name: interactive
+    type: boolean
+    default: 'true'
+    description: 持つコメントの組み合わせが同じマーカーのうち、本文で最初のものか。`false` なら `tabindex`・`role` と `aria-` の属性を付けず、押下のみを受ける
+  - name: joinStart
+    type: boolean
+    default: 'false'
+    enabled_when: '`expanded` か `focused` が `true` の場合'
+    description: 直前のマーカーと文字が連続し、同じ種類の線を持つか。`true` なら始まりの側の枠線を省く
+  - name: joinEnd
+    type: boolean
+    default: 'false'
+    enabled_when: '`expanded` か `focused` が `true` の場合'
+    description: 直後のマーカーと文字が連続し、同じ種類の線を持つか。`true` なら終わりの側の枠線を省く
 events:
   - name: 吹き出しを開く
     when: マーカーを押すか、フォーカスして Enter・Space を押す
@@ -70,9 +133,9 @@ css_properties:
     description: 強調しているマーカーの中の文字の色
 accessibility:
   rules:
-    - '`mark` に `tabindex="0"`・`role="button"`・`aria-haspopup="dialog"`・`aria-expanded` を付ける'
-    - '`aria-describedby` で文書の中に 1 つ配置する説明 `コメントが付いた箇所` を指す'
-    - マーカーは背景色と下線で示し、色だけに頼らない
+    - '`mark` に `tabindex="0"`・`role="button"`・`aria-haspopup="dialog"`・`aria-expanded` を付ける。`interactive` が `false` のマーカーには、どれも付けない'
+    - '`interactive` が `true` のマーカーは、`aria-describedby` で文書の中に 1 つ配置する説明 `コメントが付いた箇所` を指す'
+    - マーカーは背景色と下線で示し、色だけに頼らない。2 件以上のコメントが重なる文字は、下線を二重にして示す
     - 強調は全周の線でも示し、背景色だけに頼らない。吹き出しを開いているマーカー（`aria-expanded="true"`）の線より目立たせる
     - 表の中のマーカーがキーボードの操作か `focusComment` でフォーカスを受けた場合は、マーカーの全体を、留めた見出し行と集計の行に隠さずに見せる
     - マーカーの文字は、選べる全てのテーマの明るい配色と暗い配色で、背景とのコントラストを 4.5 以上にする
@@ -94,11 +157,22 @@ refs:
     item: constraints[表の中の移動先を隠さない]
     type: references
     when: インターフェース定義『文書を描く』の制約「表の中の移動先を隠さない」を変える際に、表の中のマーカーの見え方を突き合わせる。
+  - to: IF-472-35
+    item: constraints[重なる範囲とマーカーの構造]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「重なる範囲とマーカーの構造」を変える際に、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`<mark class="mdmark-comment-mark" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" aria-describedby="mdmark-comment-hint">{text}</mark>`。モックは `docs/mock/components/comment/` と、色の `docs/mock/components/comment-mark-color/`（採用は案 B）'
+  HTML: '`<mark class="mdmark-comment-mark" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" aria-describedby="mdmark-comment-hint">{text}</mark>`。モックは `docs/mock/components/comment/` と、色の `docs/mock/components/comment-mark-color/`（採用は案 B）と、重なる範囲の `docs/mock/components/comment-overlap/`（マーカーの外観は案 B）。`interactive` が `false` の場合は `<mark class="mdmark-comment-mark">{text}</mark>`。`overlap`・`expanded`・`focused`・`joinStart`・`joinEnd` は `data-overlap`・`data-expanded`・`data-focused`・`data-join-start`・`data-join-end` にする'
   印刷: 背景色を削除し、下線だけを残す
+  強調の線: |-
+    強調しているマーカーと、吹き出しを開いているマーカーの線は、行の高さと文字の位置を変えない上下の枠線と、負の余白で打ち消した左右の枠線で描き、隣の文字に重ねない。
+    線を 1 つに見せるため、次のマーカーと文字が連続する側の枠線と角丸を省く（`joinEnd` と、次のマーカーの `joinStart`）。連続とみなすのは、同じブロックで文字の位置が連続し、同じ種類の線（強調か吹き出し）を持つ場合で、色分けした単語のように親の要素が異なる場合も含める。強調と吹き出しの両方に該当するマーカーは、強調の線にする。
+    コードブロックでは改行を包まないため、行ごとに線を閉じる。
+    線を持つマーカーの下線は線の内側に収め、二重の下線は太さを 1px にして見分けられるようにする
 test_file: tests/integration/lib/comment-mark.story.test.ts
 tags:
   - name: topic:コメント
     main: true
   - name: topic:マーカー
+  - name: topic:コード
+  - name: topic:フォーカス
