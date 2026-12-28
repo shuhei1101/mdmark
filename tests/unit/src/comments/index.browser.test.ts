@@ -1986,3 +1986,60 @@ test("test_attach_comments_when_triple_clicked", async () => {
   await nextFrames(2);
   expect(visibleButton()?.previousElementSibling).toBe(first);
 });
+
+// 押す前から選択がある場合の 1 回のクリックでは、吹き出しを開いてボタンを隠す（正常系）
+test("test_attach_comments_when_pressed_with_selection", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const root = createRoot("<p>テーマの変数で変える</p>");
+  detachers.push(
+    (
+      await attachComments({
+        root,
+        store: createStore([THEME]),
+        docId: DOC_ID,
+        drawBody,
+      })
+    ).detach,
+  );
+  await selectAcross({ from: root, to: root });
+  const [mark] = marksIn(root);
+  // 実行
+  mark?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+  mark?.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+  // 検証
+  expect(document.querySelector(".mdmark-comment-bubble")).not.toBeNull();
+  expect(visibleButton()).toBeUndefined();
+});
+
+// マーカーの中の文字を選んだ状態で再読み込みしても、選択と入力欄の位置を保つ（正常系）
+test("test_attach_comments_when_reloaded_with_selection", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const root = createRoot("<p>テーマの変数で変える</p>");
+  const { detach, reload } = await attachComments({
+    root,
+    store: createStore([THEME]),
+    docId: DOC_ID,
+    drawBody,
+  });
+  detachers.push(detach);
+  const [node] = textsOf(root);
+  window.getSelection()?.setBaseAndExtent(node, 4, node, 6);
+  document.dispatchEvent(new Event("selectionchange"));
+  await nextFrames(2);
+  // 実行・検証: ボタンのみを出している
+  await reload();
+  await nextFrames(2);
+  expect(window.getSelection()?.toString()).toBe("変数");
+  expect(visibleButton()).toBeDefined();
+  // 実行・検証: 入力欄を開いている
+  visibleButton()?.click();
+  const form = document.querySelector<HTMLElement>(".mdmark-comment-form");
+  const { left, top } = form?.getBoundingClientRect() ?? {};
+  await reload();
+  document.dispatchEvent(new Event("scroll"));
+  expect(form?.isConnected).toBe(true);
+  expect(form?.getBoundingClientRect()).toMatchObject({ left, top });
+  expect(left).toBeGreaterThan(8);
+});
