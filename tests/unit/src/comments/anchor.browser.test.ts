@@ -564,6 +564,14 @@ test("test_selected_ends_when_triple_clicked", async () => {
   expect(selectedEnds({ root, range })).toEqual({ first, last: first });
   range.setEnd(next.parentElement ?? next, 0);
   expect(selectedEnds({ root, range })).toEqual({ first, last: first });
+  // 実行・検証: 終わりとの間に、選択できない文字がある
+  const label = document.createElement("div");
+  label.style.setProperty("user-select", "none");
+  label.style.setProperty("-webkit-user-select", "none");
+  label.textContent = "ts";
+  first.parentElement?.after(label);
+  range.setEnd(next, 0);
+  expect(selectedEnds({ root, range })).toEqual({ first, last: first });
   // 実行・検証: 始まりが前のブロックの末尾
   range.setStart(first.parentElement ?? first, 1);
   range.setEnd(next, next.length);

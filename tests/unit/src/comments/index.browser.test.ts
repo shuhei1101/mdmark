@@ -1927,3 +1927,62 @@ test("test_attach_comments_when_orphans_reattached", async () => {
   await paintCode(root);
   expect(lists()).toBe(1);
 });
+
+// マーカーの中の文字を選ぶ操作では吹き出しを開かず、開いた吹き出しを閉じてボタンを出す（正常系）
+test("test_attach_comments_when_selected_in_mark", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const root = createRoot("<p>テーマの変数で変える</p>");
+  const store = createStore([THEME]);
+  detachers.push(
+    (await attachComments({ root, store, docId: DOC_ID, drawBody })).detach,
+  );
+  const [mark] = marksIn(root);
+  const press = (detail: number): void => {
+    mark?.dispatchEvent(new MouseEvent("click", { bubbles: true, detail }));
+  };
+  const bubble = (): Element | null =>
+    document.querySelector(".mdmark-comment-bubble");
+  // 実行・検証: ダブルクリックの 1 回目
+  press(1);
+  expect(bubble()).not.toBeNull();
+  // 実行・検証: 2 回目で文字を選ぶ
+  const [node] = textsOf(root);
+  window.getSelection()?.setBaseAndExtent(node, 0, node, 3);
+  press(2);
+  await nextFrames(2);
+  expect(bubble()).toBeNull();
+  expect(visibleButton()).toBeDefined();
+  // 実行・検証: 余白のマーカーと同じ、スクリプトの押下では選びがあっても開く
+  mark?.click();
+  expect(bubble()).not.toBeNull();
+});
+
+// 次のブロックの先頭で終わる選びでは、配置したボタン自体が範囲に入っても、ボタンを出し続ける（正常系）
+test("test_attach_comments_when_triple_clicked", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const root = createRoot("<p>一つ目</p><p>二つ目</p>");
+  detachers.push(
+    (
+      await attachComments({
+        root,
+        store: createStore(),
+        docId: DOC_ID,
+        drawBody,
+      })
+    ).detach,
+  );
+  const [first, second] = [...root.querySelectorAll("p")];
+  if (!first || !second) {
+    throw new Error("段落が無い");
+  }
+  // 実行
+  window.getSelection()?.setBaseAndExtent(textsOf(first)[0], 0, second, 0);
+  await nextFrames(2);
+  // 検証
+  expect(visibleButton()?.previousElementSibling).toBe(first);
+  document.dispatchEvent(new Event("selectionchange"));
+  await nextFrames(2);
+  expect(visibleButton()?.previousElementSibling).toBe(first);
+});
