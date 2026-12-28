@@ -93,7 +93,7 @@ functions:
       description: 削除する関数と、再読み込みする・マーカーへ移る関数
     process: |-
       1. `store.load({ docId })` を待つ。reject するか、配列でないか `isComment` でない要素があれば、`load`・`docId`・元のエラーか合わなかった値を `console.error` に出し、コメントを空にする
-      2. `createCommentMarks(root)` のマーカーを `clear` してから、`commentText` で本文の文字と以前の規則の文字（`LEGACY_TEXT_EXCLUDED`）を集め、`locateComments`（`matchIgnore` を指定する）で箇所を探し、`apply` でマーカーを付ける。見つからないコメントがあれば `root` の末尾に `renderCommentOrphans` を配置する。スクリーンリーダーの説明 `コメントが付いた箇所` を `document.body` に 1 つ配置する
+      2. `createCommentMarks(root)` のマーカーを `clear` し、前に配置した `.mdmark-comment-orphans` を取り除いてから、`commentText` で本文の文字と以前の規則の文字（`LEGACY_TEXT_EXCLUDED`）を集め、`locateComments`（`matchIgnore` を指定する）で箇所を探し、`apply` でマーカーを付ける。見つからないコメントがあれば `root` の末尾に `renderCommentOrphans` を配置する。スクリーンリーダーの説明 `コメントが付いた箇所` を `document.body` に 1 つ配置する
       3. `selectionchange` を受け、`selectedEnds` が最初と最後の文字を返却した場合に、`renderCommentButton` を最後の文字を含むブロックの直後（ブロックが `td`・`th` のときは、そのセルに最も近い `table` の直後。`table` が `root` の外でも同じ。`pre` のときは、囲む `.mdmark-code` があればその直後）に配置し、選んだ文字の末尾の下（収まらなければ上）に配置する。条件を削除されたらボタンを隠す（ボタンか選んだ箇所のボタンにフォーカスがある間は隠さない）。選びが前回と同じ範囲のまま、ボタンか選んだ箇所のボタンにフォーカスがある間は、もう一度配置しない（配置するとフォーカスが解除される）。`selectionActions` が 1 件以上あるときは、ボタンを出すたびに手順 15 の並びも出し、ボタンを隠すと一緒に隠す。操作を付け終えた直後にも、`selectionchange` を受けたときと同じ判定をその時点の選びで 1 回行う（付け終える前に選んだ文字にもボタンを出す）
       4. ボタンを押すと、`onQuote` があるときは入力欄を開かずにボタンを隠し、選んだ範囲の `draftFromRange` の `quote`・`prefix`・`suffix` で `onQuote` を 1 回呼ぶ（隠すまでの続けた押下では呼ばない。選択は解除しない。呼んだ範囲を選んでいる間は手順 3 でボタンを出し直さず、選択が解除されるか別の範囲を選ぶと、同じ範囲を選び直したときにまたボタンを出す）。無いときは、選んだ範囲の `draftFromRange` の下書きを保持し、その `quote` をタイトルにした `renderCommentForm` の入力欄を `document.body` に配置して選んだ範囲の下に配置し、本文の欄へフォーカスを移し、`CSS.highlights` があれば範囲を `PENDING_HIGHLIGHT` に入れる
       5. 保存のボタンで、本文が空なら `state: empty` の通知を出す。空でなければ `state: saving` にして `store.save` に `docId` と、手順 4 で保持した下書きに本文を加えた `comment` を指定して待つ。reject するか `isComment` でなければ `save`・`docId`・元のエラーを `console.error` に出して `state: failed` にし、本文を残す。保存できたら入力欄を閉じ、記録したコメントに加えて手順 2 のとおりマーカーを付け直し、`withId` の最初のマーカーへフォーカスを移す（箇所が見つからなければ、選んだ最後の文字を含むブロックに `tabindex="-1"` を付けて移す）
@@ -118,7 +118,7 @@ functions:
 
       20. `root` で `SYNTAX_PAINT_START` と `SYNTAX_PAINT_END` を受け、手順 13 の `detach` で解除する。`store.load` は呼ばない
           - 開始では、フォーカスを持つマーカーのコメント・強調しているコメント・開いている吹き出しのコメント・選んだ範囲と入力欄の範囲の位置（`spanOf`）・囲むスクロールする要素のスクロールの位置を記録し、`clear` を呼ぶ
-          - 終了では、記録したコメントで手順 2 のとおりマーカーを付け、`setFocused` で強調を、手順 17 の対応付けで吹き出しを、`rangeOf` で入力欄の範囲・`PENDING_HIGHLIGHT`・選択を戻す。マーカーがフォーカスを持っていた場合は、同じコメントの組み合わせのマーカーへ `focus({ preventScroll: true })` で戻し、スクロールの位置を戻す。吹き出しは `state()` によらず閉じず、入力欄の下書きは手順 4 で保持した値のままにする
+          - 終了では、記録したコメントで手順 2 のとおりマーカーを付け、`setFocused` で強調を、`rangeOf` で入力欄の範囲・`PENDING_HIGHLIGHT`・選択を戻す。開いている吹き出しは、手順 17 と同じ選び方のマーカーに、位置の基準・`setOpened`・閉じた後のフォーカスの戻し先のみを変え、`sync` は呼ばない（コメントの内容は変わらず、`li` を描き直すと中のフォーカスが失われるため）。マーカーがフォーカスを持っていた場合は、同じコメントの組み合わせのマーカーへ `focus({ preventScroll: true })` で戻し、スクロールの位置を戻す。吹き出しは `state()` によらず閉じず、入力欄の下書きは手順 4 で保持した値のままにする
     unit_tests:
       - name: test_attach_comments_when_loaded
         case: 正常
@@ -369,15 +369,21 @@ functions:
       - name: test_attach_comments_when_syntax_painted_with_edit
         case: 正常
         summary: 色分けの後も編集欄と新規の入力欄を保つ
-        condition: (a) 吹き出しで本文を書き換えた状態、(b) `pre` の文字を選んで入力欄に本文を記載した状態で、`paintSyntax` を呼ぶ。(b) は続けて保存する
+        condition: (a) 吹き出しで本文を書き換えた状態、(b) `pre` の文字を選んで入力欄に本文を記載した状態で、`paintSyntax` を呼ぶ。(b) は続けて保存する。(c) 本文を書き換えていない吹き出しの「編集」のボタンがフォーカスを持つ状態でも呼ぶ
         mock: '`save` は `id` を加えて解決する'
-        expected: (a) は書き換えた本文とフォーカスが残り、新しいマーカーが `aria-expanded="true"`。(b) は本文とフォーカスが残り、`save` の `quote`・`prefix`・`suffix` が置き換える前に選んだ文字と同じ
+        expected: (a) は書き換えた本文とフォーカスが残り、新しいマーカーが `aria-expanded="true"`。(b) は本文とフォーカスが残り、`save` の `quote`・`prefix`・`suffix` が置き換える前に選んだ文字と同じ。(c) は吹き出しが残り、同じボタンの要素がフォーカスを持つ
       - name: test_attach_comments_when_bubble_scrolled
         case: 正常
         summary: 並びがスクロールし、中に操作できる要素が無い場合のみ、並びを Tab で止める
         condition: '`src/index.css` を適用し、長い本文の 1 件を、`update`・`remove` を持たない `store` と両方を持つ `store` で開く。短い本文の 1 件も開く'
         mock: なし（ブラウザ）
         expected: 1 つ目のみ、並びが `tabindex="0"`・`role="group"`・`aria-label="コメントの一覧"` を持つ
+      - name: test_attach_comments_when_orphans_reattached
+        case: 正常
+        summary: 付け直しても、箇所が見つからないコメントの一覧を重複させない
+        condition: 箇所が見つかる 1 件と見つからない 1 件を読み込み、保存・`reload`・`paintSyntax` を順に行う
+        mock: '`save` は `id` を加えて解決する'
+        expected: どの操作の後も `.mdmark-comment-orphans` が 1 つ
     refs:
       - to: IF-472-35
         item: constraints[コメントの操作]

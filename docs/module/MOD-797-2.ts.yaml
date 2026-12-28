@@ -153,8 +153,8 @@ classes:
           3. `comments` が配列でない、要素がコメントの構造の検査に通らない、`id` が重なる、`editable`・`removable`・`externalForm` が真偽値でない、`matchIgnore` が `undefined` でも文字列でもないときは、要素の先頭に `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）の通知ブロックを配置する
           4. `selectionActions` が `undefined` でなければ `checkSelectionActions` で確認し、`error` があれば手順 3 の通知ブロックの後ろ（無ければ要素の先頭）に `renderNotice({ name: error, source: "selection-actions" })` の通知ブロックを配置する。手順 3 で通知ブロックを配置したときはここで終える
           5. `loadPartModule({ name: "comments" })` でのモジュールの読み込みと、`checkSelectionActions` の `actions` を指定した `resolveActionIcons` を並べて待つ。`missing` の名前ごとに、通知ブロックの後ろ（無ければ要素の先頭）に `renderSyntaxWarning({ mark: "selectionActions[{位置}].icon", message: missingIconMessage(名前) })` の記載の警告を配置する。続けて `attachComments({ root: this, store, docId: "element", drawBody: createCommentBodyDrawer(), reveal: openEnclosing, closeOnEvent: true, matchIgnore, selectionActions, onSelectionAction })` を呼ぶ。`store.load` は `comments` を返却し、`store.save`・`update`（`editable` のときだけ持つ）・`remove`（`removable` のときだけ持つ）はそれぞれのイベントを `bubbles`・`composed` の `CustomEvent` で送信する。`externalForm` が `true` のときは `onQuote` に、受け取った `{ quote, prefix, suffix }` を `detail` にした `mdmark-comment-quote` を同じく送信する関数を指定する。`selectionActions` には `resolveActionIcons` の `buttons` を指定し（空なら指定しない）、`onSelectionAction` には、受け取った `{ id, quote, prefix, suffix }` を `detail` にした `mdmark-selection-action` を同じく送信する関数を指定する
-          6. 付け終えた時点でこの付け直しが最後の付け直しで、`focusRecord` があれば、`controller` の `restoreFocus` に指定する。戻したかどうかと、モジュールの読み込みの成否によらず `focusRecord` を `undefined` にする。`focusRequest` がある場合は `restoreFocus` を呼ばない
-          7. 終えた時点でこの付け直しが最後の付け直しで、`focusRequest` があれば、`controller` の `focus` の結果で解決して `undefined` にする。手順 1・3 で終えた場合と、モジュールを読み込めない場合は `false` で解決する。続く付け直しが予約されている場合は解決せずに残す
+          6. 付け終えた時点でこの付け直しが最後の付け直しなら、`focusRequest` がある場合は先に `controller` の `focus` を呼ぶ。`focusRequest` が無いか、`focus` が偽を返却した場合に、`focusRecord` があれば、`controller` の `restoreFocus` に指定する。戻したかどうかと、モジュールの読み込みの成否によらず `focusRecord` を `undefined` にする
+          7. 終えた時点でこの付け直しが最後の付け直しで、`focusRequest` があれば、手順 6 の `focus` の結果で解決して `undefined` にする。手順 1・3 で終えた場合と、モジュールを読み込めない場合は `false` で解決する。続く付け直しが予約されている場合は解決せずに残す
         unit_tests:
           - name: test_attach_now
             case: 正常
@@ -343,6 +343,12 @@ classes:
             condition: 入れ子の閉じた `details` の中の段落に付けた `c1` を指定する
             mock: なし
             expected: 2 つの `details` が `open` を持ち、`true` で解決し、マーカーがフォーカスを持つ
+          - name: test_focus_comment_when_missing_with_focus
+            case: 異常
+            summary: 移れない場合は、付け直しの前のフォーカスを戻す
+            condition: '`c1` のマーカーがフォーカスを持つ状態で `comments` に `c1` を代入し、直後に無い `id` で呼ぶ'
+            mock: なし
+            expected: '`false` で解決し、付け直した `c1` のマーカーがフォーカスを持つ。`data-focused` は付かない'
         refs:
           - to: IF-797-2
             item: constraints[ID を指定した移動]
@@ -444,6 +450,7 @@ notes:
     | `MdmarkCommentsElement` の `externalForm` | 入力欄・form・外部・開かない | `editable`・`removable` | 別に新規作成する。`editable`・`removable` は吹き出しのボタンの有無で、ボタンの押下で入力欄を開くかは扱わない |
     | `MdmarkCommentsElement` の `matchIgnore` | 除外・ignore・比べる・箇所 | `comments`・`editable`・`removable`・`externalForm` | 別に新規作成する。どれも箇所の比べ方を扱わない。値の意味は `mountComments` の `matchIgnore` と同じで、`attachComments` へ同じ値を指定する |
     | `MdmarkCommentsElement` の `selectionActions` | ボタン・action・選んだ箇所・externalForm | `externalForm`・`mdmark-comment-quote` | 別に新規作成する。`externalForm` はコメントのボタンの押下で入力欄を開くかの真偽値で、利用側が ID とアイコンを指定するボタンの並びを扱わない |
+    | `MdmarkCommentsElement` の `focusComment` | 移る・focus・id・戻り値 | `CommentsController` の `focus`・`MdmarkHandle` の `focusComment`（`mount`） | `CommentsController` の `focus` を使用し、包むメソッドを別に新規作成する。`mount` の `focusComment` は戻り値を持たず、付け直しを待たない |
     | `MdmarkSelectionActionDetail` | detail・quote・選んだ箇所 | `MdmarkCommentQuoteDetail` | 既存を広げる。`quote`・`prefix`・`suffix` は意味が同じなので `MdmarkCommentQuoteDetail & { id: string }` で導出する |
     | `#checkSelectionActions`・`#showMissingIcons`（内部のメソッド。`attachNow` の選んだ箇所のボタンの指定の確認と記載の警告） | 通知ブロック・記載の警告・notice | `#showNotice` | 既存を使用する。配置は `#showNotice` を呼び、`attachNow` の複雑度の上限を超えないよう、指定の確認と記載の警告の配置だけをメソッドに分ける |
     | `resolveActionIcons` | アイコン・icon・Lucide・探す | `loadInlineIcons` の中の `iconNodeFor`・`isMissingIcon`（`src/inline-icons.ts`） | 既存を広げる。名前からアイコンの形状と Lucide に無い名前かを探す知識は行内のアイコンと同じなので、2 つを `findIconNode` にまとめて export して使用する。見つからないときの扱い（行内のコードに戻す・通知ブロック）は分岐の引数を増やさないよう、それぞれの呼び出し側に残す |

@@ -320,6 +320,13 @@ functions:
       type: '{ start: number; end: number }'
       description: 本文の文字の中の位置
     process: 1. 範囲の端が本文の文字のセクションなら、その中の位置にする。要素か、数えないセクションなら、その位置より後ろで最初のセクションの始まりにする
+    unit_tests:
+      - name: test_span_of_when_boundary_not_counted
+        case: 正常
+        summary: 範囲の端が要素か、数えないセクションの場合に、後ろで最初の文字の位置にする
+        condition: '`前`・`button` の `押す`・`後` を順に持つ段落で、段落の子の位置 1（`button` の前）から始まる範囲、`button` の中の 1 文字目から始まる範囲、段落の末尾で終わる範囲を指定する'
+        mock: なし
+        expected: 始まりはどちらも `後` の始まり、終わりは `後` の終わりの位置。`後` が無い場合は、本文の文字の長さ
   - name: rangeOf
     title: 本文の文字の位置を範囲にする
     container: src/comments/anchor.ts
@@ -349,6 +356,11 @@ notes:
     | --- | --- | --- | --- |
     | `stripForMatch` | 除外・空白・正規化・strip・normalize・ignore・位置に戻す | `draftFromRange` の前後の空白を落とす処理（`trimStart`・`trimEnd`） | 別に新規作成する。`draftFromRange` は端の空白だけを落として位置をずらし、文字の途中を除外しない。除いた文字ごとの位置の対応も持たない |
     | `findRange`（非公開） | 箇所・range・findStart・位置に戻す | `findStart`（`quote` の始まりを探す） | `findStart` を使用し、包む関数を別に新規作成する。`findStart` は除外と位置の対応を扱わない。`locateComments` の複雑さを lint の上限に収めるため、コメント 1 つの除外・探索・位置の戻しを分ける |
+    | `selectedEnds` | 選んだ範囲・ブロック・block・selection | `src/comments/index.ts` の `blockOf`・`selectedBlock`（非公開） | 既存を広げる。両端が同じブロックに入るかの判定を、最初と最後の文字ごとの判定に変え、除外する要素の定数を持つこのファイルへ移す |
+    | `spanOf` | 位置・position・offset・範囲の端 | `positionOf`（非公開） | 既存を使用する。`draftFromRange` が端ごとに呼ぶ `positionOf` を、両端をまとめて返却する関数で包み、`attachComments` と共用する |
+    | `rangeOf` | 範囲・Range・位置から戻す | `applyMarks` の文字のセクションごとの範囲 | 別に新規作成する。`applyMarks` はセクションを分けて包む処理で、本文の文字の位置から 1 つの範囲を作らない |
+    | `TEXT_EXCLUDED` | 除外・excluded・本文の文字 | `COMMENT_EXCLUDED`・`TEXT_EXCLUDED`（非公開） | 既存を広げる。ボタンを出さない場所と、本文の文字に数えない場所を 1 つの定数にまとめ、`COMMENT_EXCLUDED` を削除する |
+    | `LEGACY_TEXT_EXCLUDED` | 以前・互換・legacy | `TEXT_EXCLUDED` | 別に新規作成する。保存済みのコメントを探す規則で、`TEXT_EXCLUDED` に要素を追加しても値を変えない |
 lead: '選んだ範囲からのコメントの下書きの作成と、本文の文字からの箇所の探索を受け持ち、コメントの箇所の決め方を変えるときに参照する。'
 tags:
   - name: topic:ビュー

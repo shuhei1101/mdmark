@@ -260,7 +260,7 @@ functions:
     returns:
       type: string
       description: '`button.mdmark-comment-marker` の HTML'
-    process: 1. 選んだ文字の改行と連続する空白を 1 つの空白にし、`MARKER_QUOTE_MAX_CHARS` を超える分を `…` に替え（コードポイントの単位で数える）、エスケープして、`count` が 2 以上なら `{count} 件、` を、`closed` があれば `CLOSED_LABELS` の文言を括弧で添えたスクリーンリーダー向けの名前を `aria-label` と `title` に入れ、`data-current`・`data-closed` を記載し、コメントのアイコン（`aria-hidden`）のみを配置する
+    process: 1. 選んだ文字の改行と連続する空白を 1 つの空白にし、`shortenText` で `MARKER_QUOTE_MAX_CHARS` までに省略し、エスケープして、`count` が 2 以上なら `{count} 件、` を、`closed` があれば `CLOSED_LABELS` の文言を括弧で添えたスクリーンリーダー向けの名前を `aria-label` と `title` に入れ、`data-current`・`data-closed` を記載し、コメントのアイコン（`aria-hidden`）のみを配置する
     unit_tests:
       - name: test_render_comment_marker
         case: 正常
@@ -284,6 +284,8 @@ functions:
       - to: CMP-472-33
         type: requires
         when: 関数 `renderCommentMarker` を変えるときに、部品設計『余白のマーカー』が定める外観と動作を満たすかを確認する。
+    callees:
+      - MOD-1140-3#functions[shortenText]
   - name: renderSelectionActions
     title: 選んだ箇所のボタンの HTML
     container: src/comments/comment.part.ts
@@ -343,6 +345,7 @@ functions:
       - to: CMP-472-17
         type: requires
         when: 関数 `renderCommentGroup` を変える際に、部品設計『コメントの吹き出し』のまとまりの構造に合うかを確認する。
+    description: '`renderCommentBubble` の単体テスト `test_render_comment_bubble_when_grouped`・`test_render_comment_bubble_when_single_group` で確認する'
   - name: commentBubbleTitle
     title: 吹き出しのタイトル
     container: src/comments/comment.part.ts
@@ -357,6 +360,7 @@ functions:
     returns:
       type: string
       description: タイトルの文字（エスケープしない）
+    description: '`renderCommentBubble` の単体テスト `test_render_comment_bubble_when_grouped`・`test_render_comment_bubble_when_single_group` で確認する'
 lead: 'コメントのボタン・入力欄・マーカー・吹き出し・箇所が見つからないコメントの一覧の HTML を受け持ち、コメントの部品の HTML を変えるときに参照する。'
 tags:
   - name: topic:ビュー
@@ -368,6 +372,9 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `renderSelectionActions` | ボタン・action・icon | `renderCommentButton`・`renderCommentItem` のアイコンのボタン | 別に新規作成する。部品設計『選んだ箇所のボタン』の判定のとおり、コメントのボタンは文字を持つ 1 つのボタン、吹き出しのアイコンのボタンは編集・削除に固定で、利用側が指定する ID とアイコンの並びと意味が違う |
+    | `renderCommentGroup` | まとまり・group・見出し・list | `renderCommentBubble`・`renderCommentList` の文書ごとのまとまり（`comment-list.part.ts`） | 別に新規作成する。`renderCommentList` のまとまりは、文書のタイトルを見出しにして選択の操作を持ち、選んだ文字ごとにまとめない。`renderCommentBubble` と `attachCommentActions` の 2 か所で使用するため、関数に分ける |
+    | `commentBubbleTitle` | タイトル・見出し・件数・title | `renderCommentForm`・`renderCommentBubble` のタイトル | 別に新規作成する。`renderCommentForm` のタイトルは件数を扱わない。`renderCommentBubble` のタイトルを関数に分け、削除と再読み込みの後の書き換えでも使用する |
+    | `MARKER_QUOTE_MAX_CHARS` | 上限・文字数・LENGTH・MAX | `LABEL_LENGTH`（`comment-list.part.ts`、20） | 別に新規作成する。`LABEL_LENGTH` は選んだ文字を持たない行の名前に使用する本文の上限で、余白のマーカーの名前に入れる選んだ文字の上限とは意味が異なる。省略の処理は `shortenText` を共用する |
 function_types:
   - name: DrawCommentBody
     title: コメントの本文を描く関数

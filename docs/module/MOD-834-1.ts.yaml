@@ -118,6 +118,7 @@ functions:
         expected: 'LocationQuoteLines は `div.mdmark-comment-list` が `has-quote-lines` と `style="--mdmark-comment-quote-lines: 2"` を持つ。`u-1`・`c-1`・`c-2` の箇所へ移るボタンの最初の子が `span.mdmark-comment-list-location` で、`c-1` の文字が `&lt;b&gt;準備&lt;/b&gt;`。`c-2` の箇所へ移るボタンの `aria-label` が `手順 › 2 段目、配布物を読み込む のコメントの箇所へ移る` で、チェックボックスの `aria-label` は `配布物を読み込む のコメントを選ぶ` のまま。`u-2` と元に戻す行の `c-3` は `span.mdmark-comment-list-location` を持たない。LocationEditing は `div.mdmark-comment-list-editor` の最初の子が `span.mdmark-comment-list-location`。`quoteLines` を省くと `has-quote-lines` と `style` を持たない'
     callees:
       - MOD-472-180#functions[iconSvg]
+      - MOD-1140-3#functions[shortenText]
     refs:
       - to: CMP-834-1
         type: requires

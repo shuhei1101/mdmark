@@ -128,9 +128,9 @@ functions:
       type: CommentMarks
       description: マーカーの操作
     process: |-
-      1. `apply` は、`splitAnchors` の区切りを後ろから順に、文字のセクションを分けて `mark` で包み、マーカーごとに持つ箇所を記録する
+      1. `apply` は、`splitAnchors` の区切りを後ろから順に、文字のセクションを分けて `mark` で包み、マーカーごとに持つ箇所を記録する。包む際に `Range` を作らず、`splitText` で分けたセクションを `mark` に入れ替える（`Range` は、残っている数だけ DOM の変更のたびに更新され、マーカーの数の 2 乗に比例して遅くなるため）
       2. 持つ箇所の並びが同じマーカーを、組み合わせが同じマーカーとする。`remove` の後は、残った箇所の並びで比べる
-      3. `apply`・`remove`・`setOpened`・`setFocused` の後に、全てのマーカーの属性を合わせる。次の引数で `renderCommentMark` が描いた `mark` の属性をコピーする（属性の知識を 2 か所に持たないため）
+      3. `apply`・`remove`・`setOpened`・`setFocused` の後に、マーカーごとの次の引数の値を求め、前回と値が変わったマーカーのみ、属性を書き換える。属性は、その引数で `renderCommentMark` が描いた `mark` からコピーする（属性の知識を 2 か所に持たないため）。描いた `mark` は、引数の値の組ごとに 1 つ保持して使い回す
 
          | 引数 | 値 |
          | --- | --- |
@@ -186,6 +186,12 @@ functions:
         condition: 2 件目の条件で `c3` を `remove` に指定する
         mock: なし
         expected: '`で変える` のマーカーが無く、`テーマの` と `変数` は同じ要素のまま。組み合わせが同じになり、`tabindex` を持つのは `テーマの` のみ'
+      - name: test_create_comment_marks_when_unchanged
+        case: 正常
+        summary: 引数の値が変わったマーカーのみ属性を書き換える
+        condition: 離れた 2 つの段落に `c1`・`c2` を付け、`MutationObserver` で属性の変化を記録しながら、`c1` のマーカーを `setOpened` に 2 回続けて指定する
+        mock: なし
+        expected: 1 回目は `c1` のマーカーのみ、2 回目はどのマーカーも属性が書き換わらない
     refs:
       - to: IF-472-35
         item: constraints[重なる範囲とマーカーの構造]
@@ -194,6 +200,10 @@ functions:
       - to: CMP-472-15
         type: requires
         when: 関数 `createCommentMarks` を変える際に、部品設計『コメントのマーカー』の引数と「強調の線」に合うかを確認する。
+      - to: NFR-472-1
+        item: requirements[多数のマーカーの付け直しと吹き出しの開閉の時間]
+        type: requires
+        when: 関数 `createCommentMarks` を変える際に、非機能要件『多数のマーカーの付け直しと吹き出しの開閉の時間』の上限に収まるかを確認する。
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
@@ -207,3 +217,5 @@ tags:
   - name: topic:コード
   - name: topic:フォーカス
   - name: topic:dom
+test_files:
+  - tests/unit/src/comments/marks.interact.browser.test.ts

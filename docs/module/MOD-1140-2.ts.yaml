@@ -59,3 +59,5 @@ tags:
   - name: topic:色
   - name: topic:イベント
   - name: topic:dom
+test_files:
+  - tests/unit/src/shared/syntax-paint.interact.browser.test.ts
