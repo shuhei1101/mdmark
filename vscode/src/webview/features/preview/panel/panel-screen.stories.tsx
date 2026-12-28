@@ -47,6 +47,7 @@ type PanelStoryArgs = {
 /** `#mdmark-preview` を配置し、その中にプレビューの画面を描く */
 const PanelStory = ({ distJs, version, load, messages }: PanelStoryArgs) => {
   const [root, setRoot] = useState<HTMLElement | null>(null);
+  const [startedAt] = useState(() => Date.now());
   const [api] = useState(() =>
     createFakeVsCodeApi({
       onPost: (message) => {
@@ -69,7 +70,7 @@ const PanelStory = ({ distJs, version, load, messages }: PanelStoryArgs) => {
             status: undefined,
             configPath: "mdmark.config.yaml",
             extensions: [],
-            startedAt: Date.now(),
+            startedAt,
             timeoutSec: 60,
             test: false,
           }}

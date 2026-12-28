@@ -62,6 +62,19 @@ test("test_is_port_listening_when_closed", async () => {
   expect(await isPortListening({ port, timeoutMs: 1000 })).toBe(false);
 });
 
+// つながった場合と拒まれた場合を区別する（正常系）
+test("test_probe_port", async () => {
+  // 準備
+  const { probePort } = await loadPort();
+  const opened = await listen();
+  const closed = await closedPort();
+  // 実行・検証
+  expect(await probePort({ port: opened, timeoutMs: 10_000 })).toBe(
+    "listening",
+  );
+  expect(await probePort({ port: closed, timeoutMs: 10_000 })).toBe("refused");
+});
+
 // 環境変数が無ければ既定のポート（正常系）
 test("test_read_port", async () => {
   // 準備

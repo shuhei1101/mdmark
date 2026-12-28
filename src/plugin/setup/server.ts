@@ -11,7 +11,7 @@ import {
   timeoutMessage,
   withTimeout,
 } from "../../shared/timeout.logic.ts";
-import { isPortListening } from "../port.ts";
+import { isPortListening, probePort } from "../port.ts";
 import {
   type Launcher,
   type LauncherSetting,
@@ -332,11 +332,12 @@ export const waitForPortReleased = async ({
     key: "端末の設定 serve.timeouts.portReleaseSec",
   };
   const deadline = Date.now() + limit.sec * 1000;
+  // 接続の確認が上限を超えた場合は、解放されたかを判別できないため、解放されていないものとして扱う
   while (
-    await isPortListening({
+    (await probePort({
       port,
       timeoutMs: Math.min(timeouts.connectSec * 1000, deadline - Date.now()),
-    })
+    })) !== "refused"
   ) {
     if (Date.now() >= deadline) {
       throw portInUse({
@@ -768,18 +769,24 @@ export const startServer = async ({
       ? await startWithSystemd({ ...launch, writeFile })
       : await startWithTmux({ ...launch, systemdAvailable });
   const tools = await listServerTools({ port: paths.port, timeouts });
-  const bySystemd = outcome.launcher === "systemd";
   return {
     result: outcome.result,
     launcher: outcome.launcher,
     changes: outcome.changes,
-    unit: bySystemd ? unit : null,
-    session: bySystemd ? null : session,
     url: `http://127.0.0.1:${String(paths.port)}/mcp`,
     tools,
-    log: bySystemd ? `journalctl --user -u ${unit}` : paths.logPath,
-    stop: bySystemd
-      ? `systemctl --user disable --now ${unit}`
-      : `tmux kill-session -t =${session}`,
+    ...(outcome.launcher === "systemd"
+      ? {
+          unit,
+          session: null,
+          log: `journalctl --user -u ${unit}`,
+          stop: `systemctl --user disable --now ${unit}`,
+        }
+      : {
+          unit: null,
+          session,
+          log: paths.logPath,
+          stop: `tmux kill-session -t =${session}`,
+        }),
   };
 };

@@ -478,7 +478,7 @@ functions:
     container: src/plugin/setup/server.ts
     usecase: 常駐サーバーを起動する
     role: 処理
-    summary: '`POLL_INTERVAL_MS` ごとにポートを確認し、`portReleaseSec` までに解放されなければ `SetupError`（1）を投げる'
+    summary: '`POLL_INTERVAL_MS` ごとに `probePort` でポートを確認し、`portReleaseSec` までに `refused` にならなければ `SetupError`（1）を投げる。`timed_out` は、解放されていないものとして扱う'
     scope: internal
     is_async: true
     args:

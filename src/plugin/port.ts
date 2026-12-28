@@ -4,31 +4,40 @@ import { CliError } from "../cli/errors.ts";
 /** 待ち受けているかを確認するアドレス */
 const PROBE_HOST = "127.0.0.1";
 
-/** `127.0.0.1:{port}` へ TCP でつなぎ、接続を受ければ真、拒まれるか待ちの上限を超えれば偽を返却する */
-export const isPortListening = ({
+/** ポートへ 1 回つないだ結果。`listening` は待ち受けている、`refused` は待ち受けていない、`timed_out` は上限までにつながらず判別できない */
+export type PortProbe = "listening" | "refused" | "timed_out";
+
+/** ポートへ 1 回つなぎ、待ち受けているか・待ち受けていないか・上限を超えて判別できないかを返却する */
+export const probePort = ({
   port,
   timeoutMs,
 }: {
   port: number;
   /** 待ちの上限のミリ秒。1 未満は 1 にする（`socket.setTimeout` の 0 は上限なしになる） */
   timeoutMs: number;
-}): Promise<boolean> =>
+}): Promise<PortProbe> =>
   new Promise((resolve) => {
     const socket = connect({ host: PROBE_HOST, port });
-    const finish = (listening: boolean) => {
+    const finish = (result: PortProbe) => {
       socket.destroy();
-      resolve(listening);
+      resolve(result);
     };
     socket.setTimeout(Math.max(1, timeoutMs), () => {
-      finish(false);
+      finish("timed_out");
     });
     socket.once("connect", () => {
-      finish(true);
+      finish("listening");
     });
     socket.once("error", () => {
-      finish(false);
+      finish("refused");
     });
   });
+
+/** `127.0.0.1:{port}` へ TCP でつなぎ、接続を受ければ真、拒まれるか待ちの上限を超えれば偽を返却する */
+export const isPortListening = async (options: {
+  port: number;
+  timeoutMs: number;
+}): Promise<boolean> => (await probePort(options)) === "listening";
 
 /** 待ち受けるポートを上書きする環境変数の名前。`plugin/.mcp.json` の `url` も同じ名前で展開する */
 export const PORT_ENV = "MDMARK_PORT";

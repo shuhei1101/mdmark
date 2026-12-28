@@ -18,6 +18,7 @@ import { openEnclosing } from "./section/section.interact.ts";
 import type { MdmarkIconNode } from "./shared/icon-node.logic.ts";
 import { renderNotice } from "./shared/notice.part.ts";
 import { continueReadingPosition } from "./shared/reading-position.interact.ts";
+import type { TimeoutLimit } from "./shared/timeout.logic.ts";
 import {
   checkViewOptions,
   type MdmarkViewHandle,
@@ -183,6 +184,10 @@ const placeMapNotices = (root: HTMLElement): void => {
   }
 };
 
+/** 部品のモジュールの読み込みを待つ上限。設定が無い場合はページ全体の既定 */
+const partLimit = (config: ResolvedConfig | undefined): TimeoutLimit =>
+  config === undefined ? pageModuleLimit() : mountModuleLimit(config);
+
 /** `mount` が描くたびに呼ぶ。ビューのマーカーとコメントの機能があるときだけ部品のモジュールを読み込んで付け、削除する関数と付けたコメントの操作を返却する */
 export const attachParts = ({
   root,
@@ -223,8 +228,7 @@ export const attachParts = ({
   let comments: CommentsController | undefined;
   let commentsReady: Promise<CommentsController | undefined> | undefined;
   const active = (): boolean => !detached && isCurrent();
-  const limit =
-    config === undefined ? pageModuleLimit() : mountModuleLimit(config);
+  const limit = partLimit(config);
 
   if (features["views"] === true && root.querySelector("div.mdmark-view")) {
     loadPartModule({ name: "view", limit })
