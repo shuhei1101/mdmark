@@ -35,7 +35,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-28T03:35:06.407791+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-28T03:38:48.238739+00:00'
   - process: モック作成
     status: todo
     note: 重なる範囲のマーカーと、範囲の異なる複数のコメントを並べる吹き出し、コードの中のマーカーの外観に、決定する余地がある（判定フローチャート『モック要否』の Q3 YES）
