@@ -34,6 +34,11 @@ const SCENES = {
 
 吹き出しを開いた文字の途中にも別のコメントが付いている。
 
+\`\`\`javascript
+// 移った箇所がコードの 2 行にわたる
+const name = config.theme;
+\`\`\`
+
 ## コードの文字
 
 設定の \`theme\` に名前を記載する。既定は \`dev-swiss\` を使用する。
@@ -68,6 +73,8 @@ const size = Number(params.get("size") ?? 14);
       { from: "箇所の途中", to: "箇所の途中", body: "途中の文字へのコメント。" },
       { from: "吹き出しを開いた文字", to: "吹き出しを開いた文字の途中", body: "開いた箇所のコメント。" },
       { from: "文字の途中にも", to: "文字の途中にも", body: "途中の文字へのコメント。", expanded: true },
+      { from: "// 移った箇所", to: "config.theme", body: "移った先のコードへのコメント。", focused: true },
+      { from: "name = config", to: "name = config", body: "途中の文字へのコメント。" },
       { from: "設定の theme", to: "記載する。", body: "既定の値も記載してほしい。" },
       { from: "dev-swiss", to: "dev-swiss", body: "ほかのテーマの名前も並べたい。" },
       { from: 'theme = "paper"', to: 'theme = "paper"', body: "名前は設定から取得したい。" },
@@ -131,14 +138,21 @@ for (const comment of comments) {
 }
 /** マーカー → 重なるコメント */
 const marked = new Map();
+/** マーカー → 本文の文字での範囲と、マーカーを含むブロック */
+const ranges = new Map();
 const bounds = [...new Set(comments.flatMap(({ start, end }) => [start, end]))].sort((one, other) => one - other);
 for (const { node, start } of nodes) {
   if (!node.parentElement.closest(BLOCKS)) continue;
-  const cuts = [0, ...bounds.map((bound) => bound - start).filter((at) => at > 0 && at < node.length), node.length];
+  // コードブロックの改行は、前後の文字と分ける（行ごとに 1 つのマーカーにする）
+  const breaks = node.parentElement.closest("pre") ? [...node.data.matchAll(/\n/g)].flatMap(({ index }) => [index, index + 1]) : [];
+  const inner = [...bounds.map((bound) => bound - start), ...breaks].filter((at) => at > 0 && at < node.length);
+  const cuts = [0, ...[...new Set(inner)].sort((one, other) => one - other), node.length];
   const pieces = cuts.slice(0, -1).map((at, index) => ({ at, end: cuts[index + 1] }));
   for (const { at, end } of pieces.reverse()) {
     const covering = comments.filter((comment) => comment.start <= start + at && comment.end >= start + end);
     if (covering.length === 0) continue;
+    // 改行のみの区切りは、行末に背景と枠線が残るため包まない
+    if (node.data.slice(at, end) === "\n" && node.parentElement.closest("pre")) continue;
     if (end < node.length) node.splitText(end);
     const target = at > 0 ? node.splitText(at) : node;
     const mark = document.createElement("mark");
@@ -150,14 +164,18 @@ for (const { node, start } of nodes) {
     target.replaceWith(mark);
     mark.append(target);
     marked.set(mark, covering);
+    ranges.set(mark, { start: start + at, end: start + end, block: mark.closest(BLOCKS) });
   }
 }
 
-// 移った箇所が複数のマーカーに分かれる場合: 隣り合う側の線を省き、1 つの枠に見せる
-const joins = (one, other) => one?.dataset.focused !== undefined && other?.dataset.focused !== undefined && one.nextSibling === other;
-for (const mark of marked.keys()) {
-  if (joins(mark.previousElementSibling, mark)) mark.dataset.joinStart = "";
-  if (joins(mark, mark.nextElementSibling)) mark.dataset.joinEnd = "";
+// 移った箇所が複数のマーカーに分かれる場合: 同じブロックで文字が連続する側の線を省き、1 つの枠に見せる。
+// 親の要素が異なるマーカー（色分けした単語）も連続とみなす。コードブロックの改行は包まないため、行ごとに枠を閉じる
+const focused = [...ranges].filter(([mark]) => mark.dataset.focused !== undefined).sort(([, one], [, other]) => one.start - other.start);
+for (const [index, [mark, range]] of focused.entries()) {
+  const [next, following] = focused[index + 1] ?? [];
+  if (!next || following.start !== range.end || following.block !== range.block) continue;
+  mark.dataset.joinEnd = "";
+  next.dataset.joinStart = "";
 }
 
 // ─── 吹き出し ───
@@ -200,6 +218,10 @@ const addBubble = ({ id, title, ...options }) => {
 if (comments.length > 0) {
   const widest = [...marked.values()].reduce((one, other) => (other.length > one.length ? other : one));
   addBubble({ id: "bubble-overlap", title: "範囲の異なるコメントの吹き出し", list: widest });
+  if (scene.data === "long") {
+    addBubble({ id: "bubble-edit", title: "編集中", list: widest, states: ["edit"] });
+    addBubble({ id: "bubble-remove", title: "削除の確認", list: widest, states: ["remove"] });
+  }
   if (scene.data === "normal") {
     addBubble({ id: "bubble-single", title: "同じ範囲のコメントの吹き出し", list: comments.slice(0, 2) });
     addBubble({ id: "bubble-edit", title: "編集中", list: widest, states: [undefined, "edit"] });
