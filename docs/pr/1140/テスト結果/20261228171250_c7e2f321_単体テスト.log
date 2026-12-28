@@ -1,3 +1,5 @@
+手元で実行した理由: GitHub Actions が利用制限中で、ランナーのジョブを開始できないため（単体テストの層の実行場所は runner）
+
 $ npx vitest run --project unit
 
  RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/design-comments-selection-range-and-focus
