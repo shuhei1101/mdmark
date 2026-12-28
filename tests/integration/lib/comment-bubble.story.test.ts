@@ -18,9 +18,13 @@ const expectFrame = async (page: Page): Promise<void> => {
   await expect(bubble.getAttribute("role")).resolves.toBe("dialog");
   await expect(bubble.getAttribute("aria-label")).resolves.toBe("コメント");
   await expect(bubble.getAttribute("tabindex")).resolves.toBe("-1");
-  await expect(page.locator(".mdmark-comment-quote").innerText()).resolves.toBe(
-    "「テーマの変数」へのコメント",
-  );
+  await expect(
+    page.locator(".mdmark-comment-head .mdmark-comment-quote").innerText(),
+  ).resolves.toBe("「テーマの変数」へのコメント");
+  // まとまりが 1 つなら、まとまりの先頭の文字を出さない
+  await expect(
+    page.locator(".mdmark-comment-group > .mdmark-comment-quote").isVisible(),
+  ).resolves.toBe(false);
   const close = page.locator("button.mdmark-comment-close");
   await expect(close.getAttribute("aria-label")).resolves.toBe("閉じる");
   await expect(close.locator("svg").count()).resolves.toBe(1);
@@ -85,6 +89,10 @@ test("test_narrow_viewport", async () => {
     "remove-confirm",
     "removing",
     "remove-failed",
+    "grouped",
+    "grouped-editing",
+    "grouped-remove-confirm",
+    "scrolled",
   ]) {
     // 準備・実行
     const page = await holder.openStory({
@@ -154,4 +162,97 @@ test("test_markdown_editing", async () => {
   ).resolves.toBe(
     "**変数の名前**を一覧にしてほしい。\n\n- 色は `--mdmark-color-text`",
   );
+});
+
+/** タイトルと、まとまりごとの先頭の文字・コメントの件数 */
+const groupsIn = (page: Page) =>
+  page.evaluate(() => ({
+    title: document.querySelector(".mdmark-comment-head .mdmark-comment-quote")
+      ?.textContent,
+    groups: [...document.querySelectorAll(".mdmark-comment-group")].map(
+      (group) => {
+        const id = group.getAttribute("aria-labelledby") ?? "";
+        return {
+          label: document.getElementById(id)?.textContent,
+          count: group.querySelectorAll("li").length,
+        };
+      },
+    ),
+  }));
+
+// 範囲の異なるコメントは、範囲ごとにまとめ、タイトルに件数を出す（Grouped）
+test("test_grouped", async () => {
+  // 準備・実行
+  const page = await open("grouped");
+  // 検証
+  await expect(groupsIn(page)).resolves.toEqual({
+    title: "コメント 3 件",
+    groups: [
+      { label: "「テーマの変数」へのコメント", count: 2 },
+      { label: "「変数で変える」へのコメント", count: 1 },
+    ],
+  });
+  await expect(
+    page
+      .locator(".mdmark-comment-group > .mdmark-comment-quote")
+      .allInnerTexts(),
+  ).resolves.toEqual([
+    "「テーマの変数」へのコメント",
+    "「変数で変える」へのコメント",
+  ]);
+});
+
+// 2 つ目のまとまりのコメントだけを入力欄に替える（GroupedEditing）
+test("test_grouped_editing", async () => {
+  // 準備・実行
+  const page = await open("grouped-editing");
+  // 検証
+  const groups = page.locator(".mdmark-comment-group");
+  await expect(groups.nth(0).locator("textarea").count()).resolves.toBe(0);
+  await expect(groups.nth(1).locator("textarea").inputValue()).resolves.toBe(
+    "変える手順へのリンクが要る",
+  );
+});
+
+// 2 つ目のまとまりのコメントの下にだけ、削除の確認を出す（GroupedRemoveConfirm）
+test("test_grouped_remove_confirm", async () => {
+  // 準備・実行
+  const page = await open("grouped-remove-confirm");
+  // 検証
+  const groups = page.locator(".mdmark-comment-group");
+  const confirm = ".mdmark-comment-confirm";
+  await expect(groups.nth(0).locator(confirm).count()).resolves.toBe(0);
+  await expect(groups.nth(1).locator(confirm).innerText()).resolves.toContain(
+    "このコメントを削除しますか",
+  );
+});
+
+// 高さの上限を超えると、タイトルと閉じるボタンを残して並びをスクロールさせ、横にはスクロールしない（Scrolled）
+test("test_scrolled", async () => {
+  // 準備・実行
+  const page = await open("scrolled");
+  const list = page.locator(".mdmark-comment-groups");
+  // 検証
+  const size = await list.evaluate((el) => ({
+    isTall: el.scrollHeight > el.clientHeight,
+    isWide: el.scrollWidth > el.clientWidth,
+    limit: Math.min(28 * 16, innerHeight - 16),
+    height: el.closest(".mdmark-comment-bubble")?.getBoundingClientRect()
+      .height,
+  }));
+  expect(size.isTall).toBe(true);
+  expect(size.isWide).toBe(false);
+  expect(size.height).toBeLessThanOrEqual(size.limit + 1);
+  const quote = page.locator(".mdmark-comment-head .mdmark-comment-quote");
+  await expect(quote.getAttribute("title")).resolves.toContain(
+    "文書のマーカーと同じ外観で出す",
+  );
+  // 実行: 並びの末尾までスクロールする
+  const close = page.locator(".mdmark-comment-close");
+  const before = await close.boundingBox();
+  await list.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  // 検証
+  await expect(close.boundingBox()).resolves.toEqual(before);
 });
