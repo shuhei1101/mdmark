@@ -60,8 +60,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-28T10:10:20.244012+00:00'
   - process: エージェントフロー・LLM 呼び出し設計
-    status: todo
+    status: done
     note: エージェントフロー『global-setup』の起動の工程に、コマンドの待ちの上限を追加する
+    updated_by: planner
+    updated_at: '2026-12-28T13:03:47.675763+00:00'
   - process: 精度評価設計
     status: skipped
     reason: LLM の出力の精度に関わる変更が無い
