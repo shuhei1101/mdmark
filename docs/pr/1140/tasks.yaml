@@ -41,12 +41,14 @@ tasks:
     note: 要望 5・6 の追加により、『部品をカスタム要素で描く』の「正常シナリオ（ID を指定してコメントの箇所へ移る）」に、閉じたセクション・選択されていないタブ・閉じた行の詳細と、移動の成否の期待値を追加する
   - process: モック作成
     status: done
-    note: 重なる範囲のマーカーと、範囲の異なる複数のコメントを並べる吹き出し、コードの中のマーカーの外観に、決定する余地がある（判定フローチャート『モック要否』の Q3 YES）。モックは `docs/mock/components/comment-overlap/` に作成済みで、案のレビューは未依頼
+    note: 重なる範囲のマーカーと、範囲の異なる複数のコメントを並べる吹き出し、コードの中のマーカーの外観に、決定する余地がある（判定フローチャート『モック要否』の Q3 YES）。モックは `docs/mock/components/comment-overlap/`
     updated_by: planner
     updated_at: '2026-12-28T05:05:16.983979+00:00'
   - process: データ設計
-    status: todo
+    status: done
     note: データ設計『コメントのカスタム要素の指定』の `quote`・`prefix`・`suffix` に、コードの文字とブロックをまたぐ文字を含める。キーと型は変えない
+    updated_by: planner
+    updated_at: '2026-12-28T05:06:27.866101+00:00'
   - process: インターフェース定義設計
     status: todo
   - process: エージェント・MCP サーバー設計
