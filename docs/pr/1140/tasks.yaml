@@ -35,9 +35,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-28T03:35:06.407791+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
     updated_by: planner
-    updated_at: '2026-12-28T04:27:13.576767+00:00'
+    updated_at: '2026-12-28T04:29:29.315569+00:00'
     note: 要望 5・6 の追加により、『部品をカスタム要素で描く』の「正常シナリオ（ID を指定してコメントの箇所へ移る）」に、閉じたセクション・選択されていないタブ・閉じた行の詳細と、移動の成否の期待値を追加する
   - process: モック作成
     status: todo
