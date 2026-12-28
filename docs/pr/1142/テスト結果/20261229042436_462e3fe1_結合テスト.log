@@ -2,7 +2,7 @@ GitHub Actions の利用制限（2027-01-01 まで）によりジョブが開始
 
 | 回 | 範囲 | 実行した commit |
 | 1 | Vitest の結合テスト（Node） | 9c2fe830（以降の変更は vscode/ と、対象外のテスト・文書のみ） |
-| 2 | Vitest の結合テスト（ブラウザ） | ec97a81a（以降の変更は vscode/tests/integration/stub-server.ts のみ） |
+| 2 | Vitest の結合テスト（ブラウザ） | 2eaab779（以降の変更は文書と vscode/tests/integration/stub-server.ts のみ） |
 | 3 | VS Code 拡張機能の結合テスト（1.141.0 と安定版） | 462e3fe1 |
 | 4 | npm run test:mdmark-style | 462e3fe1 |
 
