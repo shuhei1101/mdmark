@@ -963,10 +963,30 @@ export const attachComments = async ({
         : null;
     return mark && marks.marked.has(mark) ? mark : undefined;
   };
-  const onClick = (event: Event): void => {
+  /** マーカーの文字を選ぶポインターの操作（ドラッグ・ダブルクリック）か。スクリプトの `click()` は `detail` が 0 になる */
+  const isSelecting = ({
+    event,
+    mark,
+  }: {
+    event: MouseEvent;
+    mark: HTMLElement;
+  }): boolean =>
+    event.detail > 0 &&
+    selectedBlock(root).block !== undefined &&
+    window.getSelection()?.containsNode(mark, true) === true;
+  const onClick = (event: MouseEvent): void => {
     const mark = markOf(event);
-    if (mark) {
+    if (!mark) {
+      return;
+    }
+    if (!isSelecting({ event, mark })) {
       openBubble(mark);
+      return;
+    }
+    // ダブルクリックの 1 回目で開いた吹き出しを閉じ、選んだ文字のボタンを出す
+    if (openState() === "clean") {
+      closeBubble(false);
+      scheduleSync();
     }
   };
   const onKeyDownMark = (event: KeyboardEvent): void => {
@@ -1153,10 +1173,11 @@ export const attachComments = async ({
       return false;
     }
     reveal?.(first);
+    // レイアウトの計算を 1 回で済ませるため、位置を求める処理より前に属性を変える
+    marks.setFocused(id);
     first.focus({ preventScroll: true });
     updateStickyHeights(first);
     first.scrollIntoView({ block: "nearest" });
-    marks.setFocused(id);
     return true;
   };
 

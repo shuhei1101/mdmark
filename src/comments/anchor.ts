@@ -149,7 +149,25 @@ export const rangeOf = ({
   return range;
 };
 
-/** 範囲に入る、空白でない文字を持つ文字のセクションか */
+/** 選んだ最後のブロックの直後に配置するボタン。次のブロックの先頭までの範囲には、ボタン自体の文字も入る */
+const SELECTION_CONTROLS = ".mdmark-comment-add, .mdmark-selection-actions";
+
+/** 利用者が選んだとみなさない文字か（コメントのボタンの文字と、コードブロックの言語の名前など、範囲に入っても選択の色が付かず、コピーもされない文字） */
+const isUnselected = (node: Text): boolean => {
+  if (!node.parentElement) {
+    return false;
+  }
+  if (node.parentElement.closest(SELECTION_CONTROLS)) {
+    return true;
+  }
+  // WebKit は接頭辞の付いたプロパティのみを持つ
+  const style = getComputedStyle(node.parentElement);
+  return ["user-select", "-webkit-user-select"].some(
+    (name) => style.getPropertyValue(name) === "none",
+  );
+};
+
+/** 範囲に入る、空白でなく選択できる文字を持つ文字のセクションか */
 const hasSelectedText = ({
   node,
   range,
@@ -159,7 +177,7 @@ const hasSelectedText = ({
 }): boolean => {
   const start = node === range.startContainer ? range.startOffset : 0;
   const end = node === range.endContainer ? range.endOffset : node.length;
-  return node.data.slice(start, end).trim() !== "";
+  return node.data.slice(start, end).trim() !== "" && !isUnselected(node);
 };
 
 /** 要素の中の最後の子孫。子を持たなければそのまま返却する */
