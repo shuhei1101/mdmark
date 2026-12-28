@@ -143,7 +143,8 @@ for (const { node, start } of nodes) {
     const target = at > 0 ? node.splitText(at) : node;
     const mark = document.createElement("mark");
     mark.className = "mdmark-comment-mark";
-    for (const [name, value] of Object.entries({ tabindex: "0", role: "button", "aria-haspopup": "dialog", "aria-expanded": String(covering.length > 1 && covering.some(({ expanded }) => expanded)) })) mark.setAttribute(name, value);
+    // 空白のみの区切り（色分けした単語の間など）は、背景のみを付け、操作の対象にしない
+    if (target.data.trim() !== "") for (const [name, value] of Object.entries({ tabindex: "0", role: "button", "aria-haspopup": "dialog", "aria-expanded": String(covering.length > 1 && covering.some(({ expanded }) => expanded)) })) mark.setAttribute(name, value);
     if (covering.length > 1) mark.dataset.overlap = "";
     if (covering.some(({ focused }) => focused)) mark.dataset.focused = "";
     target.replaceWith(mark);
@@ -164,7 +165,7 @@ const icon = (paths) => `<svg class="mdmark-icon" viewBox="0 0 24 24" aria-hidde
 const CLOSE = icon('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>');
 const EDIT = icon('<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>');
 const REMOVE = icon('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>');
-const quoteOf = (quote) => `<p class="mdmark-comment-quote">「${escapeHtml(quote)}」へのコメント</p>`;
+const quoteOf = (quote) => `<p class="mdmark-comment-quote" title="${escapeHtml(quote)}">「${escapeHtml(quote)}」へのコメント</p>`;
 const buttons = (label, kind) => `<div class="mdmark-comment-actions"><button class="mdmark-comment-button" type="button">キャンセル</button><button class="mdmark-comment-button ${kind}" type="button">${label}</button></div>`;
 const bodyOf = (body) => `<div class="mdmark-comment-body">${escapeHtml(body)}</div>`;
 const ACTIONS = `<div class="mdmark-comment-icon-actions"><button class="mdmark-comment-icon-button" type="button" aria-label="編集" title="編集">${EDIT}</button><button class="mdmark-comment-icon-button" type="button" aria-label="削除" title="削除">${REMOVE}</button></div>`;
