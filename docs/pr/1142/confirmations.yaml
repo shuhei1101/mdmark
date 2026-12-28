@@ -11,3 +11,15 @@ confirmations:
     approver: shuhei1101
     commit:
     thread: https://github.com/shuhei1101/mdmark/pull/1142#discussion_r5072861326
+  - topic: VS Code の設定画面に追加する、待ちの上限の 3 つの設定の名称と説明文
+    decision: 適用する範囲と、上限を超えた場合の動作まで説明文に記載する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 0e0d6d997976cab81f9e61f51f2bea9e548ab4b4
+    thread: https://github.com/shuhei1101/mdmark/pull/1142#discussion_r5074286664
+  - topic: 書き出しと印刷が時間切れになった場合の、通知の文言
+    decision: 待った秒数と、変更に使用する設定名を含める（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 0e0d6d997976cab81f9e61f51f2bea9e548ab4b4
+    thread: https://github.com/shuhei1101/mdmark/pull/1142#discussion_r5074287116
