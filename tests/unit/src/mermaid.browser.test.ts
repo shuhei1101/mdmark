@@ -122,6 +122,8 @@ beforeAll(() => {
 });
 
 afterEach(async () => {
+  // 時間切れで止まったテストの後も、元のタイマーに戻す
+  vi.useRealTimers();
   for (const detach of detachers.splice(0)) {
     detach();
   }
