@@ -1,6 +1,7 @@
 import type { CommentsPartModule } from "./comments/index.ts";
 import type { ResolvedConfig } from "./config.ts";
 import type { MapHooks } from "./map/index.ts";
+import { type TimeoutLimit } from "./shared/timeout.logic.ts";
 import type { ViewPartModule } from "./views/index.ts";
 /** 部品のモジュールの名前 */
 export type PartName = "view" | "comments" | "map";
@@ -39,14 +40,26 @@ export declare const partModuleLoaders: Map<PartLoaderName, () => Promise<Record
 export declare const clearPartModules: () => void;
 /** `mermaid` の名前から、`loader` を呼んだ Promise を参照する。ページの中で 1 回だけ呼ぶ（失敗も記録し、呼び直さない）。`mount` ごとに記録する URL の mermaid と分けて持つ */
 export declare const mermaidByLoader: Map<"mermaid", Promise<Record<string, unknown>>>;
-/** 部品の配布ファイルをページの中で 1 回だけ読み込み、export の構造を確認して返却する。読み込めない・構造が合わない・隣の URL を作れないときは元のエラーで reject し、エラーの `cause` に URL（作れないときは配布ファイルの名前）を持たせる */
-export declare const loadPartModule: <Name extends PartName>({ name, importModule, baseUrl, }: {
+/** 部品の配布ファイルをページの中で 1 回だけ読み込み、export の構造を確認して返却する。読み込めない・構造が合わない・隣の URL を作れないときは元のエラーで reject し、エラーの `cause` に URL（作れないときは配布ファイルの名前）を持たせる。`limit` までに読み込みが完了しなければ `TimeoutError` で reject し、その失敗も記録する */
+export declare const loadPartModule: <Name extends PartName>({ name, limit, importModule, baseUrl, }: {
     name: Name;
+    /** 読み込みの上限。最初に読み込みを始めた側の値を使用する */
+    limit: TimeoutLimit;
     importModule?: ImportModule;
     baseUrl?: string;
 }) => Promise<LoadedPart<Name>>;
-/** `setPartModuleLoader` で `mermaid` に指定した関数をページの中で 1 回だけ呼び、その Promise を返却する。指定が無ければ `undefined` を返却する。関数が拒否するか同期で投げたときは元のエラーで reject する。構造の確認は呼ぶ側（mermaid.ts）がする */
-export declare const loadMermaidByLoader: () => Promise<Record<string, unknown>> | undefined;
+/** `setPartModuleLoader` で `mermaid` に指定した関数をページの中で 1 回だけ呼び、その Promise を返却する。指定が無ければ `undefined` を返却する。関数が拒否するか同期で投げたときは元のエラー、`limit` までに解決しなければ `TimeoutError` で reject する。構造の確認は呼ぶ側（mermaid.ts）がする */
+export declare const loadMermaidByLoader: (limit: TimeoutLimit) => Promise<Record<string, unknown>> | undefined;
+/** 読み込めなかった部品の名前・URL・元のエラーを `console.error` に出す */
+export declare const reportPartFailure: ({ name, error, }: {
+    name: PartName;
+    error: unknown;
+}) => void;
+/** 同じ部品と URL の読み込みの失敗を、ページの中で 1 回だけ `console.error` に出す */
+export declare const reportPartFailureOnce: (failure: {
+    name: PartName;
+    error: unknown;
+}) => void;
 /** 部品か mermaid のモジュールの読み込みを、モジュールを返却する関数に差し替える。`dist/index.js` の公開関数で、書き出した HTML の起動の処理も呼ぶ。名前か関数が誤っていると `TypeError` を投げ、差し替えを変えない */
 export declare const setPartModuleLoader: ({ name, loader, }: {
     name: PartLoaderName;

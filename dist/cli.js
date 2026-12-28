@@ -66467,6 +66467,172 @@ import { isAbsolute as isAbsolute5, resolve as resolve15 } from "node:path";
 // src/cli/build.ts
 import { join as join10, resolve as resolve14 } from "node:path";
 
+// src/bundle-module.ts
+import { readFile as readFile2 } from "node:fs/promises";
+import { dirname, extname, isAbsolute, resolve } from "node:path";
+
+// src/shared/timeout.logic.ts
+var TIMEOUT_RANGE_SEC = { min: 1, max: 3600 };
+var DEFAULT_TIMEOUTS_SEC = { moduleSec: 60, commandSec: 600 };
+var isTimeoutSec = (value) => typeof value === "number" && Number.isInteger(value) && value >= TIMEOUT_RANGE_SEC.min && value <= TIMEOUT_RANGE_SEC.max;
+var configLimit = ({
+  config: config3,
+  name
+}) => {
+  const value = isRecord(config3.timeouts) ? config3.timeouts[name] : void 0;
+  return {
+    sec: isTimeoutSec(value) ? value : DEFAULT_TIMEOUTS_SEC[name],
+    key: `\u8A2D\u5B9A timeouts.${name}`
+  };
+};
+var timeoutMessage = ({
+  limit,
+  event = "\u5FDC\u7B54\u304C\u3042\u308A\u307E\u305B\u3093"
+}) => {
+  const before = /^[A-Za-z0-9]/.test(limit.key) ? " " : "";
+  const after = /[A-Za-z0-9]$/.test(limit.key) ? " " : "";
+  return `${String(limit.sec)} \u79D2\u4EE5\u5185\u306B${event}\u3067\u3057\u305F\u3002\u5F85\u3064\u6642\u9593\u306F${before}${limit.key}${after}\u3067\u5909\u66F4\u3067\u304D\u307E\u3059`;
+};
+var TimeoutError = class extends Error {
+  name = "TimeoutError";
+  /** 超えた上限 */
+  limit;
+  constructor({
+    limit,
+    event
+  }) {
+    super(timeoutMessage({ limit, event }));
+    this.limit = limit;
+  }
+};
+var withAbort = async ({
+  run,
+  limit
+}) => {
+  const signal = AbortSignal.timeout(limit.sec * 1e3);
+  try {
+    return await run(signal);
+  } catch (error2) {
+    throw signal.aborted ? new TimeoutError({ limit }) : error2;
+  }
+};
+
+// src/bundle-module.ts
+var BROWSER_TARGETS = ["chrome99", "firefox98", "safari16.4"];
+var URL_NAMESPACE = "http-url";
+var LOCAL_NAMESPACE = "local";
+var HTTP_PATTERN = /^https?:\/\//i;
+var PATH_PATTERN = /^(?:\.{1,2}[\\/]|[\\/]|[A-Za-z]:[\\/])/;
+var TS_LOADERS = {
+  ".ts": "ts",
+  ".mts": "ts",
+  ".cts": "ts",
+  ".tsx": "tsx"
+};
+var createFetchText = (limit) => (url2) => withAbort({
+  limit,
+  run: async (signal) => {
+    const response = await fetch(url2, { signal });
+    if (!response.ok) {
+      throw new Error(
+        `${url2} \u306F ${String(response.status)} \u3092\u8FD4\u5374\u3057\u307E\u3057\u305F`
+      );
+    }
+    return response.text();
+  }
+});
+var urlPlugin = (fetchText) => {
+  return {
+    name: URL_NAMESPACE,
+    setup(pluginBuild) {
+      pluginBuild.onResolve({ filter: HTTP_PATTERN }, (args) => ({
+        path: args.path,
+        namespace: URL_NAMESPACE
+      }));
+      pluginBuild.onResolve(
+        { filter: /.*/, namespace: URL_NAMESPACE },
+        (args) => ({
+          path: new URL(args.path, args.importer).href,
+          namespace: URL_NAMESPACE
+        })
+      );
+      pluginBuild.onLoad(
+        { filter: /.*/, namespace: URL_NAMESPACE },
+        async (args) => ({
+          contents: await fetchText(args.path),
+          loader: "js"
+        })
+      );
+    }
+  };
+};
+var localPlugin = {
+  name: LOCAL_NAMESPACE,
+  setup(pluginBuild) {
+    pluginBuild.onResolve({ filter: PATH_PATTERN }, (args) => ({
+      path: args.kind === "entry-point" || isAbsolute(args.path) ? args.path : resolve(args.resolveDir, args.path),
+      namespace: LOCAL_NAMESPACE
+    }));
+    pluginBuild.onLoad(
+      { filter: /.*/, namespace: LOCAL_NAMESPACE },
+      async (args) => ({
+        contents: await readFile2(args.path, "utf8"),
+        loader: TS_LOADERS[extname(args.path)] ?? "js",
+        resolveDir: dirname(args.path)
+      })
+    );
+  }
+};
+var bundleFailureReason = (error2) => {
+  const errors = isRecord(error2) ? error2["errors"] : void 0;
+  const first = Array.isArray(errors) ? errors[0] : void 0;
+  if (isRecord(first) && typeof first["text"] === "string") {
+    return first["text"];
+  }
+  const message = error2 instanceof Error ? error2.message : String(error2);
+  return message.split("\n")[0] ?? "";
+};
+var bundleModule = async ({
+  entry,
+  baseDir,
+  deps
+}) => {
+  const { fetchText, build: build6 } = deps;
+  try {
+    const result = await build6({
+      absWorkingDir: baseDir,
+      entryPoints: [HTTP_PATTERN.test(entry) ? entry : resolve(baseDir, entry)],
+      bundle: true,
+      format: "esm",
+      platform: "browser",
+      target: BROWSER_TARGETS,
+      minify: true,
+      write: false,
+      outfile: "bundle.js",
+      plugins: [urlPlugin(fetchText), localPlugin],
+      logLevel: "silent"
+    });
+    const code2 = result.outputFiles?.[0]?.text;
+    if (code2 === void 0) {
+      return { error: `${entry}: \u307E\u3068\u3081\u305F\u7D50\u679C\u304C\u3042\u308A\u307E\u305B\u3093` };
+    }
+    return { code: code2 };
+  } catch (error2) {
+    return { error: `${entry}: ${bundleFailureReason(error2)}` };
+  }
+};
+var cacheFetchText = (fetchText) => {
+  const cache = /* @__PURE__ */ new Map();
+  return (url2) => {
+    let pending = cache.get(url2);
+    if (!pending) {
+      pending = fetchText(url2);
+      cache.set(url2, pending);
+    }
+    return pending;
+  };
+};
+
 // src/knowledge/paths.ts
 var MARK_MARKDOWN_SUFFIX = ".mark.md";
 var SCHEME_PATTERN = /^[a-z][a-z0-9+.-]*:/i;
@@ -66581,13 +66747,13 @@ var rebaseHref = ({
 };
 
 // src/cli/config.ts
-import { readFile as readFile2, stat } from "node:fs/promises";
+import { readFile as readFile3, stat } from "node:fs/promises";
 import { homedir } from "node:os";
-import { basename, dirname as dirname2, join as join3, resolve as resolve2 } from "node:path";
+import { basename, dirname as dirname3, join as join3, resolve as resolve3 } from "node:path";
 import { parse as parse5, YAMLParseError as YAMLParseError2 } from "yaml";
 
 // src/config-files.ts
-import { dirname, isAbsolute, join as join2, relative, resolve, sep } from "node:path";
+import { dirname as dirname2, isAbsolute as isAbsolute2, join as join2, relative, resolve as resolve2, sep } from "node:path";
 import { parse as parse4, YAMLParseError } from "yaml";
 
 // src/cli/alias-schema.ts
@@ -66911,7 +67077,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.17.2+develop.1135680";
+  return "v0.17.2+develop.bcb7cd1";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -68201,7 +68367,8 @@ var MDMARK_CONFIG_KEY_SET = {
   labels: true,
   "html-scripts": true,
   mermaid: true,
-  map: true
+  map: true,
+  timeouts: true
 };
 var MDMARK_CONFIG_KEYS = Object.keys(MDMARK_CONFIG_KEY_SET).filter(
   (key) => Object.hasOwn(MDMARK_CONFIG_KEY_SET, key)
@@ -68347,8 +68514,13 @@ var resolveConfig = ({
     colorTheme: oneOf2({ list: COLOR_THEMES, value: config3.colorTheme }) ?? DEFAULT_COLOR_THEME,
     colorScheme: oneOf2({ list: COLOR_SCHEMES, value: config3.colorScheme }) ?? DEFAULT_COLOR_SCHEME,
     labels: resolveLabels(config3.labels),
-    map: resolveMapConfig(config3.map)
+    map: resolveMapConfig(config3.map),
+    timeouts: resolveTimeouts(config3.timeouts)
   };
+};
+var resolveTimeouts = (timeouts) => {
+  const moduleSec = isRecord(timeouts) ? timeouts["moduleSec"] : void 0;
+  return { moduleSec: isTimeoutSec(moduleSec) ? moduleSec : void 0 };
 };
 var resolveCode = (code2) => ({
   wrap: code2?.wrap === true
@@ -69069,6 +69241,39 @@ var validateCheck = ({
   }
   return { ...value, ignore };
 };
+var TIMEOUT_RANGE_TEXT = `${String(TIMEOUT_RANGE_SEC.min)}\u301C${String(TIMEOUT_RANGE_SEC.max)}`;
+var validateTimeoutValues = ({
+  value,
+  where,
+  keys,
+  file,
+  issues
+}) => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where,
+        message: `\`${where}\` \u306F\u5F85\u3061\u306E\u4E0A\u9650\u306E\u30AD\u30FC\u3068\u79D2\u6570\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+      })
+    );
+    return void 0;
+  }
+  const valid = { ...value };
+  for (const key of keys) {
+    if (value[key] !== void 0 && !isTimeoutSec(value[key])) {
+      issues.push(
+        schemaIssue({
+          file,
+          where: `${where}.${key}`,
+          message: `\`${where}.${key}\` \u306F ${TIMEOUT_RANGE_TEXT} \u306E\u6574\u6570\u306E\u79D2\u6570\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        })
+      );
+      Reflect.deleteProperty(valid, key);
+    }
+  }
+  return valid;
+};
 var CONFIG_KEY_VALIDATORS = [
   ["features", validateFeatures],
   ["libraries", validateLibraries],
@@ -69128,12 +69333,22 @@ var CONFIG_KEY_VALIDATORS = [
   ["code", kept(isValidCode)],
   ["table", kept(isValidTable)],
   ["map", kept(isValidMap)],
+  [
+    "timeouts",
+    replaced(
+      (args) => validateTimeoutValues({
+        ...args,
+        where: "timeouts",
+        keys: Object.keys(DEFAULT_TIMEOUTS_SEC)
+      })
+    )
+  ],
   ["aliases", validateAliases],
   ["check", replaced(validateCheck)]
 ];
 var CONFIG_FILE = "mdmark.config.yaml";
 var SETTINGS_FILE = "settings.yaml";
-var HTTP_PATTERN = /^https?:/i;
+var HTTP_PATTERN2 = /^https?:/i;
 var ConfigNotFoundError = class extends Error {
   name = "ConfigNotFoundError";
 };
@@ -69162,7 +69377,7 @@ var findConfigChain = async ({
         break;
       }
     }
-    const parent = dirname(dir);
+    const parent = dirname2(dir);
     if (parent === dir) {
       break;
     }
@@ -69170,8 +69385,8 @@ var findConfigChain = async ({
   }
   return found.reverse();
 };
-var absolutize = ({ value, dir }) => HTTP_PATTERN.test(value) || isAbsolute(value) ? value : resolve(dir, value);
-var relativize = ({ value, dir }) => isAbsolute(value) && isInside({ path: value, dir }) ? relative(dir, value).split(sep).join("/") : value;
+var absolutize = ({ value, dir }) => HTTP_PATTERN2.test(value) || isAbsolute2(value) ? value : resolve2(dir, value);
+var relativize = ({ value, dir }) => isAbsolute2(value) && isInside({ path: value, dir }) ? relative(dir, value).split(sep).join("/") : value;
 var mapNestedPath = ({
   value,
   key,
@@ -69301,7 +69516,7 @@ var mergeConfigs = (layers) => layers.reduce((...[before, after]) => {
 }, {});
 var isInside = ({ path, dir }) => {
   const rel = relative(dir, path);
-  return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+  return rel !== "" && !rel.startsWith("..") && !isAbsolute2(rel);
 };
 var displayConfigPath = ({
   path,
@@ -69317,6 +69532,13 @@ var displayConfigPath = ({
   return path.split(sep).join("/");
 };
 var TMUX_SESSION_PATTERN = /^[A-Za-z0-9_-]+$/;
+var SERVE_TIMEOUT_KEYS = {
+  startSec: true,
+  portReleaseSec: true,
+  connectSec: true,
+  commandSec: true,
+  responseSec: true
+};
 var validateServeKeys = ({
   raw,
   file
@@ -69333,17 +69555,27 @@ var validateServeKeys = ({
       })
     ];
   }
+  const issues = [];
   const session = raw["serve"]["tmuxSession"];
   if (session !== void 0 && (typeof session !== "string" || !TMUX_SESSION_PATTERN.test(session))) {
-    return [
+    issues.push(
       schemaIssue({
         file,
         where: "serve.tmuxSession",
         message: "`serve.tmuxSession` \u306F\u82F1\u6570\u5B57\u30FB`_`\u30FB`-` \u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
       })
-    ];
+    );
   }
-  return [];
+  if (raw["serve"]["timeouts"] !== void 0) {
+    validateTimeoutValues({
+      value: raw["serve"]["timeouts"],
+      where: "serve.timeouts",
+      keys: Object.keys(SERVE_TIMEOUT_KEYS),
+      file,
+      issues
+    });
+  }
+  return issues;
 };
 var validateSettingsKeys = ({
   raw,
@@ -69358,15 +69590,15 @@ var validateSettingsKeys = ({
   }
   if (!isRecord(raw["config"])) {
     return [
-      ...serveIssues,
       schemaIssue({
         file,
         where: "config",
         message: "`config` \u306F `cascade`\u30FB`applyToExport` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      })
+      }),
+      ...serveIssues
     ];
   }
-  const issues = [...serveIssues];
+  const issues = [];
   for (const key of ["cascade", "applyToExport"]) {
     const value = raw["config"][key];
     if (value !== void 0 && typeof value !== "boolean") {
@@ -69379,7 +69611,7 @@ var validateSettingsKeys = ({
       );
     }
   }
-  return issues;
+  return [...issues, ...serveIssues];
 };
 var readLayer = async ({
   path,
@@ -69421,7 +69653,7 @@ var folderConfigPaths = async ({
       isFile: isFile5
     });
   }
-  const path = resolve(cwd, explicit);
+  const path = resolve2(cwd, explicit);
   if (!await isFile5(path)) {
     throw new ConfigNotFoundError(
       `${explicit} \u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\uFF08${explicitName}\uFF09\u3002\u30D1\u30B9\u3092\u4FEE\u6B63\u3059\u308B\u304B\u3001mdmark init \u3067\u914D\u7F6E\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
@@ -69478,7 +69710,7 @@ var loadLayeredConfig = async ({
     Reflect.deleteProperty(config3, "config");
     layers.push({
       file: { path: settingsPath, layer: "settings" },
-      config: absolutizeConfigPaths({ config: config3, dir: dirname(settingsPath) })
+      config: absolutizeConfigPaths({ config: config3, dir: dirname2(settingsPath) })
     });
   }
   const paths = await folderConfigPaths({
@@ -69495,7 +69727,7 @@ var loadLayeredConfig = async ({
         file: { path, layer: "folder" },
         config: absolutizeConfigPaths({
           config: taken.config,
-          dir: dirname(path)
+          dir: dirname2(path)
         })
       });
     }
@@ -69527,7 +69759,7 @@ var findConfigFile = async ({
   explicit
 }) => {
   if (explicit !== void 0) {
-    const path = resolve2(cwd, explicit);
+    const path = resolve3(cwd, explicit);
     if (await isFile(path)) {
       return path;
     }
@@ -69541,7 +69773,7 @@ var findConfigFile = async ({
     if (await isFile(path)) {
       return path;
     }
-    const parent = dirname2(dir);
+    const parent = dirname3(dir);
     if (parent === dir) {
       throw new CliError(
         `${CONFIG_FILE} \u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\uFF08${cwd} \u304B\u3089\u4E0A\u3092\u63A2\u3057\u307E\u3057\u305F\uFF09\u3002mdmark init \u3067\u914D\u7F6E\u3067\u304D\u307E\u3059\u3002`
@@ -69554,14 +69786,14 @@ var loadConfig = async (path) => {
   const name = basename(path);
   let text2;
   try {
-    text2 = await readFile2(path, "utf8");
+    text2 = await readFile3(path, "utf8");
   } catch (error2) {
     throw new CliError(
       `${name} \u3092\u958B\u3051\u307E\u305B\u3093\uFF08${error2 instanceof Error ? error2.message : String(error2)}\uFF09\u3002\u30D1\u30B9\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
     );
   }
   try {
-    return { path, dir: dirname2(path), raw: parse5(text2) };
+    return { path, dir: dirname3(path), raw: parse5(text2) };
   } catch (error2) {
     if (error2 instanceof YAMLParseError2) {
       const line = error2.linePos?.[0].line;
@@ -69587,7 +69819,7 @@ var readLayeredConfig = async ({
       keepInvalid,
       env: process.env,
       home: homedir(),
-      readFile: (path) => readFile2(path, "utf8"),
+      readFile: (path) => readFile3(path, "utf8"),
       isFile,
       explicitName: "--config \u306E\u30D1\u30B9"
     });
@@ -69622,7 +69854,7 @@ var requireConfig = async ({
       `${shown(first.file)} \u306E ${where} \u304C\u8A2D\u5B9A\u306E\u69CB\u9020\u306B\u5408\u3044\u307E\u305B\u3093\uFF08${first.message}\uFF09\u3002mdmark check \u3067\u5408\u308F\u306A\u3044\u3068\u3053\u308D\u3092\u78BA\u8A8D\u3067\u304D\u307E\u3059\u3002`
     );
   }
-  const dir = dirname2(layered.nearest);
+  const dir = dirname3(layered.nearest);
   return {
     path: layered.nearest,
     dir,
@@ -69631,8 +69863,8 @@ var requireConfig = async ({
 };
 
 // src/cli/documents.ts
-import { glob, readFile as readFile3 } from "node:fs/promises";
-import { dirname as dirname3, extname, join as join4, relative as relative2, resolve as resolve4, sep as sep2 } from "node:path";
+import { glob, readFile as readFile4 } from "node:fs/promises";
+import { dirname as dirname4, extname as extname2, join as join4, relative as relative2, resolve as resolve5, sep as sep2 } from "node:path";
 import { parse as parse6 } from "yaml";
 
 // src/frontmatter/frontmatter.logic.ts
@@ -75502,7 +75734,7 @@ var MARK_SCHEMAS = Object.fromEntries(
   )
 );
 var REMOVED = /* @__PURE__ */ Symbol("removed");
-var resolve3 = ({
+var resolve4 = ({
   node: node2,
   root: root2
 }) => {
@@ -75516,7 +75748,7 @@ var resolve3 = ({
       `\u30DE\u30FC\u30AB\u30FC\u306E JSON Schema \u306E $ref \u3092\u89E3\u3051\u307E\u305B\u3093: ${node2.$ref}`
     );
   }
-  return resolve3({ node: target, root: root2 });
+  return resolve4({ node: target, root: root2 });
 };
 var childPath = ({
   path,
@@ -75561,7 +75793,7 @@ var exampleOf = ({
   node: node2,
   root: root2
 }) => {
-  const resolved = resolve3({ node: node2, root: root2 });
+  const resolved = resolve4({ node: node2, root: root2 });
   if (resolved.anyOf?.[0]) {
     return exampleOf({ node: resolved.anyOf[0], root: root2 });
   }
@@ -75614,7 +75846,7 @@ var expectedOf = ({
   node: node2,
   root: root2
 }) => {
-  const resolved = resolve3({ node: node2, root: root2 });
+  const resolved = resolve4({ node: node2, root: root2 });
   if (resolved.anyOf) {
     return resolved.anyOf.map((item) => expectedOf({ node: item, root: root2 })).join("\u304B\u3001");
   }
@@ -75651,7 +75883,7 @@ var mismatchMessage = ({
   at
 }) => {
   const { root: root2, value, path } = at;
-  const resolved = resolve3({ node: node2, root: root2 });
+  const resolved = resolve4({ node: node2, root: root2 });
   if (resolved.enum && matchesType2({ type: resolved.type, value })) {
     const values = resolved.enum.map((item) => `\`${showChoice(item)}\``).join("\u30FB");
     return `\u306E \`${path}\` \u306E \`${showChoice(value)}\` \u306F\u9078\u3079\u308B\u5024\u306B\u3042\u308A\u307E\u305B\u3093\u3002\u9078\u3079\u308B\u5024\u306F ${values} \u3067\u3059\u3002\u3053\u306E\u8A2D\u5B9A\u3092\u5F53\u3066\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
@@ -75693,7 +75925,7 @@ var checkAnyOf = ({
 };
 var check = ({ node: node2, at }) => {
   const { root: root2, value, path } = at;
-  const resolved = resolve3({ node: node2, root: root2 });
+  const resolved = resolve4({ node: node2, root: root2 });
   if (resolved.anyOf) {
     return checkAnyOf({ node: node2, context: { alternatives: resolved.anyOf, at } });
   }
@@ -75819,7 +76051,7 @@ var validateMarkOptions = ({
     return { options, problems: [], unknownKeys: [] };
   }
   const result = checkObject({
-    node: resolve3({ node: schema, root: schema }),
+    node: resolve4({ node: schema, root: schema }),
     at: {
       root: schema,
       value: options,
@@ -75845,7 +76077,7 @@ var segmentSchemaOf = ({
   node: node2,
   context
 }) => {
-  const resolved = resolve3({ node: node2, root: context.schema });
+  const resolved = resolve4({ node: node2, root: context.schema });
   const child = resolved.properties?.[context.segment] ?? (typeof resolved.additionalProperties === "object" ? resolved.additionalProperties : resolved.items);
   return child?.items && !child.properties ? child.items : child;
 };
@@ -75855,7 +76087,7 @@ var usableKeysAt = ({
 }) => {
   const segments = path.split(/\.|\[\d+\]/).filter(Boolean);
   segments.pop();
-  let node2 = resolve3({ node: schema, root: schema });
+  let node2 = resolve4({ node: schema, root: schema });
   for (const segment of segments) {
     if (node2 === void 0) {
       return [];
@@ -75865,7 +76097,7 @@ var usableKeysAt = ({
   if (node2 === void 0) {
     return [];
   }
-  const resolved = resolve3({ node: node2, root: schema });
+  const resolved = resolve4({ node: node2, root: schema });
   return Object.keys(resolved.properties ?? {});
 };
 var COLUMN_FEATURES = {
@@ -79165,7 +79397,7 @@ var collectBuildDocuments = async ({
       exclude: build6.exclude ?? []
     });
     for (const file of files) {
-      if (extname(file) === MARKDOWN_EXTENSION) {
+      if (extname2(file) === MARKDOWN_EXTENSION) {
         seen.add(file);
       }
     }
@@ -79177,18 +79409,18 @@ var readIndexWithDocuments = async (loaded) => {
   if (index === void 0) {
     return void 0;
   }
-  const indexPath = resolve4(loaded.dir, index);
+  const indexPath = resolve5(loaded.dir, index);
   const indexFile = toPosix(relative2(loaded.dir, indexPath));
   let raw;
   try {
-    raw = parse6(await readFile3(indexPath, "utf8"));
+    raw = parse6(await readFile4(indexPath, "utf8"));
   } catch (error2) {
     const reason = error2 instanceof Error ? error2.message.split("\n")[0] : String(error2);
     throw new CliError(
       `\u7D22\u5F15 ${indexFile} \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${String(reason)}\uFF09\u3002\u8A2D\u5B9A\u306E index \u306E\u30D1\u30B9\u3092\u4FEE\u6B63\u3059\u308B\u304B\u3001\u7D22\u5F15\u3092\u914D\u7F6E\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
     );
   }
-  const indexDir = dirname3(indexPath);
+  const indexDir = dirname4(indexPath);
   const indexDirFromConfig = toPosix(relative2(loaded.dir, indexDir));
   const files = await globFiles({
     cwd: loaded.dir,
@@ -79198,7 +79430,7 @@ var readIndexWithDocuments = async (loaded) => {
   const documents = {};
   for (const file of files) {
     const key = toPosix(relative2(indexDir, join4(loaded.dir, file)));
-    documents[key] = await readFile3(join4(loaded.dir, file), "utf8");
+    documents[key] = await readFile4(join4(loaded.dir, file), "utf8");
   }
   return { indexFile, indexDir, raw, documents };
 };
@@ -79224,111 +79456,6 @@ var readFrontmatterValues = (markdowns) => {
 import { readFile as readFile5 } from "node:fs/promises";
 import { dirname as dirname6, extname as extname4 } from "node:path";
 import { build as build2, transform as transform2 } from "esbuild";
-
-// src/bundle-module.ts
-import { readFile as readFile4 } from "node:fs/promises";
-import { dirname as dirname4, extname as extname2, isAbsolute as isAbsolute2, resolve as resolve5 } from "node:path";
-var BROWSER_TARGETS = ["chrome99", "firefox98", "safari16.4"];
-var URL_NAMESPACE = "http-url";
-var LOCAL_NAMESPACE = "local";
-var HTTP_PATTERN2 = /^https?:\/\//i;
-var PATH_PATTERN = /^(?:\.{1,2}[\\/]|[\\/]|[A-Za-z]:[\\/])/;
-var TS_LOADERS = {
-  ".ts": "ts",
-  ".mts": "ts",
-  ".cts": "ts",
-  ".tsx": "tsx"
-};
-var fetchByUrl = async (url2) => {
-  const response = await fetch(url2);
-  if (!response.ok) {
-    throw new Error(`${url2} \u306F ${String(response.status)} \u3092\u8FD4\u5374\u3057\u307E\u3057\u305F`);
-  }
-  return response.text();
-};
-var urlPlugin = (fetchText) => {
-  return {
-    name: URL_NAMESPACE,
-    setup(pluginBuild) {
-      pluginBuild.onResolve({ filter: HTTP_PATTERN2 }, (args) => ({
-        path: args.path,
-        namespace: URL_NAMESPACE
-      }));
-      pluginBuild.onResolve(
-        { filter: /.*/, namespace: URL_NAMESPACE },
-        (args) => ({
-          path: new URL(args.path, args.importer).href,
-          namespace: URL_NAMESPACE
-        })
-      );
-      pluginBuild.onLoad(
-        { filter: /.*/, namespace: URL_NAMESPACE },
-        async (args) => ({
-          contents: await fetchText(args.path),
-          loader: "js"
-        })
-      );
-    }
-  };
-};
-var localPlugin = {
-  name: LOCAL_NAMESPACE,
-  setup(pluginBuild) {
-    pluginBuild.onResolve({ filter: PATH_PATTERN }, (args) => ({
-      path: args.kind === "entry-point" || isAbsolute2(args.path) ? args.path : resolve5(args.resolveDir, args.path),
-      namespace: LOCAL_NAMESPACE
-    }));
-    pluginBuild.onLoad(
-      { filter: /.*/, namespace: LOCAL_NAMESPACE },
-      async (args) => ({
-        contents: await readFile4(args.path, "utf8"),
-        loader: TS_LOADERS[extname2(args.path)] ?? "js",
-        resolveDir: dirname4(args.path)
-      })
-    );
-  }
-};
-var bundleModule = async ({
-  entry,
-  baseDir,
-  deps
-}) => {
-  const { fetchText, build: build6 } = deps;
-  try {
-    const result = await build6({
-      absWorkingDir: baseDir,
-      entryPoints: [HTTP_PATTERN2.test(entry) ? entry : resolve5(baseDir, entry)],
-      bundle: true,
-      format: "esm",
-      platform: "browser",
-      target: BROWSER_TARGETS,
-      minify: true,
-      write: false,
-      outfile: "bundle.js",
-      plugins: [urlPlugin(fetchText ?? fetchByUrl), localPlugin],
-      logLevel: "silent"
-    });
-    const code2 = result.outputFiles?.[0]?.text;
-    if (code2 === void 0) {
-      return { error: `${entry}: \u307E\u3068\u3081\u305F\u7D50\u679C\u304C\u3042\u308A\u307E\u305B\u3093` };
-    }
-    return { code: code2 };
-  } catch (error2) {
-    const reason = error2 instanceof Error ? error2.message.split("\n")[0] : String(error2);
-    return { error: `${entry}: ${String(reason)}` };
-  }
-};
-var cacheFetchText = (fetchText = fetchByUrl) => {
-  const cache = /* @__PURE__ */ new Map();
-  return (url2) => {
-    let pending = cache.get(url2);
-    if (!pending) {
-      pending = fetchText(url2);
-      cache.set(url2, pending);
-    }
-    return pending;
-  };
-};
 
 // src/shared/icons.part.ts
 var import_lucide = __toESM(require_lucide(), 1);
@@ -102842,11 +102969,34 @@ var checkMapConfig = (map) => {
 };
 
 // src/cli/git.ts
-import { execFile } from "node:child_process";
 import { realpath } from "node:fs/promises";
 import { relative as relative4, resolve as resolve7, sep as sep4 } from "node:path";
+
+// src/cli/exec-file.ts
+import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 var execFileAsync = promisify(execFile);
+var execFileWithin = async ({
+  file,
+  args,
+  cwd,
+  limit
+}) => {
+  try {
+    const { stdout } = await execFileAsync(file, args, {
+      cwd,
+      timeout: limit.sec * 1e3,
+      // SIGTERM を受け止めて終わらないコマンドも終了させる
+      killSignal: "SIGKILL",
+      maxBuffer: Number.POSITIVE_INFINITY
+    });
+    return { stdout };
+  } catch (error2) {
+    throw isRecord(error2) && error2["killed"] === true ? new TimeoutError({ limit, event: "\u7D42\u308F\u308A\u307E\u305B\u3093" }) : error2;
+  }
+};
+
+// src/cli/git.ts
 var unresolvableBase = ({
   base,
   reason
@@ -102858,15 +103008,18 @@ var unresolvableBase = ({
 var runGit = async ({
   cwd,
   base,
+  limit,
   args
 }) => {
   try {
-    const { stdout } = await execFileAsync("git", args, {
-      cwd,
-      maxBuffer: Number.POSITIVE_INFINITY
-    });
+    const { stdout } = await execFileWithin({ file: "git", args, cwd, limit });
     return stdout;
   } catch (error2) {
+    if (error2 instanceof TimeoutError) {
+      throw new CliError(
+        `\u6BD4\u3079\u308B\u57FA\u6E96 ${base} \u304B\u3089\u5909\u308F\u3063\u305F\u30D5\u30A1\u30A4\u30EB\u3092\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093\u3002${error2.message}\u3002`
+      );
+    }
     if (errorCodeOf(error2) === "ENOENT") {
       throw unresolvableBase({ base, reason: "git \u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093" });
     }
@@ -102882,17 +103035,19 @@ var splitPaths = (output) => {
 var changedPathsSince = async ({
   cwd,
   base,
-  indexDir
+  indexDir,
+  limit
 }) => {
   if (base.startsWith("-")) {
     throw unresolvableBase({ base, reason: "ref \u304C - \u3067\u59CB\u307E\u3063\u3066\u3044\u307E\u3059" });
   }
-  const top = (await runGit({ cwd, base, args: ["rev-parse", "--show-toplevel"] })).trim();
-  const mergeBase = (await runGit({ cwd: top, base, args: ["merge-base", base, "HEAD"] })).trim();
+  const top = (await runGit({ cwd, base, limit, args: ["rev-parse", "--show-toplevel"] })).trim();
+  const mergeBase = (await runGit({ cwd: top, base, limit, args: ["merge-base", base, "HEAD"] })).trim();
   const changed = splitPaths(
     await runGit({
       cwd: top,
       base,
+      limit,
       args: ["diff", "--name-only", "-z", mergeBase, "--"]
     })
   );
@@ -102900,6 +103055,7 @@ var changedPathsSince = async ({
     await runGit({
       cwd: top,
       base,
+      limit,
       args: ["ls-files", "--others", "--exclude-standard", "-z"]
     })
   );
@@ -103531,7 +103687,8 @@ var checkIndexFile = async ({
   const changedPaths = base === void 0 ? void 0 : await changedPathsSince({
     cwd: loaded.dir,
     base,
-    indexDir: read.indexDir
+    indexDir: read.indexDir,
+    limit: configLimit({ config: loaded.config, name: "commandSec" })
   });
   return checkIndex({
     index: read.raw,
@@ -103558,7 +103715,12 @@ var readExtensionDirective = async ({
   const bundled = await bundleModule({
     entry: path,
     baseDir: loaded.dir,
-    deps: { build: build3 }
+    deps: {
+      fetchText: createFetchText(
+        configLimit({ config: loaded.config, name: "moduleSec" })
+      ),
+      build: build3
+    }
   });
   if ("error" in bundled) {
     return {
@@ -104911,7 +105073,12 @@ var registerConfigExtensions = async (loaded) => {
     const bundled = await bundleModule({
       entry: path,
       baseDir: loaded.dir,
-      deps: { build: build4 }
+      deps: {
+        fetchText: createFetchText(
+          configLimit({ config: loaded.config, name: "moduleSec" })
+        ),
+        build: build4
+      }
     });
     if ("error" in bundled) {
       warnings.push(
@@ -105769,7 +105936,9 @@ var exportDocument = async ({
   const path = normalizePath(toPosix5(relative10(loaded.dir, docFile)));
   const outFile = out ? resolve13(cwd, out) : join9(dirname10(docFile), `${basename8(docFile, extname6(docFile))}.html`);
   const display = out ?? toPosix5(relative10(cwd, outFile));
-  const fetchText = cacheFetchText();
+  const fetchText = cacheFetchText(
+    createFetchText(configLimit({ config: loaded.config, name: "moduleSec" }))
+  );
   const hide2 = keepTraces !== true;
   const { payload, embeds, themeCss, warnings } = await prepareEmbeds({
     loaded,
@@ -105896,7 +106065,9 @@ var buildSite = async ({
   const entry = chooseEntry({ build: build6, first, included, warnings });
   warnings.push(...glossaryWarnings({ build: build6, included }));
   const out = resolve14(loaded.dir, build6.out);
-  const fetchText = cacheFetchText();
+  const fetchText = cacheFetchText(
+    createFetchText(configLimit({ config: loaded.config, name: "moduleSec" }))
+  );
   const {
     payload,
     embeds,
@@ -107360,10 +107531,8 @@ var changelogRows = ({
 };
 
 // src/cli/migrations.ts
-import { execFile as execFile2 } from "node:child_process";
 import { readdir as readdir2, readFile as readFile17, stat as stat8, writeFile as writeFile6 } from "node:fs/promises";
 import { dirname as dirname14, isAbsolute as isAbsolute7, join as join16, relative as relative13, resolve as resolve16 } from "node:path";
-import { promisify as promisify2 } from "node:util";
 import {
   isMap as isMap2,
   isScalar as isScalar2,
@@ -107378,7 +107547,6 @@ var MIGRATIONS_DIR = {
   noSteps: "no-steps.yaml"
 };
 var SCRIPT_EXTENSIONS = [".js", ".mjs"];
-var execFileAsync2 = promisify2(execFile2);
 var STEP_KEYS2 = {
   rename_key: ["file", "from", "to"],
   set_default: ["file", "key", "value", "ask"],
@@ -107826,13 +107994,17 @@ var runCallStep = async ({
 }) => {
   const script = resolve16(version2.dir, step2.script);
   try {
-    const { stdout } = await execFileAsync2(
-      process.execPath,
-      [script, "--config", target.configPath],
-      { cwd: dirname14(target.configPath) }
-    );
+    const { stdout } = await execFileWithin({
+      file: process.execPath,
+      args: [script, "--config", target.configPath],
+      cwd: dirname14(target.configPath),
+      limit: target.commandLimit
+    });
     return outputLines(stdout);
   } catch (error2) {
+    if (error2 instanceof TimeoutError) {
+      throw new Error(`\u30B9\u30AF\u30EA\u30D7\u30C8 ${step2.script} \u304C ${error2.message}`);
+    }
     onStderr(isRecord(error2) ? outputLines(error2["stderr"]) : []);
     const code2 = isRecord(error2) && typeof error2["code"] === "number" ? `\u7D42\u4E86\u30B3\u30FC\u30C9 ${String(error2["code"])} \u3067\u7D42\u308F\u308A\u307E\u3057\u305F` : reasonOf5(error2);
     throw new Error(`\u30B9\u30AF\u30EA\u30D7\u30C8 ${step2.script} \u304C${code2}`);
@@ -108061,7 +108233,8 @@ var existingIndex = async ({
 };
 var createTarget = async ({
   configPath,
-  raw
+  raw,
+  commandLimit
 }) => {
   const dir = dirname15(configPath);
   const file = basename9(configPath);
@@ -108076,8 +108249,22 @@ var createTarget = async ({
         ...await collectScriptDocuments({ dir, raw })
       ])
     ],
-    answers: /* @__PURE__ */ new Map()
+    answers: /* @__PURE__ */ new Map(),
+    commandLimit
   };
+};
+var stepCommandLimit = async ({
+  configPath,
+  raw,
+  settings
+}) => {
+  const { config: config3 } = settings ? validateConfig({ raw, file: basename9(configPath) }) : await readLayeredConfig({
+    cwd: dirname15(configPath),
+    explicit: configPath,
+    purpose: "export",
+    keepInvalid: true
+  });
+  return configLimit({ config: config3, name: "commandSec" });
 };
 var printPlan = async ({
   versions,
@@ -108312,7 +108499,18 @@ var runUpgrade = async ({
     to: target
   });
   const versions = options.settings ? settingsVersions(loadedVersions) : loadedVersions;
-  const migrationTarget = options.settings ? { configPath, indexPath: void 0, documents: [], answers: /* @__PURE__ */ new Map() } : await createTarget({ configPath, raw: loaded.raw });
+  const commandLimit = await stepCommandLimit({
+    configPath,
+    raw: loaded.raw,
+    settings: options.settings
+  });
+  const migrationTarget = options.settings ? {
+    configPath,
+    indexPath: void 0,
+    documents: [],
+    answers: /* @__PURE__ */ new Map(),
+    commandLimit
+  } : await createTarget({ configPath, raw: loaded.raw, commandLimit });
   await printPlan({
     versions,
     packageDir: options.packageDir,

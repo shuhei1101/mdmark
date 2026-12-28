@@ -1,6 +1,11 @@
 import type { MapKind, MapLine, ResolvedMapConfig } from "./map/spec.ts";
 /** 利用側が `config` に指定する設定。他のキーを持っていても読み込まない */
 export type MdmarkConfig = {
+    /** 待ちの上限の秒数。`moduleSec` はモジュール 1 つの読み込みの上限。範囲外の値も受けて `resolveConfig` が既定にするため、型は `unknown`。`commandSec` は CLI のみが読み込む */
+    timeouts?: {
+        moduleSec?: unknown;
+        commandSec?: unknown;
+    };
     /** 機能のオン・オフの既定 */
     features?: Record<string, boolean>;
     /** マーカーの名前からモジュールの URL を参照する対応表 */
@@ -106,6 +111,10 @@ export type LibraryEntry = {
 };
 /** 全てのキーに値を持つ、内部で使用する設定 */
 export type ResolvedConfig = {
+    /** 設定の `timeouts.moduleSec` が 1〜3600 の整数ならその値、それ以外は `undefined`（ページ全体の既定か 60 秒を使用する） */
+    timeouts: {
+        moduleSec: number | undefined;
+    };
     /** 機能のオン・オフ（キーはこのバージョンが知っている機能だけ） */
     features: Record<string, boolean>;
     /** 既定の対応表に設定の `libraries` を重ねたもの */

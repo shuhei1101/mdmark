@@ -1,5 +1,6 @@
 import type { ResolvedConfig, TooltipPlacement } from "./config.ts";
 import type { SyntaxImport } from "./highlight.ts";
+import { type TimeoutLimit } from "./shared/timeout.logic.ts";
 /** `import()` で読み込んだ mermaid の ES モジュールが既定のエクスポートで持つ構造 */
 export type MermaidModule = {
     /** ページの中で 1 つの mermaid の設定を置き換える */
@@ -52,7 +53,7 @@ export declare const drawMermaidDiagram: ({ mermaid, source, root, scope, config
     error: string;
 }>;
 /** `root` の中の mermaid のコードブロックを読み込み中のブロックに替えて mermaid を読み込み、図の枠に置き換えて図の操作を付ける。配色の明暗が変わったら再描画する */
-export declare const attachMermaid: ({ root, scope, config, mountId, isCurrent, modules, placement, heights, importModule, }: {
+export declare const attachMermaid: ({ root, scope, config, mountId, isCurrent, modules, limit, placement, heights, importModule, }: {
     root: HTMLElement;
     scope: HTMLElement;
     config: ResolvedConfig;
@@ -62,6 +63,8 @@ export declare const attachMermaid: ({ root, scope, config, mountId, isCurrent, 
         default?: unknown;
     }>>;
     placement: TooltipPlacement;
+    /** mermaid のモジュールの読み込みの上限 */
+    limit: TimeoutLimit;
     /** 図の高さの記録（`attachDiagrams` の `heights` に指定する） */
     heights?: Map<string, number>;
     importModule?: SyntaxImport;

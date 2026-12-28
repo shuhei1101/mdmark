@@ -16,6 +16,7 @@ export type { MdmarkReferences } from "./knowledge/references.ts";
 export { collectReferences } from "./knowledge/references.ts";
 export type { FigureToMarkdown, MdmarkFigure, PureMarkdownOptions, PureMarkdownResult, } from "./markdown/pure-markdown.ts";
 export { toPureMarkdown } from "./markdown/pure-markdown.ts";
+export { setDefaultTimeouts } from "./module-limit.ts";
 export type { MdmarkColumnsChange, MdmarkRendered, MountHandle, MountOptions, RenderForMountOptions, } from "./mount.ts";
 export { mount, renderForMount } from "./mount.ts";
 export { mountComments, mountView } from "./mount-parts.ts";

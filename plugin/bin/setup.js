@@ -15546,6 +15546,34 @@ var mdmark_config_schema_default = {
           type: "string"
         }
       }
+    },
+    timeouts: {
+      title: "\u5F85\u3061\u306E\u4E0A\u9650",
+      description: "\u5FDC\u7B54\u3084\u5B8C\u4E86\u3092\u5F85\u3064\u4E0A\u9650\u306E\u79D2\u6570\u3002",
+      type: "object",
+      properties: {
+        moduleSec: {
+          title: "\u30E2\u30B8\u30E5\u30FC\u30EB\u306E\u5FDC\u7B54\u3092\u5F85\u3064\u4E0A\u9650",
+          description: "\u5916\u90E8\u30E9\u30A4\u30D6\u30E9\u30EA\u30FB\u62E1\u5F35\u30FB\u8272\u5206\u3051\u30FBmermaid\u30FB\u5909\u63DB\u306E\u30E9\u30A4\u30D6\u30E9\u30EA\u30FB\u30A2\u30A4\u30B3\u30F3\u30FB\u90E8\u54C1\u306E\u30E2\u30B8\u30E5\u30FC\u30EB 1 \u3064\u306E\u8AAD\u307F\u8FBC\u307F\u3092\u5F85\u3064\u4E0A\u9650\u306E\u79D2\u6570\u3002\u4E0A\u9650\u3092\u8D85\u3048\u305F\u30E2\u30B8\u30E5\u30FC\u30EB\u306F\u3001\u8AAD\u307F\u8FBC\u3081\u306A\u3044\u30E2\u30B8\u30E5\u30FC\u30EB\u3068\u540C\u3058\u6271\u3044\u306B\u3059\u308B\u3002`mount` \u306F\u307B\u304B\u306E\u5024\u3092\u7121\u8996\u3057\u3066\u65E2\u5B9A\u3092\u9069\u7528\u3057\u3001CLI \u306F\u307B\u304B\u306E\u5024\u3092\u8A2D\u5B9A\u30D5\u30A1\u30A4\u30EB\u306E\u8AA4\u308A\u306B\u3059\u308B\u3002",
+          type: "integer",
+          minimum: 1,
+          maximum: 3600,
+          default: 60
+        },
+        commandSec: {
+          title: "\u5916\u90E8\u306E\u30B3\u30DE\u30F3\u30C9\u306E\u5B8C\u4E86\u3092\u5F85\u3064\u4E0A\u9650",
+          description: "CLI \u304C\u8D77\u52D5\u3059\u308B\u5B50\u30D7\u30ED\u30BB\u30B9 1 \u3064\uFF08`check --base` \u306E git \u3068\u3001`upgrade` \u306E\u79FB\u884C\u306E\u624B\u9806\u306E\u30B9\u30AF\u30EA\u30D7\u30C8\uFF09\u306E\u5B8C\u4E86\u3092\u5F85\u3064\u4E0A\u9650\u306E\u79D2\u6570\u3002\u4E0A\u9650\u3092\u8D85\u3048\u305F\u5B50\u30D7\u30ED\u30BB\u30B9\u306F\u5F37\u5236\u7D42\u4E86\u3057\u3001CLI \u306E\u30B3\u30DE\u30F3\u30C9\u3092\u5931\u6557\u306B\u3059\u308B\u3002`mount` \u306F\u4F7F\u7528\u3057\u306A\u3044\u3002",
+          type: "integer",
+          minimum: 1,
+          maximum: 3600,
+          default: 600
+        }
+      },
+      examples: [
+        {
+          moduleSec: 120
+        }
+      ]
     }
   },
   additionalProperties: true
@@ -15609,6 +15637,58 @@ var mdmark_settings_schema_default = {
           pattern: "^[A-Za-z0-9_-]+$",
           default: "mdmark-mcp",
           examples: ["mdmark-mcp"]
+        },
+        timeouts: {
+          title: "\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u306E\u5F85\u3061\u306E\u4E0A\u9650",
+          description: "\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u306E\u8D77\u52D5\u3068\u78BA\u8A8D\u3067\u5F85\u3064\u4E0A\u9650\u306E\u79D2\u6570\u3002",
+          type: "object",
+          properties: {
+            startSec: {
+              title: "\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u306E\u5F85\u3061\u53D7\u3051\u3092\u5F85\u3064\u4E0A\u9650",
+              description: "`/mdmark:global-setup` \u304C\u8D77\u52D5\u3057\u305F\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\uFF08`mdmark serve`\uFF09\u306E\u5F85\u3061\u53D7\u3051\u3092\u5F85\u3064\u4E0A\u9650\u306E\u79D2\u6570\u3002\u74B0\u5883\u5909\u6570 `MDMARK_START_TIMEOUT_SEC` \u304C\u3042\u308C\u3070\u3001\u305D\u306E\u5024\u3092\u512A\u5148\u3059\u308B\u3002",
+              type: "integer",
+              minimum: 1,
+              maximum: 3600,
+              default: 240
+            },
+            portReleaseSec: {
+              title: "\u505C\u6B62\u3057\u305F\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u306E\u30DD\u30FC\u30C8\u306E\u89E3\u653E\u3092\u5F85\u3064\u4E0A\u9650",
+              description: "\u8D77\u52D5\u306E\u65B9\u6CD5\u3092\u79FB\u3059\u969B\u306B\u505C\u6B62\u3057\u305F\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u306E\u30DD\u30FC\u30C8\u304C\u3001\u89E3\u653E\u3055\u308C\u308B\u307E\u3067\u5F85\u3064\u4E0A\u9650\u306E\u79D2\u6570\u3002",
+              type: "integer",
+              minimum: 1,
+              maximum: 3600,
+              default: 10
+            },
+            connectSec: {
+              title: "\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u306E\u30DD\u30FC\u30C8\u3078\u306E\u63A5\u7D9A\u3092\u5F85\u3064\u4E0A\u9650",
+              description: "\u30DD\u30FC\u30C8\u304C\u5F85\u3061\u53D7\u3051\u3066\u3044\u308B\u304B\u3092\u78BA\u8A8D\u3059\u308B TCP \u306E\u63A5\u7D9A 1 \u56DE\u3092\u5F85\u3064\u4E0A\u9650\u306E\u79D2\u6570\u3002",
+              type: "integer",
+              minimum: 1,
+              maximum: 3600,
+              default: 10
+            },
+            commandSec: {
+              title: "systemctl\u30FBtmux \u306E\u5B8C\u4E86\u3092\u5F85\u3064\u4E0A\u9650",
+              description: "`systemctl`\u30FB`journalctl`\u30FB`tmux` 1 \u56DE\u306E\u5B8C\u4E86\u3092\u5F85\u3064\u4E0A\u9650\u306E\u79D2\u6570\u3002\u4E0A\u9650\u3092\u8D85\u3048\u305F\u30B3\u30DE\u30F3\u30C9\u306F\u5F37\u5236\u7D42\u4E86\u3057\u3001\u5931\u6557\u3057\u305F\u5834\u5408\u3068\u540C\u3058\u6271\u3044\u306B\u3059\u308B\u3002",
+              type: "integer",
+              minimum: 1,
+              maximum: 3600,
+              default: 10
+            },
+            responseSec: {
+              title: "\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u306E\u5FDC\u7B54\u3092\u5F85\u3064\u4E0A\u9650",
+              description: "\u8D77\u52D5\u306E\u78BA\u8A8D\u3067\u3001\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u3078\u306E\u63A5\u7D9A\u304B\u3089 `tools/list` \u306E\u5FDC\u7B54\u307E\u3067\u3092\u5F85\u3064\u4E0A\u9650\u306E\u79D2\u6570\u3002",
+              type: "integer",
+              minimum: 1,
+              maximum: 3600,
+              default: 60
+            }
+          },
+          examples: [
+            {
+              startSec: 300
+            }
+          ]
         }
       }
     }
@@ -16055,6 +16135,45 @@ var validateAliasRows = ({
   };
 };
 
+// src/shared/timeout.logic.ts
+var TIMEOUT_RANGE_SEC = { min: 1, max: 3600 };
+var DEFAULT_TIMEOUTS_SEC = { moduleSec: 60, commandSec: 600 };
+var isTimeoutSec = (value) => typeof value === "number" && Number.isInteger(value) && value >= TIMEOUT_RANGE_SEC.min && value <= TIMEOUT_RANGE_SEC.max;
+var timeoutMessage = ({
+  limit,
+  event = "\u5FDC\u7B54\u304C\u3042\u308A\u307E\u305B\u3093"
+}) => {
+  const before = /^[A-Za-z0-9]/.test(limit.key) ? " " : "";
+  const after = /[A-Za-z0-9]$/.test(limit.key) ? " " : "";
+  return `${String(limit.sec)} \u79D2\u4EE5\u5185\u306B${event}\u3067\u3057\u305F\u3002\u5F85\u3064\u6642\u9593\u306F${before}${limit.key}${after}\u3067\u5909\u66F4\u3067\u304D\u307E\u3059`;
+};
+var TimeoutError = class extends Error {
+  name = "TimeoutError";
+  /** 超えた上限 */
+  limit;
+  constructor({
+    limit,
+    event
+  }) {
+    super(timeoutMessage({ limit, event }));
+    this.limit = limit;
+  }
+};
+var withTimeout = ({
+  run,
+  limit,
+  event
+}) => new Promise((...[resolve2, reject]) => {
+  const timer = setTimeout(() => {
+    reject(new TimeoutError({ limit, event }));
+  }, limit.sec * 1e3);
+  new Promise((start) => {
+    start(run());
+  }).finally(() => {
+    clearTimeout(timer);
+  }).then(resolve2, reject);
+});
+
 // src/syntax-definitions.ts
 var FEATURE_DEFINITIONS = {
   print: {
@@ -16285,7 +16404,8 @@ var MDMARK_CONFIG_KEY_SET = {
   labels: true,
   "html-scripts": true,
   mermaid: true,
-  map: true
+  map: true,
+  timeouts: true
 };
 var MDMARK_CONFIG_KEYS = Object.keys(MDMARK_CONFIG_KEY_SET).filter(
   (key) => Object.hasOwn(MDMARK_CONFIG_KEY_SET, key)
@@ -16947,6 +17067,39 @@ var validateCheck = ({
   }
   return { ...value, ignore };
 };
+var TIMEOUT_RANGE_TEXT = `${String(TIMEOUT_RANGE_SEC.min)}\u301C${String(TIMEOUT_RANGE_SEC.max)}`;
+var validateTimeoutValues = ({
+  value,
+  where,
+  keys,
+  file,
+  issues
+}) => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where,
+        message: `\`${where}\` \u306F\u5F85\u3061\u306E\u4E0A\u9650\u306E\u30AD\u30FC\u3068\u79D2\u6570\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+      })
+    );
+    return void 0;
+  }
+  const valid = { ...value };
+  for (const key of keys) {
+    if (value[key] !== void 0 && !isTimeoutSec(value[key])) {
+      issues.push(
+        schemaIssue({
+          file,
+          where: `${where}.${key}`,
+          message: `\`${where}.${key}\` \u306F ${TIMEOUT_RANGE_TEXT} \u306E\u6574\u6570\u306E\u79D2\u6570\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        })
+      );
+      Reflect.deleteProperty(valid, key);
+    }
+  }
+  return valid;
+};
 var CONFIG_KEY_VALIDATORS = [
   ["features", validateFeatures],
   ["libraries", validateLibraries],
@@ -17006,6 +17159,16 @@ var CONFIG_KEY_VALIDATORS = [
   ["code", kept(isValidCode)],
   ["table", kept(isValidTable)],
   ["map", kept(isValidMap)],
+  [
+    "timeouts",
+    replaced(
+      (args) => validateTimeoutValues({
+        ...args,
+        where: "timeouts",
+        keys: Object.keys(DEFAULT_TIMEOUTS_SEC)
+      })
+    )
+  ],
   ["aliases", validateAliases],
   ["check", replaced(validateCheck)]
 ];
@@ -17021,6 +17184,13 @@ var resolveSettingsPath = ({
   return join(base, "mdmark", SETTINGS_FILE);
 };
 var TMUX_SESSION_PATTERN = /^[A-Za-z0-9_-]+$/;
+var SERVE_TIMEOUT_KEYS = {
+  startSec: true,
+  portReleaseSec: true,
+  connectSec: true,
+  commandSec: true,
+  responseSec: true
+};
 var validateServeKeys = ({
   raw,
   file
@@ -17037,17 +17207,27 @@ var validateServeKeys = ({
       })
     ];
   }
+  const issues = [];
   const session = raw["serve"]["tmuxSession"];
   if (session !== void 0 && (typeof session !== "string" || !TMUX_SESSION_PATTERN.test(session))) {
-    return [
+    issues.push(
       schemaIssue({
         file,
         where: "serve.tmuxSession",
         message: "`serve.tmuxSession` \u306F\u82F1\u6570\u5B57\u30FB`_`\u30FB`-` \u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
       })
-    ];
+    );
   }
-  return [];
+  if (raw["serve"]["timeouts"] !== void 0) {
+    validateTimeoutValues({
+      value: raw["serve"]["timeouts"],
+      where: "serve.timeouts",
+      keys: Object.keys(SERVE_TIMEOUT_KEYS),
+      file,
+      issues
+    });
+  }
+  return issues;
 };
 var validateSettingsKeys = ({
   raw,
@@ -17062,15 +17242,15 @@ var validateSettingsKeys = ({
   }
   if (!isRecord(raw["config"])) {
     return [
-      ...serveIssues,
       schemaIssue({
         file,
         where: "config",
         message: "`config` \u306F `cascade`\u30FB`applyToExport` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      })
+      }),
+      ...serveIssues
     ];
   }
-  const issues = [...serveIssues];
+  const issues = [];
   for (const key of ["cascade", "applyToExport"]) {
     const value = raw["config"][key];
     if (value !== void 0 && typeof value !== "boolean") {
@@ -17083,32 +17263,32 @@ var validateSettingsKeys = ({
       );
     }
   }
-  return issues;
+  return [...issues, ...serveIssues];
 };
 
 // src/plugin/port.ts
 import { connect } from "node:net";
-var CONNECT_TIMEOUT_MS = 1e3;
 var PROBE_HOST = "127.0.0.1";
-var isPortListening = ({
+var probePort = ({
   port,
   timeoutMs
 }) => new Promise((resolve2) => {
   const socket = connect({ host: PROBE_HOST, port });
-  const finish = (listening) => {
+  const finish = (result) => {
     socket.destroy();
-    resolve2(listening);
+    resolve2(result);
   };
-  socket.setTimeout(timeoutMs, () => {
-    finish(false);
+  socket.setTimeout(Math.max(1, timeoutMs), () => {
+    finish("timed_out");
   });
   socket.once("connect", () => {
-    finish(true);
+    finish("listening");
   });
   socket.once("error", () => {
-    finish(false);
+    finish("refused");
   });
 });
+var isPortListening = async (options) => await probePort(options) === "listening";
 var PORT_ENV = "MDMARK_PORT";
 var DEFAULT_PORT = 8782;
 var INVALID_PORT_MESSAGE = "MDMARK_PORT \u306E\u5024 {value} \u306F\u30DD\u30FC\u30C8\u306B\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u30021\u301C65535 \u306E\u6574\u6570\u3092\u8A2D\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
@@ -17185,6 +17365,27 @@ var readUnitName = (settings) => {
 var readLauncherSetting = (settings) => {
   const value = readServeValue({ settings, key: "launcher" });
   return value === "systemd" || value === "tmux" ? value : "auto";
+};
+var DEFAULT_SERVE_TIMEOUTS = {
+  startSec: 240,
+  portReleaseSec: 10,
+  connectSec: 10,
+  commandSec: 10,
+  responseSec: 60
+};
+var readServeTimeouts = (settings) => {
+  const timeouts = readServeValue({ settings, key: "timeouts" });
+  const secOf = (key) => {
+    const value = isRecord(timeouts) ? timeouts[key] : void 0;
+    return isTimeoutSec(value) ? value : DEFAULT_SERVE_TIMEOUTS[key];
+  };
+  return {
+    startSec: secOf("startSec"),
+    portReleaseSec: secOf("portReleaseSec"),
+    connectSec: secOf("connectSec"),
+    commandSec: secOf("commandSec"),
+    responseSec: secOf("responseSec")
+  };
 };
 var resolveUnitPath = ({
   env,
@@ -40987,7 +41188,8 @@ var buildUnitPathEnv = ({
 };
 var readUnitState = async ({
   run,
-  unit
+  unit,
+  timeoutMs
 }) => {
   const { stdout } = await run({
     command: "systemctl",
@@ -41005,7 +41207,8 @@ var readUnitState = async ({
       "-p",
       "UnitFileState",
       `${unit}.service`
-    ]
+    ],
+    ...timeoutMs === void 0 ? {} : { timeoutMs }
   });
   const values = new Map(
     stdout.split("\n").filter((line) => line.includes("=")).map((line) => {
@@ -41027,10 +41230,12 @@ var hasUnitExited = (state) => state.nRestarts >= 1 || state.subState === "auto-
 var hasTmux = async (run) => (await run({ command: "tmux", args: ["-V"] })).code === 0;
 var hasSession = async ({
   run,
-  session
+  session,
+  timeoutMs
 }) => (await run({
   command: "tmux",
-  args: ["has-session", "-t", `=${session}`]
+  args: ["has-session", "-t", `=${session}`],
+  ...timeoutMs === void 0 ? {} : { timeoutMs }
 })).code === 0;
 var settingsStatus = ({
   paths,
@@ -41087,7 +41292,7 @@ var readTerminalStatus = async ({
       unit_enabled: unitState?.enabled === true,
       listening: await isPortListening({
         port: paths.port,
-        timeoutMs: CONNECT_TIMEOUT_MS
+        timeoutMs: readServeTimeouts(settings?.raw).connectSec * 1e3
       })
     },
     tmux: { available },
@@ -41101,9 +41306,7 @@ var readTerminalStatus = async ({
 };
 
 // src/plugin/setup/server.ts
-var START_TIMEOUT_SEC = 120;
 var POLL_INTERVAL_MS = 1e3;
-var PORT_RELEASE_TIMEOUT_SEC = 10;
 var LOG_TAIL_LINES = 20;
 var quote = (value) => `'${value.replaceAll("'", "'\\''")}'`;
 var buildTmuxArgs = ({
@@ -41131,16 +41334,22 @@ var buildTmuxArgs = ({
   `${command} 2>&1 | tee -a ${quote(logPath)}`
 ];
 var listToolNames = async ({
-  port
+  port,
+  limit
 }) => {
   const client = new Client({ name: "mdmark-setup", version: "0.0.0" });
   const transport = new StreamableHTTPClientTransport(
     new URL(`http://127.0.0.1:${String(port)}/mcp`)
   );
-  await client.connect(transport);
   try {
-    const { tools } = await client.listTools();
-    return tools.map((tool) => tool.name);
+    return await withTimeout({
+      run: async () => {
+        await client.connect(transport);
+        const { tools } = await client.listTools();
+        return tools.map((tool) => tool.name);
+      },
+      limit
+    });
   } finally {
     await client.close();
   }
@@ -41189,17 +41398,23 @@ var isExecutable = (file) => {
     return false;
   }
 };
-var readTimeoutSec = (env) => {
+var resolveStartLimit = ({
+  env,
+  timeouts
+}) => {
   const value = env["MDMARK_START_TIMEOUT_SEC"];
   if (value === void 0 || value === "") {
-    return START_TIMEOUT_SEC;
+    return {
+      sec: timeouts.startSec,
+      key: "\u7AEF\u672B\u306E\u8A2D\u5B9A serve.timeouts.startSec"
+    };
   }
   if (!/^\d+$/.test(value)) {
     throw new SetupError({
       message: `MDMARK_START_TIMEOUT_SEC \u306E\u5024 ${value} \u306F 0 \u4EE5\u4E0A\u306E\u6574\u6570\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
     });
   }
-  return Number(value);
+  return { sec: Number(value), key: "\u74B0\u5883\u5909\u6570 MDMARK_START_TIMEOUT_SEC" };
 };
 var portInUse = ({
   port,
@@ -41229,40 +41444,51 @@ var resolveLauncher2 = ({
 };
 var waitForListening = async ({
   timeoutSec,
+  connectSec,
   hasExited,
   port,
   sleep: sleep2
 }) => {
   const deadline = Date.now() + timeoutSec * 1e3;
-  for (; ; ) {
-    if (await hasExited()) {
-      return "exited";
+  const remaining = () => deadline - Date.now();
+  while (remaining() > 0) {
+    if (await hasExited(Math.max(1, remaining()))) {
+      return remaining() > 0 ? "exited" : "timed_out";
     }
     if (await isPortListening({
       port,
-      timeoutMs: CONNECT_TIMEOUT_MS
+      timeoutMs: Math.min(connectSec * 1e3, remaining())
     })) {
       return "listening";
     }
-    if (Date.now() >= deadline) {
-      return "timed_out";
-    }
-    await sleep2(POLL_INTERVAL_MS);
+    await sleep2(Math.max(0, Math.min(POLL_INTERVAL_MS, remaining())));
   }
+  return "timed_out";
 };
 var waitForPortReleased = async ({
   port,
+  timeouts,
   sleep: sleep2
 }) => {
-  const deadline = Date.now() + PORT_RELEASE_TIMEOUT_SEC * 1e3;
-  while (await isPortListening({ port, timeoutMs: CONNECT_TIMEOUT_MS })) {
+  const limit = {
+    sec: timeouts.portReleaseSec,
+    key: "\u7AEF\u672B\u306E\u8A2D\u5B9A serve.timeouts.portReleaseSec"
+  };
+  const deadline = Date.now() + limit.sec * 1e3;
+  while (await probePort({
+    port,
+    timeoutMs: Math.min(timeouts.connectSec * 1e3, deadline - Date.now())
+  }) !== "refused") {
     if (Date.now() >= deadline) {
       throw portInUse({
         port,
-        detail: `\u6B62\u3081\u305F\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u306E\u5F85\u3061\u53D7\u3051\u304C ${String(PORT_RELEASE_TIMEOUT_SEC)} \u79D2\u306E\u9593\u306B\u89E3\u653E\u3055\u308C\u307E\u305B\u3093`
+        detail: timeoutMessage({
+          limit,
+          event: "\u505C\u6B62\u3057\u305F\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u306E\u5F85\u3061\u53D7\u3051\u304C\u89E3\u653E\u3055\u308C\u307E\u305B\u3093"
+        })
       });
     }
-    await sleep2(POLL_INTERVAL_MS);
+    await sleep2(Math.max(0, Math.min(POLL_INTERVAL_MS, deadline - Date.now())));
   }
 };
 var startWithSystemd = async ({
@@ -41274,9 +41500,11 @@ var startWithSystemd = async ({
   command,
   session,
   migrate,
+  timeouts,
   writeFile: writeFile3
 }) => {
   const changes = [];
+  const limit = resolveStartLimit({ env, timeouts });
   if (await closeTmuxSession({
     paths,
     unit,
@@ -41285,7 +41513,8 @@ var startWithSystemd = async ({
     env,
     command,
     session,
-    migrate
+    migrate,
+    timeouts
   })) {
     changes.push("tmux_session_closed");
   }
@@ -41302,7 +41531,7 @@ var startWithSystemd = async ({
   const active = state.activeState === "active";
   const listening = await isPortListening({
     port: paths.port,
-    timeoutMs: CONNECT_TIMEOUT_MS
+    timeoutMs: timeouts.connectSec * 1e3
   });
   if (await isUnitRunning({
     state,
@@ -41324,8 +41553,9 @@ var startWithSystemd = async ({
   });
   const waited = await waitForListening({
     port: paths.port,
-    timeoutSec: readTimeoutSec(env),
-    hasExited: async () => hasUnitExited(await readUnitState({ run, unit })),
+    timeoutSec: limit.sec,
+    connectSec: timeouts.connectSec,
+    hasExited: async (timeoutMs) => hasUnitExited(await readUnitState({ run, unit, timeoutMs })),
     sleep: sleep2
   });
   if (waited === "listening") {
@@ -41335,7 +41565,7 @@ var startWithSystemd = async ({
       launcher: "systemd"
     };
   }
-  return await failSystemdStart({ waited, run, unit });
+  return await failSystemdStart({ waited, run, unit, limit });
 };
 var isUnitRunning = async ({
   state,
@@ -41378,19 +41608,22 @@ var closeTmuxSession = async ({
   session,
   run,
   sleep: sleep2,
-  migrate
+  migrate,
+  timeouts
 }) => {
   if (!migrate || !await hasSession({ run, session })) {
     return false;
   }
   await run({ command: "tmux", args: ["kill-session", "-t", `=${session}`] });
-  await waitForPortReleased({ port: paths.port, sleep: sleep2 });
+  await waitForPortReleased({ port: paths.port, timeouts, sleep: sleep2 });
   return true;
 };
+var startTimeoutText = (limit) => timeoutMessage({ limit, event: "\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u304C\u5F85\u3061\u53D7\u3051\u3092\u59CB\u3081\u307E\u305B\u3093" });
 var failSystemdStart = async ({
   waited,
   run,
-  unit
+  unit,
+  limit
 }) => {
   await run({
     command: "systemctl",
@@ -41405,7 +41638,7 @@ ${journal}
     });
   }
   throw new SetupError({
-    message: `\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u304C\u5F85\u3061\u53D7\u3051\u308B\u307E\u3067\u306E\u4E0A\u9650\u3092\u8D85\u3048\u305F\u305F\u3081\u3001unit ${unit} \u3092\u6B62\u3081\u307E\u3057\u305F\u3002journalctl --user -u ${unit} \u306E\u672B\u5C3E:
+    message: `${startTimeoutText(limit)}\u3002unit ${unit} \u3092\u6B62\u3081\u307E\u3057\u305F\u3002journalctl --user -u ${unit} \u306E\u672B\u5C3E:
 ${journal}
 \u53D6\u5F97\u306B\u6642\u9593\u304C\u304B\u304B\u3063\u3066\u3044\u308B\u306E\u3067\u3001\u3082\u3046\u4E00\u5EA6 /mdmark:global-setup \u3092\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002`,
     exitCode: 3
@@ -41420,10 +41653,15 @@ var startWithTmux = async ({
   command,
   env,
   unit,
-  migrate
+  migrate,
+  timeouts
 }) => {
   const changes = [];
-  const listening = () => isPortListening({ port: paths.port, timeoutMs: CONNECT_TIMEOUT_MS });
+  const limit = resolveStartLimit({ env, timeouts });
+  const listening = () => isPortListening({
+    port: paths.port,
+    timeoutMs: timeouts.connectSec * 1e3
+  });
   if (systemdAvailable) {
     const unitStep = await settleUnit({
       paths,
@@ -41434,6 +41672,7 @@ var startWithTmux = async ({
       env,
       unit,
       migrate,
+      timeouts,
       listening
     });
     if (unitStep === "running") {
@@ -41471,14 +41710,21 @@ var startWithTmux = async ({
   });
   const waited = await waitForListening({
     port: paths.port,
-    timeoutSec: readTimeoutSec(env),
-    hasExited: async () => !await hasSession({ run, session }),
+    timeoutSec: limit.sec,
+    connectSec: timeouts.connectSec,
+    hasExited: async (timeoutMs) => !await hasSession({ run, session, timeoutMs }),
     sleep: sleep2
   });
   if (waited === "listening") {
     return { result, changes, launcher: "tmux" };
   }
-  return await failTmuxStart({ waited, run, session, logPath: paths.logPath });
+  return await failTmuxStart({
+    waited,
+    run,
+    session,
+    logPath: paths.logPath,
+    limit
+  });
 };
 var settleUnit = async ({
   paths,
@@ -41486,6 +41732,7 @@ var settleUnit = async ({
   run,
   sleep: sleep2,
   migrate,
+  timeouts,
   listening
 }) => {
   const state = await readUnitState({ run, unit });
@@ -41495,7 +41742,7 @@ var settleUnit = async ({
       command: "systemctl",
       args: ["--user", "disable", "--now", unit]
     });
-    await waitForPortReleased({ port: paths.port, sleep: sleep2 });
+    await waitForPortReleased({ port: paths.port, timeouts, sleep: sleep2 });
     return "disabled";
   }
   if (!migrate && active && await listening()) {
@@ -41507,7 +41754,8 @@ var failTmuxStart = async ({
   waited,
   run,
   session,
-  logPath
+  logPath,
+  limit
 }) => {
   if (waited === "exited") {
     throw new SetupError({
@@ -41518,15 +41766,24 @@ ${await readLogTail(logPath)}
   }
   await run({ command: "tmux", args: ["kill-session", "-t", `=${session}`] });
   throw new SetupError({
-    message: `\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u304C\u5F85\u3061\u53D7\u3051\u308B\u307E\u3067\u306E\u4E0A\u9650\u3092\u8D85\u3048\u305F\u305F\u3081\u3001\u30BB\u30C3\u30B7\u30E7\u30F3 ${session} \u3092\u9589\u3058\u307E\u3057\u305F\u3002${logPath} \u306E\u672B\u5C3E:
+    message: `${startTimeoutText(limit)}\u3002\u30BB\u30C3\u30B7\u30E7\u30F3 ${session} \u3092\u9589\u3058\u307E\u3057\u305F\u3002${logPath} \u306E\u672B\u5C3E:
 ${await readLogTail(logPath)}
 \u53D6\u5F97\u306B\u6642\u9593\u304C\u304B\u304B\u3063\u3066\u3044\u308B\u306E\u3067\u3001\u3082\u3046\u4E00\u5EA6 /mdmark:global-setup \u3092\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002`,
     exitCode: 3
   });
 };
-var listServerTools = async (port) => {
+var listServerTools = async ({
+  port,
+  timeouts
+}) => {
   try {
-    return await listToolNames({ port });
+    return await listToolNames({
+      port,
+      limit: {
+        sec: timeouts.responseSec,
+        key: "\u7AEF\u672B\u306E\u8A2D\u5B9A serve.timeouts.responseSec"
+      }
+    });
   } catch (error2) {
     throw portInUse({
       port,
@@ -41550,6 +41807,7 @@ var startServer = async ({
   });
   const unit = readUnitName(settings?.raw);
   const session = readSessionName(settings?.raw);
+  const timeouts = readServeTimeouts(settings?.raw);
   const systemdAvailable = await hasSystemd(run);
   const choice = resolveLauncher2({
     argument: launcher,
@@ -41566,22 +41824,29 @@ var startServer = async ({
     session,
     command,
     migrate: choice.migrate,
+    timeouts,
     run,
     sleep: sleep2
   };
   const outcome = choice.launcher === "systemd" ? await startWithSystemd({ ...launch, writeFile: writeFile3 }) : await startWithTmux({ ...launch, systemdAvailable });
-  const tools = await listServerTools(paths.port);
-  const bySystemd = outcome.launcher === "systemd";
+  const tools = await listServerTools({ port: paths.port, timeouts });
   return {
     result: outcome.result,
     launcher: outcome.launcher,
     changes: outcome.changes,
-    unit: bySystemd ? unit : null,
-    session: bySystemd ? null : session,
     url: `http://127.0.0.1:${String(paths.port)}/mcp`,
     tools,
-    log: bySystemd ? `journalctl --user -u ${unit}` : paths.logPath,
-    stop: bySystemd ? `systemctl --user disable --now ${unit}` : `tmux kill-session -t =${session}`
+    ...outcome.launcher === "systemd" ? {
+      unit,
+      session: null,
+      log: `journalctl --user -u ${unit}`,
+      stop: `systemctl --user disable --now ${unit}`
+    } : {
+      unit: null,
+      session,
+      log: paths.logPath,
+      stop: `tmux kill-session -t =${session}`
+    }
   };
 };
 
@@ -41858,25 +42123,46 @@ var runSetup = async ({
     throw error2;
   }
 };
-var runExternal = ({ command, args }) => new Promise((resolve2) => {
-  execFile(command, args, (...[error2, stdout]) => {
-    if (error2 === null) {
-      resolve2({ code: 0, stdout });
-      return;
+var createRunExternal = ({ commandSec }) => ({ command, args, timeoutMs }) => new Promise((resolve2) => {
+  const timeout = Math.max(
+    1,
+    Math.min(commandSec * 1e3, timeoutMs ?? Number.POSITIVE_INFINITY)
+  );
+  execFile(
+    command,
+    args,
+    // SIGTERM を受け止めて終わらないコマンドも終了させる
+    { timeout, killSignal: "SIGKILL" },
+    (...[error2, stdout]) => {
+      if (error2 === null) {
+        resolve2({ code: 0, stdout });
+        return;
+      }
+      resolve2({
+        code: typeof error2.code === "number" ? error2.code : 127,
+        stdout
+      });
     }
-    resolve2({
-      code: typeof error2.code === "number" ? error2.code : 127,
-      stdout
-    });
-  });
+  );
 });
+var readCommandSec = async (env) => {
+  try {
+    const settings = await readYamlFile({
+      path: resolveSetupPaths(env).settingsPath,
+      readFile: (path) => readFile4(path, "utf8")
+    });
+    return readServeTimeouts(settings?.raw).commandSec;
+  } catch {
+    return DEFAULT_SERVE_TIMEOUTS.commandSec;
+  }
+};
 if (import.meta.main) {
   process.exitCode = await runSetup({
     argv: process.argv.slice(2),
     env: process.env,
     pluginRoot: join5(import.meta.dirname, ".."),
-    version: localVersionOf("v0.17.2+develop.1135680"),
-    run: runExternal,
+    version: localVersionOf("v0.17.2+develop.bcb7cd1"),
+    run: createRunExternal({ commandSec: await readCommandSec(process.env) }),
     stdout: (line) => {
       console.log(line);
     },
@@ -41887,6 +42173,7 @@ if (import.meta.main) {
 }
 export {
   SETUP_EXIT,
+  createRunExternal,
   runSetup
 };
 /*! Bundled license information:

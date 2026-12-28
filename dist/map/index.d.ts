@@ -1,6 +1,7 @@
 import type { ResolvedConfig } from "../config.ts";
 import type { ResolveIdLink } from "../render/sanitize.ts";
 import { type MdmarkIconNode } from "../shared/icon-node.logic.ts";
+import { type TimeoutLimit } from "../shared/timeout.logic.ts";
 import { type LocateMapItem } from "./flow-view.ts";
 import type { MapState } from "./state.ts";
 export { attachMapFlow } from "./flow-view.ts";
@@ -19,6 +20,8 @@ export type MapHooks = {
     wheelZoom?: boolean | undefined;
     /** `mount` の `icons`。まとめていない名前の図のアイコンを先にここから探す */
     icons?: Record<string, MdmarkIconNode> | undefined;
+    /** まとめていない名前のアイコンの読み込みの上限。省くと 60 秒 */
+    moduleLimit?: TimeoutLimit | undefined;
     /** `mount` が指定する図の状態の記録。省くと `attachMap` ごとに空の記録を作る */
     states?: Map<string, Partial<MapState>> | undefined;
     /** 図を描く処理が例外を投げた範囲ごとに、全ての図を付けた後に 1 回呼ぶ。省くと、付けた操作を全て解除してから最初の例外を投げ直す（map の図のカスタム要素） */

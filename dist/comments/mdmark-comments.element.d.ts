@@ -1,4 +1,5 @@
 import { type FetchHead, type ImportIconModule } from "../inline-icons.ts";
+import type { TimeoutLimit } from "../shared/timeout.logic.ts";
 import { type MdmarkComment, type MdmarkCommentDraft, type MdmarkSelectionAction } from "./spec.ts";
 /** コメントの編集のイベントの値 */
 export type MdmarkCommentEditDetail = {
@@ -24,11 +25,13 @@ type ResolvedAction = MdmarkSelectionAction & {
     svg?: string;
 };
 /** 選んだ箇所のボタンの指定ごとに、アイコンの名前を配布物にまとめたアイコン → Lucide のモジュールの順に探して svg を付け、Lucide に無い名前を返却する */
-export declare const resolveActionIcons: ({ actions, importModule, fetchHead, }: {
+export declare const resolveActionIcons: ({ actions, limit, importModule, fetchHead, }: {
     /** `checkSelectionActions` の `actions` */
     actions: Array<MdmarkSelectionAction & {
         index: number;
     }>;
+    /** アイコンの読み込みの上限 */
+    limit: TimeoutLimit;
     /** モジュールを読み込む関数（省くと `findIconNode` の既定） */
     importModule?: ImportIconModule;
     /** `HEAD` を送信する関数（省くと `findIconNode` の既定） */

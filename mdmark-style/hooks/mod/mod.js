@@ -17481,6 +17481,10 @@ var DEFAULT_PACKET_STYLE = {
   palette: "accent"
 };
 
+// src/shared/timeout.logic.ts
+var TIMEOUT_RANGE_SEC = { min: 1, max: 3600 };
+var isTimeoutSec = (value) => typeof value === "number" && Number.isInteger(value) && value >= TIMEOUT_RANGE_SEC.min && value <= TIMEOUT_RANGE_SEC.max;
+
 // schemas/marks/code.schema.json
 var code_schema_default = {
   $id: "code.schema.json",
@@ -18491,7 +18495,8 @@ var MDMARK_CONFIG_KEY_SET = {
   labels: true,
   "html-scripts": true,
   mermaid: true,
-  map: true
+  map: true,
+  timeouts: true
 };
 var MDMARK_CONFIG_KEYS = Object.keys(MDMARK_CONFIG_KEY_SET).filter(
   (key) => Object.hasOwn(MDMARK_CONFIG_KEY_SET, key)
@@ -18636,8 +18641,13 @@ var resolveConfig = ({
     colorTheme: oneOf2({ list: COLOR_THEMES, value: config2.colorTheme }) ?? DEFAULT_COLOR_THEME,
     colorScheme: oneOf2({ list: COLOR_SCHEMES, value: config2.colorScheme }) ?? DEFAULT_COLOR_SCHEME,
     labels: resolveLabels(config2.labels),
-    map: resolveMapConfig(config2.map)
+    map: resolveMapConfig(config2.map),
+    timeouts: resolveTimeouts(config2.timeouts)
   };
+};
+var resolveTimeouts = (timeouts) => {
+  const moduleSec = isRecord(timeouts) ? timeouts["moduleSec"] : void 0;
+  return { moduleSec: isTimeoutSec(moduleSec) ? moduleSec : void 0 };
 };
 var resolveCode = (code2) => ({
   wrap: code2?.wrap === true
