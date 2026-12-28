@@ -753,6 +753,7 @@ export const attachComments = async ({
     if (returnFocus) {
       focusOrigin();
     }
+    scheduleSync();
   };
 
   // ─── 入力欄 ───
@@ -912,6 +913,8 @@ export const attachComments = async ({
     }
     closeForm(true);
     closeBubble(false);
+    // 選択の中を押した場合は、選択の解除より先に吹き出しが開くため、ここで隠す
+    setButtonsHidden(true);
     const canEdit = typeof store.update === "function";
     const canRemove = typeof store.remove === "function";
     const groups = marks.groupsOf(mark);
@@ -963,6 +966,20 @@ export const attachComments = async ({
         : null;
     return mark && marks.marked.has(mark) ? mark : undefined;
   };
+  // 押し始めた時点の選択範囲。選択の中を押すと、ブラウザは click の後まで前の選択を残す
+  let pressedRange: Range | undefined;
+  const onMouseDown = (): void => {
+    pressedRange = selectedBlock(root).range?.cloneRange();
+  };
+  /** 押し始めてから、コメントを付けられる別の範囲を選んだか */
+  const isRangeChanged = (): boolean => {
+    const { range, block } = selectedBlock(root);
+    return (
+      range !== undefined &&
+      block !== undefined &&
+      !(pressedRange && sameRange({ a: pressedRange, b: range }))
+    );
+  };
   /** マーカーの文字を選ぶポインターの操作（ドラッグ・ダブルクリック）か。スクリプトの `click()` は `detail` が 0 になる */
   const isSelecting = ({
     event,
@@ -972,8 +989,8 @@ export const attachComments = async ({
     mark: HTMLElement;
   }): boolean =>
     event.detail > 0 &&
-    selectedBlock(root).block !== undefined &&
-    window.getSelection()?.containsNode(mark, true) === true;
+    window.getSelection()?.containsNode(mark, true) === true &&
+    isRangeChanged();
   const onClick = (event: MouseEvent): void => {
     const mark = markOf(event);
     if (!mark) {
@@ -1038,6 +1055,7 @@ export const attachComments = async ({
   addButton.addEventListener("click", onButtonClick);
   addButton.addEventListener("focusout", scheduleSync);
   actionRow.listen({ onAction, onFocusOut: scheduleSync });
+  root.addEventListener("mousedown", onMouseDown);
   root.addEventListener("click", onClick);
   root.addEventListener("keydown", onKeyDownMark);
   document.addEventListener("selectionchange", scheduleSync);
@@ -1110,11 +1128,30 @@ export const attachComments = async ({
   const reapplyMarks = (): void => {
     // マーカーを付け直す前に、残す吹き出しのコメントとブロックを記録する
     const kept = keptBubble();
+    const restoreRanges = captureRanges();
     applyMarks();
     if (kept) {
       rebindBubble(kept);
       actions?.sync(kept.bubble.groups());
     }
+    restoreRanges();
+    layoutOpen();
+  };
+  /** 選んだ範囲・入力欄の範囲・選択を記録し、マーカーの付け直しで文字のセクションが外れた後に戻す関数を返却する */
+  const captureRanges = (): (() => void) => {
+    const restoreSelection = captureSelection(root);
+    const nextPending = captureRange({ root, range: pending });
+    const nextQuoted = captureRange({ root, range: quoted });
+    return () => {
+      const isFormRange = open?.kind === "form" && open.range === pending;
+      pending = nextPending();
+      quoted = nextQuoted();
+      if (isFormRange && open?.kind === "form" && pending) {
+        open.range = pending;
+        highlightPending(pending);
+      }
+      restoreSelection();
+    };
   };
   /** マーカーを付け直した後も残す吹き出しの、コメントの `id`（開いているコメントが先）・マーカーを含むブロック・今の位置 */
   const keptBubble = ():
@@ -1208,22 +1245,13 @@ export const attachComments = async ({
     const kept = keptBubble();
     const restoreScroll = captureScroll(root);
     const restoreMarkFocus = captureMarkFocus();
-    const restoreSelection = captureSelection(root);
-    const nextPending = captureRange({ root, range: pending });
-    const nextQuoted = captureRange({ root, range: quoted });
+    const restoreRanges = captureRanges();
     marks.clear();
     resume = () => {
       applyMarks();
       marks.setFocused(emphasized);
       if (kept) rebindBubble(kept);
-      const isFormRange = open?.kind === "form" && open.range === pending;
-      pending = nextPending();
-      quoted = nextQuoted();
-      if (isFormRange && open?.kind === "form" && pending) {
-        open.range = pending;
-        highlightPending(pending);
-      }
-      restoreSelection();
+      restoreRanges();
       restoreMarkFocus();
       restoreScroll();
       layoutOpen();
@@ -1260,6 +1288,7 @@ export const attachComments = async ({
     }
     destroyed = true;
     cancelAnimationFrame(frame);
+    root.removeEventListener("mousedown", onMouseDown);
     root.removeEventListener("click", onClick);
     root.removeEventListener("keydown", onKeyDownMark);
     root.removeEventListener(SYNTAX_PAINT_START, onPaintStart);
