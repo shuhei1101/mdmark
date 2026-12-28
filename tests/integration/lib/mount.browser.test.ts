@@ -47901,9 +47901,16 @@ test(
       };
       await commentOn({ from: head, to: head, body: "コピーの直後" });
       // 検証: 直前の文字が、コードと段落の文字のみになる
-      const { prefix } = defined(store.saved.at(-1));
-      expect(prefix).toMatch(/を読む。\s*const a = 1;\s*$/);
-      expect(prefix).not.toMatch(/コピー|\bts\b|pie|flowchart/);
+      expect(defined(store.saved.at(-1)).prefix).toMatch(
+        /を読む。\s*const a = 1;\s*$/,
+      );
+      // 検証: どのコメントの直前の文字も、通知・言語名・元の記法・図の文字を持たない
+      expect(store.saved).toHaveLength(6);
+      for (const { quote, prefix } of store.saved) {
+        expect(prefix, quote).not.toMatch(
+          /コピー|\bts\b|pie|flowchart|受付|回答|終わり|notes|流れ|誤りのある図/,
+        );
+      }
       expectRawSourceMarks({ el, lastQuote, label: "図を描く前" });
       // 実行: 図とアイコンのモジュールの応答を返却する
       gate.open();

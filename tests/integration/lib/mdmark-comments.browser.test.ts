@@ -1012,6 +1012,12 @@ test("test_normal_when_comment_range_extended", async () => {
   );
 });
 
+/** iframe に開いたページが、配布物を読み込み終えるまでの待ちの上限（端末の負荷が高いと 1 秒を超える） */
+const FRESH_PAGE_WAIT_MS = 10_000;
+
+/** Vitest が動的な `import()` の書き換えに使用するオブジェクトの、`window` のキー */
+const VITEST_RUNNER_KEY = "__vitest_browser_runner__";
+
 /** コメントの部品のモジュールを読み込んでいない、新しいページ */
 type FreshPage = {
   window: Window & typeof globalThis;
@@ -1048,6 +1054,12 @@ const openFreshPage = async ({
   } = unchecked(must({ value: frame.contentWindow, what: "iframe" }));
   const errors = vi.spyOn(opened.console, "error").mockImplementation(() => {});
   opened.mdmarkWait = wait;
+  // Vitest は、配る JS の動的な import() を、テストのページの window に入れたオブジェクトの呼び出しに書き換える
+  Reflect.set(
+    opened,
+    VITEST_RUNNER_KEY,
+    Reflect.get(window, VITEST_RUNNER_KEY),
+  );
   const script = opened.document.createElement("script");
   script.type = "module";
   script.textContent = `
@@ -1059,8 +1071,9 @@ const openFreshPage = async ({
     window.mdmarkMount = mdmark.mount;
   `;
   opened.document.head.append(script);
-  const mount = await vi.waitFor(() =>
-    must({ value: opened.mdmarkMount, what: "配布物" }),
+  const mount = await vi.waitFor(
+    () => must({ value: opened.mdmarkMount, what: "配布物" }),
+    { timeout: FRESH_PAGE_WAIT_MS },
   );
   return {
     window: opened,

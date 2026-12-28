@@ -64,18 +64,18 @@ export const selectBetween = ({
     ?.setBaseAndExtent(start.node, start.offset, end.node, end.offset);
 };
 
-/** 画面に出ているコメントのボタン（コメントを付けられる要素が 2 つ以上あるページでも、出ているものを返却する） */
-export const shownCommentButton = (): HTMLElement | undefined =>
-  [...document.querySelectorAll<HTMLElement>(".mdmark-comment-add")].find(
+/** 画面に出ているコメントのボタン（コメントを付けられる要素が 2 つ以上あるページでは、全ての要素のもの） */
+export const shownCommentButtons = (): HTMLElement[] =>
+  [...document.querySelectorAll<HTMLElement>(".mdmark-comment-add")].filter(
     (button) => !button.hidden,
   );
 
-/** コメントのボタンが出るまで待って返却する */
+/** コメントのボタンがちょうど 1 つ出るまで待って返却する */
 export const waitCommentButton = (): Promise<HTMLElement> =>
   vi.waitFor(() => {
-    const button = shownCommentButton();
-    if (!button) {
-      throw new Error("コメントのボタンが出ない");
+    const [button, ...others] = shownCommentButtons();
+    if (!button || others.length > 0) {
+      throw new Error("コメントのボタンが 1 つ出ていない");
     }
     return button;
   });
@@ -83,7 +83,7 @@ export const waitCommentButton = (): Promise<HTMLElement> =>
 /** 選びの受け取りが動き終わるのを待ち、コメントのボタンが出ないことを確認する */
 export const expectNoCommentButton = async (label: string): Promise<void> => {
   await new Promise((resolve) => setTimeout(resolve, 100));
-  expect(shownCommentButton(), label).toBeUndefined();
+  expect(shownCommentButtons(), label).toEqual([]);
 };
 
 /** 開いている入力欄の本文の欄 */

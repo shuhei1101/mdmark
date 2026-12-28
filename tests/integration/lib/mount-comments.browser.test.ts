@@ -558,7 +558,7 @@ test("test_normal_when_comment_range_extended", async () => {
   }
   expectRangesMarked(el);
   // 実行・検証: ボタンの文字を選ぶ
-  const button = el.querySelector("button") as Element;
+  const button = el.querySelector("p > button") as Element;
   selectBetween({
     from: { element: button, text: "押す" },
     to: { element: button, text: "押す" },
