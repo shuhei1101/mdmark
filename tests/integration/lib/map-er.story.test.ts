@@ -1,6 +1,13 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { defined } from "../../../src/shared/narrow.logic.ts";
+import { LONG_NAME } from "../../unit/helpers/map.ts";
+import { LONG_ID } from "../../unit/helpers/map-long-labels.ts";
+import {
+  boxesIn,
+  expectTextsClear,
+  expectWrappedTexts,
+} from "../long-labels.ts";
 import {
   expectFlowApart,
   expectLineTexts,
@@ -653,4 +660,74 @@ test("test_wire_label_in_tooltip", async () => {
     page,
     label: "一人の顧客が期間を決めず何度も注文を行う",
   });
+});
+
+// 長いテーブル名を開閉のボタンの左の幅で折り返して全文を描き、列の行がその下から始まり、線の端が列の行の中ほどにつながる（LongNames）
+test("test_long_names", async () => {
+  // 準備・実行
+  const page = await openEr({ id: "long-names" });
+  // 検証
+  const reader = figureReaderOf(page);
+  const names = await expectWrappedTexts({
+    label: "テーブル名",
+    reader,
+    selector: ".mdmark-diagram-node-name",
+    holder: ".mdmark-diagram-node-name",
+    contents: [LONG_NAME, LONG_ID, "注文"],
+  });
+  await expectTextsClear({
+    label: "テーブル名",
+    reader,
+    texts: names,
+    others: ".map-er-toggle, .map-er-column",
+  });
+  const short = defined(names.find((name) => name.content === "注文")).holder;
+  expect(short.bottom - short.top).toBe(36);
+  const [points = []] = await reader.points(
+    'path.mdmark-diagram-wire[data-wire="r1"]',
+  );
+  for (const [table, end] of [
+    ["long_ja", points[0]],
+    [LONG_ID, points.at(-1)],
+  ] as const) {
+    const rows = await boxesIn({
+      reader,
+      selector: `[data-node="${table}"] .map-er-column`,
+    });
+    const offsets = rows.map((row) =>
+      Math.abs((row.top + row.bottom) / 2 - defined(end).y),
+    );
+    expect(Math.min(...offsets), table).toBeLessThanOrEqual(1);
+  }
+  await expect(targetSizeViolations(page)).resolves.toEqual([]);
+});
+
+// 長い名前のテーブルの列を閉じると、名前の全文を描いたまま、テーブル名の行のみの高さになる（LongNamesCollapsed）
+test("test_long_names_collapsed", async () => {
+  // 準備・実行
+  const page = await openEr({ id: "long-names-collapsed" });
+  // 検証
+  const reader = figureReaderOf(page);
+  const names = await expectWrappedTexts({
+    label: "テーブル名",
+    reader,
+    selector: ".mdmark-diagram-node-name",
+    holder: ".mdmark-diagram-node-name",
+    contents: [LONG_NAME, LONG_ID, "注文"],
+  });
+  for (const id of ["long_ja", LONG_ID]) {
+    const node = `.mdmark-diagram-node[data-node="${id}"]`;
+    await expect(
+      page.locator(`${node} .map-er-column`).count(),
+      id,
+    ).resolves.toBe(0);
+    const [box] = await boxesIn({ reader, selector: node });
+    const row = defined(
+      names.find((name) => name.content === (id === LONG_ID ? id : LONG_NAME)),
+    ).holder;
+    // ノードの高さは、名前の行と上下の枠線
+    expect(Math.abs(defined(box).bottom - row.bottom), id).toBeLessThanOrEqual(
+      2,
+    );
+  }
 });

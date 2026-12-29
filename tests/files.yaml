@@ -762,6 +762,9 @@ files:
   - path: integration/plugin.ts
     description: 結合テストで MCP サーバーのツールを呼んで結果を受け取る処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, tool:mcp, tool:claude-code]
+  - path: integration/long-labels.ts
+    description: map の図の長い文字を折り返して全文を描き、枠に収め、ほかの要素と線に重ねないことの確認を受け持ち、長い文字の折り返しを確認する結合テストを変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:図, topic:折り返し]
   - path: integration/map-lines.ts
     description: 改行を持つ map の図の文字を描いた行ごとに読む処理と、図の種類ごとの期待値・重なりとはみ出しの確認を受け持ち、図の文字の改行を確認する結合テストを変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:図, topic:改行]
