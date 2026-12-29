@@ -1,0 +1,14 @@
+workflow のランナーでの確認:
+  説明: 'test.yml・develop-dist.yml・npm-publish.yml をランナーで手動で起動し、#1144 の「確認の内容」の成功条件を満たすかを確認する。利用者の指示により 2027-01-01 以降に実行する（それより前に依頼する時点になった場合は、planner が wait_for_issues の deadline_hours で待つ）。develop-dist.yml と npm-publish.yml は、テスト用の registry（test_registry=accept）と、テスト用のブランチ・タグ・failure_label を指定し、本物の npm と develop を変更しない。変更する対象は、GitHub Actions の実行と、確認の後に削除するテスト用のブランチ・タグ・ラベル。vscode-release.yml は公開まで進むため起動しない'
+  タグ: [workflow, 確認]
+  実行者: planner
+  時期: マージの前
+  回数: 1 回限り
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: 自動で再実行せずに依頼元へ返却し、planner が原因を調べて workflow を修正する
+  確認方法: 'test.yml の 2 つの実行（unit・integration）と、develop-dist.yml・npm-publish.yml の実行の結論が success で、test.yml の所要時間が上限の半分以下である。develop-dist.yml のログの「キャッシュを削除する」に HTTP 200 があり、npm-publish.yml の成果物 npm-registry-state の dist-tags.latest が指定したバージョンである。テスト用のブランチ・タグ・ラベルが残っていない'
+  状態: todo

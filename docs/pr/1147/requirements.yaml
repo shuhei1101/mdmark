@@ -1,0 +1,116 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-69.yaml
+    impact: run_only
+    detail: セットアップの流れは変わらない。起動を待つ時間が変わりうるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-9.yaml
+    impact: run_only
+    detail: 印刷の流れは変わらない。印刷の前に待つ時間が変わりうるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-6.yaml
+    impact: run_only
+    detail: 書き出しの流れは変わらない。配布物の取得を待つ時間が変わりうるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-10.yaml
+    impact: run_only
+    detail: プレビューの流れは変わらない。応答を待つ時間が変わりうるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-46.yaml
+    impact: run_only
+    detail: 外部ライブラリの表示は変わらない。読み込みを待つ時間が変わりうるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-56.yaml
+    impact: run_only
+    detail: 書き出しの結果は変わらない。ライブラリの取得を待つ時間が変わりうるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-81.yaml
+    impact: run_only
+    detail: 部品の表示は変わらない。部品の読み込みを待つ時間が変わりうるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-78.yaml
+    impact: run_only
+    detail: 点検の結果は変わらない。変更されたファイルの取得を待つ時間が変わりうるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-27.yaml
+    impact: run_only
+    detail: バージョンを上げる流れは変わらない。移行のスクリプトを待つ時間が変わりうるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-82.yaml
+    impact: run_only
+    detail: ビルドと検査の手順は変わらない。コマンドを待つ時間が変わりうるため、回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-805-2.yaml
+    impact: run_only
+    detail: develop の配布物を再作成する流れは変わらない。ランナーでの成功を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-950-1.yaml
+    impact: run_only
+    detail: 配布物を npm へ公開する流れは変わらない。ランナーでの成功を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-50.yaml
+    impact: none
+    detail: 拡張機能の公開は実行しない。確認は次の公開へ引き継ぐ
+    depends_on: []
+docs:
+  - page: docs/dev-command/CMD-472-1.yaml
+    new: false
+    change: 拡張機能を公開する手順に vscode-release.yml の確認を追加する。キャッシュの削除の上限を変更した場合は、値を合わせる
+    status: todo
+  - page: docs/guide/設定.mark.md
+    new: false
+    change: 待つ時間の設定の既定を変更した場合に、設計書から再度生成する
+    status: todo
+  - page: docs/guide/CLI.mark.md
+    new: false
+    change: モジュールの取得と外部のコマンドの上限を変更した場合に、設計書から再度生成する
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: モジュールの読み込みの上限を変更した場合に、設計書から再度生成する
+    status: todo
+  - page: docs/guide/VSCode拡張機能.mark.md
+    new: false
+    change: 応答と印刷の待ちの上限を変更した場合に、設計書から再度生成する
+    status: todo
+  - page: docs/guide/VSCodeで確認する/HTMLとPDFにする.md
+    new: false
+    change: 応答と印刷の待ちの上限を変更した場合に、値を合わせる
+    status: todo
+  - page: docs/guide/VSCodeで確認する/プレビューを開く.md
+    new: false
+    change: 応答の待ちの上限を変更した場合に、値を合わせる
+    status: todo
+  - page: docs/guide/ClaudeCodeで使用する/MCPサーバーを起動する.mark.md
+    new: false
+    change: 常駐サーバーの待ち受けの上限を変更した場合に、値を合わせる
+    status: todo
+  - page: docs/guide/カスタマイズ/部品をJavaScriptから使用する.mark.md
+    new: false
+    change: モジュールの読み込みの上限を変更した場合に、値を合わせる
+    status: todo
+scope_out:
+  - item: 実測か別の理由で値を決めた待ち（ジョブの上限・公開の反映の待ち・テストの上限・registry の最新バージョンの確認）
+    reason: 根拠が設計書に記載されており、実測値の不足に該当しない
+    plan: none
+  - item: Marketplace の一覧に出るまでの待ち（20 分）の計測
+    reason: 公開のたびに計測して見直すことが、開発コマンド（CMD-472-1）に記載されている
+    plan: none
+  - item: 確認のためのタグ vscode-v* の push
+    reason: Marketplace への公開まで進み、公開したバージョンは上書きできない。確認は次の公開へ引き継ぐ
+    plan: none
+  - item: 生成物（plugin/bin・plugin/scripts/session-start.js）の手での修正
+    reason: マージの後に develop-dist.yml がソースから再作成する
+    plan: none
