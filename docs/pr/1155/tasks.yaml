@@ -35,7 +35,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-29T09:53:50.512730+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-29T09:57:27.476483+00:00'
   - process: モック作成
     status: todo
     note: ノート以外の長い文字を、折り返すか省略するかに決める余地があるため、変わる図のみモックを作る（#1153）
