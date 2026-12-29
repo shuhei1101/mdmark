@@ -95,6 +95,11 @@ docs:
     status: done
     updated_by: planner
     updated_at: '2026-12-29T05:48:59.870703+00:00'
+  - page: docs/test-procedure/TP-472-1.yaml
+    change: VS Code 拡張機能の結合テストの前提に、環境変数 GIT_CONFIG_* を除いて実行することを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-29T06:34:44.992868+00:00'
 scope_out:
   - item: 実測か別の理由で値を決めた待ち（ジョブの上限・公開の反映の待ち・テストの上限・registry の最新バージョンの確認）
     reason: 根拠が設計書に記載されており、実測値の不足に該当しない

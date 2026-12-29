@@ -46,7 +46,7 @@ layers:
       VS Code 拡張機能: |-
         `@vscode/test-electron` が VS Code 1.141.0 と stable を起動し、拡張機能ホストの中で mocha が `vscode/tests/integration/*.test.ts`（ビルドした `vscode/out/test/*.test.mjs`）を実行する。Webview の DOM は拡張機能がテストのときだけ返却する `inspectPreview` で確認する。`vscode` を import しない処理は単体テスト（フロント）の `unit` プロジェクトが `tests/unit/vscode/` で実行する。
 
-        前提: `npm ci` と `npm --prefix vscode ci` で依存を入れ、Node は 24 を使用する（`PATH` の先頭の `node` が古いと、拡張機能の配布物を作るテストが落ちる）。代役の配信が配る配布物は、テストの起点がこのブランチのソースを一時フォルダにビルドして用意する。ヘッドレスの Linux では `xvfb-run` を入れてある。
+        前提: `npm ci` と `npm --prefix vscode ci` で依存を入れ、Node は 24 を使用する（`PATH` の先頭の `node` が古いと、拡張機能の配布物を作るテストが落ちる）。代役の配信が配る配布物は、テストの起点がこのブランチのソースを一時フォルダにビルドして用意する。ヘッドレスの Linux では `xvfb-run` を入れてある。環境変数 `GIT_CONFIG_COUNT`・`GIT_CONFIG_KEY_*`・`GIT_CONFIG_VALUE_*` がある端末（AI Monitor のエージェントのセッションなど）では、`env -u` で除いて実行する（拡張機能ホストが空の値を引き継がず、git を使用するテストが `missing config value` で失敗する）。
 
         ```bash
         xvfb-run -a npm --prefix vscode run test:integration
