@@ -701,7 +701,7 @@ styles:
         notes: 部品設計『コメントの吹き出し』
       - class_name: .map-class-annotation
         target: クラス図の種類のラベル
-        value: '`max-width: 88px`（`MAP_CLASS.annotationMax` と合わせる）で 1 行に省略する（`overflow: hidden; text-overflow: ellipsis; white-space: nowrap`）。`is-truncated` のラベルは、クラスの全体を覆う押せる要素より前面に描き、名前の行の高さを変えない'
+        value: '`max-width: var(--map-annotation-max)`（部品が指定する 88px）で 1 行に省略する（`overflow: hidden; text-overflow: ellipsis; white-space: nowrap`）。`is-truncated` のラベルは、クラスの全体を覆う押せる要素より前面に描き、名前の行の高さを変えない'
     refs:
       - to: SCR-472-4
         type: requires

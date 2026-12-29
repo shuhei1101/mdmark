@@ -46,7 +46,7 @@ data_models:
     properties:
       - name: status
         type: number | undefined
-        description: HTTP の状態。通信の失敗（時間切れを含む）は `undefined`
+        description: HTTP の状態。通信の失敗（時間切れと、本文の取得の失敗を含む）は `undefined`
       - name: throttled
         type: boolean | "unknown"
         description: そのファイルの `throttled`。JSON として解釈できない・そのファイルの結果が無い場合は `unknown`
@@ -69,7 +69,7 @@ functions:
       | 通信の失敗（時間切れを含む）・5xx | `retryable` |
       | 200 で `throttled` が `true` か `unknown`・そのほかの状態 | `failed` |
 
-      通信の失敗は、`fetch` の例外のみを受けて結果にする。`paths` のキーは URL のパスと同じ
+      `fetch` と本文の取得のどちらで発生した例外も、通信の失敗にする（応答のヘッダーを受けた後の切断と時間切れは、本文の取得の例外になるため）。JSON の解釈の失敗は、`throttled` が `unknown` の `failed` にする。`paths` のキーは URL のパスと同じ
     args:
       - name: options
         type: '{ url: string; timeoutMs: number }'
@@ -94,9 +94,9 @@ functions:
       - name: test_request_purge_when_server_error
         case: 異常
         summary: 5xx と通信の失敗は再要求する
-        condition: 525 を返却するサーバー・接続を切るサーバー・`timeoutMs` 50 で応答しないサーバー
+        condition: 525 を返却するサーバー・接続を切るサーバー・`timeoutMs` 50 で応答しないサーバー・200 のヘッダーの後に本文の途中で接続を切るサーバー・`timeoutMs` 50 で 200 のヘッダーの後に本文の途中で止まるサーバー
         mock: 同上
-        expected: どれも `outcome` が `retryable` で、`status` が順に 525・`undefined`・`undefined`
+        expected: どれも `outcome` が `retryable` で、`status` が 525 のサーバーは 525、ほかは `undefined`
       - name: test_request_purge_when_unreadable
         case: 異常
         summary: 判定できない応答と 4xx

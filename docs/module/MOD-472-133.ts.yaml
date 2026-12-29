@@ -985,7 +985,7 @@ functions:
     description: |-
       `renderMapFlow` のクラスのノードに、種類の行の注釈（`«…»`）と `renderMapClassMembers` の開閉のボタンとメンバーの区画を入れ、`renderMapClassEnds` の端の形・多重度・ラベルを重ねる。
       関係の線は矢じりを持たず（`..` は破線）、関係のラベルは `layout` の線から取って線の中ほどに描き、ノートのノード（`note_{番号}`）は種類の行「ノート」を持つ。
-      名前の要素に `wrappedTextAttributes` の属性（キーはクラスの ID、行の数は `nameLines`）を付け、`nameLines` が 2 以上のノードに class `map-multiline-name` を付ける。ノードの `--map-name-width` に `nameWidth` を指定する。
+      名前の要素に `wrappedTextAttributes` の属性（キーはクラスの ID、行の数は `nameLines`）を付け、`nameLines` が 2 以上のノードに class `map-multiline-name` を付ける。ノードの `--map-name-width` に `nameWidth`、`--map-annotation-max` に `MAP_CLASS.annotationMax`（88px）を指定する。
       `truncated` のクラスの種類のラベルは、`is-truncated`・`tabindex="0"`・`aria-describedby`・`data-tip-owner`（`annotation:{クラスの ID}`）・`data-tip-full` を付け、`hint` のツールチップに全文を入れる（`hints` が `false` でも作る）。押せる要素とリンクの `a` の兄弟に配置する。
       `links` は `renderMapFlow` にそのまま指定し、リンク先を持つクラスを構成図のノードと同じ `a.mdmark-diagram-node-link` で描く。
       クラスの大きさは `MAP_CLASS`（幅・名前の行・メンバーの行・区切り線）で決める
