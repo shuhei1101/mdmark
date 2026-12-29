@@ -13,7 +13,7 @@
 | ドキュメント | [docs/interface/IF-472-22.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-22.ts.yaml?rev=develop) | インターフェース定義『プレビューを開く』 | 値を変更する場合のみ更新 |
 | ドキュメント | [docs/interface/IF-472-23.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-23.ts.yaml?rev=develop) | インターフェース定義『拡張機能の配布物を作る』 | 変えない。確認の対象の workflow |
 | ドキュメント | [docs/module/MOD-472-59.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-59.ts.yaml?rev=develop) | モジュール構成『document-view.ts』 | 更新対象。`INSPECT_PLAY_LIMIT_MS` の根拠（要件の論点 1） |
-| ドキュメント | [docs/module/MOD-472-100.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-100.ts.yaml?rev=develop) | モジュール構成『html.ts』 | 更新対象。印刷を待つ上限の計算 |
+| ドキュメント | [docs/module/MOD-472-100.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-100.ts.yaml?rev=develop) | モジュール構成『html.ts』 | 更新対象。`PRINT_WAIT_RATIO`（1.5 倍）を `PRINT_DRAW_MARGIN_SEC`（60 秒の加算）に置き換える |
 | ドキュメント | [docs/module/MOD-472-90.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-90.ts.yaml?rev=develop) | モジュール構成『panel.ts』 | 値を変更する場合のみ更新 |
 | 実装 | [vscode/src/settings.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/settings.ts) | 設定の既定 | 値を変更する場合のみ更新 |
 | 実装 | [vscode/package.json](https://github.com/shuhei1101/mdmark/blob/develop/vscode/package.json) | 設定の定義 | 値を変更する場合のみ更新 |

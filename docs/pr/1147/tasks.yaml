@@ -80,8 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-29T04:10:26.760314+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
     note: SCRIPT_COMMAND_LIMIT・FETCH_TIMEOUT_MS・INSPECT_PLAY_LIMIT_MS の根拠と、印刷の待ち（MOD-472-100 の PRINT_WAIT_RATIO）・常駐サーバーの待ち受け（MOD-472-7）の値を確定する
+    updated_by: planner
+    updated_at: '2026-12-29T05:22:34.499400+00:00'
   - process: ドキュメント修正
     status: todo
     note: 開発コマンド（要件の論点 4 を確定する）と、印刷の待ち・常駐サーバーの待ち受けの値を記載したガイド

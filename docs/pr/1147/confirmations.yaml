@@ -1,0 +1,7 @@
+confirmations:
+  - topic: VS Code の設定画面に表示する、印刷の待ちの上限の説明文の変更
+    decision: 計算の方法と既定の秒数を記載する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 0eea28499692f0d2bfffd2759f96180231808693
+    thread: https://github.com/shuhei1101/mdmark/pull/1147#discussion_r5082033158
