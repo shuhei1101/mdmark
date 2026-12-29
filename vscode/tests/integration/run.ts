@@ -3,6 +3,7 @@ import type { Server } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { runTests } from "@vscode/test-electron";
+import { clearGitLocalEnv } from "../../../tests/git-env.ts";
 import { createBuiltRoot } from "../../../tests/integration/built-root.ts";
 import { portOf } from "../checked.ts";
 import { createStubServer, DEFAULT_DIST_TAGS } from "./stub-server.ts";
@@ -26,6 +27,8 @@ const listen = async (server: Server): Promise<number> => {
 
 /** 代役の配信（このブランチでビルドした mdmark の配布物と registry のパッケージの短いメタデータ）を起動し、`TEST_VSCODE_VERSIONS` のそれぞれで `runTests` を呼ぶ */
 export const runIntegrationTests = async (): Promise<void> => {
+  // `runTests` は `process.env` を VS Code に引き継ぐため、拡張機能ホストで実行する `git` に影響する変数を起動前に除外する
+  clearGitLocalEnv();
   const stub: Parameters<typeof createStubServer>[0]["stub"] = {
     distTags: { ...DEFAULT_DIST_TAGS },
     mode: { registry: "ok", dist: "ok" },
