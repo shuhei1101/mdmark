@@ -171,6 +171,7 @@ scenarios:
       - workflow の実行が失敗で終わる
       - テスト用の registry の `dist-tags.develop` が、再作成した配布物のバージョン
       - テスト用のブランチの先頭が、公開ドキュメントのサイトの読み込み先をそのバージョンにした commit で、その 1 つ前が再作成した生成物の commit
+      - 起票された Issue の元の commit が、起動の前のテスト用のブランチの先頭の commit の短縮 SHA で、再作成した生成物の commit ではない
     test: test_error_when_purge_failed
   - name: 異常シナリオ（npm へ公開できない）
     setup:
