@@ -1,0 +1,203 @@
+$ （規約『テスト実行方法』の lint の全件実行）
+(rc=0; npm run lint || rc=1; npm run lint:eslint || rc=1; npm run typecheck || rc=1; npm --prefix vscode run typecheck || rc=1; npm run lint:py || rc=1; npm run typecheck:py || rc=1; actionlint || rc=1
+  # サブパス（actions/cache/restore の restore）を除いた後に重複を除き、同じ action への参照を 1 回にする
+  for u in $(grep -hoE '^[[:space:]-]*uses:[[:space:]]*[^[:space:]#]+' .github/workflows/*.y*ml | sed -E "s/^[[:space:]-]*uses:[[:space:]]*//; s/[\"']//g" | grep -vE '^(\./|docker://)' | sed -E 's#^([^/]+/[^/@]+)[^@]*@#\1@#' | sort -u); do
+    err=$(gh api "repos/${u%@*}/commits/${u##*@}" --silent 2>&1) || { rc=1; case "$err" in
+      # 404 は、リポジトリを参照する権限が無い場合にも返る
+      *"(HTTP 404)"* | *"(HTTP 422)"*) echo "uses のバージョンが GitHub にありません: $u: $err" ;;
+      *) echo "uses のバージョンを確認できません: $u: $err" ;;
+    esac; }
+  done
+  out=$(PYTHONPATH="$AI_MONITOR_HOME/src" uv run --project "$AI_MONITOR_HOME" python -m ai_monitor.design_docs validate --root . --format json); status=$?
+  # 終了コード 0 は違反なし、1 は違反あり。実行の失敗でも 1 になるため、出力が JSON として読み取れない場合も失敗にする
+  { [ "$status" -le 1 ] && printf '%s' "$out" | jq -rs '
+    (.[0].problems // error("設計書の検証の出力を読み取れません"))
+    | map(select((.kind == "test" and (.reason | startswith("テスト関数がありません: "))) | not))
+    | (.[] | "\(.file) \(.item_path): \(.reason)"),
+      (if length == 0 then "設計書の検証: 違反なし" else "設計書の検証: 違反 \(length) 件\n" | halt_error(1) end)
+  '; } || rc=1
+  exit $rc)
+
+> lint
+> biome check .
+
+tests/unit/src/map/band.browser.test.ts:51:15 lint/complexity/useIndexOf  FIXABLE  ━━━━━━━━━━━━━━━━━
+
+  i Prefer Array#indexOf() over Array#findIndex() when looking for the index of an item.
+  
+    49 │           step === undefined
+    50 │             ? undefined
+  > 51 │             : steps.findIndex((item) => item === step),
+       │               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    52 │         ),
+    53 │       onStep: ({ index }) => stepped.push(index),
+  
+  i This callback only tests for equality against a single value. This value can be passed directly to indexOf() instead.
+  
+  i Unsafe fix: Replace Array#findIndex() with Array#indexOf()
+  
+     49  49 │             step === undefined
+     50  50 │               ? undefined
+     51     │ - ············:·steps.findIndex((item)·=>·item·===·step),
+         51 │ + ············:·steps.indexOf(step),
+     52  52 │           ),
+     53  53 │         onStep: ({ index }) => stepped.push(index),
+  
+
+Checked 1205 files in 1941ms. No fixes applied.
+Found 1 info.
+
+> lint:eslint
+> node scripts/eslint.ts
+
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 323 packages, and audited 324 packages in 9s
+
+138 packages are looking for funding
+  run `npm fund` for details
+
+10 vulnerabilities (9 moderate, 1 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-print-after-drawn/tests/unit/helpers/signal.ts
+  25:56  error  Arrow function has too many parameters (2). Maximum allowed is 1  max-params
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-print-after-drawn/tests/unit/src/code-block/code-preview.interact.browser.test.ts
+   62:18  error  Unsafe argument of type error typed assigned to a parameter of type `() => void`        @typescript-eslint/no-unsafe-argument
+   63:18  error  Unsafe assignment of an error typed value                                               @typescript-eslint/no-unsafe-assignment
+   63:26  error  Unsafe assignment of an error typed value                                               @typescript-eslint/no-unsafe-assignment
+  179:17  error  Unsafe object destructuring of a property with an error typed value                     @typescript-eslint/no-unsafe-assignment
+  183:7   error  Unsafe return of a value of type error                                                  @typescript-eslint/no-unsafe-return
+  187:3   error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  200:11  error  Unsafe object destructuring of a property with an error typed value                     @typescript-eslint/no-unsafe-assignment
+  212:9   error  Unsafe assignment of an error typed value                                               @typescript-eslint/no-unsafe-assignment
+  212:17  error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  216:26  error  Unsafe argument of type error typed assigned to a parameter of type `Promise<unknown>`  @typescript-eslint/no-unsafe-argument
+  239:9   error  Unsafe return of a value of type error                                                  @typescript-eslint/no-unsafe-return
+  243:7   error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-print-after-drawn/tests/unit/src/drawn-waits.test.ts
+  18:9   error  Unsafe assignment of an error typed value                                               @typescript-eslint/no-unsafe-assignment
+  19:9   error  Unsafe assignment of an error typed value                                               @typescript-eslint/no-unsafe-assignment
+  19:17  error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  22:3   error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  22:9   error  Unsafe member access .start on a type that cannot be resolved                           @typescript-eslint/no-unsafe-member-access
+  23:3   error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  23:9   error  Unsafe member access .add on a type that cannot be resolved                             @typescript-eslint/no-unsafe-member-access
+  24:3   error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  24:9   error  Unsafe member access .add on a type that cannot be resolved                             @typescript-eslint/no-unsafe-member-access
+  26:9   error  Unsafe assignment of an error typed value                                               @typescript-eslint/no-unsafe-assignment
+  26:17  error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  26:23  error  Unsafe member access .whenDrawn on a type that cannot be resolved                       @typescript-eslint/no-unsafe-member-access
+  29:26  error  Unsafe argument of type error typed assigned to a parameter of type `Promise<unknown>`  @typescript-eslint/no-unsafe-argument
+  37:9   error  Unsafe assignment of an error typed value                                               @typescript-eslint/no-unsafe-assignment
+  38:9   error  Unsafe assignment of an error typed value                                               @typescript-eslint/no-unsafe-assignment
+  38:17  error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  39:3   error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  39:9   error  Unsafe member access .start on a type that cannot be resolved                           @typescript-eslint/no-unsafe-member-access
+  41:16  error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  41:22  error  Unsafe member access .whenDrawn on a type that cannot be resolved                       @typescript-eslint/no-unsafe-member-access
+  47:9   error  Unsafe assignment of an error typed value                                               @typescript-eslint/no-unsafe-assignment
+  48:9   error  Unsafe assignment of an error typed value                                               @typescript-eslint/no-unsafe-assignment
+  48:17  error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  50:3   error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  50:9   error  Unsafe member access .start on a type that cannot be resolved                           @typescript-eslint/no-unsafe-member-access
+  51:3   error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  51:9   error  Unsafe member access .add on a type that cannot be resolved                             @typescript-eslint/no-unsafe-member-access
+  52:9   error  Unsafe assignment of an error typed value                                               @typescript-eslint/no-unsafe-assignment
+  52:17  error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  52:23  error  Unsafe member access .whenDrawn on a type that cannot be resolved                       @typescript-eslint/no-unsafe-member-access
+  54:3   error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  54:9   error  Unsafe member access .start on a type that cannot be resolved                           @typescript-eslint/no-unsafe-member-access
+  55:3   error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  55:9   error  Unsafe member access .add on a type that cannot be resolved                             @typescript-eslint/no-unsafe-member-access
+  57:26  error  Unsafe argument of type error typed assigned to a parameter of type `Promise<unknown>`  @typescript-eslint/no-unsafe-argument
+  65:9   error  Unsafe assignment of an error typed value                                               @typescript-eslint/no-unsafe-assignment
+  66:9   error  Unsafe assignment of an error typed value                                               @typescript-eslint/no-unsafe-assignment
+  66:17  error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  67:3   error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  67:9   error  Unsafe member access .start on a type that cannot be resolved                           @typescript-eslint/no-unsafe-member-access
+  68:3   error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  68:9   error  Unsafe member access .add on a type that cannot be resolved                             @typescript-eslint/no-unsafe-member-access
+  69:9   error  Unsafe assignment of an error typed value                                               @typescript-eslint/no-unsafe-assignment
+  69:17  error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  69:23  error  Unsafe member access .whenDrawn on a type that cannot be resolved                       @typescript-eslint/no-unsafe-member-access
+  71:3   error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  71:9   error  Unsafe member access .end on a type that cannot be resolved                             @typescript-eslint/no-unsafe-member-access
+  74:16  error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  74:22  error  Unsafe member access .whenDrawn on a type that cannot be resolved                       @typescript-eslint/no-unsafe-member-access
+  80:9   error  Unsafe assignment of an error typed value                                               @typescript-eslint/no-unsafe-assignment
+  81:9   error  Unsafe assignment of an error typed value                                               @typescript-eslint/no-unsafe-assignment
+  81:17  error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  83:3   error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  83:9   error  Unsafe member access .start on a type that cannot be resolved                           @typescript-eslint/no-unsafe-member-access
+  84:3   error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  84:9   error  Unsafe member access .add on a type that cannot be resolved                             @typescript-eslint/no-unsafe-member-access
+  86:9   error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  86:15  error  Unsafe member access .whenDrawn on a type that cannot be resolved                       @typescript-eslint/no-unsafe-member-access
+  87:9   error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  87:15  error  Unsafe member access .whenDrawn on a type that cannot be resolved                       @typescript-eslint/no-unsafe-member-access
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-print-after-drawn/tests/unit/src/mount-parts.browser.test.ts
+  783:9   error  Unsafe assignment of an error typed value                                               @typescript-eslint/no-unsafe-assignment
+  783:17  error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  788:26  error  Unsafe argument of type error typed assigned to a parameter of type `Promise<unknown>`  @typescript-eslint/no-unsafe-argument
+  812:16  error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-print-after-drawn/tests/unit/src/mount.browser.test.ts
+  2026:13  error  Unsafe assignment of an error typed value                                               @typescript-eslint/no-unsafe-assignment
+  2026:21  error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  2028:30  error  Unsafe argument of type error typed assigned to a parameter of type `Promise<unknown>`  @typescript-eslint/no-unsafe-argument
+  2053:13  error  Unsafe assignment of an error typed value                                               @typescript-eslint/no-unsafe-assignment
+  2053:21  error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+  2058:20  error  Unsafe call of a type that could not be resolved                                        @typescript-eslint/no-unsafe-call
+
+✖ 83 problems (83 errors, 0 warnings)
+
+
+> typecheck
+> tsc --noEmit
+
+tests/unit/src/code-block/code-preview.interact.browser.test.ts(3,15): error TS2305: Module '"../../../../src/code-block/code-preview.interact.ts"' has no exported member 'PreviewHandle'.
+tests/unit/src/code-block/code-preview.interact.browser.test.ts(61,11): error TS2339: Property 'detach' does not exist on type '() => void'.
+tests/unit/src/code-block/code-preview.interact.browser.test.ts(61,19): error TS2339: Property 'whenDrawn' does not exist on type '() => void'.
+tests/unit/src/code-block/code-preview.interact.browser.test.ts(243,16): error TS2339: Property 'detach' does not exist on type '() => void'.
+tests/unit/src/drawn-waits.test.ts(2,40): error TS2307: Cannot find module '../../../src/drawn-waits.ts' or its corresponding type declarations.
+tests/unit/src/map/index.browser.test.ts(874,26): error TS2561: Object literal may only specify known properties, but 'onIcons' does not exist in type 'MapHooks'. Did you mean to write 'icons'?
+tests/unit/src/mount-parts.browser.test.ts(775,19): error TS2339: Property 'whenDrawn' does not exist on type 'PartsHandle'.
+tests/unit/src/mount-parts.browser.test.ts(804,19): error TS2339: Property 'whenDrawn' does not exist on type 'PartsHandle'.
+tests/unit/src/mount.browser.test.ts(2026,28): error TS2339: Property 'whenDrawn' does not exist on type 'MountHandle'.
+tests/unit/src/mount.browser.test.ts(2053,28): error TS2339: Property 'whenDrawn' does not exist on type 'MountHandle'.
+tests/unit/src/mount.browser.test.ts(2058,27): error TS2339: Property 'whenDrawn' does not exist on type 'MountHandle'.
+
+> mdmark-vscode@0.4.4 typecheck
+> tsc --noEmit
+
+
+> lint:py
+> uv run ruff check && uv run ruff format --check
+
+Using CPython 3.14.3
+Creating virtual environment at: .venv
+Installed 5 packages in 181ms
+All checks passed!
+156 files already formatted
+
+> typecheck:py
+> uv run basedpyright --baselinemode=lock
+
+0 errors, 0 warnings, 0 notes
+設計書の検証: 違反なし
+
+real	1m58.876s
+user	2m17.628s
+sys	0m20.217s
+exit: 1
