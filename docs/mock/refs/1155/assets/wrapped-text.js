@@ -52,21 +52,51 @@ const elementOf = (host, text) =>
 const config = { colorScheme: scene.scheme, features: { "side-toc": false, "back-to-top": false } };
 const settled = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
-/** 図 1 つを描く。案 A は全ての文字、案 B はノートのみに、折り返した行数を反映する */
+/** 折り返した文字が、項目の中に収まり、直後のメッセージのラベルとの間を空けているか */
+const fits = (host) => {
+  const boxOf = (element) => element.getBoundingClientRect();
+  const inside = [...host.querySelectorAll(".mdmark-diagram-node > .mdmark-diagram-node-name")].every((name) => {
+    if (name.offsetWidth <= 1) return true;
+    const [a, b] = [boxOf(name), boxOf(name.parentElement)];
+    // クラスとテーブルの名前は、名前の行の上下に 4px 以上の余白を残す
+    const range = document.createRange();
+    range.selectNodeContents(name);
+    const row = name.parentElement.querySelector(".map-er-toggle, .map-class-toggle") ? 8 : 0;
+    return a.top >= b.top - 1 && a.bottom <= b.bottom + 1 && boxOf(range).height + row <= name.clientHeight + 1;
+  });
+  const label = host.querySelector('.mdmark-diagram-label[data-message="0"]');
+  const above = [...host.querySelectorAll(".map-participant, .map-seq-note")].filter((element) => label && boxOf(element).top < boxOf(label).top);
+  return inside && above.every((element) => boxOf(element).bottom + 16 <= boxOf(label).top);
+};
+
+/** 図 1 つを描く。案 A は全ての文字、案 B はノートのみに、折り返した行数を反映する。
+ * 配布物の見積もりは実際より多い行数を数えることがあるため、`<br>` を 1 つから増やし、文字が収まる最小の数で描く */
 const draw = async ({ host, kind, title }) => {
   const texts = TEXTS[scene.data];
+  const show = async (own) => {
+    drawn.update({ markdown: markdownOf({ kind, title, texts: own }) });
+    await drawn.whenDrawn();
+    await settled();
+  };
   const drawn = mount({ el: host, markdown: markdownOf({ kind, title, texts }), config });
   await drawn.whenDrawn();
   await settled();
   if (scene.plan === "now") return;
-  const wrapped = Object.fromEntries(
-    Object.entries(texts).map(([key, text]) => {
-      const element = scene.plan === "a" || key === "note" ? elementOf(host, text) : undefined;
-      return [key, element ? linesOf(element).join("<br>") : text];
-    }),
-  );
-  if (Object.keys(texts).some((key) => wrapped[key] !== texts[key])) drawn.update({ markdown: markdownOf({ kind, title, texts: wrapped }) });
-  await drawn.whenDrawn();
+  const lines = Object.entries(texts).flatMap(([key, text]) => {
+    const element = scene.plan === "a" || key === "note" ? elementOf(host, text) : undefined;
+    return element ? [[key, linesOf(element)]] : [];
+  });
+  const most = Math.max(1, ...lines.map(([, own]) => own.length)) - 1;
+  // commit の下の文字とタスク名は、下の要素までの間隔を `fits` で確かめられないため、全ての位置に入れる
+  for (let count = ["git", "journey"].includes(kind) ? most : 1; count <= most; count += 1) {
+    const broken = lines.map(([key, own]) => {
+      const head = Math.max(1, own.length - count);
+      const joined = own.slice(1, head).reduce((text, line) => text + (/[\w)]$/.test(text) && texts[key].includes(`${text} ${line}`) ? " " : "") + line, own[0]);
+      return [key, [joined, ...own.slice(head)].join("<br>")];
+    });
+    await show({ ...texts, ...Object.fromEntries(broken) });
+    if (fits(host)) return;
+  }
 };
 
 /* ---------- 案 B: 省略した文字の全文を、ポインター・フォーカス・タップで出す ---------- */
@@ -119,8 +149,11 @@ if (scene.plan === "b") {
   document.addEventListener("scroll", closeTip, true);
   // commit の下の文字は押せる要素ではないため、省略した場合のみフォーカスを受ける
   new MutationObserver(() => {
-    for (const caption of document.querySelectorAll(".map-axis-caption:not([tabindex])"))
-      if (caption.scrollWidth > caption.clientWidth) caption.tabIndex = 0;
+    for (const caption of document.querySelectorAll(".map-axis-caption:not([tabindex])")) {
+      if (caption.scrollWidth <= caption.clientWidth) continue;
+      caption.tabIndex = 0;
+      caption.removeAttribute("aria-hidden");
+    }
   }).observe(catalog, { childList: true, subtree: true });
 }
 
@@ -133,7 +166,7 @@ for (const [kind, title, target] of KINDS) {
   const host = document.createElement("div");
   host.id = kind;
   catalog.append(host);
-  await draw({ host, kind, title });
+  await draw({ host, kind, title: target });
 }
 await settled();
 document.body.dataset.ready = "";
