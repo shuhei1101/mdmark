@@ -346,7 +346,7 @@ PDF は、印刷のダイアログの送信先で「PDF に保存」を選んで
 
 | 名前 | 値 |
 | --- | --- |
-| 印刷のダイアログを出すまでの待ちの上限 | 90 秒（既定。設定 `mdmark.timeouts.printSec` で変更できる） |
+| 印刷のダイアログを出すまでの待ちの上限 | 120 秒（既定。設定 `mdmark.timeouts.printSec` で変更できる） |
 
 ## プレビューを拡大
 
@@ -460,7 +460,7 @@ PDF は、印刷のダイアログの送信先で「PDF に保存」を選んで
 | `mdmark.colorTheme` | `"" \| "dev-swiss" \| "theme-paper" \| "theme-slate" \| "theme-contrast"` | `""` | `package.json` の `enum` の値だけ | プレビューと、`mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf` が書き出す HTML の配色のテーマ。空のときは設定ファイルの `colorTheme` に従い、そこにも無ければ mdmark の既定（dev-swiss）で描く。設定画面の表示は「Mdmark: Color Theme」、空の選択肢の文言は「（設定ファイルに従う）」（`package.json` の `enumItemLabels`）。明暗は `mdmark.preview.theme` が決める | 即時 |
 | `mdmark.timeouts.responseSec` | `integer` | `60` | 1〜3600 の整数。ほかの値は既定の値として扱う | npm の registry と配布物の配信元への要求 1 回の応答を待つ上限の秒数。前回のバージョンが無い場合と `develop` の場合の dist-tags、書き出しに使用する配布物、プレビューが読み込む配布物と拡張、読み込めない配布物の確認に使用する | 再読み込み |
 | `mdmark.timeouts.versionCheckSec` | `integer` | `3` | 1〜3600 の整数。ほかの値は既定の値として扱う | `mdmark.version` が `latest` で前回のバージョンがある場合に、npm の registry の応答を待つ上限の秒数。超えた場合は前回のバージョンを使用する | 再読み込み |
-| `mdmark.timeouts.printSec` | `integer \| null` | `null`（重ねた設定の `timeouts.moduleSec` の 1.5 倍を切り上げた秒数。`timeouts.moduleSec` が既定の場合は 90 秒） | 1〜3600 の整数か `null`。ほかの値は `null` として扱う | `mdmark.printToPdf` で開いた HTML が、描き終えるまで印刷のダイアログを出さずに待つ上限の秒数。描き終えた場合は、上限を待たずに出す | 即時 |
+| `mdmark.timeouts.printSec` | `integer \| null` | `null`（重ねた設定の `timeouts.moduleSec` に 60 秒を加えた秒数。`timeouts.moduleSec` が既定の場合は 120 秒） | 1〜3600 の整数か `null`。ほかの値は `null` として扱う | `mdmark.printToPdf` で開いた HTML が、描き終えるまで印刷のダイアログを出さずに待つ上限の秒数。描き終えた場合は、上限を待たずに出す | 即時 |
 
 <!-- /table -->
 
