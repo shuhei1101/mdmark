@@ -1,13 +1,8 @@
 import { expect, test, vi } from "vitest";
-import type * as DrawnWaitsModule from "../../../src/drawn-waits.ts";
-import { loadSource } from "../helpers/lazy.ts";
 import { createSignal, isSettled } from "../helpers/signal.ts";
 
 /** 描画の待ちの記録を読み込む（実装が無い間は各テストが個別に失敗する） */
-const loadDrawnWaits = () =>
-  loadSource(
-    import.meta.glob<typeof DrawnWaitsModule>("../../../src/drawn-waits.ts"),
-  );
+const loadDrawnWaits = () => import("../../../src/drawn-waits.ts");
 
 /** 終わらない処理 */
 const never = () => new Promise<void>(() => {});

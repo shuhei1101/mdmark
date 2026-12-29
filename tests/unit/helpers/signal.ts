@@ -20,11 +20,17 @@ export type Signal<T> = {
 
 /** テストの合図で解決か reject をする Promise を作る */
 export const createSignal = <T = void>(): Signal<T> => {
-  let resolve: (value: T) => void = () => undefined;
-  let reject: (error: Error) => void = () => undefined;
-  const promise = new Promise<T>((onResolve, onReject) => {
-    resolve = onResolve;
-    reject = onReject;
+  let settle: (value: T | PromiseLike<T>) => void = () => undefined;
+  const promise = new Promise<T>((resolve) => {
+    settle = resolve;
   });
-  return { promise, resolve, reject };
+  return {
+    promise,
+    resolve: (value) => {
+      settle(value);
+    },
+    reject: (error) => {
+      settle(Promise.reject(error));
+    },
+  };
 };
