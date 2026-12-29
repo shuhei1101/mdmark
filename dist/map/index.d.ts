@@ -28,6 +28,8 @@ export type MapHooks = {
     onError?: ((error: unknown) => void) | undefined;
     /** map の図のカスタム要素だけが指定する。構成図の上に描く種類の図を付けた後に、ノードかグループの場所を返却する関数を指定して 1 回呼ぶ */
     onLocate?: ((locate: LocateMapItem) => void) | undefined;
+    /** `mount` のみが指定する。全ての図を付けた後に、図のアイコンの読み込みが終わるのを待つ関数を指定して 1 回呼ぶ。受け取った関数は、呼ぶたびに、その時点で中が空の場所を対象にする */
+    onIcons?: ((whenIconsReady: () => Promise<void>) => void) | undefined;
 };
 /** 変更前と今の Mermaid の差分（`unavailable` は差分を出せない理由） */
 export type MapSourceDiff = {
