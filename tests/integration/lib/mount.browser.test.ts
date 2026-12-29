@@ -33607,13 +33607,25 @@ test("test_normal_when_map_node_size_from_measured_name", async () => {
     ).toBeLessThanOrEqual(1);
     const userName = nameBox(user);
     expect(userName.text.left - userName.box.left).toBeGreaterThanOrEqual(17);
-    // 検証: クラスの幅は名前の幅に左右の余白と枠線を加えた幅から 1px 以内で、名前が右の余白より左にある
+    // 検証: クラスの幅は、左の余白 10px・名前・間 8px・種類のラベル・開閉のボタンの分 34px・左右の枠線の和から 2px 以内（ラベルとクラスの幅を切り上げる）で、名前が右の余白より左にある
+    const label = document.createRange();
+    label.selectNodeContents(
+      find({
+        type: HTMLElement,
+        el: renderer,
+        selector: ".mdmark-diagram-node-kind",
+      }),
+    );
+    const rowWidth =
+      10 +
+      nameBox(renderer).text.width +
+      8 +
+      label.getBoundingClientRect().width +
+      34 +
+      3;
     expect(
-      Math.abs(
-        renderer.getBoundingClientRect().width -
-          widthOf({ node: renderer, padLeft: 10 }),
-      ),
-    ).toBeLessThanOrEqual(1);
+      Math.abs(renderer.getBoundingClientRect().width - rowWidth),
+    ).toBeLessThanOrEqual(2);
     const rendererName = nameBox(renderer);
     expect(rendererName.text.right).toBeLessThanOrEqual(
       rendererName.paddingRightLeft + 0.5,
