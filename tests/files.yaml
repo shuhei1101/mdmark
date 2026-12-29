@@ -204,6 +204,9 @@ files:
   - path: integration/pointer-commands.ts
     description: 結合テストの画面から呼ぶ、本物のマウス・ホイール・タップを Playwright で送信する処理を受け持ち、Chromium と WebKit で送信する操作を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:ブラウザ, topic:イベント]
+  - path: integration/gate-commands.ts
+    description: 結合テストの画面から呼ぶ、止めたモジュールとフォントの応答の解除を Node.js から送信する処理を受け持ち、応答を止める結合テストの準備を変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:ブラウザ, topic:モック]
   - path: integration/media-commands.ts
     description: 結合テストの画面から呼ぶ、印刷の媒体への切り替えを Playwright で送信する処理を受け持ち、Chromium と WebKit で切り替える媒体を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:ブラウザ, topic:印刷]

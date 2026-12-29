@@ -1,5 +1,5 @@
 import { afterEach, expect, inject, onTestFinished, test, vi } from "vitest";
-import { cdp, page, userEvent } from "vitest/browser";
+import { cdp, commands, page, userEvent } from "vitest/browser";
 import { draftFromRange } from "../../../src/comments/anchor.ts";
 import type { MdmarkCommentStore } from "../../../src/comments/spec.ts";
 import type * as IndexModule from "../../../src/index.ts";
@@ -47981,13 +47981,22 @@ const drawnLateParts = (el: Element): Record<LatePart, boolean> => {
   };
 };
 
-/** `/fixtures/gate-open/{名前}` で、開発サーバーが止めている応答を返す */
-const openGate = async (name: string): Promise<void> => {
-  await fetch(`/fixtures/gate-open/${name}`);
+/** 開発サーバーが止めている応答を、テストが途中で失敗しても残らないよう、終了時に全て返す */
+const openGatesOnFinish = (names: string[]): void => {
+  onTestFinished(async () => {
+    for (const name of names) {
+      await commands.openGate(name);
+    }
+  });
 };
 
 // 待たずに始めた描画の処理が全て終わった後に、whenDrawn が解決する（正常系（描画完了を待つ））
 test("test_normal_when_drawn_awaited", async () => {
+  openGatesOnFinish(
+    LATE_PARTS.flatMap((last) =>
+      LATE_PARTS.map((part) => `gated-${last}-${part}`),
+    ),
+  );
   for (const last of LATE_PARTS) {
     // 準備: 種類ごとに応答を止める。読み込み済みのモジュールを使用しないよう、最後に返却する種類ごとに名前を分ける
     const name = `gated-${last}`;
@@ -48019,7 +48028,7 @@ test("test_normal_when_drawn_awaited", async () => {
         if (part === "icons") {
           icons.resolve();
         } else {
-          await openGate(`${name}-${part}`);
+          await commands.openGate(`${name}-${part}`);
         }
       };
       // 返却した種類が描かれるまで待つ（図の中のアイコンは、最後に返却する種類の後に描かれる場合がある）
@@ -48075,6 +48084,9 @@ test("test_normal_when_drawn_awaited_without_parts", async () => {
 test("test_normal_when_drawn_awaited_across_update", async () => {
   // 準備
   const name = "gated-across-update";
+  openGatesOnFinish(
+    ["syntax", "map", "removed"].map((part) => `${name}-${part}`),
+  );
   const mdmark = await loadNamedBuilt(name);
   const code = "```ts\nconst count: number = 1;\n```\n";
   const el = createElement();
@@ -48088,14 +48100,14 @@ test("test_normal_when_drawn_awaited_across_update", async () => {
   const drawn = handle.whenDrawn();
   handle.update({ markdown: "```mermaid\nflowchart LR\n  a --> b\n```\n" });
   performance.clearResourceTimings();
-  await openGate(`${name}-syntax`);
+  await commands.openGate(`${name}-syntax`);
   await vi.waitFor(() => {
     expect(highlightRequests(`${name}-syntax`).length).toBeGreaterThan(0);
   });
   // 検証
   expect(await isSettled(drawn)).toBe(false);
   expect(el.querySelector("div.mdmark-map figure")).toBeNull();
-  await openGate(`${name}-map`);
+  await commands.openGate(`${name}-map`);
   await expect(drawn).resolves.toBeUndefined();
   expect(el.querySelector("div.mdmark-map figure")).not.toBeNull();
   // 実行: 応答を返却せずに片付ける
@@ -48111,7 +48123,6 @@ test("test_normal_when_drawn_awaited_across_update", async () => {
   // 検証
   await expect(waiting).resolves.toBeUndefined();
   await expect(removed.whenDrawn()).resolves.toBeUndefined();
-  await openGate(`${name}-removed`);
 });
 
 // 読み込みに失敗した箇所も終わったものとして扱い、reject しない（異常系（読み込めないものがある文書で描画完了を待つ））
@@ -48208,6 +48219,7 @@ const placedBoxes = (el: Element): number[][][] =>
 test("test_normal_when_map_replaced_after_font_loaded", async () => {
   // 準備
   const name = "gated-late-font";
+  openGatesOnFinish([name]);
   const icon = "late-font";
   addOuterStyle(
     [
@@ -48249,7 +48261,7 @@ test("test_normal_when_map_replaced_after_font_loaded", async () => {
     const [flowBefore] = placedBoxes(el);
     expect(document.fonts.status).toBe("loading");
     // 実行
-    await openGate(name);
+    await commands.openGate(name);
     await document.fonts.ready;
     await handle.whenDrawn();
     // 検証
