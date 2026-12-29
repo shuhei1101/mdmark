@@ -35,8 +35,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-29T06:42:03.679514+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
     note: 『PDFに印刷する』に、図・ビュー・色分けを描き終えた後に印刷するシナリオを追加する
+    updated_by: planner
+    updated_at: '2026-12-29T06:44:57.020720+00:00'
   - process: モック作成
     status: skipped
     reason: 画面の見た目が変わらない（判定フローチャート『モック要否』の q1 NO）
