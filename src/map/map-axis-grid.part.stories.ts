@@ -242,7 +242,7 @@ export const TimelineLongItems: Story = {
     kind: "timeline",
     sample: "long-items",
     itemLines:
-      '{"n1": 7, "n2": 7, "MarkdownDocumentRendererFactoryProvider1": 4}',
+      '{"n1": 7, "n2": 7, "MarkdownDocumentRendererFactoryProvider1": 4, "MarkdownDocumentRendererFactoryProvider2": 4}',
   },
 };
 
