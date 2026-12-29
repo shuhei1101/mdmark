@@ -48609,14 +48609,16 @@ test("test_normal_when_map_node_long_names_wrapped", async () => {
       ["long_ja", points[0]],
       [LONG_ID, points.at(-1)],
     ] as const) {
-      const rows = await boxesIn({
+      // 相手のテーブルを指す FK が無いため、どちらも主キーの列につなぐ
+      const [row] = await boxesIn({
         reader,
-        selector: `[data-node="${table}"] .map-er-column`,
+        selector: `[data-node="${table}"] .map-er-column[data-column="id"]`,
       });
-      const offsets = rows.map((row) =>
-        Math.abs((row.top + row.bottom) / 2 - defined(end).y),
-      );
-      expect(Math.min(...offsets), table).toBeLessThanOrEqual(1);
+      const { top, bottom } = defined(row);
+      expect(
+        Math.abs((top + bottom) / 2 - defined(end).y),
+        table,
+      ).toBeLessThanOrEqual(1);
     }
     // 実行・検証: 省略した種類のラベルの全文を出す
     const truncated = labels.filter((label) =>
@@ -48762,6 +48764,12 @@ test("test_normal_when_map_axis_long_items_wrapped", async () => {
     expect(
       stageBoxes({ figure: defined(block), selector: ".map-axis-item" }),
     ).toEqual(FLAT_LONG_ITEMS.block);
+    // 1 行目の左のブロックの下端から、2 行目の左のブロックの上端への線
+    expect(
+      [...defined(block).querySelectorAll('path[data-wire="arrow"]')].map(
+        (wire) => wire.getAttribute("d"),
+      ),
+    ).toEqual(["M102 56 V74 H102 V92"]);
     const commits = stageBoxes({
       figure: defined(gitGraph),
       selector: ".map-axis-item",
@@ -48795,6 +48803,20 @@ test("test_normal_when_map_axis_long_items_wrapped", async () => {
       [176, 232],
       [280, 232],
     ]);
+    // 顔のマーカーは点数の高さ、人の丸はタスク名の 1 行の下に並ぶ
+    expect(
+      stageBoxes({ figure: defined(journey), selector: ".map-axis-item" }),
+    ).toEqual([
+      [108, 120, 32, 32],
+      [212, 88, 32, 32],
+      [316, 56, 32, 32],
+    ]);
+    expect(
+      stageBoxes({
+        figure: defined(journey),
+        selector: ".map-axis-actors",
+      }).map(([, top]) => top),
+    ).toEqual([252, 252, 252]);
     removeMounted(short.el);
     // 実行: 長い項目を持つ文書を描く
     const saved = captureMapDownloads();

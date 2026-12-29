@@ -690,14 +690,16 @@ test("test_long_names", async () => {
     ["long_ja", points[0]],
     [LONG_ID, points.at(-1)],
   ] as const) {
-    const rows = await boxesIn({
+    // 相手のテーブルを指す FK が無いため、どちらも主キーの列につなぐ
+    const [row] = await boxesIn({
       reader,
-      selector: `[data-node="${table}"] .map-er-column`,
+      selector: `[data-node="${table}"] .map-er-column[data-column="id"]`,
     });
-    const offsets = rows.map((row) =>
-      Math.abs((row.top + row.bottom) / 2 - defined(end).y),
-    );
-    expect(Math.min(...offsets), table).toBeLessThanOrEqual(1);
+    const { top, bottom } = defined(row);
+    expect(
+      Math.abs((top + bottom) / 2 - defined(end).y),
+      table,
+    ).toBeLessThanOrEqual(1);
   }
   await expect(targetSizeViolations(page)).resolves.toEqual([]);
 });
