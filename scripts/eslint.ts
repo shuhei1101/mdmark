@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import type { TimeoutLimit } from "../src/shared/timeout.logic.ts";
 import { runInherited } from "./spawn.ts";
 
 /** 子プロセスを `cwd` で起動し、終了コードを返却する */
@@ -7,7 +8,14 @@ export type RunCommand = (args: {
   command: string;
   args: string[];
   cwd: string;
+  limit: TimeoutLimit;
 }) => Promise<number>;
+
+/** 依存の導入と ESLint の実行の、それぞれの完了を待つ上限。ハングの検知のみに使用する。実測の最大（全件の実行の 320 秒）の約 4 倍 */
+const ESLINT_COMMAND_LIMIT: TimeoutLimit = {
+  sec: 1200,
+  key: "scripts/eslint.ts の ESLINT_COMMAND_LIMIT",
+};
 
 /** `tools/eslint/` の ESLint が入っているかを確認するファイル（作業ツリーの直下から） */
 const ESLINT_PACKAGE = "tools/eslint/node_modules/eslint/package.json";
@@ -38,6 +46,7 @@ export const runEslint = async ({
       command: "npm",
       args: ["ci", "--prefix", "tools/eslint"],
       cwd: root,
+      limit: ESLINT_COMMAND_LIMIT,
     });
     if (installed !== 0) {
       return installed;
@@ -56,6 +65,7 @@ export const runEslint = async ({
       ...argv,
     ],
     cwd: root,
+    limit: ESLINT_COMMAND_LIMIT,
   });
 };
 

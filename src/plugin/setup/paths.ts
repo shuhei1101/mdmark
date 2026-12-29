@@ -136,7 +136,7 @@ export type ServeTimeouts = {
 
 /** 端末の設定の `serve.timeouts` のキーが無い場合と、値が範囲外の場合の秒数 */
 export const DEFAULT_SERVE_TIMEOUTS: ServeTimeouts = {
-  startSec: 240,
+  startSec: 300,
   portReleaseSec: 10,
   connectSec: 10,
   commandSec: 10,

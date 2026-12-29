@@ -27,7 +27,7 @@ import {
 /** `inspect` の `play` で、再生の位置がこの秒数まで進むのを待つ */
 const INSPECT_PLAYED_SEC = 0.5;
 
-/** `inspect` の `play` で、再生の位置が進むのを待つ上限（ミリ秒） */
+/** `inspect` の `play` で、再生の位置が進むのを待つ上限（ミリ秒）。実測の最大（722 ミリ秒）の 10 倍が、条件の成立を待つ待機の下限値 10 秒を下回るため、下限値にする */
 const INSPECT_PLAY_LIMIT_MS = 10_000;
 
 /** `inspect` の `play` で、再生の位置を確認する間隔（ミリ秒） */

@@ -4,7 +4,7 @@ import {
   timeoutMessage,
 } from "../src/shared/timeout.logic.ts";
 
-/** ビルド・検査・公開のスクリプトが実行するコマンド 1 つの完了を待つ上限。長い処理の下限値で、ハングの検知のみに使用する */
+/** ビルド・検査・公開のスクリプトが実行するコマンド 1 つの完了を待つ上限。ハングの検知のみに使用する。実測の最大（mdmark-style の結合テストの 8.7 秒）の 10 倍が長い処理の下限値 10 分を下回るため、下限値にする */
 export const SCRIPT_COMMAND_LIMIT: TimeoutLimit = {
   sec: 600,
   key: "scripts/spawn.ts の SCRIPT_COMMAND_LIMIT",

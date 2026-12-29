@@ -2,7 +2,7 @@
   "name": "mdmark-vscode",
   "displayName": "mdmark for VS Code",
   "description": "Markdown を mdmark で描いたプレビューを VS Code に出し、HTML への書き出しと PDF への印刷ができる",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "publisher": "ShuheiNishikawa",
   "icon": "icon.png",
   "license": "MIT",
@@ -310,7 +310,7 @@
           "maximum": 3600,
           "default": null,
           "scope": "resource",
-          "description": "PDF に印刷する際に、描き終えるまで待つ上限の秒数。超えた場合は、そのまま印刷のダイアログを出す。空の場合は設定ファイルの timeouts.moduleSec の 1.5 倍（既定は 90 秒）"
+          "description": "PDF に印刷する際に、描き終えるまで待つ上限の秒数。超えた場合は、そのまま印刷のダイアログを出す。空の場合は設定ファイルの timeouts.moduleSec に 60 秒を加えた値（既定は 120 秒）"
         }
       }
     }
