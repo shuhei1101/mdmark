@@ -24,6 +24,41 @@ use_cases:
     impact: run_only
     detail: プレビューの確認から PDF の作成までの連鎖に印刷を含むため、連鎖が変わらないことを確認する
     depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-11.yaml
+    impact: run_only
+    detail: 図の中のアイコンの完了を通知する変更が、Mermaid のコードブロックから描く図に影響しないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-8.yaml
+    impact: run_only
+    detail: 図を描く処理の完了を通知する変更が、補足を持つ図の表示に影響しないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-29.yaml
+    impact: run_only
+    detail: ビューを描く処理の完了を通知する変更が、ビューの表示と切り替えに影響しないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-17.yaml
+    impact: run_only
+    detail: 色分けの完了を通知する変更が、コードブロックの表示に影響しないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-100.yaml
+    impact: run_only
+    detail: 入れ子の文書の描画の完了を通知する変更が、描いた結果と元の Markdown の切り替えに影響しないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-46.yaml
+    impact: run_only
+    detail: 外部ライブラリの読み込みの完了を通知する変更が、読み込みの成功・失敗・時間切れの表示に影響しないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-16.yaml
+    impact: run_only
+    detail: 範囲のスクリプトの完了を通知する変更が、スクリプトの実行と片付けに影響しないことを確認する
+    depends_on: []
 docs:
   - page: docs/guide/VSCodeで確認する/HTMLとPDFにする.md
     new: false
