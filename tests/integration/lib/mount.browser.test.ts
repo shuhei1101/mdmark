@@ -112,6 +112,7 @@ import {
   paramTitle,
   setParam,
 } from "../../unit/helpers/params.ts";
+import { createSignal, isSettled } from "../../unit/helpers/signal.ts";
 import { recordAt } from "../../value-at.ts";
 import { toRgb } from "../colors.ts";
 import {
@@ -47895,4 +47896,371 @@ test("test_normal_when_comment_on_long_code", async () => {
     expect(document.querySelector(".mdmark-comment-bubble")).toBeNull();
     expect(closing).toBeLessThanOrEqual(MANY_MARKS_LIMIT_MS);
   });
+});
+
+/** 遅れて描かれる箇所の種類（モジュールの応答を別々に止められる単位） */
+const LATE_PARTS = [
+  "library",
+  "mermaid",
+  "map",
+  "view",
+  "syntax",
+  "icons",
+  "scripts",
+] as const;
+type LatePart = (typeof LATE_PARTS)[number];
+
+/** 遅れて描かれる箇所を 1 つずつ持つ文書。`icon` は行内と、種類 `boat` のノードに描く、まとめていないアイコンの名前 */
+const latePartsMarkdown = (icon: string): string =>
+  [
+    '<!-- test-lib: {"items": ["a", "b"]} -->',
+    "",
+    "```mermaid",
+    "pie",
+    '  "表" : 3',
+    '  "図" : 2',
+    "```",
+    "",
+    "```mermaid",
+    "flowchart LR",
+    "  a[入力]:::boat --> b[出力]",
+    "```",
+    "",
+    viewMarkdown('{"board": {"group": {"column": "状態"}}}'),
+    "```ts",
+    "const count: number = 1;",
+    "```",
+    "",
+    `\`icon:${icon}\` の段落`,
+    "",
+    "````markdown",
+    "```mermaid",
+    "flowchart LR",
+    "  c[中の入力] --> d[中の出力]",
+    "```",
+    "````",
+    "",
+    "<!-- html -->",
+    "",
+    "```html",
+    '<div class="box">ノード</div>',
+    "```",
+    "",
+    "```ts",
+    "export default (root: HTMLElement): void => {",
+    '  const box = root.querySelector<HTMLElement>(".box");',
+    '  if (box) box.textContent = "書き換えた文字";',
+    "};",
+    "```",
+    "",
+    "<!-- /html -->",
+    "",
+  ].join("\n");
+
+/** 種類 `boat` のノードに、まとめていない名前のアイコンを描く map の設定 */
+const boatMapConfig = (icon: string) => ({
+  kinds: { boat: { label: "船", icon, shape: "rect" as const } },
+});
+
+/** 遅れて描かれる箇所の種類ごとに、文書の中の全ての箇所が描かれているか */
+const drawnLateParts = (el: Element): Record<LatePart, boolean> => {
+  const maps = [...el.querySelectorAll("div.mdmark-map")];
+  return {
+    library: el.textContent.includes("drawn:a,b"),
+    mermaid: el.querySelector(".mdmark-mermaid svg[id]") !== null,
+    // 外側の文書と、言語 markdown のコードブロックの描いた結果の中の 2 つ
+    map:
+      maps.length === 2 &&
+      maps.every((map) => map.querySelector("figure") !== null),
+    view: el.querySelector(".mdmark-view-switch") !== null,
+    syntax: coloredLanguages(el).includes("language-ts"),
+    icons:
+      el.querySelector(".mdmark-inline-icon[data-icon] svg") !== null &&
+      el.querySelector("[data-icon]:empty") === null,
+    scripts: rangeBox({ el, index: 0 }).textContent === "書き換えた文字",
+  };
+};
+
+/** `/fixtures/gate-open/{名前}` で、開発サーバーが止めている応答を返す */
+const openGate = async (name: string): Promise<void> => {
+  await fetch(`/fixtures/gate-open/${name}`);
+};
+
+// 待たずに始めた描画の処理が全て終わった後に、whenDrawn が解決する（正常系（描画完了を待つ））
+test("test_normal_when_drawn_awaited", async () => {
+  for (const last of LATE_PARTS) {
+    // 準備: 種類ごとに応答を止める。読み込み済みのモジュールを使用しないよう、最後に返却する種類ごとに名前を分ける
+    const name = `gated-${last}`;
+    const icon = `late-${last}`;
+    const icons = createSignal();
+    const stub = await stubLucide(async () => {
+      await icons.promise;
+      return { status: 200, body: LUCIDE_MODULE };
+    });
+    try {
+      const mdmark = await loadNamedBuilt(name);
+      const el = createElement();
+      const handle = mdmark.mount({
+        el,
+        markdown: latePartsMarkdown(icon),
+        config: {
+          features: { "html-scripts": true },
+          libraries: { "test-lib": `/fixtures/slow-lib/0/${name}-library.js` },
+          mermaid: { url: mermaidUrl(`${name}-mermaid`) },
+          syntax: { url: highlightUrl(`${name}-syntax`) },
+          "html-scripts": { url: `/fixtures/babel.mjs?${name}-scripts` },
+          map: boatMapConfig(icon),
+        },
+      });
+      handles.push(handle);
+      // 実行
+      const drawn = handle.whenDrawn();
+      const respond = async (part: LatePart): Promise<void> => {
+        if (part === "icons") {
+          icons.resolve();
+        } else {
+          await openGate(`${name}-${part}`);
+        }
+      };
+      // 返却した種類が描かれるまで待つ（図の中のアイコンは、最後に返却する種類の後に描かれる場合がある）
+      for (const part of LATE_PARTS.filter((item) => item !== last)) {
+        await respond(part);
+        if (part === "icons") {
+          continue;
+        }
+        await vi.waitFor(
+          () => {
+            expect(drawnLateParts(el)[part], `${last}: ${part}`).toBe(true);
+          },
+          { timeout: MERMAID_WAIT_MS },
+        );
+      }
+      // 検証: 最後の 1 種類を返却するまで解決しない
+      expect(drawnLateParts(el)[last], last).toBe(false);
+      expect(await isSettled(drawn), last).toBe(false);
+      await respond(last);
+      await expect(drawn, last).resolves.toBeUndefined();
+      expect(drawnLateParts(el), last).toEqual(
+        Object.fromEntries(LATE_PARTS.map((part) => [part, true])),
+      );
+      await expect(handle.whenDrawn()).resolves.toBeUndefined();
+      handle.destroy();
+    } finally {
+      icons.resolve();
+      await stub.restore();
+    }
+  }
+});
+
+// 待つ処理の無い文書では、モジュールを要求せずに解決する（正常系（待つ処理の無い文書で描画完了を待つ））
+test("test_normal_when_drawn_awaited_without_parts", async () => {
+  // 準備
+  const mdmark = await loadNamedBuilt("drawn-without-parts");
+  performance.clearResourceTimings();
+  const handle = mdmark.mount({
+    el: createElement(),
+    markdown: "# 見出し\n\n段落\n",
+  });
+  handles.push(handle);
+  // 実行・検証
+  await expect(handle.whenDrawn()).resolves.toBeUndefined();
+  const modules = performance
+    .getEntriesByType("resource")
+    .map((entry) => entry.name)
+    .filter((url) => /\.m?js(\?|$)/.test(url));
+  expect(modules).toEqual([]);
+});
+
+// 待つ間に update すると差し替えた本文の描画完了まで待ち、destroy すると解決する（正常系（描画完了を待つ間に差し替える・片付ける））
+test("test_normal_when_drawn_awaited_across_update", async () => {
+  // 準備
+  const name = "gated-across-update";
+  const mdmark = await loadNamedBuilt(name);
+  const code = "```ts\nconst count: number = 1;\n```\n";
+  const el = createElement();
+  const handle = mdmark.mount({
+    el,
+    markdown: code,
+    config: { syntax: { url: highlightUrl(`${name}-syntax`) } },
+  });
+  handles.push(handle);
+  // 実行: 待つ間に差し替え、差し替える前の文書の応答を返却する
+  const drawn = handle.whenDrawn();
+  handle.update({ markdown: "```mermaid\nflowchart LR\n  a --> b\n```\n" });
+  performance.clearResourceTimings();
+  await openGate(`${name}-syntax`);
+  await vi.waitFor(() => {
+    expect(highlightRequests(`${name}-syntax`).length).toBeGreaterThan(0);
+  });
+  // 検証
+  expect(await isSettled(drawn)).toBe(false);
+  expect(el.querySelector("div.mdmark-map figure")).toBeNull();
+  await openGate(`${name}-map`);
+  await expect(drawn).resolves.toBeUndefined();
+  expect(el.querySelector("div.mdmark-map figure")).not.toBeNull();
+  // 実行: 応答を返却せずに片付ける
+  const removed = mdmark.mount({
+    el: createElement(),
+    markdown: code,
+    config: { syntax: { url: highlightUrl(`${name}-removed`) } },
+  });
+  handles.push(removed);
+  const waiting = removed.whenDrawn();
+  expect(await isSettled(waiting)).toBe(false);
+  removed.destroy();
+  // 検証
+  await expect(waiting).resolves.toBeUndefined();
+  await expect(removed.whenDrawn()).resolves.toBeUndefined();
+  await openGate(`${name}-removed`);
+});
+
+// 読み込みに失敗した箇所も終わったものとして扱い、reject しない（異常系（読み込めないものがある文書で描画完了を待つ））
+test("test_error_when_drawn_awaited_with_failures", async () => {
+  // 準備
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const icon = "late-missing";
+  const stub = await stubLucide(() => ({ status: 404 }));
+  try {
+    const mdmark = await loadNamedBuilt("blocked-parts");
+    const el = createElement();
+    const handle = mdmark.mount({
+      el,
+      markdown: latePartsMarkdown(icon),
+      config: {
+        features: { "html-scripts": true },
+        libraries: { "test-lib": MISSING_LIB_PATH },
+        mermaid: { url: "/fixtures/missing/mermaid.esm.min.mjs" },
+        syntax: { url: MISSING_HIGHLIGHT_URL },
+        "html-scripts": { url: `${MISSING_LIB_PATH}?drawn` },
+        map: boatMapConfig(icon),
+      },
+    });
+    handles.push(handle);
+    // 実行・検証
+    await expect(handle.whenDrawn()).resolves.toBeUndefined();
+    // 検証: 外部ライブラリ・pie・map（外側と中の 2 つ）・範囲のスクリプトの通知ブロック
+    expect(el.querySelectorAll(".mdmark-notice")).toHaveLength(5);
+    expect(el.querySelectorAll("div.mdmark-map .mdmark-notice")).toHaveLength(
+      2,
+    );
+    for (const map of el.querySelectorAll("div.mdmark-map")) {
+      expect(map.querySelector("div.mdmark-code")).not.toBeNull();
+    }
+    // 検証: 描く前の表示のままのコード・ビュー・範囲と、記載した文字に戻したアイコン
+    expect(coloredLanguages(el)).toEqual([]);
+    expect(el.querySelector("code.language-ts")?.textContent).toBe(
+      "const count: number = 1;\n",
+    );
+    expect(el.querySelector(".mdmark-view-switch")).toBeNull();
+    expect(rangeBox({ el, index: 0 }).textContent).toBe("ノード");
+    expect(fallbackIconNames(el)).toEqual([`icon:${icon}`]);
+  } finally {
+    await stub.restore();
+  }
+});
+
+// diffMode が blocks のとき、取り出し元の応答と、色分けした再描画まで待つ（正常系（ブロックの色分けの取り出しを待つ））
+test("test_normal_when_drawn_awaited_with_diff_blocks", async () => {
+  // 準備
+  const before = "最初の段落です。\n";
+  const after = `${before}\n追加した段落です。\n`;
+  const contents: Record<string, string> = { r1: before, r2: after };
+  const gate = createSignal();
+  const el = createElement();
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: after,
+      docId: "guide",
+      diffMode: "blocks",
+      diffSource: createBlocksSource({
+        contents,
+        override: {
+          content: async ({ revisionId }) => {
+            await gate.promise;
+            return contents[revisionId] ?? "";
+          },
+        },
+      }),
+    },
+  });
+  // 実行
+  const drawn = handle.whenDrawn();
+  // 検証
+  expect(await isSettled(drawn)).toBe(false);
+  expect(addedBlocks(el)).toEqual([]);
+  gate.resolve();
+  await expect(drawn).resolves.toBeUndefined();
+  expect(addedBlocks(el).map(firstParagraph)).toEqual(["追加した段落です。"]);
+});
+
+/** 図の中の全ての要素の、図の左上からの位置と幅と高さ */
+const placedBoxes = (el: Element): number[][][] =>
+  [...el.querySelectorAll(".mdmark-diagram-stage")].map((stage) => {
+    const origin = stage.getBoundingClientRect();
+    return [stage, ...stage.querySelectorAll("*")].map((element) => {
+      const { left, top, width, height } = element.getBoundingClientRect();
+      return [left - origin.left, top - origin.top, width, height];
+    });
+  });
+
+// フォントの読み込みで文字の大きさが変わった図は、その後に待つ whenDrawn が解決した時点で最終の配置になる（正常系（フォント読み込み後に map の図を再配置する））
+test("test_normal_when_map_replaced_after_font_loaded", async () => {
+  // 準備
+  const name = "gated-late-font";
+  const icon = "late-font";
+  addOuterStyle(
+    [
+      `@font-face { font-family: "mdmark-late"; src: url("/fixtures/font/${name}/late.woff2"); }`,
+      '.mdmark-map { font-family: "mdmark-late", sans-serif; }',
+    ].join("\n"),
+  );
+  const stub = await stubLucide(() => ({ status: 200, body: LUCIDE_MODULE }));
+  try {
+    // タイトルは、書体を読み込んだ後の折り返しの見積もりと描いた行の数が違う文字にする（再配置の後の計測が次のフレームに残ると、配置が後から変わる）
+    const el = createElement();
+    const handle = await mountTracked({
+      el,
+      opts: {
+        markdown: [
+          "```mermaid",
+          "flowchart LR",
+          '  subgraph g["Monthly international Notifications ticket"]',
+          "    a[Store]:::boat",
+          "  end",
+          '  subgraph h["Illinois ticket little warehouse"]',
+          "    b[Receive]",
+          "  end",
+          "  a --> b",
+          "  b --> c[Fill all the utility bills]",
+          "```",
+          "",
+          "```mermaid",
+          "timeline",
+          "  2026-04 : Subscription Notifications Delivery Settings",
+          "  2026-05 : Monthly Billing Statement Archive Operations",
+          "```",
+          "",
+        ].join("\n"),
+        config: { map: boatMapConfig(icon) },
+      },
+    });
+    await handle.whenDrawn();
+    const [flowBefore] = placedBoxes(el);
+    expect(document.fonts.status).toBe("loading");
+    // 実行
+    await openGate(name);
+    await document.fonts.ready;
+    await handle.whenDrawn();
+    // 検証
+    const drawn = placedBoxes(el);
+    expect(el.querySelectorAll("span.mdmark-map-icon:empty")).toHaveLength(0);
+    expect(drawn).toHaveLength(2);
+    expect(drawn[0]).not.toEqual(flowBefore);
+    // 後から変わらないことの確認のため、固定時間待つ
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    expect(placedBoxes(el)).toEqual(drawn);
+  } finally {
+    await stub.restore();
+  }
 });
