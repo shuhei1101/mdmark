@@ -1,0 +1,11 @@
+$ npx vitest run --project 'unit*' tests/unit/src/syntax-definitions.test.ts tests/unit/src/knowledge/description.test.ts tests/unit/src/plugin/tools.test.ts tests/unit/scripts/reference-pages.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry
+
+
+ Test Files  4 passed (4)
+      Tests  83 passed (83)
+   Start at  23:01:50
+   Duration  5.23s (tests 95%, transform 2%, import 2%, setup 1%)
+
+exit 0
