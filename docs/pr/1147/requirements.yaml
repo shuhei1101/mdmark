@@ -67,39 +67,23 @@ use_cases:
 docs:
   - page: docs/dev-command/CMD-472-1.yaml
     new: false
-    change: 拡張機能を公開する手順に vscode-release.yml の確認を追加する。キャッシュの削除の上限を変更した場合は、値を合わせる
+    change: 拡張機能を公開する手順に vscode-release.yml の確認を追加する
     status: todo
   - page: docs/guide/設定.mark.md
     new: false
-    change: 待つ時間の設定の既定を変更した場合に、設計書から再度生成する
-    status: todo
-  - page: docs/guide/CLI.mark.md
-    new: false
-    change: モジュールの取得と外部のコマンドの上限を変更した場合に、設計書から再度生成する
-    status: todo
-  - page: docs/guide/API.mark.md
-    new: false
-    change: モジュールの読み込みの上限を変更した場合に、設計書から再度生成する
+    change: 常駐サーバーの待ち受けの上限（300 秒）を、設計書から再度生成する
     status: todo
   - page: docs/guide/VSCode拡張機能.mark.md
     new: false
-    change: 応答と印刷の待ちの上限を変更した場合に、設計書から再度生成する
+    change: 印刷の待ちの上限（120 秒。`timeouts.moduleSec` に 60 秒を加えた値）を、設計書から再度生成する
     status: todo
   - page: docs/guide/VSCodeで確認する/HTMLとPDFにする.md
     new: false
-    change: 応答と印刷の待ちの上限を変更した場合に、値を合わせる
-    status: todo
-  - page: docs/guide/VSCodeで確認する/プレビューを開く.md
-    new: false
-    change: 応答の待ちの上限を変更した場合に、値を合わせる
+    change: 印刷の待ちの上限と計算の方法を、変更後の値（120 秒）に合わせる
     status: todo
   - page: docs/guide/ClaudeCodeで使用する/MCPサーバーを起動する.mark.md
     new: false
-    change: 常駐サーバーの待ち受けの上限を変更した場合に、値を合わせる
-    status: todo
-  - page: docs/guide/カスタマイズ/部品をJavaScriptから使用する.mark.md
-    new: false
-    change: モジュールの読み込みの上限を変更した場合に、値を合わせる
+    change: 常駐サーバーの待ち受けの上限を、変更後の値（300 秒）に合わせる
     status: todo
 scope_out:
   - item: 実測か別の理由で値を決めた待ち（ジョブの上限・公開の反映の待ち・テストの上限・registry の最新バージョンの確認）
@@ -114,3 +98,6 @@ scope_out:
   - item: 生成物（plugin/bin・plugin/scripts/session-start.js）の手での修正
     reason: マージの後に develop-dist.yml がソースから再作成する
     plan: none
+  - item: 「PDF に印刷」が、map の図・ビュー・色分けを描き終える前に印刷する不具合
+    reason: 計測中に見つけた。待つ条件の修正は要望に含まれず、上限の計測とは別に成り立つ
+    plan: '#1148'

@@ -50,8 +50,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-29T04:10:26.760314+00:00'
   - process: インターフェース定義設計
-    status: todo
+    status: done
     note: 待機対象を計測し、非機能要件（NFR-472-1）・設定（CFG-472-1〜3）・インターフェース定義の値と根拠を確定する。要件の論点 1〜3 を確定する
+    updated_by: planner
+    updated_at: '2026-12-29T04:41:15.648638+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: MCP のツール・引数・使用する場面と、説明文の YAML を変えない
@@ -79,16 +81,16 @@ tasks:
     updated_at: '2026-12-29T04:10:26.760314+00:00'
   - process: モジュール構成設計
     status: todo
-    note: SCRIPT_COMMAND_LIMIT・FETCH_TIMEOUT_MS・INSPECT_PLAY_LIMIT_MS の値と根拠を確定する
+    note: SCRIPT_COMMAND_LIMIT・FETCH_TIMEOUT_MS・INSPECT_PLAY_LIMIT_MS の根拠と、印刷の待ち（MOD-472-100 の PRINT_WAIT_RATIO）・常駐サーバーの待ち受け（MOD-472-7）の値を確定する
   - process: ドキュメント修正
     status: todo
-    note: 開発コマンド（要件の論点 4 を確定する）と、値を変更した場合のガイド
+    note: 開発コマンド（要件の論点 4 を確定する）と、印刷の待ち・常駐サーバーの待ち受けの値を記載したガイド
   - process: 単体テスト作成
     status: todo
-    note: 値を変更した場合のみ実施し、変更しない場合は skipped にする
+    note: 印刷の待ち（120 秒。moduleSec + 60 秒）と常駐サーバーの待ち受け（300 秒）の期待値を変更する
   - process: 実装
     status: todo
     note: 値と、コメントに記載した根拠の更新。反映作業のスクリプトの作成
   - process: 結合テスト作成
     status: todo
-    note: 値を変更した場合のみ実施し、変更しない場合は skipped にする
+    note: 印刷の待ちの期待値（120 秒・160 秒）を変更する
