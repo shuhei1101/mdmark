@@ -148,7 +148,7 @@ functions:
         description: 描いた要素・文書で決定した機能・`mount` の `commentStore` と `docId`・描いた文書がまだ今のものか・`mount` ごとに記録する、読み込みと保存の関数が無いことを出したか・既定を適用した設定（map の図が使用する）・`mount` の `resolveIdLink`（`attachMap` の `hooks.resolveIdLink` と、コメントの本文を描く関数に指定する）・`mount` の `icons`（`attachMap` の `hooks.icons` に指定する）・図の状態の記録（`DocumentStates` の `mapStates`。`attachMap` の `hooks.states` に指定する。省くと `attachMap` が空の記録を作る）
     returns:
       type: PartsHandle
-      description: 付けた部品を削除する関数と、付けたコメントを再読み込みする・マーカーへ移る関数
+      description: 付けた部品を削除する関数と、付けたコメントを再読み込みする・マーカーへ移る関数と、描画完了を待つ関数
     process: |-
       1. `features.views` がオンで `root` に `div.mdmark-view` があれば `loadPartModule({ name: "view" })` を待ち、`isCurrent()` で削除していなければ、`div.mdmark-view` ごとに `continueReadingPosition` の中で `attachView` を呼んで削除する関数を記録する
       2. `features.comments` がオンで `commentStore` と `docId` があれば `loadPartModule({ name: "comments" })` を待ち、`isCurrent()` で削除していなければ `attachComments({ root, store: commentStore, docId, drawBody: createCommentBodyDrawer({ resolveIdLink }), reveal: openEnclosing, margin: true })` を待って `CommentsController` を記録する（待つ間に削除したら、得た `detach` をすぐ呼ぶ）。この待ちの Promise（読み込めない・削除したときは `undefined` で解決する）も記録する。`features.comments` がオンで `commentStore` を指定していなければ、モジュールを読み込まず、コメントの機能に読み込みと保存の関数が要ることを `console.error` に出す（`mount` ごとに 1 回。`mount` が指定する `warned` で記録する）

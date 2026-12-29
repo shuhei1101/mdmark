@@ -76,9 +76,9 @@ functions:
       - name: test_attach_code_previews_when_detached
         case: 正常
         summary: 削除すると描いた結果とボタンを取り除く
-        condition: 描いた結果を出したコードブロックで、戻りの関数を呼ぶ
-        mock: '`renderPreview` を、片付ける関数の呼び出しを記録する関数を返却する関数に差し替える'
-        expected: 片付ける関数が 1 回呼ばれ、ボタンと描いた結果の要素が無く、`pre` が `hidden` を持たない
+        condition: 描いた結果を出したコードブロックで、戻りの `detach` を呼ぶ
+        mock: '`renderPreview` を、`destroy` の呼び出しを記録する `PreviewHandle` を返却する関数に差し替える'
+        expected: '`destroy` が 1 回呼ばれ、ボタンと描いた結果の要素が無く、`pre` が `hidden` を持たない'
       - name: test_attach_code_previews_when_nested_raw
         case: 正常
         summary: 入れ子の `raw` を遅れて描いても `id` が重ならない
