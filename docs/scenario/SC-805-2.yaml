@@ -143,7 +143,7 @@ scenarios:
       - name: 配布物の変わるテスト用のブランチ
         description: develop から分け、`src/` を変えたテスト用のブランチ
       - name: Mock
-        description: workflow を、ビルドの対象の ref をテスト用のブランチ、起票の先のラベルをテスト用のラベル、purge の URL の頭を 5xx を返却し続ける応答、公開先の registry を公開を受け付けるテスト用の registry に向けた `workflow_dispatch` の入力で手動で起動する
+        description: workflow を、ビルドの対象の ref をテスト用のブランチ、起票の先のラベルをテスト用のラベル、キャッシュの削除の要求先を 5xx を返却し続ける代役の応答、公開先の registry を公開を受け付けるテスト用の registry に向けた `workflow_dispatch` の入力で手動で起動する
     flow: |-
       <!-- map -->
 
@@ -154,7 +154,7 @@ scenarios:
         participant GH as GitHub
         participant C as 5xx を返却し続ける応答
         participant R as テスト用の registry
-        D->>GA: テスト用の ref・ラベル・purge の URL の頭・registry を指定して workflow を手動で起動する
+        D->>GA: テスト用の ref・ラベル・キャッシュの削除の要求先・registry を指定して workflow を手動で起動する
         GA->>GH: 変わった生成物をテスト用のブランチへ commit して push する
         GA->>C: キャッシュを削除する
         C-->>GA: 5xx
@@ -237,7 +237,7 @@ scenarios:
       - name: 配布物の変わるテスト用のブランチ
         description: develop から分け、`src/` を変えたテスト用のブランチ
       - name: Mock
-        description: workflow を、テスト用の ref・ラベル・registry と、代役の応答に向けた purge の URL の頭を入力にして手動で起動する
+        description: workflow を、テスト用の ref・ラベル・registry と、代役の応答に向けたキャッシュの削除の要求先を入力にして手動で起動する
         notes: 代役の応答は、ファイルごとに 1 回目は 5xx、2 回目は削除の成功を返却する。用意の方法はインターフェース定義で決める
     flow: |-
       <!-- map -->
@@ -249,7 +249,7 @@ scenarios:
         participant GH as GitHub
         participant C as 代役の応答
         participant R as テスト用の registry
-        D->>GA: テスト用の ref・ラベル・purge の URL の頭・registry を指定して workflow を手動で起動する
+        D->>GA: テスト用の ref・ラベル・キャッシュの削除の要求先・registry を指定して workflow を手動で起動する
         GA->>GH: 変わった生成物をテスト用のブランチへ commit して push する
         GA->>C: キャッシュを削除する
         C-->>GA: 5xx
