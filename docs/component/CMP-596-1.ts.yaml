@@ -147,7 +147,7 @@ events:
   - name: 選ぶ
     when: クラスの名前の行の文字の外を押す。クラスにフォーカスして Enter か Space を押す
     value: クラスの ID
-    description: '`mount` が `selected` を切り替える。メンバーの行とノートは選ばない'
+    description: '`mount` が `selected` を切り替える。メンバーの行とノートは選ばない。省略した種類のラベルを押した場合は、全文のツールチップのみを出し、クラスを選ばず、リンク先も開かない'
   - name: 線を指す
     when: 関係の線にポインターを乗せるかフォーカスする。離す
     value: 線の ID

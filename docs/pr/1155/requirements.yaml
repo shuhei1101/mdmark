@@ -63,6 +63,10 @@ docs:
     new: false
     change: インターフェース定義『文書を描く』の変更後に `npm run docs:reference` で再生成する
     status: todo
+  - page: docs/guide/図を描く/Mermaidと補足で図を描く.md
+    new: false
+    change: クラス図の `<<…>>` の位置を「名前の右上」へ修正し、長い種類を省略して全文をツールチップで出すことを追加する
+    status: todo
 scope_out:
   - item: キャッシュを削除する step の削除
     reason: '`gh` の `@develop` を読み込む利用側が 2 件（observability・dev-docs）残っており、削除すると最大 12 時間、更新前の配布物が読み込まれるため'
