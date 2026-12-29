@@ -17681,6 +17681,127 @@ flows:
     expected:
       - 3 通りとも、`mount` が例外を投げず、マーカーの場所がライブラリで描かれ、通知ブロックが無い
     test: test_normal_when_module_timeout_invalid
+  - name: 正常系（描画の完了を待つ）
+    summary: '`whenDrawn` の Promise は、`mount` が待たずに始めた描画の処理が全て終わった後に解決する'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 遅れて描かれる箇所を持つ Markdown
+        description: 外部ライブラリのマーカー（`test-lib`）・`pie` の Mermaid のコードブロック・まとめていない名前のアイコンをノードに持つ `flowchart` の Mermaid のコードブロック・ビューのマーカー・言語 `ts` のコードブロック・まとめていない名前の行内のアイコン・`flowchart` を中に持つ言語 `markdown` のコードブロック・要素の文字を書き換える範囲のスクリプト（`ts`）を 1 つずつ持つ文書
+        notes: '`config.features` は `{ "html-scripts": true }`、`config.libraries` は正常系（外部ライブラリのマーカー）と同じ'
+      - name: Mock
+        description: 部品（ビュー・map）・外部ライブラリ・mermaid・色分けのライブラリ・アイコン・変換のライブラリのモジュールの応答を、テストが指示するまで止める手元の応答に差し替える
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        participant X as モジュールの配信元
+        P->>M: mount({ el, markdown, config })
+        M-->>P: 戻り値（描画の完了は待たない）
+        P->>M: whenDrawn()
+        M->>X: モジュールを要求
+        X-->>M: 1 つずつ応答
+        M->>P: それぞれの場所を描く
+        M-->>P: 全て描き終えたら解決
+      ```
+
+      <!-- /map -->
+    expected:
+      - 応答を 1 種類ずつ返却し、最後の 1 種類を返却するまで Promise が解決しない。最後に返却する種類は、全ての種類で 1 回ずつ確認する
+      - 解決した時点で、外部ライブラリの図・`pie` の図・map の図・ビュー・色分け・行内と図の中のアイコン・言語 `markdown` のコードブロックの中の図が描かれ、範囲のスクリプトが要素の文字を書き換えている
+      - 解決した後にもう一度呼んだ `whenDrawn` も解決する
+    test: test_normal_when_drawn_awaited
+  - name: 正常系（待つ処理の無い文書で描画の完了を待つ）
+    summary: 待つ処理の無い文書では、モジュールを要求せずに解決する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 段落のみの Markdown
+        description: 見出しと段落のみを持つ文書
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        P->>M: whenDrawn()
+        M-->>P: 解決
+      ```
+
+      <!-- /map -->
+    expected:
+      - Promise が `undefined` で解決する
+      - モジュールへの要求が 0 件
+    test: test_normal_when_drawn_awaited_without_parts
+  - name: 正常系（描画の完了を待つ間に差し替える・片付ける）
+    summary: 待つ間に `update` すると差し替えた本文の描画の完了まで待ち、`destroy` すると解決する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 差し替える前と後の Markdown
+        description: 言語 `ts` のコードブロックを 1 つ持つ文書と、map の図を 1 つ持つ文書
+      - name: Mock
+        description: 色分けのライブラリと map の部品のモジュールの応答を、テストが指示するまで止める手元の応答に差し替える。片付ける場合は、色分けのライブラリの応答を止めた別のページで確認する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        P->>M: whenDrawn()
+        P->>M: update({ markdown: map の図を持つ文書 })
+        M->>P: 差し替えた本文の図を描く
+        M-->>P: 解決
+        P->>M: 別のページで mount と whenDrawn()
+        P->>M: destroy()
+        M-->>P: 解決
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`update` の後に色分けのライブラリの応答を返却しても解決せず、map の部品の応答を返却して図を描いた後に解決する'
+      - '`destroy` を呼ぶと、応答を返却しなくても解決する'
+      - '`destroy` の後に呼んだ `whenDrawn` も解決する'
+    test: test_normal_when_drawn_awaited_across_update
+  - name: 異常系（読み込めないものがある文書で描画の完了を待つ）
+    summary: 読み込みに失敗した箇所も終わったものとして扱い、reject しない
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 遅れて描かれる箇所を持つ Markdown
+        description: 正常系（描画の完了を待つ）と同じ
+      - name: Mock
+        description: 全てのモジュールの要求を 404 に差し替える
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        participant X as モジュールの配信元
+        P->>M: mount({ el, markdown, config })
+        P->>M: whenDrawn()
+        M->>X: モジュールを要求
+        X--xM: 404
+        M->>P: 通知ブロックを出すか、描く前の表示を残す
+        M-->>P: 解決
+      ```
+
+      <!-- /map -->
+    expected:
+      - Promise が reject されずに解決する
+      - 解決した時点で、読み込めない場合の表示（通知ブロック・コードブロック・記載したとおりの行内のコード）が全て出ている
+    test: test_error_when_drawn_awaited_with_failures
 lead: 利用側のページが、要素と Markdown と設定を指定し、要素の中に文書を描く。戻り値で本文の差し替えと片付けができる。
 idempotent: false
 side_effects: '条件ごとの副作用は次のとおり。
@@ -17773,6 +17894,7 @@ callers:
   - SC-472-16#
   - SC-472-102#
   - SC-928-1#
+  - SC-472-9#
 exclusivity: 同じ要素へ 2 回目の `mount` を呼ぶと、前の `mount` の `destroy` を先に行う。`update`・`destroy` の後に、前の描画で始めた外部ライブラリの読み込みが終わっても、その結果は描かない
 request:
   - name: el
@@ -18187,6 +18309,10 @@ response:
     type: () => void
     description: '`el` の中を空にして class `mdmark` を削除し、記法の操作と `beforeprint`・`afterprint`・`hashchange`・`document` の受け取りを解除する'
     notes: 2 回目以降は何もしない
+  - name: whenDrawn
+    type: () => Promise<void>
+    description: '`mount` が完了を待たずに始めた描画の処理が、全て終わったら解決する'
+    notes: 待つ対象と、失敗・再描画・`destroy` の扱いは制約「描画の完了の通知」
 exceptions:
   - name: なし（正常終了）
     condition: Markdown を描き、戻り値を返却する
@@ -20211,6 +20337,19 @@ constraints:
     constraint: 外部ライブラリ・拡張・色分け・変換のライブラリ・mermaid・まとめていないアイコン・部品（ビュー・コメント・map）のモジュールの読み込みは、1 つごとに `config.timeouts.moduleSec` の秒数で時間切れにする。`import()` のほか、拡張の `load` と `setPartModuleLoader` で指定した関数の Promise にも適用する。時間切れは、それぞれのモジュールを読み込めない場合と同じ扱いにし、`console.error` に出す元のエラーの文に、上限の秒数と変更方法（`mount` が始めた読み込みは `timeouts.moduleSec`、`mountView`・`mountComments` とカスタム要素が始めた読み込みは `setDefaultTimeouts`）を含める。`config` を受け取らない `mountView`・`mountComments`・カスタム要素と、`config.timeouts.moduleSec` を持たない `mount` の上限は、インターフェース定義『待ちの上限の既定を指定する』で指定した値、無ければ 60 秒。時間切れの後にモジュールが届いても使用しない。まとめていないアイコンの `HEAD` にも同じ上限を適用し、`import()` が時間切れの場合は `HEAD` を送信せずに例外「なし（Lucide のアイコンを読み込めない）」にする。部品のモジュールはページの中で 1 回のみ読み込むため、上限は、`mount`・`mountView`・`mountComments`・カスタム要素のうち、最初に読み込みを始めた側の値で決定する。書き出した HTML に埋めたモジュールには適用しない
     decided_by: NFR-472-1#requirements[モジュールと配布物の応答を待つ上限]
     notes: '`import()` は中断できないため、要求はブラウザに残る。利用側が指定するデータの関数（`commentStore`・`diffSource`）とモジュールの `draw` の待ちは、利用側の処理のため対象にしない'
+  - item: 描画の完了の通知
+    constraint: |-
+      `whenDrawn` は、今の描画で始めた次の処理が全て終わったら解決する Promise を返却する。
+
+      - 対象は、外部ライブラリと拡張のマーカー・mermaid の図・map の図・ビュー・色分け・行内のアイコン・map の図の中のアイコン・範囲のスクリプト・言語 `markdown` のコードブロックの描いた結果の中の同じ処理
+      - 範囲のスクリプトは、既定のエクスポートの関数を呼び終えるまでを待つ。関数の中で始めた非同期の処理は待たない
+      - 拡張と外部ライブラリの `draw` が Promise を返却する場合は、その Promise も待つ
+      - map の図の中のアイコンは、呼んだ時点で中が空の場所を含む。図の再配置の後に呼ぶと、再配置した図のアイコンも待つ
+      - 読み込みの失敗・時間切れと、描く処理の例外は、終わったものとして扱う。Promise は reject しない
+      - 待つ間に `update` か、差分の色分けによる再描画があった場合は、最後の描画の完了まで待つ。`destroy` した場合と、`destroy` の後に呼んだ場合は解決する
+      - 次のものは待たない: コメント・差分のパネル・画像と動画の読み込み・フォントの読み込み・読者の操作で始まる描画・配色の変化による mermaid の図の再描画
+      - 上限は設けない。モジュールの読み込みは制約「モジュールの読み込みを待つ上限」で終わり、`draw` が終わらない場合の打ち切りは呼び出し元が決める
+    notes: 描いた図の文字の幅は、フォントの読み込みの後に再計測する。フォントを含めて表示の確定を待つ場合は、`whenDrawn` の後に取得した `document.fonts.ready` を待ち、もう一度 `whenDrawn` を待つ
 test_file: tests/integration/lib/mount.browser.test.ts
 tags:
   - name: action:描画
