@@ -62,7 +62,7 @@
 
 | ファイル | メソッド | 変更種別 | 結果 | 補足 |
 | --- | --- | --- | --- | --- |
-| [tests/unit/vscode/src/export/html.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/unit/vscode/src/export/html.test.ts) | 全実行 | 変更 | ✓ | 全件実行（4,416 テスト pass）に含む<br>`テスト結果/20261229163009_0562c0a4_単体テスト.log` |
+| [tests/unit/vscode/src/export/html.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/unit/vscode/src/export/html.test.ts) | 全実行 | 変更 | ✓ | 全件実行（4,416 テスト pass）に含む<br>`テスト結果/20261229164225_4e2c1c76_単体テスト.log` |
 
 ### 結合テストの実行範囲
 
