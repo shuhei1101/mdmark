@@ -99,7 +99,22 @@ const draw = async ({ host, kind, title }) => {
   }
 };
 
-/* ---------- 案 B: 省略した文字の全文を、ポインター・フォーカス・タップで出す ---------- */
+/* ---------- 案 A・B 共通: クラスの名前を、種類のラベルを除いた残りの幅にする ---------- */
+
+const CLASS_LABEL = ".mdmark-diagram-node:has(.map-class-toggle) > .mdmark-diagram-node-kind > span";
+if (scene.plan !== "now")
+  new MutationObserver(() => {
+    for (const label of catalog.querySelectorAll(CLASS_LABEL)) {
+      const node = label.closest(".mdmark-diagram-node");
+      if (node.style.getPropertyValue("--mock-name-width")) continue;
+      // 名前の左端はノードの内側の 10px、名前とラベルの間は 8px
+      const room = label.getBoundingClientRect().left - node.getBoundingClientRect().left - node.clientLeft - 10 - 8;
+      node.style.setProperty("--mock-name-width", `${Math.floor(room)}px`);
+      if (label.scrollWidth > label.clientWidth) label.tabIndex = 0;
+    }
+  }).observe(catalog, { childList: true, subtree: true });
+
+/* ---------- 省略した文字（案 B の文字と、両案の種類のラベル）の全文を、ポインター・フォーカス・タップで出す ---------- */
 
 const tip = Object.assign(document.createElement("div"), { className: "mock-tip", id: "mock-tip", hidden: true });
 tip.setAttribute("role", "tooltip");
@@ -112,6 +127,8 @@ const closeTip = () => {
 };
 /** イベントの起きた要素が属する、省略された文字 */
 const truncatedOf = (target) => {
+  const label = target?.closest?.(CLASS_LABEL);
+  if (label && label.scrollWidth > label.clientWidth) return { holder: label, text: label };
   const holder = target?.closest?.(".mdmark-diagram-node, .map-axis-caption, .map-axis-task");
   const text = holder?.matches(".map-axis-caption") ? holder : holder?.querySelector(NAMES);
   return text && text.offsetWidth > 1 && text.scrollWidth > text.clientWidth ? { holder, text } : undefined;
@@ -128,7 +145,7 @@ const openTip = (found) => {
   tip.style.left = `${Math.max(16, Math.min(a.left, document.documentElement.clientWidth - width - 16))}px`;
   tip.style.top = `${a.top - 6 - height > 0 ? a.top - 6 - height : a.bottom + 6}px`;
 };
-if (scene.plan === "b") {
+if (scene.plan !== "now") {
   document.addEventListener("pointerover", (event) => {
     if (event.pointerType === "touch" || tip.contains(event.target)) return;
     const found = truncatedOf(event.target);
@@ -148,7 +165,7 @@ if (scene.plan === "b") {
   document.addEventListener("keydown", (event) => event.key === "Escape" && closeTip());
   document.addEventListener("scroll", closeTip, true);
   // commit の下の文字は押せる要素ではないため、省略した場合のみフォーカスを受ける
-  new MutationObserver(() => {
+  if (scene.plan === "b") new MutationObserver(() => {
     for (const caption of document.querySelectorAll(".map-axis-caption:not([tabindex])")) {
       if (caption.scrollWidth <= caption.clientWidth) continue;
       caption.tabIndex = 0;

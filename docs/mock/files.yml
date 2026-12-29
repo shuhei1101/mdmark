@@ -2577,7 +2577,7 @@ files:
     tags: [topic:モック, topic:図, topic:折り返し, tool:javascript]
   - path: refs/1155/assets/wrapped-text.css
     visibility: internal
-    description: '長い文字の省略・クラスの名前の幅・全文のツールチップの規則を案ごとに持ち、折り返した文字のモックの外観を変える際に参照する。'
+    description: '長い文字の省略・クラスの名前の幅と種類のラベル・全文のツールチップの規則を案ごとに持ち、折り返した文字のモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:図, topic:文字, tool:css]
   - path: refs/1155/assets/samples.js
     visibility: internal

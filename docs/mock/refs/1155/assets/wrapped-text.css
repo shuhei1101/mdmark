@@ -12,9 +12,24 @@
   & > h2 { margin: 32px 0 4px; font-size: 18px; }
 }
 
-/* 案 A・B 共通: クラスの名前を、右上の種類のラベルに重ならない幅にする */
-:is([data-plan="a"], [data-plan="b"]) .mdmark-diagram-node:has(.map-class-toggle) > .mdmark-diagram-node-name {
-  max-width: calc(100% - 88px);
+/* 案 A・B 共通: 右上の種類のラベルは 88px までにして省略し、クラスの名前はラベルを除いた残りの幅にする（幅は wrapped-text.js が測る） */
+:is([data-plan="a"], [data-plan="b"]) .mdmark-diagram-node:has(.map-class-toggle) {
+  & > .mdmark-diagram-node-name { max-width: var(--mock-name-width); }
+  & > .mdmark-diagram-node-kind > span {
+    max-width: 88px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & > .mdmark-diagram-node-kind > span[tabindex] {
+    min-height: 24px;
+    line-height: 24px;
+
+    &:focus-visible {
+      outline: 2px solid var(--mdmark-color-link);
+      outline-offset: -2px;
+    }
+  }
 }
 
 /* 案 B: ノート以外の文字を 1 行で省略する */
