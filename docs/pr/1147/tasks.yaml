@@ -100,5 +100,7 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-29T05:59:52.816415+00:00'
   - process: 結合テスト作成
-    status: todo
+    status: done
     note: 印刷の待ちの期待値（120 秒・160 秒）を変更する
+    updated_by: planner
+    updated_at: '2026-12-29T06:31:28.735621+00:00'
