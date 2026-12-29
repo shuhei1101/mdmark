@@ -10,16 +10,75 @@ STATE_DIR=tmp/pr1147
 WAIT_SEC=11100
 rc=0
 
-result() {
-  echo "$1: $2"
-  [ "$2" = ok ] || rc=1
+# スクリプト全体の上限（秒）。run の完了を待つ 11,100 秒に、その後のログと成果物の参照の 300 秒を加えた値
+LIMIT_SEC=11400
+
+# 1 回の要求の上限（秒）を、外部の応答の下限値 60 秒と、全体の残り時間の短い方にする
+request_sec() {
+  local left=$((LIMIT_SEC - SECONDS))
+  if [ "$left" -lt 1 ]; then left=1; fi
+  if [ "$left" -gt 60 ]; then left=60; fi
+  echo "$left"
 }
 
-end=$(($(date +%s) + WAIT_SEC))
+# 再試行の前に待つ。1 回目の失敗の後は 2 秒、2 回目は 4 秒に、1 秒までのジッターを加える。残り時間が無ければ 1 を返却する
+backoff() {
+  if [ $((SECONDS + 5)) -ge "$LIMIT_SEC" ]; then return 1; fi
+  sleep "$((2 ** $1)).$(printf '%03d' $((RANDOM % 1000)))"
+}
 
-# check_run {記録の名前} {所要時間の基準（秒）}
+# 残り時間の中でレートリミットが回復するなら待ち、しないなら回復の時刻を出して 1 を返却する
+wait_rate_limit() {
+  local reset wait
+  reset=$(timeout -k 5 "$(request_sec)" gh api rate_limit --jq '[.resources[] | select(.remaining == 0) | .reset] | max // 0') || return 1
+  if [ "$reset" -eq 0 ]; then return 1; fi
+  wait=$((reset - $(date +%s) + 1))
+  if [ "$wait" -gt $((LIMIT_SEC - SECONDS)) ]; then
+    echo "レートリミットの回復: $(date -d "@$reset" '+%F %T %z')" >&2
+    return 1
+  fi
+  if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
+}
+
+# 参照のコマンドを 3 回まで試し、標準出力を返却する。3 回の要求と間隔の合計は最大約 190 秒で、全体の上限に収まる
+try_read() {
+  local n out err ok=1
+  err=$(mktemp)
+  for n in 1 2 3; do
+    if out=$(timeout -k 5 "$(request_sec)" "$@" 2> "$err"); then
+      ok=0
+      break
+    fi
+    echo "$1 $2 の失敗（$n 回目）: $(cat "$err")" >&2
+    if [ "$n" = 3 ]; then break; fi
+    if grep -qi 'rate limit' "$err"; then
+      wait_rate_limit || break
+    elif grep -qE 'HTTP 4[0-9][0-9]' "$err"; then
+      break
+    else
+      backoff "$n" || break
+    fi
+  done
+  rm -f -- "${err:?}"
+  if [ "$ok" = 0 ]; then printf '%s' "$out"; fi
+  return "$ok"
+}
+
+# result {項目} {判定のコマンド...}
+result() {
+  local name=$1
+  shift
+  if "$@" > /dev/null; then
+    echo "$name: ok"
+  else
+    echo "$name: failed"
+    rc=1
+  fi
+}
+
+# check_run {記録の名前} {所要時間の基準（秒）}。run の ID を id、情報を info に入れる
 check_run() {
-  local key=$1 max=$2 id info status conclusion sec
+  local key=$1 max=$2 status conclusion sec
   if [ ! -s "$STATE_DIR/$key" ]; then
     echo "$key: failed"
     echo "run の記録 $STATE_DIR/$key がありません" >&2
@@ -31,7 +90,7 @@ check_run() {
     info=$(timeout -k 5 60 gh run view "$id" -R "$REPO" --json status,conclusion,headSha,jobs)
     status=$(jq -r '.status // empty' <<< "$info")
     [ "$status" = completed ] && break
-    if [ "$(date +%s)" -ge "$end" ]; then
+    if [ "$SECONDS" -ge "$WAIT_SEC" ]; then
       echo "$key: failed"
       echo "run $id が $WAIT_SEC 秒以内に終わりません（状態: ${status:-取得できません}）" >&2
       rc=1
@@ -43,43 +102,53 @@ check_run() {
   sec=$(jq '[.jobs[] | select(.conclusion != "skipped") | (.completedAt | fromdate) - (.startedAt | fromdate)] | max // 0' <<< "$info")
   echo "https://github.com/$REPO/actions/runs/$id 結論 $conclusion・所要時間 $sec 秒（基準 $max 秒）"
   if [ "$conclusion" = success ] && [ "$sec" -le "$max" ]; then
-    result "$key" ok
+    echo "$key: ok"
   else
-    result "$key" failed
+    echo "$key: failed"
+    rc=1
     return 1
   fi
 }
 
-# test.yml を起動した commit の workflow が、手元の作業ブランチのものと同じかを確認する
-check_head() {
-  local sha
-  sha=$(gh run view "$(cat "$STATE_DIR/$1")" -R "$REPO" --json headSha --jq .headSha)
-  echo "$1 の commit: $sha"
-  if git diff --quiet "$sha" HEAD -- .github/workflows/test.yml; then
-    result "$1 の workflow" ok
-  else
-    result "$1 の workflow" failed
-  fi
+step_succeeded() {
+  jq -e --arg step "$1" 'any(.jobs[].steps[]?; .name == $step and .conclusion == "success")' <<< "$info"
 }
 
-check_run test-unit 10800 && check_head test-unit
-check_run test-integration 10800 && check_head test-integration
+# test.yml を起動した commit の workflow が手元の作業ブランチのものと同じで、指定した step が成功したかを確認する
+check_test() {
+  local key=$1 sha step
+  shift
+  sha=$(jq -r .headSha <<< "$info")
+  echo "$key の commit: $sha"
+  result "$key の workflow" git diff --quiet "$sha" HEAD -- .github/workflows/test.yml
+  for step in "$@"; do
+    result "$key の step「$step」" step_succeeded "$step"
+  done
+}
+
+if check_run test-unit 10800; then
+  check_test test-unit "単体テストを回す"
+fi
+if check_run test-integration 10800; then
+  check_test test-integration "結合テストを回す" "VS Code 拡張機能の結合テストを回す"
+fi
 if check_run develop-dist 2700; then
-  count=$(gh run view "$(cat "$STATE_DIR/develop-dist")" -R "$REPO" --log | grep -c 'HTTP 200 throttled=false')
+  log=$(try_read gh run view "$id" -R "$REPO" --log)
+  result "develop-dist の対象のブランチ" grep e2e-dist-1147 <<< "$log"
+  count=$(grep -c 'HTTP 200 throttled=false' <<< "$log")
   echo "HTTP 200 の件数: $count"
-  if [ "$count" -ge 1 ]; then result "キャッシュの削除" ok; else result "キャッシュの削除" failed; fi
+  result "キャッシュの削除" [ "$count" -ge 1 ]
 fi
 if check_run npm-publish 900; then
+  log=$(try_read gh run view "$id" -R "$REPO" --log)
+  result "npm-publish の対象のタグ" grep e2e-npm-1147 <<< "$log"
   dir=$(mktemp -d)
-  gh run download "$(cat "$STATE_DIR/npm-publish")" -R "$REPO" -n npm-registry-state -D "$dir"
+  try_read gh run download "$id" -R "$REPO" -n npm-registry-state -D "$dir"
   latest=$(find "$dir" -name '*.json' -exec jq -r '."dist-tags".latest? // empty' {} + | sort -u)
-  rm -rf "$dir"
+  rm -rf -- "${dir:?}"
   echo "dist-tags.latest: ${latest:-なし}"
-  if [ "$latest" = "$VERSION" ]; then result "公開したバージョン" ok; else result "公開したバージョン" failed; fi
+  result "公開したバージョン" [ "$latest" = "$VERSION" ]
 fi
-if issues=$(gh issue list -R "$REPO" --state all --label "$LABEL" --json number --jq length) && [ "$issues" = 0 ]; then
-  result "失敗の Issue" ok
-else
-  result "失敗の Issue" failed
-fi
+issues=$(try_read gh issue list -R "$REPO" --state all --label "$LABEL" --json number --jq length)
+result "失敗の Issue" [ "$issues" = 0 ]
 exit "$rc"

@@ -1,4 +1,4 @@
-$ sh docs/pr/1147/反映作業/workflow のランナーでの起動/疎通確認.sh
+$ bash docs/pr/1147/反映作業/workflow のランナーでの起動/疎通確認.sh
 gh コマンド: ok
 git コマンド: ok
 jq コマンド: ok
