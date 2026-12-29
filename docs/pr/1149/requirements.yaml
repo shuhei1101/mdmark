@@ -63,19 +63,21 @@ docs:
   - page: docs/guide/VSCodeで確認する/HTMLとPDFにする.md
     new: false
     change: 印刷の前に描画を待つ対象を、外部ライブラリのみから、図・ビュー・色分けなどを含む記載に変更する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-29T07:00:33.609431+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: '`mount` の戻り値に追加する描画完了の通知を、設計書から再度生成する'
-    status: todo
-  - page: docs/guide/VSCode拡張機能.mark.md
-    new: false
-    change: 印刷する時の変更を、設計書から再度生成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-29T07:00:33.609431+00:00'
   - page: docs/guide/導入/文書を描く.md
     new: false
     change: 描き終えた後に処理を続ける場合の、描画完了の通知の使用方法を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-29T07:00:33.609431+00:00'
 scope_out:
   - item: 印刷を待つ上限の値と計算方法（NFR-10 の値・`PRINT_WAIT_RATIO`・`printWaitSec`）の変更
     reason: '作業 PR #1147 で変更中のため。この作業 PR では、待つ対象を追加した後の所要時間が #1147 の値（120 秒）に収まるかを計測する'
