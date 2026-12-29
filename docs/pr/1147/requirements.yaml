@@ -68,23 +68,33 @@ docs:
   - page: docs/dev-command/CMD-472-1.yaml
     new: false
     change: 拡張機能を公開する手順に vscode-release.yml の確認を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-29T05:48:59.870703+00:00'
   - page: docs/guide/設定.mark.md
     new: false
     change: 常駐サーバーの待ち受けの上限（300 秒）を、設計書から再度生成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-29T05:48:59.870703+00:00'
   - page: docs/guide/VSCode拡張機能.mark.md
     new: false
     change: 印刷の待ちの上限（120 秒。`timeouts.moduleSec` に 60 秒を加えた値）を、設計書から再度生成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-29T05:48:59.870703+00:00'
   - page: docs/guide/VSCodeで確認する/HTMLとPDFにする.md
     new: false
     change: 印刷の待ちの上限と計算の方法を、変更後の値（120 秒）に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-29T05:48:59.870703+00:00'
   - page: docs/guide/ClaudeCodeで使用する/MCPサーバーを起動する.mark.md
     new: false
     change: 常駐サーバーの待ち受けの上限を、変更後の値（300 秒）に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-29T05:48:59.870703+00:00'
 scope_out:
   - item: 実測か別の理由で値を決めた待ち（ジョブの上限・公開の反映の待ち・テストの上限・registry の最新バージョンの確認）
     reason: 根拠が設計書に記載されており、実測値の不足に該当しない
