@@ -606,7 +606,7 @@ constraints:
   - item: 待ち
     constraint: 上限は端末の設定の `serve.timeouts` で変更でき、値が無い・範囲外の場合は既定を使用する。待ち受けは、1 秒ごとにポートへ再接続して確認し、上限は `startSec`（既定 300 秒。`MDMARK_START_TIMEOUT_SEC` があれば優先）。ポートへの接続 1 回は `connectSec`（既定 10 秒）、`systemctl`・`journalctl`・`tmux` の実行 1 回は `commandSec`（既定 10 秒）、常駐サーバーへの接続から `tools/list` の応答までは `responseSec`（既定 60 秒）。待ち受けと移し替えを待つ間の接続と実行の上限は、外側の残り時間を超えない。上限を超えた子プロセスは強制終了し、0 以外で終わった場合と同じ扱いにする
     decided_by: NFR-472-1#requirements[常駐サーバーの待ち受けを待つ上限]
-    notes: '空の npm のキャッシュから CLI を取得すると 53 秒かかった（[PoC: プラグインの SessionStart の索引と、npx で起動する MCP サーバー](https://github.com/shuhei1101/mdmark/pull/73)）。このコマンドを呼ぶスキルは、Bash の待ちの上限に 10 分を指定する'
+    notes: '待ち受けの上限の根拠と実測は、非機能要件『常駐サーバーの待ち受けを待つ上限』にある。このコマンドを呼ぶスキルは、Bash の待ちの上限に 10 分を指定する'
   - item: unit の名前・セッション名
     constraint: 端末の設定の `serve.systemdUnit`・`serve.tmuxSession`、無ければどちらも `mdmark-mcp`
     decided_by: CFG-472-3#settings[serve.systemdUnit]

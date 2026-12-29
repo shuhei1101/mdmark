@@ -1584,7 +1584,7 @@ settings:
         timeouts:
           commandSec: 1200
         ```
-      補足: MCP のツールの `check` は、`base` を指定した場合に git を 4 回実行し、合計 60 分で Claude Code に打ち切られる（プラグインが指定する、ツールの応答を待つ上限）。900 秒より長くして合計が 60 分を超える場合は、CLI の `mdmark check --base` を使用する。
+      補足: MCP のツールの `check` は、`base` を指定した場合に git を 4 回実行し、合計 60 分で Claude Code に打ち切られる（プラグインが指定する、ツールの応答を待つ上限）。830 秒より長くすると、git 以外の処理を含む合計が 60 分を超える可能性があるため、CLI の `mdmark check --base` を使用する。
     visibility: user
   - key: serve.timeouts.startSec
     title: 常駐サーバーの待ち受けを待つ上限
@@ -1610,7 +1610,7 @@ settings:
         ```yaml
         serve:
           timeouts:
-            startSec: 300
+            startSec: 360
         ```
     visibility: user
   - key: serve.timeouts.portReleaseSec
