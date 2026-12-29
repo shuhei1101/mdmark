@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import type { TimeoutLimit } from "../../../src/shared/timeout.logic.ts";
 import { useTempDirs, writeFiles } from "../helpers/cli.ts";
 
 /** ESLint の起動を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -7,21 +8,18 @@ const loadModule = () => import("../../../scripts/eslint.ts");
 const createTempDir = useTempDirs();
 
 /** `run` に指定された 1 回分の呼び出し */
-type RunCall = { command: string; args: string[]; cwd: string };
+type RunCall = {
+  command: string;
+  args: string[];
+  cwd: string;
+  limit: TimeoutLimit;
+};
 
 /** 呼び出しを記録し、`exitCodeOf` が返却する終了コードを返却する `run` を作る */
 const createRun = (exitCodeOf: (command: string) => number) => {
   const calls: RunCall[] = [];
-  const run = ({
-    command,
-    args,
-    cwd,
-  }: {
-    command: string;
-    args: string[];
-    cwd: string;
-  }): Promise<number> => {
-    calls.push({ command, args, cwd });
+  const run = ({ command, args, cwd, limit }: RunCall): Promise<number> => {
+    calls.push({ command, args, cwd, limit });
     return Promise.resolve(exitCodeOf(command));
   };
   return { calls, run };
@@ -87,6 +85,7 @@ test("test_run_eslint_when_not_installed", async () => {
     ],
   ]);
   expect(calls.every(({ cwd }) => cwd === root)).toBe(true);
+  expect(calls.map(({ limit }) => limit.sec)).toEqual([1200, 1200]);
 });
 
 // 依存の導入が失敗すると ESLint を起動しない
