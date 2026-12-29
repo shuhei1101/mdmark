@@ -1,0 +1,33 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: changed
+    detail: 狭い幅で列が隠れた表と、共通の CSS で余白を幅に含めるアプリの画面でも、保存した列の幅が変えた時と同じ幅で復元されることを追加する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: run_only
+    detail: ページを開き直して表の状態を戻す流れが、今の期待値のままであることを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: run_only
+    detail: 列の幅の変更・解除と、文書を開き直した後の幅の保持が、今の期待値のままであることを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: run_only
+    detail: 列の幅を変えた表の印刷と、印刷後の幅の復元を確認する
+    depends_on: []
+docs:
+  - page: docs/guide/API.mark.md
+    new: false
+    change: インターフェース定義の変更後に `npm run docs:reference` で再生成する
+    status: todo
+scope_out:
+  - item: ai-monitor の結合テストで、復元後の列の幅の許容差を狭めること
+    reason: 別のリポジトリの変更で、この修正を含むバージョンの採用が前提になるため
+    plan: to_file
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: Sprint の区切りでタグを打つ際に、release の作業で実施するため
+    plan: none
