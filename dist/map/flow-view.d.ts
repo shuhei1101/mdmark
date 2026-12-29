@@ -59,7 +59,17 @@ export type MapFlowExtension = {
         widths: Record<string, number>;
         /** layoutMap に指定するのと同じ、名前の 1 行の幅を測る関数 */
         measureText: MeasureText;
+        /** 種類の行の文字の 1 行の幅を測る関数 */
+        measureLabel: MeasureText;
     }) => Record<string, MapOverride>;
+    /** 描いた図の文字を測り、配置し直すなら `true` を返却する */
+    measure?: (figure: HTMLElement) => boolean;
+    /** `measure` が保った結果を捨てる */
+    forget?: () => void;
+    /** 名前の行の高さを `overrides` が決めるノードか */
+    nameRow?: (id: string) => boolean;
+    /** 押してもノードを選ばず、リンク先も開かない要素のセレクター */
+    passive?: string;
     /** 補足の walkthroughs の代わりに帯で進める手順 */
     walkthroughs?: MapStep[] | undefined;
     /** 帯のモード（既定 walkthrough） */
@@ -144,7 +154,7 @@ export declare const replaceTips: ({ figure, tips, }: {
     figure: HTMLElement;
     tips: string;
 }) => void;
-/** 要素の中の文字の描いた行の数（文字の要素が無ければ 0）。文字の要素は枠に合わせて伸びることがあるため、文字の範囲の高さで数える */
+/** 要素の中の文字の描いた行の数（文字の要素が無ければ 0） */
 export declare const drawnTextLines: ({ element, selector, }: {
     element: HTMLElement;
     selector: string;

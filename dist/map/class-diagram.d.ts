@@ -87,6 +87,10 @@ export declare const classPartInputs: ({ diagram, view, }: {
         maxWidth: number;
         /** クラスの名前とノートの文の 1 行の幅を測る関数（layoutMap の measureText と同じ） */
         measureText: MeasureText;
+        /** 種類のラベルの 1 行の幅を測る関数 */
+        measureLabel: MeasureText;
+        /** 描いて測った、クラスの ID ごとの名前の行の数（無いクラスは見積もる） */
+        nameLines?: Readonly<Record<string, number>>;
     };
 }) => {
     classes: MapClassNode[];

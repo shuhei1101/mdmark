@@ -200,11 +200,13 @@ export declare const textWidth: ({ text, measure, }: {
     text: string;
     measure: MeasureText;
 }) => number;
-/** 改行を持つ文字を `width` で折り返した行の数。改行を持たない文字は、折り返しても高さを広げないため 1 */
-export declare const brokenLineCount: ({ text, width, measure, }: {
+/** 文字を `width` で折り返した行の数。改行を持たない文字は、描いて測った行の数があればその数、無ければ見積もりの数 */
+export declare const wrappedLineCount: ({ text, width, measure, drawn, }: {
     text: string;
     width: number;
     measure: MeasureText;
+    /** 描いて測った行の数（測っていない文字は `undefined`） */
+    drawn?: number | undefined;
 }) => number;
 /** グループのタイトルの行の高さ。`lines` は描いて測った行の数（測る前は、グループの幅から見積もる） */
 export declare const groupTitleHeight: ({ title, width, aside, lines, measure, }: {

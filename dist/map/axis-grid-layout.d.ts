@@ -24,6 +24,8 @@ export type AxisGridPlacement = {
     color: string | undefined;
     /** 閉じた section・入れ子のブロックの中の項目の数 */
     count: number | undefined;
+    /** 項目の文字の、配置に使用した行の数（1 以上。commit は下の文字、ジャーニーのタスクはタスク名） */
+    lines: number;
 };
 /** 軸の目盛り 1 つ（ガントチャートの日付・ジャーニーの点数） */
 export type AxisGridTick = {
@@ -102,11 +104,13 @@ type LayoutOptions = {
     selected: AxisGridSelection | undefined;
     /** 描いて測った、ボタンの下に配置する見出しの、section の `stateKey` ごとの行の数 */
     titleLines?: Readonly<Record<string, 1 | 2>> | undefined;
+    /** 描いて測った、項目の `stateKey` ごとの文字の行の数（無い項目は見積もる） */
+    itemLines?: Readonly<Record<string, number>> | undefined;
     /** Git グラフのブランチ名ごとの、補足の `layout` の `color` の色の名前（無いブランチは順で割り当てる） */
     branchColors?: Readonly<Record<string, string>> | undefined;
 };
 /** ジャーニーの人の記載順の色の名前 */
 export declare const JOURNEY_ACTOR_COLORS: readonly ["blue", "orange", "green"];
 /** 種類ごとに、日付の軸・記載順の軸・`columns` の格子に項目を配置する */
-export declare const layoutAxisGrid: ({ grid, entered, collapsed, today, selected, titleLines, branchColors, }: LayoutOptions) => AxisGridLayout;
+export declare const layoutAxisGrid: ({ grid, entered, collapsed, today, selected, titleLines, itemLines, branchColors, }: LayoutOptions) => AxisGridLayout;
 export {};
