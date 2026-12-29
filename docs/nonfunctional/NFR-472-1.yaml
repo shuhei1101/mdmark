@@ -123,7 +123,7 @@ requirements:
     value: '90'
     unit: 秒（既定。設定 `mdmark.timeouts.printSec` で変更できる）
     rationale: '書き出した HTML は jsDelivr から配布物と外部ライブラリを読み込むため、描き終えるまで待ってから印刷する。内側の待ちは外部ライブラリの読み込みの上限（設定 `timeouts.moduleSec`。既定 60 秒）で、余裕の実測が無いため、規約『資源値の決め方』の仮の値 50% を加える。`timeouts.moduleSec` を変更した場合は、同じ計算で導いた値を既定にする。[PoC: VS Code の Webview で jsDelivr の mdmark を描く](https://github.com/shuhei1101/mdmark/pull/70)の jsDelivr のキャッシュが冷えた初回の読み込み 5,045 ms の 10 倍も上回る。描き終えた時点で印刷するため、上限まで待つのは応答が無い場合のみ'
-    overflow: 描き終えたことを確認できないまま上限を超えた場合は、そのまま印刷のダイアログを出し、上限の秒数と `mdmark.timeouts.printSec` を `console.warn` に出す。`mdmark.timeouts.printSec` を `timeouts.moduleSec` より短くした場合は、読み込み中のマーカーの場所が、読み込み中のブロックのまま印刷される
+    overflow: '描き終えたことを確認できないまま上限を超えた場合は、そのまま印刷のダイアログを出し、上限の秒数と `mdmark.timeouts.printSec` を `console.warn` に出す。`mdmark.timeouts.printSec` を `timeouts.moduleSec` より短くした場合は、読み込みを待っている図・ビュー・色分けなどが、描く前の表示のまま印刷される。map の部品とその図の中のアイコンのように、読み込みが続けて始まる場合の上限の合計は、この値に含めない。合計まで待つのは配信元の応答が続けて無い場合のみで、障害の発生時に待つ時間が長くなるため。確認する時点: なし（待つのみで費用が発生せず、超えた場合も印刷へ進む）'
   - id: NFR-11
     name: 確認した Claude Code のバージョン
     english_name: claude_code_version

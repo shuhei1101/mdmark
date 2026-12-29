@@ -304,6 +304,12 @@ files:
     related:
       - to: MOD-472-305
         type: implements
+  - path: drawn-waits.ts
+    description: 「完了を待たずに始めた描画の処理を描画ごとにまとめて待つ createDrawnWaits（DOM を使用しない）」を受け持ち、描画完了の通知を変える際に参照する。
+    tags: [action:描画, topic:文書]
+    related:
+      - to: MOD-1149-1
+        type: implements
   - path: highlight-lines.ts
     description: 「色分けした HTML を行に分ける splitHighlightedLines・highlightLines（DOM を使用しない）」を受け持ち、mount の描く流れや外部ライブラリの読み込みを変える際に参照する。
     tags: [topic:dom, topic:markdown, tool:highlight.js]

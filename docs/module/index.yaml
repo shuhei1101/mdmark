@@ -156,6 +156,8 @@ items:
   summary: ライブラリ本体 / 設定と機能 / features.ts
 - page: MOD-472-373.ts.yaml
   summary: ライブラリ本体 / 設定と機能 / syntax-definitions.ts
+- page: MOD-1149-1.ts.yaml
+  summary: ライブラリ本体 / 描く / drawn-waits.ts
 - page: MOD-472-209.ts.yaml
   summary: ライブラリ本体 / 描く / highlight-lines.ts
 - page: MOD-472-205.ts.yaml

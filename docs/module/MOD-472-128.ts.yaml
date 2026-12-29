@@ -51,6 +51,9 @@ data_models:
       - name: moduleLimit
         type: TimeoutLimit | undefined
         description: まとめていない名前のアイコンの読み込みの上限。`mount` は `mountModuleLimit`、map の図のカスタム要素は `pageModuleLimit` の値を指定する（`dist/map.js` は `setDefaultTimeouts` の値を読み取れないため）。省くと `DEFAULT_TIMEOUTS_SEC.moduleSec` を使用する
+      - name: onIcons
+        type: '((whenIconsReady: () => Promise<void>) => void) | undefined'
+        description: '`mount` のみが指定する。全ての図を付けた後に、図のアイコンの読み込みが終わるのを待つ関数を指定して 1 回呼ぶ。受け取った関数は、呼ぶたびに、その時点で中が空の場所を対象にする'
 functions:
   - name: attachMap
     title: mapを付ける
@@ -101,6 +104,7 @@ functions:
       3. シーケンス図の補足の `plays_over` が指す構成図を探し、再生の強調を構成図にも適用する。片方の図で案内か再生を始めたら、もう片方の強調を解く。再生でメッセージへ移ったら構成図の `resumeFollow` と `follow` で、送り手と受け手のノードが収まる倍率と位置へ構成図を移す（構成図に無い相手のメッセージでは移さない）
       3-2. `hooks.onLocate` があれば、付けた構成図の `locate` を指定して呼ぶ
       4. 図を描くたびに、中が空の `span.mdmark-map-icon[data-icon]`（配布物にまとめていない名前の種類の行のアイコン）の名前ごとに `findIconNode`（`hooks.icons` → jsDelivr のモジュールの順）で 1 回だけ形状を探し、見つかれば同じ名前の全ての場所に svg を入れる。Lucide に無い名前（`findIconNode` が `HEAD` の 404 を返却した名前）は、その場所に `MAP_DEFAULT_ICON` の形状を入れ、行内のアイコンの `missingIconMessage` と同じ確認先（https://lucide.dev/icons/）と、既定のアイコンで描いたことを示す項目を、範囲ごとに名前ごとに 1 件だけ図の枠の前の記載の警告に追加する（描画の `lucideIconOf` は Lucide の一覧を持たないため、ここで判定する）。それ以外で読み込めない場合（`hooks.moduleLimit` を超えた場合を含む）は空のまま残し、名前と元のエラーを `console.error` に出す
+      4-2. `hooks.onIcons` があれば、全ての図を付けた後に、次の関数を指定して呼ぶ。関数は、呼んだ時点で中が空のアイコンの場所に手順 4 の処理を始め、先に始めた分を含めて全て終わったら解決する。読み込めない名前の場所は空のまま終わったものとして扱い、同じ名前を再読み込みしない
       5. `data-map-plain` を持つ範囲は、mermaid の図に戻さずに手順 1 のとおり図を付ける。手順 2 の代わりに `collectPlainMapProblems` の項目（Mermaid の読み取れない行・閉じの無い `subgraph` と複合フラグメント・Lucide のアイコンに対応付けられない外部のアイコン集の名前）だけを、図の枠の前の記載の警告にする（許可しないリンク先はリンクを持たないノード、設定の `map.kinds` に無いクラスは種類を持たないノードで描き、警告にしない）
       6. 範囲ごとの処理（手順 1・2・5 と、図の枠への差分の凡例・Raw のボタン・ホイールの指定）は `LayoutSteps` にし、シーケンス図のほかの全ての範囲を `runLayoutSteps` でまとめて進めた後に、全てのシーケンス図を `runLayoutSteps` でまとめて進める（`plays_over` が指す構成図を先に付け終えるため）。画面に入っていない図も同じ呼び出しの中で描き、描画を遅らせない。手順 5 の記載の警告と、差分の凡例・Raw のボタン・ホイールの指定は、シーケンス図を含む全ての種類で、図の枠を書き込んだ後に入れる
       7. 範囲ごとの処理は、始める前に範囲の子のノードを記録し、例外を投げたら、範囲の子を記録したノードに戻して（コードブロックを表示する）、その範囲のみを終える。ほかの範囲は最後まで進める。失敗した構成図は `plays_over` の相手に登録せず、それを指すシーケンス図は、構成図の強調の無い再生にする。全ての図を付けた後に、受けた例外ごとに `hooks.onError` を呼び、付けた図を片付ける関数を返却する。`hooks.onError` が無ければ、付けた操作を全て解除してから最初の例外を投げ直す
@@ -249,6 +253,18 @@ functions:
         condition: '`flowchart` と `mindmap` の範囲をそれぞれ付け、`hooks.onLocate` を指定する'
         mock: '`onLocate` は引数を記録する'
         expected: '`flowchart` では 1 回呼ばれ、受けた関数がノードの ID で `shown` を返却する。`mindmap` では呼ばれない'
+      - name: test_attach_map_when_icons_awaited
+        case: 正常
+        summary: '`hooks.onIcons` で受け取った関数は、呼んだ時点で空のアイコンに形状を入れ終えたら解決する'
+        condition: まとめていない名前のアイコンのノードを持つ `flowchart` の範囲を付け、受け取った関数を待つ。続けてアイコンの場所の中を空にし、もう一度待つ
+        mock: '`hooks.icons` にその名前の形状を指定する'
+        expected: '`hooks.onIcons` が 1 回呼ばれる。どちらの待ちの後も、アイコンの場所に `svg` がある'
+      - name: test_attach_map_when_icons_awaited_unreachable
+        case: 異常
+        summary: 読み込めないアイコンがあっても、待ちが解決する
+        condition: まとめていない名前のアイコンのノードを持つ `flowchart` の範囲を付け、受け取った関数を待つ
+        mock: '`hooks.moduleLimit` を 1 秒にし、アイコンの読み込み先は応答しない'
+        expected: reject されずに解決し、アイコンの場所は空のまま
     refs:
       - to: IF-472-35
         item: constraints[範囲の外の map の図の設定の行と見た目を指定する行]
@@ -311,6 +327,7 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `MapHooks` の `onIcons`（図のアイコンの読み込みを待つ関数の受け取り） | アイコン・待つ・完了・受け取り・ready | `onLocate`（ノードの場所を返却する関数の受け取り）、`attachMap` の戻り値（片付ける関数） | 別に新規作成する。受け取り方は `onLocate` にそろえる。戻り値の構造を変えると、`setPartModuleLoader` で map のモジュールを指定する利用側と、map の図のカスタム要素の呼び出し方が変わるため、変えない |
     | `attachKindSteps`（内部の関数） | 種類・範囲・付ける・FLOW_BASED・attachRange | `FLOW_BASED`（構成図を元にする種類の付け方の対応表）・`attachMap` の範囲ごとの処理の中の、種類による分岐 | 別に新規作成する。分岐を範囲ごとの処理から移し、全ての種類で、付け終えた後に同じ順で記載の警告と図の枠への表示を入れられるようにする。`FLOW_BASED` は中で引き続き使用する |
     | `RangeTarget`（内部の型） | 範囲・引数・MapRangeSource・target | `structure.ts` の `MapRangeSource`（点検に指定する範囲の中身） | 別に新規作成する。`MapRangeSource` は DOM の要素を持たず、点検の入力として CLI も使用するため広げない。範囲の要素・読み取った引数・`MapRangeSource` の組を、種類ごとの付け方の 3 つの関数に指定する |
     | `guardRangeSteps`（内部の関数） | 例外・失敗・元に戻す・コードブロック・onError | `mount-parts.ts` の `placeMapNotices`（通知ブロックの配置のみで、図の枠を書き込んだ範囲は戻さない） | 別に新規作成する。範囲 1 つの処理が投げた例外を受け、範囲の子のノードを戻して例外を記録する |

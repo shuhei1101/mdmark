@@ -6658,3 +6658,27 @@ files:
   tags:
   - topic:pr
   - pr:1142
+- path: 1149/README.md
+  name: 'PR #1149 目次と概要'
+  description: 'PR #1149「「PDF に印刷」で書き出した HTML が、図・ビュー・色分けを描き終えた後に印刷する」の目次と概要を記載し、その変更の経緯や判断を調べる場合に参照する。'
+  tags:
+  - topic:pr
+  - pr:1149
+- path: 1149/VS Code 拡張機能.mark.md
+  name: 'PR #1149 VS Code 拡張機能の計画書'
+  description: 'PR #1149「「PDF に印刷」で書き出した HTML が、図・ビュー・色分けを描き終えた後に印刷する」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べる場合に参照する。'
+  tags:
+  - topic:pr
+  - pr:1149
+- path: 1149/ライブラリ本体.mark.md
+  name: 'PR #1149 ライブラリ本体の計画書'
+  description: 'PR #1149「「PDF に印刷」で書き出した HTML が、図・ビュー・色分けを描き終えた後に印刷する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べる場合に参照する。'
+  tags:
+  - topic:pr
+  - pr:1149
+- path: 1149/要件.mark.md
+  name: 'PR #1149 要件と変更箇所の由来'
+  description: 'PR #1149「「PDF に印刷」で書き出した HTML が、図・ビュー・色分けを描き終えた後に印刷する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べる場合に参照する。'
+  tags:
+  - topic:pr
+  - pr:1149

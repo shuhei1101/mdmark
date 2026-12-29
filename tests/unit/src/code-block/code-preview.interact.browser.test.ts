@@ -1,6 +1,8 @@
 import { afterEach, expect, test, vi } from "vitest";
 import type * as CodePreviewInteractModule from "../../../../src/code-block/code-preview.interact.ts";
+import type { PreviewHandle } from "../../../../src/code-block/code-preview.interact.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
+import { createSignal, isSettled, type Signal } from "../../helpers/signal.ts";
 
 /** 描いた結果の操作を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
 const loadPreviews = (): Promise<typeof CodePreviewInteractModule> =>
@@ -38,30 +40,36 @@ const codeBlock = ({
   return `<div class="mdmark-code"${marks}><div class="mdmark-code-bar"><span class="mdmark-code-lang"><span class="mdmark-code-lang-name" aria-hidden="true">${language}</span></span></div><pre tabindex="0" aria-label="コード: ${language}"><code class="language-${language}">${source}\n</code></pre></div>`;
 };
 
+/** 描き終えている、描いた結果の操作 */
+const drawnPreview = (destroy: () => void = () => {}): PreviewHandle => ({
+  destroy,
+  whenDrawn: () => Promise.resolve(),
+});
+
 /** コードブロックを配置し、コピーのボタンを付けてから描いた結果を付ける */
 const setUp = async ({
   html,
   renderPreview,
 }: {
   html: string;
-  renderPreview: (args: { el: HTMLElement; markdown: string }) => () => void;
+  renderPreview: (args: { el: HTMLElement; markdown: string }) => PreviewHandle;
 }) => {
   const { attachCodeCopy } = await loadCopy();
   const { attachCodePreviews } = await loadPreviews();
   const root = createRootFromHtml(html);
   detachers.push(attachCodeCopy(root));
-  const detach = attachCodePreviews({ root, renderPreview });
+  const { detach, whenDrawn } = attachCodePreviews({ root, renderPreview });
   detachers.push(detach);
-  return { root, detach };
+  return { root, detach, whenDrawn };
 };
 
 /** 描いた結果の要素に HTML を入れる `renderPreview` */
 const renderInto =
   ({ html, calls }: { html: string; calls: string[] }) =>
-  ({ el, markdown }: { el: HTMLElement; markdown: string }): (() => void) => {
+  ({ el, markdown }: { el: HTMLElement; markdown: string }): PreviewHandle => {
     calls.push(markdown);
     el.innerHTML = html;
-    return () => {};
+    return drawnPreview();
   };
 
 /** n 番目のコードブロックの要素 */
@@ -172,7 +180,7 @@ test("test_attach_code_previews_when_detached", async () => {
     html: codeBlock({ source: "# 見出し" }),
     renderPreview: ({ el }) => {
       el.innerHTML = "<h1>見出し</h1>";
-      return cleanup;
+      return drawnPreview(cleanup);
     },
   });
   // 実行
@@ -183,6 +191,31 @@ test("test_attach_code_previews_when_detached", async () => {
   expect(block.querySelector(".mdmark-code-raw")).toBeNull();
   expect(block.querySelector(".mdmark-code-preview")).toBeNull();
   expect((block.querySelector("pre") as HTMLElement).hidden).toBe(false);
+});
+
+// 付けた時点で描いた結果が全て描き終えるまで、whenDrawn が解決しない（正常系）
+test("test_attach_code_previews_when_drawn_awaited", async () => {
+  // 準備
+  const signals = new Map<string, Signal<void>>();
+  const { whenDrawn } = await setUp({
+    html:
+      codeBlock({ source: "# a" }) +
+      codeBlock({ source: "# b" }) +
+      codeBlock({ source: "# c", options: { raw: true } }),
+    renderPreview: ({ markdown }) => {
+      const signal = createSignal();
+      signals.set(markdown, signal);
+      return { destroy: () => {}, whenDrawn: () => signal.promise };
+    },
+  });
+  // 実行
+  const drawn = whenDrawn();
+  // 検証
+  expect([...signals.keys()]).toEqual(["# a", "# b"]);
+  signals.get("# a")?.resolve();
+  expect(await isSettled(drawn)).toBe(false);
+  signals.get("# b")?.resolve();
+  await expect(drawn).resolves.toBeUndefined();
 });
 
 // 入れ子の raw を遅れて描いても id が重ならない（正常系）
@@ -196,20 +229,20 @@ test("test_attach_code_previews_when_nested_raw", async () => {
   }: {
     el: HTMLElement;
     markdown: string;
-  }): (() => void) => {
+  }): PreviewHandle => {
     el.innerHTML = `<h2 id="x">${markdown}</h2>${codeBlock({ source: "## x", options: { raw: true } })}`;
     const detachCopy = attachCodeCopy(el);
-    const detachPreviews = attachCodePreviews({
+    const previews = attachCodePreviews({
       root: el,
       renderPreview: ({ el: inner }) => {
         inner.innerHTML = '<h2 id="x">x</h2>';
-        return () => {};
+        return drawnPreview();
       },
     });
-    return () => {
-      detachPreviews();
+    return drawnPreview(() => {
+      previews.detach();
       detachCopy();
-    };
+    });
   };
   const { root } = await setUp({
     html: codeBlock({ source: "# a" }) + codeBlock({ source: "# b" }),

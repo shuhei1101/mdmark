@@ -1,0 +1,96 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-9.yaml
+    impact: changed
+    detail: Mermaid の図・ビュー・コードブロックの色分け・アイコンを持つ文書も、全て描き終えた後に印刷のダイアログを出す。描けなかった箇所がある場合は、上限を待たずに描けた状態で出す
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-6.yaml
+    impact: run_only
+    detail: 印刷と同じ処理で HTML を書き出すため、印刷しない場合の書き出しが変わらないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-59.yaml
+    impact: run_only
+    detail: 文書を描く処理に描画完了の通知を追加するため、描いた結果と再描画・片付けが変わらないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-10.yaml
+    impact: run_only
+    detail: 拡張機能のバージョンを上げるため、拡張機能を入れてプレビューを開けることを確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-88.yaml
+    impact: run_only
+    detail: プレビューの確認から PDF の作成までの連鎖に印刷を含むため、連鎖が変わらないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-11.yaml
+    impact: run_only
+    detail: 図の中のアイコンの完了を通知する変更が、Mermaid のコードブロックから描く図に影響しないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-8.yaml
+    impact: run_only
+    detail: 図を描く処理の完了を通知する変更が、補足を持つ図の表示に影響しないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-29.yaml
+    impact: run_only
+    detail: ビューを描く処理の完了を通知する変更が、ビューの表示と切り替えに影響しないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-17.yaml
+    impact: run_only
+    detail: 色分けの完了を通知する変更が、コードブロックの表示に影響しないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-100.yaml
+    impact: run_only
+    detail: 入れ子の文書の描画の完了を通知する変更が、描いた結果と元の Markdown の切り替えに影響しないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-46.yaml
+    impact: run_only
+    detail: 外部ライブラリの読み込みの完了を通知する変更が、読み込みの成功・失敗・時間切れの表示に影響しないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-16.yaml
+    impact: run_only
+    detail: 範囲のスクリプトの完了を通知する変更が、スクリプトの実行と片付けに影響しないことを確認する
+    depends_on: []
+docs:
+  - page: docs/guide/VSCodeで確認する/HTMLとPDFにする.md
+    new: false
+    change: 印刷の前に描画を待つ対象を、外部ライブラリのみから、図・ビュー・色分けなどを含む記載に変更する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-29T07:00:33.609431+00:00'
+  - page: docs/guide/API.mark.md
+    new: false
+    change: '`mount` の戻り値に追加する描画完了の通知を、設計書から再度生成する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-29T07:00:33.609431+00:00'
+  - page: docs/guide/導入/文書を描く.md
+    new: false
+    change: 描き終えた後に処理を続ける場合の、描画完了の通知の使用方法を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-29T07:00:33.609431+00:00'
+scope_out:
+  - item: 印刷を待つ上限の値と計算方法（NFR-10 の値・`PRINT_WAIT_RATIO`・`printWaitSec`）の変更
+    reason: '作業 PR #1147 で変更中のため。この作業 PR では、待つ対象を追加した後の所要時間が #1147 の値（120 秒）に収まるかを計測する'
+    plan: '#1145'
+  - item: コメントの読み込みの待ち
+    reason: 書き出した HTML は、コメントの読み込みと保存の関数を `mount` に指定しないため、コメントを描かない
+    plan: none
+  - item: 公開済みの mdmark のバージョンへの、描画完了の通知の追加
+    reason: 公開済みの配布物は変更できない
+    plan: none
+  - item: バージョンのリリースと、変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: Sprint の区切りでタグを打つ際に、release の作業で実施する
+    plan: none
+  - item: VS Code 拡張機能の結合テストの入口（`vscode/tests/integration/run.ts`）が、Git の環境変数を除外せずに VS Code を起動する不具合の修正
+    reason: '`GIT_CONFIG_*` を持つ環境で、差分ビューを扱う 7 件のテストが失敗する。印刷の時期の修正と無関係で、今回の要望に含まれない'
+    plan: '#1150'

@@ -113,6 +113,7 @@ test("test_build_export_html_when_print", async () => {
   });
   // 検証
   expect(html).toContain("window.print()");
+  expect(html).toContain("whenDrawn");
   expect(html).toContain("document.fonts.ready");
   expect(html).toContain("90 秒");
   expect(html).toContain("mdmark.timeouts.printSec");

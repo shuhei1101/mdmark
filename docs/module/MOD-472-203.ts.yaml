@@ -89,6 +89,9 @@ data_models:
       - name: destroy
         type: () => void
         description: 要素の中を空にして class `mdmark` を削除し、印刷の受け取りを解除する。2 回目以降は何もしない
+      - name: whenDrawn
+        type: () => Promise<void>
+        description: 完了を待たずに始めた描画の処理が、全て終わったら解決する。reject しない。待つ間に再描画した場合は最後の描画まで待ち、`destroy` の後は解決する
   - name: MdmarkColumnsChange
     title: 列の表示の通知
     container: src/mount.ts
@@ -181,6 +184,7 @@ functions:
       2. 設定に既定を適用する（設定に既定を適用する）
       3. 描く世代を 0、片付けたマーカーを `false`、操作を削除する関数・右側の目次を削除する関数・先頭へ戻るボタンを削除する関数を無しにし、右側の目次の状態（`SideTocState`）を `{ open: false, pinned: false }` で作り、セクションの開閉の記録（`SectionStates`）と部品の開閉の記録（`PartStates`）を空の `Map` で作る。`documentKey` が空でない文字列なら、`window.sessionStorage`（参照で例外になるときは `console.warn` に出して `null`）から `documentStateKey`（`location.pathname` と `documentKey`）の状態を `readDocumentState` で読み込み、`createDocumentStates` で作った 7 つの記録をこの 2 つの記録と組の無いタブの選択の記録・表の並べ替えと絞り込みの記録・図の状態の記録・図の高さの記録・動画の幅の記録にする。`createDocumentStates` がまとめて呼ぶ `onChange` で、片付けたマーカーが `false` なら `documentStateOf` の状態を `writeDocumentState`（`limit` は `DOCUMENT_STATE_LIMIT`）で記載する（`destroy` は片付けたマーカーを `true` にしてから記録を空にするため、空にした記録を記載しない）。`documentKey` が無いか空の文字列・文字列でないときは sessionStorage を読み込みも記載もせず、図の状態の記録・図の高さの記録・動画の幅の記録を空の `Map` で作る（`update` の間だけ保ち、`mount` をまたいで保たない）
       4. 文書を描く。`update` から始まった描画では、この手順の全体を `keepReadingPosition({ element: el, timing: "frame", redraw })` の中で行う（最初の描画では補正しない）。描くたびに次の処理をする
+         - 描画の待ちの記録（`mount` ごとに 1 つ、`createDrawnWaits` で作る）の `start` を呼ぶ。以下の処理のうち、行内のアイコン・外部ライブラリと拡張・色分け・範囲のスクリプト・`loadDiffPair` の戻りの Promise（後に続ける処理を含む）、mermaid の図の `ready`、`attachParts` と `attachCodePreviews` の戻りの `whenDrawn` を、それぞれ始めた時に `add` で追加する
          - 世代を 1 進め、前の操作を削除する関数・右側の目次を削除する関数・先頭へ戻るボタンを削除する関数があれば呼ぶ
          - 本文の HTML と機能のオン・オフを得て（文書を描く。`opts` の `index`・`docId`・`references`・`aliases`・`breaks`・`headingIds` を指定する。この手順で文書を描く全ての呼び出しで、`breaks`・`headingIds` に同じ値を指定する）、戻りの `page` を既定を適用した設定に重ねてこの描画の設定にする（ページの設定を重ねる）。本文の HTML を `template` に入れ、動画と音声の読み込みを遅らせてから（動画と音声の読み込みを遅らせる。`rendered` を指定した場合と、下の色分けした本文の中身を配置する場合も同じ）、`el` の中をその中身に置き換え、`el` に `ROOT_CLASS` を付け、`COLOR_THEME_ATTRIBUTE` にこの描画の設定の `colorTheme` を付ける。`COLOR_SCHEME_CLASSES` の 2 つの class を削除してから、この描画の設定の `colorScheme` が `light`・`dark` ならその class を付ける
          - 機能のオン・オフを記録する
@@ -193,14 +197,14 @@ functions:
          - 機能の `mermaid` がオンなら、前の mermaid の図を削除する関数を呼んでから mermaid の図を付ける（mermaid の図を付ける。描いた要素・`el`・この描画の設定・`mount` の通し番号・同じ `isCurrent`・`mount` ごとに 1 つ作る mermaid のモジュールの記録（`Map`）・既定を適用した設定の `tooltips.diagramPlacement` を指定する）。戻りの `ready` は待たず、`detach` を記録する。マーカーの場所に外部ライブラリを描かせる処理の後に呼ぶ（読み込み中のブロックをマーカーの場所として取得させない）。
          - 機能の `html-scripts` がオンなら範囲のスクリプトを動かす（範囲のスクリプトを動かす。既定を適用した設定の `htmlScripts.url`・同じ `isCurrent`・`mount` ごとに 1 つ作る読み込みの記録を指定する）。戻りの Promise は待たず、解決した関数を範囲の `destroy` として記録し、再描画する前・`destroy`・同じ要素への 2 回目の `mount` で呼ぶ（解決する前に再描画したときは、解決したときに呼ぶ）
          - ビューとコメントの部品を付け（描いた文書に部品を付ける。機能のオン・オフ・`commentStore`・`docId`・`isCurrent` と、`mount` ごとに 1 つ作る `warned` と、手順 3 の図の状態の記録（`mapStates`）を指定する）、戻りの `PartsHandle` を記録する。前の `PartsHandle` の `detach` は再描画する前に呼ぶ
-         - 機能の `code` がオンなら、記法の操作・外部ライブラリ・mermaid の図・ビューとコメントの部品を付け終えた後に、描いた要素の言語 markdown のコードブロックに描いた結果を付け（`attachCodePreviews`）、削除する関数を記録する。`renderPreview` には、描いた結果の要素と Markdown を受け、その要素を `previewTargets` に加えて（URL の `#ID` で外の文書の開いた位置を描いた結果の中へ動かさないため）、`opts` の `index`・`references`・`aliases`・`icons`・`resolveIdLink`・`mediaAutoplay`・`includes`・`breaks`・`headingIds` と、`config` の `features` に `PREVIEW_CUT_FEATURES` を `false` で重ねた設定でその要素に `mount` を呼び、戻りの `destroy` を返却する関数を指定する。外の文書の操作は描いた結果が無いうちに付け終え、描いた要素で受けるイベントも描いた結果の中の要素を対象から除く（`ownsElement`）ため、描いた結果の中には入れ子の `mount` の操作だけが付く
+         - 機能の `code` がオンなら、記法の操作・外部ライブラリ・mermaid の図・ビューとコメントの部品を付け終えた後に、描いた要素の言語 markdown のコードブロックに描いた結果を付け（`attachCodePreviews`）、削除する関数を記録する。`renderPreview` には、描いた結果の要素と Markdown を受け、その要素を `previewTargets` に加えて（URL の `#ID` で外の文書の開いた位置を描いた結果の中へ動かさないため）、`opts` の `index`・`references`・`aliases`・`icons`・`resolveIdLink`・`mediaAutoplay`・`includes`・`breaks`・`headingIds` と、`config` の `features` に `PREVIEW_CUT_FEATURES` を `false` で重ねた設定でその要素に `mount` を呼び、戻りの `destroy` と `whenDrawn` を返却する関数を指定する。外の文書の操作は描いた結果が無いうちに付け終え、描いた要素で受けるイベントも描いた結果の中の要素を対象から除く（`ownsElement`）ため、描いた結果の中には入れ子の `mount` の操作だけが付く
          - `diffSource` を指定し、差分の出し方が `button`・`open`・`side-by-side` なら、前の差分を削除する関数を呼んでから差分を付け（差分を付ける。`open` には差分の出し方が `open` か、`controls` には `diffControls` が `false` でないか、`layout` には差分の出し方が `side-by-side` なら `side-by-side`、ほかは `lines` を指定し、`markdownRenderer` には、Markdown を今の設定・`index`・`docId`・`references`・`aliases` で文書を描く処理に経由した HTML と機能のオン・オフと操作できる部品の定義を返却する `render` と、指定された `features`・`paramDefinitions`・今の設定の `tooltips.placement`・`opts` の `mediaAutoplay`・`followHash`（`headingIds` が `false` なら `false`）で、並べた本文に記法の操作を付ける `attach` を指定する（`DiffMarkdownRenderer`）。右側の目次を付けたときは `hideWith` にその要素を指定する。`renderHtml` は、範囲の HTML を `html` のコードブロックに入れ `<!-- html -->` で囲んだ Markdown を、今の設定・`index`・`docId`・`references`・`aliases` で文書を描く処理に経由し、得た埋め込んだ HTML の範囲の中身と、配置した要素にその描画の機能のオン・オフと操作できる部品の定義、今の設定の `tooltips.placement`・`opts` の `mediaAutoplay`・同じ `followHash` で記法の操作を付ける `attach` を返却する関数（`DiffHtmlRenderer`）。文書と同じく図の部品を図の HTML にし、許可の検査とヒントを適用し、図の拡大・ツールチップ・操作できる部品も文書と同じく動かす。`html` の機能がオフのときは空の文字と何もしない `attach` を返却する）、削除する関数を記録する
          - `diffSource` を指定し、差分の出し方が `blocks` で、比較元が無く、色分けせずに描いたときは、比べる 2 つの本文を取り出す（`loadDiffPair`。戻りの Promise は待たない）。解決したときに世代が変わっているか片付けていれば何もしない。`pair` で前と後が違えば、後の Markdown をこの手順 4 で再描画する（`update` から始まったかは、取り出した描画の値を引き継ぐ）。そのときは本文の HTML を `el` に配置する前に、後と前の Markdown を、機能 `frontmatter` だけをオンにした同じ引数で描いた `template` の中身を、元の機能 `frontmatter` のオン・オフと一緒に `colorDiffBlocks` に経由し（`segmenter` は `Intl.Segmenter` があれば `ja`・`word` で作る）、後の中身を `el` に配置する。色分けして描いたときは取り出し元をもう一度呼ばない。`single` と同じ本文のときは描いたまま残す。`failed` なら本文の列の先頭に `renderNotice({ name: docId, source: "diff-blocks" })` の通知ブロックを配置する
          - 機能の `back-to-top` がオンなら先頭へ戻るボタンを付け（先頭へ戻るボタンを付ける。`el` と、ここまでで決定した本文の列を指定する）、削除する関数を記録する。描くたびにもう一度付け、スクロールする場所を `update` の後にももう一度決める
          - 最後に印刷の受け取りを付け（印刷の前後で折り畳みと記法を開く）、削除する関数を記録する。`isEnabled` は記録した機能のオン・オフの `print` を返却する。続けて `attachTablePrint(el)` で、印刷の前後に表の幅を決めて戻す受け取りを付け、削除する関数を記録する。機能 `print` がオフでも動く。`beforeprint` の受け取りは登録順に呼ばれるため、描くたびに付け直し、記法の操作（2 つの文を比べる範囲は `beforeprint` で中身を描き直す）・`attachPrint`・`attachTablePrint` の順を `update` の後も保つ
       5. `update` は、片付けた後なら何もしない。`options.baseMarkdown` を指定したときは `checkBaseMarkdown` で確認し（投げたら再描画せずにそのまま投げる）、比較元を文字列ならその値、`null` なら無しに差し替える。手順 4 で `update` から始まった描画として再描画する（右側の目次の状態とセクションの開閉の記録と部品の開閉の記録は保つ。`index`・`docId`・`references`・`aliases` は最初に指定したもののまま）
-      6. `reloadComments` は、片付けた後なら解決した Promise を返却し、そうでなければ記録した `PartsHandle` の `reloadComments()` を返却する。`focusComment(id)` は、片付けた後なら何もせず、そうでなければ記録した `PartsHandle` の `focusComment(id)` を呼ぶ
-      7. `destroy` は、片付けた後なら何もせず、そうでなければ文書の状態の記録の `flush` を呼んで保留した記載を済ませ（`documentKey` を指定したときだけ）、`dropReadingPosition(el)` を呼び、片付けたマーカーを `true` にし、操作・差分・ビューとコメントの部品・右側の目次・先頭へ戻るボタン・mermaid の図・印刷の 2 つの受け取りを解除し、セクションの開閉の記録と部品の開閉の記録を空にし、`el` の中を空にして `ROOT_CLASS`・`COLOR_THEME_ATTRIBUTE`・`COLOR_SCHEME_CLASSES` の class を削除し、`mounted` の `el` が自分なら削除する
+      6. `whenDrawn` は、描画の待ちの記録の `whenDrawn` を返却する。`reloadComments` は、片付けた後なら解決した Promise を返却し、そうでなければ記録した `PartsHandle` の `reloadComments()` を返却する。`focusComment(id)` は、片付けた後なら何もせず、そうでなければ記録した `PartsHandle` の `focusComment(id)` を呼ぶ
+      7. `destroy` は、片付けた後なら何もせず、そうでなければ描画の待ちの記録の `end` を呼び、文書の状態の記録の `flush` を呼んで保留した記載を済ませ（`documentKey` を指定したときだけ）、`dropReadingPosition(el)` を呼び、片付けたマーカーを `true` にし、操作・差分・ビューとコメントの部品・右側の目次・先頭へ戻るボタン・mermaid の図・印刷の 2 つの受け取りを解除し、セクションの開閉の記録と部品の開閉の記録を空にし、`el` の中を空にして `ROOT_CLASS`・`COLOR_THEME_ATTRIBUTE`・`COLOR_SCHEME_CLASSES` の class を削除し、`mounted` の `el` が自分なら削除する
       8. `mounted` に `el` と戻り値を記録して返却する
     callees:
       - MOD-472-304#functions[resolveConfig]
@@ -234,6 +238,8 @@ functions:
       - MOD-472-212#functions[checkRenderFlags]
       - MOD-1121-1#functions[keepReadingPosition]
       - MOD-1121-1#functions[dropReadingPosition]
+      - MOD-1149-1#functions[createDrawnWaits]
+      - MOD-472-368#functions[attachCodePreviews]
     refs:
       - to: IF-472-35
         type: requires
@@ -701,6 +707,18 @@ functions:
         condition: 閉じた行の詳細を持つ 2 つのリビジョンを左右に並べ、行の詳細を指す `#` で `hashchange` を送信する。`headingIds` が `false` と省略の 2 通り
         mock: なし（ブラウザ）
         expected: '`false` は行の詳細が閉じたまま。省略は開く'
+      - name: test_mount_when_drawn_awaited
+        case: 正常
+        summary: '`whenDrawn` は、ビューの部品と、描いた結果の中の入れ子の `mount` が描き終えるまで解決しない'
+        condition: ビューのマーカーと、ビューのマーカーを中に持つ言語 `markdown` のコードブロックを持つ文書を描き、`whenDrawn` を呼ぶ
+        mock: '`partModuleLoaders` の `view` に、合図まで待たせる関数を入れる'
+        expected: 合図の前は解決しない。解決した時点で、外側の文書と描いた結果の両方のビューが描かれている
+      - name: test_mount_when_drawn_awaited_after_destroy
+        case: 正常
+        summary: 待つ間に `destroy` すると解決する
+        condition: ビューのマーカーを持つ文書を描き、`whenDrawn` を呼んでから `destroy` を呼ぶ
+        mock: '`partModuleLoaders` の `view` に、解決しない関数を入れる'
+        expected: 待っていた `whenDrawn` と、`destroy` の後に呼んだ `whenDrawn` が解決する
   - name: checkBaseMarkdown
     title: 比較元を検める
     container: src/mount.ts

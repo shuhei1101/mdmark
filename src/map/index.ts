@@ -499,6 +499,8 @@ export type MapHooks = {
   onError?: ((error: unknown) => void) | undefined;
   /** map の図のカスタム要素だけが指定する。構成図の上に描く種類の図を付けた後に、ノードかグループの場所を返却する関数を指定して 1 回呼ぶ */
   onLocate?: ((locate: LocateMapItem) => void) | undefined;
+  /** `mount` のみが指定する。全ての図を付けた後に、図のアイコンの読み込みが終わるのを待つ関数を指定して 1 回呼ぶ。受け取った関数は、呼ぶたびに、その時点で中が空の場所を対象にする */
+  onIcons?: ((whenIconsReady: () => Promise<void>) => void) | undefined;
 };
 
 /** 変更前と今の Mermaid の差分（`unavailable` は差分を出せない理由） */
@@ -683,7 +685,7 @@ const attachMapIcons = ({
   icons: Record<string, MdmarkIconNode>;
   /** 名前 1 つの読み込みの上限 */
   limit: TimeoutLimit;
-}): (() => void) => {
+}): { detach: () => void; whenIconsReady: () => Promise<void> } => {
   /** 片付けておらず、描いた図に残っていて、まだ形状を入れていない場所か */
   const writable = (element: HTMLElement): boolean =>
     alive && element.isConnected && element.childElementCount === 0;
@@ -705,6 +707,8 @@ const attachMapIcons = ({
   };
   const lookups = new Map<string, IconLookup>();
   const warned = new WeakMap<HTMLElement, Set<string>>();
+  // 形状を入れ終えていない処理
+  const filling = new Set<Promise<void>>();
   let alive = true;
   /** 名前の形状を探す（同じ名前は前の結果を使用する） */
   const lookup = (name: string): IconLookup => {
@@ -731,7 +735,7 @@ const attachMapIcons = ({
   const fill = (element: HTMLElement): void => {
     const name = element.dataset["icon"] ?? "";
     if (name === "" || element.childElementCount > 0) return;
-    void lookup(name).then(async (node) => {
+    const filled = lookup(name).then(async (node) => {
       if (!writable(element)) return;
       if (node === null) return;
       const shape = node ?? (await lookup(MAP_DEFAULT_ICON));
@@ -739,6 +743,8 @@ const attachMapIcons = ({
       element.innerHTML = iconNodeSvg(shape);
       if (node === undefined) warnMissing({ element, name });
     });
+    filling.add(filled);
+    void filled.finally(() => filling.delete(filled));
   };
   const scan = (): void => {
     for (const element of root.querySelectorAll<HTMLElement>(
@@ -749,9 +755,15 @@ const attachMapIcons = ({
   scan();
   const observer = new MutationObserver(scan);
   observer.observe(root, { childList: true, subtree: true });
-  return () => {
-    alive = false;
-    observer.disconnect();
+  return {
+    detach: () => {
+      alive = false;
+      observer.disconnect();
+    },
+    whenIconsReady: async () => {
+      scan();
+      await Promise.all(filling);
+    },
   };
 };
 
@@ -791,14 +803,13 @@ export const attachMap = ({
     ranges.filter(isSequence),
   ])
     runLayoutSteps(targets.map((range) => guardRangeSteps({ context, range })));
-  context.destroyers.push(
-    attachMapIcons({
-      root,
-      icons: hooks.icons ?? {},
-      limit:
-        hooks.moduleLimit ?? configLimit({ config: {}, name: "moduleSec" }),
-    }),
-  );
+  const icons = attachMapIcons({
+    root,
+    icons: hooks.icons ?? {},
+    limit: hooks.moduleLimit ?? configLimit({ config: {}, name: "moduleSec" }),
+  });
+  context.destroyers.push(icons.detach);
+  hooks.onIcons?.(icons.whenIconsReady);
   const detach = (): void => {
     for (const destroy of context.destroyers.splice(0)) destroy();
   };

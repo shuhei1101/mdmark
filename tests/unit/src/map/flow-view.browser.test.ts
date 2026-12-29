@@ -28,6 +28,7 @@ import {
   mapViewportOf,
 } from "../../helpers/map.ts";
 import { renderDoc } from "../../helpers/render.ts";
+import { createSignal } from "../../helpers/signal.ts";
 
 // 配置と並べる処理の呼び出しを数えられるようにする（既定は実際の処理を呼ぶ）
 vi.mock("../../../../src/map/layout.ts", async (importOriginal) => {
@@ -902,6 +903,49 @@ test("test_attach_map_flow_when_fonts_ready", async () => {
   // 検証（abcd は 4 × 20 + 10 + 28 + 3 = 121px で配置し直す。片付けた範囲は描き直さない）
   expect(nodeBox({ root: kept.root, id: "short" }).width).toBeCloseTo(121, 0);
   expect(nodeBox({ root: destroyed.root, id: "short" }).width).toBe(before);
+});
+
+// 書体を読み込み終えた後の再配置は、タイトルの行の数の再計測まで次のフレームを待たずに終える（正常系）
+test("test_attach_map_flow_when_fonts_ready_rewraps_title", async () => {
+  // 準備（書体の読み込みを終えていない状態で、折り返す長いタイトルのグループを描く）
+  const fonts = createSignal<FontFaceSet>();
+  vi.spyOn(document.fonts, "ready", "get").mockReturnValue(fonts.promise);
+  const { root } = await setUpMeasured(
+    `flowchart LR\n  subgraph g["${"長".repeat(40)}"]\n    a[A]\n  end\n`,
+  );
+  const sizes = () =>
+    [
+      ".mdmark-diagram-stage",
+      '.map-group[data-group="g"]',
+      '.mdmark-diagram-node[data-node="a"]',
+    ].map((selector) => {
+      const { width, height } = (
+        root.querySelector(selector) as HTMLElement
+      ).getBoundingClientRect();
+      return { width, height };
+    });
+  const before = sizes();
+  // 実行（名前の幅とタイトルの文字の大きさを変えてから、読み込みを終える）
+  vi.spyOn(
+    CanvasRenderingContext2D.prototype,
+    "measureText",
+  ).mockImplementation((text: string) =>
+    unchecked<TextMetrics>({ width: Array.from(text).length * 20 }),
+  );
+  const style = document.createElement("style");
+  style.textContent = ".map-group-title { font-size: 24px !important; }";
+  document.head.append(style);
+  onTestFinished(() => {
+    style.remove();
+  });
+  const after = fonts.promise.then(sizes);
+  fonts.resolve(document.fonts);
+  const drawn = await after;
+  // 検証
+  for (let frame = 0; frame < 2; frame += 1)
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  expect(drawn).toEqual(sizes());
+  expect(drawn).not.toEqual(before);
 });
 
 /** 補足を指定して構成図を描き、文書と同じく記載の警告とともに付ける */
