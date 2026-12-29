@@ -80,8 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-29T08:56:42.755486+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
     note: MOD-472-81 の処理と、MOD-472-253・MOD-472-41 の clearGitLocalEnv を呼ぶ場所の記載
+    updated_by: planner
+    updated_at: '2026-12-29T09:07:07.290377+00:00'
   - process: ドキュメント修正
     status: skipped
     reason: develop の TP-472-1 に修正する記載が無い。#1147 が先にマージされた場合は todo に戻し、env -u の前提を削除する
