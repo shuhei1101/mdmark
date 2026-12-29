@@ -8,7 +8,7 @@ constants:
   - name: SCRIPT_COMMAND_LIMIT
     title: 開発のコマンドの完了を待つ上限
     container: scripts/spawn.ts
-    summary: ビルド・検査・公開のスクリプトが実行するコマンド 1 つの上限。長い処理の下限値で、ハングの検知のみを役目にする（実測が無い）
+    summary: ビルド・検査・公開のスクリプトが実行するコマンド 1 つの上限。ハングの検知のみを役目にする。実測の最大は、mdmark-style の結合テストが 8.7 秒（1 回）、`npm publish` が 5.6 秒（`develop-dist.yml` のログ 60 回）、`tsc` が 2.0 秒（5 回）で、10 倍が長い処理の下限値 10 分を下回るため、下限値にする
     value: '{ sec: 600, key: "scripts/spawn.ts の SCRIPT_COMMAND_LIMIT" }'
 functions:
   - name: runInherited

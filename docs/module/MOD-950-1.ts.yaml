@@ -54,7 +54,7 @@ constants:
   - name: FETCH_TIMEOUT_MS
     title: registry への照会 1 回の上限
     container: scripts/npm-package.ts
-    summary: registry への照会 1 回の、本文を読み終えるまでの上限（ミリ秒）
+    summary: registry への照会 1 回の、本文を読み終えるまでの上限（ミリ秒）。外部の応答の下限値
     value: '60000'
     refs:
       - to: IF-950-1

@@ -97,7 +97,7 @@ constants:
     summary: 端末の設定の `serve.timeouts` のキーが無い場合と、値が範囲外の場合の秒数
     entries:
       - key: startSec
-        value: '240'
+        value: '300'
       - key: portReleaseSec
         value: '10'
       - key: connectSec

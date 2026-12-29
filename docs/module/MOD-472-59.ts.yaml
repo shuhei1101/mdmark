@@ -443,7 +443,7 @@ constants:
   - name: INSPECT_PLAY_LIMIT_MS
     title: 再生が進むのを待つ上限
     container: vscode/src/webview/features/preview/panel/document-view.ts
-    summary: '`inspect` の `play` で、再生の位置が進むのを待つ上限のミリ秒（条件の成立待ちの下限値）'
+    summary: '`inspect` の `play` で、再生の位置が進むのを待つ上限のミリ秒。実測の最大（Chromium で動画と音声を 50 回再生して 722 ミリ秒）の 10 倍が、条件の成立を待つ待機の下限値 10 秒を下回るため、下限値にする'
     value: '10000'
 functions:
   - name: createDocumentView

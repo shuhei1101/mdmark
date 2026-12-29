@@ -4,16 +4,16 @@ title: VS Code 拡張機能 / 書き出し / html.ts
 test_files:
   - tests/unit/vscode/src/export/html.test.ts
 constants:
-  - name: PRINT_WAIT_RATIO
-    title: 印刷を待つ上限の倍率
+  - name: PRINT_DRAW_MARGIN_SEC
+    title: 印刷を待つ上限に加える余裕
     container: vscode/src/export/html.ts
-    summary: 印刷を待つ上限の既定を決める、モジュール 1 つの読み込みの上限に対する倍率。内側の読み込みの時間切れより先に印刷しないための余裕
-    value: '1.5'
+    summary: 印刷を待つ上限の既定を決める際に、モジュール 1 つの読み込みの上限に加える秒数。読み込んだ後の描画を待つための余裕
+    value: '60'
     refs:
       - to: NFR-472-1
         item: requirements[印刷のダイアログを出すまでの待ちの上限]
         type: requires
-        when: 定数 `PRINT_WAIT_RATIO` を変える際に、非機能要件の要件「印刷のダイアログを出すまでの待ちの上限」が定める値と一致するかを確認する。
+        when: 定数 `PRINT_DRAW_MARGIN_SEC` を変える際に、非機能要件の要件「印刷のダイアログを出すまでの待ちの上限」が定める値と一致するかを確認する。
 functions:
   - name: resolveExportPath
     title: 書き出す先を決める
@@ -102,9 +102,9 @@ functions:
       - name: test_build_export_html_when_print
         case: 正常
         summary: 印刷を待つ処理を追加する
-        condition: '`print` が `{ waitSec: 90 }`'
+        condition: '`print` が `{ waitSec: 120 }`'
         mock: なし
-        expected: '`window.print()`・`document.fonts.ready`・`90 秒`・`mdmark.timeouts.printSec` を含む'
+        expected: '`window.print()`・`document.fonts.ready`・`120 秒`・`mdmark.timeouts.printSec` を含む'
       - name: test_build_export_html_when_theme_and_extensions
         case: 正常
         summary: theme の CSS を配布物の CSS の後に埋め、拡張を mount の前に登録する
@@ -183,7 +183,7 @@ functions:
     title: 印刷を待つ上限を決める
     kind: 関数
     container: vscode/src/export/html.ts
-    summary: '`mdmark.timeouts.printSec` の値を返却する。`null` の場合は、重ねた設定の `timeouts.moduleSec` の `PRINT_WAIT_RATIO` 倍を切り上げた秒数にする'
+    summary: '`mdmark.timeouts.printSec` の値を返却する。`null` の場合は、重ねた設定の `timeouts.moduleSec` に `PRINT_DRAW_MARGIN_SEC` を加えた秒数にする'
     scope: public
     is_async: false
     args:
@@ -202,7 +202,7 @@ functions:
         summary: 指定した秒数を優先し、無ければモジュールの上限から決める
         condition: '`printSec` が `20`、`null` で `timeouts` なし、`null` で `timeouts.moduleSec` が `5` の 3 通り'
         mock: なし
-        expected: 順に 20・90・8
+        expected: 順に 20・120・65
     refs:
       - to: CFG-472-2
         item: settings[mdmark.timeouts.printSec]
@@ -220,4 +220,5 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
-    | `printWaitSec`・`PRINT_WAIT_RATIO` | 印刷・待ち・PRINT_WAIT | 同じファイルの固定の上限、`configLimit` | 既存の固定の上限を置き換える。内側の上限の決定は `configLimit` を使用する |
+    | `printWaitSec` | 印刷・待ち・PRINT_WAIT | 同じファイルの固定の上限、`configLimit` | 既存の固定の上限を置き換える。内側の上限の決定は `configLimit` を使用する |
+    | `PRINT_DRAW_MARGIN_SEC` | 印刷・待ち・余裕・MARGIN・_WAIT_ | `MEDIA_LOAD_MARGIN`・`VIEWPORT_MARGIN_PX`・`REVEAL_MARGIN_LINES` | 別に新規作成する。候補は表示の位置の余裕で、待ちの秒数ではない |
