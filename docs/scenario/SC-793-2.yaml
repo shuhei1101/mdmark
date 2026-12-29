@@ -1916,6 +1916,66 @@ scenarios:
       - 2 通りの幅とも、「開き直す」を押した後のタイトルの列の幅と、広げた直後の幅の差が 1px 以内になる
       - 続けて「列の定義を替える」を 2 回押しても、タイトルの列の幅と広げた直後の幅の差が 1px 以内のままになる
     test: test_normal_when_column_width_restored_with_border_box
+  - name: 正常シナリオ（テーブル設定で隠した列の幅を保つ）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（表の状態を保持して戻す）と同じ。絞り込みの条件は最初に指定しない
+        notes: '`<mdmark-table>` の幅は 800px'
+      - name: 列の定義と行のデータ
+        description: 正常シナリオと同じ
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant T as mdmark-table
+        U->>T: 担当の列の幅を広げる
+        U->>T: テーブル設定で担当の列を隠す
+        T-->>A: 表の状態が変わったイベント（隠した列と、広げた時の幅）
+        U->>A: 「開き直す」を押す
+        A->>T: 作り直した要素に保存した状態を指定する
+        T-->>U: 担当の列を隠した表
+        U->>T: テーブル設定で担当の列を表示する
+        T-->>U: 広げた時と同じ幅の担当の列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 担当の列を隠した時に届くイベントで、担当の列の幅が、広げた時に届いたイベントと同じ値になる
+      - 「開き直す」を押すと、誤りの通知が出ず、担当の列を隠した表が描かれる
+      - 担当の列を表示すると、担当の列の幅と広げた直後の幅の差が 1px 以内になる
+    test: test_normal_when_column_width_kept_after_hidden_in_settings
+  - name: 正常シナリオ（幅が 0 の保存済みの状態を戻す）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオと同じ。保存済みの状態として、担当の列の幅が `0`、タイトルの列の幅が正の数の状態を最初に指定する
+      - name: 列の定義と行のデータ
+        description: 正常シナリオと同じ
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 幅が 0 の列を持つ、保存済みの状態を指定する
+        T-->>U: 担当の列を自動の幅で描いた表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 誤りの通知が出ず、4 列と 5 行の表が描かれる
+      - 担当の列の幅が、状態を指定しない表の担当の列の幅と同じになる
+      - タイトルの列は、保存済みの状態の幅で描かれる
+      - 状態のプロパティを参照すると、担当の列の幅が含まれない
+    test: test_normal_when_zero_width_state_restored
 tags:
   - name: topic:表
     main: true

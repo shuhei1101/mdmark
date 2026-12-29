@@ -2,7 +2,7 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-793-2.yaml
     impact: changed
-    detail: 狭い幅で列が隠れた表と、共通の CSS で余白を幅に含めるアプリの画面でも、保存した列の幅が変えた時と同じ幅で復元されることを追加する
+    detail: 列が隠れた表と、共通の CSS で余白を幅に含めるアプリの画面でも、保存した列の幅が変えた時と同じ幅で復元されることと、幅が 0 の保存済みの状態でも表が表示されることを追加する
     depends_on: []
   - kind: composite
     scenario: docs/scenario/SC-793-1.yaml
