@@ -17,11 +17,27 @@ export const PREVIEW_CUT_FEATURES = [
   "print",
 ] as const;
 
-/** 描いた結果の要素に Markdown を描き、片付ける関数を返却する関数 */
+/** 描いた結果 1 つの操作 */
+export type PreviewHandle = {
+  /** 描いた結果を片付ける */
+  destroy: () => void;
+  /** 描いた結果の描画が完了したら解決する */
+  whenDrawn: () => Promise<void>;
+};
+
+/** 文書に付けた描いた結果の操作 */
+export type CodePreviewsHandle = {
+  /** 描いた結果とボタンを取り除き、描いた結果ごとの `destroy` を呼び、`pre` の `hidden` を解除する */
+  detach: () => void;
+  /** 付けた時点で描いた結果の `whenDrawn` が全て終わったら解決する。読者がボタンを押して初めて描いた結果は待たない */
+  whenDrawn: () => Promise<void>;
+};
+
+/** 描いた結果の要素に Markdown を描き、片付ける関数と描画完了を待つ関数を返却する関数 */
 export type RenderPreview = (args: {
   el: HTMLElement;
   markdown: string;
-}) => () => void;
+}) => PreviewHandle;
 
 /** ID を指す属性（空白で区切った複数の ID を持てる） */
 const ID_REFERENCE_ATTRIBUTES = [
@@ -76,13 +92,14 @@ type Preview = {
   pre: HTMLElement;
   preview: HTMLElement;
   button: HTMLButtonElement;
-  cleanup: (() => void) | undefined;
+  /** 描いた結果の操作（まだ描いていないときは `undefined`） */
+  handle: PreviewHandle | undefined;
 };
 
 /** 描いた結果と Raw のボタンを取り除き、`pre` を出す */
 const removePreview = (item: Preview): void => {
-  item.cleanup?.();
-  item.cleanup = undefined;
+  item.handle?.destroy();
+  item.handle = undefined;
   item.preview.remove();
   item.button.remove();
   item.pre.hidden = false;
@@ -97,7 +114,7 @@ const renderInto = ({
   renderPreview: RenderPreview;
 }): boolean => {
   try {
-    item.cleanup = renderPreview({
+    item.handle = renderPreview({
       el: item.preview,
       markdown: sourceOf(item.block),
     });
@@ -140,17 +157,17 @@ const placePreview = ({
     preview.remove();
     return undefined;
   }
-  return { block, pre, preview, button, cleanup: undefined };
+  return { block, pre, preview, button, handle: undefined };
 };
 
-/** `data-mdmark-markdown` を持つコードブロックに描いた結果と Raw のボタンを付け、押すたびに描いた結果と元の Markdown を切り替える。描いた結果とボタンを取り除く関数を返却する */
+/** `data-mdmark-markdown` を持つコードブロックに描いた結果と Raw のボタンを付け、押すたびに描いた結果と元の Markdown を切り替える。描いた結果とボタンを取り除く関数と、付けた時点で描いた結果の描画完了を待つ関数を返却する */
 export const attachCodePreviews = ({
   root,
   renderPreview,
 }: {
   root: HTMLElement;
   renderPreview: RenderPreview;
-}): (() => void) => {
+}): CodePreviewsHandle => {
   const blocks = [
     ...root.querySelectorAll<HTMLElement>(
       `.mdmark-code[${MARKDOWN_ATTRIBUTE}]`,
@@ -172,6 +189,7 @@ export const attachCodePreviews = ({
     show({ item, raw });
     items.push(item);
   }
+  const drawn = items.flatMap(({ handle }) => (handle ? [handle] : []));
   const onClick = (event: Event): void => {
     const target = event.target;
     if (!(target instanceof Element)) {
@@ -184,7 +202,7 @@ export const attachCodePreviews = ({
     const raw = item.button.getAttribute("aria-pressed") !== "true";
     if (
       !raw &&
-      item.cleanup === undefined &&
+      item.handle === undefined &&
       !renderInto({ item, renderPreview })
     ) {
       return;
@@ -192,10 +210,15 @@ export const attachCodePreviews = ({
     show({ item, raw });
   };
   root.addEventListener("click", onClick);
-  return () => {
-    root.removeEventListener("click", onClick);
-    for (const item of items) {
-      removePreview(item);
-    }
+  return {
+    detach: () => {
+      root.removeEventListener("click", onClick);
+      for (const item of items) {
+        removePreview(item);
+      }
+    },
+    whenDrawn: async () => {
+      await Promise.all(drawn.map((handle) => handle.whenDrawn()));
+    },
   };
 };

@@ -1604,12 +1604,13 @@ export const attachMapFlow = function* ({
   const fontsReady = documentFontsReady();
   yield "write";
   observeNodes();
-  // 書体を読み込み終えたら名前の幅を測り直し、変わっていれば測った大きさを捨てて配置し直す
+  // 書体を読み込み終えたら名前の幅を測り直し、変わっていれば測った大きさを捨てて配置し直し、ResizeObserver を待たずに計測まで終える
   let destroyed = false;
   void fontsReady?.then(() => {
     if (destroyed || !measurer.remeasure()) return;
     forgetMeasured();
     refresh();
+    measure();
   });
   // 保った選択の強調と印を、初めに描いた図にも当てる
   emphasize();
