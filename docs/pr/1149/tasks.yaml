@@ -79,7 +79,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-29T06:42:03.679514+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-29T07:15:07.808085+00:00'
   - process: ドキュメント修正
     status: done
     note: requirements.yaml の更新ドキュメント

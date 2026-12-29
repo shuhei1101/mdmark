@@ -9,7 +9,6 @@
 | ドキュメント | [docs/scenario/SC-472-9.yaml](https://docs.shuhdev.com/mdmark/docs/scenario/SC-472-9.yaml?rev=develop) | 単一ユースケース『PDFに印刷する』 | 更新対象 |
 | ドキュメント | [docs/interface/IF-472-16.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-16.ts.yaml?rev=develop) | インターフェース定義『PDFに印刷する』 | 更新対象。制約「印刷する時」とフロー |
 | ドキュメント | [docs/module/MOD-472-100.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-100.ts.yaml?rev=develop) | モジュール構成『html.ts』 | 更新対象。`buildExportHtml` |
-| ドキュメント | [docs/module/MOD-472-84.json.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-84.json.yaml?rev=develop) | モジュール構成『package.json』 | 更新対象。バージョン |
 | ドキュメント | [docs/nonfunctional/NFR-472-1.yaml](https://docs.shuhdev.com/mdmark/docs/nonfunctional/NFR-472-1.yaml?rev=develop) | 非機能要件 | 更新対象。NFR-10 の根拠と超過時の記載 |
 | 実装 | [vscode/src/export/html.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/export/html.ts) | 書き出す HTML | 更新対象。`printScript` |
 | 実装 | [vscode/package.json](https://github.com/shuhei1101/mdmark/blob/develop/vscode/package.json) | 拡張機能のマニフェスト | 更新対象。バージョン |
@@ -42,6 +41,7 @@
 | 単一ユースケース設計 | `00a76528..f5e79427` | - |
 | インターフェース定義設計 | `f5e79427..21a55e68` | - |
 | インターフェース定義設計 | `21a55e68..941bfd9a` | レビューの指摘の修正 |
+| モジュール構成設計 | `941bfd9a..81946bcf` | - |
 
 ## テスト結果
 
