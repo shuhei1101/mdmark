@@ -109,6 +109,7 @@
 | [mdmark-view](./mdmark-view/index.html) | ビューのカスタム要素の、アプリが描くカードの中身と選択中の項目・長い値・狭い幅・列の並びと 0 件の列・切り替えと絞り込みを出さない指定・狭い幅の縦の並び・背景のドラッグ |
 | [mdmark-map](./mdmark-map/index.html) | map の図のカスタム要素の、差分の色と凡例・Raw の記法・描かない種類の図の代わりの表示と通知・狭い幅 |
 | [map-long-text](./map-long-text/index.html) | map の図の改行を持たない長い文字の収め方の案 A・B（グループのタイトル・Git グラフのブランチ名とタグ・section と入れ子のブロックの見出し・切れ目の無い英数字・短い文字・ダーク） |
+| [map-wrapped-text](./map-wrapped-text/index.html) | map の図の折り返した長い文字の収め方の案 A・B（ノート・参加者・クラスとテーブルの名前・タイムライン・ブロック図・commit の下の文字・ジャーニーのタスク名・切れ目の無い英数字・短い文字・ダーク） |
 | [map-title-wire](./map-title-wire/index.html) | 線が通る 1 行のグループのタイトルで線を隠す案 A と見せる案 B（図の種類ごと・入れ子・1 文字のタイトル・データの量の場面） |
 | [comment-close](./comment-close/index.html) | コメントの入力欄と編集欄の閉じ方の案 A・B（外側の押下・破棄の確認・閉じた後のフォーカス・保存を待つ間） |
 
