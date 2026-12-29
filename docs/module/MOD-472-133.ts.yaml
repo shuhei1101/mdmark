@@ -105,6 +105,9 @@ data_models:
       - name: headRows
         type: number | undefined
         description: '`sequenceRows` の `headRows`（参加者の名前の、2 行目からの行の数）。省くと 0'
+      - name: textLines
+        type: '{ participants: Readonly<Record<string, number>>; notes: Readonly<Record<number, number>> } | undefined'
+        description: 描いて測った、参加者の ID ごとの名前の行の数と、ノートの番号ごとの行の数。無い文字は見積もる
   - name: MapBandArgs
     title: 案内の帯の引数
     container: src/map/map.part.ts
@@ -158,6 +161,12 @@ data_models:
       - name: head
         type: number
         description: 名前の行の高さ（px）
+      - name: nameWidth
+        type: number
+        description: 名前の文字の幅（px。種類のラベルと開閉のボタンを除いた残り）
+      - name: nameLines
+        type: number
+        description: 配置に使用した名前の行の数（1 以上）
   - name: MapClassEnd
     title: クラス図の関係の端
     container: src/map/map.part.ts
@@ -617,7 +626,7 @@ functions:
     summary: 部品設計『mapのシーケンス図』の HTML。参加者の箱・ライフライン・メッセージの線とラベルを `mdmark-diagram-seq-*` の class で描き、ブロックの枠とタブの開閉と名前のボタン・区間・ノート・活性化の帯・参加者の選択を重ねる
     description: |-
       メッセージの線のデータの印は、`packet.ts` の `resolvePacketMark` で見た目を決めて `renderPackets` で描く。線の番号はメッセージの記載の順（0 から）、線の ID はメッセージの ID（`data-message`）、`colored` は偽（参加者は色を持たない）にし、`packetStyle` の塗り方と色合いを構成図と同じく当てる。データの印の層（`g.map-packets`）に `data-packet-palette` を付ける。
-      寸法は `MAP_SEQ` で決める。行の上下の位置は `sequenceRowTops` が返却する位置を使用し、線・ブロックの枠・区切り・ノート・活性化の帯・図の高さを全て同じ位置から求める。参加者の行の高さと最初の行の位置に、`headRows` × 18 を加える。メッセージのラベルは、下端を今の位置に合わせ、増えた行を上へ伸ばす。改行の文字を持つノート・ブロックのタブ・区切りのラベルに class `is-multiline` を付ける。閉じたブロックのタイトルと、`aria-label`・ツールチップの見出しは `toSingleLineLabel` で 1 行にする。参加者の行の背景は、CSS（`src/index.css`）で表示する枠の枠線とツールの行の線の内側に収める。ライフラインごとに、同じ座標の透明な判定の線（`line.map-lifeline-hit[data-lifeline]`。幅と `pointer-events` は CSS で `.map-wire-hit` と同じ）を、メッセージの線より前（下）に描く
+      寸法は `MAP_SEQ` で決める。行の上下の位置は `sequenceRowTops` が返却する位置を使用し、線・ブロックの枠・区切り・ノート・活性化の帯・図の高さを全て同じ位置から求める。参加者の行の高さと最初の行の位置に、`headRows` × 18 を加える。メッセージのラベルは、下端を今の位置に合わせ、増えた行を上へ伸ばす。行の数が 2 以上のノートと、改行の文字を持つブロックのタブ・区切りのラベルに class `is-multiline` を付ける。参加者の名前とノートの行の数は、`textLines` を `drawn` に指定した `participantLineCount`・`noteLineCount` で決め、文字の要素に `wrappedTextAttributes` の属性（キーは `participant:{ID}`・`note:{番号}`）を付ける。閉じたブロックのタイトルと、`aria-label`・ツールチップの見出しは `toSingleLineLabel` で 1 行にする。参加者の行の背景は、CSS（`src/index.css`）で表示する枠の枠線とツールの行の線の内側に収める。ライフラインごとに、同じ座標の透明な判定の線（`line.map-lifeline-hit[data-lifeline]`。幅と `pointer-events` は CSS で `.map-wire-hit` と同じ）を、メッセージの線より前（下）に描く
     scope: public
     args:
       - name: args
@@ -682,9 +691,18 @@ functions:
         condition: 全て 2 行の図と、`headRows` 1
         mock: なし
         expected: 表示する文字が改行の文字を持ち、`aria-label` は空白。最初の行の位置が 1 行の図より 18 下で、線・枠・活性化の帯が `sequenceRowTops` の位置にある
+      - name: test_render_map_sequence_when_text_lines
+        case: 正常
+        summary: 測った行の数
+        condition: 改行の無いノート 1 つと、改行の文字を持つノート 1 つを持つ図で、1 つ目のノートの `textLines` に 3 を指定する
+        mock: なし
+        expected: 1 つ目のノートが `is-multiline` と `data-wrap-key="note:0"`・`data-wrap-lines="3"` を持ち、2 つ目のノートは `data-wrap-key` を持たない
     callees:
       - MOD-472-142#functions[sequenceRowTops]
       - MOD-1037-1#functions[toSingleLineLabel]
+      - MOD-472-142#functions[participantLineCount]
+      - MOD-472-142#functions[noteLineCount]
+      - MOD-1155-1#functions[wrappedTextAttributes]
   - name: renderMapErDiagram
     title: mapのER図のHTML
     kind: 関数
@@ -693,14 +711,14 @@ functions:
     role: 処理
     summary: 部品設計『mapのER図』。テーブルのノードに列の行と関連の多重度・ラベルを重ねて描く
     description: |-
-      `renderMapFlow` のテーブルのノードに `renderMapEr` の列の行と開閉のボタンを入れ、`renderMapErMarks` の多重度とラベル、`renderMapErFanouts` の行が増える関連のマーカーを重ねる。`placeErMarks` が配置したラベルの関連の ID を、`renderMapFlow` の `drawnLabels` に指定する。`heads` の値を、`nodeParts` の `nameRow` と `renderMapEr` の `head` に指定する。
+      `renderMapFlow` のテーブルのノードに `renderMapEr` の列の行と開閉のボタンを入れ、`renderMapErMarks` の多重度とラベル、`renderMapErFanouts` の行が増える関連のマーカーを重ねる。`placeErMarks` が配置したラベルの関連の ID を、`renderMapFlow` の `drawnLabels` に指定する。`heads` の値を、`nodeParts` の `nameRow` と `renderMapEr` の `head` に指定する。テーブル名の要素に `wrappedTextAttributes` の属性（キーはテーブル名、行の数は `nameLines`）を付け、`nameLines` が 2 以上のノードに class `map-multiline-name` を付ける。
       関連の線は設定の線の種類によらず矢じりを持たず（`..` は破線）、テーブルを 1 つ選んだときはその関連と相手のテーブルを `keep` で残す
     scope: public
     args:
       - name: args
-        type: 'MapFlowArgs & { tables: Array<{ name: string; columns: ErColumn[]; notes: Record<string, string> }>; relations: MapErRelation[]; heads?: Record<string, number>; fanouts: MapErFanout[] }'
+        type: 'MapFlowArgs & { tables: Array<{ name: string; columns: ErColumn[]; notes: Record<string, string> }>; relations: MapErRelation[]; heads?: Record<string, number>; nameLines?: Record<string, number>; fanouts: MapErFanout[] }'
         required: true
-        description: 構成図の部品の引数（`layout` の関連の線は `rewireMapEr` で付け替えた線）と、テーブル・関連・テーブル名ごとの名前の行の高さ（`erOverrides` の `heads`。無いテーブルは `MAP_ER.head`）・行が増える関連（`{ wire, from, to }`）。`annotations` の `{テーブル}.{列}` のキーの注記は、そのテーブルの `renderMapEr` に列の名前ごとの注記として指定する（`ownerPrefix` は `mdmark-note-owner-{図の通し番号}-`）。`hints` はそのまま各テーブルの `renderMapEr` に指定する
+        description: 構成図の部品の引数（`layout` の関連の線は `rewireMapEr` で付け替えた線）と、テーブル・関連・テーブル名ごとの名前の行の高さ（`erOverrides` の `heads`。無いテーブルは `MAP_ER.head`）・テーブル名ごとの名前の行の数（`erOverrides` の `nameLines`。無いテーブルは 1）・行が増える関連（`{ wire, from, to }`）。`annotations` の `{テーブル}.{列}` のキーの注記は、そのテーブルの `renderMapEr` に列の名前ごとの注記として指定する（`ownerPrefix` は `mdmark-note-owner-{図の通し番号}-`）。`hints` はそのまま各テーブルの `renderMapEr` に指定する
     returns:
       type: MapPart
       description: 図の中身とツールチップの HTML
@@ -743,6 +761,7 @@ functions:
         expected: 'どれも `map-er-label` があり、押せる帯が `data-tip-owner` を持つ。ツールチップに (a) は説明、(b) は注記、(c) は両方が出る。`hints: false` ではツールチップが無い'
     callees:
       - '#functions[placeErMarks]'
+      - MOD-1155-1#functions[wrappedTextAttributes]
   - name: rewireMapEr
     title: ER図の関連の端の付け替え
     kind: 関数
@@ -966,16 +985,19 @@ functions:
     description: |-
       `renderMapFlow` のクラスのノードに、種類の行の注釈（`«…»`）と `renderMapClassMembers` の開閉のボタンとメンバーの区画を入れ、`renderMapClassEnds` の端の形・多重度・ラベルを重ねる。
       関係の線は矢じりを持たず（`..` は破線）、関係のラベルは `layout` の線から取って線の中ほどに描き、ノートのノード（`note_{番号}`）は種類の行「ノート」を持つ。
+      名前の要素に `wrappedTextAttributes` の属性（キーはクラスの ID、行の数は `nameLines`）を付け、`nameLines` が 2 以上のノードに class `map-multiline-name` を付ける。ノードの `--map-name-width` に `nameWidth` を指定する。
+      `truncated` のクラスの種類のラベルは、`is-truncated`・`tabindex="0"`・`aria-describedby`・`data-tip-owner`（`annotation:{クラスの ID}`）・`data-tip-full` を付け、`hint` のツールチップに全文を入れる（`hints` が `false` でも作る）。押せる要素とリンクの `a` の兄弟に配置する。
       `links` は `renderMapFlow` にそのまま指定し、リンク先を持つクラスを構成図のノードと同じ `a.mdmark-diagram-node-link` で描く。
       クラスの大きさは `MAP_CLASS`（幅・名前の行・メンバーの行・区切り線）で決める
     scope: public
     callees:
       - MOD-472-133#functions[renderMapFlow]
+      - MOD-1155-1#functions[wrappedTextAttributes]
     args:
       - name: args
-        type: 'MapFlowArgs & { classes: MapClassNode[]; ends: MapClassEnd[]; terms?: Record<string, string> }'
+        type: 'MapFlowArgs & { classes: MapClassNode[]; ends: MapClassEnd[]; truncated?: readonly string[]; terms?: Record<string, string> }'
         required: true
-        description: 構成図の部品の引数（`layout` の線は `attachMapFlow` が `spreadWireEnds` で端を並べた線）と、クラスの中身・関係の端。`notes` の `{クラス}.{メンバー}` の説明と `annotations` の注記は、そのクラスの `renderMapClassMembers` にメンバーの名前ごとに指定する（`ownerPrefix` は `mdmark-note-owner-{図の通し番号}-`）
+        description: 構成図の部品の引数（`layout` の線は `attachMapFlow` が `spreadWireEnds` で端を並べた線）と、クラスの中身・関係の端・種類のラベルを省略したクラスの ID。`notes` の `{クラス}.{メンバー}` の説明と `annotations` の注記は、そのクラスの `renderMapClassMembers` にメンバーの名前ごとに指定する（`ownerPrefix` は `mdmark-note-owner-{図の通し番号}-`）
     returns:
       type: MapPart
       description: 図の中身とツールチップの HTML
@@ -998,6 +1020,12 @@ functions:
         condition: 'test_render_map_class_diagram と同じ引数で、`links` に `{円: "./circle.md"}` を指定する'
         mock: なし
         expected: 「円」のノードが `has-link` と `href="./circle.md"` の `a.mdmark-diagram-node-link` を持ち、メンバーの区画がそのまま描かれる。ほかのクラスは `a` 要素を持たない
+      - name: test_render_map_class_diagram_when_label_truncated
+        case: 正常
+        summary: 省略した種類のラベル
+        condition: リンク先を持つクラスと持たないクラスのうち、リンク先を持つクラスを `truncated` に指定し、`hints` を `false` にする
+        mock: なし
+        expected: 指定したクラスのラベルのみが `tabindex="0"` と `is-truncated` を持ち、`aria-describedby` の指すツールチップが全文を持つ。ラベルが `a` 要素の中に無い
   - name: renderMapClassMembers
     title: mapのクラス図のメンバーのHTML
     kind: 関数
@@ -1333,7 +1361,8 @@ functions:
       6. `hints` が `false` のときは、説明のマーカーとツールチップを作らず、注記を持つ項目の押せる要素と、注記を持つブランチ名のボタンに持ち主の `id` を付ける
       7. ブランチ名・タグ・見出し・閉じた項目の名前の要素は、測るための `data-axis-text`（`truncated` の `kind`）と `data-axis-key` を持つ。`titleLines` が 1 以上の見出しの行に class `is-below` を付ける
       8. `truncated` の文字は class `is-truncated` を付け、`hint` のツールチップに全文（`toSingleLineLabel` で 1 行にした文字）を入れ、`aria-describedby`・`data-tip-owner`（`text:{kind}:{key}`）・`data-tip-full` を付ける。ボタンでない文字は `tabindex="0"` を持ち、`aria-hidden` を持たない。`hints` が `false` でも作る
-      9. `head` が `true` の `arrow` と `after` の線にのみ、終点の矢じりを付ける
+      9. 期間・出来事・ブロックの名前・commit の下の文字・タスク名の要素に、`wrappedTextAttributes` の属性（キーは項目の `stateKey`、行の数は配置の `lines`）を付ける。閉じた項目の名前には付けない
+      10. `head` が `true` の `arrow` と `after` の線にのみ、終点の矢じりを付ける
     unit_tests:
       - name: test_render_map_axis_grid
         case: 正常
@@ -1421,6 +1450,7 @@ functions:
       - MOD-472-141#functions[wireLabelHeight]
       - MOD-1037-1#functions[toSingleLineLabel]
       - MOD-653-1#functions[gitBranchCommits]
+      - MOD-1155-1#functions[wrappedTextAttributes]
   - name: renderMapAxisGridLegend
     title: ジャーニーの人の凡例のHTML
     kind: 関数
@@ -1533,7 +1563,7 @@ functions:
       - name: lines
         type: number
         required: true
-        description: 名前の行の数（`brokenLineCount` の値）
+        description: 名前の行の数（`wrappedLineCount` の値）
     returns:
       type: number
       description: 名前の行の高さ（px）

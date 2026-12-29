@@ -1089,6 +1089,16 @@ entries:
         contents: 開発のスクリプトが、入出力を引き継いで子プロセスを上限つきで実行する
         content_types:
           - script
+      - type: file
+        name: purge-cache.ts
+        contents: develop の配布物の jsDelivr のキャッシュの削除と再試行
+        content_types:
+          - script
+      - type: file
+        name: fake-purge-server.ts
+        contents: develop-dist の workflow をテストで動かす際に起動する、キャッシュの削除の代役
+        content_types:
+          - script
   - type: folder
     name: src
     contents: ライブラリ本体・CLI・Claude Code プラグインのフックのコード。記法は機能ごとのフォルダに分け、直下は公開関数の起点と、複数のフォルダが使用する処理

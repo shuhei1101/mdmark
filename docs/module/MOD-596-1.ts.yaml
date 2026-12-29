@@ -163,8 +163,9 @@ functions:
     description: |-
       部品に指定するクラスのメンバー・注釈・関係の端と、クラスの大きさと左右に空ける幅を指定する配置の上書きを作る。
       名前・関係のラベル・メンバーの文字が改行を持つ場合の幅は、最も広い行の幅にする。
-      名前の行の高さは、`classToFlowchart` のラベル（表示する名前）を、クラスの幅から左の余白 `LABEL_METRICS.padX` と開閉のボタンの分（34px）と左右の枠線を除いた幅で `brokenLineCount` に指定した行の数から `mapNameRowHeight` で決め、`MapClassNode` の `head` と `mapClassNodeSize` に指定する。
-      クラスの幅は `widths` の幅、無ければ `measureText` で測った名前の幅に左の余白 `LABEL_METRICS.padX`・右の余白 `LABEL_METRICS.padRight`・左右の枠線（`LABEL_METRICS.border` × 2）を加えた幅と、メンバーの文字の幅（`mapClassTextWidth`）に可視性・説明のボタンの列と `MAP_CLASS.memberInset` を加えた幅が収まる幅を `MAP_CLASS.width` から `maxWidth` までの間で決め、メンバーごとにその幅で折り返す行の数（`mapClassMemberLines`）を求めて、高さを `mapClassNodeSize` で決める。
+      名前の行の高さは、`classToFlowchart` のラベル（表示する名前）を、クラスの幅から左の余白 `LABEL_METRICS.padX` と開閉のボタンの分（34px）・種類のラベルの幅・間 8px と左右の枠線を除いた幅と、`nameLines` の行の数（`drawn`）で `wrappedLineCount` に指定した行の数から `mapNameRowHeight` で決め、`MapClassNode` の `head` と `mapClassNodeSize` に指定する。この幅と行の数を、`MapClassNode` の `nameWidth` と `nameLines` に入れる。
+      種類のラベルの幅は、`measureLabel` で測った `«…»`（種類の記載が無ければ「クラス」）の幅を切り上げ、`MAP_CLASS.annotationMax` までにする。
+      クラスの幅は `widths` の幅、無ければ `measureText` で測った名前の幅に左の余白 `LABEL_METRICS.padX`・開閉のボタンの分（34px）・種類のラベルの幅・間 8px・左右の枠線（`LABEL_METRICS.border` × 2）を加えた幅と、メンバーの文字の幅（`mapClassTextWidth`）に可視性・説明のボタンの列と `MAP_CLASS.memberInset` を加えた幅が収まる幅を `MAP_CLASS.width` から `maxWidth` までの間で決め、メンバーごとにその幅で折り返す行の数（`mapClassMemberLines`）を求めて、高さを `mapClassNodeSize` で決める。
       ラベルを持つ関係がつながるクラスは、`aside` を、つながる関係の最も長いラベルの幅（文字数 × `MAP_ER.labelChar`）と前後の `MAP_CLASS.labelGap` が、要素の間（図の全体の LR の段の間 `MAP_LAYOUT.gapRank` と、namespace の TB の中で横に並ぶ要素の間 `MAP_LAYOUT.gapItem` の小さい方）と両側の `aside` に収まる幅（`ceil(max(0, ラベルの幅 + labelGap × 2 - min(gapRank, gapItem)) / 2)`）にする。
       `aside` はラベルをずらす量を小さくするためのもので、重なりの回避は `renderMapClassEnds` が行う。
       閉じた `namespace` のノードは、`toSingleLineLabel` で 1 行にしたタイトルが収まる `mapClosedGroupSize` の大きさにする。
@@ -172,7 +173,7 @@ functions:
     scope: public
     args:
       - name: params
-        type: '{ diagram: ClassDiagram; view: { collapsed: ReadonlySet<string>; widths: Record<string, number>; maxWidth: number; measureText: (text: string) => number } }'
+        type: '{ diagram: ClassDiagram; view: { collapsed: ReadonlySet<string>; widths: Record<string, number>; maxWidth: number; measureText: (text: string) => number; measureLabel: (text: string) => number; nameLines?: Readonly<Record<string, number>> } }'
         required: true
         description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
       - name: params.diagram
@@ -180,9 +181,9 @@ functions:
         required: true
         description: 読み取り結果
       - name: params.view
-        type: '{ collapsed: ReadonlySet<string>; widths: Record<string, number>; maxWidth: number; measureText: (text: string) => number }'
+        type: '{ collapsed: ReadonlySet<string>; widths: Record<string, number>; maxWidth: number; measureText: (text: string) => number; measureLabel: (text: string) => number; nameLines?: Readonly<Record<string, number>> }'
         required: true
-        description: 閉じたグループとメンバーを閉じたクラス、補足の `layout` の幅、幅の上限（設定 `map.node_fit` が `width` なら `MAP_LAYOUT.maxWidthWide`、それ以外は `MAP_LAYOUT.maxWidth`）、クラスの名前とノートの文の 1 行の幅を測る関数（`layoutMap` の `measureText` と同じ）
+        description: 閉じたグループとメンバーを閉じたクラス、補足の `layout` の幅、幅の上限（設定 `map.node_fit` が `width` なら `MAP_LAYOUT.maxWidthWide`、それ以外は `MAP_LAYOUT.maxWidth`）、クラスの名前とノートの文の 1 行の幅を測る関数（`layoutMap` の `measureText` と同じ）、種類のラベルの 1 行の幅を測る関数、描いて測ったクラスの ID ごとの名前の行の数（無いクラスは見積もる）
     returns:
       type: '{ classes: MapClassNode[]; ends: MapClassEnd[]; overrides: Record<string, MapOverride> }'
       description: クラスごとのメンバー（折り返す行の数 `lines` つき）と注釈、関係の端（`{ wire, at, shape, card }`）、配置の上書き
@@ -235,8 +236,20 @@ functions:
         condition: 2 行の名前と、2 行のメンバー 1 つと 1 行のメンバー 1 つを持つクラスと、同じ文字数の 1 行の名前のクラス
         mock: なし
         expected: 2 行の名前のクラスの `head` が 54、大きさの高さが 1 行の名前のクラスより 18 大きい。2 行のメンバーの `lines` が 2
+      - name: test_class_part_inputs_when_long_name
+        case: 正常
+        summary: 改行を持たない長い名前と種類のラベル
+        condition: '`maxWidth` に収まらない改行の無い名前で、種類の記載が無いクラスと、`measureLabel` が 200 を返却する種類のクラス。2 つ目の `nameLines` に 4 を指定する'
+        mock: なし
+        expected: どちらの幅も `maxWidth`。`nameWidth` が、1 つ目は「クラス」の幅、2 つ目は 88 を除いた幅で、2 つ目の `nameLines` が 4、`head` が 90
+      - name: test_class_part_inputs_when_name_beside_label
+        case: 正常
+        summary: 名前とラベルが並ぶ幅まで広げる
+        condition: 名前のみなら 220px に収まり、ラベルと間 8px を加えると 220px を超えるクラス
+        mock: なし
+        expected: 幅が、名前とラベルが 1 行に並ぶ幅で、`nameLines` が 1
     callees:
-      - MOD-472-141#functions[brokenLineCount]
+      - MOD-472-141#functions[wrappedLineCount]
       - MOD-472-133#functions[mapNameRowHeight]
       - MOD-472-133#functions[mapClassNodeSize]
       - MOD-1037-1#functions[toSingleLineLabel]

@@ -405,10 +405,10 @@ categories:
       git add --all dist plugin mdmark-style migrations
       git commit -m "develop の配布物を再作成する（$(git rev-parse --short=7 HEAD)）"
       git push origin HEAD:develop
-      for f in $(git diff --name-only HEAD~1 HEAD -- dist); do curl -s --max-time 60 "https://purge.jsdelivr.net/gh/shuhei1101/mdmark@develop/$f"; done
+      git diff --name-only HEAD~1 HEAD -- dist | node scripts/purge-cache.ts --ref develop
       ```
 
-      キャッシュの削除の応答の `throttled` が `true` のファイルは、時間を空けてそのファイルだけをもう一度削除する。
+      通信の失敗と 5xx は、スクリプトが再試行する。`throttled=true` で削除できなかったファイルは、時間を空けて、そのファイルのみを標準入力に指定して再実行する。
       release を develop へ戻すバックマージで `dist/`・`plugin/` が競合したときは、develop 側を採って取り込み、取り込みの push でワークフローに再作成させる。
 
       ```bash

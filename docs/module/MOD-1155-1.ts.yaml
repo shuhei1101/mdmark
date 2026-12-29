@@ -1,0 +1,124 @@
+id: MOD-1155-1
+visibility: internal
+title: ライブラリ本体 / map / 描画と操作 / wrapped-lines.ts
+lead: map の図の折り返した長い文字の、描いた行数の計測を受け持ち、長い文字の行数の測り方を変える際に参照する。
+data_models:
+  - name: WrappedLines
+    title: 測った文字の行数
+    container: src/map/wrapped-lines.ts
+    usecase: Mermaidと補足で図を描く
+    role: データモデル
+    summary: 描いた文字 1 つの、配置に使用した行数と描いた行数
+    properties:
+      - name: key
+        type: string
+        description: 文字のキー（`data-wrap-key` の値）
+      - name: used
+        type: number
+        description: 配置に使用した行数（`data-wrap-lines` の値）
+      - name: drawn
+        type: number
+        description: 描いた行数（1 以上）
+functions:
+  - name: wrappedTextAttributes
+    title: 測る文字の属性を作る
+    kind: 関数
+    container: src/map/wrapped-lines.ts
+    usecase: Mermaidと補足で図を描く
+    role: 処理
+    scope: public
+    summary: 部品の HTML の文字の要素に付ける `data-wrap-key` と `data-wrap-lines` の属性を返却する。改行の文字を持つ文字は、測らないため空文字列を返却する
+    args:
+      - name: options
+        type: '{ key: string; text: string; lines: number }'
+        required: true
+        description: 文字のキー・文字・配置に使用した行数
+    returns:
+      type: string
+      description: 先頭に空白を持つ属性の文字列。キーは HTML の特別な文字を置き換える
+    unit_tests:
+      - name: test_wrapped_text_attributes
+        case: 正常
+        summary: 属性と、改行を持つ文字
+        condition: キー `a"b`・2 行の改行の無い文字と、改行の文字を持つ文字
+        mock: なし
+        expected: 1 つ目が ` data-wrap-key="a&quot;b" data-wrap-lines="2"`、2 つ目が空文字列
+  - name: drawnLinesOf
+    title: 描いた行数を数える
+    kind: 関数
+    container: src/map/wrapped-lines.ts
+    usecase: Mermaidと補足で図を描く
+    role: 処理
+    scope: public
+    summary: 文字の範囲の高さを図の倍率と行の高さで割り、描いた行数を返却する。文字の要素は枠に合わせて伸びることがあるため、要素の高さは使用しない
+    args:
+      - name: options
+        type: '{ box: HTMLElement; text: HTMLElement }'
+        required: true
+        description: 図の倍率を求める要素（描いた高さ ÷ `offsetHeight`）と、文字の要素
+    returns:
+      type: number
+      description: 描いた行数。`box` の高さが 0 か、行の高さを数値として取得できない場合は 0
+    unit_tests:
+      - name: test_drawn_lines_of
+        case: 正常
+        summary: 折り返した行数と倍率
+        condition: 幅 60px・行の高さ 18px の要素に、3 行に折り返す文字を描く。等倍と、親に 2 倍の変形を指定した場合
+        mock: なし（ブラウザで実行する）
+        expected: どちらも 3
+      - name: test_drawn_lines_of_when_hidden
+        case: 正常
+        summary: 表示していない要素
+        condition: '`display: none` の要素の中の文字'
+        mock: なし（ブラウザで実行する）
+        expected: '0'
+  - name: measureWrappedLines
+    title: 長い文字の行数をまとめて測る
+    kind: 関数
+    container: src/map/wrapped-lines.ts
+    usecase: Mermaidと補足で図を描く
+    role: 処理
+    scope: public
+    summary: 図の中の `data-wrap-key` を持つ文字のうち、`known` に無いキーの描いた行数を測る
+    description: 測る文字が無ければ、レイアウトの値を取得せずに空の並びを返却する（選択と再生の再描画で、毎回測らないため）。描いた行数が 0 の文字は、表示していないため結果に入れない。呼ぶ側は、`used` と `drawn` が違う文字があれば再配置する
+    args:
+      - name: options
+        type: '{ stage: HTMLElement; known: Readonly<Record<string, number>> }'
+        required: true
+        description: 図の中身の要素と、測り終えたキーから行数への対応
+    returns:
+      type: WrappedLines[]
+      description: 測った文字（文書の順）
+    callees:
+      - '#functions[drawnLinesOf]'
+    unit_tests:
+      - name: test_measure_wrapped_lines
+        case: 正常
+        summary: 配置に使用した行数と描いた行数
+        condition: '`data-wrap-lines="1"` で 2 行に折り返す文字と、`data-wrap-lines="3"` で 1 行に収まる文字'
+        mock: なし（ブラウザで実行する）
+        expected: '`used` と `drawn` が順に 1 と 2、3 と 1'
+      - name: test_measure_wrapped_lines_when_known
+        case: 正常
+        summary: 測り終えた文字を飛ばす
+        condition: 2 つの文字のキーを全て `known` に持つ
+        mock: '`Range.prototype.getBoundingClientRect` の呼び出しを記録する'
+        expected: 空の並びで、記録が 0 件
+refs:
+  - to: IF-472-35
+    item: constraints[map の長い文字の折り返し]
+    type: requires
+    when: 行数の測り方を変える際に、インターフェース定義『文書を描く』の制約「map の長い文字の折り返し」を守っているかを確認する。
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `drawnLinesOf` | 行数・描いた・drawn・lines・getBoundingClientRect | `flow-view.ts` の `drawnTextLines` の計算 | 既存を広げる。計算をこのファイルへ移し、`drawnTextLines` は文字の要素を探して呼ぶ |
+    | `measureWrappedLines`・`WrappedLines` | 計測・measure・fit | `axis-grid-view.ts` の `measureFit`・`flow-view.ts` の `measureTitles` | 別に新規作成する。どちらも省略かグループのタイトルの判定を持ち、図の種類をまたいで使用できない |
+    | `wrappedTextAttributes` | data-・attributes・属性 | `map.part.ts` の `axisGridText` | 別に新規作成する。候補は省略した文字のツールチップの持ち主を作る |
+tags:
+  - name: topic:map
+  - name: topic:折り返し
+    main: true
+  - name: topic:文字
+  - name: action:計測
