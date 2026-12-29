@@ -197,7 +197,7 @@ flows:
       - '`window.print` の時点で、`document.fonts.status` が `loaded` で、図のノードの枠の幅が、印刷の 1 秒後と同じ'
       - '`window.print` の時点で、空の `span.mdmark-map-icon` が 0 件'
     test: test_normal_when_font_loaded_after_drawn
-  - name: 正常系（描画の完了を通知しないバージョンで印刷する）
+  - name: 正常系（描画完了を通知しないバージョンで印刷する）
     summary: '`mount` の戻り値が `whenDrawn` を持たないバージョンでは、読み込み中のブロックとフォントを待って印刷する'
     setup:
       - name: 見本のワークスペース
@@ -286,7 +286,7 @@ constraints:
   - item: 印刷する時
     constraint: '`mount` の戻り値の `whenDrawn` を待ち、その後に取得した `document.fonts.ready` を待ち、もう一度 `whenDrawn` を待ったら `window.print()` を 1 回呼ぶ。戻り値が `whenDrawn` を持たないバージョンの配布物では、外部ライブラリのマーカーの場所（class `mdmark-embed` と `role="status"` の要素）が無くなり、`document.fonts.ready` が解決したら呼ぶ。待ちの上限を超えたらそのまま呼び、上限の秒数と `mdmark.timeouts.printSec` を `console.warn` に出す。待ちの上限は、設定 `mdmark.timeouts.printSec`、無ければ重ねた設定の `timeouts.moduleSec`（既定 60 秒）の 1.5 倍を切り上げた秒数で、書き出す際に HTML に埋める'
     decided_by: NFR-472-1#requirements[印刷のダイアログを出すまでの待ちの上限]
-    notes: 待つ対象は文書を描く.ts の制約「描画の完了の通知」。`document.fonts.ready` は、読み込みが始まるたびに別の Promise に置き換わるため、描き終えた後に取得する（Chromium 156 で確認。2026-12-29）。2 回目の `whenDrawn` は、フォントの読み込みの後に再配置した図のアイコンを待つ。マーカーの場所の要素は文書を描く.ts の制約「外部ライブラリのマーカーの場所」。折り畳みを開くのは mdmark の印刷の機能（`beforeprint`）
+    notes: 待つ対象は文書を描く.ts の制約「描画完了の通知」。`document.fonts.ready` は、読み込みが始まるたびに別の Promise に置き換わるため、描き終えた後に取得する（Chromium 156 で確認。2026-12-29）。2 回目の `whenDrawn` は、フォントの読み込みの後に再配置した図のアイコンを待つ。マーカーの場所の要素は文書を描く.ts の制約「外部ライブラリのマーカーの場所」。折り畳みを開くのは mdmark の印刷の機能（`beforeprint`）
   - item: コマンドの表示
     constraint: "コマンドパレットの表示は「mdmark: PDF に印刷」で、`when` は `editorLangId == markdown || activeWebviewPanelId == 'mdmark.preview'`"
   - item: PDF の作り方

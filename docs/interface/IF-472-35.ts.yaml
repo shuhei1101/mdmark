@@ -17681,7 +17681,7 @@ flows:
     expected:
       - 3 通りとも、`mount` が例外を投げず、マーカーの場所がライブラリで描かれ、通知ブロックが無い
     test: test_normal_when_module_timeout_invalid
-  - name: 正常系（描画の完了を待つ）
+  - name: 正常系（描画完了を待つ）
     summary: '`whenDrawn` の Promise は、`mount` が待たずに始めた描画の処理が全て終わった後に解決する'
     setup:
       - name: 配布物を読み込んだページ
@@ -17700,7 +17700,7 @@ flows:
         participant M as mdmark
         participant X as モジュールの配信元
         P->>M: mount({ el, markdown, config })
-        M-->>P: 戻り値（描画の完了は待たない）
+        M-->>P: 戻り値（描画完了は待たない）
         P->>M: whenDrawn()
         M->>X: モジュールを要求
         X-->>M: 1 つずつ応答
@@ -17714,7 +17714,7 @@ flows:
       - 解決した時点で、外部ライブラリの図・`pie` の図・map の図・ビュー・色分け・行内と図の中のアイコン・言語 `markdown` のコードブロックの中の図が描かれ、範囲のスクリプトが要素の文字を書き換えている
       - 解決した後にもう一度呼んだ `whenDrawn` も解決する
     test: test_normal_when_drawn_awaited
-  - name: 正常系（待つ処理の無い文書で描画の完了を待つ）
+  - name: 正常系（待つ処理の無い文書で描画完了を待つ）
     summary: 待つ処理の無い文書では、モジュールを要求せずに解決する
     setup:
       - name: 配布物を読み込んだページ
@@ -17740,8 +17740,8 @@ flows:
       - Promise が `undefined` で解決する
       - モジュールへの要求が 0 件
     test: test_normal_when_drawn_awaited_without_parts
-  - name: 正常系（描画の完了を待つ間に差し替える・片付ける）
-    summary: 待つ間に `update` すると差し替えた本文の描画の完了まで待ち、`destroy` すると解決する
+  - name: 正常系（描画完了を待つ間に差し替える・片付ける）
+    summary: 待つ間に `update` すると差し替えた本文の描画完了まで待ち、`destroy` すると解決する
     setup:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ
@@ -17772,13 +17772,13 @@ flows:
       - '`destroy` を呼ぶと、応答を返却しなくても解決する'
       - '`destroy` の後に呼んだ `whenDrawn` も解決する'
     test: test_normal_when_drawn_awaited_across_update
-  - name: 異常系（読み込めないものがある文書で描画の完了を待つ）
+  - name: 異常系（読み込めないものがある文書で描画完了を待つ）
     summary: 読み込みに失敗した箇所も終わったものとして扱い、reject しない
     setup:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ
       - name: 遅れて描かれる箇所を持つ Markdown
-        description: 正常系（描画の完了を待つ）と同じ
+        description: 正常系（描画完了を待つ）と同じ
       - name: Mock
         description: 全てのモジュールの要求を 404 に差し替える
     flow: |-
@@ -18312,7 +18312,7 @@ response:
   - name: whenDrawn
     type: () => Promise<void>
     description: '`mount` が完了を待たずに始めた描画の処理が、全て終わったら解決する'
-    notes: 待つ対象と、失敗・再描画・`destroy` の扱いは制約「描画の完了の通知」
+    notes: 待つ対象と、失敗・再描画・`destroy` の扱いは制約「描画完了の通知」
 exceptions:
   - name: なし（正常終了）
     condition: Markdown を描き、戻り値を返却する
@@ -20337,7 +20337,7 @@ constraints:
     constraint: 外部ライブラリ・拡張・色分け・変換のライブラリ・mermaid・まとめていないアイコン・部品（ビュー・コメント・map）のモジュールの読み込みは、1 つごとに `config.timeouts.moduleSec` の秒数で時間切れにする。`import()` のほか、拡張の `load` と `setPartModuleLoader` で指定した関数の Promise にも適用する。時間切れは、それぞれのモジュールを読み込めない場合と同じ扱いにし、`console.error` に出す元のエラーの文に、上限の秒数と変更方法（`mount` が始めた読み込みは `timeouts.moduleSec`、`mountView`・`mountComments` とカスタム要素が始めた読み込みは `setDefaultTimeouts`）を含める。`config` を受け取らない `mountView`・`mountComments`・カスタム要素と、`config.timeouts.moduleSec` を持たない `mount` の上限は、インターフェース定義『待ちの上限の既定を指定する』で指定した値、無ければ 60 秒。時間切れの後にモジュールが届いても使用しない。まとめていないアイコンの `HEAD` にも同じ上限を適用し、`import()` が時間切れの場合は `HEAD` を送信せずに例外「なし（Lucide のアイコンを読み込めない）」にする。部品のモジュールはページの中で 1 回のみ読み込むため、上限は、`mount`・`mountView`・`mountComments`・カスタム要素のうち、最初に読み込みを始めた側の値で決定する。書き出した HTML に埋めたモジュールには適用しない
     decided_by: NFR-472-1#requirements[モジュールと配布物の応答を待つ上限]
     notes: '`import()` は中断できないため、要求はブラウザに残る。利用側が指定するデータの関数（`commentStore`・`diffSource`）とモジュールの `draw` の待ちは、利用側の処理のため対象にしない'
-  - item: 描画の完了の通知
+  - item: 描画完了の通知
     constraint: |-
       `whenDrawn` は、今の描画で始めた次の処理が全て終わったら解決する Promise を返却する。
 
@@ -20346,7 +20346,7 @@ constraints:
       - 拡張と外部ライブラリの `draw` が Promise を返却する場合は、その Promise も待つ
       - map の図の中のアイコンは、呼んだ時点で中が空の場所を含む。図の再配置の後に呼ぶと、再配置した図のアイコンも待つ
       - 読み込みの失敗・時間切れと、描く処理の例外は、終わったものとして扱う。Promise は reject しない
-      - 待つ間に `update` か、差分の色分けによる再描画があった場合は、最後の描画の完了まで待つ。`destroy` した場合と、`destroy` の後に呼んだ場合は解決する
+      - 待つ間に `update` か、差分の色分けによる再描画があった場合は、最後の描画完了まで待つ。`destroy` した場合と、`destroy` の後に呼んだ場合は解決する
       - 次のものは待たない: コメント・差分のパネル・画像と動画の読み込み・フォントの読み込み・読者の操作で始まる描画・配色の変化による mermaid の図の再描画
       - 上限は設けない。モジュールの読み込みは制約「モジュールの読み込みを待つ上限」で終わり、`draw` が終わらない場合の打ち切りは呼び出し元が決める
     notes: 描いた図の文字の幅は、フォントの読み込みの後に再計測する。フォントを含めて表示の確定を待つ場合は、`whenDrawn` の後に取得した `document.fonts.ready` を待ち、もう一度 `whenDrawn` を待つ
