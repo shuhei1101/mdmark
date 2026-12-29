@@ -736,6 +736,9 @@ entries:
                       - '{module}.py'
                       - '{name}.tsv'
                       - 追従バージョン.txt
+                  - name: common.py
+                    type: file
+                    contents: 同じ作業 PR の複数の反映作業のスクリプトが共通で使用する定数と処理
               - type: folder
                 name: 作業
                 contents: 作業 PR の中で使用したスクリプトとログ

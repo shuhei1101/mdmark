@@ -2467,6 +2467,8 @@ const mapFrame = ({
     height: number;
     tools?: Array<{ name: string; label: string; disabled?: boolean }>;
     panelOpen?: boolean;
+    /** 全体が収まる倍率の下限（省くと枠に収まるまで縮める） */
+    fitMin?: number;
   } & MapStoryExtras;
 }): string => {
   const html = renderDiagramFrame({
@@ -2477,6 +2479,7 @@ const mapFrame = ({
       wide: true,
       tools: frame.tools ?? [],
       ...(frame.panelOpen === true ? { panelOpen: true } : {}),
+      ...(frame.fitMin === undefined ? {} : { fitMin: frame.fitMin }),
       ...(frame.exportable === true ? { exportable: true } : {}),
       ...(frame.exportOpen === true ? { exportOpen: true } : {}),
       ...(frame.listable === true ? { listable: true } : {}),
@@ -3661,7 +3664,12 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       ends: inputs.ends,
       truncated: jsonList(args["truncated"]),
     });
-    const html = mapFrame({ title: "型の構成", part, frame: layout });
+    // mount と同じく、等倍より縮めない
+    const html = mapFrame({
+      title: "型の構成",
+      part,
+      frame: { ...layout, fitMin: 1 },
+    });
     // 省略した種類のラベルの全文を出したストーリーは、図の操作を付けてからラベルにフォーカスする
     return typeof args["focusText"] === "string"
       ? html + storyMarker({ args, focus: args["focusText"] })
