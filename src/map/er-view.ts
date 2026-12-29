@@ -22,6 +22,7 @@ import {
 } from "./map.part.ts";
 import type { MapArgs } from "./spec.ts";
 import type { MapState } from "./state.ts";
+import { measureWrappedLines } from "./wrapped-lines.ts";
 
 /** `erDiagram` を構成図の入力にし、構成図と同じ配置と操作に、列の行・関連の端の付け替え・多重度・経路の選択・行が増える関連のマーカーを追加する */
 export const attachMapEr = ({
@@ -44,6 +45,7 @@ export const attachMapEr = ({
     range.querySelector(".mdmark-map-data")?.textContent ?? undefined,
   );
   const relations = erPartRelations(er);
+  const tableNames = new Set(er.tables.map((table) => table.name));
   const tables = er.tables.map((table) => ({
     name: table.name,
     columns: table.columns,
@@ -67,6 +69,10 @@ export const attachMapEr = ({
   let fanouts: MapErFanout[] = [];
   /** テーブル名ごとの名前の行の高さ（配置するたびに、測った幅で決め直す） */
   let heads: Record<string, number> = {};
+  /** テーブル名ごとの、配置に使用した名前の行の数 */
+  let nameLines: Record<string, number> = {};
+  /** 描いて測った、テーブル名ごとの名前の行の数 */
+  let drawnLines: Record<string, number> = {};
   return attachMapFlow({
     range,
     config,
@@ -77,11 +83,31 @@ export const attachMapEr = ({
       extension: {
         chart,
         overrides: ({ collapsed, measureText }) => {
-          const sized = erOverrides({ er, collapsed, measureText });
+          const sized = erOverrides({
+            er,
+            collapsed,
+            measureText,
+            nameLines: drawnLines,
+          });
           heads = sized.heads;
+          nameLines = sized.nameLines;
           return sized.overrides;
         },
-        collapsibles: er.tables.map((table) => table.name),
+        measure: (figure) => {
+          const measured = measureWrappedLines({
+            stage: figure.querySelector<HTMLElement>(
+              ".mdmark-diagram-stage",
+            ) as HTMLElement,
+            known: drawnLines,
+          });
+          for (const { key, drawn } of measured) drawnLines[key] = drawn;
+          return measured.some(({ used, drawn }) => used !== drawn);
+        },
+        forget: () => {
+          drawnLines = {};
+        },
+        nameRow: (id) => tableNames.has(id),
+        collapsibles: [...tableNames],
         collapsedTag: (group) => `テーブル ${String(tablesUnder(group))} 件`,
         packetDirection: (id) => {
           const relation = er.relations.find((one) => one.id === id);
@@ -102,6 +128,7 @@ export const attachMapEr = ({
             tables,
             relations,
             heads,
+            nameLines,
             fanouts: [],
           }),
         selectionOf: (selected) => {

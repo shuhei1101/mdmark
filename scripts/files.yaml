@@ -78,6 +78,18 @@ files:
     related:
       - to: MOD-472-168
         type: implements
+  - path: purge-cache.ts
+    description: develop の配布物の jsDelivr のキャッシュの削除と再試行を受け持ち、キャッシュの削除の判定と間隔を変える際に参照する。
+    tags: [topic:ci, tool:jsdelivr, topic:キャッシュ, topic:配布物, topic:タイムアウト]
+    related:
+      - to: MOD-1155-2
+        type: implements
+  - path: fake-purge-server.ts
+    description: develop-dist の workflow がテストで起動するキャッシュの削除の代役を受け持ち、キャッシュの削除の E2E の代役を変える際に参照する。
+    tags: [topic:ci, tool:jsdelivr, topic:キャッシュ]
+    related:
+      - to: MOD-1155-3
+        type: implements
   - path: npm-package.ts
     description: 配布物のバージョンから npm のバージョンと dist-tag を決め、公開用のパッケージを作る処理を受け持ち、npm への公開の判定やパッケージの中身を変える際に参照する。
     tags: [action:配布, tool:npm, topic:配布物, topic:バージョン]

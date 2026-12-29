@@ -76,6 +76,7 @@ import {
   readMapState,
   writeMapState,
 } from "./state.ts";
+import { drawnLinesOf } from "./wrapped-lines.ts";
 
 /** 強調するときに map-dim を付ける要素のセレクター（ノード・線・ラベル・ライフライン） */
 export const DIM_SELECTOR =
@@ -122,7 +123,17 @@ export type MapFlowExtension = {
     widths: Record<string, number>;
     /** layoutMap に指定するのと同じ、名前の 1 行の幅を測る関数 */
     measureText: MeasureText;
+    /** 種類の行の文字の 1 行の幅を測る関数 */
+    measureLabel: MeasureText;
   }) => Record<string, MapOverride>;
+  /** 描いた図の文字を測り、配置し直すなら `true` を返却する */
+  measure?: (figure: HTMLElement) => boolean;
+  /** `measure` が保った結果を捨てる */
+  forget?: () => void;
+  /** 名前の行の高さを `overrides` が決めるノードか */
+  nameRow?: (id: string) => boolean;
+  /** 押してもノードを選ばず、リンク先も開かない要素のセレクター */
+  passive?: string;
   /** 補足の walkthroughs の代わりに帯で進める手順 */
   walkthroughs?: MapStep[] | undefined;
   /** 帯のモード（既定 walkthrough） */
@@ -290,16 +301,23 @@ const overridesOf = ({
   return overrides;
 };
 
-/** 範囲の書体と名前の文字の大きさ・太さで名前の 1 行の幅を canvas で測る関数（同じ文字の列は覚えて使い回す）と、覚えた幅を測り直して変わったかを返す関数 */
-const textMeasurerOf = (
-  range: HTMLElement,
-): { measureText: MeasureText; remeasure: () => boolean } => {
+/** 種類の行の文字の大きさと太さ（CSS の、map の図の `.mdmark-diagram-node-kind`） */
+const KIND_TEXT = { size: 11, weight: 400 } as const;
+
+/** 範囲の書体と、指定した文字の大きさ・太さで 1 行の幅を canvas で測る関数（同じ文字の列は覚えて使い回す）と、覚えた幅を測り直して変わったかを返す関数 */
+const textMeasurerOf = ({
+  range,
+  text: { size, weight },
+}: {
+  range: HTMLElement;
+  text: { size: number; weight: number };
+}): { measureText: MeasureText; remeasure: () => boolean } => {
   const context = document.createElement("canvas").getContext("2d");
   if (!context)
     throw new Error("名前の幅を測る canvas の 2D の描画を使えません");
   /** 範囲の書体を canvas の書体にする */
   const readFont = (): void => {
-    context.font = `400 ${String(LABEL_METRICS.nameSize)}px ${getComputedStyle(range).fontFamily}`;
+    context.font = `${String(weight)} ${String(size)}px ${getComputedStyle(range).fontFamily}`;
   };
   let widths = new Map<string, number>();
   readFont();
@@ -514,7 +532,7 @@ const drawnTitleLines = (element: HTMLElement): number =>
 /** タイトルの行の数を配置に合わせるための、計測と再配置の回数の上限（見積もりとの違いと、折り返して幅が狭くなった後の行の数の増加の 2 回に、1 回の余裕を加えた値） */
 const TITLE_MEASURE_LIMIT = 3;
 
-/** 要素の中の文字の描いた行の数（文字の要素が無ければ 0）。文字の要素は枠に合わせて伸びることがあるため、文字の範囲の高さで数える */
+/** 要素の中の文字の描いた行の数（文字の要素が無ければ 0） */
 export const drawnTextLines = ({
   element,
   selector,
@@ -522,14 +540,8 @@ export const drawnTextLines = ({
   element: HTMLElement;
   selector: string;
 }): number => {
-  const name = element.querySelector<HTMLElement>(selector);
-  if (!name || element.offsetHeight === 0) return 0;
-  const lineHeight = Number.parseFloat(getComputedStyle(name).lineHeight);
-  const scale = element.getBoundingClientRect().height / element.offsetHeight;
-  const range = document.createRange();
-  range.selectNodeContents(name);
-  const height = range.getBoundingClientRect().height / scale;
-  return lineHeight > 0 ? Math.round(height / lineHeight) : 0;
+  const text = element.querySelector<HTMLElement>(selector);
+  return text ? drawnLinesOf({ box: element, text }) : 0;
 };
 
 /** 描いた中身から決めたノードの高さ。中身が上下の余白の内側に入る高さと、見積もりより多い行で描いた名前の行の数の高さのうち、大きい方（今の高さより低くしない） */
@@ -1203,10 +1215,11 @@ export const attachMapFlow = function* ({
       yield "read";
       const nodesChanged = measureNodes();
       const titlesChanged = measureTitles();
-      if (!nodesChanged && !titlesChanged) return;
+      const extensionChanged = extension?.measure?.(figure) === true;
+      if (!nodesChanged && !titlesChanged && !extensionChanged) return;
       yield "write";
       yield* refreshSteps();
-      if (!titlesChanged) return;
+      if (!titlesChanged && !extensionChanged) return;
     }
   };
   /** 描いたノードと閉じたグループの中身を測り、見積もりより大きいものを記録する。大きいものがあれば `true` を返却する */
@@ -1223,7 +1236,11 @@ export const attachMapFlow = function* ({
         `.mdmark-diagram-node[${attribute}="${CSS.escape(item.id)}"]`,
       );
       if (!element) continue;
-      const height = measuredHeight({ element, item });
+      // 名前の行の高さを拡張が決めるノードは、名前の行の数で高さを広げない
+      const height = measuredHeight({
+        element,
+        item: extension?.nameRow?.(item.id) === true ? { h: item.h } : item,
+      });
       if (height > item.h + 1) {
         sizes[item.id] = { w: item.w, h: height };
         changed = true;
@@ -1258,8 +1275,9 @@ export const attachMapFlow = function* ({
     for (const id of Object.keys(sizes)) Reflect.deleteProperty(sizes, id);
     forgetTitles();
   };
-  /** 測ったタイトルの行の数を捨てる */
+  /** 測ったタイトルの行の数と、拡張が測った結果を捨てる */
   const forgetTitles = () => {
+    extension?.forget?.();
     for (const id of Object.keys(titleLines))
       Reflect.deleteProperty(titleLines, id);
   };
@@ -1343,9 +1361,16 @@ export const attachMapFlow = function* ({
     hints: config.features["hints"] === true,
   });
   yield "read";
-  const measurer = textMeasurerOf(range);
+  const measurers = {
+    name: textMeasurerOf({
+      range,
+      text: { size: LABEL_METRICS.nameSize, weight: 400 },
+    }),
+    label: textMeasurerOf({ range, text: KIND_TEXT }),
+  };
   yield "write";
-  const { measureText } = measurer;
+  const { measureText } = measurers.name;
+  const { measureText: measureLabel } = measurers.label;
   const paddings = pillPaddings({ chart, kinds });
   let focus: { nodes: string[]; wires: string[] } | undefined;
   /** 指している線の ID */
@@ -1374,6 +1399,7 @@ export const attachMapFlow = function* ({
                     ),
                   ),
                   measureText,
+                  measureLabel,
                 }),
               }),
             }),
@@ -1607,7 +1633,12 @@ export const attachMapFlow = function* ({
   // 書体を読み込み終えたら名前の幅を測り直し、変わっていれば測った大きさを捨てて配置し直し、ResizeObserver を待たずに計測まで終える
   let destroyed = false;
   void fontsReady?.then(() => {
-    if (destroyed || !measurer.remeasure()) return;
+    if (destroyed) return;
+    // 覚えた幅を取り直すため、変わったものがあっても両方を測り直す
+    const changed = Object.values(measurers).map(({ remeasure }) =>
+      remeasure(),
+    );
+    if (!changed.includes(true)) return;
     forgetMeasured();
     refresh();
     measure();
@@ -1697,7 +1728,16 @@ export const attachMapFlow = function* ({
     toggleNode(own.dataset["nodeToggle"] ?? "");
     return true;
   };
+  /** 押してもノードを選ばない要素の中か */
+  const isPassive = (target: EventTarget | null): boolean =>
+    extension?.passive !== undefined &&
+    target instanceof Element &&
+    target.closest(extension.passive) !== null;
   const onClick = (event: MouseEvent) => {
+    if (isPassive(event.target)) {
+      event.preventDefault();
+      return;
+    }
     const target = event.target instanceof Element ? event.target : undefined;
     if (clickToggle({ target, all: event.shiftKey })) return;
     const enter = target?.closest<HTMLElement>("[data-group-enter]");
@@ -1731,7 +1771,7 @@ export const attachMapFlow = function* ({
     if (item) select([item.from, item.to]);
   };
   const onPointerDown = (event: PointerEvent) => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || isPassive(event.target)) return;
     const start = dragStartOf(event);
     if (!start) return;
     const { node, wire } = start;
@@ -1885,6 +1925,10 @@ export const attachMapFlow = function* ({
     if (escapeWithKey() && modal) event.preventDefault();
   };
   const onKeyDown = (event: KeyboardEvent) => {
+    if (isPassive(event.target)) {
+      escapeKey(event);
+      return;
+    }
     const element = event.target instanceof Element ? event.target : undefined;
     if (arrowWithKey({ element, event })) return;
     const keyTarget = keyTargetOf(element);

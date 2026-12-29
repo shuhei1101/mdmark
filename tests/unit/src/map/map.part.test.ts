@@ -1887,6 +1887,8 @@ const BASE_SHAPE = {
   id: "基本図形",
   annotation: undefined,
   head: 36,
+  nameWidth: 128,
+  nameLines: 1,
   members: [
     {
       visibility: "#",
@@ -3651,6 +3653,7 @@ test("test_render_map_er_diagram_when_name_has_term_and_line_break", async () =>
     id: "er",
     tables,
     heads: { 注文: 54 },
+    nameLines: { 注文: 2 },
     relations,
     fanouts: [],
   });
@@ -3675,6 +3678,8 @@ test("test_render_map_class_members_when_line_breaks", async () => {
       id: "名前の一<br>名前の二",
       annotation: undefined,
       head: 54,
+      nameWidth: 128,
+      nameLines: 2,
       members: [
         {
           visibility: "+",

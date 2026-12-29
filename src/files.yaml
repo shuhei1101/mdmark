@@ -879,6 +879,12 @@ files:
     related:
       - to: MOD-472-136
         type: implements
+  - path: map/wrapped-lines.ts
+    description: モジュール構成『ライブラリ本体 / map / 描画と操作』のうち「折り返した長い文字の描いた行の数の計測」を受け持ち、長い文字の計測を変える際に参照する。
+    tags: [topic:図, topic:map, topic:折り返し]
+    related:
+      - to: MOD-1155-1
+        type: implements
   - path: map/sequence-rows.ts
     description: モジュール構成『ライブラリ本体 / map / 配置』のうち「シーケンス図の表示する行の sequenceRows」を受け持ち、シーケンス図の行の決め方を変える際に参照する。
     tags: [topic:図, topic:map]

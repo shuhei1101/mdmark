@@ -2645,6 +2645,9 @@ files:
   - path: unit/helpers/map-line-breaks.ts
     description: 単体テスト・結合テスト・ストーリーが使用する、文字に改行を持つ map の図の見本の Mermaid と補足を受け持ち、図の文字の改行を確認するテストの準備を変える際に参照する。
     tags: [topic:単体テスト, topic:結合テスト, tool:vitest, topic:図, topic:改行, topic:フィクスチャ]
+  - path: unit/helpers/map-long-labels.ts
+    description: 改行を持たない長い文字を持つ map の図の種類ごとの Mermaid を持ち、長い文字の折り返しのストーリーとテストを書く際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:折り返し, topic:フィクスチャ]
   - path: unit/src/map/convert.test.ts
     description: 「廃止した flow・sequence の範囲を map の範囲へ書き換える convertRetiredDiagrams」を確認する単体テストで、convert.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:移行]

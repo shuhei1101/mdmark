@@ -14,10 +14,10 @@ import {
   type FlowNode,
 } from "./flowchart.ts";
 import {
-  brokenLineCount,
   LABEL_METRICS,
   type MapOverride,
   type MeasureText,
+  wrappedLineCount,
 } from "./layout.ts";
 import {
   MAP_ER,
@@ -646,30 +646,36 @@ export const erColumnNotes = ({
 /** テーブル名の行のうち、左の余白と開閉のボタンの幅 */
 const TABLE_NAME_ASIDE = 44;
 
-/** テーブルのノードの幅・大きさ（列を閉じたテーブルはテーブル名の行だけ）の上書きと、テーブル名ごとの名前の行の高さ */
+/** テーブルのノードの幅・大きさ（列を閉じたテーブルはテーブル名の行だけ）の上書きと、テーブル名ごとの名前の行の高さと行の数 */
 export const erOverrides = ({
   er,
   collapsed,
   measureText,
+  nameLines: drawnLines = {},
 }: {
   er: ErDiagram;
   collapsed: ReadonlySet<string>;
   /** 名前の 1 行の幅を測る関数（layoutMap の measureText と同じ） */
   measureText: MeasureText;
+  /** 描いて測った、テーブル名ごとの名前の行の数（無いテーブルは見積もる） */
+  nameLines?: Readonly<Record<string, number>>;
 }): {
   overrides: Record<string, MapOverride>;
   heads: Record<string, number>;
+  nameLines: Record<string, number>;
 } => {
+  const nameLines: Record<string, number> = {};
   const heads: Record<string, number> = {};
   const overrides: Record<string, MapOverride> = {};
   for (const table of er.tables) {
-    const head = mapNameRowHeight(
-      brokenLineCount({
-        text: tableLabelOf(table),
-        width: MAP_ER.width - TABLE_NAME_ASIDE - LABEL_METRICS.border * 2,
-        measure: measureText,
-      }),
-    );
+    const lines = wrappedLineCount({
+      text: tableLabelOf(table),
+      width: MAP_ER.width - TABLE_NAME_ASIDE - LABEL_METRICS.border * 2,
+      measure: measureText,
+      drawn: drawnLines[table.name],
+    });
+    nameLines[table.name] = lines;
+    const head = mapNameRowHeight(lines);
     heads[table.name] = head;
     overrides[table.name] = {
       width: MAP_ER.width,
@@ -682,5 +688,5 @@ export const erOverrides = ({
       }),
     };
   }
-  return { overrides, heads };
+  return { overrides, heads, nameLines };
 };

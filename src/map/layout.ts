@@ -293,17 +293,22 @@ export const textWidth = ({
   measure: MeasureText;
 }): number => Math.max(...text.split("\n").map((line) => measure(line)));
 
-/** 改行を持つ文字を `width` で折り返した行の数。改行を持たない文字は、折り返しても高さを広げないため 1 */
-export const brokenLineCount = ({
+/** 文字を `width` で折り返した行の数。改行を持たない文字は、描いて測った行の数があればその数、無ければ見積もりの数 */
+export const wrappedLineCount = ({
   text,
   width,
   measure,
+  drawn,
 }: {
   text: string;
   width: number;
   measure: MeasureText;
+  /** 描いて測った行の数（測っていない文字は `undefined`） */
+  drawn?: number | undefined;
 }): number =>
-  text.includes("\n") ? splitLines({ text, width, measure }).length : 1;
+  drawn === undefined || text.includes("\n")
+    ? splitLines({ text, width, measure }).length
+    : drawn;
 
 /** 描く前に見積もる、グループのタイトルの行の数。グループを動かす範囲を右に残した幅で折り返す */
 const estimatedTitleLines = ({

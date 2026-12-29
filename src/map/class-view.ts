@@ -18,6 +18,7 @@ import { estimateTextWidth, MAP_LAYOUT, type MeasureText } from "./layout.ts";
 import { renderMapClassDiagram } from "./map.part.ts";
 import type { MapArgs } from "./spec.ts";
 import type { MapState } from "./state.ts";
+import { measureWrappedLines } from "./wrapped-lines.ts";
 
 /** `classDiagram` を構成図の入力にし、構成図と同じ配置と操作に、メンバーの区画・注釈・関係の端の形と多重度・メンバーの開閉を追加する */
 export const attachMapClass = ({
@@ -51,6 +52,11 @@ export const attachMapClass = ({
   /** 最後に配置したときの、補足の layout の幅と名前の幅を測る関数（描くときも同じ幅でメンバーを折り返す。描くのは配置の後なので、初めの値は使わない） */
   let widths: Record<string, number> = {};
   let measureText: MeasureText = estimateTextWidth;
+  let measureLabel: MeasureText = estimateTextWidth;
+  /** 描いて測った、クラスの ID ごとの名前の行の数 */
+  let nameLines: Record<string, number> = {};
+  /** 種類のラベルを省略したクラスの ID */
+  let truncated: string[] = [];
   return attachMapFlow({
     range,
     config,
@@ -66,9 +72,39 @@ export const attachMapClass = ({
         overrides: (view) => {
           widths = view.widths;
           measureText = view.measureText;
-          return classPartInputs({ diagram, view: { ...view, maxWidth } })
-            .overrides;
+          measureLabel = view.measureLabel;
+          return classPartInputs({
+            diagram,
+            view: { ...view, maxWidth, nameLines },
+          }).overrides;
         },
+        measure: (figure) => {
+          const stage = figure.querySelector<HTMLElement>(
+            ".mdmark-diagram-stage",
+          ) as HTMLElement;
+          const measured = measureWrappedLines({ stage, known: nameLines });
+          for (const { key, drawn } of measured) nameLines[key] = drawn;
+          const before = truncated.join("\n");
+          truncated = [
+            ...stage.querySelectorAll<HTMLElement>(".map-class-annotation"),
+          ].flatMap((label) => {
+            const id =
+              label.closest<HTMLElement>("[data-node]")?.dataset["node"];
+            return id !== undefined && label.scrollWidth > label.clientWidth
+              ? [id]
+              : [];
+          });
+          return (
+            truncated.join("\n") !== before ||
+            measured.some(({ used, drawn }) => used !== drawn)
+          );
+        },
+        forget: () => {
+          nameLines = {};
+          truncated = [];
+        },
+        nameRow: (id) => classIds.has(id),
+        passive: ".map-class-annotation.is-truncated",
         collapsibles: [...classIds],
         collapsedTag: (space) => `クラス ${String(classesUnder(space))} 件`,
         render: (flowArgs) => {
@@ -79,12 +115,15 @@ export const attachMapClass = ({
               widths,
               maxWidth,
               measureText,
+              measureLabel,
+              nameLines,
             },
           });
           return renderMapClassDiagram({
             ...flowArgs,
             classes: inputs.classes,
             ends: inputs.ends,
+            truncated,
           });
         },
         // ノートは選ばない

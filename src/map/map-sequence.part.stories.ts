@@ -100,3 +100,21 @@ export const LineBreaks: Story = {
   parameters: { server: { id: "map-sequence" } },
   args: { source: "line-breaks" },
 };
+
+export const LongNotes: Story = {
+  name: "LongNotes",
+  parameters: { server: { id: "map-sequence" } },
+  args: {
+    source: "long-notes",
+    textLines: '{"participants": {}, "notes": {"2": 2}}',
+  },
+};
+
+export const LongParticipants: Story = {
+  name: "LongParticipants",
+  parameters: { server: { id: "map-sequence" } },
+  args: {
+    source: "long-participants",
+    textLines: '{"participants": {"b": 3}, "notes": {}}',
+  },
+};
