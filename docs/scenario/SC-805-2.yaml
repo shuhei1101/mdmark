@@ -19,7 +19,7 @@ preconditions:
   - リポジトリに `確認:task-planner` のラベルがある
   - リポジトリに npm へパッケージ `@shuhei_nishikawa/mdmark` を公開する認証が登録されている
 success_guarantee: develop の `dist/`・`plugin/`・`mdmark-style/`・`migrations/` の生成物が develop の先頭の commit のソースからビルドしたものになり、`@develop` の URL が待たずにその commit のファイルを返却する。npm の registry の `@shuhei_nishikawa/mdmark` に、develop の先頭の `dist/` のビルドのバージョン（`{X.Y.Z}-develop.g{短縮 SHA}`）があり、その中身は develop の先頭の `dist/`・CLI が実行時に読み込むファイル・`LICENSE` と、CLI の起動方法と依存を宣言した `package.json` のみで、`dist-tags.develop` がそのバージョンになる。前回の公開が失敗した後は、手動の起動で配布物を再作成して新しいバージョンを公開する。
-minimal_guarantee: ビルドが失敗したときは develop の生成物を書き換えない。ビルド・キャッシュの削除・npm への公開のどれかが失敗したときは、失敗した実行の URL を持つ `確認:task-planner` の Issue が 1 件だけ open になる。
+minimal_guarantee: ビルドが失敗したときは develop の生成物を書き換えない。キャッシュの削除が失敗しても、npm への公開は続ける。ビルド・キャッシュの削除・npm への公開のどれかが失敗したときは、失敗した実行の URL を持つ `確認:task-planner` の Issue が 1 件だけ open になる。
 scenarios:
   - name: 正常シナリオ
     setup:
@@ -143,7 +143,7 @@ scenarios:
       - name: 配布物の変わるテスト用のブランチ
         description: develop から分け、`src/` を変えたテスト用のブランチ
       - name: Mock
-        description: workflow を、ビルドの対象の ref をテスト用のブランチ、起票の先のラベルをテスト用のラベル、purge の URL の頭を失敗を返却する応答に向けた `workflow_dispatch` の入力で手動で起動する
+        description: workflow を、ビルドの対象の ref をテスト用のブランチ、起票の先のラベルをテスト用のラベル、purge の URL の頭を 5xx を返却し続ける応答、公開先の registry を公開を受け付けるテスト用の registry に向けた `workflow_dispatch` の入力で手動で起動する
     flow: |-
       <!-- map -->
 
@@ -152,19 +152,25 @@ scenarios:
         actor D as 開発者
         participant GA as GitHub Actions
         participant GH as GitHub
-        participant C as 失敗を返却する応答
-        D->>GA: テスト用の ref・ラベル・purge の URL の頭を指定して workflow を手動で起動する
+        participant C as 5xx を返却し続ける応答
+        participant R as テスト用の registry
+        D->>GA: テスト用の ref・ラベル・purge の URL の頭・registry を指定して workflow を手動で起動する
         GA->>GH: 変わった生成物をテスト用のブランチへ commit して push する
         GA->>C: キャッシュを削除する
-        C-->>GA: 失敗
+        C-->>GA: 5xx
+        GA->>C: 間隔を空けて、上限の回数まで再試行する
+        C-->>GA: 5xx
+        GA->>R: ビルドのバージョンを dist-tag develop で公開する
+        R-->>GA: 公開を受け付ける
         GA->>GH: 失敗した実行の URL を持つ Issue を指定したラベルを付けて起票する
       ```
 
       <!-- /map -->
     expected:
-      - テスト用のブランチの先頭が、再作成した生成物の commit になる
       - 指定したラベルを付けた Issue が起票され、キャッシュを削除できなかった配布ファイルと失敗した実行の URL がある
       - workflow の実行が失敗で終わる
+      - テスト用の registry の `dist-tags.develop` が、再作成した配布物のバージョン
+      - テスト用のブランチの先頭が、公開ドキュメントのサイトの読み込み先をそのバージョンにした commit で、その 1 つ前が再作成した生成物の commit
     test: test_error_when_purge_failed
   - name: 異常シナリオ（npm へ公開できない）
     setup:
@@ -225,6 +231,39 @@ scenarios:
       - テスト用の registry の `@shuhei_nishikawa/mdmark` にビルドのバージョンがあり、`dist-tags.develop` がそのバージョン
       - 実行が成功で終わり、失敗の Issue は起票されない
     test: test_normal_when_publish_retried
+  - name: 正常シナリオ（キャッシュの削除が一時的に失敗する）
+    setup:
+      - name: 配布物の変わるテスト用のブランチ
+        description: develop から分け、`src/` を変えたテスト用のブランチ
+      - name: Mock
+        description: workflow を、テスト用の ref・ラベル・registry と、代役の応答に向けた purge の URL の頭を入力にして手動で起動する
+        notes: 代役の応答は、ファイルごとに 1 回目は 5xx、2 回目は削除の成功を返却する。用意の方法はインターフェース定義で決める
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor D as 開発者
+        participant GA as GitHub Actions
+        participant GH as GitHub
+        participant C as 代役の応答
+        participant R as テスト用の registry
+        D->>GA: テスト用の ref・ラベル・purge の URL の頭・registry を指定して workflow を手動で起動する
+        GA->>GH: 変わった生成物をテスト用のブランチへ commit して push する
+        GA->>C: キャッシュを削除する
+        C-->>GA: 5xx
+        GA->>C: 間隔を空けて、失敗したファイルのみを再試行する
+        C-->>GA: 削除を受け付ける
+        GA->>R: ビルドのバージョンを dist-tag develop で公開する
+        R-->>GA: 公開を受け付ける
+      ```
+
+      <!-- /map -->
+    expected:
+      - workflow の実行が成功で終わり、失敗の Issue は起票されない
+      - 実行のログに、1 回目の失敗と、再試行での削除の成功がファイルごとにある
+      - テスト用の registry の `dist-tags.develop` が、再作成した配布物のバージョン
+    test: test_normal_when_purge_retried
 tags:
   - name: topic:配布物
     main: true
@@ -232,3 +271,6 @@ tags:
   - name: action:ビルド
   - name: tool:jsdelivr
   - name: topic:通知
+  - name: tool:npm
+  - name: topic:キャッシュ
+  - name: action:再試行
