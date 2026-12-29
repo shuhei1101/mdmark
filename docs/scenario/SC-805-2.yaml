@@ -238,7 +238,7 @@ scenarios:
         description: develop から分け、`src/` を変えたテスト用のブランチ
       - name: Mock
         description: workflow を、テスト用の ref・ラベル・registry と、代役の応答に向けたキャッシュの削除の要求先を入力にして手動で起動する
-        notes: 代役の応答は、ファイルごとに 1 回目は 5xx、2 回目は削除の成功を返却する。用意の方法はインターフェース定義で決める
+        notes: 代役の応答は、ファイルごとに 1 回目は 5xx、2 回目は削除の成功を返却する。入力は、インターフェース定義『developの配布物を再作成する』の `test_purge` の `flaky`
     flow: |-
       <!-- map -->
 
