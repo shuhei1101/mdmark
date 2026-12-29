@@ -143,3 +143,21 @@ def fetch(url: str) -> str:
                 raise CommandError(message) from error
             time.sleep(delay)
     raise AssertionError
+
+
+def merge_commit() -> str:
+    """作業 PR のマージの commit を返却する（マージされていなければ空）。"""
+    args = ["pr", "view", PR_NUMBER, "-R", REPO, "--json", "mergeCommit"]
+    return str(record(record(gh_json(args)).get("mergeCommit")).get("oid", ""))
+
+
+def contains(commit: str, base: str) -> bool:
+    """commit が base を含むかを返却する。"""
+    path = f"repos/{REPO}/compare/{base}...{commit}"
+    return gh(["api", path, "--jq", ".status"]).strip() in {"ahead", "identical"}
+
+
+def latest_run_containing(sha: str) -> dict[str, object] | None:
+    """develop の最新の develop-dist の実行が sha を含む場合に、その実行を返却する（無ければ None）。"""
+    run = latest_run("develop")
+    return run if run is not None and contains(str(run.get("headSha")), sha) else None

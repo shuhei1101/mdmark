@@ -1,16 +1,17 @@
 develop の配布物の再作成の確認:
-  説明: この作業 PR のマージによる develop への push で起動した develop-dist が成功し、npm と公開ドキュメントのサイトの読み込み先が、その実行で公開したバージョンになったかを確認する。手動では起動しない。確認のスクリプトが、マージの commit を含む最新の実行の完了を待つ（確認の待ちの上限は 30 分。実行の完了を待つ上限 25 分に、前後の読み取りの余裕を加えた値で、25 分は開発コマンドの run の待ちの上限と同じ）。GitHub Actions の利用制限が続く 2027-01-01 より前に依頼する時点になった場合は、planner が wait_for_issues の deadline_hours で待つ
-  タグ: [workflow, 確認]
+  説明: develop の配布物を、この作業 PR のマージの commit を含む内容で再作成し、npm と公開ドキュメントのサイトの読み込み先が、その実行で公開したバージョンになったかを確認する。develop の最新の develop-dist の実行がマージの commit を含み、成功か実行中なら何もしない。失敗なら、push による実行を再実行する。該当する実行が無いか、取り消し・開始の失敗で終わっていれば、develop を対象に手動で起動する（GitHub Actions の利用制限中にマージした場合、push による実行は制限の解消後も自動で再実行されないため）。変更する本物の対象は、develop の生成物と読み込み先の commit・npm のプレリリース・jsDelivr のキャッシュで、push で自動起動する develop-dist と同じ。再作成は次の develop への push でも行われ、npm の dist-tag と読み込み先は次の公開で更新されるため、切り戻しのスクリプトを持たない。確認のスクリプトが、マージの commit を含む最新の実行の完了を待つ（確認の待ちの上限は 30 分。実行の完了を待つ上限 25 分に、前後の読み取りの余裕を加えた値で、25 分は開発コマンドの run の待ちの上限と同じ）。GitHub Actions の利用制限が続く 2027-01-01 より前に依頼する時点になった場合は、planner が wait_for_issues の deadline_hours で待つ
+  タグ: [workflow, 配布物]
   実行者: planner
   時期: マージの後
   回数: 1 回限り
   可逆: true
-  疎通確認: null
-  実行: null
+  疎通確認: develop の配布物の再作成の確認/疎通確認.py
+  実行: develop の配布物の再作成の確認/実行.py
   確認: develop の配布物の再作成の確認/確認.py
   切り戻し: null
   失敗時: 自動で再実行せずに依頼元へ返却し、planner が原因を調べて workflow を修正する
-  確認方法: マージの commit を対象にした develop-dist の実行の結論が success で、npm の dist-tags.develop と develop の docs/_config.yml の mdmark.version が、その実行で公開したバージョンである
+  確認方法: マージの commit を含む develop の最新の develop-dist の実行の結論が success で、npm の dist-tags.develop と develop の docs/_config.yml の mdmark.version が、その実行で公開したバージョンである
+  事前の実行: 対象外
   状態: skipped
 手動の起動での再試行の確認:
   説明: develop-dist を手動で起動し、キャッシュの削除が 1 回目のみ 5xx で再試行で成功する場合と、5xx が続く場合の動作をランナーで確認する。利用者の指示により 2027-01-01 以降に実行する（それより前に依頼する時点になった場合は、planner が wait_for_issues の deadline_hours で待つ）。確認用のブランチ・確認用のラベル・代役の応答・テスト用の registry を指定し、本物の npm と develop を変更しない。本物の対象のうち変更するのは、確認用のブランチ 2 つ・ラベル 1 つ・Issue と、Actions の実行の記録のみ。作成したブランチ・ラベル・Issue は、次の作業「確認用の資源の片付け」で削除するか閉じるため、切り戻しのスクリプトを持たない

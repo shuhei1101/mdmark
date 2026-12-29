@@ -17,17 +17,10 @@ RUN_LIMIT_SECONDS = 25 * 60
 CONFIG_VERSION = re.compile(r"^\s+version:\s*[\"']?(\d+\.\d+\.\d+-develop\.g([0-9a-f]+))", re.M)
 
 
-def contains(commit: str, base: str) -> bool:
-    """commit が base を含むかを返却する。"""
-    path = f"repos/{common.REPO}/compare/{base}...{commit}"
-    return common.gh(["api", path, "--jq", ".status"]).strip() in {"ahead", "identical"}
-
-
 def main() -> int:
     """確認の全体を実行し、終了コードを返却する。"""
     # PR のマージの commit
-    args = ["pr", "view", common.PR_NUMBER, "-R", common.REPO, "--json", "mergeCommit"]
-    sha = str(common.record(common.record(common.gh_json(args)).get("mergeCommit")).get("oid", ""))
+    sha = common.merge_commit()
     if sha == "":
         # まだマージされていない: 確認の時期の前
         common.report("マージの commit", ok=False, detail="PR #1155 がマージされていません")
@@ -36,9 +29,8 @@ def main() -> int:
 
     # 後の push が同じ ref の前の実行を止めるため、マージの commit を含む最新の実行で判定する
     def finished() -> dict[str, object] | None:
-        run = common.latest_run("develop")
-        done = run is not None and run.get("status") == "completed"
-        return run if done and run and contains(str(run.get("headSha")), sha) else None
+        run = common.latest_run_containing(sha)
+        return run if run is not None and run.get("status") == "completed" else None
 
     run = common.wait_until(finished, RUN_LIMIT_SECONDS)
     if run is None:
@@ -72,7 +64,7 @@ def main() -> int:
     )
     # バージョンの短縮 SHA の commit が、マージの commit を含むか
     built = matched.group(2) if matched else ""
-    included = built != "" and contains(built, sha)
+    included = built != "" and common.contains(built, sha)
     results.append(
         common.report(
             "公開したバージョンの commit",
