@@ -35,7 +35,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-29T23:33:02.398499+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-29T23:36:36.357164+00:00'
   - process: モック作成
     status: skipped
     reason: 復元後の幅は変えた時の幅と要望で確定しており、作る人が決める余地が無い（判定フローチャート『モック要否』の q3 NO）
