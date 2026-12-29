@@ -426,20 +426,22 @@ categories:
 
       `vscode-release.yml` の run が success で終わり、そのタグの GitHub Release に .vsix があることを確認する。
       待ちの上限 2100 秒は、ジョブの上限 30 分に、ランナーの割り当てを待つ 5 分を加えた値。
+      run の状態は 30 秒おきに取得し、取得の失敗と run なしは、上限まで再取得する。
       ジョブの上限を 30 分に変更してからの初回の公開では、run の URL と結果を [待ちの上限を変更した workflow 4 件の確認（#1144）](https://github.com/shuhei1101/mdmark/issues/1144) へコメントする。
 
       ```bash
       V={バージョン}
-      (for i in 1 2 3; do
-        run_id=$(gh run list -R shuhei1101/mdmark --workflow vscode-release.yml --branch "vscode-v$V" --limit 1 --json databaseId --jq '.[].databaseId')
-        [ -n "$run_id" ] && break
+      (end=$(($(date +%s) + 2100))
+      while :; do
+        run=$(gh run list -R shuhei1101/mdmark --workflow vscode-release.yml --branch "vscode-v$V" --limit 1 --json databaseId,status,conclusion --jq '.[] | "\(.databaseId) \(.status) \(.conclusion)"')
+        case "$run" in *" completed "*) break ;; esac
+        [ "$(date +%s)" -ge "$end" ] && { echo "vscode-release の run（vscode-v$V）: failed（2100 秒以内に終わりません。${run:-run なし}）"; exit 1; }
         sleep 30
       done
-      [ -n "$run_id" ] || { echo "vscode-release の run（vscode-v$V）: failed（run なし）"; exit 1; }
-      timeout -k 30 2100 gh run watch "$run_id" -R shuhei1101/mdmark --interval 30 --exit-status > /dev/null \
-        && gh release view "vscode-v$V" -R shuhei1101/mdmark --json assets --jq '.assets[].name' | grep -qx "mdmark-$V.vsix" \
-        && echo "vscode-release の run と .vsix: ok（https://github.com/shuhei1101/mdmark/actions/runs/$run_id）" \
-        || { echo "vscode-release の run と .vsix: failed（https://github.com/shuhei1101/mdmark/actions/runs/$run_id）"; exit 1; })
+      url="https://github.com/shuhei1101/mdmark/actions/runs/${run%% *}"
+      case "$run" in *" completed success") ;; *) echo "vscode-release の run: failed（$run）$url"; exit 1 ;; esac
+      gh release view "vscode-v$V" -R shuhei1101/mdmark --json assets --jq '.assets[].name' | grep -qx "mdmark-$V.vsix" || { echo "Release の .vsix: failed（$url）"; exit 1; }
+      echo "vscode-release の run と .vsix: ok（$url）")
       ```
 
       公開の確認は、`vscode-release.yml` が success で終わった後、Marketplace の一覧にバージョンが出るまで 60 秒おきに問い合わせて待つ。
@@ -473,7 +475,7 @@ categories:
         手順 5 は対象のブランチへ push して外へ書き込むため走らせていない。
         VS Code 拡張機能のタグの照合（`npm --prefix vscode run release:check -- vscode-v0.1.0`）は、`package.json` の `version` が `0.1.0` のとき終了コード 0 で通り、`vscode-v0.2.0` のときは両方のバージョンを標準エラーに出して終了コード 1 で止まることを確認した。
         タグの push は外へ書き込むため走らせていない。
-        `vscode-release.yml` の run と .vsix の確認は、2026-12-29 に `{バージョン}` を `0.2.0` にして実行して `ok` と終了コード 0、タグの無い `9.9.9`（間隔を縮めた実行）で `failed（run なし）` と終了コード 1 になることを確認した。
+        `vscode-release.yml` の run と .vsix の確認は、2026-12-29 に `{バージョン}` を `0.2.0` にして実行して `ok` と終了コード 0、タグの無い `9.9.9`（間隔を縮めた実行）で `failed（2100 秒以内に終わりません。run なし）` と終了コード 1 になることを確認した。
         公開の確認の問い合わせは、2026-11-16 に `{バージョン}` を `0.1.3` にして走らせ、1 回目で `Marketplace に 0.1.3: ok` を出して終了コード 0 で終わることを確認した。
         公開されていない `9.9.9` で回数と間隔を縮めて走らせると、`Marketplace に 9.9.9: failed` を出して終了コード 1 を返却し、実行したシェルは閉じないことを確認した。
         develop-dist の結果の待ちは、上限を 20 分と 15 分に変更した後、`1135680848` で run と Pages ビルドの両方が `ok`、全て 0 の SHA（回数と間隔を縮めた実行）が終了コード 1 になることを 2026-12-29 に確認した。キャッシュの削除の `--max-time 60` は実行していない。

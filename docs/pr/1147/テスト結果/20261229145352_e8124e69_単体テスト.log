@@ -1,0 +1,105 @@
+$ npx vitest run --project unit --reporter verbose tests/unit/vscode/src/export/html.test.ts tests/unit/src/plugin/setup/paths.test.ts tests/unit/scripts/eslint.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-timeouts-measure-wait-limits
+
+ ✓ |unit| tests/unit/scripts/eslint.test.ts > test_run_eslint 34ms
+ × |unit| tests/unit/scripts/eslint.test.ts > test_run_eslint_when_not_installed 6ms
+   → Cannot read properties of undefined (reading 'sec')
+ ✓ |unit| tests/unit/scripts/eslint.test.ts > test_run_eslint_when_install_fails 1ms
+ ✓ |unit| tests/unit/vscode/src/export/html.test.ts > test_resolve_export_path 26ms
+ ✓ |unit| tests/unit/vscode/src/export/html.test.ts > test_module_data_url 0ms
+ ✓ |unit| tests/unit/vscode/src/export/html.test.ts > test_escape_script_json 1ms
+ ✓ |unit| tests/unit/vscode/src/export/html.test.ts > test_build_export_html 1ms
+ ✓ |unit| tests/unit/vscode/src/export/html.test.ts > test_build_export_html_when_print 0ms
+ ✓ |unit| tests/unit/vscode/src/export/html.test.ts > test_build_export_html_when_theme_and_extensions 1ms
+ ✓ |unit| tests/unit/vscode/src/export/html.test.ts > test_build_export_html_when_import_map 0ms
+ ✓ |unit| tests/unit/vscode/src/export/html.test.ts > test_build_export_html_when_aliases 1ms
+ ✓ |unit| tests/unit/vscode/src/export/html.test.ts > test_build_export_html_when_rendered 1ms
+ × |unit| tests/unit/vscode/src/export/html.test.ts > test_print_wait_sec 8ms
+   → expected [ 20, 90, 8 ] to deeply equal [ 20, 120, 65 ]
+ ✓ |unit| tests/unit/src/plugin/setup/paths.test.ts > test_resolve_setup_paths 207ms
+ ✓ |unit| tests/unit/src/plugin/setup/paths.test.ts > test_resolve_setup_paths_when_overridden 0ms
+ ✓ |unit| tests/unit/src/plugin/setup/paths.test.ts > test_read_session_name 0ms
+ ✓ |unit| tests/unit/src/plugin/setup/paths.test.ts > test_read_session_name_when_set 0ms
+ ✓ |unit| tests/unit/src/plugin/setup/paths.test.ts > test_read_unit_name 0ms
+ ✓ |unit| tests/unit/src/plugin/setup/paths.test.ts > test_read_launcher_setting 0ms
+ ✓ |unit| tests/unit/src/plugin/setup/paths.test.ts > test_resolve_unit_path 0ms
+ × |unit| tests/unit/src/plugin/setup/paths.test.ts > test_read_serve_timeouts 6ms
+   → expected { startSec: 240, …(4) } to deeply equal { startSec: 300, …(4) }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/scripts/eslint.test.ts > test_run_eslint_when_not_installed
+TypeError: Cannot read properties of undefined (reading 'sec')
+ ❯ tests/unit/scripts/eslint.test.ts:88:41
+     86|   ]);
+     87|   expect(calls.every(({ cwd }) => cwd === root)).toBe(true);
+     88|   expect(calls.map(({ limit }) => limit.sec)).toEqual([1200, 1200]);
+       |                                         ^
+     89| });
+     90|
+ ❯ tests/unit/scripts/eslint.test.ts:88:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |unit| tests/unit/src/plugin/setup/paths.test.ts > test_read_serve_timeouts
+AssertionError: expected { startSec: 240, …(4) } to deeply equal { startSec: 300, …(4) }
+
+- Expected
++ Received
+
+  {
+    "commandSec": 10,
+    "connectSec": 10,
+    "portReleaseSec": 10,
+    "responseSec": 60,
+-   "startSec": 300,
++   "startSec": 240,
+  }
+
+ ❯ tests/unit/src/plugin/setup/paths.test.ts:104:19
+    102|   });
+    103|   // 検証
+    104|   expect(missing).toEqual(defaults);
+       |                   ^
+    105|   expect(partial).toEqual({ ...defaults, startSec: 2 });
+    106| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/export/html.test.ts > test_print_wait_sec
+AssertionError: expected [ 20, 90, 8 ] to deeply equal [ 20, 120, 65 ]
+
+- Expected
++ Received
+
+  [
+    20,
+-   120,
+-   65,
++   90,
++   8,
+  ]
+
+ ❯ tests/unit/vscode/src/export/html.test.ts:265:19
+    263|   ];
+    264|   // 検証
+    265|   expect(seconds).toEqual([20, 120, 65]);
+       |                   ^
+    266| });
+    267|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  3 failed | 18 passed (21)
+   Start at  14:53:53
+   Duration  534ms (tests 54%, transform 19%, setup 13%, import 8%, worker 5%)
+
+終了コード: 1
+
+実装の前から pass したテスト: 変更したテスト関数のうち test_build_export_html_when_print のみ。
+buildExportHtml（vscode/src/export/html.ts）は、指定された waitSec をそのまま文に入れる既存の振る舞いのため、入力の値を 90 から 120 に変えても pass する。
+変更していないほかのテストは、既存の振る舞いの確認で、全て pass した。
+振る舞いを持つ commit: bcb7cd1d（テストの変更より前）

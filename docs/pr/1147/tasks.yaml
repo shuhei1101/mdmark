@@ -90,8 +90,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-29T05:49:00.789786+00:00'
   - process: 単体テスト作成
-    status: todo
+    status: done
     note: 印刷の待ち（120 秒。moduleSec + 60 秒）・常駐サーバーの待ち受け（300 秒）の期待値を変更し、ESLint のコマンドの上限（1,200 秒）の確認を追加する
+    updated_by: planner
+    updated_at: '2026-12-29T05:54:00.305514+00:00'
   - process: 実装
     status: todo
     note: 値と、コメントに記載した根拠の更新。反映作業のスクリプトの作成
