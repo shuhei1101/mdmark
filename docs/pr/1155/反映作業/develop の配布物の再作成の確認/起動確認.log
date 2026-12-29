@@ -1,0 +1,4 @@
+$ python3 docs/pr/1155/反映作業/develop の配布物の再作成の確認/確認.py
+マージの commit: failed
+  PR #1155 がマージされていません
+終了コード: 1

@@ -1,0 +1,12 @@
+前提確認: failed
+develop の workflow に入力 test_purge がありません（PR #1155 のマージの前）
+  gh label create reflection-pr1155 -R shuhei1101/mdmark
+確認用のラベルの作成: changed
+  gh api repos/shuhei1101/mdmark/git/refs -f ref=refs/heads/reflection/pr1155-flaky -f sha=322ac22792e62a75002d0f7a18a31579fa35bfc4
+ブランチ reflection/pr1155-flaky の作成: changed
+  gh workflow run develop-dist.yml -R shuhei1101/mdmark --ref reflection/pr1155-flaky -f ref=reflection/pr1155-flaky -f failure_label=reflection-pr1155 -f test_purge=flaky -f test_registry=accept
+flaky の起動: changed
+  gh api repos/shuhei1101/mdmark/git/refs -f ref=refs/heads/reflection/pr1155-reject -f sha=322ac22792e62a75002d0f7a18a31579fa35bfc4
+ブランチ reflection/pr1155-reject の作成: changed
+  gh workflow run develop-dist.yml -R shuhei1101/mdmark --ref reflection/pr1155-reject -f ref=reflection/pr1155-reject -f failure_label=reflection-pr1155 -f test_purge=reject -f test_registry=accept
+reject の起動: changed

@@ -206,7 +206,7 @@ export type MapNodePart = {
 };
 
 /** テーブルとクラスの名前の行 */
-export type MapNameRow = {
+type MapNameRow = {
   /** 行の高さ（px） */
   height: number;
   /** 配置に使用した名前の行の数 */

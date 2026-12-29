@@ -54,8 +54,8 @@ data_models:
         type: '{ nodes: string[]; wires: string[] } | undefined'
         description: 選択と強調の代わりに残すノードと線（ほかを薄くする）
       - name: nodeParts
-        type: 'Record<string, { head: string; body: string; tips: string; nameRow?: number }> | undefined'
-        description: ノードの ID ごとに、種類の行の末尾（`head`）とノードの末尾（`body`）へ入れる HTML と、そのツールチップ（ER 図の列の開閉のボタンと列の行）。`nameRow` はテーブルとクラスの名前の行の高さ（px。ほかのノードは持たない）
+        type: 'Record<string, { head: string; body: string; tips: string; nameRow?: { height: number; lines: number; variables?: Record<string, string> } }> | undefined'
+        description: ノードの ID ごとに、種類の行の末尾（`head`）とノードの末尾（`body`）へ入れる HTML と、そのツールチップ（ER 図の列の開閉のボタンと列の行）。`nameRow` はテーブルとクラスの名前の行の高さ（`height`。px）・配置に使用した行の数（`lines`）・ノードの `style` に加える CSS 変数（`variables`）。ほかのノードは持たない
       - name: changes
         type: Record<string, "added" | "changed" | "removed"> | undefined
         description: 部品設計『mapの構成図』の `changes`。ノード・グループに class `map-change-{値}` と右上のバッジ `span.mdmark-map-change`（`data-change`、`aria-hidden`）を付け、押せる要素のスクリーンリーダー向けの名前の末尾に「、{変更の名前}」を追加する。線は線の `path` に class `map-change-{値}` を付ける。色・破線・取り消し線は CSS が持ち、`layout` の `color` と種類の色のインラインの値より優先する
@@ -404,7 +404,7 @@ functions:
       | ノードの名前・線のラベル・開いたグループのタイトル | 改行の文字のまま出す |
       | 閉じたグループのタイトル・`aria-label`・`title`・ツールチップの見出しとまとめた線の並び | `toSingleLineLabel` で 1 行にする |
 
-      開いたグループの面に、`layout` の `titleHeight` を `--map-group-title-height` として指定する。タイトルの折り返し・右端に空ける幅・線より前面に描く指定は、行の数で分けずに `src/index.css` が全ての開いたグループに適用する。`nodeParts` の `nameRow` を持つノードには、その高さを `--map-name-row` として指定し、`layout` のノードの `label` が改行の文字を持てば class `map-multiline-name` を付ける
+      開いたグループの面に、`layout` の `titleHeight` を `--map-group-title-height` として指定する。タイトルの折り返し・右端に空ける幅・線より前面に描く指定は、行の数で分けずに `src/index.css` が全ての開いたグループに適用する。`nodeParts` の `nameRow` を持つノードには、その `height` を `--map-name-row`、`variables` をそのままの名前の CSS 変数として指定し、名前の要素に `wrappedTextAttributes` の属性（キーはノードの ID、行の数は `lines`）を付け、`lines` が 2 以上なら class `map-multiline-name` を付ける
     scope: public
     callees:
       - MOD-747-1#functions[textColorOn]
@@ -711,7 +711,7 @@ functions:
     role: 処理
     summary: 部品設計『mapのER図』。テーブルのノードに列の行と関連の多重度・ラベルを重ねて描く
     description: |-
-      `renderMapFlow` のテーブルのノードに `renderMapEr` の列の行と開閉のボタンを入れ、`renderMapErMarks` の多重度とラベル、`renderMapErFanouts` の行が増える関連のマーカーを重ねる。`placeErMarks` が配置したラベルの関連の ID を、`renderMapFlow` の `drawnLabels` に指定する。`heads` の値を、`nodeParts` の `nameRow` と `renderMapEr` の `head` に指定する。テーブル名の要素に `wrappedTextAttributes` の属性（キーはテーブル名、行の数は `nameLines`）を付け、`nameLines` が 2 以上のノードに class `map-multiline-name` を付ける。
+      `renderMapFlow` のテーブルのノードに `renderMapEr` の列の行と開閉のボタンを入れ、`renderMapErMarks` の多重度とラベル、`renderMapErFanouts` の行が増える関連のマーカーを重ねる。`placeErMarks` が配置したラベルの関連の ID を、`renderMapFlow` の `drawnLabels` に指定する。`heads` の値を、`nodeParts` の `nameRow` の `height` と `renderMapEr` の `head` に指定する。テーブル名の要素に `wrappedTextAttributes` の属性（キーはテーブル名、行の数は `nameLines`）を付け、`nameLines` が 2 以上のノードに class `map-multiline-name` を付ける。
       関連の線は設定の線の種類によらず矢じりを持たず（`..` は破線）、テーブルを 1 つ選んだときはその関連と相手のテーブルを `keep` で残す
     scope: public
     args:
