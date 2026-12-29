@@ -95,7 +95,9 @@ tasks:
     updated_at: '2026-12-29T08:56:48.951515+00:00'
     reason: clearGitLocalEnv の処理は変わらず、runIntegrationTests は VS Code を起動する関数のため結合テストの実行で確認する
   - process: 実装
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-29T09:19:55.373949+00:00'
   - process: 結合テスト作成
     status: todo
-    note: テストケースの追加は無し。Git の環境変数を除外せずに VS Code 拡張機能の結合テストを実行する
+    note: 既存の結合テストの実行

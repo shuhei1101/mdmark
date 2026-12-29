@@ -25,4 +25,34 @@
 
 ## テスト結果
 
-なし
+### 単体
+
+なし。`vscode/tests/integration/run.ts` に対応する単体テストが無く、`tests/git-env.ts` は変更していない。
+
+lint は違反なし（`テスト結果/20261229181638_4fd066b4_lint.log`）。
+
+### 結合テストの実行範囲
+
+VS Code 拡張機能の結合テストは、1 つのコマンドが `vscode/tests/integration/` の全ファイルを実行する。変更した `run.ts` は、その全てのテストの起動を受け持つ。
+
+<!-- table: {"kind": "data"} -->
+
+| 変更したファイル | 結果 | 実行する結合テスト | 結合テストが無いエントリーポイント |
+| --- | --- | --- | --- |
+| `docs/library/LIB-472-27.yaml` | R7（参照する結合テストが無い） | - | - |
+| `docs/module/MOD-472-253.ts.yaml` | R7（参照する結合テストが無い） | - | - |
+| `docs/module/MOD-472-41.yaml` | R7（参照する結合テストが無い） | - | - |
+| `docs/module/MOD-472-81.ts.yaml` | R7（参照する結合テストが無い） | - | - |
+| `docs/pr/1152/README.md` | R7（参照する結合テストが無い） | - | - |
+| `docs/pr/1152/VS Code 拡張機能.mark.md` | R7（参照する結合テストが無い） | - | - |
+| `docs/pr/1152/requirements.yaml` | R7（参照する結合テストが無い） | - | - |
+| `docs/pr/1152/tasks.yaml` | R7（参照する結合テストが無い） | - | - |
+| `docs/pr/1152/テスト結果/20261229181638_4fd066b4_lint.log` | R7（参照する結合テストが無い） | - | - |
+| `docs/pr/1152/ライブラリ本体.mark.md` | R7（参照する結合テストが無い） | - | - |
+| `docs/pr/1152/要件.mark.md` | R7（参照する結合テストが無い） | - | - |
+| `docs/pr/files.yml` | R7（参照する結合テストが無い） | - | - |
+| `vscode/tests/integration/run.ts` | R7（結合テストの起動処理。全ての VS Code 拡張機能の結合テストが使用する） | `vscode/tests/integration/` | - |
+
+<!-- /table -->
+
+GitHub Actions は 2027-01-01 まで利用制限中でジョブが開始されないため、実行場所を手元に変更し、`xvfb-run -a npm --prefix vscode run test:integration` で実行する。
