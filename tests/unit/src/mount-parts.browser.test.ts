@@ -740,55 +740,59 @@ test("test_attach_parts_when_comment_body_id_link", async () => {
 
 // ビューと map を付け終え、図のアイコンの待ちが終わるまで whenDrawn が解決しない（正常系）
 test("test_attach_parts_when_drawn_awaited", async () => {
-  // 準備
   const { attachParts } = await loadMountParts();
   const { setPartModuleLoader } = await loadPartModules();
   const { resolveConfig } = await import("../../../src/config.ts");
-  await resetParts();
-  const view = createSignal();
-  const map = createSignal();
-  const icons = createSignal();
-  setPartModuleLoader({
-    name: "view",
-    loader: () =>
-      view.promise.then(() => ({
-        drawView: () => () => {},
-        attachView: () => () => {},
-      })),
-  });
-  setPartModuleLoader({
-    name: "map",
-    loader: () =>
-      map.promise.then(() => ({
-        attachMap: ({
-          hooks,
-        }: {
-          hooks: {
-            onIcons?: (whenIconsReady: () => Promise<void>) => void;
-          };
-        }) => {
-          hooks.onIcons?.(() => icons.promise);
-          return () => {};
-        },
-      })),
-  });
-  const { detach, whenDrawn } = attachParts({
-    root: createHost(VIEW_AND_MAP),
-    features: { views: true, map: true },
-    isCurrent: () => true,
-    warned: { missingStore: false },
-    config: resolveConfig({}),
-  });
-  // 実行
-  const drawn = whenDrawn();
-  // 検証
-  map.resolve();
-  await settlePart("map");
-  icons.resolve();
-  expect(await isSettled(drawn)).toBe(false);
-  view.resolve();
-  await expect(drawn).resolves.toBeUndefined();
-  detach();
+  for (const last of ["view", "map", "icons"] as const) {
+    // 準備
+    await resetParts();
+    const signals = {
+      view: createSignal(),
+      map: createSignal(),
+      icons: createSignal(),
+    };
+    setPartModuleLoader({
+      name: "view",
+      loader: () =>
+        signals.view.promise.then(() => ({
+          drawView: () => () => {},
+          attachView: () => () => {},
+        })),
+    });
+    setPartModuleLoader({
+      name: "map",
+      loader: () =>
+        signals.map.promise.then(() => ({
+          attachMap: ({
+            hooks,
+          }: {
+            hooks: {
+              onIcons?: (whenIconsReady: () => Promise<void>) => void;
+            };
+          }) => {
+            hooks.onIcons?.(() => signals.icons.promise);
+            return () => {};
+          },
+        })),
+    });
+    const { detach, whenDrawn } = attachParts({
+      root: createHost(VIEW_AND_MAP),
+      features: { views: true, map: true },
+      isCurrent: () => true,
+      warned: { missingStore: false },
+      config: resolveConfig({}),
+    });
+    // 実行
+    const drawn = whenDrawn();
+    // 検証: 最後の合図を除く 2 つでは解決しない
+    for (const name of ["view", "map", "icons"] as const) {
+      if (name !== last) signals[name].resolve();
+    }
+    expect(await isSettled(drawn), last).toBe(false);
+    signals[last].resolve();
+    await expect(drawn, last).resolves.toBeUndefined();
+    detach();
+  }
 });
 
 // 部品のモジュールを読み込めなくても whenDrawn が解決する（異常系）
