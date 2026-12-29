@@ -69,3 +69,5 @@ tags:
   - name: topic:キャッシュ
     main: true
   - name: topic:配布物
+test_files:
+  - tests/unit/scripts/fake-purge-server.test.ts

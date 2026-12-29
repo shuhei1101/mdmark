@@ -122,3 +122,5 @@ tags:
     main: true
   - name: topic:文字
   - name: action:計測
+test_files:
+  - tests/unit/src/map/wrapped-lines.browser.test.ts

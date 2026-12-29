@@ -200,3 +200,5 @@ tags:
   - name: action:再試行
   - name: topic:配布物
   - name: topic:タイムアウト
+test_files:
+  - tests/unit/scripts/purge-cache.test.ts

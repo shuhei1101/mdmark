@@ -227,9 +227,9 @@ functions:
       - name: test_class_part_inputs_when_measured_name
         case: 正常
         summary: 測った名前の幅でクラスの幅を決める
-        condition: メンバーを持たないクラス `MarkdownDocumentRenderer`（半角 24 文字）とノート「Markdown を描く」、`maxWidth` が 360、1 文字を 10px と測る `measureText`
-        mock: '`measureText`'
-        expected: クラスの上書きの幅が 281（240 + 10 + 28 + 1.5 × 2）、ノートの上書きの幅が 161（12 文字 × 10 + 41）で高さが `leafHeight(1)`
+        condition: メンバーを持たないクラス `MarkdownDocumentRenderer`（半角 24 文字）とノート「Markdown を描く」、`maxWidth` が 360、1 文字を 10px と測る `measureText` と `measureLabel`
+        mock: '`measureText`・`measureLabel`'
+        expected: クラスの上書きの幅が 325（240 + 10 + 34 + 「クラス」の 30 + 8 + 1.5 × 2）、ノートの上書きの幅が 161（12 文字 × 10 + 41）で高さが `leafHeight(1)`
       - name: test_class_part_inputs_when_name_line_breaks
         case: 正常
         summary: 改行を持つ名前とメンバー
