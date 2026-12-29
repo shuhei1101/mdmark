@@ -17802,6 +17802,67 @@ flows:
       - Promise が reject されずに解決する
       - 解決した時点で、読み込めない場合の表示（通知ブロック・コードブロック・記載したとおりの行内のコード）が全て出ている
     test: test_error_when_drawn_awaited_with_failures
+  - name: 正常系（ブロックの色分けの取り出しを待つ）
+    summary: '`diffMode` が `blocks` の場合、`whenDrawn` は取り出し元の応答と、色分けした再描画まで待つ'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。`diffMode` は `blocks`、`docId` は `guide`
+      - name: 2 つのリビジョンの本文
+        description: 段落を 1 つ持つ文書と、段落を 1 つ追加した文書
+      - name: Mock
+        description: 2 つのリビジョンを返却する `diffSource`。応答を、テストが指示するまで止める
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        participant S as 取り出し元
+        P->>M: mount({ el, markdown, diffSource, docId, diffMode })
+        P->>M: whenDrawn()
+        M->>S: リビジョンと本文を要求
+        S-->>M: 2 つの本文
+        M->>P: 色分けして再描画する
+        M-->>P: 解決
+      ```
+
+      <!-- /map -->
+    expected:
+      - 取り出し元の応答を返却するまで Promise が解決しない
+      - 解決した時点で、追加した段落が追加の色で色分けされている
+    test: test_normal_when_drawn_awaited_with_diff_blocks
+  - name: 正常系（フォント読み込み後に map の図を再配置する）
+    summary: フォントの読み込みで文字の大きさが変わった図は、`document.fonts.ready` の後に待つ `whenDrawn` が解決した時点で、最終の配置になる
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。図の文字に、代替のフォントと文字の幅が異なる Web フォントを指定する
+      - name: map の図を持つ Markdown
+        description: 折り返す長いタイトルのグループ 2 つと、まとめていない名前のアイコンのノードを持つ `flowchart` と、長い名前の項目を持つ `timeline` を 1 つずつ持つ文書
+      - name: Mock
+        description: Web フォントの応答を、図を描いて最初の `whenDrawn` が解決した後に返却する手元の応答に差し替える
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount({ el, markdown })
+        P->>M: whenDrawn()
+        M-->>P: 解決
+        P->>P: Web フォントを読み込み終える
+        M->>P: 文字の幅の再計測から配置までを続けて終える
+        P->>M: whenDrawn()
+        M-->>P: 解決
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`flowchart` の配置が、フォントの応答の前と異なる'
+      - 2 回目の `whenDrawn` が解決した時点の、図・グループ・ノード・項目の位置と幅と高さが、1 秒後と同じ
+      - 2 回目の `whenDrawn` が解決した時点で、空の `span.mdmark-map-icon` が 0 件
+    test: test_normal_when_map_replaced_after_font_loaded
 lead: 利用側のページが、要素と Markdown と設定を指定し、要素の中に文書を描く。戻り値で本文の差し替えと片付けができる。
 idempotent: false
 side_effects: '条件ごとの副作用は次のとおり。
@@ -20341,15 +20402,18 @@ constraints:
     constraint: |-
       `whenDrawn` は、今の描画で始めた次の処理が全て終わったら解決する Promise を返却する。
 
-      - 対象は、外部ライブラリと拡張のマーカー・mermaid の図・map の図・ビュー・色分け・行内のアイコン・map の図の中のアイコン・範囲のスクリプト・言語 `markdown` のコードブロックの描いた結果の中の同じ処理
+      - 対象は、外部ライブラリと拡張のマーカー・mermaid の図・map の図・ビュー・色分け・行内のアイコン・map の図の中のアイコン・範囲のスクリプト・言語 `markdown` のコードブロックの描いた結果の中の同じ処理・`diffMode` が `blocks` の場合の `diffSource` の応答と、その後の色分けした再描画
       - 範囲のスクリプトは、既定のエクスポートの関数を呼び終えるまでを待つ。関数の中で始めた非同期の処理は待たない
       - 拡張と外部ライブラリの `draw` が Promise を返却する場合は、その Promise も待つ
       - map の図の中のアイコンは、呼んだ時点で中が空の場所を含む。図の再配置の後に呼ぶと、再配置した図のアイコンも待つ
       - 読み込みの失敗・時間切れと、描く処理の例外は、終わったものとして扱う。Promise は reject しない
       - 待つ間に `update` か、差分の色分けによる再描画があった場合は、最後の描画完了まで待つ。`destroy` した場合と、`destroy` の後に呼んだ場合は解決する
       - 次のものは待たない: コメント・差分のパネル・画像と動画の読み込み・フォントの読み込み・読者の操作で始まる描画・配色の変化による mermaid の図の再描画
-      - 上限は設けない。モジュールの読み込みは制約「モジュールの読み込みを待つ上限」で終わり、`draw` が終わらない場合の打ち切りは呼び出し元が決める
-    notes: 描いた図の文字の幅は、フォントの読み込みの後に再計測する。フォントを含めて表示の確定を待つ場合は、`whenDrawn` の後に取得した `document.fonts.ready` を待ち、もう一度 `whenDrawn` を待つ
+      - 上限は設けない。モジュールの読み込みは制約「モジュールの読み込みを待つ上限」で終わり、`draw` か `diffSource` が終わらない場合の打ち切りは呼び出し元が決める
+    notes: 描いた図は、フォントの読み込みの後に再配置する場合がある（制約「フォント読み込み後の再配置」）。フォントを含めて表示の確定を待つ場合は、`whenDrawn` の後に取得した `document.fonts.ready` を待ち、もう一度 `whenDrawn` を待つ
+  - item: フォント読み込み後の再配置
+    constraint: map の図のうち、シーケンス図とマインドマップを除く種類は、描いた後に取得した `document.fonts.ready` が解決したら文字の大きさを再計測し、変わった図のみを再配置する。再配置は、初回の描画と同じく、ノードの高さとグループのタイトルの行数の計測と、その結果の配置までを、次のフレームを待たずに 1 回の処理で終える
+    notes: 後に登録した `document.fonts.ready` の処理からは、再配置を終えた図が参照できる。シーケンス図とマインドマップは、フォントの読み込みで配置を変えない
 test_file: tests/integration/lib/mount.browser.test.ts
 tags:
   - name: action:描画
