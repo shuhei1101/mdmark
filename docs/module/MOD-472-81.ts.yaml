@@ -24,12 +24,14 @@ functions:
     is_async: true
     side_effects: VS Code を `.vscode-test/` に取得する（1.141.0 はキャッシュがあれば取得しない）
     process: |-
-      1. このブランチのソースを一時フォルダにビルドし、その `dist/` を配る代役の配信を `127.0.0.1` の空きポートで起動する（代役の配信を作る）
-      2. `TEST_VSCODE_VERSIONS` の順に `runTests({ version, extensionDevelopmentPath, extensionTestsPath: out/test/index.mjs, launchArgs: [見本のワークスペース, "--disable-extensions"], extensionTestsEnv: { MDMARK_VSCODE_DIST_BASE, MDMARK_VSCODE_REGISTRY_URL } })` を呼ぶ
-      3. サーバーを閉じる
+      1. Git のリポジトリの場所を指す環境変数を `process.env` から除外する（`clearGitLocalEnv`）。`runTests` は `process.env` を VS Code に引き継ぐため、拡張機能ホストのテストと VS Code の Git 拡張が実行する `git` も、除外した後の環境で動作する
+      2. このブランチのソースを一時フォルダにビルドし、その `dist/` を配る代役の配信を `127.0.0.1` の空きポートで起動する（代役の配信を作る）
+      3. `TEST_VSCODE_VERSIONS` の順に `runTests({ version, extensionDevelopmentPath, extensionTestsPath: out/test/index.mjs, launchArgs: [見本のワークスペース, "--disable-extensions"], extensionTestsEnv: { MDMARK_VSCODE_DIST_BASE, MDMARK_VSCODE_REGISTRY_URL } })` を呼ぶ
+      4. サーバーを閉じる
     callees:
       - MOD-472-87#functions[createStubServer]
       - LIB-472-27#catalogs[API].entries[runTests]
+      - MOD-472-253#functions[clearGitLocalEnv]
     refs:
       - to: LIB-472-27
         type: references

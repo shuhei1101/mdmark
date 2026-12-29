@@ -9,8 +9,8 @@ functions:
     kind: 関数
     container: tests/git-env.ts
     usecase: 配布物をビルドして検査する
-    summary: '`git rev-parse --local-env-vars` が返却する環境変数（`GIT_DIR`・`GIT_COMMON_DIR`・`GIT_INDEX_FILE`・`GIT_OBJECT_DIRECTORY`・`GIT_CONFIG` など）を `process.env` から除外する'
-    description: '`vitest.config.ts` が読み込んだ時点で呼ぶ。Vitest の本体・`globalSetup`・テストの worker と、テストと製品のコード（`src/cli/git.ts` など）が起動する子プロセスは、削除した後の環境を引き継ぐ。Git のフック（worktree のフックは `GIT_DIR` を持つ）や、`GIT_DIR` を持つ環境から Vitest を呼んでも、一時のフォルダで `git` を呼ぶテストが作業中のリポジトリへ記載しない'
+    summary: '`git rev-parse --local-env-vars` が返却する環境変数（`GIT_DIR`・`GIT_COMMON_DIR`・`GIT_INDEX_FILE`・`GIT_OBJECT_DIRECTORY`・`GIT_CONFIG`・`GIT_CONFIG_COUNT` など）を `process.env` から除外する'
+    description: '`vitest.config.ts` が読み込んだ時点で呼ぶ。Vitest の本体・`globalSetup`・テストの worker と、テストと製品のコード（`src/cli/git.ts` など）が起動する子プロセスは、削除した後の環境を引き継ぐ。Git のフック（worktree のフックは `GIT_DIR` を持つ）や、`GIT_DIR` を持つ環境から Vitest を呼んでも、一時のフォルダで `git` を呼ぶテストが作業中のリポジトリへ記載しない。VS Code 拡張機能の結合テストは Vitest を経由しないため、`vscode/tests/integration/run.ts` の `runIntegrationTests` が VS Code を起動する前に呼ぶ'
     scope: public
     process: |-
       1. `git rev-parse --local-env-vars` を `execFileSync` で呼び、出力を行に分ける
