@@ -29,7 +29,7 @@
 
 なし。`vscode/tests/integration/run.ts` に対応する単体テストが無く、`tests/git-env.ts` は変更していない。
 
-lint は違反なし（`テスト結果/20261229181638_4fd066b4_lint.log`）。
+lint は違反なし（`テスト結果/20261229181638_4fd066b4_lint.log`、結合テストの後の再実行は `テスト結果/20261229183210_4fd066b4_lint.log`）。
 
 ### 結合テストの実行範囲
 
@@ -48,6 +48,8 @@ VS Code 拡張機能の結合テストは、1 つのコマンドが `vscode/test
 | `docs/pr/1152/requirements.yaml` | R7（参照する結合テストが無い） | - | - |
 | `docs/pr/1152/tasks.yaml` | R7（参照する結合テストが無い） | - | - |
 | `docs/pr/1152/テスト結果/20261229181638_4fd066b4_lint.log` | R7（参照する結合テストが無い） | - | - |
+| `docs/pr/1152/テスト結果/20261229182313_4fd066b4_結合テスト.log` | R7（参照する結合テストが無い） | - | - |
+| `docs/pr/1152/テスト結果/20261229183210_4fd066b4_lint.log` | R7（参照する結合テストが無い） | - | - |
 | `docs/pr/1152/ライブラリ本体.mark.md` | R7（参照する結合テストが無い） | - | - |
 | `docs/pr/1152/要件.mark.md` | R7（参照する結合テストが無い） | - | - |
 | `docs/pr/files.yml` | R7（参照する結合テストが無い） | - | - |
@@ -56,3 +58,11 @@ VS Code 拡張機能の結合テストは、1 つのコマンドが `vscode/test
 <!-- /table -->
 
 GitHub Actions は 2027-01-01 まで利用制限中でジョブが開始されないため、実行場所を手元に変更し、`xvfb-run -a npm --prefix vscode run test:integration` で実行する。
+
+### 結合
+
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| [vscode/tests/integration/](https://github.com/shuhei1101/mdmark/blob/develop/vscode/tests/integration/) | 全実行 | 実行のみ | ✓ | VS Code 1.141.0 と stable のそれぞれで 123 テスト pass<br>`テスト結果/20261229182313_4fd066b4_結合テスト.log` |
+
+`GIT_CONFIG_COUNT` と、空の値の `GIT_CONFIG_VALUE_0`・`GIT_CONFIG_VALUE_2` を持つ環境で、環境変数を除外せずに実行した。変数の名前と、値が空かどうかは、ログの先頭に記録した。
