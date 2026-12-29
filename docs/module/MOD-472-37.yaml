@@ -16,7 +16,9 @@ diagrams:
         n5["色分けした行を作る"]
         n6["色分けしたHTMLを行に分ける"]
         n7["印刷の前後で折り畳みを開く"]
+        n8["描画の待ちの記録を作る"]
         n1 -.->|返却する| n2
+        n1 -.->|mount ごとに 1 つ作る| n8
         n1 -.->|描くたびに呼ぶ| n3
         n1 -.->|描くたびに呼ぶ| n4
         n4 -.->|行に分けたコードブロック| n5
@@ -31,6 +33,7 @@ notes:
     ```tree
     src/
     ├── mount.ts            # 公開関数 mount と、描いた要素の記録
+    ├── drawn-waits.ts      # 完了を待たずに始めた描画の処理を描画ごとにまとめて待つ createDrawnWaits（DOM を使用しない）
     ├── interact.ts         # 描いた文書に記法の操作を付ける attachInteractions（機能のフォルダの *.interact.ts を呼ぶ）
     ├── libraries.ts        # マーカーの場所に外部ライブラリのモジュールを描かせる loadLibraries と、埋めたモジュールの記録
     ├── highlight.ts        # 色分けのライブラリを読み込んでコードブロックを色分けする highlightCodeBlocks と、埋めたモジュールの記録

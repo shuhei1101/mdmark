@@ -79,8 +79,8 @@ functions:
       `<base>`・そのバージョンの `index.css` の `<link>`・`theme` の CSS の `<style>`・本文と設定の JSON の `<script type="application/json">`・`importMap` が空でないときの `<script type="importmap">`・`index.js` を読み込んで拡張を `registerExtension` で登録してから `mount({ el: document.querySelector("main"), markdown, config })` を呼ぶ `<script type="module">` を持つ HTML を組む。
       `aliases` があるときは JSON に埋め、`mount` の `aliases` に指定する。
       `documentKey` は JSON に埋め、`mount` の `documentKey` に指定する（読者が変えた部品の状態を、同じタブで開き直したときに戻す）。
-      `print` がある場合のみ、`mount` の後に「外部ライブラリのマーカーの場所（class `mdmark-embed` と `role="status"` の要素）が無くなり、`document.fonts.ready` が解決したら `window.print()` を 1 回呼ぶ。`print.waitSec` を超えたら、秒数と設定 `mdmark.timeouts.printSec` を `console.warn` に出してそのまま呼ぶ」処理を追加する。
-      マーカーの場所は `MutationObserver` で待つ。
+      `print` がある場合のみ、`mount` の後に「`mount` の戻り値の `whenDrawn`、その後に取得した `document.fonts.ready`、もう一度 `whenDrawn` の順に待ったら `window.print()` を 1 回呼ぶ。戻り値が `whenDrawn` を持たないバージョンでは、外部ライブラリのマーカーの場所（class `mdmark-embed` と `role="status"` の要素）が無くなり、`document.fonts.ready` が解決したら呼ぶ。`print.waitSec` を超えたら、秒数と設定 `mdmark.timeouts.printSec` を `console.warn` に出してそのまま呼ぶ」処理を追加する。
+      `whenDrawn` を持たないバージョンのマーカーの場所は `MutationObserver` で待つ。
       `title` は Markdown のファイル名をエスケープして入れる。
       拡張のコードは `moduleDataUrl` で `data:` の URL にする
     scope: public
@@ -104,7 +104,7 @@ functions:
         summary: 印刷を待つ処理を追加する
         condition: '`print` が `{ waitSec: 90 }`'
         mock: なし
-        expected: '`window.print()`・`document.fonts.ready`・`90 秒`・`mdmark.timeouts.printSec` を含む'
+        expected: '`window.print()`・`whenDrawn`・`document.fonts.ready`・`90 秒`・`mdmark.timeouts.printSec` を含む'
       - name: test_build_export_html_when_theme_and_extensions
         case: 正常
         summary: theme の CSS を配布物の CSS の後に埋め、拡張を mount の前に登録する

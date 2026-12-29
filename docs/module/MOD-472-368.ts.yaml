@@ -36,7 +36,7 @@ functions:
       ほかのコードブロックの表示と文書のスクロールの位置は変えない
     args:
       - name: params
-        type: '{ root: HTMLElement; renderPreview: ({ el, markdown }: { el: HTMLElement; markdown: string }) => () => void }'
+        type: '{ root: HTMLElement; renderPreview: ({ el, markdown }: { el: HTMLElement; markdown: string }) => PreviewHandle }'
         required: true
         description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
       - name: params.root
@@ -44,12 +44,12 @@ functions:
         required: true
         description: 描いた要素
       - name: params.renderPreview
-        type: '({ el, markdown }: { el: HTMLElement; markdown: string }) => () => void'
+        type: '({ el, markdown }: { el: HTMLElement; markdown: string }) => PreviewHandle'
         required: true
-        description: 描いた結果の要素に Markdown を描き、片付ける関数を返却する関数（`mount` が外の文書の操作を付け終えた後に呼ぶときに指定する）
+        description: 描いた結果の要素に Markdown を描き、片付ける関数と描画完了を待つ関数を返却する関数（`mount` が外の文書の操作を付け終えた後に呼ぶときに指定する）
     returns:
-      type: () => void
-      description: 描いた結果とボタンを取り除き、`renderPreview` が返却した片付ける関数を呼び、`pre` の `hidden` を解除する関数
+      type: CodePreviewsHandle
+      description: 描いた結果とボタンを取り除く関数と、付けた時点で描いた結果の描画完了を待つ関数
     side_effects: コードブロックに描いた結果の要素とボタンを配置する
     callees:
       - MOD-472-306#functions[renderCodeRaw]
@@ -85,6 +85,12 @@ functions:
         condition: '`data-mdmark-markdown` を持つコードブロックを 2 つ。`renderPreview` は描いた結果の要素に `<h2 id="x">` と、中身 `## x` の `data-mdmark-markdown`・`data-mdmark-raw` を持つコードブロックを入れ、その要素に `attachCodePreviews` を呼ぶ。付けた後に、入れ子の Raw のボタンを 2 つとも押す'
         mock: '`renderPreview` を、上の要素を入れて入れ子に `attachCodePreviews` を呼ぶ関数に差し替える'
         expected: '`root` の中の `id` が全て異なり、入れ子の描いた結果の `id` も `mdmark-preview-` で始まる'
+      - name: test_attach_code_previews_when_drawn_awaited
+        case: 正常
+        summary: '`whenDrawn` は、付けた時点で描いた結果が全て描き終えるまで解決しない'
+        condition: '`data-mdmark-markdown` を持つコードブロック 2 つと、`data-mdmark-raw` も持つコードブロック 1 つに付け、`whenDrawn` を呼ぶ'
+        mock: '`renderPreview` は、描いた結果ごとの合図で解決する `whenDrawn` を返却する'
+        expected: 1 つ目の合図では解決せず、2 つ目の合図の後に解決する
   - name: prefixPreviewIds
     title: 描いた結果の ID に頭を付ける
     container: src/code-block/code-preview.interact.ts
@@ -123,3 +129,34 @@ tags:
   - name: topic:イベント
   - name: topic:部品
   - name: action:描画
+data_models:
+  - name: PreviewHandle
+    title: 描いた結果 1 つの操作
+    container: src/code-block/code-preview.interact.ts
+    role: モジュールの構造
+    summary: '`renderPreview` の戻り値。入れ子の `mount` の戻り値のうち、描いた結果が使用する項目'
+    properties:
+      - name: destroy
+        type: () => void
+        description: 描いた結果を片付ける
+      - name: whenDrawn
+        type: () => Promise<void>
+        description: 描いた結果の描画が完了したら解決する
+  - name: CodePreviewsHandle
+    title: 文書に付けた描いた結果の操作
+    container: src/code-block/code-preview.interact.ts
+    role: モジュールの構造
+    summary: '`attachCodePreviews` の戻り値'
+    properties:
+      - name: detach
+        type: () => void
+        description: 描いた結果とボタンを取り除き、描いた結果ごとの `destroy` を呼び、`pre` の `hidden` を解除する
+      - name: whenDrawn
+        type: () => Promise<void>
+        description: 付けた時点で描いた結果の `whenDrawn` が全て終わったら解決する。読者がボタンを押して初めて描いた結果は待たない
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `PreviewHandle` | 入れ子・片付け・完了・MountHandle | `mount.ts` の `MountHandle` | 別に新規作成する。`MountHandle` を参照すると `mount.ts` と相互に依存する。使用する 2 項目のみを、呼ぶ側が満たす契約として持つ |
+    | `CodePreviewsHandle` | detach・ready・Handle | `mount-parts.ts` の `PartsHandle`（コメントの操作を持つ）、`attachMermaid` の戻り値（`ready` と `detach`） | 別に新規作成する。`PartsHandle` はコメントの操作を含み、`attachMermaid` は 1 回のみ解決する `ready` を持つ。描いた結果は呼ぶたびに待つ必要がある |

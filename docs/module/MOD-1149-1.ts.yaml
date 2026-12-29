@@ -1,0 +1,87 @@
+id: MOD-1149-1
+visibility: internal
+title: ライブラリ本体 / 描く / drawn-waits.ts
+lead: '`mount` が完了を待たずに始めた描画の処理を描画ごとに記録し、全て終わるのを待つ処理を受け持ち、描画完了の通知を変える際に参照する。'
+test_files:
+  - tests/unit/src/drawn-waits.test.ts
+data_models:
+  - name: DrawnWaits
+    title: 描画の待ちの記録
+    container: src/drawn-waits.ts
+    usecase: 利用側のページが文書を描く
+    role: モジュールの構造
+    summary: '`createDrawnWaits` の戻り値'
+    properties:
+      - name: start
+        type: () => void
+        description: 次の描画を始める。前の描画の待ちを打ち切り、記録を空にする
+      - name: add
+        type: '(wait: () => Promise<unknown>) => void'
+        description: 今の描画に、終わるのを待つ処理を追加する。`wait` は `whenDrawn` が待つたびに呼ぶ
+      - name: end
+        type: () => void
+        description: 文書を片付ける。待っている `whenDrawn` を解決し、以降の `whenDrawn` は待たずに解決する
+      - name: whenDrawn
+        type: () => Promise<void>
+        description: 今の描画の処理が全て終わったら解決する。reject しない
+functions:
+  - name: createDrawnWaits
+    title: 描画の待ちの記録を作る
+    kind: 関数
+    container: src/drawn-waits.ts
+    usecase: 利用側のページが文書を描く
+    scope: internal
+    summary: '`mount` ごとに 1 つ、描画の待ちの記録を作る'
+    args: []
+    returns:
+      type: DrawnWaits
+      description: 描画の待ちの記録
+    process: |-
+      1. 描画ごとに、待つ処理の並びと、その描画が打ち切られたら解決する Promise を持つ。`start` と `end` は、今の描画の Promise を解決してから、記録を差し替える
+      2. `whenDrawn` は、`end` の後なら解決する。そうでなければ、今の描画の待つ処理を全て呼び、`Promise.allSettled` と、描画が打ち切られたら解決する Promise の早い方を待つ
+      3. 待つ間に `start` で描画が替わっていれば、替わった描画で手順 2 を繰り返す。替わっていなければ解決する
+    unit_tests:
+      - name: test_create_drawn_waits
+        case: 正常
+        summary: 追加した処理が全て終わるまで解決せず、失敗した処理も終わったものとして扱う
+        condition: '`start` の後に、合図で解決する処理と、合図で reject する処理を `add` し、`whenDrawn` を呼ぶ'
+        mock: なし
+        expected: 片方の合図では解決せず、両方の合図の後に `undefined` で解決する
+      - name: test_create_drawn_waits_when_empty
+        case: 正常
+        summary: 待つ処理が無ければ解決する
+        condition: '`start` の後に `add` せずに `whenDrawn` を呼ぶ'
+        mock: なし
+        expected: 解決する
+      - name: test_create_drawn_waits_when_restarted
+        case: 正常
+        summary: 待つ間に描画が替わると、前の描画を待たずに、替わった描画の処理を待つ
+        condition: 終わらない処理を `add` して `whenDrawn` を呼び、`start` の後に、合図で解決する処理を `add` する
+        mock: なし
+        expected: 合図の前は解決せず、合図の後に解決する
+      - name: test_create_drawn_waits_when_ended
+        case: 正常
+        summary: 片付けると解決する
+        condition: 終わらない処理を `add` して `whenDrawn` を呼び、`end` を呼ぶ。続けてもう一度 `whenDrawn` を呼ぶ
+        mock: なし
+        expected: 両方の Promise が解決する
+      - name: test_create_drawn_waits_when_called_twice
+        case: 正常
+        summary: 呼ぶたびに待つ処理を呼ぶ
+        condition: 呼ばれた回数を記録する処理を `add` し、`whenDrawn` を 2 回続けて待つ
+        mock: なし
+        expected: 処理が 2 回呼ばれる
+    refs:
+      - to: IF-472-35
+        item: constraints[描画完了の通知]
+        type: requires
+        when: 関数 `createDrawnWaits` を変える際に、インターフェース定義『文書を描く』の制約「描画完了の通知」を守っているかを確認する。
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `createDrawnWaits`・`DrawnWaits` | 待つ・完了・描画・pending・allSettled・ready | `mount.ts` の描く世代（`isCurrent`。前の描画の結果を捨てる）、`mermaid.ts` の `attachMermaid` の `ready`（mermaid の図のみの完了） | 別に新規作成する。複数の処理の完了を描画ごとにまとめる既存の処理が無い。DOM を使用しないため、`mount.ts` と分けて Node で単体テストする |
+tags:
+  - name: action:描画
+    main: true
+  - name: topic:文書
