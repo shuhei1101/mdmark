@@ -1,7 +1,7 @@
 import { createServer, type RequestListener, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
 import { afterEach, expect, test } from "vitest";
 import type { PurgeResult } from "../../../scripts/purge-cache.ts";
+import { portOf } from "../../checked.ts";
 
 /** キャッシュの削除のスクリプトを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadPurge = () => import("../../../scripts/purge-cache.ts");
@@ -33,8 +33,7 @@ const serve = async (listener: RequestListener): Promise<string> => {
   await new Promise<void>((resolve) => {
     server.listen(0, "127.0.0.1", resolve);
   });
-  const { port } = server.address() as AddressInfo;
-  return `http://127.0.0.1:${String(port)}${PATH}`;
+  return `http://127.0.0.1:${String(portOf(server))}${PATH}`;
 };
 
 /** jsDelivr と同じ書式の応答の本文 */
@@ -48,7 +47,7 @@ const purgeBody = (paths: Record<string, { throttled: boolean }>): string =>
 
 /** 状態と本文を返却するサーバーの処理 */
 const respond =
-  (status: number, body: string): RequestListener =>
+  ({ status, body }: { status: number; body: string }): RequestListener =>
   (...[, response]) => {
     response.writeHead(status, { "content-type": "application/json" });
     response.end(body);
@@ -59,7 +58,7 @@ test("test_request_purge", async () => {
   // 準備
   const { requestPurge } = await loadPurge();
   const url = await serve(
-    respond(200, purgeBody({ [PATH]: { throttled: false } })),
+    respond({ status: 200, body: purgeBody({ [PATH]: { throttled: false } }) }),
   );
   // 実行
   const result = await requestPurge({ url, timeoutMs: 5000 });
@@ -72,7 +71,7 @@ test("test_request_purge_when_throttled", async () => {
   // 準備
   const { requestPurge } = await loadPurge();
   const url = await serve(
-    respond(200, purgeBody({ [PATH]: { throttled: true } })),
+    respond({ status: 200, body: purgeBody({ [PATH]: { throttled: true } }) }),
   );
   // 実行
   const result = await requestPurge({ url, timeoutMs: 5000 });
@@ -89,7 +88,11 @@ test("test_request_purge_when_server_error", async () => {
     timeoutMs: number;
     status: number | undefined;
   }> = [
-    { listener: respond(525, "error"), timeoutMs: 5000, status: 525 },
+    {
+      listener: respond({ status: 525, body: "error" }),
+      timeoutMs: 5000,
+      status: 525,
+    },
     {
       listener: (request) => {
         request.socket.destroy();
@@ -139,9 +142,12 @@ test("test_request_purge_when_unreadable", async () => {
   // 準備
   const { requestPurge } = await loadPurge();
   const listeners = [
-    respond(200, "<html></html>"),
-    respond(200, purgeBody({ "/other.js": { throttled: false } })),
-    respond(404, "not found"),
+    respond({ status: 200, body: "<html></html>" }),
+    respond({
+      status: 200,
+      body: purgeBody({ "/other.js": { throttled: false } }),
+    }),
+    respond({ status: 404, body: "not found" }),
   ];
   // 実行
   const results = await Promise.all(

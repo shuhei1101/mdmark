@@ -44,8 +44,10 @@ const saved = () => states.get("1") ?? {};
 
 /** シーケンス図を描いて付ける */
 const setUp = async (
-  mermaid = SEQUENCE,
-  prepare?: (root: HTMLElement) => void,
+  ...[mermaid = SEQUENCE, prepare]: [
+    mermaid?: string,
+    prepare?: (root: HTMLElement) => void,
+  ]
 ) => {
   const { attachMapSequence } = await loadSequenceView();
   const { parseMapArgs } = await loadSpec();

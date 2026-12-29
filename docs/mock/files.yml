@@ -2565,7 +2565,7 @@ files:
     tags: [topic:モック, topic:コメント, topic:吹き出し, tool:css]
   - path: components/map-wrapped-text/index.html
     visibility: internal
-    description: '部品『mapのシーケンス図』『mapのクラス図』『mapのER図』『mapの軸と格子の配置の図』のモック: 改行を持たない長いノート・名前・項目を、折り返して図を広げる案と省略する案で図の種類ごとに並べ、折り返した文字の収め方を決める際に参照する。'
+    description: '部品『mapのシーケンス図』などのモック: 改行を持たない長いノート・名前・項目を、折り返す案と省略する案で図の種類ごとに並べ、長い文字の収め方を決める際に参照する。'
     tags: [topic:モック, topic:図, topic:文字, topic:折り返し]
   - path: refs/1155/index.md
     visibility: internal

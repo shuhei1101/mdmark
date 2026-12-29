@@ -2602,6 +2602,17 @@ const sequenceSourceOf = (source: unknown): string =>
   (typeof source === "string" ? SEQUENCE_SOURCES[source] : undefined) ??
   MAP_SEQUENCE;
 
+/** ストーリーの引数 `textLines`（描いて測った参加者の名前とノートの行の数。無い文字は見積もる） */
+const sequenceTextLines = (
+  args: PartArgs,
+): { participants: Record<string, number>; notes: Record<string, number> } =>
+  jsonObject({
+    value: args["textLines"],
+    is: objectOf({
+      required: { participants: recordOf(isNumber), notes: recordOf(isNumber) },
+    }),
+  }) ?? { participants: {}, notes: {} };
+
 /** 部品『mapのシーケンス図』のストーリー（`source` で見本、`title` で図の枠のタイトルを選ぶ） */
 const mapSequenceStory = (args: PartArgs): string => {
   const sequence = parseSequence(sequenceSourceOf(args["source"]));
@@ -2611,18 +2622,10 @@ const mapSequenceStory = (args: PartArgs): string => {
     args["entered"] === undefined || args["entered"] === ""
       ? undefined
       : Number(args["entered"]);
-  /** 描いて測った行の数（無い文字は見積もる） */
-  const textLines = jsonObject({
-    value: args["textLines"],
-    is: objectOf({
-      required: { participants: recordOf(isNumber), notes: recordOf(isNumber) },
-    }),
-  });
+  const textLines = sequenceTextLines(args);
   const rows = sequenceRows({
     sequence,
-    ...(textLines === undefined
-      ? {}
-      : { participantLines: textLines.participants }),
+    participantLines: textLines.participants,
     view: {
       order:
         jsonList(args["order"]).length > 0

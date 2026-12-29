@@ -407,6 +407,26 @@ const axisTextsIn = (
     },
   );
 
+/** 見出しの描いた文字から、行の数と省略を決める */
+const measureFrameTitle = (
+  element: HTMLElement,
+): { lines: 1 | 2 | undefined; truncated: boolean } => {
+  const head = element.closest<HTMLElement>(".map-axis-frame-head");
+  if (head?.classList.contains("is-below") !== true)
+    return {
+      lines: element.scrollWidth > element.clientWidth ? 2 : undefined,
+      truncated: false,
+    };
+  const lines = drawnTextLines({
+    element: head,
+    selector: ".map-axis-frame-title",
+  });
+  return {
+    lines: lines === 1 ? 1 : 2,
+    truncated: element.scrollHeight > element.clientHeight + 1,
+  };
+};
+
 /** 描いた文字から、収め方を決める */
 const measureFit = ({
   stage,
@@ -424,23 +444,13 @@ const measureFit = ({
   for (const { key, used, drawn } of measureWrappedLines({ stage, known: {} }))
     if (used !== drawn) fit.itemLines[key] = drawn;
   for (const { element, text } of axisTextsIn(stage)) {
-    const wide = element.scrollWidth > element.clientWidth;
     if (text.kind !== "frame" || !wraps) {
-      if (wide) fit.truncated.push(text);
+      if (element.scrollWidth > element.clientWidth) fit.truncated.push(text);
       continue;
     }
-    const head = element.closest<HTMLElement>(".map-axis-frame-head");
-    if (head?.classList.contains("is-below") !== true) {
-      if (wide) fit.titleLines[text.key] = 2;
-      continue;
-    }
-    const lines = drawnTextLines({
-      element: head,
-      selector: ".map-axis-frame-title",
-    });
-    fit.titleLines[text.key] = lines === 1 ? 1 : 2;
-    if (element.scrollHeight > element.clientHeight + 1)
-      fit.truncated.push(text);
+    const { lines, truncated } = measureFrameTitle(element);
+    if (lines !== undefined) fit.titleLines[text.key] = lines;
+    if (truncated) fit.truncated.push(text);
   }
   return fit;
 };

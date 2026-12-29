@@ -456,12 +456,8 @@ test("test_layout_axis_grid_when_item_lines", async () => {
   // 検証
   const at = (kind: string) =>
     present(measured.find((entry) => entry.kind === kind));
-  const itemOf = (
-    { placed }: { placed: (name: string) => unknown },
-    name = long,
-  ) => present(placed(name)) as { y: number; height: number; lines: number };
   for (const { three, one, short } of measured) {
-    expect(itemOf(three).lines).toBe(3);
+    expect(present(three.placed(long)).lines).toBe(3);
     const geometry = ({ layout }: typeof one) => ({
       height: layout.height,
       items: layout.items.map(({ x, y, width, height, lines }) => ({
@@ -474,10 +470,12 @@ test("test_layout_axis_grid_when_item_lines", async () => {
     });
     expect(geometry(one)).toEqual(geometry(short));
   }
-  expect(itemOf(at("timeline").three).height).toBe(17 * 3 + 14);
-  expect(itemOf(at("block").three).height).toBe(17 * 3 + 8);
+  expect(present(at("timeline").three.placed(long)).height).toBe(17 * 3 + 14);
+  expect(present(at("block").three.placed(long)).height).toBe(17 * 3 + 8);
   const git = at("gitGraph");
-  expect(itemOf(git.three, "次").y - itemOf(git.one, "次").y).toBe(15 * 2);
+  expect(
+    present(git.three.placed("次")).y - present(git.one.placed("次")).y,
+  ).toBe(15 * 2);
   const journey = at("journey");
   expect(journey.three.layout.height - journey.one.layout.height).toBe(16 * 2);
 });

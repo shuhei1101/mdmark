@@ -77,8 +77,10 @@ test("test_sequence_rows_when_reordered", async () => {
 
 /** Mermaid を読み取り、全体の行を返却する */
 const rowsOf = async (
-  source: string,
-  participantLines?: Record<string, number>,
+  ...[source, participantLines]: [
+    source: string,
+    participantLines?: Record<string, number>,
+  ]
 ) => {
   const { sequenceRows } = await loadRows();
   const { parseSequence } = await loadSequence();

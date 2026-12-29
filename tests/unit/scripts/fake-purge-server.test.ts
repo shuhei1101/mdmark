@@ -1,6 +1,6 @@
 import type { Server } from "node:http";
-import type { AddressInfo } from "node:net";
 import { afterEach, expect, test } from "vitest";
+import { portOf } from "../../checked.ts";
 
 /** キャッシュの削除の代役のスクリプトを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadServer = () => import("../../../scripts/fake-purge-server.ts");
@@ -30,8 +30,7 @@ const start = async (mode: "flaky" | "reject"): Promise<string> => {
   await new Promise<void>((resolve) => {
     server.listen(0, "127.0.0.1", resolve);
   });
-  const { port } = server.address() as AddressInfo;
-  return `http://127.0.0.1:${String(port)}`;
+  return `http://127.0.0.1:${String(portOf(server))}`;
 };
 
 // パスごとに 2 回目から成功する（正常系）

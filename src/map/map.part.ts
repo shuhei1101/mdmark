@@ -3723,6 +3723,20 @@ export type MapErArgs = MapFlowArgs & {
   fanouts: MapErFanout[];
 };
 
+/** テーブルの名前の行（無いテーブルは 1 行） */
+const erNameRow = ({
+  name,
+  heads,
+  nameLines,
+}: {
+  name: string;
+  heads: Record<string, number> | undefined;
+  nameLines: Record<string, number> | undefined;
+}): MapNameRow => ({
+  height: heads?.[name] ?? MAP_ER.head,
+  lines: nameLines?.[name] ?? 1,
+});
+
 /** 部品『mapのER図』の HTML。構成図の部品のテーブルのノードに列の行と開閉のボタンを入れ、関連の多重度・ラベルと行が増える関連のマーカーを重ねる */
 export const renderMapErDiagram = ({
   id: idArg,
@@ -3770,10 +3784,10 @@ export const renderMapErDiagram = ({
           : [],
       ),
     );
-    const head = heads?.[table.name] ?? MAP_ER.head;
+    const nameRow = erNameRow({ name: table.name, heads, nameLines });
     const part = renderMapEr({
       ...table,
-      head,
+      head: nameRow.height,
       collapsed: collapsed.includes(table.name),
       id: `${id}-er-${String(index)}`,
       annotations: columnNotes,
@@ -3784,7 +3798,7 @@ export const renderMapErDiagram = ({
       head: part.toggle,
       body: part.columns,
       tips: part.tips,
-      nameRow: { height: head, lines: nameLines?.[table.name] ?? 1 },
+      nameRow,
     };
   }
   // テーブルを 1 つ選んだときは、その関連と相手のテーブルを残す

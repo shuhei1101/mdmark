@@ -86,6 +86,38 @@ export const requestPurge = async ({
   };
 };
 
+/** ファイル 1 つのキャッシュの削除を要求する関数 */
+type RequestFile = (file: string) => Promise<PurgeResult>;
+
+/** ファイルを順に 1 回ずつ要求し、結果ごとのファイルを返却する。上限の時間を超えたら、残りを要求せずに終える */
+const purgeRound = async ({
+  files,
+  round,
+  request,
+  expired,
+  log,
+}: {
+  files: readonly string[];
+  /** 何回目の要求か（1 から） */
+  round: number;
+  request: RequestFile;
+  expired: () => boolean;
+  log: (line: string) => void;
+}): Promise<{ purged: string[]; retryable: string[]; timedOut: boolean }> => {
+  const purged: string[] = [];
+  const retryable: string[] = [];
+  for (const file of files) {
+    if (expired()) return { purged, retryable, timedOut: true };
+    const { status, throttled, outcome } = await request(file);
+    log(
+      `${file}: ${String(round)} 回目 HTTP ${status === undefined ? "000" : String(status)} throttled=${String(throttled)}`,
+    );
+    if (outcome === "purged") purged.push(file);
+    if (outcome === "retryable") retryable.push(file);
+  }
+  return { purged, retryable, timedOut: false };
+};
+
 /** 全てのファイルを順に要求し、再要求できる失敗のみを間隔を空けて再要求して、削除できなかったファイルを返却する */
 export const purgeFiles = async ({
   files,
@@ -96,7 +128,7 @@ export const purgeFiles = async ({
   log,
 }: {
   files: readonly string[];
-  request: (file: string) => Promise<PurgeResult>;
+  request: RequestFile;
   wait: (ms: number) => Promise<void>;
   /** 0 以上 1 未満の乱数 */
   random: () => number;
@@ -108,30 +140,22 @@ export const purgeFiles = async ({
   const expired = (): boolean => now() - startedAt > PURGE_TOTAL_TIMEOUT_MS;
   /** まだ削除できていないファイル */
   const remaining = new Set(files);
-  const finish = (timedOut: boolean) => ({
-    failed: files.filter((file) => remaining.has(file)),
-    timedOut,
-  });
-  let targets = files;
-  for (const [index, delay] of [0, ...PURGE_RETRY.delaysMs].entries()) {
-    if (index > 0) {
-      if (expired()) return finish(true);
-      await wait(delay + random() * PURGE_RETRY.jitterMs);
-    }
-    const retryable: string[] = [];
-    for (const file of targets) {
-      if (expired()) return finish(true);
-      const { status, throttled, outcome } = await request(file);
-      log(
-        `${file}: ${String(index + 1)} 回目 HTTP ${status === undefined ? "000" : String(status)} throttled=${String(throttled)}`,
-      );
-      if (outcome === "purged") remaining.delete(file);
-      if (outcome === "retryable") retryable.push(file);
-    }
-    if (retryable.length === 0) break;
-    targets = retryable;
+  let result = await purgeRound({ files, round: 1, request, expired, log });
+  for (const file of result.purged) remaining.delete(file);
+  for (const [index, delay] of PURGE_RETRY.delaysMs.entries()) {
+    if (result.timedOut || result.retryable.length === 0) break;
+    if (expired()) return { failed: [...remaining], timedOut: true };
+    await wait(delay + random() * PURGE_RETRY.jitterMs);
+    result = await purgeRound({
+      files: result.retryable,
+      round: index + 2,
+      request,
+      expired,
+      log,
+    });
+    for (const file of result.purged) remaining.delete(file);
   }
-  return finish(false);
+  return { failed: [...remaining], timedOut: result.timedOut };
 };
 
 /** 引数の ref の、標準入力に 1 行に 1 つずつ並べたファイルのキャッシュを削除し、終了コードを返却する */

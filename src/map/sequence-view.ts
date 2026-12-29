@@ -291,6 +291,32 @@ const addParticipantPackets = ({
   }
 };
 
+/** 図の中身を差し替え、大きさが変わったら倍率の文字を保って合わせる処理 */
+const replaceStageSteps = function* ({
+  figure,
+  html,
+  size,
+}: {
+  figure: HTMLElement;
+  html: string;
+  size: { width: number; height: number };
+}): LayoutSteps<void> {
+  const stage = figure.querySelector<HTMLElement>(
+    ".mdmark-diagram-stage",
+  ) as HTMLElement;
+  const viewport = figure.querySelector<HTMLElement>(
+    ".mdmark-diagram-viewport",
+  );
+  const zoom = viewport ? zoomControlOf(viewport) : undefined;
+  const width = `${String(size.width)}px`;
+  const height = `${String(size.height)}px`;
+  const resized = stage.style.width !== width || stage.style.height !== height;
+  stage.innerHTML = html;
+  stage.style.width = width;
+  stage.style.height = height;
+  if (resized && zoom) yield* zoom.resizeSteps(size);
+};
+
 /** 要素が属する参加者（参加者の箱の中か、ライフラインの判定の線） */
 const participantAt = (node: EventTarget | null): string | undefined => {
   if (!(node instanceof Element)) return undefined;
@@ -347,22 +373,7 @@ export const attachMapSequence = function* ({
         return;
       }
     }
-    const size = sizeOf(html);
-    const viewport = figure.querySelector<HTMLElement>(
-      ".mdmark-diagram-viewport",
-    );
-    const zoom = viewport ? zoomControlOf(viewport) : undefined;
-    const sizer = figure.querySelector<HTMLElement>(".mdmark-diagram-sizer");
-    const resized =
-      stage.style.width !== `${String(size.width)}px` ||
-      stage.style.height !== `${String(size.height)}px`;
-    stage.innerHTML = html;
-    for (const element of zoom ? [stage] : [stage, sizer]) {
-      if (!element) continue;
-      element.style.width = `${String(size.width)}px`;
-      element.style.height = `${String(size.height)}px`;
-    }
-    if (resized && zoom) yield* zoom.resizeSteps(size);
+    yield* replaceStageSteps({ figure, html, size: sizeOf(html) });
     replaceTips({ figure, tips });
     linkAnnotationOwners(range);
     for (const item of tools()) {
