@@ -91,3 +91,6 @@ scope_out:
   - item: バージョンのリリースと、変更履歴（`docs/guide/変更履歴.mark.md`）への記載
     reason: Sprint の区切りでタグを打つ際に、release の作業で実施する
     plan: none
+  - item: VS Code 拡張機能の結合テストの入口（`vscode/tests/integration/run.ts`）が、Git の環境変数を除外せずに VS Code を起動する不具合の修正
+    reason: '`GIT_CONFIG_*` を持つ環境で、差分ビューを扱う 7 件のテストが失敗する。印刷の時期の修正と無関係で、今回の要望に含まれない'
+    plan: '#1150'

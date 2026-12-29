@@ -62,7 +62,7 @@
 
 | ファイル | メソッド | 変更種別 | 結果 | 補足 |
 | --- | --- | --- | --- | --- |
-| [tests/unit/vscode/src/export/html.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/unit/vscode/src/export/html.test.ts) | 全実行 | 変更 | ✓ | 全件実行（4,416 テスト pass）に含む<br>`テスト結果/20261229164225_4e2c1c76_単体テスト.log` |
+| [tests/unit/vscode/src/export/html.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/unit/vscode/src/export/html.test.ts) | 全実行 | 変更 | ✓ | 全件実行（4,416 テスト pass）に含む<br>`テスト結果/20261229173925_7b6ed140_単体テスト.log` |
 
 ### 結合テストの実行範囲
 
@@ -70,4 +70,17 @@
 
 ### 結合
 
-なし
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| [vscode/tests/integration/export.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/tests/integration/export.test.ts) | 全実行 | 変更 | ✓ | 印刷の 4 テストを追加 |
+| [vscode/tests/integration/release.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/tests/integration/release.test.ts) | 全実行 | 変更 | ✓ | 期待値のバージョンを 0.4.4 から 0.4.6 に変更 |
+| [vscode/tests/integration/](https://github.com/shuhei1101/mdmark/blob/develop/vscode/tests/integration/) | 全実行 | 実行のみ | ✓ | コマンドが全ファイルを実行するため |
+
+VS Code 1.141.0 と stable のそれぞれで、123 テスト pass（`テスト結果/20261229173925_7b6ed140_結合テスト.log`）。
+
+1 回目の実行では 9 テストが失敗し、次のとおり対応した。どちらも実装の不具合ではない。
+
+| 失敗 | 原因 | 対応 |
+| --- | --- | --- |
+| `release.test.ts` の 2 件 | 拡張機能のバージョンを 0.4.6 に上げたが、期待値が 0.4.4 のままだった | 期待値を 0.4.6 に変更した（`7b6ed140`） |
+| 差分ビューを扱う 7 件 | エージェントのセッションの環境変数 `GIT_CONFIG_*` が、拡張機能ホストに一部のみ渡り、テストの `git` が失敗した | 環境変数を外して再実行した。入口の修正は、スコープ外に記載した |
