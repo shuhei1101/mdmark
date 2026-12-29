@@ -1,10 +1,13 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as InlineIconsModule from "../../../../src/inline-icons.ts";
+import type { MdmarkIconNode } from "../../../../src/shared/icon-node.logic.ts";
 import {
   addStyles,
   createRootFromHtml,
   removeRoots,
 } from "../../helpers/dom.ts";
 import { countLayouts } from "../../helpers/layout-steps.ts";
+import { SHORT_LIMIT } from "../../helpers/limits.ts";
 import {
   ARCH,
   BLOCK,
@@ -28,6 +31,12 @@ import {
   TIMELINE,
 } from "../../helpers/map.ts";
 import { renderDoc } from "../../helpers/render.ts";
+
+// アイコンの読み込み先を差し替えられるようにする（既定は実際の処理を呼ぶ）
+vi.mock("../../../../src/inline-icons.ts", async (importOriginal) => {
+  const actual = await importOriginal<typeof InlineIconsModule>();
+  return { ...actual, findIconNode: vi.fn(actual.findIconNode) };
+});
 
 /** dist/map.js の入口を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMap = () => import("../../../../src/map/index.ts");
@@ -836,6 +845,79 @@ test.each([
   const eight = await attachAll(8);
   // 検証
   expect(eight - two, kind).toBeLessThan(6);
+});
+
+/** まとめていない名前のアイコンのノードを持つ構成図を付け、hooks.onIcons で受け取った関数を返却する */
+const attachUnbundledIcons = async (hooks: {
+  icons?: Record<string, MdmarkIconNode>;
+  moduleLimit?: typeof SHORT_LIMIT;
+}) => {
+  const { attachMap } = await loadMap();
+  const { resolveConfig } = await loadConfig();
+  const root = createRootFromHtml(
+    renderDoc({
+      markdown: mapRange({ mermaid: "flowchart LR\n  a[A]:::boat\n" }),
+    }).html,
+  );
+  const onIcons = vi.fn<(whenIconsReady: () => Promise<void>) => void>();
+  detachers.push(
+    attachMap({
+      root,
+      config: resolveConfig({
+        config: {
+          map: {
+            ...CONFIG,
+            kinds: { boat: { label: "船", icon: "sailboat", shape: "rect" } },
+          },
+        },
+      }),
+      hooks: { ...hooks, onIcons },
+    }),
+  );
+  return { root, onIcons };
+};
+
+/** 図のまとめていない名前のアイコンの場所 */
+const boatIcon = (root: HTMLElement): HTMLElement =>
+  root.querySelector<HTMLElement>(
+    '.mdmark-diagram-stage .mdmark-map-icon[data-icon="sailboat"]',
+  ) as HTMLElement;
+
+// 空のアイコンに形状を入れ終えるまで待つ関数を指定して呼ぶ（正常系）
+test("test_attach_map_when_icons_awaited", async () => {
+  // 準備
+  const { root, onIcons } = await attachUnbundledIcons({
+    icons: { sailboat: [["path", { d: "M0 0h1" }]] },
+  });
+  expect(onIcons).toHaveBeenCalledTimes(1);
+  const whenIconsReady = onIcons.mock.calls[0]?.[0];
+  // 実行・検証
+  await whenIconsReady?.();
+  expect(boatIcon(root).querySelector("svg")).not.toBeNull();
+  // 実行・検証: 空に戻した場所も対象にする
+  boatIcon(root).replaceChildren();
+  await whenIconsReady?.();
+  expect(boatIcon(root).querySelector("svg")).not.toBeNull();
+});
+
+// 読み込めないアイコンがあっても待ちが解決する（異常系）
+test("test_attach_map_when_icons_awaited_unreachable", async () => {
+  // 準備
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const inlineIcons = await import("../../../../src/inline-icons.ts");
+  const actual = await vi.importActual<typeof InlineIconsModule>(
+    "../../../../src/inline-icons.ts",
+  );
+  vi.mocked(inlineIcons.findIconNode).mockImplementationOnce((args) =>
+    actual.findIconNode({ ...args, importModule: () => new Promise(() => {}) }),
+  );
+  const { root, onIcons } = await attachUnbundledIcons({
+    moduleLimit: SHORT_LIMIT,
+  });
+  expect(onIcons).toHaveBeenCalledTimes(1);
+  // 実行・検証
+  await expect(onIcons.mock.calls[0]?.[0]()).resolves.toBeUndefined();
+  expect(boatIcon(root).childElementCount).toBe(0);
 });
 
 // 構成図の上に描く種類でのみ、ノードの場所を返却する関数を指定して呼ぶ（正常系）

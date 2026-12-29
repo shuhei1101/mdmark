@@ -7,6 +7,7 @@ import { unchecked } from "../../unchecked.ts";
 import { valueAt } from "../../value-at.ts";
 import { loadSource } from "../helpers/lazy.ts";
 import { settlePart } from "../helpers/part-modules.ts";
+import { createSignal, isSettled } from "../helpers/signal.ts";
 
 /** 公開関数と部品を付ける処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMountParts = () =>
@@ -182,6 +183,10 @@ afterEach(() => {
   globalThis.__mdmarkPartTest = undefined;
   vi.restoreAllMocks();
 });
+
+/** ビューのマーカーの囲みと map の範囲を 1 つずつ持つ HTML */
+const VIEW_AND_MAP =
+  '<div class="mdmark-view"></div><div class="mdmark-map"><div class="mdmark-code"><pre><code>flowchart LR</code></pre></div></div>';
 
 // モジュールの drawView を呼んで destroy を返却する（正常系）
 test("test_mount_view", async () => {
@@ -731,4 +736,80 @@ test("test_attach_parts_when_comment_body_id_link", async () => {
     '<a href="/docs/a">a</a>',
   );
   handle.detach();
+});
+
+// ビューと map を付け終え、図のアイコンの待ちが終わるまで whenDrawn が解決しない（正常系）
+test("test_attach_parts_when_drawn_awaited", async () => {
+  // 準備
+  const { attachParts } = await loadMountParts();
+  const { setPartModuleLoader } = await loadPartModules();
+  const { resolveConfig } = await import("../../../src/config.ts");
+  await resetParts();
+  const view = createSignal();
+  const map = createSignal();
+  const icons = createSignal();
+  setPartModuleLoader({
+    name: "view",
+    loader: () =>
+      view.promise.then(() => ({
+        drawView: () => () => {},
+        attachView: () => () => {},
+      })),
+  });
+  setPartModuleLoader({
+    name: "map",
+    loader: () =>
+      map.promise.then(() => ({
+        attachMap: ({
+          hooks,
+        }: {
+          hooks: {
+            onIcons?: (whenIconsReady: () => Promise<void>) => void;
+          };
+        }) => {
+          hooks.onIcons?.(() => icons.promise);
+          return () => {};
+        },
+      })),
+  });
+  const { detach, whenDrawn } = attachParts({
+    root: createHost(VIEW_AND_MAP),
+    features: { views: true, map: true },
+    isCurrent: () => true,
+    warned: { missingStore: false },
+    config: resolveConfig({}),
+  });
+  // 実行
+  const drawn = whenDrawn();
+  // 検証
+  map.resolve();
+  await settlePart("map");
+  icons.resolve();
+  expect(await isSettled(drawn)).toBe(false);
+  view.resolve();
+  await expect(drawn).resolves.toBeUndefined();
+  detach();
+});
+
+// 部品のモジュールを読み込めなくても whenDrawn が解決する（異常系）
+test("test_attach_parts_when_drawn_awaited_unavailable", async () => {
+  // 準備
+  const { attachParts } = await loadMountParts();
+  const { resolveConfig } = await import("../../../src/config.ts");
+  await resetParts();
+  await useBrokenModule("view");
+  await useBrokenModule("map");
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const root = createHost(VIEW_AND_MAP);
+  const { detach, whenDrawn } = attachParts({
+    root,
+    features: { views: true, map: true },
+    isCurrent: () => true,
+    warned: { missingStore: false },
+    config: resolveConfig({}),
+  });
+  // 実行・検証
+  await expect(whenDrawn()).resolves.toBeUndefined();
+  expect(root.querySelectorAll(".mdmark-map .mdmark-notice")).toHaveLength(1);
+  detach();
 });

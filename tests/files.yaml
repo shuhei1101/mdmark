@@ -902,6 +902,9 @@ files:
     name: 部品の読み込みと描画の完了待ち
     description: 部品のモジュールの読み込みと、続く描画か失敗時の処理が終わるまで待つ処理を受け持ち、部品を描く単体テストで完了を待つ際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, topic:カスタム要素]
+  - path: unit/helpers/signal.ts
+    description: テストの合図で解決か reject をする Promise を作る処理と、Promise が終わったかを次のタスクで判定する処理を受け持ち、単体テストで完了前の待ちを確認する際に参照する。
+    tags: [topic:単体テスト, tool:vitest]
   - path: unit/helpers/render.ts
     description: 単体テストで、機能のオン・オフを重ねた設定で Markdown を描いて HTML を返却する処理を受け持ち、単体テストの準備や比べ方を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:フィクスチャ]
@@ -1669,6 +1672,12 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:markdown]
     related:
       - to: src/mount.ts
+        type: tests
+  - path: unit/src/drawn-waits.test.ts
+    description: 「描画の待ちの記録を作る createDrawnWaits（本体の配布物）」を確認する単体テストで、drawn-waits.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, action:描画]
+    related:
+      - to: src/drawn-waits.ts
         type: tests
   - path: unit/src/part-modules.test.ts
     description: 「部品のモジュールのファイル名・URL の差し替え・1 回だけ読み込む loadPartModule（本体の配布物）」を確認する単体テストで、part-modules.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
