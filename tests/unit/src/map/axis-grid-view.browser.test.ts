@@ -26,6 +26,12 @@ import {
   TIMELINE_DATA,
 } from "../../helpers/map.ts";
 import { renderDoc } from "../../helpers/render.ts";
+import {
+  expectLinesPlaced,
+  expectTextInside,
+  rectsOverlap,
+  textRectOf,
+} from "../../helpers/wrapped-text.ts";
 
 /** 軸と格子の配置の図を付ける処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const AXIS_GRID_VIEW = "../../../../src/map/axis-grid-view.ts";
@@ -829,4 +835,76 @@ test("test_attach_map_axis_grid_when_height_restored", async () => {
   const plain = await attachAgain();
   // 検証
   expect(mapViewportOf(plain).clientHeight).toBe(initial);
+});
+
+// 改行を持たない長い項目の文字（正常系）
+test("test_attach_map_axis_grid_when_long_items", async () => {
+  // 準備・実行
+  const setUpAll = (mermaid: string) => setUpStyled({ mermaid });
+  const timeline = await setUpAll(`timeline\n  期間 : ${LONG_NAME} : 次\n`);
+  const block = await setUpAll(
+    `block-beta\n  columns 1\n  a["${LONG_NAME}"]\n  b["次"]\n`,
+  );
+  const git = await setUpAll(
+    `gitGraph\n  commit id: "${LONG_NAME}"\n  branch feat\n  commit id: "次"\n`,
+  );
+  const journey = await setUpAll(`journey\n  ${LONG_NAME}: 3: 人\n`);
+  // 検証
+  for (const { root } of [timeline, block, git, journey])
+    expectLinesPlaced(root);
+  for (const { root } of [timeline, block])
+    for (const item of root.querySelectorAll(".map-axis-item"))
+      expectTextInside({
+        text: item.querySelector(".mdmark-diagram-node-name") as Element,
+        box: item,
+      });
+  const caption = git.root.querySelector(".map-axis-caption") as Element;
+  for (const other of git.root.querySelectorAll(
+    '.map-axis-branch-head, .map-axis-item:not([data-node="1"])',
+  ))
+    expect(
+      rectsOverlap({
+        a: textRectOf(caption),
+        b: other.getBoundingClientRect(),
+      }),
+    ).toBe(false);
+  const task = journey.root.querySelector(
+    ".map-axis-task [data-wrap-key]",
+  ) as Element;
+  const dots = journey.root.querySelector(".map-axis-actors") as Element;
+  expect(
+    rectsOverlap({ a: textRectOf(task), b: dots.getBoundingClientRect() }),
+  ).toBe(false);
+  expectTextInside({
+    text: task,
+    box: journey.root.querySelector(".mdmark-diagram-stage") as Element,
+  });
+});
+
+// 書体を読み込み終えた後に行の数が変わる（正常系）
+test("test_attach_map_axis_grid_when_fonts_ready_rewraps_item", async () => {
+  // 準備
+  let resolveReady: (fonts: FontFaceSet) => void = () => undefined;
+  const ready = new Promise<FontFaceSet>((resolve) => {
+    resolveReady = resolve;
+  });
+  vi.spyOn(document.fonts, "ready", "get").mockReturnValue(ready);
+  const { root } = await setUpStyled({
+    mermaid: "timeline\n  期間 : 出来事の長い名前を記載する\n",
+  });
+  const event = () =>
+    root.querySelector<HTMLElement>('[data-shape="event"]') as HTMLElement;
+  const before = event().offsetHeight;
+  figureOf({ root }).style.setProperty("letter-spacing", "12px");
+  // 実行
+  resolveReady(document.fonts);
+  await ready;
+  await settle();
+  // 検証
+  const lines = Number(
+    event().querySelector<HTMLElement>("[data-wrap-key]")?.dataset["wrapLines"],
+  );
+  expectLinesPlaced(root);
+  expect(event().offsetHeight).toBeGreaterThan(before);
+  expect(event().offsetHeight).toBe(17 * lines + 14);
 });

@@ -1,8 +1,18 @@
 import { afterEach, expect, test } from "vitest";
-import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
+import {
+  addStyles,
+  createRootFromHtml,
+  removeRoots,
+} from "../../helpers/dom.ts";
 import { runSteps } from "../../helpers/layout-steps.ts";
 import { ER, ER_DATA, mapRange } from "../../helpers/map.ts";
 import { renderDoc } from "../../helpers/render.ts";
+import {
+  expectLinesPlaced,
+  expectTextInside,
+  rectsOverlap,
+  textRectOf,
+} from "../../helpers/wrapped-text.ts";
 
 /** ER 図を付ける処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadErView = () => import("../../../../src/map/er-view.ts");
@@ -199,4 +209,30 @@ test("test_attach_map_er_when_subgraph_collapsed", async () => {
     ].find((group) => group.textContent.includes(title));
     expect(closed?.textContent).toContain(`テーブル ${String(count)} 件`);
   }
+});
+
+// 改行を持たない長いテーブルの名前（正常系）
+test("test_attach_map_er_when_long_name", async () => {
+  // 準備・実行
+  addStyles();
+  const root = await setUp({
+    mermaid: `erDiagram\n  long["${"利用者の登録と請求の確定をまとめて記録する表".repeat(2)}"] {\n    int id PK\n  }\n  short["注文"] {\n    int id PK\n  }\n  long ||--o{ short : has\n`,
+    data: '{"version": 1}',
+  });
+  // 検証
+  const node = tableOf({ root, name: "long" });
+  const name = node.querySelector(".mdmark-diagram-node-name") as HTMLElement;
+  expectTextInside({ text: name, box: name });
+  expectLinesPlaced(root);
+  for (const column of node.querySelectorAll(".map-er-column"))
+    expect(
+      rectsOverlap({
+        a: textRectOf(name),
+        b: column.getBoundingClientRect(),
+      }),
+    ).toBe(false);
+  const short = tableOf({ root, name: "short" }).querySelector<HTMLElement>(
+    ".mdmark-diagram-node-name",
+  );
+  expect(short?.offsetHeight).toBe(36);
 });

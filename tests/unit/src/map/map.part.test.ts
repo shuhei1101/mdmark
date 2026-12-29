@@ -1756,6 +1756,7 @@ const classArgs = async (hints?: boolean) => {
       widths: {},
       maxWidth: 220,
       measureText: estimateTextWidth,
+      measureLabel: estimateTextWidth,
     },
   });
   const layout = layoutMap({
@@ -1848,6 +1849,37 @@ test("test_render_map_class_diagram_when_linked", async () => {
       pattern: /<a class="mdmark-diagram-node-link"/g,
     }),
   ).toHaveLength(1);
+});
+
+// 省略した種類のラベル（正常系）
+test("test_render_map_class_diagram_when_label_truncated", async () => {
+  // 準備
+  const { renderMapClassDiagram } = await loadParts();
+  const args = {
+    ...(await classArgs(false)),
+    links: { 図形: "./shape.md" },
+    truncated: ["図形"],
+  };
+  // 実行
+  const { html, tips } = renderMapClassDiagram(args);
+  // 検証
+  const labels = findTags({ html, needle: 'class="map-class-annotation' });
+  expect(labels.length).toBeGreaterThan(0);
+  const truncated = labels.filter((tag) => tag.includes("is-truncated"));
+  expect(truncated).toHaveLength(1);
+  expect(labels.filter((tag) => tag.includes('tabindex="0"'))).toEqual(
+    truncated,
+  );
+  const id = /aria-describedby="([^"]+)"/.exec(truncated[0] ?? "")?.[1] ?? "";
+  expect(plainText(outerHtml({ html: tips, needle: `id="${id}"` }))).toContain(
+    "«interface»",
+  );
+  const node = outerHtml({ html, needle: 'data-node="図形"' });
+  const link = /<a class="mdmark-diagram-node-link"[^>]*>([\s\S]*?)<\/a>/.exec(
+    node,
+  )?.[1];
+  expect(link).toBeDefined();
+  expect(link).not.toContain("map-class-annotation");
 });
 
 /** モックの「基本図形」 */
@@ -3424,7 +3456,7 @@ test("test_render_map_sequence_when_line_breaks", async () => {
     rows,
     firstY: MAP_SEQ.firstY + 18,
     rowH: MAP_SEQ.rowH,
-    noteWidthOf: () => 282,
+    noteLinesOf: () => 2,
   });
   const topOf = (kind: string) =>
     tops.filter((...[, index]) => rows[index]?.kind === kind);
@@ -3447,6 +3479,43 @@ test("test_render_map_sequence_when_line_breaks", async () => {
   expect(numberOf({ tag: activation, name: "height" })).toBe(
     (topOf("message")[2] ?? Number.NaN) - (topOf("message")[0] ?? Number.NaN),
   );
+});
+
+// 測った行の数（正常系）
+test("test_render_map_sequence_when_text_lines", async () => {
+  // 準備
+  const { renderMapSequence } = await loadParts();
+  const { parseSequence } = await loadSequence();
+  const { sequenceRows } = await loadRows();
+  const sequence = parseSequence(
+    "sequenceDiagram\n  a->>b: 送る\n  Note over a,b: 短い注\n  a->>b: 返す\n  Note over a,b: 注の一<br>注の二\n",
+  );
+  const { rows, participants, headRows } = sequenceRows({
+    sequence,
+    view: { order: ["a", "b"], collapsed: [], entered: undefined },
+  });
+  // 実行
+  const { html } = renderMapSequence({
+    sequence,
+    rows,
+    participants,
+    headRows,
+    textLines: { participants: {}, notes: { 0: 3 } },
+    collapsed: [],
+    entered: undefined,
+    selected: [],
+    focus: undefined,
+  });
+  // 検証
+  const [first = "", second = ""] = findTags({
+    html,
+    needle: 'class="map-seq-note',
+  });
+  expect(first).toContain("is-multiline");
+  expect(first).toContain('data-wrap-key="note:0"');
+  expect(first).toContain('data-wrap-lines="3"');
+  expect(second).toContain("is-multiline");
+  expect(second).not.toContain("data-wrap-key");
 });
 
 // 名前の行が 2 行のテーブル（正常系）

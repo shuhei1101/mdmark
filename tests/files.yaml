@@ -811,6 +811,9 @@ files:
   - path: unit/helpers/limits.ts
     description: 時間切れを確認する短い上限と、時間切れにならない上限の値を持ち、待ちの上限を引数に受ける処理のテストを書く際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:タイムアウト]
+  - path: unit/helpers/wrapped-text.ts
+    description: 描いた文字の矩形・矩形の重なり・配置に使用した行の数を確認する処理を受け持ち、折り返した長い文字のテストを書く際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:折り返し]
   - path: unit/helpers/stalled.ts
     description: 応答を終えないサーバーと、SIGTERM を無視して動き続けるコマンドの代役を作り、待ちの上限で打ち切る処理のテストを書く際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:タイムアウト]
@@ -961,6 +964,18 @@ files:
     tags: [topic:単体テスト, tool:vitest, tool:npm, topic:ci]
     related:
       - to: scripts/fake-npm-registry.ts
+        type: tests
+  - path: unit/scripts/purge-cache.test.ts
+    description: 「jsDelivr のキャッシュの削除と再試行」を確認する単体テストで、purge-cache.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, tool:jsdelivr, topic:キャッシュ, topic:ci]
+    related:
+      - to: scripts/purge-cache.ts
+        type: tests
+  - path: unit/scripts/fake-purge-server.test.ts
+    description: 「develop-dist の workflow がテストで起動するキャッシュの削除の代役」を確認する単体テストで、fake-purge-server.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, tool:jsdelivr, topic:キャッシュ, topic:ci]
+    related:
+      - to: scripts/fake-purge-server.ts
         type: tests
   - path: unit/scripts/spawn.test.ts
     description: 「入出力を引き継ぐ子プロセスの実行と上限での強制終了」を確認する単体テストで、spawn.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
@@ -2725,6 +2740,12 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/flow-view.ts
+        type: tests
+  - path: unit/src/map/wrapped-lines.browser.test.ts
+    description: 「折り返した長い文字の描いた行の数の計測」を確認する単体テストで、wrapped-lines.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:折り返し]
+    related:
+      - to: src/map/wrapped-lines.ts
         type: tests
   - path: unit/src/map/sequence-view.browser.test.ts
     description: 「シーケンス図の attachMapSequence」を確認する単体テストで、sequence-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
