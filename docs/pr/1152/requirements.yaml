@@ -1,0 +1,4 @@
+scope_out:
+  - item: git を呼ぶ Vitest のテストの環境変数の除外
+    reason: vitest.config.ts が clearGitLocalEnv を呼び、除外済みのため対応しない
+    plan: none
