@@ -58,7 +58,7 @@ flows:
 
       <!-- /map -->
     expected:
-      - 開いてから待ちの上限（90 秒）の前には `window.print` が呼ばれず、上限を超えたところで 1 回呼ばれる
+      - 開いてから待ちの上限（120 秒）の前には `window.print` が呼ばれず、上限を超えたところで 1 回呼ばれる
     test: test_normal_when_wait_limit_reached
   - name: 異常系（書き出せない・通知）
     summary: 書き出せないときはブラウザを開かない
@@ -132,7 +132,7 @@ flows:
 
       <!-- /map -->
     expected:
-      - 1 通り目は開いてから 150 秒、2 通り目は 5 秒を超えたところで `window.print` が 1 回呼ばれ、その前には呼ばれない
+      - 1 通り目は開いてから 160 秒、2 通り目は 5 秒を超えたところで `window.print` が 1 回呼ばれ、その前には呼ばれない
       - '`console.warn` に、上限の秒数と `mdmark.timeouts.printSec` が出る'
     test: test_normal_when_print_limit_configured
 lead: 開いている Markdown を、描き終えた後に印刷のダイアログを出す HTML に書き出し、既定のブラウザで開く。PDF はそのダイアログで作る。
@@ -162,7 +162,7 @@ constraints:
     constraint: HTMLに書き出す.ts と同じ場所・同じ名前に、`mount` の後で印刷を待つ処理を追加してもう一度書き出す。`mdmark.exportHtml`・`mdmark.openInBrowser` でもう一度書き出すと印刷を待つ処理は消える
     notes: 書き出せないときの扱いと書き出す先を HTMLに書き出す.ts と統一するため、別のファイルにしない
   - item: 印刷する時
-    constraint: '`mount` を呼んだ後、外部ライブラリのマーカーの場所（class `mdmark-embed` と `role="status"` の要素）が無くなり、`document.fonts.ready` が解決したら `window.print()` を 1 回呼ぶ。待ちの上限を超えたらそのまま呼び、上限の秒数と `mdmark.timeouts.printSec` を `console.warn` に出す。待ちの上限は、設定 `mdmark.timeouts.printSec`、無ければ重ねた設定の `timeouts.moduleSec`（既定 60 秒）の 1.5 倍を切り上げた秒数で、書き出す際に HTML に埋める'
+    constraint: '`mount` を呼んだ後、外部ライブラリのマーカーの場所（class `mdmark-embed` と `role="status"` の要素）が無くなり、`document.fonts.ready` が解決したら `window.print()` を 1 回呼ぶ。待ちの上限を超えたらそのまま呼び、上限の秒数と `mdmark.timeouts.printSec` を `console.warn` に出す。待ちの上限は、設定 `mdmark.timeouts.printSec`、無ければ重ねた設定の `timeouts.moduleSec`（既定 60 秒）に 60 秒を加えた秒数で、書き出す際に HTML に埋める'
     decided_by: NFR-472-1#requirements[印刷のダイアログを出すまでの待ちの上限]
     notes: マーカーの場所の要素は文書を描く.ts の制約「外部ライブラリのマーカーの場所」。折り畳みを開くのは mdmark の印刷の機能（`beforeprint`）
   - item: コマンドの表示

@@ -527,7 +527,7 @@ settings:
     file: settings.json
     type: integer | null
     required: false
-    default: '`null`（重ねた設定の `timeouts.moduleSec` の 1.5 倍を切り上げた秒数。`timeouts.moduleSec` が既定の場合は 90 秒）'
+    default: '`null`（重ねた設定の `timeouts.moduleSec` に 60 秒を加えた秒数。`timeouts.moduleSec` が既定の場合は 120 秒）'
     description: '`mdmark.printToPdf` で開いた HTML が、描き終えるまで印刷のダイアログを出さずに待つ上限の秒数。描き終えた場合は、上限を待たずに出す'
     allowed: 1〜3600 の整数か `null`。ほかの値は `null` として扱う
     reload: immediate
@@ -542,7 +542,7 @@ settings:
         when: 設定 `mdmark.timeouts.printSec` を変える際に、非機能要件の要件「印刷のダイアログを出すまでの待ちの上限」が定める値と一致するかを確認する。
     visibility: user
     notes:
-      設定画面の説明: PDF に印刷する際に、描き終えるまで待つ上限の秒数。超えた場合は、そのまま印刷のダイアログを出す。空の場合は設定ファイルの timeouts.moduleSec の 1.5 倍（既定は 90 秒）
+      設定画面の説明: PDF に印刷する際に、描き終えるまで待つ上限の秒数。超えた場合は、そのまま印刷のダイアログを出す。空の場合は設定ファイルの timeouts.moduleSec に 60 秒を加えた値（既定は 120 秒）
   - key: timeouts
     title: 待ちの上限（拡張機能が指定する）
     file: mdmark.config.yaml

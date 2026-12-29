@@ -120,10 +120,18 @@ requirements:
     category: 耐障害
     external_constraint: 制限なし
     source_kind: 制限なし
-    value: '90'
+    value: '120'
     unit: 秒（既定。設定 `mdmark.timeouts.printSec` で変更できる）
-    rationale: '書き出した HTML は jsDelivr から配布物と外部ライブラリを読み込むため、描き終えるまで待ってから印刷する。内側の待ちは外部ライブラリの読み込みの上限（設定 `timeouts.moduleSec`。既定 60 秒）で、余裕の実測が無いため、規約『資源値の決め方』の仮の値 50% を加える。`timeouts.moduleSec` を変更した場合は、同じ計算で導いた値を既定にする。[PoC: VS Code の Webview で jsDelivr の mdmark を描く](https://github.com/shuhei1101/mdmark/pull/70)の jsDelivr のキャッシュが冷えた初回の読み込み 5,045 ms の 10 倍も上回る。描き終えた時点で印刷するため、上限まで待つのは応答が無い場合のみ'
+    rationale: '書き出した HTML は jsDelivr から配布物と外部ライブラリを読み込むため、描き終えるまで待ってから印刷する。内側の待ちは外部ライブラリの読み込みの上限（設定 `timeouts.moduleSec`。既定 60 秒）で、図の描画とフォントの読み込みの余裕を加える。描画の時間は読み込みの上限に比例しないため、`timeouts.moduleSec` を変更した場合も、同じ余裕を加えた値を既定にする。[PoC: VS Code の Webview で jsDelivr の mdmark を描く](https://github.com/shuhei1101/mdmark/pull/70)の jsDelivr のキャッシュが冷えた初回の読み込み 5,045 ms の 10 倍も上回る。描き終えた時点で印刷するため、上限まで待つのは応答が無い場合のみ'
     overflow: 描き終えたことを確認できないまま上限を超えた場合は、そのまま印刷のダイアログを出し、上限の秒数と `mdmark.timeouts.printSec` を `console.warn` に出す。`mdmark.timeouts.printSec` を `timeouts.moduleSec` より短くした場合は、読み込み中のマーカーの場所が、読み込み中のブロックのまま印刷される
+    measurement: 書き出した HTML を Playwright 同梱の Chromium で開き、手元に保存したモジュールを返却して応答の待ちを除き、待ちの開始から `window.print` までを測る。mermaid で図を描く外部ライブラリのマーカーが 100 件の文書で 11 回（最大 40.8 秒）、20 件の文書で 6 回（最大 7.1 秒）（2026-12-29）
+    breakdown:
+      - part: 外部ライブラリの読み込みの上限
+        value: 60 秒
+        notes: 設定 `timeouts.moduleSec` の既定
+      - part: 余裕
+        value: 60 秒
+        notes: モジュールの応答以外の処理の実測の最大 40.8 秒を切り上げた値
   - id: NFR-11
     name: 確認した Claude Code のバージョン
     english_name: claude_code_version
@@ -390,8 +398,9 @@ requirements:
     source: API-472-2#
     value: 60（既定。ライブラリ本体は設定 `timeouts.moduleSec` か公開関数 `setDefaultTimeouts`、VS Code 拡張機能は設定 `mdmark.timeouts.responseSec` で変更できる）
     unit: 秒（要求 1 回）
-    rationale: 応答の実測が 1,000 回に満たず、公開仕様の値も無いため、規約『資源値の決め方』の外部の応答の下限値を使用する。ブラウザの `import()`・`HEAD`・CLI と拡張機能の `fetch` に適用し、本文を読み終えるまでを含む
+    rationale: 応答の実測の p99.9 の 3 倍（約 5 秒）が、規約『資源値の決め方』の外部の応答の下限値を下回るため、下限値を使用する。ブラウザの `import()`・`HEAD`・CLI と拡張機能の `fetch` に適用し、本文を読み終えるまでを含む
     overflow: 読み込めない場合と同じ扱い（通知ブロック・色分けなし・書き出しの警告・描けない理由・書き出せない通知）に切り替える。上限の秒数と、上限を変更する設定のキーを、コンソール・標準エラー・出力チャネル・通知のいずれかに出す。再試行はしない
+    measurement: jsDelivr と npm の registry へ、手元の PC から 1 秒おきに 1 件ずつ、毎回新しい接続で要求し、本文を読み終えるまでを測る。jsDelivr は、mdmark が読み込む配布物・外部ライブラリ・アイコンの 627 ファイル（キャッシュの無い応答 693 件を含む）に 1,200 回要求して、最大 1.7 秒・p99.9 1.7 秒。npm の registry は、mdmark のメタデータに 1,200 回要求して、最大 1.2 秒・p99.9 1.0 秒（2026-12-29）
   - id: NFR-22
     name: 常駐サーバーの待ち受けを待つ上限
     english_name: server_start_timeout
@@ -399,9 +408,9 @@ requirements:
     external_constraint: 起動のコマンドを呼ぶ Claude Code の Bash は、待ちの上限を最大 10 分までしか指定できない
     source_kind: 外部ライブラリの制限
     source: LIB-472-1#limitations[Bash のコマンドの待ち]
-    value: 240（既定。端末の設定の `serve.timeouts.startSec` で変更できる）
+    value: 300（既定。端末の設定の `serve.timeouts.startSec` で変更できる）
     unit: 秒
-    rationale: 起動の実測は、空の npm のキャッシュから 53 秒、GitHub へつながらない場合で約 2 分半（インターフェース定義『常駐サーバーを起動する』の制約「unit のファイル」）。53 秒の 10 倍の約 9 分は、外側の 10 分にほかの待ちと余裕を加えて収まらないため、外側から逆算した値にする。最も遅い実測の 1.6 倍にあたる
+    rationale: 起動の実測の最大は、空の npm のキャッシュから 152.1 秒、GitHub へつながらない場合で約 2 分半（インターフェース定義『常駐サーバーを起動する』の制約「unit のファイル」）。152.1 秒の 10 倍は外側の 10 分に収まらず、外側からほかの待ちと余裕を引いた残りは約 459 秒になる。障害の発生時に待つ時間を抑えるため、残りに収まる範囲で、実測の最大の約 2 倍にする
     overflow: 起動した unit か tmux のセッションを停止し、上限の秒数・上限を変更する設定のキー・ログの末尾を出して終了コード 3 で終わる
     breakdown:
       - part: Claude Code の Bash の待ちの上限
@@ -415,8 +424,9 @@ requirements:
       - part: '`tools/list` の応答'
         value: 60 秒
       - part: 余裕
-        value: 190 秒
-        notes: 内側の合計 380 秒（この値の 240 秒を含む）の 50%。ほかの処理の実測が無いため、規約の仮の値を使用する
+        value: 160 秒
+        notes: 内側の合計 440 秒（この値の 300 秒を含む）を引いた残り。コマンドの実行と待ち以外の処理の実測（最大 0.8 秒）を上回る
+    measurement: '`start-server` と同じ処理を、一時の端末・テスト専用の unit か tmux のセッション・空いたポートで実行し、終わるまでを測る。ほかの処理で CPU が混雑した状態で、空の npm のキャッシュから 20 回（最大 152.1 秒）、キャッシュがある状態で 12 回（最大 99.3 秒。初回の取得を含む）、手元の CLI で 60 回（最大 2.1 秒）。コマンドの実行と待ち以外の処理は最大 0.8 秒（2026-12-29）'
 tags:
   - name: topic:要件
     main: true

@@ -1660,7 +1660,7 @@ constraints:
     constraint: 点検する文書ごと（`--text`・`--file` のときを除く）に、`glossary` のマーカーの `alias_row` が、設定の `aliases` の `alias_type` が `term` で `enabled` が `false` でない行の `id` のどれでもないとき、1 つのマーカーにつき 1 件の `glossary_alias_row_missing` のずれにする。ファイルは文書の相対パス、場所はマーカーの行の番号（1 から）、内容は指した行の id と、設定の `aliases` に `term` の行を記載するか `alias_row` を修正する修正方法
   - item: git の完了を待つ上限
     constraint: git の実行 1 回ごとに、重ねた設定の `timeouts.commandSec`（既定 600 秒）を上限にし、超えたら git のプロセスを強制終了して例外「git が上限まで終わらない」にする。`timeouts.commandSec` が `schema` のずれになる値の場合は既定を使用する
-    notes: 規約『資源値の決め方』の長い処理の下限値。実測が無く、ハングの検知のみを役目にする
+    notes: ハングの検知のみを役目にする（根拠と実測は、設定の設計書『ライブラリ本体』の `timeouts.commandSec`）
 test_file: tests/integration/lib/check-config.test.ts
 tags:
   - name: action:点検

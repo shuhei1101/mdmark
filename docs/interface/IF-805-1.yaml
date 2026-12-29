@@ -53,7 +53,7 @@ constraints:
   - item: キャッシュの削除
     constraint: push した commit で変わった `dist/` のファイル（`git diff --name-only HEAD~1 HEAD -- dist`）ごとに `{purge_url_prefix}{ref}/{ファイル}` を `curl` で GET する。応答が 200 でないか、JSON のそのファイルの `throttled` が `true` のファイルが 1 つでもあれば、全てのファイルを要求した後に失敗にし、削除できなかったファイルを失敗の通知の本文に含める
     decided_by: API-472-2#endpoints[GET /gh/{user}/{repo}@{version}/{file}（キャッシュの削除）]
-    notes: 1 回の要求のタイムアウトは `curl --max-time 60`（外部の応答の下限値）。再試行はしない（失敗の Issue を受けて手動で起動し直す）。1 回の実行は 1 つのファイルを 1 回だけ削除し、`throttled` は数秒の間に 3 回以上削除したときに出るため（外部 API『jsDelivr』の動作確認）、続けて 2 回マージしても失敗にならない。`throttled` のときは削除していないため失敗にする
+    notes: 1 回の要求のタイムアウトは `curl --max-time 60`。この workflow の実測（2026-11-25〜12-28 の 112 回の実行で削除した 1,195 件）は最大 4.2 秒・p99.9 1.6 秒で、p99.9 の 3 倍が外部の応答の下限値 60 秒を下回るため、下限値にする。再試行はしない（失敗の Issue を受けて手動で起動し直す）。1 回の実行は 1 つのファイルを 1 回だけ削除し、`throttled` は数秒の間に 3 回以上削除したときに出るため（外部 API『jsDelivr』の動作確認）、続けて 2 回マージしても失敗にならない。`throttled` のときは削除していないため失敗にする
   - item: 失敗の通知
     constraint: 'ビルド・push・キャッシュの削除・npm への公開のどれかが失敗したら（`if: failure()`）、`gh issue list --state open --label {failure_label}` でタイトルが `develop の配布物の再作成が失敗した（{ref}）` と一致する Issue を探す。無ければそのタイトルと `failure_label` で起票し、あればその Issue へコメントする。本文は失敗した実行の URL・元の commit の短縮 SHA・失敗した step の名前と、キャッシュの削除が失敗したときは削除できなかったファイルを持つ'
     notes: 同じ失敗の見分け方は、ラベルと固定のタイトルで open の Issue を 1 件にまとめる方法（要件の未確定の推奨案 A）。失敗の種類で分けず、対応する人は open の Issue のコメントで履歴を確認する
