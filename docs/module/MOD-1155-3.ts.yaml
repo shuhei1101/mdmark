@@ -1,0 +1,73 @@
+id: MOD-1155-3
+visibility: internal
+title: ライブラリ本体 / ビルド / fake-purge-server.ts
+lead: workflow の job の中で起動する、キャッシュの削除の代役の応答を受け持ち、キャッシュの削除の E2E の代役を変える際に参照する。
+functions:
+  - name: createFakePurgeServer
+    title: キャッシュの削除の代役を作る
+    kind: 関数
+    container: scripts/fake-purge-server.ts
+    usecase: developの配布物を再作成する
+    scope: public
+    summary: '`GET {パス}` を受ける HTTP サーバーを作る。`flaky` はパスごとに 1 回目のみ 503、2 回目から削除の成功、`reject` は常に 503 を返却する'
+    description: 成功の応答は、本物の jsDelivr と同じ `id`・`status`（`finished`）・`timestamp`・`paths` を持つ JSON で、`paths` のキーは要求のパス、値の `throttled` は `false` にする。`GET /` は起動の確認用で、種類によらず 200 を返却し、回数に数えない
+    args:
+      - name: options
+        type: '{ mode: "flaky" | "reject" }'
+        required: true
+        description: 応答の種類
+    returns:
+      type: Server
+      description: 待ち受けを始めていない `node:http` のサーバー
+    unit_tests:
+      - name: test_fake_purge_server_when_flaky
+        case: 正常
+        summary: パスごとに 2 回目から成功する
+        condition: '`flaky` で、`GET /` の後に、2 つのパスを 2 回ずつ GET'
+        mock: 127.0.0.1 の空きポート
+        expected: '`GET /` が 200。どちらのパスも 1 回目が 503、2 回目が 200 で、`paths` のそのパスの `throttled` が `false`'
+      - name: test_fake_purge_server_when_reject
+        case: 異常
+        summary: 常に失敗する
+        condition: '`reject` で同じパスを 3 回 GET'
+        mock: 同上
+        expected: 3 回とも 503
+    refs:
+      - to: API-472-2
+        item: endpoints[GET /gh/{user}/{repo}@{version}/{file}（キャッシュの削除）]
+        type: references
+        when: 関数 `createFakePurgeServer` を変える際に、外部 API『jsDelivr』のエンドポイントの応答の形式に一致するかを確認する。
+      - to: IF-805-1
+        item: constraints[キャッシュの削除の代役の応答]
+        type: requires
+        when: 関数 `createFakePurgeServer` を変える際に、インターフェース定義『developの配布物を再作成する』の制約「キャッシュの削除の代役の応答」を守っているかを確認する。
+  - name: main
+    title: キャッシュの削除の代役をコマンドで起動する
+    kind: 関数
+    container: scripts/fake-purge-server.ts
+    usecase: developの配布物を再作成する
+    scope: internal
+    summary: ファイルの末尾で `import.meta.main` が `true` の場合のみ実行する。`--mode --port` を受け取り、127.0.0.1 の `port` で待ち受ける
+    args:
+      - name: argv
+        type: readonly string[]
+        required: true
+        description: '`process.argv.slice(2)`'
+    returns:
+      type: void
+      description: なし
+    callees:
+      - '#functions[createFakePurgeServer]'
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `createFakePurgeServer` | 代役・stub・createServer・fake | `scripts/fake-npm-registry.ts` の `createFakeRegistry` | 別に新規作成する。代役にする相手と入出力が違い、種類の切り替えの引数が増えるため、まとめない |
+tags:
+  - name: topic:ci
+  - name: tool:jsdelivr
+  - name: topic:キャッシュ
+    main: true
+  - name: topic:配布物
+test_files:
+  - tests/unit/scripts/fake-purge-server.test.ts

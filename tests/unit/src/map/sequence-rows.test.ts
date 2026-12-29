@@ -76,7 +76,12 @@ test("test_sequence_rows_when_reordered", async () => {
 });
 
 /** Mermaid を読み取り、全体の行を返却する */
-const rowsOf = async (source: string) => {
+const rowsOf = async (
+  ...[source, participantLines]: [
+    source: string,
+    participantLines?: Record<string, number>,
+  ]
+) => {
   const { sequenceRows } = await loadRows();
   const { parseSequence } = await loadSequence();
   const sequence = parseSequence(source);
@@ -87,6 +92,7 @@ const rowsOf = async (source: string) => {
       collapsed: [],
       entered: undefined,
     },
+    ...(participantLines === undefined ? {} : { participantLines }),
   });
   return { sequence, ...result };
 };
@@ -97,12 +103,24 @@ test("test_sequence_rows_when_head_lines", async () => {
   const broken = await rowsOf(
     "sequenceDiagram\n  participant a as 画面\n  participant b as 一<br>二<br>三\n  a->>b: 送る\n",
   );
-  const long = await rowsOf(
-    "sequenceDiagram\n  participant a as 改行を持たない長い名前の参加者\n  a->>a: 送る\n",
+  const short = await rowsOf(
+    "sequenceDiagram\n  participant a as 画面\n  a->>a: 送る\n",
   );
   // 検証
   expect(broken.headRows).toBe(2);
-  expect(long.headRows).toBe(0);
+  expect(short.headRows).toBe(0);
+});
+
+// 改行を持たない長い名前（正常系）
+test("test_sequence_rows_when_long_participant", async () => {
+  // 準備: 13px の全角 16 文字は 208px で、107px の幅では 2 行
+  const source = `sequenceDiagram\n  participant a as 画面\n  participant b as ${"名".repeat(16)}\n  a->>b: 送る\n`;
+  // 実行
+  const estimated = await rowsOf(source);
+  const measured = await rowsOf(source, { b: 3 });
+  // 検証
+  expect(estimated.headRows).toBe(1);
+  expect(measured.headRows).toBe(2);
 });
 
 // 1 行の文字のみの図（正常系）
@@ -116,7 +134,7 @@ test("test_sequence_row_tops", async () => {
     rows: shown,
     firstY: 116,
     rowH: 52,
-    noteWidthOf: () => 200,
+    noteLinesOf: () => 1,
   });
   // 検証
   expect(tops).toEqual(shown.map((...[, index]) => 116 + index * 52));
@@ -146,7 +164,7 @@ test("test_sequence_row_tops_when_line_breaks", async () => {
     rows: shown,
     firstY: 116,
     rowH: 52,
-    noteWidthOf: () => 200,
+    noteLinesOf: () => 2,
   });
   // 検証
   const steps = tops.slice(1).map((...[top, index]) => ({
@@ -166,4 +184,43 @@ test("test_sequence_row_tops_when_line_breaks", async () => {
     { kind: "section", step: 52 },
     { kind: "message", step: 52 + 18 },
   ]);
+});
+
+// 改行を持たない長いノート（正常系）
+test("test_sequence_row_tops_when_long_note", async () => {
+  // 準備
+  const { sequenceRowTops } = await loadRows();
+  const { sequence, rows: shown } = await rowsOf(
+    "sequenceDiagram\n  a->>b: 一\n  Note over a,b: 長いノート\n  a->>b: 二\n",
+  );
+  // 実行
+  const topsWith = (lines: number) =>
+    sequenceRowTops({
+      sequence,
+      rows: shown,
+      firstY: 116,
+      rowH: 52,
+      noteLinesOf: () => lines,
+    });
+  const tops = topsWith(3);
+  // 検証
+  const at = shown.findIndex((row) => row.kind === "note");
+  expect(tops.slice(0, at + 1)).toEqual(topsWith(1).slice(0, at + 1));
+  expect((tops[at + 1] ?? 0) - (tops[at] ?? 0)).toBe(52 + 36);
+});
+
+// ノートの見積もりと測った行の数（正常系）
+test("test_note_line_count", async () => {
+  // 準備
+  const { noteLineCount } = await loadRows();
+  const count = ({ text, drawn }: { text: string; drawn?: number }) =>
+    noteLineCount({
+      note: { of: ["a"], placement: "over", text, after: 0 },
+      width: 100,
+      drawn,
+    });
+  // 実行・検証
+  expect(count({ text: "短い" })).toBe(1);
+  expect(count({ text: "長".repeat(20) })).toBeGreaterThanOrEqual(2);
+  expect(count({ text: "長".repeat(20), drawn: 4 })).toBe(4);
 });

@@ -17,11 +17,15 @@ on:
         type: string
         required: false
         default: 確認:task-planner
-      purge_url_prefix:
-        description: キャッシュの削除の URL の頭。{頭}{ref}/{ファイル} を要求する
-        type: string
+      test_purge:
+        description: キャッシュの削除の要求先（none は本物の jsDelivr。flaky・reject は job の中で起動する代役の応答）
         required: false
-        default: https://purge.jsdelivr.net/gh/shuhei1101/mdmark@
+        type: choice
+        options:
+          - none
+          - flaky
+          - reject
+        default: none
       test_registry:
         description: npm の公開先。none は本物の npm、accept・reject は job の中で起動するテスト用の registry（公開を受け付ける・全て拒否する）
         type: choice
@@ -52,7 +56,7 @@ jobs:
     env:
       REF: ${{ inputs.ref || 'develop' }}
       FAILURE_LABEL: ${{ inputs.failure_label || '確認:task-planner' }}
-      PURGE_URL_PREFIX: ${{ inputs.purge_url_prefix || 'https://purge.jsdelivr.net/gh/shuhei1101/mdmark@' }}
+      TEST_PURGE: ${{ inputs.test_purge || 'none' }}
       TEST_REGISTRY: ${{ inputs.test_registry || 'none' }}
     steps:
       # 移行の手順の点検が最新のバージョンのタグと比べるため、タグも取得する
@@ -88,6 +92,23 @@ jobs:
           done
           printf '//127.0.0.1:%s/:_authToken=dummy\n' "$port" > "$RUNNER_TEMP/test-registry.npmrc"
           echo "TEST_REGISTRY_URL=http://127.0.0.1:${port}/" >> "$GITHUB_ENV"
+      # 要求先が代役の場合のみ起動する。テスト用の registry とポートを分ける
+      - name: キャッシュの削除の代役を起動する
+        id: test_purge
+        if: env.TEST_PURGE != 'none'
+        run: |
+          port=4874
+          nohup node scripts/fake-purge-server.ts --mode "$TEST_PURGE" --port "$port" > "$RUNNER_TEMP/fake-purge-server.log" 2>&1 &
+          # 照会 1 回は 10 秒、全体は 30 秒で打ち切る
+          deadline=$((SECONDS + 30))
+          until curl -sf --max-time 10 "http://127.0.0.1:${port}/" > /dev/null; do
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "キャッシュの削除の代役が 30 秒以内に応答しません" >&2
+              exit 1
+            fi
+            sleep 1
+          done
+          echo "PURGE_URL_PREFIX=http://127.0.0.1:${port}/gh/shuhei1101/mdmark@" >> "$GITHUB_ENV"
       # 埋めるバージョンは version.ini の値に +develop.{ビルドの元の commit の短縮 SHA} を添えたもの
       - name: 配布物をビルドする
         id: build
@@ -96,6 +117,9 @@ jobs:
       - name: 差分があれば commit して push する
         id: commit
         run: |
+          # 生成物を commit する前の SHA を、失敗の Issue にも記載する
+          source_sha=$(git rev-parse --short=7 HEAD)
+          echo "source_sha=${source_sha}" >> "$GITHUB_OUTPUT"
           git add --all dist plugin mdmark-style migrations
           if git diff --cached --quiet; then
             echo "配布物に差分がありません"
@@ -104,33 +128,23 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "develop の配布物を再作成する（$(git rev-parse --short=7 HEAD)）"
+          git commit -m "develop の配布物を再作成する（${source_sha}）"
           git push origin "HEAD:${REF}"
           echo "pushed=true" >> "$GITHUB_OUTPUT"
       # 削除できなかったファイルを failed-purges.txt に残し、全てのファイルを要求した後に失敗にする
       - name: キャッシュを削除する
         id: purge
+        shell: bash
         if: steps.commit.outputs.pushed == 'true'
         run: |
-          : > failed-purges.txt
-          for file in $(git diff --name-only HEAD~1 HEAD -- dist); do
-            response=$(curl -s --max-time 60 -w '\n%{http_code}' "${PURGE_URL_PREFIX}${REF}/${file}" || printf '\n000')
-            code=$(printf '%s' "$response" | tail -n 1)
-            throttled=$(printf '%s' "$response" | sed '$d' | jq -r '[.paths[]?.throttled] | any' 2>/dev/null || echo true)
-            echo "${file}: HTTP ${code} throttled=${throttled}"
-            if [ "$code" != "200" ] || [ "$throttled" != "false" ]; then
-              echo "$file" >> failed-purges.txt
-            fi
-          done
-          if [ -s failed-purges.txt ]; then
-            exit 1
-          fi
-      # 本物の npm へは develop のみを公開し、テスト用のブランチは test_registry を指定した場合のみ公開する
+          git diff --name-only HEAD~1 HEAD -- dist \
+            | node scripts/purge-cache.ts --ref "$REF" --failed failed-purges.txt ${PURGE_URL_PREFIX:+--url-prefix "$PURGE_URL_PREFIX"}
+      # 本物の npm へは develop のみを公開し、テスト用のブランチは test_registry を指定した場合のみ公開する。キャッシュの削除の失敗の後も公開する
       - name: npm へ公開する
         id: publish
         # prepare の失敗を tee が隠さないよう、pipefail が有効な bash で実行する
         shell: bash
-        if: success() && (env.TEST_REGISTRY != 'none' || env.REF == 'develop')
+        if: ${{ !cancelled() && steps.commit.outcome == 'success' && (env.TEST_REGISTRY != 'none' || env.REF == 'develop') }}
         env:
           NODE_AUTH_TOKEN: ${{ (inputs.test_registry || 'none') == 'none' && secrets.NPM_TOKEN || '' }}
         run: |
@@ -162,7 +176,7 @@ jobs:
       # 公開したバージョンが registry の照会に現れてから、サイトの読み込み先をそのバージョンにした commit を別に push する
       - name: サイトの読み込み先を書き換える
         id: site_version
-        if: success() && steps.publish.outcome == 'success'
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         env:
           VERSION: ${{ steps.publish.outputs.version }}
           REGISTRY: ${{ steps.publish.outputs.registry }}
@@ -185,17 +199,14 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           STEPS_JSON: ${{ toJSON(steps) }}
+          SOURCE_SHA: ${{ steps.commit.outputs.source_sha }}
         run: |
           title="develop の配布物の再作成が失敗した（${REF}）"
-          # 元の commit: 生成物を push した後は 1 つ前、それ以外は今の HEAD。ref を取得できなかったときは不明
-          if [ "${{ steps.commit.outputs.pushed }}" = "true" ]; then
-            source_sha=$(git rev-parse --short=7 HEAD~1 2>/dev/null || echo 不明)
-          else
-            source_sha=$(git rev-parse --short=7 HEAD 2>/dev/null || echo 不明)
-          fi
+          # 元の commit: 生成物を commit する前に記録した値。その step の前に失敗したときは今の HEAD、ref を取得できなかったときは不明
+          source_sha=${SOURCE_SHA:-$(git rev-parse --short=7 HEAD 2>/dev/null || echo 不明)}
           # steps は id を持つ step だけを持つため、id から step の名前へ対応させる
           failed_steps=$(printf '%s' "$STEPS_JSON" | jq -r '
-            {checkout: "ref を取得する", setup_node: "Node を入れる", install: "依存を入れる", test_registry: "テスト用の registry を起動する", build: "配布物をビルドする", commit: "差分があれば commit して push する", purge: "キャッシュを削除する", publish: "npm へ公開する", site_version: "サイトの読み込み先を書き換える"} as $names
+            {checkout: "ref を取得する", setup_node: "Node を入れる", install: "依存を入れる", test_registry: "テスト用の registry を起動する", test_purge: "キャッシュの削除の代役を起動する", build: "配布物をビルドする", commit: "差分があれば commit して push する", purge: "キャッシュを削除する", publish: "npm へ公開する", site_version: "サイトの読み込み先を書き換える"} as $names
             | to_entries[] | select(.value.outcome == "failure") | ($names[.key] // .key)' | paste -sd ',' -)
           {
             echo "- 失敗した実行: ${RUN_URL}"

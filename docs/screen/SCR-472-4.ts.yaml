@@ -809,7 +809,7 @@ elements:
       - name: default
         value: docs/component/CMP-472-4.ts#
     position: 描く先の要素
-    description: map の範囲の `sequenceDiagram` を全ての記法で描いたシーケンス図。図の枠の下に要素「map の案内の帯」を再生として配置する
+    description: map の範囲の `sequenceDiagram` を全ての記法で描いたシーケンス図。収まらない参加者の名前とノートは折り返して全文を描き、行数に合わせて行の位置を下げる。図の枠の下に要素「map の案内の帯」を再生として配置する
     visible_when: '`map` がオンで、map の範囲に `sequenceDiagram` の mermaid のブロックがあるか、map の範囲の外にその種類の言語 `mermaid` のコードブロックがあり、front matter の `config`・`%%{` の設定の行を持たず、map の図から mermaid の図に戻さないとき'
     action: 要素「map の構成図」と同じ図の枠の操作に加え、ブロックのタブの山形で開閉し、タブの名前で中だけを描く。参加者を押して選び、ドラッグか Alt + 左右の矢印キーで並べ替える。参加者の行は、表示する枠の中を縦に動かしたときは表示する枠の上端に、文書をスクロールして表示する枠の上端が画面の外へ出たときは画面の上端に留まる
     refs:
@@ -829,6 +829,13 @@ elements:
         item: constraints[シーケンス図の参加者の行を留める]
         type: references
         when: インターフェース定義『文書を描く』の制約「シーケンス図の参加者の行を留める」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の長い文字の折り返し]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の長い文字の折り返し」を変えるときに、この要素の外観と挙動を突き合わせる。
+    overflow:
+      type: wrap
+      unbounded: true
   - name: map の ER 図
     id: map-er
     kind: image
@@ -852,7 +859,7 @@ elements:
       - name: default
         value: docs/component/CMP-531-1.ts#（`collapsed`・`entered`・`selected` は文書のキーの状態（`documentKey` を指定した場合）とクエリ文字列 `map-{図の番号}` の状態）
     position: 描く先の要素
-    description: map の範囲の `erDiagram` を、列の行を持つテーブルのノードと、分類・`subgraph` のグループにして自動配置した ER 図。補足に `walkthroughs` があれば、図の枠の下に要素「map の案内の帯」を配置する
+    description: map の範囲の `erDiagram` を、列の行を持つテーブルのノードと、分類・`subgraph` のグループにして自動配置した ER 図。収まらないテーブル名は折り返して全文を描く。補足に `walkthroughs` があれば、図の枠の下に要素「map の案内の帯」を配置する
     visible_when: '`map` がオンで、map の範囲に `erDiagram` の mermaid のブロックがあるか、map の範囲の外にその種類の言語 `mermaid` のコードブロックがあり、front matter の `config`・`%%{` の設定の行を持たず、map の図から mermaid の図に戻さないとき'
     action: 要素「map の構成図」と同じ図の枠の操作に加え、テーブルの開閉のボタンで列を開閉する。2 つのテーブルを押すと経路を残し、行が増える旨のマーカーにフォーカスすると説明を出す
     refs:
@@ -872,6 +879,13 @@ elements:
         item: constraints[範囲の外の map の図に付く操作]
         type: references
         when: インターフェース定義『文書を描く』の制約「範囲の外の map の図に付く操作」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の長い文字の折り返し]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の長い文字の折り返し」を変えるときに、この要素の外観と挙動を突き合わせる。
+    overflow:
+      type: wrap
+      unbounded: true
   - name: map の状態遷移図
     id: map-state
     kind: image
@@ -938,9 +952,9 @@ elements:
       - name: default
         value: docs/component/CMP-596-1.ts#（`collapsed`・`entered`・`selected` は文書のキーの状態（`documentKey` を指定した場合）とクエリ文字列 `map-{図の番号}` の状態）
     position: 描く先の要素
-    description: map の範囲の `classDiagram` を、属性とメソッドの区画を持つクラスのノードと namespace のグループにして自動配置したクラス図。補足に `walkthroughs` があれば、図の枠の下に要素「map の案内の帯」を配置する
+    description: map の範囲の `classDiagram` を、属性とメソッドの区画を持つクラスのノードと namespace のグループにして自動配置したクラス図。収まらないクラスの名前は折り返して全文を描き、名前の右上の種類のラベルは 1 行で省略する。補足に `walkthroughs` があれば、図の枠の下に要素「map の案内の帯」を配置する
     visible_when: '`map` がオンで、map の範囲に `classDiagram` の mermaid のブロックがあるか、map の範囲の外にその種類の言語 `mermaid` のコードブロックがあり、front matter の `config`・`%%{` の設定の行を持たず、map の図から mermaid の図に戻さないとき'
-    action: 要素「map の構成図」と同じ図の枠の操作に加え、クラスの開閉のボタンでメンバーを開閉する。2 つのクラスを押すと経路を残し、メンバーの説明のボタンにフォーカスすると説明を出す
+    action: 要素「map の構成図」と同じ図の枠の操作に加え、クラスの開閉のボタンでメンバーを開閉する。2 つのクラスを押すと経路を残し、メンバーの説明のボタンにフォーカスすると説明を出す。省略した種類のラベルは、ポインターを乗せる・Tab で移る・タップで全文のツールチップを出し、クラスを選ばず、リンク先も開かない
     refs:
       - to: IF-472-35
         item: constraints[map の図]
@@ -958,6 +972,13 @@ elements:
         item: constraints[範囲の外の map の図に付く操作]
         type: references
         when: インターフェース定義『文書を描く』の制約「範囲の外の map の図に付く操作」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の長い文字の折り返し]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の長い文字の折り返し」を変えるときに、この要素の外観と挙動を突き合わせる。
+    overflow:
+      type: wrap
+      unbounded: true
   - name: map のアーキテクチャ図
     id: map-architecture
     kind: image
@@ -2828,7 +2849,7 @@ elements:
       - name: default
         value: docs/component/CMP-653-1.ts#（`collapsed`・`entered`・`selected` は文書のキーの状態（`documentKey` を指定した場合）とクエリ文字列 `map-{図の番号}` の状態。section のキーは名前で、同じ名前の section だけ `s{番号}`）
     position: 描く先の要素
-    description: map の範囲と範囲の外の `gantt`・`timeline`・`gitGraph`・`journey`・`block-beta` を、日付の軸・記載順の軸・`columns` の格子に沿って配置した図。Git グラフの、補足の `notes` で説明か注記を持つブランチは、ブランチ名の右の外側に説明のマーカーを配置する。収まらないブランチ名・タグ・見出し・閉じた項目の名前は省略する（収め方は部品設計『mapの軸と格子の配置の図』）。ガントチャート・タイムライン・Git グラフ・ジャーニーは、図の枠の下に要素「map の案内の帯」を配置する（補足に `walkthroughs` が無ければ再生）
+    description: map の範囲と範囲の外の `gantt`・`timeline`・`gitGraph`・`journey`・`block-beta` を、日付の軸・記載順の軸・`columns` の格子に沿って配置した図。Git グラフの、補足の `notes` で説明か注記を持つブランチは、ブランチ名の右の外側に説明のマーカーを配置する。収まらない期間・出来事・ブロックの名前・commit の丸の下の文字・タスク名は折り返して全文を描き、収まらないブランチ名・タグ・見出し・閉じた項目の名前は省略する（収め方は部品設計『mapの軸と格子の配置の図』）。ガントチャート・タイムライン・Git グラフ・ジャーニーは、図の枠の下に要素「map の案内の帯」を配置する（補足に `walkthroughs` が無ければ再生）
     visible_when: '`map` がオンで、map の範囲に 5 種類の mermaid のブロックがあるとき。範囲の外の 5 種類のコードブロックも同じ'
     action: 要素「map の構成図」と同じ図の枠の操作に加え、section と入れ子のブロックを持ち手のボタンで開閉し、中へ入る。項目を押すと種類ごとのつながりを残す。項目はドラッグで動かない。ブランチの説明のマーカーは、ポインターを乗せる・Tab で移る・タップで説明と注記のツールチップを出し、ブランチを選ばない。省略したブランチ名・タグ・見出し・閉じた項目の名前は、ポインターを乗せる・Tab で移る・タップで全文のツールチップを出す
     refs:
@@ -2856,6 +2877,13 @@ elements:
         item: constraints[map の Git グラフ]
         type: references
         when: インターフェース定義『文書を描く』の制約「map の Git グラフ」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の長い文字の折り返し]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の長い文字の折り返し」を変えるときに、この要素の外観と挙動を突き合わせる。
+    overflow:
+      type: wrap
+      unbounded: true
   - name: Markdown でコピーのボタン
     id: markdown-copy
     kind: button

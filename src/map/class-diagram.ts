@@ -6,7 +6,6 @@ import {
 import { defined } from "../shared/narrow.logic.ts";
 import type { Flowchart, FlowEdge, FlowGroup, FlowNode } from "./flowchart.ts";
 import {
-  brokenLineCount,
   LABEL_METRICS,
   leafHeight,
   MAP_LAYOUT,
@@ -14,6 +13,7 @@ import {
   type MeasureText,
   splitLines,
   textWidth,
+  wrappedLineCount,
 } from "./layout.ts";
 import {
   MAP_CLASS,
@@ -633,29 +633,42 @@ export const classToFlowchart = (diagram: ClassDiagram): Flowchart => {
   };
 };
 
-/** 名前の行の幅（測った名前の幅に、構成図のノードと同じ左右の余白と枠線を加えた幅） */
-const nameWidth = ({
-  name,
-  measureText,
+/** 名前の行のうち、開閉のボタンとノードの右の余白の幅 */
+const CLASS_NAME_ASIDE = 34;
+
+/** 名前と種類のラベルの間 */
+const CLASS_LABEL_GAP = 8;
+
+/** 名前の行のうち、名前の文字に使用できない幅（左の余白・開閉のボタンの分・種類のラベル・間・左右の枠線） */
+const classNameInset = ({
+  item,
+  measureLabel,
 }: {
-  name: string;
-  measureText: MeasureText;
+  item: ClassItem;
+  measureLabel: MeasureText;
 }): number => {
-  const { padX, padRight, border } = LABEL_METRICS;
-  return (
-    textWidth({ text: name, measure: measureText }) +
-    padX +
-    padRight +
-    border * 2
+  const { padX, border } = LABEL_METRICS;
+  const label =
+    item.annotation === undefined
+      ? MAP_CLASS_KINDS[
+          item.interface === true ? "mdmark-class-interface" : "mdmark-class"
+        ].label
+      : `«${item.annotation}»`;
+  const labelWidth = Math.min(
+    MAP_CLASS.annotationMax,
+    Math.ceil(measureLabel(label)),
   );
+  return padX + CLASS_NAME_ASIDE + labelWidth + CLASS_LABEL_GAP + border * 2;
 };
 
-/** クラスの幅（補足の幅、無ければ名前とメンバーの行が 1 行に収まる幅を `MAP_CLASS.width` から `maxWidth` の間で） */
+/** クラスの幅（補足の幅、無ければ名前と種類のラベルの並びとメンバーの行が 1 行に収まる幅を `MAP_CLASS.width` から `maxWidth` の間で） */
 const classWidth = ({
   item,
+  nameInset,
   view,
 }: {
   item: ClassItem;
+  nameInset: number;
   view: {
     widths: Record<string, number>;
     maxWidth: number;
@@ -665,7 +678,8 @@ const classWidth = ({
   const given = view.widths[item.id];
   if (given !== undefined) return given;
   const needed = Math.max(
-    nameWidth({ name: classLabelOf(item), measureText: view.measureText }),
+    textWidth({ text: classLabelOf(item), measure: view.measureText }) +
+      nameInset,
     ...item.members.map(
       (member) => mapClassTextWidth(member.text) + MAP_CLASS.memberInset,
     ),
@@ -679,27 +693,6 @@ const classWidth = ({
 /** 改行で分けた行のうち、最も長い行の文字の数 */
 const longestLine = (text: string): number =>
   Math.max(...text.split("\n").map((line) => line.length));
-
-/** 名前の行のうち、開閉のボタンとノードの右の余白の幅 */
-const CLASS_NAME_ASIDE = 34;
-
-/** クラスの名前の行の高さ（名前をクラスの幅で折り返した行の数で決める） */
-const classHeadHeight = ({
-  item,
-  name,
-}: {
-  item: ClassItem;
-  name: { width: number; measureText: MeasureText };
-}): number => {
-  const { padX, border } = LABEL_METRICS;
-  return mapNameRowHeight(
-    brokenLineCount({
-      text: classLabelOf(item),
-      width: name.width - padX - CLASS_NAME_ASIDE - border * 2,
-      measure: name.measureText,
-    }),
-  );
-};
 
 /** ラベルを持つ関係がつながるクラスの左右に空ける幅（ラベルと前後の空きが、要素の間と両側の空きに収まる幅） */
 const labelAsides = (diagram: ClassDiagram): Map<string, number> => {
@@ -754,6 +747,10 @@ export const classPartInputs = ({
     maxWidth: number;
     /** クラスの名前とノートの文の 1 行の幅を測る関数（layoutMap の measureText と同じ） */
     measureText: MeasureText;
+    /** 種類のラベルの 1 行の幅を測る関数 */
+    measureLabel: MeasureText;
+    /** 描いて測った、クラスの ID ごとの名前の行の数（無いクラスは見積もる） */
+    nameLines?: Readonly<Record<string, number>>;
   };
 }): {
   classes: MapClassNode[];
@@ -763,17 +760,23 @@ export const classPartInputs = ({
   const overrides: Record<string, MapOverride> = {};
   const asides = labelAsides(diagram);
   const classes: MapClassNode[] = diagram.classes.map((item) => {
-    const width = classWidth({ item, view });
+    const nameInset = classNameInset({ item, measureLabel: view.measureLabel });
+    const width = classWidth({ item, nameInset, view });
     // メンバーごとの、クラスの幅で折り返した行の数
     const members = item.members.map((member) => ({
       ...member,
       lines: mapClassMemberLines({ text: member.text, width }),
     }));
     const aside = asides.get(item.id) ?? 0;
-    const head = classHeadHeight({
-      item,
-      name: { width, measureText: view.measureText },
+    // 補足の幅が狭くても、1 文字は入る幅にする
+    const nameWidth = Math.max(width - nameInset, LABEL_METRICS.nameSize);
+    const nameLines = wrappedLineCount({
+      text: classLabelOf(item),
+      width: nameWidth,
+      measure: view.measureText,
+      drawn: view.nameLines?.[item.id],
     });
+    const head = mapNameRowHeight(nameLines);
     overrides[item.id] = {
       size: mapClassNodeSize({
         width,
@@ -783,7 +786,14 @@ export const classPartInputs = ({
       }),
       ...(aside > 0 ? { aside } : {}),
     };
-    return { id: item.id, annotation: item.annotation, head, members };
+    return {
+      id: item.id,
+      annotation: item.annotation,
+      head,
+      nameWidth,
+      nameLines,
+      members,
+    };
   });
   // 閉じた namespace のノードは、タイトルと「クラス {数} 件」が収まる大きさにする
   for (const space of diagram.namespaces)

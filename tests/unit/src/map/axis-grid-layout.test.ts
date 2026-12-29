@@ -25,6 +25,7 @@ const layOut = async ({
   collapsed,
   selected,
   titleLines,
+  itemLines,
   branchColors,
 }: {
   kind: "gantt" | "timeline" | "gitGraph" | "journey" | "block";
@@ -33,6 +34,7 @@ const layOut = async ({
   collapsed?: string[];
   selected?: { kind: "item" | "branch" | "actor"; key: string };
   titleLines?: Record<string, 1 | 2>;
+  itemLines?: Record<string, number>;
   branchColors?: Record<string, string>;
 }) => {
   const { parseAxisGrid } = await loadAxisGrid();
@@ -45,6 +47,7 @@ const layOut = async ({
     today: "2026-11-12",
     selected,
     ...(titleLines === undefined ? {} : { titleLines }),
+    ...(itemLines === undefined ? {} : { itemLines }),
     ...(branchColors === undefined ? {} : { branchColors }),
   });
   const keyOf = (label: string) =>
@@ -407,4 +410,72 @@ test("test_layout_axis_grid_when_branch_color", async () => {
       key === "color" ? undefined : value,
     );
   expect(withoutColors(colored.layout)).toBe(withoutColors(plain.layout));
+});
+
+// 描いて測った行の数（正常系）
+test("test_layout_axis_grid_when_item_lines", async () => {
+  // 準備
+  const long = "長".repeat(30);
+  const cases = [
+    {
+      kind: "timeline",
+      source: (name: string) => `timeline\n  期間 : ${name} : 次\n`,
+    },
+    {
+      kind: "gitGraph",
+      source: (name: string) =>
+        `gitGraph\n  commit id: "${name}"\n  branch feat\n  commit id: "次"\n`,
+    },
+    {
+      kind: "journey",
+      source: (name: string) => `journey\n  ${name}: 3: 人\n  次: 3: 人\n`,
+    },
+    {
+      kind: "block",
+      source: (name: string) =>
+        `block-beta\n  columns 1\n  a["${name}"]\n  b["次"]\n`,
+    },
+  ] as const;
+  // 実行
+  const measured = await Promise.all(
+    cases.map(async ({ kind, source }) => {
+      const first = await layOut({ kind, source: source(long) });
+      const key = present(first.placed(long)).stateKey;
+      const withLines = (lines: number) =>
+        layOut({ kind, source: source(long), itemLines: { [key]: lines } });
+      const short = await layOut({ kind, source: source("短い") });
+      return {
+        kind,
+        long,
+        three: await withLines(3),
+        one: await withLines(1),
+        short,
+      };
+    }),
+  );
+  // 検証
+  const at = (kind: string) =>
+    present(measured.find((entry) => entry.kind === kind));
+  for (const { three, one, short } of measured) {
+    expect(present(three.placed(long)).lines).toBe(3);
+    const geometry = ({ layout }: typeof one) => ({
+      height: layout.height,
+      items: layout.items.map(({ x, y, width, height, lines }) => ({
+        x,
+        y,
+        width,
+        height,
+        lines,
+      })),
+    });
+    expect(geometry(one)).toEqual(geometry(short));
+  }
+  expect(present(at("timeline").three.placed(long)).height).toBe(17 * 3 + 14);
+  expect(present(at("block").three.placed(long)).height).toBe(17 * 3 + 8);
+  const git = at("gitGraph");
+  expect(
+    present(git.three.placed("次")).y - present(git.one.placed("次")).y,
+  ).toBe(15 * 2);
+  const journey = at("journey");
+  expect(journey.three.layout.height - journey.one.layout.height).toBe(16 * 2);
 });

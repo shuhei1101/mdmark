@@ -1486,16 +1486,28 @@ test("test_layout_map_when_title_lines_measured", async () => {
   expect(defined(measured.nodes[0]).y - defined(estimated.nodes[0]).y).toBe(18);
 });
 
-// 改行の有無と折り返し（正常系）
-test("test_broken_line_count", async () => {
+// 測る前の見積もり（正常系）
+test("test_wrapped_line_count", async () => {
   // 準備
-  const { brokenLineCount } = await loadLayout();
+  const { wrappedLineCount } = await loadLayout();
   const count = (text: string) =>
-    brokenLineCount({ text, width: 50, measure: perChar(10) });
+    wrappedLineCount({ text, width: 50, measure: perChar(10) });
   // 実行・検証
-  expect(count("改行を持たない長い文字")).toBe(1);
+  expect(count("短い")).toBe(1);
+  expect(count("字".repeat(15))).toBe(3);
   expect(count("一つ\n二つ")).toBe(2);
   expect(count("一つ\n幅を超える行")).toBe(3);
+});
+
+// 描いて測った行の数（正常系）
+test("test_wrapped_line_count_when_drawn", async () => {
+  // 準備
+  const { wrappedLineCount } = await loadLayout();
+  const count = (text: string) =>
+    wrappedLineCount({ text, width: 50, measure: perChar(10), drawn: 4 });
+  // 実行・検証
+  expect(count("字".repeat(15))).toBe(4);
+  expect(count("一つ\n二つ")).toBe(2);
 });
 
 /** 幅 168px のグループのタイトルの行の高さ */

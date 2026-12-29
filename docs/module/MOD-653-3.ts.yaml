@@ -45,6 +45,7 @@ functions:
       - MOD-653-1#functions[gitBranchCommits]
       - MOD-472-129#functions[mapHeightRecord]
       - MOD-472-129#functions[applyMapSpec]
+      - MOD-1155-1#functions[measureWrappedLines]
     args:
       - name: params
         type: '{ range: HTMLElement; config: ResolvedConfig; options: { args: MapArgs; today?: () => string } }'
@@ -82,8 +83,9 @@ functions:
          | ボタンの下の見出し | 描いた行の数が `titleLines` と違う | `titleLines` を描いた行の数（2 を上限）にする |
          | ボタンの下の見出し | 中身の高さが表示する高さを 1px より大きく超える | `truncated` に入れる |
          | ブランチ名・タグ・ガントチャートの見出し・閉じた項目の名前 | 中身の幅が表示する幅を超える | `truncated` に入れる |
+         | 期間・出来事・ブロックの名前・commit の下の文字・タスク名（`data-wrap-key`） | `measureWrappedLines` の `used` と `drawn` が違う | `itemLines` を `drawn` にする |
 
-      9. 開閉・中へ入る・外へ戻る操作で、手順 8 の結果を捨てて測り直す。`document.fonts.ready` の解決では、手順 8 で保った文字の範囲の幅と高さを再取得し、1 つでも変わっていれば結果を捨てて再計測する（書体が変わらない文書では再描画しない。`destroy` の後は測らない）。図の幅が 0 の間（閉じた折りたたみの中など）は測らず、`ResizeObserver` で幅が 0 でなくなった時に測る
+      9. 開閉・中へ入る・外へ戻る操作で、手順 8 の結果を捨てて測り直す。`document.fonts.ready` の解決では、手順 8 で保った文字（`data-axis-text` と `data-wrap-key` の要素）の範囲の幅と高さを再取得し、1 つでも変わっていれば結果を捨てて再計測する（書体が変わらない文書では再描画しない。`destroy` の後は測らない）。図の幅が 0 の間（閉じた折りたたみの中など）は測らず、`ResizeObserver` で幅が 0 でなくなった時に測る
       10. 付ける処理は `LayoutSteps` で、図の枠の HTML の書き込み → `attachDiagramSteps` の工程 → `attachBand` の工程 → 再描画（書き込み）→ 手順 8 の計測（読み取り）→ 結果が変わった場合のみ、再配置と再描画の書き込みと `zoomControlOf` の `resizeSteps` の工程（計測からここまでを手順 8 の上限の中で繰り返す）→ `document.fonts.ready` の取得（読み取り）の工程に区切る。読者の操作・書体の読み込み・`ResizeObserver` による再計測は、同じ処理を `runLayoutSteps` で最後まで進める
     unit_tests:
       - name: test_attach_map_axis_grid
@@ -200,6 +202,18 @@ functions:
         condition: モックの `GANTT` の範囲を、空の `Map` の `states` を指定して付ける。リサイズハンドルにフォーカスして `ArrowDown` を 2 回押し、1 つ目の section を閉じ、`destroy` の後に同じ `states` でもう一度付ける。別に、新しい空の `Map` で付ける
         mock: なし（ブラウザ）
         expected: 同じ `states` では、表示する枠の `style.height` が変えた高さと同じで、1 つ目の section が閉じている。新しい `Map` では、表示する枠の高さが最初に開いた直後と同じ
+      - name: test_attach_map_axis_grid_when_long_items
+        case: 正常
+        summary: 改行を持たない長い項目の文字
+        condition: 出来事・ブロックの名前・commit の下の文字・タスク名に、改行の無い長い文字を持つ範囲を 1 つずつ描く
+        mock: なし
+        expected: 長い文字の矩形が項目の枠の中にあり（commit とタスク名は次の行の要素と重ならず）、描いた行の数が `data-wrap-lines` と一致する
+      - name: test_attach_map_axis_grid_when_fonts_ready_rewraps_item
+        case: 正常
+        summary: 書体を読み込み終えた後に行の数が変わる
+        condition: '`document.fonts.ready` を未解決の Promise に差し替えて長い出来事を持つ範囲を描き、文字の大きさを変えてから `ready` を解決する'
+        mock: '`document.fonts.ready`'
+        expected: 出来事の高さが、変えた後の行の数の高さになる
     refs:
       - to: IF-472-35
         item: constraints[map の section の開閉と中へ入る]
@@ -213,6 +227,10 @@ functions:
         item: constraints[map の軸と格子の配置の図の長い文字]
         type: requires
         when: 関数 `attachMapAxisGrid` を変えるときに、インターフェース定義『文書を描く』の制約「map の軸と格子の配置の図の長い文字」を守っているかを確認する。
+      - to: IF-472-35
+        item: constraints[map の長い文字の折り返し]
+        type: requires
+        when: 関数 `attachMapAxisGrid` を変える際に、インターフェース定義『文書を描く』の制約「map の長い文字の折り返し」を守っているかを確認する。
 refs:
   - to: IF-472-35
     item: constraints[map の軸と格子の配置の図の補足]

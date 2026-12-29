@@ -2,13 +2,23 @@ import type { ResolvedConfig } from "../config.ts";
 import { attachDiagramSteps } from "../diagram/diagram.interact.ts";
 import { renderDiagramFrame } from "../diagram/diagram.part.ts";
 import { toSingleLineLabel } from "../shared/label-lines.logic.ts";
-import type { LayoutSteps } from "../shared/layout-steps.logic.ts";
+import {
+  type LayoutSteps,
+  runLayoutSteps,
+} from "../shared/layout-steps.logic.ts";
 import { defined } from "../shared/narrow.logic.ts";
+import { zoomControlOf } from "../shared/zoom.interact.ts";
 import { linkAnnotationOwners, readMapAnnotations } from "./annotations.ts";
 import { attachBand, type BandHandle, createFollow } from "./band.ts";
 import { noteTexts, parseMapData } from "./data.ts";
 import { DRAG_THRESHOLD_PX } from "./drag.ts";
-import { prefersReducedMotion, replaceTips, termsOf } from "./flow-view.ts";
+import {
+  documentFontsReady,
+  prefersReducedMotion,
+  replaceTips,
+  resizeObserverOf,
+  termsOf,
+} from "./flow-view.ts";
 import { attachMapList, sequenceListItems } from "./list.ts";
 import { renderMapSequence } from "./map.part.ts";
 import {
@@ -29,6 +39,7 @@ import {
   readMapState,
   writeMapState,
 } from "./state.ts";
+import { measureWrappedLines } from "./wrapped-lines.ts";
 
 /** 線を指している間だけ薄くした要素の class（離すと外す） */
 const HOVER_DIM_CLASS = "map-hover-dim";
@@ -280,6 +291,32 @@ const addParticipantPackets = ({
   }
 };
 
+/** 図の中身を差し替え、大きさが変わったら倍率の文字を保って合わせる処理 */
+const replaceStageSteps = function* ({
+  figure,
+  html,
+  size,
+}: {
+  figure: HTMLElement;
+  html: string;
+  size: { width: number; height: number };
+}): LayoutSteps<void> {
+  const stage = figure.querySelector<HTMLElement>(
+    ".mdmark-diagram-stage",
+  ) as HTMLElement;
+  const viewport = figure.querySelector<HTMLElement>(
+    ".mdmark-diagram-viewport",
+  );
+  const zoom = viewport ? zoomControlOf(viewport) : undefined;
+  const width = `${String(size.width)}px`;
+  const height = `${String(size.height)}px`;
+  const resized = stage.style.width !== width || stage.style.height !== height;
+  stage.innerHTML = html;
+  stage.style.width = width;
+  stage.style.height = height;
+  if (resized && zoom) yield* zoom.resizeSteps(size);
+};
+
 /** 要素が属する参加者（参加者の箱の中か、ライフラインの判定の線） */
 const participantAt = (node: EventTarget | null): string | undefined => {
   if (!(node instanceof Element)) return undefined;
@@ -321,7 +358,8 @@ export const attachMapSequence = function* ({
     states?: Map<string, Partial<MapState>>;
   };
 }): LayoutSteps<MapSequenceHandle> {
-  const redraw = () => {
+  /** 描き直し、中身の大きさが変わったら倍率の文字を保って合わせる処理 */
+  const drawSteps = function* (): LayoutSteps<void> {
     const { html, tips, rows } = view();
     // 開閉・中だけを描くで再生するメッセージが変わったら、帯の手順を差し替えて再生を止める
     const next = shownMessages(rows);
@@ -331,22 +369,11 @@ export const attachMapSequence = function* ({
       if (current !== undefined) {
         current = undefined;
         onStep?.(undefined);
-        refresh();
+        yield* drawSteps();
         return;
       }
     }
-    const { width, height } = sizeOf(html);
-    const stage = figure.querySelector<HTMLElement>(".mdmark-diagram-stage");
-    const sizer = figure.querySelector<HTMLElement>(".mdmark-diagram-sizer");
-    if (stage) {
-      stage.innerHTML = html;
-      stage.style.width = `${String(width)}px`;
-      stage.style.height = `${String(height)}px`;
-    }
-    if (sizer) {
-      sizer.style.width = `${String(width)}px`;
-      sizer.style.height = `${String(height)}px`;
-    }
+    yield* replaceStageSteps({ figure, html, size: sizeOf(html) });
     replaceTips({ figure, tips });
     linkAnnotationOwners(range);
     for (const item of tools()) {
@@ -355,6 +382,21 @@ export const attachMapSequence = function* ({
       );
       if (button) button.disabled = item.disabled === true;
     }
+  };
+  /** 測っていない参加者の名前とノートの行の数を測り、配置に使用した数と違えば配置し直す処理。文字の幅は行の数で変わらないため、配置し直すのは 1 回になる。図の幅が 0 の間は測らない */
+  const measureSteps = function* (): LayoutSteps<void> {
+    yield "read";
+    hidden = stage.offsetWidth === 0;
+    if (hidden) return;
+    const measured = measureWrappedLines({ stage, known: textLines });
+    for (const { key, drawn } of measured) textLines[key] = drawn;
+    if (measured.every(({ used, drawn }) => used === drawn)) return;
+    yield "write";
+    yield* drawSteps();
+  };
+  const redraw = () => {
+    runLayoutSteps([drawSteps()]);
+    runLayoutSteps([measureSteps()]);
   };
   /** 指している間だけの強調を外す */
   const clearHover = () => {
@@ -440,8 +482,23 @@ export const attachMapSequence = function* ({
   const terms = termsOf(range);
   const notes = noteTexts(data.notes);
   const annotations = readMapAnnotations({ range, notes: data.notes });
+  /** 描いて測った文字の行の数（キーは `data-wrap-key`） */
+  const textLines: Record<string, number> = {};
+  /** 図の幅が 0 で、行の数を測っていないか */
+  let hidden = false;
+  /** ノートの行の数を測ったときの参加者の並び（変わるとノートの幅が変わる） */
+  let measuredOrder = "";
+  /** 測った行の数のうち、キーの頭が `prefix` のものを、頭を除いたキーで返却する */
+  const linesUnder = (prefix: string): Record<string, number> =>
+    Object.fromEntries(
+      Object.entries(textLines)
+        .filter(([key]) => key.startsWith(prefix))
+        .map(([key, lines]) => [key.slice(prefix.length), lines]),
+    );
   const view = () => {
+    const participantLines = linesUnder("participant:");
     const rows = sequenceRows({
+      participantLines,
       sequence,
       view: {
         order: order(),
@@ -450,7 +507,14 @@ export const attachMapSequence = function* ({
           state.entered === undefined ? undefined : Number(state.entered),
       },
     });
+    const shownOrder = JSON.stringify(rows.participants);
+    if (shownOrder !== measuredOrder) {
+      measuredOrder = shownOrder;
+      for (const key of Object.keys(textLines))
+        if (key.startsWith("note:")) Reflect.deleteProperty(textLines, key);
+    }
     const part = renderMapSequence({
+      textLines: { participants: participantLines, notes: linesUnder("note:") },
       packetStyle: config.map.packets,
       sequence,
       rows: rows.rows,
@@ -516,6 +580,9 @@ export const attachMapSequence = function* ({
   });
   linkAnnotationOwners(range);
   const figure = range.querySelector<HTMLElement>("figure") as HTMLElement;
+  const stage = figure.querySelector<HTMLElement>(
+    ".mdmark-diagram-stage",
+  ) as HTMLElement;
   const follower = createFollow({
     figure,
     reducedMotion: prefersReducedMotion(),
@@ -862,11 +929,28 @@ export const attachMapSequence = function* ({
       },
     });
   }
+  yield* measureSteps();
+  // 閉じた折りたたみの中など、幅が 0 だった図は、表示された時に測る
+  const observer = resizeObserverOf(() => {
+    if (hidden) runLayoutSteps([measureSteps()]);
+  });
+  observer?.observe(stage);
+  yield "read";
+  let destroyed = false;
+  // 書体を読み込み終えたら行の数を測り直し、変わった図のみを、次のフレームを待たずに配置し直す
+  void documentFontsReady()?.then(() => {
+    if (destroyed) return;
+    for (const key of Object.keys(textLines))
+      Reflect.deleteProperty(textLines, key);
+    runLayoutSteps([measureSteps()]);
+  });
 
   return {
     playsOver: data.plays_over,
     clear: () => band?.stop(),
     destroy: () => {
+      destroyed = true;
+      observer?.disconnect();
       detachList();
       band?.destroy();
       follower.destroy();

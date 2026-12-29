@@ -315,7 +315,7 @@ functions:
     scope: public
     args:
       - name: params
-        type: '{ er: ErDiagram; collapsed: ReadonlySet<string>; measureText: MeasureText }'
+        type: '{ er: ErDiagram; collapsed: ReadonlySet<string>; measureText: MeasureText; nameLines?: Readonly<Record<string, number>> }'
         required: true
         description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
       - name: params.er
@@ -330,12 +330,16 @@ functions:
         type: MeasureText
         required: true
         description: 名前の 1 行の幅を測る関数（`layoutMap` の `measureText` と同じ）
+      - name: params.nameLines
+        type: Readonly<Record<string, number>>
+        required: false
+        description: 描いて測った、テーブル名ごとの名前の行の数。無いテーブルは見積もる
     returns:
-      type: '{ overrides: Record<string, MapOverride>; heads: Record<string, number> }'
-      description: テーブル名ごとの上書きと、テーブル名ごとの名前の行の高さ（px）
-    description: テーブル名の行の高さは、`erToFlowchart` のラベルを、`MAP_ER.width` から左の余白と開閉のボタンの分（44px）と左右の枠線を除いた幅で `brokenLineCount` に指定した行の数から `mapNameRowHeight` で決め、`mapErNodeSize` に指定する
+      type: '{ overrides: Record<string, MapOverride>; heads: Record<string, number>; nameLines: Record<string, number> }'
+      description: テーブル名ごとの上書き・名前の行の高さ（px）・配置に使用した名前の行の数
+    description: テーブル名の行の高さは、`erToFlowchart` のラベルを、`MAP_ER.width` から左の余白と開閉のボタンの分（44px）と左右の枠線を除いた幅と、`nameLines` の行の数（`drawn`）で `wrappedLineCount` に指定した行の数から `mapNameRowHeight` で決め、`mapErNodeSize` に指定する
     callees:
-      - MOD-472-141#functions[brokenLineCount]
+      - MOD-472-141#functions[wrappedLineCount]
       - MOD-472-133#functions[mapNameRowHeight]
     unit_tests:
       - name: test_er_overrides_when_name_line_breaks
@@ -344,6 +348,12 @@ functions:
         condition: 2 行の名前と 1 行の名前の、列を 2 つずつ持つテーブル
         mock: なし
         expected: '`heads` が 54 と 36 で、大きさの高さの差が 18'
+      - name: test_er_overrides_when_long_name
+        case: 正常
+        summary: 改行を持たない長いテーブルの名前
+        condition: 1 行に収まる名前と、改行の無い長い名前のテーブル。長い名前の `nameLines` に 3 を指定する
+        mock: なし
+        expected: '`heads` が 36 と 72、返却した `nameLines` が 1 と 3 で、大きさの高さの差が 36'
 refs:
   - to: IF-472-35
     item: constraints[map の ER 図]

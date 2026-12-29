@@ -1,6 +1,14 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { LONG_BLOCK_NAME, LONG_NAME } from "../../unit/helpers/map.ts";
+import { LONG_ID, OTHER_LONG_ID } from "../../unit/helpers/map-long-labels.ts";
+import {
+  AXIS_ITEM_TEXTS,
+  boxesIn,
+  expectPathsClear,
+  expectTextsClear,
+  expectWrappedTexts,
+} from "../long-labels.ts";
 import {
   expectAxisApart,
   expectLineTexts,
@@ -961,4 +969,108 @@ test("test_git_branch_walked", async () => {
   await expect(
     page.locator('button[data-map-branch="feat"]').getAttribute("aria-pressed"),
   ).resolves.toBe("false");
+});
+
+/** 長い項目の文字を、項目の枠か図の表示の範囲の中に折り返して全文を描き、ほかの要素に重ねないことを確かめ、描いた文字を返却する */
+const expectLongItems = async ({
+  page,
+  kind,
+  contents,
+}: {
+  page: Page;
+  kind: keyof typeof AXIS_ITEM_TEXTS;
+  contents: string[];
+}) => {
+  const reader = figureReaderOf(page);
+  const { selector, holder: outer, others } = AXIS_ITEM_TEXTS[kind];
+  const texts = await expectWrappedTexts({
+    label: kind,
+    reader,
+    selector,
+    holder: outer,
+    contents,
+  });
+  await expectTextsClear({ label: kind, reader, texts, others });
+  await expectNoOverlap(page);
+  return { reader, texts };
+};
+
+// 長い期間と出来事を項目の幅で折り返し、期間の行の高さを最も行の多い期間にそろえる（TimelineLongItems）
+test("test_timeline_long_items", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "timeline-long-items" });
+  // 検証
+  await expectLongItems({
+    page,
+    kind: "timeline",
+    contents: [
+      LONG_NAME,
+      LONG_NAME,
+      "終了",
+      "準備",
+      LONG_ID,
+      "完了",
+      OTHER_LONG_ID,
+      "開始",
+    ],
+  });
+  const periods = (await itemsOf(page)).filter(
+    (item) => item.shape === "period",
+  );
+  expect(periods).toHaveLength(3);
+  expect(
+    new Set(periods.map((item) => Math.round(item.bottom - item.top))).size,
+  ).toBe(1);
+});
+
+// commit の下の長い文字を隣の commit との間に収まる幅で折り返し、下のブランチの線を下げる（GitGraphLongItems）
+test("test_git_graph_long_items", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "git-graph-long-items" });
+  // 検証
+  const { reader, texts } = await expectLongItems({
+    page,
+    kind: "gitGraph",
+    contents: [LONG_NAME, LONG_ID, "追加"],
+  });
+  await expectPathsClear({
+    label: "gitGraph",
+    reader,
+    texts,
+    paths: ".map-axis-lane",
+  });
+});
+
+// 長いタスク名を隣のタスクとの間に収まる幅で折り返し、人の丸をその下に並べる（JourneyLongItems）
+test("test_journey_long_items", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "journey-long-items" });
+  // 検証
+  const { reader, texts } = await expectLongItems({
+    page,
+    kind: "journey",
+    contents: [LONG_NAME, LONG_ID, "完了"],
+  });
+  const dots = await boxesIn({ reader, selector: ".map-axis-actors" });
+  expect(dots).toHaveLength(texts.length);
+  for (const [index, { content, text }] of texts.entries())
+    expect(dots[index]?.top, content).toBeGreaterThanOrEqual(text.bottom - 1);
+});
+
+// 長い名前をブロックの幅で折り返し、同じ行のブロックの高さをそろえる（BlockLongItems）
+test("test_block_long_items", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "block-long-items" });
+  // 検証
+  await expectLongItems({
+    page,
+    kind: "block",
+    contents: [LONG_NAME, "処理", LONG_ID, "保存"],
+  });
+  const [a, b, c, d] = (await itemsOf(page)).map(({ top, bottom }) => ({
+    top,
+    bottom,
+  }));
+  expect(b).toEqual(a);
+  expect(d).toEqual(c);
 });

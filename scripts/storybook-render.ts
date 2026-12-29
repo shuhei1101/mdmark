@@ -132,6 +132,7 @@ import { type Flowchart, parseFlowchart } from "../src/map/flowchart.ts";
 import { lucideIconOf } from "../src/map/icon-names.ts";
 import {
   estimateTextWidth,
+  LABEL_METRICS,
   layoutMap,
   MAP_LAYOUT,
   type MapLayout,
@@ -270,6 +271,7 @@ import {
   FLOW_LABEL_LINE_BREAKS,
   MAP_LINE_BREAKS,
 } from "../tests/unit/helpers/map-line-breaks.ts";
+import { MAP_LONG_LABELS } from "../tests/unit/helpers/map-long-labels.ts";
 import {
   LABELED_C4,
   LABELED_ER,
@@ -1992,6 +1994,7 @@ const axisGridStorySource = ({
   sample: unknown;
 }): string => {
   if (sample === "line-breaks") return MAP_LINE_BREAKS[kind];
+  if (sample === "long-items" && kind !== "gantt") return MAP_LONG_LABELS[kind];
   if (sample === "long") return AXIS_GRID_LONG[kind].source;
   return sample === "headless"
     ? MAP_HEADLESS_BLOCK
@@ -2195,6 +2198,10 @@ const mapAxisGridStory = (args: PartArgs): string => {
     today: "2026-11-12",
     selected,
     titleLines: fit.titleLines,
+    itemLines: jsonObject({
+      value: args["itemLines"],
+      is: recordOf(isNumber),
+    }),
     branchColors: Object.fromEntries(
       branches.flatMap((branch) => {
         const color = data.layout[branch]?.color;
@@ -2460,6 +2467,8 @@ const mapFrame = ({
     height: number;
     tools?: Array<{ name: string; label: string; disabled?: boolean }>;
     panelOpen?: boolean;
+    /** 全体が収まる倍率の下限（省くと枠に収まるまで縮める） */
+    fitMin?: number;
   } & MapStoryExtras;
 }): string => {
   const html = renderDiagramFrame({
@@ -2470,6 +2479,7 @@ const mapFrame = ({
       wide: true,
       tools: frame.tools ?? [],
       ...(frame.panelOpen === true ? { panelOpen: true } : {}),
+      ...(frame.fitMin === undefined ? {} : { fitMin: frame.fitMin }),
       ...(frame.exportable === true ? { exportable: true } : {}),
       ...(frame.exportOpen === true ? { exportOpen: true } : {}),
       ...(frame.listable === true ? { listable: true } : {}),
@@ -2586,12 +2596,25 @@ const SEQUENCE_SOURCES: Record<string, string> = {
   actor: MAP_SEQUENCE_ACTOR,
   self: MAP_SEQUENCE_SELF,
   "line-breaks": MAP_LINE_BREAKS.sequence,
+  "long-notes": MAP_LONG_LABELS.sequenceNotes,
+  "long-participants": MAP_LONG_LABELS.sequenceParticipants,
 };
 
 /** ストーリーの引数 `source` からシーケンス図の見本を選ぶ（知らない値と無いときは既定の見本） */
 const sequenceSourceOf = (source: unknown): string =>
   (typeof source === "string" ? SEQUENCE_SOURCES[source] : undefined) ??
   MAP_SEQUENCE;
+
+/** ストーリーの引数 `textLines`（描いて測った参加者の名前とノートの行の数。無い文字は見積もる） */
+const sequenceTextLines = (
+  args: PartArgs,
+): { participants: Record<string, number>; notes: Record<string, number> } =>
+  jsonObject({
+    value: args["textLines"],
+    is: objectOf({
+      required: { participants: recordOf(isNumber), notes: recordOf(isNumber) },
+    }),
+  }) ?? { participants: {}, notes: {} };
 
 /** 部品『mapのシーケンス図』のストーリー（`source` で見本、`title` で図の枠のタイトルを選ぶ） */
 const mapSequenceStory = (args: PartArgs): string => {
@@ -2602,8 +2625,10 @@ const mapSequenceStory = (args: PartArgs): string => {
     args["entered"] === undefined || args["entered"] === ""
       ? undefined
       : Number(args["entered"]);
+  const textLines = sequenceTextLines(args);
   const rows = sequenceRows({
     sequence,
+    participantLines: textLines.participants,
     view: {
       order:
         jsonList(args["order"]).length > 0
@@ -2618,6 +2643,7 @@ const mapSequenceStory = (args: PartArgs): string => {
     rows: rows.rows,
     participants: rows.participants,
     headRows: rows.headRows,
+    textLines,
     collapsed,
     entered,
     selected: jsonList(args["selected"]),
@@ -3393,11 +3419,23 @@ const fillStoryCommentRows = ({
   );
 };
 
+/** ストーリーの引数 `nameLines`（描いて測った名前の行の数。省くと見積もる） */
+const nameLinesArg = (
+  args: PartArgs,
+): { nameLines?: Record<string, number> } => {
+  const nameLines = jsonObject({
+    value: args["nameLines"],
+    is: recordOf(isNumber),
+  });
+  return nameLines === undefined ? {} : { nameLines };
+};
+
 const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   "map-flow": mapFlowStories,
   "map-er": (args) => {
     const samples: Record<string, { mermaid: string; data: string }> = {
       "line-breaks": { mermaid: MAP_LINE_BREAKS.er, data: "{}" },
+      "long-names": { mermaid: MAP_LONG_LABELS.er, data: "{}" },
       subgraph: { mermaid: MAP_ER_SUBGRAPH, data: MAP_ER_SUBGRAPH_DATA },
       "wire-labels": { mermaid: LABELED_ER, data: "{}" },
       "unplaced-label": UNPLACED_ER,
@@ -3420,7 +3458,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       columns: table.columns,
       notes: erColumnNotes({ table, notes: data.notes }),
     }));
-    const { overrides, heads } = erOverrides({
+    const { overrides, heads, nameLines } = erOverrides({
+      ...nameLinesArg(args),
       er,
       collapsed: new Set(collapsed),
       measureText: estimateTextWidth,
@@ -3457,6 +3496,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     const part = renderMapErDiagram({
       layout,
       heads,
+      nameLines,
       kinds: {},
       lines: {
         "-.->": { dash: "dashed", head: "none" },
@@ -3550,6 +3590,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     const samples: Record<string, { mermaid: string; data: string }> = {
       long: { mermaid: MAP_LONG_CLASS, data: MAP_LONG_CLASS_DATA },
       "line-breaks": { mermaid: MAP_LINE_BREAKS.class, data: "{}" },
+      "long-names": { mermaid: MAP_LONG_LABELS.class, data: "{}" },
     };
     const sample = samples[textArg(args["sample"])] ?? {
       mermaid: MAP_CLASS,
@@ -3568,10 +3609,13 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     const inputs = classPartInputs({
       diagram,
       view: {
+        ...nameLinesArg(args),
         collapsed: new Set(collapsed),
         widths,
         maxWidth: MAP_LAYOUT.maxWidth,
         measureText: estimateTextWidth,
+        measureLabel: (text) =>
+          (estimateTextWidth(text) * 11) / LABEL_METRICS.nameSize,
       },
     });
     const chart = classToFlowchart(diagram);
@@ -3618,8 +3662,18 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         `クラス ${String(diagram.classes.filter((item) => item.namespace === space).length)} 件`,
       classes: inputs.classes,
       ends: inputs.ends,
+      truncated: jsonList(args["truncated"]),
     });
-    return mapFrame({ title: "型の構成", part, frame: layout });
+    // mount と同じく、等倍より縮めない
+    const html = mapFrame({
+      title: "型の構成",
+      part,
+      frame: { ...layout, fitMin: 1 },
+    });
+    // 省略した種類のラベルの全文を出したストーリーは、図の操作を付けてからラベルにフォーカスする
+    return typeof args["focusText"] === "string"
+      ? html + storyMarker({ args, focus: args["focusText"] })
+      : html;
   },
   "map-architecture": (args) => {
     const external = args["source"] === "external-icon";

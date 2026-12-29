@@ -1786,6 +1786,50 @@ test("test_attach_map_flow_when_wire_crosses_title", async () => {
   expect(titleOf({ root: widths.root, id: "l" }).lines).toBe(2);
 });
 
+// 種類ごとの計測で再配置する（正常系）
+test("test_attach_map_flow_when_extension_measures", async () => {
+  // 準備
+  const { attachMapFlow } = await loadFlowView();
+  const { parseMapArgs } = await loadSpec();
+  const { resolveConfig } = await loadConfig();
+  const { parseFlowchart } = await import("../../../../src/map/flowchart.ts");
+  const root = createRootFromHtml(
+    renderDoc({ markdown: mapRange({ mermaid: FLOW, data: DATA }) }).html,
+  );
+  const overrides = vi.fn(() => ({}));
+  const measure = vi.fn(() => false).mockReturnValueOnce(true);
+  const forget = vi.fn();
+  // 実行
+  handles.push(
+    runSteps(
+      attachMapFlow({
+        range: root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement,
+        config: resolveConfig({ config: { map: CONFIG } }),
+        options: {
+          args: parseMapArgs("").args,
+          states,
+          extension: {
+            chart: parseFlowchart(FLOW),
+            overrides,
+            measure,
+            forget,
+          },
+        },
+      }),
+    ),
+  );
+  // 検証
+  expect(measure).toHaveBeenCalledTimes(2);
+  expect(overrides).toHaveBeenCalledTimes(2);
+  expect(forget).not.toHaveBeenCalled();
+  // 実行: グループを閉じる
+  root
+    .querySelector<HTMLButtonElement>('button[aria-label="データを閉じる"]')
+    ?.click();
+  // 検証
+  expect(forget).toHaveBeenCalled();
+});
+
 // 値の要素を残し、出力しない要素を取り除く（正常系）
 test("test_terms_of", async () => {
   // 準備

@@ -75,11 +75,14 @@ import {
   type SequenceNote,
 } from "./sequence.ts";
 import {
+  noteLineCount,
+  participantLineCount,
   SEQUENCE_TEXT_LINE,
   type SequenceRow,
   sequenceRowTops,
 } from "./sequence-rows.ts";
 import type { MapKind, MapLine, MapMindmapArrange } from "./spec.ts";
+import { wrappedTextAttributes } from "./wrapped-lines.ts";
 
 /** 線の上を流れるデータの印。color は色の名前か line・source・target（省く・知らない値は線の番号の色）、shape・fill を省くと線の番号と設定で決める */
 export type MapPacketMark = {
@@ -194,12 +197,22 @@ export type MapStateShape =
   | "junction"
   | "fork";
 
-/** ノードの中へ入れる HTML（`head` は種類の行の末尾、`body` はノードの末尾。`nameRow` はテーブルとクラスの名前の行の高さ） */
+/** ノードの中へ入れる HTML（`head` は種類の行の末尾、`body` はノードの末尾。`nameRow` はテーブルとクラスの名前の行） */
 export type MapNodePart = {
   head: string;
   body: string;
   tips: string;
-  nameRow?: number;
+  nameRow?: MapNameRow;
+};
+
+/** テーブルとクラスの名前の行 */
+type MapNameRow = {
+  /** 行の高さ（px） */
+  height: number;
+  /** 配置に使用した名前の行の数 */
+  lines: number;
+  /** ノードの `style` に加える CSS 変数（名前から値） */
+  variables?: Record<string, string>;
 };
 
 /** 改行の文字を持つか */
@@ -270,25 +283,38 @@ const insertNodePart = ({
       );
   }
   if (part.nameRow !== undefined)
-    node = withNameRow({ node, name, height: part.nameRow });
+    node = withNameRow({ node, id, name, row: part.nameRow });
   return `${html.slice(0, start)}${node}${part.body}${html.slice(end)}`;
 };
 
-/** ノードの開始タグに名前の行の高さの変数を足し、名前が改行を持てば class も付ける */
+/** ノードの開始タグに名前の行の CSS 変数、名前の要素に行の数を測る属性を加え、名前が 2 行以上なら class も付ける */
 const withNameRow = ({
   node,
+  id,
   name,
-  height,
+  row,
 }: {
   node: string;
+  id: string;
   name: string;
-  height: number;
+  row: MapNameRow;
 }): string => {
-  const sized = node.replace(
-    /^(<div [^>]*style="[^"]*)"/,
-    `$1;--map-name-row:${String(height)}px"`,
-  );
-  return isMultiline(name)
+  const variables = Object.entries({
+    "--map-name-row": `${String(row.height)}px`,
+    ...row.variables,
+  })
+    .map(([key, value]) => `;${key}:${value}`)
+    .join("");
+  const attributes = wrappedTextAttributes({
+    key: id,
+    text: name,
+    lines: row.lines,
+  });
+  const nameTag = '<span class="mdmark-diagram-node-name"';
+  const sized = node
+    .replace(/^(<div [^>]*style="[^"]*)"/, `$1${variables}"`)
+    .replace(nameTag, () => `${nameTag}${attributes}`);
+  return row.lines > 1
     ? sized.replace(/^<div class="/, '<div class="map-multiline-name ')
     : sized;
 };
@@ -1198,7 +1224,7 @@ const markNodeTerms = ({
     if (marked === escapeHtml(label)) continue;
     out = out.replace(
       new RegExp(
-        `(data-node="${regExpValue(node.id)}"[^>]*>[\\s\\S]*?<span class="mdmark-diagram-node-name">)[\\s\\S]*?(</span>)`,
+        `(data-node="${regExpValue(node.id)}"[^>]*>[\\s\\S]*?<span class="mdmark-diagram-node-name"[^>]*>)[\\s\\S]*?(</span>)`,
       ),
       (...[, head, tail]: [_whole: string, head: string, tail: string]) =>
         `${head}${marked}${tail}`,
@@ -2062,6 +2088,13 @@ export type MapSequenceArgs = {
   participants: string[];
   /** 参加者の名前の、2 行目からの行の数（`sequenceRows` の `headRows`。省くと 0） */
   headRows?: number | undefined;
+  /** 描いて測った、参加者の ID ごとの名前の行の数と、ノートの番号ごとの行の数（省くと見積もる） */
+  textLines?:
+    | {
+        participants: Readonly<Record<string, number>>;
+        notes: Readonly<Record<number, number>>;
+      }
+    | undefined;
   collapsed: number[];
   entered: number | undefined;
   selected: string[];
@@ -2105,6 +2138,8 @@ type SeqContext = {
   rowOfMessage: Map<number, number>;
   /** 行ごとの上下の位置（末尾は、最後の行の次の行の位置） */
   tops: number[];
+  /** ノートの番号ごとの行の数 */
+  noteLinesOf: (note: number) => number;
   /** 参加者の行の下端の位置 */
   headBottom: number;
   marker: TermMarker;
@@ -2142,6 +2177,7 @@ export const renderMapSequence = ({
   rows,
   participants,
   headRows,
+  textLines,
   id,
   terms,
   sequence,
@@ -2159,6 +2195,7 @@ export const renderMapSequence = ({
     rows,
     participants,
     headRows,
+    textLines,
     id,
     terms,
     sequence,
@@ -2230,6 +2267,7 @@ const seqContextOf = ({
   rows,
   participants,
   headRows,
+  textLines,
   selected: selectedArg,
   packetStyle,
   id,
@@ -2254,12 +2292,24 @@ const seqContextOf = ({
     ]),
   );
   const headGrowth = (headRows ?? 0) * SEQUENCE_TEXT_LINE;
+  const noteLinesOf = (at: number): number => {
+    const note = sequence.notes[at];
+    const span = note && noteSpan({ note, x });
+    return note && span
+      ? noteLineCount({
+          note,
+          width: span[1] - span[0] - NOTE_INSET,
+          drawn: textLines?.notes[at],
+        })
+      : 1;
+  };
   return {
     args: {
       sequence,
       rows,
       participants,
       headRows,
+      textLines,
       selected: selectedArg,
       packetStyle,
       id,
@@ -2284,11 +2334,9 @@ const seqContextOf = ({
       rows: [...rows, { kind: "gap" }],
       firstY: MAP_SEQ.firstY + headGrowth,
       rowH: MAP_SEQ.rowH,
-      noteWidthOf: (note) => {
-        const span = noteSpan({ note, x });
-        return span === undefined ? 0 : span[1] - span[0] - NOTE_INSET;
-      },
+      noteLinesOf,
     }),
+    noteLinesOf,
     headBottom: MAP_SEQ.headTop + MAP_SEQ.headH + headGrowth,
     marker: termMarker({
       terms,
@@ -2520,9 +2568,10 @@ const renderNoteRow = ({
   const span = noteSpan({ note, x: context.x });
   if (span === undefined) return EMPTY_ROW;
   const [left, right] = span;
+  const lines = context.noteLinesOf(place.note);
   return {
     under: "",
-    overlay: `<div class="map-seq-note${multilineClass(note.text)}" style="left:${String(left)}px;top:${String(seqRowTop({ context, at: place.at }) - 32)}px;width:${String(right - left)}px">${context.marker.render(note.text)}</div>`,
+    overlay: `<div class="map-seq-note${lines > 1 ? " is-multiline" : ""}"${wrappedTextAttributes({ key: `note:${String(place.note)}`, text: note.text, lines })} style="left:${String(left)}px;top:${String(seqRowTop({ context, at: place.at }) - 32)}px;width:${String(right - left)}px">${context.marker.render(note.text)}</div>`,
   };
 };
 
@@ -2892,7 +2941,7 @@ const renderSeqHead = ({
   const isSelected = selected.has(name);
   const label = seqLabelOf({ sequence: args.sequence, name });
   const hit = `<span class="mdmark-diagram-node-hit" role="button" tabindex="0" aria-keyshortcuts="Enter Space Alt+ArrowLeft Alt+ArrowRight" aria-label="${escapeHtml(selectableName({ name: toSingleLineLabel(label), selected: isSelected }))}"></span>`;
-  return `<div class="mdmark-diagram-node map-participant map-kinded${seqParticipantDim({ context, name })}${isSelected ? " is-selected" : ""}" data-kind="map"${seqHeadLook(kind)} data-node="${escapeHtml(name)}" data-participant="${escapeHtml(name)}"${isSelected ? " data-selected" : ""} style="left:${String((context.x.get(name) ?? 0) - MAP_SEQ.headW / 2)}px;top:${String(MAP_SEQ.headTop)}px;width:${String(MAP_SEQ.headW)}px">${hit}${seqHeadKind(kind)}<span class="mdmark-diagram-node-name">${marker.render(label)}</span></div>`;
+  return `<div class="mdmark-diagram-node map-participant map-kinded${seqParticipantDim({ context, name })}${isSelected ? " is-selected" : ""}" data-kind="map"${seqHeadLook(kind)} data-node="${escapeHtml(name)}" data-participant="${escapeHtml(name)}"${isSelected ? " data-selected" : ""} style="left:${String((context.x.get(name) ?? 0) - MAP_SEQ.headW / 2)}px;top:${String(MAP_SEQ.headTop)}px;width:${String(MAP_SEQ.headW)}px">${hit}${seqHeadKind(kind)}<span class="mdmark-diagram-node-name"${wrappedTextAttributes({ key: `participant:${name}`, text: label, lines: participantLineCount({ label, drawn: args.textLines?.participants[name] }) })}>${marker.render(label)}</span></div>`;
 };
 
 /** 部品『mapのER図』のテーブルのノードの寸法（px）。列の行は、テーブル名の行の下から同じ高さで並ぶ */
@@ -3668,9 +3717,25 @@ export type MapErArgs = MapFlowArgs & {
   tables: Array<Omit<MapErTableArgs, "collapsed" | "id" | "head">>;
   /** テーブル名ごとの名前の行の高さ（`erOverrides` の `heads`。無いテーブルは `MAP_ER.head`） */
   heads?: Record<string, number> | undefined;
+  /** テーブル名ごとの名前の行の数（`erOverrides` の `nameLines`。無いテーブルは 1） */
+  nameLines?: Record<string, number> | undefined;
   relations: MapErRelation[];
   fanouts: MapErFanout[];
 };
+
+/** テーブルの名前の行（無いテーブルは 1 行） */
+const erNameRow = ({
+  name,
+  heads,
+  nameLines,
+}: {
+  name: string;
+  heads: Record<string, number> | undefined;
+  nameLines: Record<string, number> | undefined;
+}): MapNameRow => ({
+  height: heads?.[name] ?? MAP_ER.head,
+  lines: nameLines?.[name] ?? 1,
+});
 
 /** 部品『mapのER図』の HTML。構成図の部品のテーブルのノードに列の行と開閉のボタンを入れ、関連の多重度・ラベルと行が増える関連のマーカーを重ねる */
 export const renderMapErDiagram = ({
@@ -3678,6 +3743,7 @@ export const renderMapErDiagram = ({
   layout,
   tables,
   heads,
+  nameLines,
   annotations,
   collapsed,
   hints,
@@ -3718,10 +3784,10 @@ export const renderMapErDiagram = ({
           : [],
       ),
     );
-    const head = heads?.[table.name] ?? MAP_ER.head;
+    const nameRow = erNameRow({ name: table.name, heads, nameLines });
     const part = renderMapEr({
       ...table,
-      head,
+      head: nameRow.height,
       collapsed: collapsed.includes(table.name),
       id: `${id}-er-${String(index)}`,
       annotations: columnNotes,
@@ -3732,7 +3798,7 @@ export const renderMapErDiagram = ({
       head: part.toggle,
       body: part.columns,
       tips: part.tips,
-      nameRow: head,
+      nameRow,
     };
   }
   // テーブルを 1 つ選んだときは、その関連と相手のテーブルを残す
@@ -4175,6 +4241,8 @@ export const MAP_CLASS = {
   /** 名前の行（名前と種類と開閉のボタンの 1 行）の高さ */
   head: 36,
   row: 22,
+  /** 種類のラベルの幅の上限（超えるラベルは省略する） */
+  annotationMax: 88,
   /** 折り返したメンバーの 2 行目からの 1 行の高さ（メンバーの文字の line-height） */
   line: 16,
   /** 属性とメソッドの区画を分ける区切り線の分の高さ */
@@ -4277,6 +4345,10 @@ export type MapClassNode = {
   annotation: string | undefined;
   /** 名前の行の高さ */
   head: number;
+  /** 名前の文字の幅（種類のラベルと開閉のボタンを除いた残り） */
+  nameWidth: number;
+  /** 配置に使用した名前の行の数（1 以上） */
+  nameLines: number;
   members: Array<{
     visibility: string;
     name: string;
@@ -4714,6 +4786,27 @@ export const renderMapClassEnds = ({
 export type MapClassArgs = MapFlowArgs & {
   classes: MapClassNode[];
   ends: MapClassEnd[];
+  /** 種類のラベルを省略したクラスの ID */
+  truncated?: readonly string[] | undefined;
+};
+
+/** クラスの種類のラベル。省略したラベルは、全文のツールチップの持ち主にする */
+const classAnnotation = ({
+  node,
+  truncated,
+  tips,
+}: {
+  node: MapClassNode;
+  truncated: boolean;
+  tips: TipList;
+}): string => {
+  if (node.annotation === undefined) return "";
+  const text = `«${node.annotation}»`;
+  if (!truncated)
+    return `<span class="map-class-annotation">${escapeHtml(text)}</span>`;
+  const owner = `annotation:${node.id}`;
+  const id = tips.add({ kind: "hint", label: text, hint: text, owner });
+  return `<span class="map-class-annotation is-truncated" tabindex="0" aria-describedby="${id}" data-tip-owner="${escapeHtml(owner)}" data-tip-full>${escapeHtml(text)}</span>`;
 };
 
 /** 部品『mapのクラス図』の HTML。クラスのノードに注釈・メンバーの区画・開閉のボタンを入れ、関係の端の形・多重度・ラベルを重ねる */
@@ -4728,6 +4821,7 @@ export const renderMapClassDiagram = ({
   shapes: shapesArg,
   lines: linesArg,
   ends: endsArg,
+  truncated,
   terms,
   kinds,
   wireLines,
@@ -4771,15 +4865,26 @@ export const renderMapClassDiagram = ({
       hints,
       id: `${id}-class-${String(index)}`,
     });
-    const annotation =
-      node.annotation === undefined
-        ? ""
-        : `<span class="map-class-annotation">«${escapeHtml(node.annotation)}»</span>`;
+    const annotationTips = createTips(
+      `${id}-class-${String(index)}-annotation`,
+    );
+    const annotation = classAnnotation({
+      node,
+      truncated: truncated?.includes(node.id) === true,
+      tips: annotationTips,
+    });
     nodeParts[node.id] = {
       head: `${annotation}${part.toggle}`,
       body: part.members,
-      tips: part.tips,
-      nameRow: node.head,
+      tips: `${annotationTips.html()}${part.tips}`,
+      nameRow: {
+        height: node.head,
+        lines: node.nameLines,
+        variables: {
+          "--map-name-width": `${String(node.nameWidth)}px`,
+          "--map-annotation-max": `${String(MAP_CLASS.annotationMax)}px`,
+        },
+      },
     };
   }
   const classIds = new Set(classes.map((node) => node.id));
@@ -6116,7 +6221,7 @@ const renderAxisGridItem = ({
     .join(" ");
   const face =
     item.detail.kind === "journey" ? axisGridFace(item.detail.score) : "";
-  return `<div class="${classes}${axisGridTags(item)}${axisGridDim({ context, keys: [item.stateKey] })}" data-node="${escapeHtml(item.stateKey)}" data-shape="${item.shape}" data-kind="${args.grid.kind}"${selected ? " data-selected" : ""} style="${axisGridStyle({ context, placed })}">${axisGridHit({ context, item: { stateKey: item.stateKey, name } })}${face}<span class="mdmark-diagram-node-name">${context.marker.render(name)}</span>${axisGridInfo({ context, item: { stateKey: item.stateKey, label: name } })}</div>`;
+  return `<div class="${classes}${axisGridTags(item)}${axisGridDim({ context, keys: [item.stateKey] })}" data-node="${escapeHtml(item.stateKey)}" data-shape="${item.shape}" data-kind="${args.grid.kind}"${selected ? " data-selected" : ""} style="${axisGridStyle({ context, placed })}">${axisGridHit({ context, item: { stateKey: item.stateKey, name } })}${face}<span class="mdmark-diagram-node-name"${["period", "event"].includes(item.shape) || item.detail.kind === "block" ? wrappedTextAttributes({ key: item.stateKey, text: name, lines: placed.lines }) : ""}>${context.marker.render(name)}</span>${axisGridInfo({ context, item: { stateKey: item.stateKey, label: name } })}</div>`;
 };
 
 /** section・入れ子のブロックの開閉と中へ入るボタン（中へ入った section には付けない） */
@@ -6281,7 +6386,7 @@ const axisGridLabel = ({
     const text =
       caption === ""
         ? ""
-        : `<span class="map-axis-caption${dim}" aria-hidden="true" style="left:${String(placed.x + placed.width / 2 - 44)}px;top:${String(placed.y + placed.height + 4)}px">${escapeHtml(caption)}</span>`;
+        : `<span class="map-axis-caption${dim}"${wrappedTextAttributes({ key: item.stateKey, text: caption, lines: placed.lines })} aria-hidden="true" style="left:${String(placed.x + placed.width / 2 - 44)}px;top:${String(placed.y + placed.height + 4)}px">${escapeHtml(caption)}</span>`;
     return `${text}${axisGridTag({ context, tag: { key: item.stateKey, label: detail.tag, dim }, placed })}`;
   }
   if (detail.kind === "journey") {
@@ -6291,7 +6396,7 @@ const axisGridLabel = ({
           `<span class="map-axis-actor" data-actor="${String(grid.actors.indexOf(name) % 3)}" title="${escapeHtml(toSingleLineLabel(name))}"></span>`,
       )
       .join("");
-    return `<span class="map-axis-task${dim}" aria-hidden="true" style="${axisGridTaskStyle({ context, placed })}"><span>${escapeHtml(item.label)}</span><span class="map-axis-actors">${dots}</span></span>`;
+    return `<span class="map-axis-task${dim}" aria-hidden="true" style="${axisGridTaskStyle({ context, placed })}"><span${wrappedTextAttributes({ key: item.stateKey, text: item.label, lines: placed.lines })}>${escapeHtml(item.label)}</span><span class="map-axis-actors">${dots}</span></span>`;
   }
   return "";
 };

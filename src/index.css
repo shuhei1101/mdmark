@@ -13463,8 +13463,9 @@
     position: absolute;
     top: 0;
     left: 10px;
-    max-width: calc(100% - 44px);
+    max-width: var(--map-name-width, calc(100% - 44px));
     height: var(--map-name-row, 36px);
+    overflow-wrap: anywhere;
     display: flex;
     align-items: center;
     margin: 0;
@@ -13600,8 +13601,28 @@
     font-style: italic;
   }
   .map-class-annotation {
+    max-width: var(--map-annotation-max);
+    overflow: hidden;
     color: var(--mdmark-color-muted);
     font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    /* 省略したラベル: クラスを覆う要素より前面でタップを受ける。名前の行の高さを変えずに、押せる高さを広げる */
+    &.is-truncated {
+      position: relative;
+      z-index: 1;
+      box-sizing: border-box;
+      min-width: 24px;
+      line-height: 24px;
+      margin-block: -5px;
+      cursor: default;
+      pointer-events: auto;
+    }
+    &.is-truncated:focus-visible {
+      outline: 2px solid var(--mdmark-color-link);
+      outline-offset: -2px;
+    }
   }
   .map-class-note {
     min-width: 24px;
@@ -13794,6 +13815,7 @@
     );
     font-size: 12px;
     text-align: center;
+    overflow-wrap: anywhere;
   }
   /* 改行を持つノート・ブロックのタブ・区切りのラベル */
   :is(
@@ -13833,6 +13855,7 @@
     height: auto;
     min-height: 56px;
     padding-right: 30px;
+    overflow-wrap: anywhere;
   }
   /* 押して選べるノード */
   .mdmark-diagram[data-diagram="map"] .map-selectable {
@@ -14829,6 +14852,7 @@
     width: 88px;
     color: var(--mdmark-color-muted);
     text-align: center;
+    overflow-wrap: anywhere;
     white-space: pre-line;
   }
   .map-axis-tag {
@@ -14851,6 +14875,7 @@
     width: 104px;
     font-size: 12px;
     text-align: center;
+    overflow-wrap: anywhere;
     white-space: pre-line;
   }
   .map-axis-closed-task {

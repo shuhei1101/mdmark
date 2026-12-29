@@ -85,7 +85,7 @@ endpoints:
     path: /gh/{user}/{repo}@{version}/{file}
     summary: ブランチを指した URL のキャッシュを削除し、次の要求からそのブランチの先頭の commit のファイルを返却させる
     idempotent: true
-    description: ホストは `https://purge.jsdelivr.net`。認証は要らない。応答は `id`・`status`（`finished`）・`timestamp`・`paths` を持つ JSON で、`paths` のキーは `/gh/{user}/{repo}@{version}/{file}`、値は `throttled` と提供元ごとの結果 `providers` を持つ。同じファイルを数秒の間に 3 回以上削除すると `throttled` が `true` になり（削除していない）、その後は測った 274 秒の間 `true` のままだった。続けて 2 回までは `false`
+    description: ホストは `https://purge.jsdelivr.net`。認証は要らない。応答は `id`・`status`（`finished`）・`timestamp`・`paths` を持つ JSON で、`paths` のキーは `/gh/{user}/{repo}@{version}/{file}`、値は `throttled` と提供元ごとの結果 `providers` を持つ。同じファイルを数秒の間に 3 回以上削除すると `throttled` が `true` になり（削除していない）、その後は測った 274 秒の間 `true` のままだった。続けて 2 回までは `false`。10 秒以上の間隔を空ければ、3 回目も `false`
     request:
       - name: user
         type: string
@@ -115,13 +115,15 @@ endpoints:
     status_codes:
       - code: '200'
         condition: 削除を受け付けた（`throttled` が `true` のときは削除していない）
-      - code: 4xx / 5xx
-        condition: 書式の誤りか jsDelivr の障害
+      - code: 4xx
+        condition: 書式の誤り
+      - code: 5xx
+        condition: jsDelivr の障害。Cloudflare の 525 のように、一部のファイルのみで一時的に返る場合がある
 lead: npm と GitHub の公開リポジトリのファイルを配る無料の CDN。
 verification:
   state: 済
-  date: '2026-11-24'
-  detail: '`GET /gh/shuhei1101/mdmark@480d928/README.md` が 200、同じ commit の無いファイル `dist/index.js` と、打っていないタグ `@v9.9.9` が 404 を返却することを確認した（2026-10-13）。キャッシュの削除は `GET https://purge.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/index.js` が 200 と `status: finished`・`throttled: false` を返却し、続けてもう 1 回も `false`、7 秒の間に 3 回目を呼ぶと 200 のまま `throttled: true` になり、10 秒おきに 274 秒呼び続けても `true` のままだったことを確認した（2026-11-24）'
+  date: '2026-12-29'
+  detail: '`GET /gh/shuhei1101/mdmark@480d928/README.md` が 200、同じ commit の無いファイル `dist/index.js` と、打っていないタグ `@v9.9.9` が 404 を返却することを確認した（2026-10-13）。キャッシュの削除は `GET https://purge.jsdelivr.net/gh/shuhei1101/mdmark@develop/dist/index.js` が 200 と `status: finished`・`throttled: false` を返却し、続けてもう 1 回も `false`、7 秒の間に 3 回目を呼ぶと 200 のまま `throttled: true` になり、10 秒おきに 274 秒呼び続けても `true` のままだったことを確認した（2026-11-24）。同じファイルを 0・10・30 秒の時点（`LICENSE`）と 0・30・90 秒の時点（`package.json`）で 3 回ずつ要求し、全て 200・`throttled: false`、所要は 0.4〜1.3 秒だったことを確認した（2026-12-29）。5xx の後の再要求が受け付けられるかは、5xx を起こせないため未確認'
 base_urls:
   - env: 本番
     url: https://cdn.jsdelivr.net
@@ -136,3 +138,6 @@ tags:
   - name: tool:jsdelivr
     main: true
   - name: topic:配布物
+  - name: topic:キャッシュ
+  - name: action:再試行
+retry: キャッシュの削除は、通信の失敗と 5xx のみを、10 秒以上の間隔を空けて 1 ファイルにつき 2 回まで再要求する。`throttled` が `true` の応答と 4xx は再要求しない

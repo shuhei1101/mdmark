@@ -82,6 +82,7 @@ notes:
         ├── axis-grid-layout.ts # 軸に沿った配置と格子の配置（dist/map.js）
         ├── state.ts           # mount が指定する状態の記録とクエリ文字列の状態（dist/map.js）
         ├── flow-view.ts       # 構成図を描いて操作を付ける（dist/map.js）
+        ├── wrapped-lines.ts   # 折り返した長い文字の描いた行の数の計測（dist/map.js）
         ├── sequence-view.ts   # シーケンス図を描いて操作を付ける（dist/map.js）
         ├── er-view.ts         # ER 図を構成図の上に描いて固有の操作を追加する（dist/map.js）
         ├── state-view.ts      # 状態遷移図を構成図の上に描いて固有の操作を追加する（dist/map.js）

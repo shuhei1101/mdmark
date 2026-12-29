@@ -736,6 +736,9 @@ entries:
                       - '{module}.py'
                       - '{name}.tsv'
                       - 追従バージョン.txt
+                  - name: common.py
+                    type: file
+                    contents: 同じ作業 PR の複数の反映作業のスクリプトが共通で使用する定数と処理
               - type: folder
                 name: 作業
                 contents: 作業 PR の中で使用したスクリプトとログ
@@ -1087,6 +1090,16 @@ entries:
       - type: file
         name: spawn.ts
         contents: 開発のスクリプトが、入出力を引き継いで子プロセスを上限つきで実行する
+        content_types:
+          - script
+      - type: file
+        name: purge-cache.ts
+        contents: develop の配布物の jsDelivr のキャッシュの削除と再試行
+        content_types:
+          - script
+      - type: file
+        name: fake-purge-server.ts
+        contents: develop-dist の workflow をテストで動かす際に起動する、キャッシュの削除の代役
         content_types:
           - script
   - type: folder

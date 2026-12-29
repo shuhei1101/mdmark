@@ -762,6 +762,9 @@ files:
   - path: integration/plugin.ts
     description: 結合テストで MCP サーバーのツールを呼んで結果を受け取る処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, tool:mcp, tool:claude-code]
+  - path: integration/long-labels.ts
+    description: map の図の長い文字を折り返して全文を描き、枠に収め、ほかの要素と線に重ねないことの確認を受け持ち、長い文字の折り返しを確認する結合テストを変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:図, topic:折り返し]
   - path: integration/map-lines.ts
     description: 改行を持つ map の図の文字を描いた行ごとに読む処理と、図の種類ごとの期待値・重なりとはみ出しの確認を受け持ち、図の文字の改行を確認する結合テストを変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:図, topic:改行]
@@ -811,6 +814,9 @@ files:
   - path: unit/helpers/limits.ts
     description: 時間切れを確認する短い上限と、時間切れにならない上限の値を持ち、待ちの上限を引数に受ける処理のテストを書く際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:タイムアウト]
+  - path: unit/helpers/wrapped-text.ts
+    description: 描いた文字の矩形・矩形の重なり・配置に使用した行の数を確認する処理を受け持ち、折り返した長い文字のテストを書く際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:折り返し]
   - path: unit/helpers/stalled.ts
     description: 応答を終えないサーバーと、SIGTERM を無視して動き続けるコマンドの代役を作り、待ちの上限で打ち切る処理のテストを書く際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:タイムアウト]
@@ -961,6 +967,18 @@ files:
     tags: [topic:単体テスト, tool:vitest, tool:npm, topic:ci]
     related:
       - to: scripts/fake-npm-registry.ts
+        type: tests
+  - path: unit/scripts/purge-cache.test.ts
+    description: 「jsDelivr のキャッシュの削除と再試行」を確認する単体テストで、purge-cache.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, tool:jsdelivr, topic:キャッシュ, topic:ci]
+    related:
+      - to: scripts/purge-cache.ts
+        type: tests
+  - path: unit/scripts/fake-purge-server.test.ts
+    description: 「develop-dist の workflow がテストで起動するキャッシュの削除の代役」を確認する単体テストで、fake-purge-server.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, tool:jsdelivr, topic:キャッシュ, topic:ci]
+    related:
+      - to: scripts/fake-purge-server.ts
         type: tests
   - path: unit/scripts/spawn.test.ts
     description: 「入出力を引き継ぐ子プロセスの実行と上限での強制終了」を確認する単体テストで、spawn.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
@@ -2630,6 +2648,9 @@ files:
   - path: unit/helpers/map-line-breaks.ts
     description: 単体テスト・結合テスト・ストーリーが使用する、文字に改行を持つ map の図の見本の Mermaid と補足を受け持ち、図の文字の改行を確認するテストの準備を変える際に参照する。
     tags: [topic:単体テスト, topic:結合テスト, tool:vitest, topic:図, topic:改行, topic:フィクスチャ]
+  - path: unit/helpers/map-long-labels.ts
+    description: 改行を持たない長い文字を持つ map の図の種類ごとの Mermaid を持ち、長い文字の折り返しのストーリーとテストを書く際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:折り返し, topic:フィクスチャ]
   - path: unit/src/map/convert.test.ts
     description: 「廃止した flow・sequence の範囲を map の範囲へ書き換える convertRetiredDiagrams」を確認する単体テストで、convert.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:移行]
@@ -2725,6 +2746,12 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/flow-view.ts
+        type: tests
+  - path: unit/src/map/wrapped-lines.browser.test.ts
+    description: 「折り返した長い文字の描いた行の数の計測」を確認する単体テストで、wrapped-lines.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:折り返し]
+    related:
+      - to: src/map/wrapped-lines.ts
         type: tests
   - path: unit/src/map/sequence-view.browser.test.ts
     description: 「シーケンス図の attachMapSequence」を確認する単体テストで、sequence-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。

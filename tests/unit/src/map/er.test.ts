@@ -359,3 +359,28 @@ test("test_er_to_flowchart_when_labels", async () => {
     ["r2", undefined],
   ]);
 });
+
+// 改行を持たない長いテーブルの名前（正常系）
+test("test_er_overrides_when_long_name", async () => {
+  // 準備
+  const { parseErDiagram, erOverrides } = await loadEr();
+  const { estimateTextWidth } = await import("../../../../src/map/layout.ts");
+  const columns = "{\n    int id PK\n  }";
+  const er = parseErDiagram(
+    `erDiagram\n  a["名前"] ${columns}\n  b["${"長い名前".repeat(10)}"] ${columns}\n`,
+  );
+  // 実行
+  const { overrides, heads, nameLines } = erOverrides({
+    er,
+    collapsed: new Set(),
+    measureText: estimateTextWidth,
+    nameLines: { b: 3 },
+  });
+  // 検証
+  expect(heads).toEqual({ a: 36, b: 72 });
+  expect(nameLines).toEqual({ a: 1, b: 3 });
+  expect(
+    (overrides["b"]?.size?.h ?? Number.NaN) -
+      (overrides["a"]?.size?.h ?? Number.NaN),
+  ).toBe(36);
+});

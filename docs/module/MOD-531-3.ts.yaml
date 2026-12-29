@@ -23,6 +23,7 @@ functions:
       - MOD-472-133#functions[renderMapErDiagram]
       - MOD-472-133#functions[renderMapErFanouts]
       - MOD-1004-1#data_models[LayoutSteps]
+      - MOD-1155-1#functions[measureWrappedLines]
     args:
       - name: params
         type: '{ range: HTMLElement; config: ResolvedConfig; options: { args: MapArgs; resolveIdLink?: ResolveIdLink } }'
@@ -45,11 +46,12 @@ functions:
       description: '`attachMapFlow` の工程を進め、付け終えると、構成図と同じ操作のインターフェースを返却する処理'
     process: |-
       1. `parseErDiagram` と `erToFlowchart` で `Flowchart` を作り、`erPartRelations` で関連の端をつなぐ列を選び、`attachMapFlow` に `extension` と `options.resolveIdLink` と一緒に指定する
-      2. `extension.overrides` に、`attachMapFlow` が指定する名前の幅を測る関数（`measureText`）で呼ぶ `erOverrides`（`heads` は保って `rewireMapEr` と `renderMapErDiagram` に指定する。テーブルの幅・列の数と開閉で決定する大きさ・左右に空ける幅）、`extension.rewire` に `rewireMapEr`（`layout` の `r{番号}.ends` を指定する）、`extension.render` に `renderMapErDiagram` を指定する（列を閉じた状態は `collapsed` に持つ）
+      2. `extension.overrides` に、`attachMapFlow` が指定する名前の幅を測る関数（`measureText`）と、測った名前の行の数で呼ぶ `erOverrides`（`heads` と `nameLines` は保って `rewireMapEr` と `renderMapErDiagram` に指定する。テーブルの幅・列の数と開閉で決定する大きさ・左右に空ける幅）、`extension.rewire` に `rewireMapEr`（`layout` の `r{番号}.ends` を指定する）、`extension.render` に `renderMapErDiagram` を指定する（列を閉じた状態は `collapsed` に持つ）
       3. `extension.selectionOf` で、1 つ選べばその関連と相手、2 つ選べば `erFanouts` の経路を残す
       4. `extension.afterRender` で、前の行が増える関連のマーカーとツールチップを削除し、2 つ選んでいれば `renderMapErFanouts` に関連（`erPartRelations` の結果）を指定して再描画し、図のツールチップを付け替える
       5. `extension.collapsedTag` で、閉じたグループ（補足の分類と Mermaid の `subgraph`）に「テーブル {数} 件」を返却する。数は、手順 1 の `erToFlowchart` が返却した `Flowchart` のノードのうち、`parent` からグループの `parent` をたどってそのグループに着くノードの数にする（入れ子のグループの中を含む）
       6. `extension.packetDirection` で、関連の `fromCardinality`・`toCardinality` のうち多い側（`MANY` の `1..n`・`0..n`。記号では `}|`・`}o`・`|{`・`o{` の端）が線の元なら `forward`、先なら `backward`、両端が同じ側なら `forward` を返却する
+      7. `extension.measure` で、`measureWrappedLines` で測ったテーブル名の行の数を保ち、`used` と `drawn` が違うテーブルがあれば `true` を返却する。`extension.forget` で、保った行の数を捨てる
     unit_tests:
       - name: test_attach_map_er
         case: 正常
@@ -81,6 +83,12 @@ functions:
         condition: '`subgraph` の「外の枠」がテーブル 1 つと、テーブル 2 つの `subgraph`「中の枠」を持ち、補足の `groups` の分類がテーブル 1 つを持つ `erDiagram` で、「中の枠」・「外の枠」・分類の順に閉じる'
         mock: なし
         expected: 閉じたグループの件数が順に「テーブル 2 件」・「テーブル 3 件」・「テーブル 1 件」
+      - name: test_attach_map_er_when_long_name
+        case: 正常
+        summary: 改行を持たない長いテーブルの名前
+        condition: 1 行に収まらない改行の無い名前のテーブルと、短い名前のテーブルを持つ範囲を描く
+        mock: なし
+        expected: 長い名前の文字の矩形が名前の行の中にあり、列の行と重ならない。短い名前の行の高さは 36px のまま
 refs:
   - to: IF-472-35
     item: constraints[map の ER 図]

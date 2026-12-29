@@ -1,0 +1,11 @@
+confirmations:
+  - topic: map の図で、枠に収まらない長い文字（シーケンス図の参加者・クラスとテーブルの名前・タイムラインの期間と出来事・ブロック図の項目・Git グラフの commit の下の文字・ジャーニーのタスク名）を折り返すか、省略するか
+    decision: '案 A: 折り返して全文を表示し、行数に合わせて枠の高さと間隔を広げる（推奨案）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1155#discussion_r5084814110
+  - topic: クラス図の右上に表示する種類のラベルが長い場合に、省略してよいか
+    decision: '案 A: 幅の上限を 88px にして 1 行で省略し、全文をツールチップで表示する（推奨案）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/1155#discussion_r5084815201

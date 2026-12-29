@@ -733,34 +733,45 @@ functions:
         condition: 辺の中ほどから 1 本だけ出る線
         mock: なし
         expected: 線の点の並びが引数のまま
-  - name: brokenLineCount
-    title: 改行を持つ文字の行の数を数える
+  - name: wrappedLineCount
+    title: 文字の行の数を決める
     kind: 関数
     container: src/map/layout.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
     scope: public
-    summary: 改行の文字を持つ文字を、`width` で折り返した行の数を返却する。改行の文字を持たない文字は 1 を返却する
+    summary: 文字を `width` で折り返した行の数を返却する。改行の文字を持たず、描いて測った行の数 `drawn` があれば、その数を返却する
     description: |-
-      改行の文字を持たない長い文字は、自動で折り返しても高さを広げず、今の配置を変えない。
-      行の分け方は `splitLines` と同じにする。テーブルとクラスの名前の行・シーケンス図の参加者とノート・軸と格子の配置の図の項目が使用する
+      | 文字 | 行の数 |
+      | --- | --- |
+      | 改行の文字を持つ | `splitLines` の行の数（`drawn` は使用しない） |
+      | 改行の文字を持たず、`drawn` がある | `drawn` |
+      | 改行の文字を持たず、`drawn` が無い | `splitLines` の行の数（測る前の見積もり） |
+
+      テーブルとクラスの名前の行・シーケンス図の参加者とノート・軸と格子の配置の図の項目が使用する
     args:
       - name: options
-        type: '{ text: string; width: number; measure: MeasureText }'
+        type: '{ text: string; width: number; measure: MeasureText; drawn?: number | undefined }'
         required: true
-        description: 文字・1 行に入る幅（px）・1 行の幅を測る関数
+        description: 文字・1 行に入る幅（px）・1 行の幅を測る関数・描いて測った行の数（1 以上。`wrapped-lines.ts` の `measureWrappedLines` の値）
     returns:
       type: number
       description: 行の数（1 以上）
     callees:
       - '#functions[splitLines]'
     unit_tests:
-      - name: test_broken_line_count
+      - name: test_wrapped_line_count
         case: 正常
-        summary: 改行の有無と折り返し
-        condition: 改行の無い長い文字・2 行の短い文字・2 行目が `width` を超える文字
+        summary: 測る前の見積もり
+        condition: '`width` に収まる文字・`width` の 3 倍の幅の改行の無い文字・2 行の短い文字・2 行目が `width` を超える文字'
         mock: なし
-        expected: 順に 1・2・3
+        expected: 順に 1・3・2・3
+      - name: test_wrapped_line_count_when_drawn
+        case: 正常
+        summary: 描いて測った行の数
+        condition: 改行の無い文字と 2 行の短い文字に、`drawn` 4 を指定する
+        mock: なし
+        expected: 順に 4・2
   - name: groupTitleHeight
     title: グループのタイトルの行の高さを決める
     kind: 関数
@@ -873,6 +884,6 @@ notes:
     | `wireLabelWidth` | ラベル・幅・labelWidth・textWidth | `map.part.ts` の内部の関数 `labelWidth` | 既存をこのファイルへ移す。段の間の計算と、ラベルの配置が同じ幅を使用する |
     | `MAP_LAYOUT.wireLabelMax` | ラベル・幅・上限・max | `MAP_LAYOUT.gapRank`（段の間の最小）・`wireLabelHeight`（上下に並べる図の高さ） | 別途新規作成する。幅の上限を持つ既存の値は無い |
     | `MAP_LAYOUT.groupTitleDragInset` | グループ・タイトル・右の余白・inset | `groupTitleInset`（タイトルの文字の外の幅） | 別途新規作成する。`groupTitleInset` は枠線とボタンの幅で、グループを動かす範囲の幅と意味が違う |
-    | `brokenLineCount` | 行の数・折り返し・lines・splitLines・drawnNameLines | `splitLines`（行に分ける）・`flow-view.ts` の `drawnNameLines`（描いた行を数える） | `splitLines` を使用し、改行を持たない文字を 1 行と数える決まりのみを持つ関数を別途新規作成する。呼ぶ側が複数あるため、決まりを 1 か所にまとめる |
+    | `wrappedLineCount` | 行の数・折り返し・lines・splitLines・drawnNameLines | `splitLines`（行に分ける）・`flow-view.ts` の `drawnNameLines`（描いた行を数える） | `splitLines` を使用し、描いて測った行の数を優先する決まりのみを持つ関数にする。呼ぶ側が複数あるため、決まりを 1 か所にまとめる |
     | `groupTitleHeight` | グループ・タイトル・高さ・groupTitle | `MAP_LAYOUT.groupTitle`（固定の 36px）・`leafHeight`（種類の行を含むノードの高さ） | 別途新規作成する。固定の値は改行を持たないタイトルの高さとして使用する |
     | `wireLabelHeight` | ラベル・高さ・LABEL_BESIDE | `map.part.ts` の `LABEL_BESIDE.height`（1 行の高さ） | 既存を広げる。段の間の計算と、線の横に置くラベルの位置が同じ高さを使用するため、配置の側へ移す |

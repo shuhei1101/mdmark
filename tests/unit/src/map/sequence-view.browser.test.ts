@@ -14,6 +14,12 @@ import {
   SEQUENCE,
 } from "../../helpers/map.ts";
 import { renderDoc } from "../../helpers/render.ts";
+import {
+  expectLinesPlaced,
+  expectTextInside,
+  rectsOverlap,
+  settleFrames,
+} from "../../helpers/wrapped-text.ts";
 
 /** シーケンス図を付ける処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadSequenceView = () => import("../../../../src/map/sequence-view.ts");
@@ -26,6 +32,7 @@ afterEach(() => {
   for (const handle of handles.splice(0)) handle.destroy();
   removeRoots();
   states.clear();
+  vi.restoreAllMocks();
   history.replaceState(null, "", location.pathname);
 });
 
@@ -36,13 +43,19 @@ const states = new Map<string, Partial<MapState>>();
 const saved = () => states.get("1") ?? {};
 
 /** シーケンス図を描いて付ける */
-const setUp = async (mermaid = SEQUENCE) => {
+const setUp = async (
+  ...[mermaid = SEQUENCE, prepare]: [
+    mermaid?: string,
+    prepare?: (root: HTMLElement) => void,
+  ]
+) => {
   const { attachMapSequence } = await loadSequenceView();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
     renderDoc({ markdown: mapRange({ mermaid }) }).html,
   );
+  prepare?.(root);
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
     runSteps(
@@ -568,4 +581,131 @@ test("test_attach_map_sequence_when_height_restored", async () => {
   const plain = await attachAgain();
   // 検証
   expect(mapViewportOf(plain).clientHeight).toBe(initial);
+});
+
+/** 改行を持たない長いノートの文 */
+const LONG_NOTE =
+  "範囲のマーカーと補足を読み取り、図の種類ごとの部品を選んでから配置を決める";
+
+/** 長い名前の参加者と長いノートを持つシーケンス図 */
+const LONG_LABELS = [
+  "sequenceDiagram",
+  "  participant a as 画面",
+  "  participant b as 利用者の登録から請求の確定までを受け持つサービス",
+  "  participant c as 保存先",
+  "  a->>b: 送る",
+  `  Note right of b: ${LONG_NOTE}`,
+  "  b->>c: 次のメッセージ",
+  "",
+].join("\n");
+
+/** 図のノートの要素 */
+const noteOf = (root: HTMLElement): HTMLElement =>
+  root.querySelector<HTMLElement>(".map-seq-note") as HTMLElement;
+
+/** 図のメッセージのラベル */
+const messageLabelOf = ({ root, at }: { root: HTMLElement; at: number }) =>
+  root.querySelector<HTMLElement>(
+    `.mdmark-diagram-label[data-message="${String(at)}"]`,
+  ) as HTMLElement;
+
+// 改行を持たない長い参加者の名前とノート（正常系）
+test("test_attach_map_sequence_when_long_labels", async () => {
+  // 準備・実行
+  addStyles();
+  const root = await setUp(LONG_LABELS);
+  // 検証
+  for (const box of root.querySelectorAll(".map-participant"))
+    expectTextInside({
+      text: box.querySelector(".mdmark-diagram-node-name") as Element,
+      box,
+    });
+  const note = noteOf(root);
+  expectTextInside({ text: note, box: note });
+  expectLinesPlaced(root);
+  expect(
+    rectsOverlap({
+      a: note.getBoundingClientRect(),
+      b: messageLabelOf({ root, at: 1 }).getBoundingClientRect(),
+    }),
+  ).toBe(false);
+});
+
+// 並べ替えでノートの幅が変わる（正常系）
+test("test_attach_map_sequence_when_reordered_note", async () => {
+  // 準備
+  addStyles();
+  const root = await setUp(
+    `sequenceDiagram\n  participant a\n  participant b\n  participant c\n  a->>b: 送る\n  Note over a,b: ${LONG_NOTE}${LONG_NOTE}\n  b->>c: 次\n`,
+  );
+  const linesOf = () => Number(noteOf(root).dataset["wrapLines"]);
+  const gapOf = () =>
+    messageLabelOf({ root, at: 1 }).getBoundingClientRect().top -
+    noteOf(root).getBoundingClientRect().top;
+  const before = { lines: linesOf(), gap: gapOf() };
+  // 実行: b を c の右へ移し、ノートの幅を 1 列分広げる
+  root
+    .querySelector<HTMLElement>(
+      '.map-participant[data-participant="b"] .mdmark-diagram-node-hit',
+    )
+    ?.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "ArrowRight",
+        altKey: true,
+        bubbles: true,
+      }),
+    );
+  // 検証
+  expect(linesOf()).toBeLessThan(before.lines);
+  expect(gapOf() - before.gap).toBeCloseTo((linesOf() - before.lines) * 18, 0);
+  expectLinesPlaced(root);
+});
+
+// 書体を読み込み終えた後の再計測（正常系）
+test("test_attach_map_sequence_when_fonts_ready", async () => {
+  // 準備
+  addStyles();
+  let resolveReady: (fonts: FontFaceSet) => void = () => undefined;
+  const ready = new Promise<FontFaceSet>((resolve) => {
+    resolveReady = resolve;
+  });
+  vi.spyOn(document.fonts, "ready", "get").mockReturnValue(ready);
+  const changed = await setUp(LONG_LABELS);
+  const kept = await setUp(LONG_LABELS);
+  const destroyed = await setUp(LONG_LABELS);
+  for (const root of [changed, destroyed])
+    root
+      .querySelector<HTMLElement>("figure")
+      ?.style.setProperty("letter-spacing", "6px");
+  handles.splice(2, 1)[0]?.destroy();
+  const headOf = (root: HTMLElement) => root.querySelector(".map-participant");
+  const heads = [kept, destroyed].map(headOf);
+  const before = Number(noteOf(changed).dataset["wrapLines"]);
+  // 実行: 後に登録した処理の時点で、再配置を終えている
+  const after = ready.then(() => {
+    expectLinesPlaced(changed);
+    return Number(noteOf(changed).dataset["wrapLines"]);
+  });
+  resolveReady(document.fonts);
+  // 検証
+  expect(await after).toBeGreaterThan(before);
+  await settleFrames();
+  for (const [at, root] of [kept, destroyed].entries())
+    expect(headOf(root)).toBe(heads[at]);
+});
+
+// 閉じた折りたたみの中の図（正常系）
+test("test_attach_map_sequence_when_shown_later", async () => {
+  // 準備
+  addStyles();
+  const root = await setUp(LONG_LABELS, (element) => {
+    element.style.display = "none";
+  });
+  // 実行
+  root.style.display = "";
+  await settleFrames();
+  // 検証
+  const note = noteOf(root);
+  expectTextInside({ text: note, box: note });
+  expectLinesPlaced(root);
 });

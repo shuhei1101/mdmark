@@ -2563,6 +2563,26 @@ files:
     visibility: internal
     description: '重なる文字のマーカーの外観と、範囲ごとにまとめた吹き出しの並びを案ごとに持ち、範囲が重なるコメントのモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:コメント, topic:吹き出し, tool:css]
+  - path: components/map-wrapped-text/index.html
+    visibility: internal
+    description: '部品『mapのシーケンス図』などのモック: 改行を持たない長いノート・名前・項目を、折り返す案と省略する案で図の種類ごとに並べ、長い文字の収め方を決める際に参照する。'
+    tags: [topic:モック, topic:図, topic:文字, topic:折り返し]
+  - path: refs/1155/index.md
+    visibility: internal
+    description: '折り返した長い文字のモックへのリンクを案と文字の量ごとに並べ、モックを開く際に参照する。'
+    tags: [topic:モック, topic:図, topic:文字]
+  - path: refs/1155/assets/wrapped-text.js
+    visibility: internal
+    description: '配布物で描いた map の図に、折り返した行数を反映した配置と、省略した文字のツールチップを案ごとに再現し、折り返した文字のモックの表示を変える際に参照する。'
+    tags: [topic:モック, topic:図, topic:折り返し, tool:javascript]
+  - path: refs/1155/assets/wrapped-text.css
+    visibility: internal
+    description: '長い文字の省略・クラスの名前の幅と種類のラベル・全文のツールチップの規則を案ごとに持ち、折り返した文字のモックの外観を変える際に参照する。'
+    tags: [topic:モック, topic:図, topic:文字, tool:css]
+  - path: refs/1155/assets/samples.js
+    visibility: internal
+    description: '長い文字・切れ目の無い英数字・短い文字を持つ map の図の Markdown を種類ごとに作り、折り返した文字のモックの見本を変える際に参照する。'
+    tags: [topic:モック, topic:図, tool:javascript]
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166
   reviewed: []

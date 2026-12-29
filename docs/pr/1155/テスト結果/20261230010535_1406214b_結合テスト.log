@@ -1,0 +1,429 @@
+# GitHub Actions の利用制限（2027-01-01 まで）のため、ランナーでなく手元で実行した。並列数は、空きメモリから 1 にした
+
+$ VITEST_MAX_WORKERS=1 npx vitest run --project 'integration*' tests/integration/lib/map-axis-grid.story.test.ts tests/integration/lib/map-class.story.test.ts tests/integration/lib/map-er.story.test.ts tests/integration/lib/map-flow.story.test.ts tests/integration/lib/map-sequence.story.test.ts tests/integration/lib/mdmark-map.browser.test.ts tests/integration/lib/mount.browser.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry
+
+12:56:20 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-njxrBD/dist/index.js
+97 |  `);return t.at(-1)===""&&t.pop(),t},CL=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+98 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+99 |  ...=="function",EJ=e=>typeof e=="function",CJ;var LJ=e=>import(e),aA=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+100|  ${n}
+101|  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-njxrBD/dist/index.js
+12:56:20 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-njxrBD/dist/index.js
+97 |  `);return t.at(-1)===""&&t.pop(),t},CL=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+98 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+99 |  ...3066\u3044\u307E\u3059\u3002</p></div>',HJ;var PJ=e=>import(e),NJ=({cache:e,limit:t,importModule:n,url:r})=>{let o...
+   |                                                                 ^
+100|  ${n}
+101|  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-njxrBD/dist/index.js
+12:56:20 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-njxrBD/dist/index.js
+100 |  ${n}
+101 |  });
+102 |  ...d});f&&c.push(f)}return JJ(c)};var XJ="1.59.0",cA=e=>import(e),uA=e=>fetch(e,{method:"HEAD"}),lc=e=>`https://cdn.j...
+    |                                                                 ^
+103 |  `):t.textContent.replace(/\n$/,"")},rb=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=Ql({...
+104 |  `)return;let E=document.createElement("span");return E.className="mdmark-code-break",L.replaceWith(E),E.append(L),E})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-njxrBD/dist/index.js
+12:56:20 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-njxrBD/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=NA(e),l=NA(t),d=p=>HA({list:e,item:o[p],number:a+p}),c=p=>HA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...erse())C()}};var GQ="data-mdmark-drawn",Ub;var JQ=e=>import(e),PR=async({root:e,libraries:t,isCurrent:n,limit:r,im...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",bee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-njxrBD/dist/index.js
+12:56:20 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-njxrBD/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=NA(e),l=NA(t),d=p=>HA({list:e,item:o[p],number:a+p}),c=p=>HA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ....every(n=>typeof t[n]=="function"),WR=new Map,eee=e=>import(e),zR=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",bee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-njxrBD/dist/index.js
+12:56:20 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-njxrBD/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=NA(e),l=NA(t),d=p=>HA({list:e,item:o[p],number:a+p}),c=p=>HA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...theme-light",GR;var JR=Promise.resolve(),Yb=0,iee=e=>import(e),Xb=e=>G(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",bee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-njxrBD/dist/index.js
+12:56:41 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-njxrBD/dist/map.js
+3  |  `||M==="\f"||M==="\r"}function n(M){var $,x=M.exec(e.substring(h));if(x)return $=x[0],h+=$.length,$}for(var r=e.lengt...
+4  |  `||re==="\f"||re==="\r"},G=0,se=function(){for(;G<P.length&&D(P[G]);)G++},fe=function(re){return(P[re]||"").toLowerCa...
+5  |  ...{clearTimeout(s)}).then(r,a)});var qh="1.59.0",Gh=e=>import(e),jh=e=>fetch(e,{method:"HEAD"}),Wh=e=>`https://cdn.j...
+   |                                                                 ^
+6  |  `)){let s="";for(let o of a)s!==""&&n(s+o)>t&&(r.push(s),s=""),s+=o;r.push(s)}return r},gn=({text:e,measure:t})=>Math...
+7  |  `).map(n=>t(n))),Et=({text:e,width:t,measure:n,drawn:r})=>r===void 0||e.includes(`
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-njxrBD/dist/map.js
+1:03:05 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-njxrBD/dist/index.js
+97 |  `);return t.at(-1)===""&&t.pop(),t},CL=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+98 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+99 |  ...=="function",EJ=e=>typeof e=="function",CJ;var LJ=e=>import(e),aA=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+100|  ${n}
+101|  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-njxrBD/dist/index.js?case=raw-sources
+1:03:05 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-njxrBD/dist/index.js
+97 |  `);return t.at(-1)===""&&t.pop(),t},CL=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+98 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+99 |  ...3066\u3044\u307E\u3059\u3002</p></div>',HJ;var PJ=e=>import(e),NJ=({cache:e,limit:t,importModule:n,url:r})=>{let o...
+   |                                                                 ^
+100|  ${n}
+101|  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-njxrBD/dist/index.js?case=raw-sources
+1:03:05 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-njxrBD/dist/index.js
+100 |  ${n}
+101 |  });
+102 |  ...d});f&&c.push(f)}return JJ(c)};var XJ="1.59.0",cA=e=>import(e),uA=e=>fetch(e,{method:"HEAD"}),lc=e=>`https://cdn.j...
+    |                                                                 ^
+103 |  `):t.textContent.replace(/\n$/,"")},rb=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=Ql({...
+104 |  `)return;let E=document.createElement("span");return E.className="mdmark-code-break",L.replaceWith(E),E.append(L),E})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-njxrBD/dist/index.js?case=raw-sources
+1:03:05 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-njxrBD/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=NA(e),l=NA(t),d=p=>HA({list:e,item:o[p],number:a+p}),c=p=>HA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...erse())C()}};var GQ="data-mdmark-drawn",Ub;var JQ=e=>import(e),PR=async({root:e,libraries:t,isCurrent:n,limit:r,im...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",bee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-njxrBD/dist/index.js?case=raw-sources
+1:03:05 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-njxrBD/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=NA(e),l=NA(t),d=p=>HA({list:e,item:o[p],number:a+p}),c=p=>HA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ....every(n=>typeof t[n]=="function"),WR=new Map,eee=e=>import(e),zR=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",bee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-njxrBD/dist/index.js?case=raw-sources
+1:03:05 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-njxrBD/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=NA(e),l=NA(t),d=p=>HA({list:e,item:o[p],number:a+p}),c=p=>HA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...theme-light",GR;var JR=Promise.resolve(),Yb=0,iee=e=>import(e),Xb=e=>G(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",bee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-njxrBD/dist/index.js?case=raw-sources
+1:03:08 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-njxrBD/dist/index.js
+97 |  `);return t.at(-1)===""&&t.pop(),t},CL=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+98 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+99 |  ...=="function",EJ=e=>typeof e=="function",CJ;var LJ=e=>import(e),aA=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+100|  ${n}
+101|  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-njxrBD/dist/index.js?case=raw-sources-missing
+1:03:08 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-njxrBD/dist/index.js
+97 |  `);return t.at(-1)===""&&t.pop(),t},CL=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+98 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+99 |  ...3066\u3044\u307E\u3059\u3002</p></div>',HJ;var PJ=e=>import(e),NJ=({cache:e,limit:t,importModule:n,url:r})=>{let o...
+   |                                                                 ^
+100|  ${n}
+101|  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-njxrBD/dist/index.js?case=raw-sources-missing
+1:03:08 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-njxrBD/dist/index.js
+100 |  ${n}
+101 |  });
+102 |  ...d});f&&c.push(f)}return JJ(c)};var XJ="1.59.0",cA=e=>import(e),uA=e=>fetch(e,{method:"HEAD"}),lc=e=>`https://cdn.j...
+    |                                                                 ^
+103 |  `):t.textContent.replace(/\n$/,"")},rb=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=Ql({...
+104 |  `)return;let E=document.createElement("span");return E.className="mdmark-code-break",L.replaceWith(E),E.append(L),E})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-njxrBD/dist/index.js?case=raw-sources-missing
+1:03:08 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-njxrBD/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=NA(e),l=NA(t),d=p=>HA({list:e,item:o[p],number:a+p}),c=p=>HA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...erse())C()}};var GQ="data-mdmark-drawn",Ub;var JQ=e=>import(e),PR=async({root:e,libraries:t,isCurrent:n,limit:r,im...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",bee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-njxrBD/dist/index.js?case=raw-sources-missing
+1:03:08 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-njxrBD/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=NA(e),l=NA(t),d=p=>HA({list:e,item:o[p],number:a+p}),c=p=>HA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ....every(n=>typeof t[n]=="function"),WR=new Map,eee=e=>import(e),zR=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",bee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-njxrBD/dist/index.js?case=raw-sources-missing
+1:03:08 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-njxrBD/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=NA(e),l=NA(t),d=p=>HA({list:e,item:o[p],number:a+p}),c=p=>HA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...theme-light",GR;var JR=Promise.resolve(),Yb=0,iee=e=>import(e),Xb=e=>G(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",bee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-njxrBD/dist/index.js?case=raw-sources-missing
+1:03:36 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-T4WQL3/dist/index.js
+97 |  `);return t.at(-1)===""&&t.pop(),t},CL=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+98 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+99 |  ...=="function",EJ=e=>typeof e=="function",CJ;var LJ=e=>import(e),aA=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+100|  ${n}
+101|  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-T4WQL3/dist/index.js
+1:03:36 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-T4WQL3/dist/index.js
+97 |  `);return t.at(-1)===""&&t.pop(),t},CL=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+98 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+99 |  ...3066\u3044\u307E\u3059\u3002</p></div>',HJ;var PJ=e=>import(e),NJ=({cache:e,limit:t,importModule:n,url:r})=>{let o...
+   |                                                                 ^
+100|  ${n}
+101|  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-T4WQL3/dist/index.js
+1:03:36 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-T4WQL3/dist/index.js
+100 |  ${n}
+101 |  });
+102 |  ...d});f&&c.push(f)}return JJ(c)};var XJ="1.59.0",cA=e=>import(e),uA=e=>fetch(e,{method:"HEAD"}),lc=e=>`https://cdn.j...
+    |                                                                 ^
+103 |  `):t.textContent.replace(/\n$/,"")},rb=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=Ql({...
+104 |  `)return;let E=document.createElement("span");return E.className="mdmark-code-break",L.replaceWith(E),E.append(L),E})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-T4WQL3/dist/index.js
+1:03:36 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-T4WQL3/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=NA(e),l=NA(t),d=p=>HA({list:e,item:o[p],number:a+p}),c=p=>HA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...erse())C()}};var GQ="data-mdmark-drawn",Ub;var JQ=e=>import(e),PR=async({root:e,libraries:t,isCurrent:n,limit:r,im...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",bee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-T4WQL3/dist/index.js
+1:03:36 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-T4WQL3/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=NA(e),l=NA(t),d=p=>HA({list:e,item:o[p],number:a+p}),c=p=>HA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ....every(n=>typeof t[n]=="function"),WR=new Map,eee=e=>import(e),zR=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",bee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-T4WQL3/dist/index.js
+1:03:36 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-T4WQL3/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=NA(e),l=NA(t),d=p=>HA({list:e,item:o[p],number:a+p}),c=p=>HA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...theme-light",GR;var JR=Promise.resolve(),Yb=0,iee=e=>import(e),Xb=e=>G(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",bee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-T4WQL3/dist/index.js
+1:03:41 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-bobac8/dist/index.js
+97 |  `);return t.at(-1)===""&&t.pop(),t},CL=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+98 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+99 |  ...=="function",EJ=e=>typeof e=="function",CJ;var LJ=e=>import(e),aA=({what:e,url:t,error:n})=>{console.error(`${e}\u...
+   |                                                                 ^
+100|  ${n}
+101|  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-bobac8/dist/index.js
+1:03:41 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-bobac8/dist/index.js
+97 |  `);return t.at(-1)===""&&t.pop(),t},CL=({diff:e,texts:t})=>{let n={texts:t,deleted:new Set,added:new Set,same:new Map...
+98 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(s==="</span>"?n.pop():s.startsWith("<span")&&n.push(s),r+=s...
+99 |  ...3066\u3044\u307E\u3059\u3002</p></div>',HJ;var PJ=e=>import(e),NJ=({cache:e,limit:t,importModule:n,url:r})=>{let o...
+   |                                                                 ^
+100|  ${n}
+101|  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-bobac8/dist/index.js
+1:03:41 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-bobac8/dist/index.js
+100 |  ${n}
+101 |  });
+102 |  ...d});f&&c.push(f)}return JJ(c)};var XJ="1.59.0",cA=e=>import(e),uA=e=>fetch(e,{method:"HEAD"}),lc=e=>`https://cdn.j...
+    |                                                                 ^
+103 |  `):t.textContent.replace(/\n$/,"")},rb=({meta:e,state:t})=>{let n=document.createElement("template");n.innerHTML=Ql({...
+104 |  `)return;let E=document.createElement("span");return E.className="mdmark-code-break",L.replaceWith(E),E.append(L),E})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-bobac8/dist/index.js
+1:03:41 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-bobac8/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=NA(e),l=NA(t),d=p=>HA({list:e,item:o[p],number:a+p}),c=p=>HA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...erse())C()}};var GQ="data-mdmark-drawn",Ub;var JQ=e=>import(e),PR=async({root:e,libraries:t,isCurrent:n,limit:r,im...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",bee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-bobac8/dist/index.js
+1:03:41 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-bobac8/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=NA(e),l=NA(t),d=p=>HA({list:e,item:o[p],number:a+p}),c=p=>HA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ....every(n=>typeof t[n]=="function"),WR=new Map,eee=e=>import(e),zR=({error:e,url:t})=>e instanceof Error?(e.cause??...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",bee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-bobac8/dist/index.js
+1:03:41 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-bobac8/dist/index.js
+110 |  `," ")),segmenter:n,engine:r}),a=NA(e),l=NA(t),d=p=>HA({list:e,item:o[p],number:a+p}),c=p=>HA({list:t,item:s[p],numbe...
+111 |  `).map(o=>{let s=e.ownerDocument.createElement("span");s.className="mdmark-code-line";let i=e.ownerDocument.createEle...
+112 |  ...theme-light",GR;var JR=Promise.resolve(),Yb=0,iee=e=>import(e),Xb=e=>G(e)&&typeof e.initialize=="function"&&typeof...
+    |                                                                 ^
+113 |  `)[0]?.trim()??"",bee=async({mermaid:e,source:t,root:n,scope:r,config:o,id:s,frameId:i,resizable:a})=>{let{title:l,bo...
+114 |  ${e} { display: block; break-inside: auto; }
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-bobac8/dist/index.js
+1:04:25 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-bobac8/dist/map.js
+3  |  `||M==="\f"||M==="\r"}function n(M){var $,x=M.exec(e.substring(h));if(x)return $=x[0],h+=$.length,$}for(var r=e.lengt...
+4  |  `||re==="\f"||re==="\r"},G=0,se=function(){for(;G<P.length&&D(P[G]);)G++},fe=function(re){return(P[re]||"").toLowerCa...
+5  |  ...{clearTimeout(s)}).then(r,a)});var qh="1.59.0",Gh=e=>import(e),jh=e=>fetch(e,{method:"HEAD"}),Wh=e=>`https://cdn.j...
+   |                                                                 ^
+6  |  `)){let s="";for(let o of a)s!==""&&n(s+o)>t&&(r.push(s),s=""),s+=o;r.push(s)}return r},gn=({text:e,measure:t})=>Math...
+7  |  `).map(n=>t(n))),Et=({text:e,width:t,measure:n,drawn:r})=>r===void 0||e.includes(`
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-bobac8/dist/map.js
+
+ Test Files  10 passed (10)
+      Tests  682 passed | 1022 skipped (1704)
+   Start at  00:55:21
+   Duration  597.96s (tests 59%, worker 40%)
+
+終了コード: 0

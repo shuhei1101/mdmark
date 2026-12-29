@@ -104,7 +104,12 @@ test("test_class_part_inputs", async () => {
   const { parseClassDiagram, classPartInputs } = await loadClass();
   const diagram = parseClassDiagram(CLASS);
   // 実行
-  const view = { widths: {}, maxWidth: 220, measureText: await estimate() };
+  const view = {
+    widths: {},
+    maxWidth: 220,
+    measureText: await estimate(),
+    measureLabel: await estimate(),
+  };
   const open = classPartInputs({
     diagram,
     view: { ...view, collapsed: new Set() },
@@ -234,6 +239,7 @@ test("test_class_part_inputs_when_long_members", async () => {
       widths: {},
       maxWidth: 220,
       measureText: await estimate(),
+      measureLabel: await estimate(),
     },
   });
   // 検証
@@ -259,6 +265,7 @@ test("test_class_part_inputs_when_width", async () => {
       widths: { 検索: 480 },
       maxWidth: 220,
       measureText: await estimate(),
+      measureLabel: await estimate(),
     },
   });
   const wide = classPartInputs({
@@ -268,6 +275,7 @@ test("test_class_part_inputs_when_width", async () => {
       widths: {},
       maxWidth: 360,
       measureText: await estimate(),
+      measureLabel: await estimate(),
     },
   });
   // 検証
@@ -288,6 +296,7 @@ test("test_class_part_inputs_when_labels", async () => {
     widths: {},
     maxWidth: 220,
     measureText: await estimate(),
+    measureLabel: await estimate(),
   };
   const outside = parseClassDiagram(
     [
@@ -339,6 +348,7 @@ test("test_class_part_inputs_when_long_note", async () => {
       widths: {},
       maxWidth: 220,
       measureText: await estimate(),
+      measureLabel: await estimate(),
     },
   });
   // 検証
@@ -365,6 +375,7 @@ test("test_class_part_inputs_when_short_note", async () => {
       widths: {},
       maxWidth: 220,
       measureText: await estimate(),
+      measureLabel: await estimate(),
     },
   });
   // 検証
@@ -394,10 +405,11 @@ test("test_class_part_inputs_when_measured_name", async () => {
       widths: {},
       maxWidth: 360,
       measureText: (text: string) => Array.from(text).length * 10,
+      measureLabel: (text: string) => Array.from(text).length * 10,
     },
   });
   // 検証
-  expect(inputs.overrides["MarkdownDocumentRenderer"]?.size?.w).toBe(281);
+  expect(inputs.overrides["MarkdownDocumentRenderer"]?.size?.w).toBe(325);
   expect(inputs.overrides["note_1"]?.size).toEqual({
     w: 161,
     h: leafHeight(1),
@@ -508,6 +520,7 @@ test("test_class_part_inputs_when_name_line_breaks", async () => {
       widths: {},
       maxWidth: 220,
       measureText: await estimate(),
+      measureLabel: await estimate(),
     },
   });
   // 検証
@@ -517,6 +530,64 @@ test("test_class_part_inputs_when_name_line_breaks", async () => {
     (overrides["A"]?.size?.h ?? Number.NaN) -
       (overrides["B"]?.size?.h ?? Number.NaN),
   ).toBe(18);
+});
+
+// 改行を持たない長い名前と種類のラベル（正常系）
+test("test_class_part_inputs_when_long_name", async () => {
+  // 準備
+  const { parseClassDiagram, classPartInputs } = await loadClass();
+  const { LABEL_METRICS } = await import("../../../../src/map/layout.ts");
+  const name = "長い名前".repeat(10);
+  const diagram = parseClassDiagram(
+    `classDiagram\n  class A["${name}"]\n  class B["${name}"]\n  <<とても長い種類>> B\n`,
+  );
+  // 実行
+  const { classes, overrides } = classPartInputs({
+    diagram,
+    view: {
+      collapsed: new Set(),
+      widths: {},
+      maxWidth: 220,
+      measureText: await estimate(),
+      measureLabel: (text) => (text === "クラス" ? 33 : 200),
+      nameLines: { B: 4 },
+    },
+  });
+  // 検証
+  const { padX, border } = LABEL_METRICS;
+  const inner = 220 - padX - 34 - 8 - border * 2;
+  expect([overrides["A"]?.size?.w, overrides["B"]?.size?.w]).toEqual([
+    220, 220,
+  ]);
+  expect(classes.map((item) => item.nameWidth)).toEqual([
+    inner - 33,
+    inner - 88,
+  ]);
+  expect(classes[1]).toMatchObject({ nameLines: 4, head: 90 });
+});
+
+// 名前とラベルが並ぶ幅まで広げる（正常系）
+test("test_class_part_inputs_when_name_beside_label", async () => {
+  // 準備
+  const { parseClassDiagram, classPartInputs } = await loadClass();
+  const { LABEL_METRICS } = await import("../../../../src/map/layout.ts");
+  // 実行
+  const { classes, overrides } = classPartInputs({
+    diagram: parseClassDiagram("classDiagram\n  class Renderer\n"),
+    view: {
+      collapsed: new Set(),
+      widths: {},
+      maxWidth: 360,
+      measureText: () => 170,
+      measureLabel: () => 33,
+    },
+  });
+  // 検証
+  const { padX, border } = LABEL_METRICS;
+  expect(overrides["Renderer"]?.size?.w).toBe(
+    170 + padX + 34 + 33 + 8 + border * 2,
+  );
+  expect(classes[0]?.nameLines).toBe(1);
 });
 
 // 関係の後の namespace に記載したクラスを、最後に記載した namespace に入れる（正常系）

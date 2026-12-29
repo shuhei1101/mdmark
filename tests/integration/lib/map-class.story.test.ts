@@ -1,5 +1,13 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { defined } from "../../../src/shared/narrow.logic.ts";
+import { LONG_NAME } from "../../unit/helpers/map.ts";
+import { LONG_ID, LONG_KIND } from "../../unit/helpers/map-long-labels.ts";
+import {
+  boxesIn,
+  expectTextsClear,
+  expectWrappedTexts,
+} from "../long-labels.ts";
 import {
   expectFlowApart,
   expectLineTexts,
@@ -12,6 +20,7 @@ import {
   expectCountBelowTitle,
   overlaps,
   pageOverflows,
+  targetSizeViolations,
 } from "../story.ts";
 
 const holder = createBrowserHolder();
@@ -369,4 +378,118 @@ test("test_line_breaks", async () => {
       lineHeight,
       1,
     );
+});
+
+/** 長い名前の見本の、クラスの名前 */
+const LONG_CLASS_NAMES = [
+  LONG_NAME,
+  LONG_ID,
+  LONG_NAME,
+  LONG_NAME,
+  "注文",
+  "在庫",
+  "状態",
+  "請求",
+];
+
+// 長い名前を種類のラベルの左の幅で折り返して全文を描き、区画がその下から始まり、長い種類のラベルのみを 1 行で省略する（LongNames）
+test("test_long_names", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "long-names" });
+  // 検証
+  const reader = figureReaderOf(page);
+  const names = await expectWrappedTexts({
+    label: "クラスの名前",
+    reader,
+    selector: ".mdmark-diagram-node-name",
+    holder: ".mdmark-diagram-node-name",
+    contents: LONG_CLASS_NAMES,
+  });
+  await expectTextsClear({
+    label: "クラスの名前",
+    reader,
+    texts: names,
+    others: ".mdmark-diagram-node-kind, .map-class-member",
+  });
+  for (const { content, holder: row } of names)
+    if (content.length === 2) expect(row.bottom - row.top, content).toBe(36);
+  // 検証: 種類のラベル
+  const labels = await page
+    .locator(".map-class-annotation")
+    .evaluateAll((elements) =>
+      elements.map((element) => ({
+        text: element.textContent,
+        clipped: element.scrollWidth > element.clientWidth,
+        ellipsis: getComputedStyle(element).textOverflow === "ellipsis",
+        width: element.getBoundingClientRect().width,
+        focusable: element.hasAttribute("tabindex"),
+      })),
+    );
+  expect(labels).toHaveLength(6);
+  for (const { text, clipped, ellipsis, width, focusable } of labels) {
+    const long = text === `«${LONG_KIND}»`;
+    expect(clipped, text).toBe(long);
+    expect(focusable, text).toBe(long);
+    expect(ellipsis, text).toBe(true);
+    expect(width, text).toBeLessThanOrEqual(88);
+  }
+  await expectNoOverlap(page);
+  await expect(targetSizeViolations(page)).resolves.toEqual([]);
+});
+
+// 長い名前のクラスのメンバーを閉じると、名前の全文を描いたまま、名前の行のみの高さになる（LongNamesCollapsed）
+test("test_long_names_collapsed", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "long-names-collapsed" });
+  // 検証
+  const reader = figureReaderOf(page);
+  await expectWrappedTexts({
+    label: "クラスの名前",
+    reader,
+    selector: ".mdmark-diagram-node-name",
+    holder: ".mdmark-diagram-node-name",
+    contents: LONG_CLASS_NAMES,
+  });
+  for (const id of ["LongJa", LONG_ID, "LongEnum", "LongKind"]) {
+    const node = `.mdmark-diagram-node[data-node="${id}"]`;
+    await expect(
+      page.locator(`${node} .map-class-member`).count(),
+      id,
+    ).resolves.toBe(0);
+    const [box] = await boxesIn({ reader, selector: node });
+    const [row] = await boxesIn({
+      reader,
+      selector: `${node} > .mdmark-diagram-node-name`,
+    });
+    // ノードの高さは、名前の行と上下の枠線
+    expect(
+      Math.abs(defined(box).bottom - defined(row).bottom),
+      id,
+    ).toBeLessThanOrEqual(2);
+  }
+});
+
+// 省略した種類のラベルにフォーカスすると、ラベルの上に全文のツールチップが出る（AnnotationTip）
+test("test_annotation_tip", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "annotation-tip" });
+  // 検証
+  const label = page.locator(".map-class-annotation.is-truncated").first();
+  const tip = page.locator('[role="tooltip"]:not([hidden])');
+  await tip.waitFor();
+  await expect(tip.count()).resolves.toBe(1);
+  await expect(tip.textContent()).resolves.toBe(`«${LONG_KIND}»`);
+  await expect(tip.getAttribute("id")).resolves.toBe(
+    await label.getAttribute("aria-describedby"),
+  );
+  await expect(
+    label.evaluate((element) => element === document.activeElement),
+  ).resolves.toBe(true);
+  const [tipBox, labelBox] = await Promise.all([
+    tip.boundingBox(),
+    label.boundingBox(),
+  ]);
+  if (!tipBox || !labelBox) throw new Error("ツールチップかラベルが見えない");
+  expect(tipBox.y + tipBox.height).toBeLessThanOrEqual(labelBox.y);
+  expect(labelBox.height).toBeGreaterThanOrEqual(24);
 });
