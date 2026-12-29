@@ -39,8 +39,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-29T09:57:27.476483+00:00'
   - process: モック作成
-    status: todo
+    status: done
     note: ノート以外の長い文字を、折り返すか省略するかに決める余地があるため、変わる図のみモックを作る（#1153）
+    updated_by: planner
+    updated_at: '2026-12-29T13:02:58.437245+00:00'
   - process: データ設計
     status: skipped
     reason: データの構造は変えない
