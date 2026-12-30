@@ -154,7 +154,7 @@ functions:
       戻り値の `refresh` は、列の幅のつまみで幅を入れた後と戻した後に呼び、再計測せず、ほかの列の `--mdmark-auto-width` を変えずに `--mdmark-auto-table-width` を表示している列の幅（`is-resized` の列は `writeColumnWidth` が入れたインラインの `width`）の合計にする（つまみで戻した列は、今の見える幅で決めた幅指定なしの幅に戻る）。
       まだ幅を決めていない表では、`refresh` は決め、`columnsChanged` は何もしない。
       戻り値の `redistribute` は、狭い幅で隠す列が変わった後に呼び、表示している列を今の見える幅で描いた直後と同じ手順で決め直す（`ResizeObserver` と同じ処理）。
-            `onApply` は列の幅を決めた後と、`refresh`・`columnsChanged` で表の幅を合わせた後に呼ぶ。`onDecided` は、描いた直後・`ResizeObserver`・まだ幅を決めていない表の `refresh` で列の幅を決めた（決め直した）後だけ、`onApply` の後に呼ぶ（測り直さずに表の幅だけを合わせた後には呼ばない）。
+            `onApply` は列の幅を決めた後と、`refresh`・`columnsChanged` で表の幅を合わせた後に呼ぶ。`onDecided` は、描いた直後・`ResizeObserver`・まだ幅を決めていない表の `refresh` で列の幅を決めた（決め直した）後だけ、`onApply` の後に呼ぶ（測り直さずに表の幅だけを合わせた後には呼ばない）。幅を決めた後に `display: none` で見えなくなった表が同じ幅で再び見えた場合は、列の幅を変えずに `onDecided` のみを呼ぶ。
       描いたときに表が `display: none` の祖先（選ばれていないタブなど）の中にあり `clientWidth` が 0 のときは決めず、見えて幅が 0 でなくなったときに `ResizeObserver` で決める（閉じた `details`・`hidden="until-found"` の中は幅を測れるので、そのまま決める）
     args:
       - name: params
@@ -417,6 +417,12 @@ functions:
         condition: '`* { box-sizing: border-box }` の `style` を配置したページで、`menuColumn` が最も右の列を返却するはみ出さない表に付け、最も右の列に `is-resized` を付けて `writeColumnWidth` で 240 を入れ、`refresh` を呼ぶ。続けて 1 列目に、表がはみ出す幅を同じく入れて `refresh` を呼ぶ。`style` を配置しないページでも同じ操作をする'
         mock: なし（ブラウザ）
         expected: どちらのページでも、`mdmark-th-menu-space` が付いている間と外れた後の、最も右の列の `offsetWidth` が 240。`--mdmark-auto-table-width` が、列ごとの `offsetWidth` の合計と同じ（差が 1px 以内）
+      - name: test_attach_auto_column_widths_when_revealed
+        case: 正常
+        summary: 隠した表が同じ幅で再び見えたら、列の幅を変えずに onDecided のみを呼ぶ
+        condition: '幅 800px の要素に 4 列の表を付けて 2 フレーム待ち、要素を `display: none` にして 2 フレーム待ってから、`display` を戻して 2 フレーム待つ'
+        mock: '`onApply`・`onDecided` を記録する関数'
+        expected: 隠した後は `onDecided` が呼ばれず、戻した後に `onDecided` が 1 回のみ呼ばれて `onApply` は呼ばれない。列ごとの見出しの `offsetWidth` が隠す前と同じ
   - name: cellOfColumn
     title: 元の列の位置のセルを返却する
     container: src/table/table-width.interact.ts
@@ -505,7 +511,7 @@ notes:
 
     `is-resized` の列は、インラインの `width` が外側の幅のため、`mdmark-th-menu-space` の有無を変えても幅が変わらない。ボタンの列を広げる場合は、`writeColumnWidth` で入れる。
 
-    `ResizeObserver` は囲みを見、内側の幅が前の計算と同じなら何もしない。内側の幅は、場所の有無と表の幅で変わらない。
+    `ResizeObserver` は囲みを見、内側の幅が前の計算と同じなら何もしない（見えない間を挟んだ場合は `onDecided` のみを進める）。内側の幅は、場所の有無と表の幅で変わらない。
     折りたたむ表は、`details` の `toggle` で開いた際に、列の幅を計算せず `onApply` と `onDecided` のみを進める（閉じている間に測ったボタンの位置・ピン止め・つまみの値を合わせるため）。
   要素の高さに収めた表の幅: |-
     `isFillScroller` が真の表は、`fill` を指定しない表と同じ手順に、次の工程を加えて列の幅を決める。
