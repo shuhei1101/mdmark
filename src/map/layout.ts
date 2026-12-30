@@ -883,6 +883,38 @@ type BoxContext = {
   /** 左右に並べる箱の段の間を広げるラベルを持つ線 */
   labeled: LabeledLink[];
   measureText: MeasureText;
+  /** ノードの ID ごとの、記載した順 */
+  order: Map<string, number>;
+};
+
+/** ノードとグループの ID ごとの、記載した順（グループは中のノードの最小。閉じたグループの葉で引く） */
+const writtenNodes = (chart: Flowchart): Map<string, number> => {
+  const order = new Map(
+    chart.nodes.map((...[node, index]): [string, number] => [node.id, index]),
+  );
+  const parentOf = new Map(
+    chart.groups.map((group) => [group.id, group.parent]),
+  );
+  for (const [index, node] of chart.nodes.entries())
+    for (let at = node.parent; at !== undefined; at = parentOf.get(at))
+      if (!order.has(at)) order.set(at, index);
+  return order;
+};
+
+/** 箱の直下の子の、記載した順（グループは中のノードの最小） */
+const writtenOrderOf = ({
+  box,
+  order,
+}: {
+  box: ViewBox;
+  order: Map<string, number>;
+}): Map<string, number> => {
+  const out = new Map<string, number>();
+  for (const [id, top] of childOwners(box)) {
+    const at = order.get(id);
+    if (at !== undefined) out.set(top, Math.min(out.get(top) ?? at, at));
+  }
+  return out;
 };
 
 /** 箱の中の要素の ID から、それを含む箱の直下の子の ID */
@@ -967,9 +999,17 @@ const rankRows = ({
   context: {
     lifted: Array<RankLink>;
     overrides: Record<string, MapOverride>;
+    /** 子の ID ごとの、記載した順（グループは中のノードの最小） */
+    written: Map<string, number>;
   };
 }): string[][] => {
-  const rank = assignRanks({ ids, links: context.lifted });
+  const written = context.written;
+  const rank = assignRanks({
+    ids: [...ids].sort(
+      (...[a, b]) => (written.get(a) ?? 0) - (written.get(b) ?? 0),
+    ),
+    links: context.lifted,
+  });
   for (const id of ids) {
     const target = context.overrides[id]?.align;
     if (target !== undefined && rank.has(target)) {
@@ -1287,7 +1327,7 @@ const layoutBox = ({
   const lifted = liftLinks({ box, links });
   const rows = rankRows({
     ids: box.children.map((child) => child.id),
-    context: { lifted, overrides },
+    context: { lifted, overrides, written: writtenOrderOf({ box, order: context.order }) },
   });
   orderRows({ rows, context: { lifted, overrides } });
   const vertical = box.direction === "TB";
@@ -2218,6 +2258,7 @@ export const layoutMap = ({
       labelHeight,
       labeled,
       measureText,
+      order: writtenNodes(chart),
     },
   });
   const leaves: InnerLeaf[] = [];
