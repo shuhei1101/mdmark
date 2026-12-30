@@ -2402,3 +2402,183 @@ test("test_attach_auto_column_widths_when_collapse", async () => {
     }
   }
 });
+
+/** 利用側の CSS をページに加える。テストの後に取り除く */
+const addPageCss = (css: string): void => {
+  const style = document.createElement("style");
+  style.textContent = css;
+  document.head.append(style);
+  detachers.push(() => {
+    style.remove();
+  });
+};
+
+/** 描いた折りたたむ表の、折り畳みの枠・`details`・中身を返却する */
+const foldPartsOf = (wrapper: HTMLElement) => {
+  const box = defined(
+    wrapper.querySelector<HTMLElement>(":scope > .mdmark-fold"),
+  );
+  const details = defined(
+    box.querySelector<HTMLDetailsElement>(":scope > details"),
+  );
+  const body = defined(
+    details.querySelector<HTMLElement>(":scope > .mdmark-fold-body"),
+  );
+  return { box, details, body };
+};
+
+/** 要素を隠し、同じ幅で再び表示する */
+const hideAndReveal = async ({
+  root,
+  whileHidden,
+}: {
+  root: HTMLElement;
+  whileHidden?: () => void;
+}): Promise<void> => {
+  root.style.display = "none";
+  await nextFrames();
+  whileHidden?.();
+  root.style.display = "";
+  await nextFrames();
+};
+
+const WIDE_INSET_CSS = ".mdmark-fold-body { padding-inline: 40px }";
+const LARGE_TEXT_CSS = ".mdmark { font-size: 20px }";
+
+// 折りたたむ表は、利用側の CSS で中身の余白と文字の大きさを変えても、折り畳みの内側の幅で列の幅を決める（正常系）
+test.each([
+  { when: "開いて付ける前に余白を変える", open: true, before: WIDE_INSET_CSS },
+  {
+    when: "閉じて付ける前に余白を変える",
+    open: false,
+    before: WIDE_INSET_CSS,
+  },
+  {
+    when: "開いて付ける前に文字の大きさを変える",
+    open: true,
+    before: LARGE_TEXT_CSS,
+  },
+  {
+    when: "閉じて付ける前に文字の大きさを変える",
+    open: false,
+    before: LARGE_TEXT_CSS,
+  },
+  {
+    when: "開いて付けた後に文字の大きさを変える",
+    open: true,
+    after: LARGE_TEXT_CSS,
+  },
+  {
+    when: "閉じて付けた後に文字の大きさを変える",
+    open: false,
+    after: LARGE_TEXT_CSS,
+  },
+  {
+    when: "開いた表を隠している間に余白を変える",
+    open: true,
+    hidden: WIDE_INSET_CSS,
+  },
+  {
+    when: "閉じた表の余白を変え、再び表示してから開く",
+    open: false,
+    after: WIDE_INSET_CSS,
+    openAfter: true,
+  },
+])(
+  "test_attach_auto_column_widths_when_collapse_inset_changed ($when)",
+  async ({ open, before, after, hidden, openAfter }) => {
+    // 準備
+    if (before) {
+      addPageCss(before);
+    }
+    const { root, wrapper, table, headCells } = await attachMenu({
+      markdown: collapseTable({ values: [wide(120)], open }),
+      width: () => 600,
+      menu: false,
+    });
+    await nextFrames();
+    const { box, details, body } = foldPartsOf(wrapper);
+    // 実行
+    if (after) {
+      addPageCss(after);
+      await nextFrames();
+    }
+    if (hidden) {
+      await hideAndReveal({
+        root,
+        whileHidden: () => {
+          addPageCss(hidden);
+        },
+      });
+    }
+    if (openAfter) {
+      await hideAndReveal({ root });
+      details.open = true;
+      await nextFrames();
+    }
+    // 検証
+    const inner =
+      wrapper.clientWidth - horizontalInset(box) - horizontalInset(body);
+    const total = Number.parseFloat(
+      table.style.getPropertyValue("--mdmark-auto-table-width"),
+    );
+    expect(
+      Math.abs(total - (inner - tableBorder(table) - headCells.length)),
+    ).toBeLessThanOrEqual(2);
+  },
+);
+
+// 閉じた折りたたみの表を同じ幅で再び表示しても、折り畳みの中身の余白を読み取らない（正常系）
+test.each([
+  { page: "既定の余白", css: "" },
+  {
+    page: "固定の余白で文字の大きさを変えた後",
+    css: ".mdmark-fold-body { padding-inline: 20px }",
+    after: LARGE_TEXT_CSS,
+  },
+])(
+  "test_attach_auto_column_widths_when_collapse_revealed ($page)",
+  async ({ css, after }) => {
+    // 準備
+    addPageCss(css);
+    const onApply = vi.fn();
+    const onDecided = vi.fn();
+    const markdown = collapseTable({ values: ["ab", wide(120)], open: false });
+    const { root, wrapper, headCells, setWidth } = await attachMenu({
+      markdown,
+      width: () => 600,
+      onApply,
+      onDecided,
+    });
+    await nextFrames();
+    if (after) {
+      addPageCss(after);
+      await nextFrames();
+    }
+    const { body } = foldPartsOf(wrapper);
+    const before = headCells.map(autoWidthOf);
+    const read = vi.spyOn(window, "getComputedStyle");
+    const bodyReads = () =>
+      read.mock.calls.filter(([element]) => element === body).length;
+    onApply.mockClear();
+    onDecided.mockClear();
+    // 実行
+    await hideAndReveal({ root });
+    // 検証
+    expect(bodyReads()).toBe(0);
+    expect(onDecided).toHaveBeenCalledTimes(1);
+    expect(onApply).not.toHaveBeenCalled();
+    expect(headCells.map(autoWidthOf)).toEqual(before);
+    if (after) {
+      return;
+    }
+    // 実行・検証: 幅を変える
+    setWidth(500);
+    await nextFrames();
+    expect(bodyReads()).toBeGreaterThan(0);
+    const fresh = await attachMenu({ markdown, width: () => 500 });
+    expect(headCells.map(autoWidthOf)).toEqual(
+      fresh.headCells.map(autoWidthOf),
+    );
+  },
+);

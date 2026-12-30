@@ -1,0 +1,92 @@
+# mount.browser.test.ts の全件の実行中に実行した lint。コードは 3c9fb919 と同じ（以降の commit は docs/pr/1160/ のみ）。lint 層の全件実行のコマンドを独立した組に分けて実行した。違反なし（設計書の検証を含む）
+$ npm run lint
+
+
+> lint
+> biome check .
+
+tests/unit/src/map/band.browser.test.ts:51:15 lint/complexity/useIndexOf  FIXABLE  ━━━━━━━━━━━━━━━━━
+
+  i Prefer Array#indexOf() over Array#findIndex() when looking for the index of an item.
+  
+    49 │           step === undefined
+    50 │             ? undefined
+  > 51 │             : steps.findIndex((item) => item === step),
+       │               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    52 │         ),
+    53 │       onStep: ({ index }) => stepped.push(index),
+  
+  i This callback only tests for equality against a single value. This value can be passed directly to indexOf() instead.
+  
+  i Unsafe fix: Replace Array#findIndex() with Array#indexOf()
+  
+     49  49 │             step === undefined
+     50  50 │               ? undefined
+     51     │ - ············:·steps.findIndex((item)·=>·item·===·step),
+         51 │ + ············:·steps.indexOf(step),
+     52  52 │           ),
+     53  53 │         onStep: ({ index }) => stepped.push(index),
+  
+
+Checked 1216 files in 9s. No fixes applied.
+Found 1 info.
+終了コード 0
+
+$ npm run lint:eslint
+
+> lint:eslint
+> node scripts/eslint.ts
+
+終了コード 0
+
+$ npm run typecheck
+
+
+> typecheck
+> tsc --noEmit
+
+終了コード 0
+
+$ npm --prefix vscode run typecheck
+
+
+> mdmark-vscode@0.4.6 typecheck
+> tsc --noEmit
+
+終了コード 0
+
+$ npm run lint:py
+
+
+> lint:py
+> uv run ruff check && uv run ruff format --check
+
+All checks passed!
+166 files already formatted
+終了コード 0
+
+$ npm run typecheck:py
+
+
+> typecheck:py
+> uv run basedpyright --baselinemode=lock
+
+0 errors, 0 warnings, 0 notes
+終了コード 0
+
+$ actionlint
+
+終了コード 0
+
+$ for u in $(grep -hoE '^[[:space:]-]*uses:[[:space:]]*[^[:space:]#]+' .github/workflows/*.y*ml | sed -E "s/^[[:space:]-]*uses:[[:space:]]*//; s/[\"']//g" | grep -vE '^(\./|docker://)' | sed -E 's#^([^/]+/[^/@]+)[^@]*@#\1@#' | sort -u); do gh api "repos/${u%@*}/commits/${u##*@}" --silent && echo "$u: 実在" || false; done
+
+actions/cache@v4: 実在
+actions/checkout@v4: 実在
+actions/setup-node@v4: 実在
+actions/upload-artifact@v4: 実在
+終了コード 0
+
+$ PYTHONPATH="$AI_MONITOR_HOME/src" uv run --project "$AI_MONITOR_HOME" python -m ai_monitor.design_docs validate --root .
+
+終了コード 0
+

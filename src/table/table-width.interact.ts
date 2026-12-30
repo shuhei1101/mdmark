@@ -539,21 +539,35 @@ export type AutoColumnWidths = {
   detach: () => void;
 };
 
-/** 折りたたむ表の `details` と、折り畳みの枠線と中身の余白の幅（px）を返却する関数。折りたたまない表は `undefined` */
+/** 折りたたむ表の折り畳み */
+type Fold = {
+  details: HTMLDetailsElement;
+  /** 折り畳みの枠線と中身の余白の幅（px）。閉じている間に呼ぶと、中身のレイアウトを計算させる */
+  inset: () => number;
+  /** 枠の状態（枠線を引いた幅と文字の大きさ）。閉じている間も、中身のレイアウトを計算させない */
+  frame: () => string;
+};
+
+/** 折りたたむ表の折り畳み。折りたたまない表は `undefined` */
 const foldOf = ({
   wrapper,
   scroller,
 }: {
   wrapper: HTMLElement;
   scroller: HTMLElement;
-}): { details: HTMLDetailsElement; inset: () => number } | undefined => {
+}): Fold | undefined => {
   const body = scroller.parentElement;
   const details = body?.parentElement;
   const box = details?.parentElement;
   return body?.classList.contains("mdmark-fold-body") === true &&
     details instanceof HTMLDetailsElement &&
     box?.parentElement === wrapper
-    ? { details, inset: () => insetOf(box) + insetOf(body) }
+    ? {
+        details,
+        inset: () => insetOf(box) + insetOf(body),
+        frame: () =>
+          `${String(wrapper.clientWidth - insetOf(box))} ${getComputedStyle(box).fontSize}`,
+      }
     : undefined;
 };
 
@@ -598,12 +612,25 @@ export const attachAutoColumnWidths = function* ({
   let scrollbar = 0;
   let fillHeights = { scroller: 0, table: 0 };
   const fold = foldOf({ wrapper, scroller });
+  // 折りたたむ表の、折り畳みの中身の余白を読み取ったときの枠の状態と内側の幅（px）
+  let lastInner: { frame: string; width: number } | undefined;
 
   /** 表のメニューのボタンの場所を取らないときに、表が使用できる幅（px）。折りたたむ表では、囲みの幅から折りたたみの枠線と余白を引く（折りたたみ自身の幅は、中の表の幅と開閉で変わる） */
   const innerWidth = (): number => {
     const outer = wrapper.clientWidth;
-    return outer === 0 || fold === undefined ? outer : outer - fold.inset();
+    if (outer === 0 || fold === undefined) {
+      return outer;
+    }
+    const width = outer - fold.inset();
+    lastInner = { frame: fold.frame(), width };
+    return width;
   };
+
+  /** 大きさの変化の通知で使用する内側の幅（px）。折りたたみが閉じていて、枠の状態が前に余白を読み取ったときと同じなら、余白を読み取らずに前の幅を返却する */
+  const notifiedWidth = (): number =>
+    fold?.details.open === false && lastInner?.frame === fold.frame()
+      ? lastInner.width
+      : innerWidth();
 
   /** 要素の高さに収めた表の、縦のスクロールバーの幅と、包む要素と表の高さを記録する（収めない表は何もしない） */
   const recordFillSteps = function* (): LayoutSteps<void> {
@@ -1070,8 +1097,12 @@ export const attachAutoColumnWidths = function* ({
   };
 
   /** 入れた幅より広く描かれた列の、描かれた幅（つまみで変えた列を除く） */
-  const measureWidened = (): Map<number, number> =>
-    new Map(
+  const measureWidened = (): Map<number, number> => {
+    if (fold?.details.open === false) {
+      // Chromium は、閉じた `details` の中の文字の大きさが変わった後の最初の読み取りで、幅を入れる前の値を返却する
+      table.getBoundingClientRect();
+    }
+    return new Map(
       headCells.flatMap((...[head, column]): Array<[number, number]> => {
         const drawn = head.offsetWidth;
         return !isShownHead(head) ||
@@ -1081,6 +1112,7 @@ export const attachAutoColumnWidths = function* ({
           : [[column, drawn]];
       }),
     );
+  };
 
   /** 計算した列の幅を入れ、表のメニューのボタンの場所の有無を決めて、表の幅を入れる */
   const writePlan = ({
@@ -1292,7 +1324,7 @@ export const attachAutoColumnWidths = function* ({
   /** 内側の幅が前の計算と違うか、要素の高さに収めた表の縦のスクロールバーに関わる高さが変わったときだけ、列の幅を決め直す。同じ幅で再び見えた表は、列の幅を変えずに `onDecided` のみを進める */
   const resizeSteps = function* (): LayoutSteps<void> {
     yield "read";
-    const width = innerWidth();
+    const width = notifiedWidth();
     if (width === 0) {
       concealed = lastWidth !== undefined;
       return;
