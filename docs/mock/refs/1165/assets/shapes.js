@@ -118,7 +118,8 @@ const DIAMOND = {
   pad: [0, 0, 0, 0],
   size: ({ tw, th }) => {
     const h = Math.max(72, th * 2 + 28);
-    return [Math.ceil((tw + 12) / (1 - (th + 6) / h)), h];
+    // 短い名前でも縦長にしない（下限は、今のノードの幅の下限と同じ）
+    return [Math.max(120, Math.ceil((tw + 12) / (1 - (th + 6) / h))), h];
   },
   center: true,
 };

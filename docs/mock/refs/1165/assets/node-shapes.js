@@ -17,12 +17,25 @@ catalog.classList.toggle("mock-name-tip", scene.name === "tip");
 const SVG = "http://www.w3.org/2000/svg";
 const idOf = (name) => name.replaceAll("-", "_");
 
+/** ひし形の種類の行。輪郭で見分けられる分岐のアイコンを、種類のアイコンに置き換えるか省き、残るものが無ければ行を省く */
+const fitKindRow = ({ node, icon }) => {
+  const row = node.querySelector(".mdmark-diagram-node-kind");
+  const split = row?.querySelector("svg");
+  if (!split) return;
+  if (icon) split.innerHTML = icon;
+  else split.remove();
+  row.classList.toggle("is-empty", row.childNodes.length === 0);
+};
+
 /** ノードに形状の輪郭を重ね、名前が収まる大きさに変える（中心は動かさない） */
-const shapeNode = ({ node, name, down }) => {
+const shapeNode = ({ node, name, down, icon }) => {
   const shape = shapeOf({ ...scene, name });
   // 配布物の形状ごとの枠線の太さと余白を除いてから、名前の大きさを測る
   node.classList.add("mock-shaped");
-  if (name === "diam" && scene.decision === "diamond") node.classList.add("mock-diamond");
+  if (name === "diam" && scene.decision === "diamond") {
+    node.classList.add("mock-diamond");
+    fitKindRow({ node, icon });
+  }
   const [x, y, w, h] = ["left", "top", "width", "height"].map((key) => Number.parseFloat(node.style[key]));
   const parts = [...node.children].filter((part) => !part.matches(".mdmark-diagram-node-hit, .is-empty") && part.offsetHeight > 0);
   const range = document.createRange();
@@ -127,8 +140,8 @@ const attachTip = (host) => {
   host.addEventListener("keydown", (event) => event.key === "Escape" && hide());
 };
 
-/** 図 1 つ。`shapes` はノードの ID ごとの形状 */
-const show = ({ title, source, shapes, layout, config, width }) => {
+/** 図 1 つ。`shapes` はノードの ID ごとの形状、`icon` は分岐の種類のアイコン */
+const show = ({ title, source, shapes, layout, config, width, icon }) => {
   const host = addSection({ catalog, title, width });
   const down = /^flowchart T/.test(source);
   const apply = () => {
@@ -136,7 +149,7 @@ const show = ({ title, source, shapes, layout, config, width }) => {
     if (!stage) return;
     for (const node of stage.querySelectorAll(".mdmark-diagram-node:not(.mock-shaped)")) {
       const name = shapes[node.dataset.node] ?? "rect";
-      shapeNode({ node, name, down });
+      shapeNode({ node, name, down, icon });
     }
     for (const wire of stage.querySelectorAll("path.mdmark-diagram-wire")) fitWire({ wire, stage });
   };
@@ -149,6 +162,10 @@ const show = ({ title, source, shapes, layout, config, width }) => {
   });
 };
 
+/** ノードの ID ごとの位置 */
+const placed = (positions) => Object.fromEntries(Object.entries(positions).map(([id, [x, y]]) => [id, { pos: { x, y } }]));
+/** Lucide の circle-help */
+const HELP = '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>';
 const nodeText = ({ name, label }) => {
   const { text } = SHAPES[name];
   return text ? `${idOf(name)}${text[0]}"${label}"${text[1]}` : `${idOf(name)}@{ shape: ${name}, label: "${label}" }`;
@@ -206,10 +223,32 @@ if (scene.data === "normal") {
   member -->|はい| point[ポイントを付ける]
   member -->|いいえ| ship[そのまま発送する]`,
     shapes: { stock: "diam", member: "diam" },
-    layout: Object.fromEntries(
-      Object.entries({ order: [240, 24], stock: [240, 134], member: [100, 254], wait: [400, 254], point: [60, 394], ship: [240, 394] }).map(([id, [x, y]]) => [id, { pos: { x, y } }]),
-    ),
+    layout: placed({ order: [240, 24], stock: [240, 134], member: [100, 254], wait: [400, 254], point: [60, 394], ship: [240, 394] }),
   });
+  for (const [title, icon, look] of [["種類の名前とアイコンを指定した分岐", HELP, { icon: "circle-help" }], ["種類の名前のみを指定した分岐", undefined, {}]]) {
+    show({
+      title,
+      icon,
+      source: `flowchart TD
+  start([判定を始める]):::start --> stock{在庫はあるか}:::question
+  stock -->|YES| member{過去 1 年以内に購入した会員か}:::question
+  stock -->|NO| wait[入荷を待つ]:::action
+  member -->|YES| point([ポイントを付けて発送する]):::result
+  member -->|NO| ship([そのまま発送する]):::result`,
+      shapes: { start: "stadium", stock: "diam", member: "diam", point: "stadium", ship: "stadium" },
+      layout: placed({ start: [260, 24], stock: [260, 142], member: [210, 306], wait: [560, 315], point: [100, 470], ship: [400, 470] }),
+      config: {
+        map: {
+          kinds: {
+            start: { label: "開始", color: "gray" },
+            question: { label: "質問", color: "blue", ...look },
+            action: { label: "アクション", color: "orange" },
+            result: { label: "結果", color: "green" },
+          },
+        },
+      },
+    });
+  }
   show({
     title: "人を使用した図",
     source: `flowchart LR

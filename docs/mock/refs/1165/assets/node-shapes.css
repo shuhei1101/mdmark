@@ -50,9 +50,7 @@
   & .mock-solid { fill: color-mix(in srgb, var(--mock-ink) 35%, var(--mdmark-color-bg)); }
 }
 
-/* ひし形の分岐は、輪郭で見分けられるためアイコンを付けない */
 .mdmark .mdmark-diagram .mdmark-diagram-node.mock-diamond { justify-content: center; }
-.mock-diamond .mdmark-diagram-node-kind { display: none; }
 
 /* 名前を表示しない形状 */
 .mdmark .mdmark-diagram .mdmark-diagram-node.mock-silent {
