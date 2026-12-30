@@ -140,3 +140,6 @@ scope_out:
   - item: 過去のモック（`docs/mock/refs/763`・`772`・`782` の `assets/mock.js` を使用するもの。`map-node-shapes` など）が、`mount` の以前の呼び出し方のため図を描けない
     reason: 今回の要望に含まれない不具合で、develop でも起きる。過去のモックは合意した時点の案の記録で、合意した見せ方は部品設計とストーリーで確認できるため、修正しない
     plan: none
+  - item: map の構成図で、同じ線の区間を続けて動かすと、前に動かした距離が失われる（`src/map/drag.ts` の `dragWire`）
+    reason: 今回の要望に含まれない不具合で、develop でも起きる。修正には、つなぐ辺の計算の変更も必要なため
+    plan: '#1168'
