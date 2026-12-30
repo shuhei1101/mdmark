@@ -9,7 +9,7 @@ const scene = sceneOf({
   name: ["tip", "below"],
   decision: ["diamond", "box"],
   person: ["figure", "box"],
-  data: ["normal", "long", "many", "empty"],
+  data: ["normal", "marks", "long", "many", "empty"],
   scheme: ["light", "dark"],
 });
 const catalog = document.getElementById("catalog");
@@ -37,7 +37,7 @@ const shapeNode = ({ node, name, down, icon }) => {
     fitKindRow({ node, icon });
   }
   const [x, y, w, h] = ["left", "top", "width", "height"].map((key) => Number.parseFloat(node.style[key]));
-  const parts = [...node.children].filter((part) => !part.matches(".mdmark-diagram-node-hit, .is-empty") && part.offsetHeight > 0);
+  const parts = [...node.children].filter((part) => !part.matches(".mdmark-diagram-node-hit, .mdmark-diagram-info, .mdmark-map-change, .is-empty") && part.offsetHeight > 0);
   const range = document.createRange();
   range.selectNodeContents(node.querySelector(".mdmark-diagram-node-name"));
   const zoom = node.getBoundingClientRect().width / w || 1;
@@ -76,6 +76,28 @@ const shapeNode = ({ node, name, down, icon }) => {
     svg.append(path);
   }
   node.prepend(svg);
+  placeMarks({ node, width: W, height: H, beside: shape.beside?.(W) });
+};
+
+/** 説明のマーカーと変更のバッジ。右上の角が輪郭の内側にある形状は配布物の位置のままにし、ほかは輪郭の右上の外側に並べる */
+const placeMarks = ({ node, width, height, beside }) => {
+  const info = node.querySelector(".mdmark-diagram-info");
+  const badge = node.querySelector(".mdmark-map-change");
+  if (!info && !badge) return;
+  const isIn = (x, y) => [...node.querySelectorAll(".mock-gap")].some((path) => path.isPointInFill(new DOMPoint(x, y)));
+  // マーカーのアイコンの四隅
+  const isCovered = [[width - 23, 7], [width - 7, 7], [width - 23, 23], [width - 7, 23]].every(([x, y]) => isIn(x, y));
+  if (isCovered && !beside) return;
+  // 中心から右上の角へ向かう線が、輪郭と交わる点
+  let t = 0;
+  while (t < 1 && isIn((width / 2) * (1 + t), (height / 2) * (1 - t))) t += 0.01;
+  const [x, y] = beside ?? [(width / 2) * (1 + t), (height / 2) * (1 - t)];
+  let left = x + 3;
+  if (badge) {
+    Object.assign(badge.style, { inset: `${y - badge.offsetHeight - (beside ? 0 : 1)}px auto auto ${left}px` });
+    left += badge.offsetWidth + 2;
+  }
+  if (info) Object.assign(info.style, { inset: `${y - 22}px auto auto ${left - 4}px` });
 };
 
 /** 点が形状の面（後ろに重ねた面を含む）の中か */
@@ -117,7 +139,7 @@ const fitWire = ({ wire, stage }) => {
 };
 
 /** 名前を表示しない形状の名前のツールチップ。表示する枠に切られないように、図の枠の直下に配置する */
-const attachTip = (host) => {
+const attachTip = ({ host, notes }) => {
   const tip = document.createElement("div");
   tip.className = "mock-tip";
   tip.setAttribute("role", "tooltip");
@@ -129,7 +151,10 @@ const attachTip = (host) => {
   const show = (node) => {
     const box = host.querySelector(".mdmark-diagram-box");
     box.append(tip);
-    tip.textContent = node.querySelector(".mdmark-diagram-node-name").textContent;
+    const note = notes[node.dataset.node]?.text;
+    const name = document.createElement(note ? "strong" : "span");
+    name.textContent = node.querySelector(".mdmark-diagram-node-name").textContent;
+    tip.replaceChildren(name, ...(note ? [document.createElement("br"), note] : []));
     tip.hidden = false;
     const [owner, frame] = [node, box].map((part) => part.getBoundingClientRect());
     const left = owner.left + owner.width / 2 - frame.left - tip.offsetWidth / 2;
@@ -147,7 +172,7 @@ const attachTip = (host) => {
 };
 
 /** 図 1 つ。`shapes` はノードの ID ごとの形状、`icon` は分岐の種類のアイコン */
-const show = ({ title, source, shapes, layout, config, width, icon }) => {
+const show = ({ title, source, shapes, layout, notes = {}, changes = {}, config, width, icon }) => {
   const host = addSection({ catalog, title, width });
   const down = /^flowchart T/.test(source);
   const apply = () => {
@@ -159,11 +184,11 @@ const show = ({ title, source, shapes, layout, config, width, icon }) => {
     }
     for (const wire of stage.querySelectorAll("path.mdmark-diagram-wire")) fitWire({ wire, stage });
   };
-  if (scene.name === "tip") attachTip(host);
+  if (scene.name === "tip") attachTip({ host, notes });
   new MutationObserver(apply).observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ["d"] });
   mount({
     el: host,
-    markdown: mapOf({ title, source, data: layout ? { layout } : undefined }),
+    markdown: mapOf({ title, source, data: { ...(layout && { layout }), notes, changes } }),
     config: { colorScheme: scene.scheme, features: { "side-toc": false, "back-to-top": false }, ...config },
   });
 };
@@ -267,6 +292,34 @@ if (scene.data === "normal") {
   grid({ title: "文書と保存先の形状", names: STORE });
   grid({ title: "機器・人・注釈の形状", names: ACTOR, gap: [220, 150] });
   grid({ title: "名前を表示しない形状", names: SILENT, columns: 7, gap: [150, 130] });
+}
+if (scene.data === "marks") {
+  const NOTE = { text: "担当者が内容を確認してから、次の工程へ進む。" };
+  const nodes = [["四角", "rect"], ["分岐", "diam"], ["丸", "circle"], ["丸い端", "stadium"], ["人", "person"]];
+  const marked = (title, data) =>
+    show({
+      title,
+      source: ["flowchart LR", ...nodes.map(([label, name]) => `  ${nodeText({ name, label })}`), `  ${nodes.map(([, name]) => name).join(" --> ")}`].join("\n"),
+      shapes: Object.fromEntries(nodes.map(([, name]) => [name, name])),
+      layout: Object.fromEntries(nodes.map(([, name], i) => [name, { pos: { x: 30 + i * 220, y: 40 } }])),
+      ...data,
+    });
+  marked("説明を持つノード", { notes: Object.fromEntries(nodes.map(([, name]) => [name, NOTE])) });
+  marked("変更を示したノード", { changes: Object.fromEntries(nodes.map(([, name], i) => [name, { type: ["added", "changed", "removed"][i % 3] }])) });
+  marked("説明を持ち、変更を示したノード", {
+    notes: Object.fromEntries(nodes.map(([, name]) => [name, NOTE])),
+    changes: Object.fromEntries(nodes.map(([, name], i) => [name, { type: ["added", "changed", "removed"][i % 3] }])),
+  });
+  show({
+    title: "名前を表示しない形状の説明",
+    source: `flowchart LR
+  a@{ shape: sm-circ, label: "受付の開始" } --> b[内容を確認する]
+  b --> c@{ shape: fork, label: "並行して進める" }
+  c --> d[在庫を確認する]
+  c --> e[与信を確認する]`,
+    shapes: { a: "sm-circ", c: "fork" },
+    notes: { a: { text: "窓口か Web で申し込みを受け付けた時点。" }, b: NOTE },
+  });
 }
 if (scene.data === "many") grid({ title: "全ての形状", names: all, columns: 7, gap: [220, 150] });
 if (scene.data === "long") {

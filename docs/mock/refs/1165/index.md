@@ -12,3 +12,4 @@ map のフローチャートの往復の線を見やすくし、Mermaid で指�
 | 分岐の表示 | [ひし形（採用）](../../components/map-mermaid-shapes/index.html?decision=diamond)・[四角とアイコン](../../components/map-mermaid-shapes/index.html?decision=box) |
 | 人の表示 | [頭と肩（採用）](../../components/map-mermaid-shapes/index.html?person=figure)・[四角とアイコン](../../components/map-mermaid-shapes/index.html?person=box) |
 | 名前を表示しない形状の名前 | [ツールチップ（採用）](../../components/map-mermaid-shapes/index.html?name=tip)・[図に表示する](../../components/map-mermaid-shapes/index.html?name=below) |
+| 説明のマーカーと変更のバッジ | [説明と変更](../../components/map-mermaid-shapes/index.html?data=marks) |
