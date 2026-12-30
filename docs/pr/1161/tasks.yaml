@@ -80,8 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-30T07:12:57.771050+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
     note: スキーマの ref の変更・ファイル単位の設計書の削除と参照の付け替え・分類の設計書の更新・公開リファレンスの生成の型とシグネチャの確定
+    updated_by: planner
+    updated_at: '2026-12-30T07:22:11.276698+00:00'
   - process: ドキュメント修正
     status: todo
     note: 残る設計書を変更後のスキーマに合わせ、設計書の検証の違反を 0 件にする

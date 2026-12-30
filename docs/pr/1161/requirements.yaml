@@ -2,7 +2,9 @@ docs:
   - page: docs/module
     new: false
     change: ファイル単位の設計書を削除し、分類の設計書と目次を v17.0.0 のスキーマに合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:22:13.087494+00:00'
   - page: docs/interface
     new: false
     change: 廃止された notes・字数の超過・長文を修正する
@@ -70,7 +72,9 @@ docs:
   - page: docs/guide/用語集.yaml
     new: false
     change: 先頭のスキーマの URL を変更する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:22:13.087494+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: 取得元を変更した生成処理で再生成し、記載が失われていないことを確認する
