@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport: スマホ幅で等倍に表示する -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>map-mermaid-shapes（map のノードの形状） | mdmark のモック</title>
+  <!-- 配布物の CSS（ライブラリ本体） -->
+  <link rel="stylesheet" href="../../../../dist/index.css">
+  <!-- 利用側のページの外観とモック専用の操作列（#287 で共有するアセット） -->
+  <link rel="stylesheet" href="../../refs/287/assets/scene.css">
+  <!-- カタログの並び（#1165 で共有するアセット） -->
+  <link rel="stylesheet" href="../../refs/1165/assets/scene.css">
+  <!-- 形状の輪郭（#1165 のアセット） -->
+  <link rel="stylesheet" href="../../refs/1165/assets/node-shapes.css">
+  <!-- 配布物の mount で図を描く -->
+  <script type="module" src="../../refs/1165/assets/node-shapes.js"></script>
+</head>
+<body class="mdmark-theme-light">
+  <!-- モック専用の操作列: 枠線の濃さ・角の丸さ・名前の表示・データの量・配色の切り替え。行き先の URL と今の値の aria-current は scene.js が付ける -->
+  <div class="mock-bar" data-mock-bar>
+    <div class="mock-bar-group" role="group" aria-label="枠線の濃さ">
+      <a class="mock-bar-item" data-scene-key="edge" data-scene-value="all">枠線を全て濃くする</a>
+      <a class="mock-bar-item" data-scene-key="edge" data-scene-value="shape">四角と分岐の枠線は今のまま</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="四角の角">
+      <a class="mock-bar-item" data-scene-key="corner" data-scene-value="round">四角は今のまま</a>
+      <a class="mock-bar-item" data-scene-key="corner" data-scene-value="sharp">四角の角を尖らせる</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="名前を表示しない形状の名前">
+      <a class="mock-bar-item" data-scene-key="name" data-scene-value="tip">名前はツールチップ</a>
+      <a class="mock-bar-item" data-scene-key="name" data-scene-value="below">名前を図に表示</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="データの量">
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="normal">通常</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="long">長い</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="many">多い</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="empty">1 文字</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="配色">
+      <a class="mock-bar-item" data-scene-key="scheme" data-scene-value="light">明るい配色</a>
+      <a class="mock-bar-item" data-scene-key="scheme" data-scene-value="dark">ダーク</a>
+    </div>
+  </div>
+  <nav class="crumbs" aria-label="パンくずリスト">
+    <a href="../index.md">components</a> / map-mermaid-shapes
+  </nav>
+  <main class="mock-catalog mdmark" id="catalog"><h1>map-mermaid-shapes</h1></main>
+</body>
+</html>

@@ -6,7 +6,7 @@ import { addSection, drawArrows, mapOf, sceneOf } from "./scene.js";
 const scene = sceneOf({
   plan: ["a", "b", "now"],
   same: ["merge", "split"],
-  kinds: ["keep", "merge"],
+  kinds: ["keep", "symbol", "merge"],
   data: ["normal", "long", "mixed", "many", "over", "empty", "kinds"],
   scheme: ["light", "dark"],
 });
@@ -17,14 +17,14 @@ const now = scene.plan === "now";
 const position = now ? {} : layoutOf("closed");
 const closed = { ...position, lib: { ...position.lib, collapsed: true } };
 
-const show = ({ title, source, data, width }) => {
+const show = ({ title, source, data, width, styled = true }) => {
   const host = addSection({ catalog, title, width });
   drawArrows(host);
   if (!["normal", "kinds"].includes(scene.data)) host.classList.add("mock-full-tip");
   mount({
     el: host,
     markdown: mapOf({ title, source, data }),
-    config: { colorScheme: scene.scheme, features: { "side-toc": false, "back-to-top": false }, map: { lines: { "-.->": { dash: "dashed" } } } },
+    config: { colorScheme: scene.scheme, features: { "side-toc": false, "back-to-top": false }, ...(styled ? { map: { lines: { "-.->": { dash: "dashed" } } } } : {}) },
   });
 };
 
@@ -44,6 +44,7 @@ if (scene.data === "kinds") {
         title: `${kindScene.title}（${d === "LR" ? "左から右" : "上から下"}）`,
         source: kindSource({ d, scene: kindScene, merge, same, kinds: scene.kinds }),
         data: { layout: layoutOf(`kind${d}`) },
+        styled: kindScene.styled,
       });
 } else if (scene.data !== "normal" || merge) {
   // 行数の多いラベルは、左から右の図でノードの位置を指定する

@@ -1,5 +1,6 @@
 /* #1165 のモック: 形状の輪郭を重ねたノード。配布物の CSS の後に読み込む */
 .mdmark .mdmark-diagram .mdmark-diagram-node.mock-shaped {
+  padding-inline: 10px 28px;
   border: 1.5px solid transparent;
   border-radius: 0;
   background: transparent;
@@ -66,19 +67,23 @@
 }
 /* 名前を表示する案: 上から下の図では、下へ出る線と重ならないように右へ配置する */
 .mock-catalog:not(.mock-name-tip) .mdmark-diagram-node.mock-beside .mdmark-diagram-node-name { top: 50%; left: calc(100% + 8px); translate: 0 -50%; text-align: start; }
-.mock-name-tip .mdmark-diagram-node.mock-silent .mdmark-diagram-node-name {
+.mock-name-tip .mdmark-diagram-node.mock-silent .mdmark-diagram-node-name { display: none; }
+
+/* 名前のツールチップ: 外観は、配布物の図のツールチップと同じ */
+.mock-tip {
+  position: absolute;
   z-index: 10;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(var(--mdmark-tooltip-max-width), 100% - 8px);
   padding: 0.5em 0.75em;
   border: 1px solid var(--mdmark-color-muted);
   border-radius: var(--mdmark-radius);
   background: var(--mdmark-color-bg-opaque);
   color: var(--mdmark-color-text);
-  font-weight: 400;
+  font-size: 0.875rem;
   line-height: 1.6;
-  visibility: hidden;
-}
-.mock-name-tip .mdmark-diagram-node.mock-silent:is(:hover, :has(> .mdmark-diagram-node-hit:focus-visible), .is-selected) {
-  z-index: 10;
+  overflow-wrap: anywhere;
 
-  & .mdmark-diagram-node-name { visibility: visible; }
+  &[hidden] { display: none; }
 }

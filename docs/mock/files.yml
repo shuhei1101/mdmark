@@ -2587,7 +2587,7 @@ files:
     visibility: internal
     description: '部品『mapの構成図』のモック: 往復の線を 1 本にまとめる案と 2 本のまま引く案を図の向きとデータの量ごとに並べ、往復の線の示し方を決める際に参照する。'
     tags: [topic:モック, topic:図, topic:線]
-  - path: components/map-node-shapes/index.html
+  - path: components/map-mermaid-shapes/index.html
     visibility: internal
     description: '部品『mapの構成図』のモック: Mermaid の形状 53 種類を再現したノードを、枠線の濃さ・角の丸さ・名前の表示の案ごとに並べ、形状の見せ方を決める際に参照する。'
     tags: [topic:モック, topic:図, topic:ノード]

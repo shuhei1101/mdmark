@@ -44,17 +44,19 @@ const quote = (text) => (text === "" ? "" : `|"${text}"|`);
 
 /** 線の並びの Mermaid。`merge` なら、往復する 2 つのノードの線を両端に矢じりを持つ 1 本にまとめ、ラベルの前に向きの矢印を付ける。
  * `same` が `split` なら、同じ向きの 2 本目からはまとめず、別の線にする。
- * `kinds` が `keep` なら、同じ種類の線のみをまとめる。`merge` なら、種類が異なる線も、始めに記載した線の種類で 1 本にまとめる */
-export const wiresOf = ({ wires, d, merge, same, kinds = "keep" }) => {
+ * `kinds` が `keep` なら、描いた外観が同じ線のみをまとめる。`symbol` なら、Mermaid の記号が同じ線のみをまとめる。
+ * `merge` なら、種類が異なる線も、始めに記載した線の種類で 1 本にまとめる。`styled` は、設定の `map.lines` に記号ごとの外観があるか */
+export const wiresOf = ({ wires, d, merge, same, kinds = "keep", styled = true }) => {
   const linkOf = (at) => wires[at][3] ?? "-->";
   const isDirected = (at) => linkOf(at).endsWith(">");
+  const isAlike = (one, other) => kinds === "merge" || linkOf(one) === linkOf(other) || (kinds === "keep" && !styled && isDirected(one) === isDirected(other));
   const [go, back] = d === "LR" ? ["→", "←"] : ["↓", "↑"];
   const lines = [];
   const used = new Set();
   wires.forEach(([from, to, label], index) => {
     if (used.has(index)) return;
     const pair = wires.flatMap(([a, b], at) =>
-      !used.has(at) && ((a === from && b === to) || (a === to && b === from)) && (kinds === "merge" || linkOf(at) === linkOf(index)) ? [at] : [],
+      !used.has(at) && ((a === from && b === to) || (a === to && b === from)) && isAlike(at, index) ? [at] : [],
     );
     if (!merge || !pair.some((at) => wires[at][0] === to)) {
       lines.push(`  ${from} ${linkOf(index)}${quote(label)} ${to}`);
@@ -144,7 +146,8 @@ export const dataNote = ({ data, d }) => {
 export const KIND_SCENES = [
   { title: "依頼は実線、応答は破線の図", nodes: ["注文の画面", "注文のサーバー"], wires: [["a", "b", "注文を送信する"], ["b", "a", "受付の結果を返却する", "-.->"]] },
   { title: "実線の往復に、破線が加わる図", nodes: ["注文の画面", "注文のサーバー"], wires: [["a", "b", "注文を送信する"], ["b", "a", "受付の結果を返却する"], ["b", "a", "発送を後から通知する", "-.->"]] },
+  { title: "破線の外観を設定していない図", nodes: ["注文の画面", "注文のサーバー"], styled: false, wires: [["a", "b", "注文を送信する"], ["b", "a", "受付の結果を返却する", "-.->"]] },
   { title: "矢じりの無い線と、矢じりを持つ線の図", nodes: ["サーバー", "提供者"], wires: [["a", "b", "契約する", "---"], ["b", "a", "パッケージを配布する"]] },
 ];
 export const kindSource = ({ d, scene, merge, same, kinds }) =>
-  `flowchart ${d}\n${scene.nodes.map((name, i) => `  ${"ab"[i]}[${name}]`).join("\n")}\n${wiresOf({ wires: scene.wires, d, merge, same, kinds })}`;
+  `flowchart ${d}\n${scene.nodes.map((name, i) => `  ${"ab"[i]}[${name}]`).join("\n")}\n${wiresOf({ wires: scene.wires, d, merge, same, kinds, styled: scene.styled })}`;

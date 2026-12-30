@@ -18,6 +18,8 @@ const idOf = (name) => name.replaceAll("-", "_");
 /** ノードに形状の輪郭を重ね、名前が収まる大きさに変える（中心は動かさない） */
 const shapeNode = ({ node, name, down }) => {
   const shape = shapeOf({ name, corner: scene.corner });
+  // 配布物の形状ごとの枠線の太さと余白を除いてから、名前の大きさを測る
+  node.classList.add("mock-shaped");
   const [x, y, w, h] = ["left", "top", "width", "height"].map((key) => Number.parseFloat(node.style[key]));
   const parts = [...node.children].filter((part) => !part.matches(".mdmark-diagram-node-hit, .is-empty"));
   const range = document.createRange();
@@ -29,12 +31,9 @@ const shapeNode = ({ node, name, down }) => {
   Object.assign(node.style, { left: `${x - (W - w) / 2}px`, top: `${y - (H - h) / 2}px`, width: `${W}px`, height: `${H}px` });
   const pad = shape.pad ?? (shape.center ? [6, 6, 6, 6] : undefined);
   if (pad) node.style.padding = pad.map((value) => `${value}px`).join(" ");
-  node.classList.add("mock-shaped");
-  if (shape.center) {
-    node.classList.add("mock-center", `mock-${shape.center}`);
-    // 広げた幅で、名前の折り返しを変えない
-    node.querySelector(".mdmark-diagram-node-name").style.maxWidth = `${tw + 1}px`;
-  }
+  // 形状の余白と大きさで、名前の折り返しを変えない
+  node.querySelector(".mdmark-diagram-node-name").style.maxWidth = `${tw + 1}px`;
+  if (shape.center) node.classList.add("mock-center", `mock-${shape.center}`);
   if (shape.silent) node.classList.add("mock-silent", down ? "mock-beside" : "mock-below");
   if (shape.common && scene.edge === "shape") node.classList.add("mock-light");
   const svg = document.createElementNS(SVG, "svg");
@@ -93,6 +92,36 @@ const fitWire = ({ wire, stage }) => {
   wire.setAttribute("d", next);
 };
 
+/** 名前を表示しない形状の名前のツールチップ。表示する枠に切られないように、図の枠の直下に配置する */
+const attachTip = (host) => {
+  const tip = document.createElement("div");
+  tip.className = "mock-tip";
+  tip.setAttribute("role", "tooltip");
+  tip.hidden = true;
+  const ownerOf = (target) => target?.closest?.(".mock-silent");
+  const hide = () => {
+    tip.hidden = true;
+  };
+  const show = (node) => {
+    const box = host.querySelector(".mdmark-diagram-box");
+    box.append(tip);
+    tip.textContent = node.querySelector(".mdmark-diagram-node-name").textContent;
+    tip.hidden = false;
+    const [owner, frame] = [node, box].map((part) => part.getBoundingClientRect());
+    const left = owner.left + owner.width / 2 - frame.left - tip.offsetWidth / 2;
+    tip.style.left = `${Math.max(4, Math.min(left, frame.width - tip.offsetWidth - 4))}px`;
+    tip.style.top = `${owner.bottom - frame.top + 4}px`;
+  };
+  for (const [enter, leave] of [["pointerover", "pointerout"], ["focusin", "focusout"]]) {
+    host.addEventListener(enter, (event) => ownerOf(event.target) && show(ownerOf(event.target)));
+    host.addEventListener(leave, (event) => {
+      const next = event.relatedTarget;
+      if (next !== tip && ownerOf(next) !== ownerOf(event.target)) hide();
+    });
+  }
+  host.addEventListener("keydown", (event) => event.key === "Escape" && hide());
+};
+
 /** 図 1 つ。`shapes` はノードの ID ごとの形状 */
 const show = ({ title, source, shapes, layout, config, width }) => {
   const host = addSection({ catalog, title, width });
@@ -106,6 +135,7 @@ const show = ({ title, source, shapes, layout, config, width }) => {
     }
     for (const wire of stage.querySelectorAll("path.mdmark-diagram-wire")) fitWire({ wire, stage });
   };
+  if (scene.name === "tip") attachTip(host);
   new MutationObserver(apply).observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ["d"] });
   mount({
     el: host,
