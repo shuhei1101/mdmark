@@ -3384,19 +3384,79 @@ const plainTipStory = ({
   return tipStoryBox({ owner, tip, open });
 };
 
-/** まとめた線のツールチップのストーリー: 閉じたグループへまとめた元の線を 1 行ずつ並べ、線の押せる帯の上に出す */
-const mergedTipStory = (open: boolean): string =>
-  tipStoryBox({
+/** map の図の中に、ツールチップと持ち主を並べる（往復の線と形状の名前のツールチップの外観は、map の図の中でのみ適用される） */
+const mapTipStoryBox = (args: Parameters<typeof tipStoryBox>[0]): string =>
+  `<div class="mdmark-diagram" data-diagram="map">${tipStoryBox(args)}</div>`;
+
+/** 1 本にまとめた線のツールチップのストーリー。`roundTrip` は往復の線、無ければ閉じたグループへの線 */
+const mergedTipStory = ({
+  roundTrip,
+  open,
+}: {
+  roundTrip: boolean;
+  open: boolean;
+}): string =>
+  mapTipStoryBox({
     owner: TIP_STORY_WIRE,
     tip: renderDiagramTip({
       id: "story-tip",
-      kind: "wire",
-      label: "記法の読み取りから配置への線",
-      tip: "Mermaid の記法の読み取り → 入れ子のグループの自動配置：ノードと線\n補足の検査 → 入れ子のグループの自動配置：layout の上書き",
+      kind: "merged",
+      label: roundTrip
+        ? "画面からサーバーへの線"
+        : "記法の読み取りから配置への線",
+      merged: roundTrip
+        ? [
+            {
+              from: "画面",
+              to: "サーバー",
+              label:
+                "注文の内容と届け先と支払いの方法を JSON にまとめて送信する",
+              direction: "right",
+              tip: "送信の前に入力を検査する",
+            },
+            {
+              from: "サーバー",
+              to: "画面",
+              label: "受付番号を返却する",
+              direction: "left",
+            },
+          ]
+        : [
+            {
+              from: "Mermaid の記法の読み取り",
+              to: "入れ子のグループの自動配置",
+              tip: "ノードと線",
+            },
+            {
+              from: "補足の検査",
+              to: "入れ子のグループの自動配置",
+              tip: "layout の上書き",
+            },
+          ],
       open,
     }),
     open,
   });
+
+/** 名前を図に描かない形状のツールチップのストーリー */
+const nodeNameTipStory = (open: boolean): string =>
+  fillStoryMapIcons(
+    mapTipStoryBox({
+      owner: TIP_STORY_WIRE,
+      tip: renderDiagramTip({
+        id: "story-tip",
+        kind: "name",
+        label: "受付の開始",
+        nodeKind: { label: "処理", icon: "cog" },
+        hint: "窓口が開いた時点",
+        annotations: [
+          { number: 1, html: "条件を満たさないときは次の工程へ進む。" },
+        ],
+        open,
+      }),
+      open,
+    }),
+  );
 
 /** 省略した文字の全文のストーリー */
 const fullTextTipStory = (open: boolean): string =>
@@ -4945,7 +5005,10 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     if (args["kind"] === "item" || args["group"] === true) {
       return itemOrGroupTipStory({ args, open });
     }
-    if (args["kind"] === "merged") return mergedTipStory(open);
+    if (args["kind"] === "merged") {
+      return mergedTipStory({ roundTrip: args["roundTrip"] === true, open });
+    }
+    if (args["kind"] === "name") return nodeNameTipStory(open);
     return args["full"] === true
       ? fullTextTipStory(open)
       : plainTipStory({ args, open });
