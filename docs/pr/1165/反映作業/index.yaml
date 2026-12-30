@@ -1,0 +1,29 @@
+MCP の常駐サーバーの再起動:
+  説明: systemd --user の unit `mdmark-mcp` を再起動し、MCP の `export_html`・`build_site`・`check` へ、図の種類ごとの既定の描画と、追加した設定のキーの点検を有効にする。常駐サーバーは起動した時点の develop の配布物を使用し続けるため、マージの後に develop の配布物の再作成が完了してから実施する。変更する本物の対象は、この端末で稼働中の unit `mdmark-mcp`
+  タグ: [再起動, MCP]
+  実行者: planner
+  時期: マージの後
+  回数: 1 回限り
+  起動し直す対象: mdmark-mcp
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返却する
+  確認方法: '`systemctl --user is-active mdmark-mcp` が `active` で、`http://127.0.0.1:8782/mcp` の `check` が、図の種類ごとの既定の描画のキーを持つ設定を、知らないキーのずれとして返却しない'
+  状態: skipped
+VS Code 拡張機能の入れ替え:
+  説明: この作業 PR で上げたバージョンの .vsix を作り、利用者の VS Code の拡張機能を入れ替える。変更する本物の対象は、利用者の端末の VS Code の拡張機能と、クローンの node_modules・vscode/node_modules・.vsix（利用者の端末の VS Code へ入れる操作は AI が行えない）
+  タグ: [拡張機能, 入れ替え]
+  実行者: ユーザー
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: 実行者が出力の失敗した手順と stderr を確認して 1 回再実行し、2 回続けて失敗したら依頼元へ返却する
+  確認方法: code --list-extensions --show-versions の一覧に、この作業 PR で上げたバージョンの ShuheiNishikawa.mdmark-vscode がある
+  状態: skipped
