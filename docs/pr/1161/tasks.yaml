@@ -85,8 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-30T07:22:11.276698+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: 残る設計書を変更後のスキーマに合わせ、設計書の検証の違反を 0 件にする
+    updated_by: planner
+    updated_at: '2026-12-30T08:30:52.211464+00:00'
   - process: 単体テスト作成
     status: todo
     note: 公開リファレンスの生成（docs/module を読み込まないことを含む）と、設定の設計書を照合するテスト
