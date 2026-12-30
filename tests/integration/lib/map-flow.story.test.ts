@@ -1589,7 +1589,7 @@ test("test_wire_labels_clear", async () => {
   const page = await openMap({ id: "wire-labels-clear" });
   // 検証
   await expect(wireLabelOverlaps({ page })).resolves.toEqual({
-    count: 8,
+    count: 7,
     hits: [],
   });
   const gap = await page.evaluate(() => {

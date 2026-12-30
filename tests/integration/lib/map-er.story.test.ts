@@ -253,19 +253,19 @@ test("test_default", async () => {
     boxes: texts,
     nameOf: (text) => `${text.text}(${String(text.wire)})`,
   });
-  // 検証: 同じ辺につながる線どうしの間隔（「注文」の右の辺の 注文する（先の端）と 支払う（元の端）。見える線の、辺の隣の点の x が辺から出た縦の区間の x）
+  // 検証: 同じ辺につながる線どうしの間隔（「注文」の左の辺の 注文する（先の端）と 含む（元の端）。見える線の、辺の隣の点の x が辺から出た縦の区間の x）
   const r1 = await wireEnds({ page, wire: "r1" });
-  const r4 = await wireEnds({ page, wire: "r4" });
-  expect(Math.abs(r1.end.x - r4.start.x)).toBeLessThan(1);
+  const r2 = await wireEnds({ page, wire: "r2" });
+  expect(Math.abs(r1.end.x - r2.start.x)).toBeLessThan(1);
   const stubs = await page
-    .locator('path.mdmark-diagram-wire:is([data-wire="r1"], [data-wire="r4"])')
+    .locator('path.mdmark-diagram-wire:is([data-wire="r1"], [data-wire="r2"])')
     .evaluateAll((paths) =>
       paths.map((path) => {
         const numbers =
           (path.getAttribute("d") ?? "").match(/-?\d+(\.\d+)?/g)?.map(Number) ??
           [];
-        // 支払う は元の端の隣（2 つ目の点）、注文する は先の端の隣（最後から 2 つ目の点）
-        return path.getAttribute("data-wire") === "r4"
+        // 含む は元の端の隣（2 つ目の点）、注文する は先の端の隣（最後から 2 つ目の点）
+        return path.getAttribute("data-wire") === "r2"
           ? (numbers[2] ?? 0)
           : (numbers.at(-4) ?? 0);
       }),

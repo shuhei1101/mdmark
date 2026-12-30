@@ -24513,6 +24513,9 @@ test("test_normal_when_map_walkthrough_played", async () => {
   const markdown = mapRange({ mermaid: MAP_FLOW, data: MAP_DATA });
   const { el, figures } = await mountMap({ markdown });
   const figure = () => figures()[0] as HTMLElement;
+  // 手順 2 のノードの全体が枠に収まり、始めは右端のノードが枠の外にある幅にする
+  el.style.width = "1114px";
+  await nextFrames();
   const band = () =>
     find({ type: HTMLElement, el: figure(), selector: ".map-band" });
   const viewport = () =>
@@ -44681,12 +44684,12 @@ test("test_normal_when_map_wire_labels_clear_of_nodes_across_browsers", async ()
   await vi.waitFor(() => {
     expect(figures()).toHaveLength(5);
   });
-  // 検証: 全てのラベルを描き、重ならない
+  // 検証: 全てのラベルを描き、重ならない（構成図の往復の 2 本は、1 つのラベルにまとまる）
   expect(
     figures().map((...[figure, index]) =>
       expectLabelsClear({ figure, label: `${String(index + 1)} つ目` }),
     ),
-  ).toEqual([8, 8, 5, 5, 4]);
+  ).toEqual([7, 7, 5, 5, 4]);
   // 検証: 段の間
   const flow = () => defined(figures()[0]);
   const rectOf = (id: string) => mapStageRect({ figure: flow(), id });
@@ -46561,6 +46564,7 @@ const CROSSING_MAPS: Record<string, string> = {
     "  check --> store",
     "  urgent --> done",
     "  done --> notice",
+    "  start --> done",
     "",
   ].join("\n"),
   class: [
@@ -49639,12 +49643,19 @@ test("test_normal_when_map_round_trip_labels_long_or_many", async () => {
       [go, "参"],
       [undefined, "ほか 3 件"],
     ]);
-    // 検証: ラベルが図の中に収まり、ノードともほかのラベルとも重ならない
-    const stage = find({
+    // 検証: ラベルの全体が、図の枠の中でスクロールして表示できる範囲にあり、ノードともほかのラベルとも重ならない
+    const viewport = find({
       type: HTMLElement,
       el: figure,
-      selector: ".mdmark-diagram-stage",
-    }).getBoundingClientRect();
+      selector: ".mdmark-diagram-viewport",
+    });
+    const origin = viewport.getBoundingClientRect();
+    const area = {
+      left: origin.left - viewport.scrollLeft,
+      top: origin.top - viewport.scrollTop,
+      right: origin.left - viewport.scrollLeft + viewport.scrollWidth,
+      bottom: origin.top - viewport.scrollTop + viewport.scrollHeight,
+    };
     const boxes = [
       ...figure.querySelectorAll<HTMLElement>(
         ".mdmark-diagram-stage :is(.mdmark-diagram-label[data-wire], .mdmark-diagram-node[data-node])",
@@ -49655,10 +49666,10 @@ test("test_normal_when_map_round_trip_labels_long_or_many", async () => {
       box: element.getBoundingClientRect(),
     }));
     for (const { name, box } of boxes.filter(({ isLabel }) => isLabel)) {
-      expect(box.left, name).toBeGreaterThanOrEqual(stage.left);
-      expect(box.top, name).toBeGreaterThanOrEqual(stage.top);
-      expect(box.right, name).toBeLessThanOrEqual(stage.right + 0.5);
-      expect(box.bottom, name).toBeLessThanOrEqual(stage.bottom + 0.5);
+      expect(box.left, name).toBeGreaterThanOrEqual(area.left);
+      expect(box.top, name).toBeGreaterThanOrEqual(area.top);
+      expect(box.right, name).toBeLessThanOrEqual(area.right + 0.5);
+      expect(box.bottom, name).toBeLessThanOrEqual(area.bottom + 0.5);
       for (const other of boxes.filter((item) => item.name !== name))
         expect(
           mapOverlaps({ a: box, b: other.box }),
@@ -50063,43 +50074,47 @@ const expectNameInTip = async ({
   const owner = mapNode({ figure, id });
   expect(isShown(owner.querySelector(".mdmark-diagram-node-name"))).toBe(false);
   expect(owner.querySelector(".mdmark-diagram-info")).toBeNull();
-  const hit = find({
-    type: HTMLElement,
-    el: owner,
-    selector: ".mdmark-diagram-node-hit",
-  });
-  const { width, height } = hit.getBoundingClientRect();
+  // 文字の範囲を測った後に図を描き直すため、要素は使用のたびに参照する
+  const hit = () =>
+    find({
+      type: HTMLElement,
+      el: mapNode({ figure, id }),
+      selector: ".mdmark-diagram-node-hit",
+    });
+  const { width, height } = hit().getBoundingClientRect();
   expect(Math.min(width, height), name).toBeGreaterThanOrEqual(24);
-  expect(hit.getAttribute("aria-label")).toBe(name);
-  const tip = find({
-    type: HTMLElement,
-    el: figure,
-    selector: `.mdmark-diagram-tip[data-tip-for="node:${id}"]`,
-  });
+  expect(hit().getAttribute("aria-label")).toBe(name);
+  const tip = () =>
+    find({
+      type: HTMLElement,
+      el: figure,
+      selector: `.mdmark-diagram-tip[data-tip-for="node:${id}"]`,
+    });
   const expectTip = (open: boolean) =>
     vi.waitFor(() => {
-      expect(tip.hidden, name).toBe(!open);
-      if (open) expect(tip.textContent).toBe(text);
+      expect(tip().hidden, name).toBe(!open);
+      if (open) expect(tip().textContent).toBe(text);
     });
-  hit.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
-  hit.dispatchEvent(new PointerEvent("pointerenter", { bubbles: true }));
+  await userEvent.hover(hit());
   await expectTip(true);
-  hit.dispatchEvent(new PointerEvent("pointerout", { bubbles: true }));
-  hit.dispatchEvent(new PointerEvent("pointerleave", { bubbles: true }));
+  // ポインターを、ツールチップと重ならない右上のボタンへ移す
+  await userEvent.hover(
+    find({ type: Element, el: figure, selector: '[data-tool="more"]' }),
+  );
   await expectTip(false);
-  hit.focus();
+  hit().focus();
   await expectTip(true);
-  const box = tip.getBoundingClientRect();
+  const box = tip().getBoundingClientRect();
   const corners = [box.left + 4, box.right - 4].flatMap((x) =>
     [box.top + 4, box.bottom - 4].map((y) => ({ x, y })),
   );
   expect(
     corners.filter(
-      ({ x, y }) => !tip.contains(document.elementFromPoint(x, y)),
+      ({ x, y }) => !tip().contains(document.elementFromPoint(x, y)),
     ),
     name,
   ).toEqual([]);
-  hit.blur();
+  hit().blur();
 };
 
 // 人の名前を頭と肩の下に描き、名前を描かない形状の名前をツールチップと読み上げで伝える（正常系（map の人の形状と名前を描かない形状））
