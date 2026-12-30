@@ -386,7 +386,7 @@ const withTitleMarks = ({
 };
 
 /** ノードの ID ごとの、説明のマーカーと変更のバッジ（どちらも無いノードは入れない） */
-const nodeMarksOf = ({
+export const nodeMarksOf = ({
   chart,
   changes,
   notes,
@@ -442,7 +442,7 @@ const flowchartRulesOf = ({
     : undefined;
 
 /** 線の端を、両端のノードの形状の輪郭につないだ線 */
-const attachedWires = ({
+export const attachedWires = ({
   layout,
   wires,
 }: {
@@ -1159,7 +1159,7 @@ const isPaired = (wire: PlacedWire): boolean =>
   (wire.merged !== undefined && wire.both === true);
 
 /** 往復の線をまとめた線に流す、向きごとのデータの印。補足の packet は、その向きの元の線のうち、始めに指定した線のものを使用する */
-const roundTripPackets = ({
+export const roundTripPackets = ({
   wire,
   flow,
   layout,
