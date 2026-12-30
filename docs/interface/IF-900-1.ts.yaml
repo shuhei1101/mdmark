@@ -31,6 +31,9 @@ constraints:
     constraint: |-
       - `0.5`・`0.67`・`0.75`・`0.8`・`0.9`・`1`・`1.1`・`1.25`・`1.5`・`1.75`・`2`・`2.5`・`3`。既定は `1`。
         拡大は今の倍率より大きい最小の段階へ、縮小は今の倍率より小さい最大の段階へ移し、`zoomReset` は `1` にする
+
+      <!-- 公開しない補足 -->
+
       - Chromium のページの拡大・縮小の段階のうち、`0.5` から `3` までと同じ
   - item: 倍率の保持
     constraint: |-
@@ -42,6 +45,9 @@ constraints:
       - `package.json` の `contributes.keybindings` に、拡大は `ctrl+=`・`ctrl+shift+=`・`ctrl+numpad_add`、
         縮小は `ctrl+-`・`ctrl+shift+-`・`ctrl+numpad_subtract`、倍率を戻すは `ctrl+0`・`ctrl+numpad0` を記載し、
         macOS の `mac` は `ctrl` を `cmd` にする。`when` は `activeWebviewPanelId == 'mdmark.preview'`
+
+      <!-- 公開しない補足 -->
+
       - 拡大・縮小と `ctrl+numpad0` は VS Code の画面の拡大・縮小（`workbench.action.zoomIn`・`workbench.action.zoomOut`・
         `workbench.action.zoomReset`）と同じキー。
         `ctrl+0`（macOS は `cmd+0`）は、プレビューにフォーカスがある間だけ既定の `workbench.action.focusSideBar` を上書きする。

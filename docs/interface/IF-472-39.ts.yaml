@@ -1709,6 +1709,9 @@ constraints:
         名前が知っているマーカー（`check.ignore` の名前を除く）に該当するマーカーが 1 つ以上あれば、1 文書につき 1 件の `plain_md_with_marks` のずれにする。
         場所は最初のマーカーの行の番号（1 から）、内容は拡張子を `.mark.md` に変える改名先のファイル名と、提案を止める設定 `check.suggestMarkExtension: false` の 1 文。
         設定の `check.suggestMarkExtension` が `false` のときと、`--text`・`--file` のときは点検しない
+
+      <!-- 公開しない補足 -->
+
       - GFM の記法と `mermaid` のコードブロックは mdmark の記法に数えない
     decided_by: CFG-472-3#settings[check.suggestMarkExtension]
   - item: 点検する文書
@@ -1776,6 +1779,9 @@ constraints:
         無いもの（ファイル・フォルダの外・見出し・行。行はファイルの行の数も）と、パス・見出し・行の範囲を修正するかファイルを配置する修正方法の 1 文、
         `include_circular` は循環の順（`a.mark.md → b.mark.md → a.mark.md`）と、循環するマーカーのどれかを取り除く修正方法の 1 文。
         文書の `<!-- features: {"include": false} -->` の文書は点検しない
+
+      <!-- 公開しない補足 -->
+
       - 種類の名前は単一ユースケース『設定と索引を点検する』でインターフェース定義に任せたもの
   - item: 記法の点検
     constraint: |-
@@ -1853,6 +1859,8 @@ constraints:
       文書の `<!-- features: {"map": false} -->` の文書は点検しない。
       点検はブラウザを使用しない
 
+      <!-- 公開しない補足 -->
+
       - `--text`・`--file` の点検でも同じ種類にする（制約「記法の点検」の `syntax_warning` にしない）
   - item: map の設定の点検
     constraint: |-
@@ -1861,6 +1869,9 @@ constraints:
         1 つにつき 1 件の `schema` のずれにし、内容に記載できる値を並べる。`color` は Schema では文字列のままとし、色の名前の一覧との照合はこの点検のみで行う。
         `map.kinds` の `icon` が Lucide に無い名前のものは、1 つにつき 1 件の `map_unknown_icon` のずれにする。
         ファイルは設定ファイル、場所はキーのパス（`map.kinds.store.icon`）、内容は記載した名前と、Lucide のアイコンの名前にする修正方法の 1 文
+
+      <!-- 公開しない補足 -->
+
       - Lucide の名前の一覧は、外部ライブラリ『lucide』の採用バージョンのパッケージのアイコンの名前を使用する
     decided_by: IF-472-35#request[config.map.kinds]
   - item: フロントマターのメタデータ
@@ -1875,6 +1886,9 @@ constraints:
     constraint: |-
       - git の実行 1 回ごとに、重ねた設定の `timeouts.commandSec`（既定 600 秒）を上限にし、超えたら git のプロセスを強制終了して例外「git が上限まで終わらない」にする。
         `timeouts.commandSec` が `schema` のずれになる値の場合は既定を使用する
+
+      <!-- 公開しない補足 -->
+
       - 規約『資源値の決め方』の長い処理の下限値。実測が無く、ハングの検知のみを役目にする
 test_file: tests/integration/lib/check-config.test.ts
 tags:

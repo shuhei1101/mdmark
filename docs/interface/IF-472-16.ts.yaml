@@ -290,6 +290,9 @@ constraints:
     constraint: |-
       - HTMLに書き出す.ts と同じ場所・同じ名前に、`mount` の後で印刷を待つ処理を追加してもう一度書き出す。
         `mdmark.exportHtml`・`mdmark.openInBrowser` でもう一度書き出すと印刷を待つ処理は消える
+
+      <!-- 公開しない補足 -->
+
       - 書き出せないときの扱いと書き出す先を HTMLに書き出す.ts と統一するため、別のファイルにしない
   - item: 印刷する時
     constraint: |-
@@ -297,6 +300,9 @@ constraints:
         戻り値が `whenDrawn` を持たないバージョンの配布物では、外部ライブラリのマーカーの場所（class `mdmark-embed` と `role="status"` の要素）が無くなり、
         `document.fonts.ready` が解決したら呼ぶ。待ちの上限を超えたらそのまま呼び、上限の秒数と `mdmark.timeouts.printSec` を `console.warn` に出す。
         待ちの上限は、設定 `mdmark.timeouts.printSec`、無ければ重ねた設定の `timeouts.moduleSec`（既定 60 秒）の 1.5 倍を切り上げた秒数で、書き出す際に HTML に埋める
+
+      <!-- 公開しない補足 -->
+
       - 待つ対象は文書を描く.ts の制約「描画完了の通知」。
         `document.fonts.ready` は、読み込みが始まるたびに別の Promise に置き換わるため、描き終えた後に取得する（Chromium 156 で確認。2026-12-29）。
         2 回目の `whenDrawn` は、フォントの読み込みの後に再配置した図のアイコンを待つ。再配置は、文書を描く.ts の制約「フォント読み込み後の再配置」により、その前に終わる。

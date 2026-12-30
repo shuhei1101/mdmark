@@ -132,6 +132,9 @@ constraints:
     constraint: |-
       - 登録した拡張が書き出しのフック（`registerExtension` の `toMarkdown`）を持てば、その戻り値をマーカーの場所に入れる。持たなければマーカーと範囲の定義を取り除き、`warnings` に入れる。
         拡張のモジュール（`load`）は読み込まない
+
+      <!-- 公開しない補足 -->
+
       - フックの入出力はインターフェース定義『拡張を登録する』
   - item: そのほかの記法
     constraint: |-

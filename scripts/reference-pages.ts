@@ -21,13 +21,16 @@ import {
   REFERENCE_PAGES,
   UNPUBLISHED_SOURCES,
 } from "./reference-page-definitions.ts";
+import {
+  loadSettingDefaults,
+  type SettingDefaults,
+} from "./setting-defaults.ts";
 
 /** リファレンスの元にする設計書のフォルダ（リポジトリの直下から） */
 export const DESIGN_FOLDERS = [
   "docs/interface",
   "docs/config",
   "docs/data",
-  "docs/module",
   "docs/nonfunctional",
 ] as const;
 
@@ -127,8 +130,8 @@ const codeOf = (text: string): string =>
     ? text
     : `\`${text}\``;
 
-/** セルに入れず、表の後ろに配置する値 */
-const BLOCK_PATTERN = /^\s*(?:```|- |\d+\. |\|)/mu;
+/** セルに入れず、表の後ろに配置する値。入れ子の無い `- ` の箇条書きは、行頭の記号を替えてセルに入れる */
+const BLOCK_PATTERN = /^(?:\s*(?:```|\d+\. |\|)|[ \t]+- )/mu;
 
 const BLOCK_PLACEHOLDER = "表の後に記載";
 
@@ -157,7 +160,11 @@ export const renderTable = ({
         blocks.push(`**${row[0] ?? ""}**`, cell);
         return BLOCK_PLACEHOLDER;
       }
-      return cell.replaceAll("\\|", "|").replace(/\n+/gu, "<br>");
+      return cell
+        .replaceAll("\\|", "|")
+        .replace(/\n {2,}/gu, "")
+        .replace(/^- /gmu, "・")
+        .replace(/\n+/gu, "<br>");
     });
   const table = tableToMarkdown([
     columns.map((index) => headings[index] ?? ""),
@@ -171,7 +178,16 @@ export const renderTable = ({
   ]);
 };
 
-/** 設計書の制約の `constraint` を取り出す。無ければ例外を投げる */
+/** 設計書の制約の `constraint` の中で、開発者のみに向けた補足の始まりに配置する HTML コメント。後ろをページに掲載しない */
+export const UNPUBLISHED_NOTE_MARKER = "<!-- 公開しない補足 -->";
+
+/** 制約の `constraint` のうち、ページに掲載する部分を返却する */
+const publishedConstraintOf = (constraint: Record<string, unknown>): string =>
+  (
+    textOf(constraint["constraint"]).split(UNPUBLISHED_NOTE_MARKER)[0] ?? ""
+  ).trim();
+
+/** 設計書の制約のうち、ページに掲載する部分を取り出す。無ければ例外を投げる */
 const constraintOf = ({
   heading,
   source,
@@ -190,10 +206,10 @@ const constraintOf = ({
   if (found === undefined) {
     throw new Error(`${heading}: ${source} の ${item} がありません`);
   }
-  return textOf(found["constraint"]);
+  return publishedConstraintOf(found);
 };
 
-/** 非機能要件の値と単位か、モジュール構成の定数の値を読み込む */
+/** 定義が持つ値か、非機能要件の値と単位を返却する */
 export const readLimit = ({
   limit,
   documents,
@@ -201,14 +217,13 @@ export const readLimit = ({
   limit: ReferenceLimit;
   documents: DesignDocuments;
 }): string => {
-  const value = documents.get(limit.source);
-  const found =
-    recordsOf({ value, key: "requirements" }).find(
-      (requirement) => requirement["id"] === limit.key,
-    ) ??
-    recordsOf({ value, key: "constants" }).find(
-      (constant) => constant["name"] === limit.key,
-    );
+  if ("value" in limit) {
+    return limit.value;
+  }
+  const found = recordsOf({
+    value: documents.get(limit.source),
+    key: "requirements",
+  }).find((requirement) => requirement["id"] === limit.key);
   if (found === undefined) {
     throw new Error(`${limit.source} の ${limit.key} がありません`);
   }
@@ -219,13 +234,9 @@ export const readLimit = ({
 const headingLink = (heading: string): string =>
   `[${heading}](#${slugify({ text: heading, used: new Map() })})`;
 
-/** 項目の説明に、制約と補足を続ける */
+/** 項目の説明に、制約を続ける */
 const descriptionOf = (item: Record<string, unknown>): string =>
-  joinLines([
-    textOf(item["description"]),
-    textOf(item["constraints"]),
-    textOf(item["notes"]),
-  ]);
+  joinLines([textOf(item["description"]), textOf(item["constraints"])]);
 
 /** 引数の表と例を組み立てる */
 const renderRequest = (document: Record<string, unknown>): string => {
@@ -268,10 +279,9 @@ const renderExceptions = (document: Record<string, unknown>): string => {
   const rows = recordsOf({ value: document, key: "exceptions" }).map((item) => [
     textOf(item["name"]),
     textOf(item["condition"]),
-    textOf(item["notes"]),
   ]);
   return joinBlocks([
-    renderTable({ headings: ["名前", "発生条件", "内容"], rows }),
+    renderTable({ headings: ["名前", "発生条件"], rows }),
     textOf(document["error_format"]),
   ]);
 };
@@ -329,11 +339,46 @@ const renderRules = ({
     .filter((constraint) => !omitted.has(textOf(constraint["item"])))
     .map(
       (constraint) =>
-        `#### ${textOf(constraint["item"])}\n\n${textOf(constraint["constraint"])}`,
+        `#### ${textOf(constraint["item"])}\n\n${publishedConstraintOf(constraint)}`,
     );
 };
 
-/** データの設計書のキーを表にする */
+/** `notes` のうち、`names` の補足だけを名前の順に並べる */
+const notesOf = ({
+  value,
+  names,
+}: {
+  value: Record<string, unknown>;
+  names: readonly string[];
+}): string[] => {
+  const notes = value["notes"];
+  return isRecord(notes)
+    ? names.map((name) => textOf(notes[name])).filter((note) => note !== "")
+    : [];
+};
+
+/** 字数の上限で `{名前}（2）` のように分けた補足を、記載の順につなぐ */
+const splitNotesOf = ({
+  value,
+  name,
+}: {
+  value: Record<string, unknown>;
+  name: string;
+}): string => {
+  const notes = value["notes"];
+  return isRecord(notes)
+    ? joinBlocks(
+        notesOf({
+          value,
+          names: Object.keys(notes).filter(
+            (key) => key.replace(/（\d+）$/u, "") === name,
+          ),
+        }),
+      )
+    : "";
+};
+
+/** データの設計書のキーを表にし、項目の詳細を続ける */
 const renderFields = ({
   heading,
   source,
@@ -360,6 +405,7 @@ const renderFields = ({
       headings: ["キー", "必須 / 任意", "型", "既定", "説明"],
       rows,
     }),
+    splitNotesOf({ value: document, name: "項目の詳細" }),
   ]);
 };
 
@@ -508,34 +554,38 @@ const reloadOf = ({
   return label;
 };
 
-/** 公開する補足の名前 */
-const PUBLISHED_NOTES = ["補足", "記載例"] as const;
-
-/** `notes` のうち、公開する補足だけを名前の順に並べる */
-const notesOf = ({
-  value,
-  names,
-}: {
-  value: Record<string, unknown>;
-  names: readonly string[];
-}): string[] => {
-  const notes = value["notes"];
-  return isRecord(notes)
-    ? names.map((name) => textOf(notes[name])).filter((note) => note !== "")
-    : [];
+/** 設定の設計書の記載例を、`**`キー`**` の行で区切り、キーから参照する表にする */
+const examplesOf = (
+  document: Record<string, unknown>,
+): ReadonlyMap<string, string> => {
+  const [, ...parts] = splitNotesOf({
+    value: document,
+    name: "記載例",
+  }).split(/^\*\*`([^`\n]+)`\*\*$/mu);
+  return new Map(
+    parts.flatMap((...[key, index]) =>
+      index % 2 === 0 ? [[key, (parts[index + 1] ?? "").trim()]] : [],
+    ),
+  );
 };
 
-/** 設定のキー 1 つを、説明・属性の表・補足にする */
+/** 掲載する設定のキー 1 つと、ページに出す既定値・記載例 */
+type PublishedSetting = {
+  setting: Record<string, unknown>;
+  defaultText: string;
+  example: string;
+};
+
+/** 設定のキー 1 つを、説明・属性の表・記載例にする */
 const renderSetting = ({
   heading,
   setting,
-}: {
-  heading: string;
-  setting: Record<string, unknown>;
-}): string => {
+  defaultText,
+  example,
+}: PublishedSetting & { heading: string }): string => {
   const rows = [
     ["型", codeOf(textOf(setting["type"]))],
-    ["既定", codeOf(textOf(setting["default"]))],
+    ["既定", defaultText],
     ["許可する値", textOf(setting["allowed"])],
     ["省いた場合", textOf(setting["missing"])],
     ["反映", reloadOf({ heading, setting })],
@@ -543,37 +593,43 @@ const renderSetting = ({
   return joinBlocks([
     textOf(setting["description"]),
     renderTable({ headings: ["項目", "内容"], rows }),
-    ...notesOf({ value: setting, names: PUBLISHED_NOTES }),
+    example,
   ]);
 };
 
-/** 複数の設定のキーを 1 つの表にし、キーごとの補足を続ける */
+/** 複数の設定のキーを 1 つの表にし、キーごとの記載例を続ける */
 const renderSettingTable = ({
   heading,
   settings,
 }: {
   heading: string;
-  settings: readonly Record<string, unknown>[];
+  settings: readonly PublishedSetting[];
 }): string => {
-  const rows = settings.map((setting) => [
+  const rows = settings.map(({ setting, defaultText }) => [
     `\`${textOf(setting["key"])}\``,
     codeOf(textOf(setting["type"])),
-    codeOf(textOf(setting["default"])),
+    defaultText,
     textOf(setting["allowed"]),
+    textOf(setting["missing"]),
     textOf(setting["description"]),
     reloadOf({ heading, setting }),
   ]);
   return joinBlocks([
     renderTable({
-      headings: ["キー", "型", "既定", "許可する値", "説明", "反映"],
+      headings: [
+        "キー",
+        "型",
+        "既定",
+        "許可する値",
+        "省いた場合",
+        "説明",
+        "反映",
+      ],
       rows,
     }),
-    ...settings.flatMap((setting) => {
-      const notes = notesOf({ value: setting, names: PUBLISHED_NOTES });
-      return notes.length === 0
-        ? []
-        : [`**\`${textOf(setting["key"])}\`**`, ...notes];
-    }),
+    ...settings.flatMap(({ setting, example }) =>
+      example === "" ? [] : [`**\`${textOf(setting["key"])}\`**`, example],
+    ),
   ]);
 };
 
@@ -581,19 +637,35 @@ const renderSettingTable = ({
 export const renderSettingsSection = ({
   section,
   documents,
+  defaults,
 }: {
   section: SettingsSection;
   documents: DesignDocuments;
+  defaults: SettingDefaults;
 }): string => {
   const { heading, source } = section;
   const document = documents.get(source) ?? {};
+  const unknownDefault = Object.keys(section.defaults ?? {}).find(
+    (key) => !section.keys.includes(key),
+  );
+  if (unknownDefault !== undefined) {
+    throw new Error(
+      `${heading}: 既定値を指定した ${unknownDefault} が掲載するキーにありません`,
+    );
+  }
   const all = recordsOf({ value: document, key: "settings" });
-  const settings = section.keys.map((key) => {
+  const examples = examplesOf(document);
+  const settings = section.keys.map((key): PublishedSetting => {
     const found = all.find((setting) => setting["key"] === key);
     if (found === undefined) {
       throw new Error(`${heading}: ${source} の ${key} がありません`);
     }
-    return found;
+    return {
+      setting: found,
+      defaultText:
+        section.defaults?.[key] ?? defaults.get(`${source}#${key}`) ?? "",
+      example: examples.get(key) ?? "",
+    };
   });
   const documentNotes = (section.documentNotes ?? []).map((name) => {
     const [note] = notesOf({ value: document, names: [name] });
@@ -605,9 +677,11 @@ export const renderSettingsSection = ({
   const body =
     section.layout === "table"
       ? [renderSettingTable({ heading, settings })]
-      : settings.flatMap((setting) => [
-          settings.length > 1 ? `### \`${textOf(setting["key"])}\`` : "",
-          renderSetting({ heading, setting }),
+      : settings.flatMap((published) => [
+          settings.length > 1
+            ? `### \`${textOf(published.setting["key"])}\``
+            : "",
+          renderSetting({ heading, ...published }),
         ]);
   return joinBlocks([
     `## ${heading}`,
@@ -675,7 +749,7 @@ export const renderCssVariableSection = ({
       headings: ["変数", "既定", "ダークの配色", "使用する場所"],
       rows: defaults,
     }),
-    ...notesOf({ value: document, names: ["補足"] }),
+    ...notesOf({ value: document, names: ["補足", "項目の詳細"] }),
     themes.length === 0 ? "" : "### 選べるテーマ",
     ...(themes.length === 0
       ? []
@@ -947,17 +1021,19 @@ const renderGuides = (section: ReferenceSection): string => {
 const renderSectionBody = ({
   section,
   documents,
+  defaults,
   cssValues,
 }: {
   section: ReferenceSection;
   documents: DesignDocuments;
+  defaults: SettingDefaults;
   cssValues: CssValues;
 }): string => {
   switch (section.kind) {
     case "interface":
       return renderInterfaceSection({ section, documents });
     case "settings":
-      return renderSettingsSection({ section, documents });
+      return renderSettingsSection({ section, documents, defaults });
     case "css_variables":
       return renderCssVariableSection({ section, documents, cssValues });
     case "constraints":
@@ -1102,19 +1178,21 @@ export const renderReferencePages = ({
   unpublished,
   publicLinks,
   documents,
+  defaults,
   cssValues,
 }: {
   pages: readonly ReferencePage[];
   unpublished: UnpublishedSources;
   publicLinks: Readonly<Record<string, string>>;
   documents: DesignDocuments;
+  defaults: SettingDefaults;
   cssValues: CssValues;
 }): { pages: { path: string; content: string }[]; problems: string[] } => {
   const drafts = pages.map((page) => {
     assertSameAs(page);
     const rendered = page.sections.map((section) => ({
       section,
-      markdown: renderSection({ section, documents, cssValues }),
+      markdown: renderSection({ section, documents, defaults, cssValues }),
     }));
     return { page, rendered };
   });
@@ -1206,6 +1284,7 @@ export const main = async ({
     unpublished,
     publicLinks: PUBLIC_DOCUMENT_LINKS,
     documents,
+    defaults: await loadSettingDefaults({ root, documents }),
     cssValues: readCssValues({ css, packetSource, names }),
   });
   if (result.problems.length > 0) {

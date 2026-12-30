@@ -41,7 +41,12 @@ constraints:
       - 端末の設定のファイルが無くても、このフォルダを読み込む
     decided_by: IF-472-40#constraints[端末の設定のパス]
   - item: 索引
-    constraint: テンプレートのフォルダの `templates.yaml`。スキーマは ER 図『CSSのテンプレート』
+    constraint: |-
+      テンプレートのフォルダの `templates.yaml`。
+
+      <!-- 公開しない補足 -->
+
+      スキーマは ER 図『CSSのテンプレート』
     decided_by: ER-472-1#
   - item: annotations
     constraint: '`readOnlyHint: true`'

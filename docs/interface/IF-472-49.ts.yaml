@@ -69,6 +69,9 @@ constraints:
     constraint: |-
       - `figure.html` の図の部品の SVG を取り出し、埋め込んだ HTML は `foreignObject` に包む。
         配布物の CSS のうち図の中のクラスとタグに該当する規則だけを、明るい配色の値で SVG の `style` に埋め、不透明の背景を敷く
+
+      <!-- 公開しない補足 -->
+
       - PoC 検証の結果（docs/pr/700/ライブラリ本体.md の PoC 結果）
   - item: SVG の参照
     constraint: |-

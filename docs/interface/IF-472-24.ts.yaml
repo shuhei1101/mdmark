@@ -79,6 +79,9 @@ constraints:
       - `contributes.menus` の `editor/title` に `mdmark.openSettings` を配置し、
         mdmark のプレビューのパネルがアクティブなときだけ出す（`when` はプレビューの Webview の `activeWebviewPanelId`）。アイコンは `$(gear)`。
         ツールチップとスクリーンリーダー向けの名前は、制約「コマンドの表示」の文言になる。ボタンはキーボードで押せる
+
+      <!-- 公開しない補足 -->
+
       - モックの合意で、歯車はプレビューの中でなくエディタのタイトルの帯に配置することに決めた（『確認ログ』（`docs/pr/181/確認ログ.md`））
   - item: プレビューへの影響
     constraint: プレビューのパネルを閉じず、Webview へメッセージを送信しない

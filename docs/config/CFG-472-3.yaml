@@ -1595,9 +1595,9 @@ notes:
       themeVariables:
         primaryColor: "#e0f2f1"
     ```
-
-    **`html-scripts.url`**
   記載例（3）: |-
+    **`html-scripts.url`**
+
     ```yaml
     html-scripts:
       url: /vendor/babel-standalone/babel.mjs
@@ -1668,9 +1668,9 @@ notes:
           dash: dashed
           head: open
     ```
-
-    **`table.pin_default`**
   記載例（4）: |-
+    **`table.pin_default`**
+
     ```yaml
     table:
       pin_default: true

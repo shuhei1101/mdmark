@@ -268,6 +268,7 @@ const buildCli = async ({
     platform: "node",
     target: NODE_TARGET,
     banner: { js: NODE_BANNER },
+    // `postcssStubPlugin` は使用しない。SVG の書き出しが、CSS を図に該当する規則に絞る処理で postcss を呼ぶ
     external: CLI_EXTERNALS,
     define: bundleDefines(version),
     metafile: true,

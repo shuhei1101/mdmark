@@ -210,6 +210,8 @@ constraints:
       無ければ `mdmark-mcp`）とログを確認する `journalctl --user -u {unit の名前}`、
       ほかは tmux のセッション名（端末の設定の `serve.tmuxSession`、無ければ `mdmark-mcp`））と、止まったときは `/mdmark:global-setup` でもう一度起動できること
 
+      <!-- 公開しない補足 -->
+
       - 4,096 文字以下。ガイドの選び方（最初に『文書の記載方法』を参照する等）は配信元の説明書（`project-index.yaml` の `instructions`）に配置し、同じ文を instructions に配置しない
     decided_by: LIB-472-1#limitations[MCP の instructions の文字数]
   - item: ツールのログ

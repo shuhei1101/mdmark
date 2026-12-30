@@ -436,7 +436,8 @@ test("test_render_interface_section_omits_internal", async () => {
       constraints: [
         {
           item: "描く順番",
-          constraint: "記載した順に描く。",
+          constraint:
+            "記載した順に描く。\n\n<!-- 公開しない補足 -->\n\n- 内部の補足",
           decided_by: "決めた経緯",
         },
         { item: "確認の方法", constraint: "掲載しない中身。" },
@@ -451,7 +452,13 @@ test("test_render_interface_section_omits_internal", async () => {
   // 検証
   expect(markdown).toContain("### 決まり");
   expect(markdown).toContain("#### 描く順番\n\n記載した順に描く。");
-  for (const hidden of ["確認の方法", "掲載しない中身", "決めた経緯"]) {
+  for (const hidden of [
+    "確認の方法",
+    "掲載しない中身",
+    "内部の補足",
+    "公開しない補足",
+    "決めた経緯",
+  ]) {
     expect(markdown).not.toContain(hidden);
   }
 });
@@ -1272,6 +1279,23 @@ test("test_render_table_when_block_in_cell", async () => {
   const after = markdown.slice(markdown.lastIndexOf("\n| "));
   expect(after).toContain("**`options`**");
   expect(after).toContain("```ts\nconst a = 1;\n```");
+});
+
+// 入れ子の無い箇条書きはセルに残す（正常系）
+test("test_render_table_when_list_in_cell", async () => {
+  // 準備
+  const { renderTable } = await loadPages();
+  // 実行
+  const markdown = renderTable({
+    headings: ["名前", "説明"],
+    rows: [
+      ["`a`", "指定。\n\n- 一つ目の\n  続き\n- 二つ目"],
+      ["`b`", "- 親\n  - 子"],
+    ],
+  });
+  // 検証
+  expect(markdown).toContain("| `a` | 指定。<br>・一つ目の続き<br>・二つ目 |");
+  expect(markdown).toContain("| `b` | 表の後に記載 |");
 });
 
 /** `main` が読み込む作業ツリーを作る */

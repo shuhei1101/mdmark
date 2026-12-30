@@ -194,6 +194,9 @@ constraints:
         JSDoc の `@type` で `../mdmark/index.js` の `MdmarkExtension` を付けた同じ例）と、
         JavaScript を変換せずに点検する `tsconfig.json`（`allowJs`・`checkJs`・`noEmit`・`strict` で `extensions` を含める）を配置し、
         `package.json` を配置しない
+
+      <!-- 公開しない補足 -->
+
       - 並びはこの順。中身の原本は `templates/`（`--js` の `tsconfig.json` は `templates/js/tsconfig.json`）。
         型は、使用するバージョンの `dist/` の `index.d.ts` と、それが読み込む `.d.ts` を `mdmark/` に配置して読み込む（TypeScript の雛形と同じ）
   - item: 上書き

@@ -490,11 +490,16 @@ constraints:
       `validate` が例外を投げるか拒否されるときは、`load` を呼ばず、`load` の失敗と同じ通知ブロックに替え、`name` と元のエラーを `console.error` に出す。
       `render` は検査しない
 
+      <!-- 公開しない補足 -->
+
       - 警告の文言は画面設計『文書』
   - item: Standard Schema の確認
     constraint: |-
       - zod 4.6.7 と valibot 1.5.0 の schema の `~standard.validate` が、合わない値に `issues`（`message` と `path`）を、
         合う値に `value` を返却することを確認した（2026-10-14）
+
+      <!-- 公開しない補足 -->
+
       - 知らないキーを許可しないときは、valibot の `strictObject`・zod の `z.strictObject` を使用する。仕様は https://standardschema.dev/
   - item: 読み込み
     constraint: |-
@@ -507,6 +512,9 @@ constraints:
       - 次の型を `dist/index.d.ts` から import できる: `MdmarkExtension`・`MdmarkExtensionModule`・`MdmarkMarkArgs`・
         `StandardSchemaV1` と、図の部品の定義の型 `MdmarkChartDefinition`・`MdmarkParamDefinition`。
         JavaScript で記載する拡張は、この型定義に対して `tsc --noEmit` で点検できる
+
+      <!-- 公開しない補足 -->
+
       - `StandardSchemaV1` は仕様の型を複製し、mdmark は検査ライブラリに依存しない
   - item: 部品の定義の誤り
     constraint: |-
@@ -514,17 +522,26 @@ constraints:
         警告には拡張の名前と、JSON として読み込めないときは読み込めなかった行と、
         2 つ以上あるときはコードブロックの数を記載する（文言は `{マーカー} の範囲に json のコードブロックが {数} つあります。部品の定義は 1 つだけ配置してください。拡張 {名前} の部品は描いていません。`）。
         定義の中身の構造は拡張の `schema` が確認する
+
+      <!-- 公開しない補足 -->
+
       - 警告の文言は画面設計『文書』
   - item: 拡張のモジュールから使用する部品
     constraint: |-
       - 拡張の `draw` は、配布物が出す `mountView`・`mountComments` を `slot` に対して呼んで、マーカーの場所に mdmark の部品を描ける。
         `draw` が部品の Promise を待つと、`mount` はその後にマーカーの場所を描き終えたものとして扱う。`update`・`destroy` でマーカーの場所を片付けるとき、その中の部品の `destroy` も行う
+
+      <!-- 公開しない補足 -->
+
       - docs/interface/IF-472-30.ts・docs/interface/IF-472-27.ts
   - item: 書き出しのフック
     constraint: |-
       - 書き出しのフックは `registerExtension` の省略できる引数 `extension.toMarkdown` で指定し、拡張のモジュール（`load`）には持たせない。
         `toPureMarkdown` はその拡張のマーカーごとに、検査を通った `{ options, definition }` で呼び、返却した文字列をそのままマーカーと範囲の場所に入れる。`load` は呼ばない。
         `mount`・`render` はフックを呼ばない。例外を送出したときはフックが無いときと同じく取り除き、警告に拡張の名前を出す
+
+      <!-- 公開しない補足 -->
+
       - 変換の制約はインターフェース定義『文書を純粋なMarkdownにする』
 tags:
   - name: topic:拡張

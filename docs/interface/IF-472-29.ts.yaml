@@ -56,4 +56,7 @@ constraints:
   - item: CLI のバージョン
     constraint: |-
       - コマンドを付けない `mdmark --version` は、呼んだ CLI に埋めたバージョンを標準出力に 1 行出し、終了コード 0 で終える
+
+      <!-- 公開しない補足 -->
+
       - develop の最新は `npx github:shuhei1101/mdmark#develop --version` で呼ぶ

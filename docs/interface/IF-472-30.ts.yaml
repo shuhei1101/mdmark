@@ -317,6 +317,9 @@ constraints:
   - item: 描くビュー
     constraint: |-
       - インターフェース定義『文書を描く』の制約の「ビューの操作」「ボードの列の見出しのアイコン」と同じ要素と操作にする。列の絞り込みはインターフェース定義『文書を描く』の制約の「表の操作」の絞り込みと同じ
+
+      <!-- 公開しない補足 -->
+
       - docs/interface/IF-472-35.ts
   - item: 描く先
     constraint: '`el` の中を空にして、class `mdmark` の要素を 1 つ配置し、その中にビューを描く。文書のマーカーで描いたビューと同じ CSS が該当する'
@@ -325,11 +328,17 @@ constraints:
   - item: 部品のモジュールの読み込み
     constraint: |-
       - ビューの部品のモジュールは、初めて `mountView` を呼んだときか、文書にビューのマーカーがあるときに 1 回だけ読み込む
+
+      <!-- 公開しない補足 -->
+
       - モジュールは `dist/index.js` の隣の `dist/view.js`。インターフェース定義『部品のモジュールを指定する』で指定したときは、その関数で読み込む
   - item: 拡張のモジュールからの呼び出し
     constraint: |-
       - 拡張の `draw({ slot, value })` の中で `mountView({ el: slot, … })` を呼んで待つと、マーカーの場所に描く。
         `mount` の `update`・`destroy` でマーカーの場所を片付けるとき、その中のビューの `destroy` も行う
+
+      <!-- 公開しない補足 -->
+
       - 拡張の構造はインターフェース定義『拡張を登録する』
   - item: 型の配布
     constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkViewOptions`・`MdmarkViewHandle`'

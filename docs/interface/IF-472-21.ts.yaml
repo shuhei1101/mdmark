@@ -847,6 +847,8 @@ constraints:
       戻したスクロールでは `revealLine` を送信しない。
       保存した行が無いとき（開いた直後）は先頭から描く
 
+      <!-- 公開しない補足 -->
+
       - 背面の間の `postMessage` は届かない（[PoC: VS Code の Webview で jsDelivr の mdmark
         を描く](https://github.com/shuhei1101/mdmark/pull/70)）。`retainContextWhenHidden` は `false` のままで、背面に回ると Webview が再作成される。
         位置を元の行番号で持つのは、背面の間の書き換えで文書の高さが変わっても同じ箇所へ戻すため
@@ -855,6 +857,9 @@ constraints:
       - `mdmark.configPath` が空（既定）のときは、Markdown のフォルダを起点にインターフェース定義『設定を重ねて読み込む』で探して重ねる。
         値を記載したときは Markdown を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ）から解決したそのファイルと端末の設定だけを重ねる。
         設定ファイルが 1 つも無ければ端末の設定だけで描き、通知は出さない。重ねた設定ファイルのどれかを読み込めない・設定の構造に合わないときは、端末の設定 → 上 → 近いの順で最初の 1 つを帯に出す
+
+      <!-- 公開しない補足 -->
+
       - docs/config/CFG-472-2
   - item: 設定の取り出し方
     constraint: |-
@@ -863,6 +868,9 @@ constraints:
         プレビューでは、`colorScheme` は `mdmark.preview.theme` が `auto` のときだけ指定する。HTML への書き出しでは、`mdmark.preview.theme` によらず指定する。
         `theme` の CSS と `extensions` のモジュールは、プレビューと書き出しに適用する。他のキーは指定しない。キーの中の知らない名前と型の違う値は mdmark が無視する。
         最上位がマップでないファイルと空のファイルは、設定なしとして扱う
+
+      <!-- 公開しない補足 -->
+
       - docs/config/CFG-472-3。キーの型は `MdmarkConfig`、一覧は `src/config.ts` の定数。
         重ね方はインターフェース定義『設定を重ねて読み込む』、明暗はプレビューを開く.ts の制約「配色」、`theme`・`extensions` の適用は制約「theme と extensions」
   - item: libraries の URL
@@ -879,6 +887,9 @@ constraints:
     constraint: |-
       - 重ねた設定ファイルのどれかを YAML として読み込めないとき、または設定の構造に合わないときは、読み込めないファイルのパスと、行の番号か合わない設定のキーを、プレビューに出す。
         前に使用した設定があればその設定で、無ければそのファイルを除いた残りの設定で描く。読み込めるようになったら、変更後の設定で描き直す
+
+      <!-- 公開しない補足 -->
+
       - 読み込めないときは `configError` を送信する。
         `YAMLParseError` の `linePos[0].line`（1 始まり）を `line` に、設定の構造に合わないときは最初のずれのキーを `settingKey` に、
         ファイルのパス（インターフェース定義『設定を重ねて読み込む』の制約「パスの表示」）を `path` に入れる。読み込めるようになったら、変更後の設定の `render` と `configOk` を送信する
@@ -887,10 +898,16 @@ constraints:
       - Webview は `render` の `uri`・`config`・`aliases` が前と同じときは `update`、どれかが違うときは `destroy` してから `mount` で描く。
         `mount` の `documentKey` には `render` の `uri` を指定し、描く Markdown を替えて戻ったときに、
         読者が変えた部品の状態をその Markdown の状態で描く（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）。スクロールの位置は再描画する前の位置を保つ
+
+      <!-- 公開しない補足 -->
+
       - `update` は `mount` に指定した設定を使用する（文書を描く.ts のレスポンス）
   - item: 差分のパネルを再描画するきっかけ
     constraint: |-
       - 差分のパネルは、変更後の文書の変更・保存だけを制約「再描画するきっかけ」のとおり受け、変更前の文書の変更では再描画しない。設定ファイルと設定の変更は他のパネルと同じ
+
+      <!-- 公開しない補足 -->
+
       - 変更前の側は `git:` の読み取り専用の文書か、要件のスコープ外（変更前の側の書き換え）
   - item: theme と extensions
     constraint: |-

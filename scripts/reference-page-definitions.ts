@@ -1,3 +1,6 @@
+import { DEFAULT_PORT } from "../src/plugin/port.ts";
+import { DOCUMENT_STATE_LIMIT } from "../src/shared/document-state.logic.ts";
+
 /** 全ての種類のセクションが持つ項目 */
 type SectionBase = {
   /** `##` の見出し */
@@ -299,6 +302,10 @@ const MOUNT_OMITTED = [
   "map の軸と格子の配置の図の長い文字",
   "map の長い文字の折り返し",
   "印刷の表の幅",
+  "列の幅の計算",
+  "印刷の表の表示",
+  "表のメニューのボタンの場所の決め方",
+  "map の名前の行数と高さ",
 ];
 
 const CONFIG_PAGE: ReferencePage = {
@@ -330,6 +337,10 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       summary: "機能ごとのオン・オフの既定",
       source: "CFG-472-3",
       keys: ["features"],
+      defaults: {
+        features:
+          "`comments`・`html-scripts`・`frontmatter` を除く全ての機能が `true`",
+      },
     },
     {
       kind: "settings",
@@ -688,6 +699,9 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
         "build.entry",
         "build.out",
       ],
+      defaults: {
+        "build.entry": "`include` の並びで最初に該当した文書",
+      },
     },
     {
       kind: "settings",
@@ -786,6 +800,9 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
         "Claude Code の画面を共通スタイルで描く mod（mdmark-style）の設定",
       source: "CFG-472-4",
       keys: MDMARK_STYLE_KEYS,
+      defaults: {
+        MDMARK_STYLE_CONFIG: `\`\${XDG_CONFIG_HOME:-~/.config}/mdmark-style/settings.yaml\``,
+      },
       documentNotes: ["記載例"],
       intro: MDMARK_STYLE_INTRO,
     },
@@ -846,6 +863,9 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       summary: "端末の設定のファイルのパス",
       source: "CFG-472-1",
       keys: ["MDMARK_CONFIG"],
+      defaults: {
+        MDMARK_CONFIG: `\`\${XDG_CONFIG_HOME:-~/.config}/mdmark/settings.yaml\``,
+      },
     },
     {
       kind: "settings",
@@ -856,6 +876,7 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       summary: "`mdmark serve` が待ち受けるポート。設定ファイルには記載しない",
       source: "CFG-472-1",
       keys: ["MDMARK_PORT"],
+      defaults: { MDMARK_PORT: `\`${String(DEFAULT_PORT)}\`` },
     },
     {
       kind: "settings",
@@ -865,6 +886,9 @@ CLI・MCP のツール・VS Code 拡張機能は、端末の設定と上のフ�
       summary: "常駐サーバーのログを書き込むフォルダ",
       source: "CFG-472-1",
       keys: ["MDMARK_STATE_DIR"],
+      defaults: {
+        MDMARK_STATE_DIR: `\`\${XDG_STATE_HOME:-~/.local/state}/mdmark\``,
+      },
     },
   ],
 };
@@ -913,8 +937,7 @@ const API_PAGE: ReferencePage = {
       limits: [
         {
           name: "状態を保つ文書の数の上限",
-          source: "MOD-843-1",
-          key: "DOCUMENT_STATE_LIMIT",
+          value: String(DOCUMENT_STATE_LIMIT),
         },
       ],
     },
@@ -1060,7 +1083,7 @@ const API_PAGE: ReferencePage = {
       summary:
         "列の定義と行のデータから表を描き、行の押下・セルの編集・行の追加を要素のイベントで通知する",
       source: "IF-793-1",
-      omitConstraints: ["多数の表を描く時間"],
+      omitConstraints: ["多数の表を描く時間", "ページの操作の外観"],
       data: [{ heading: "プロパティの構造", source: "DATA-793-1" }],
     },
     {

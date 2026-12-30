@@ -486,10 +486,13 @@ notes:
       `rem`・`calc()` なども指定できる。`fill` で高さに収めた表では、移った行を隠さない余白にのみ適用する
     - `--mdmark-diagram-max-height`: 開いたときと、全体が収まる倍率に戻したときの上限。利用側が高さを変えたときと、
       `<mdmark-map>` の `options.fill` では、この値で止めない
-    - `--mdmark-diagram-box-shadow`: `none` を指定すると線を削除する。全画面のモーダルの中の図は、既定の線で描く
+    - `--mdmark-diagram-box-shadow`: `none` を指定すると線を削除する。操作できる部品の中の図は線を描かず、
+      全画面のモーダルの中の図は既定の線で描く
     - `--mdmark-code-fold-width`: 上書きは、`.mdmark` ではなく `pre.mdmark-code-foldable code` に記載する
-    - `--mdmark-table-code-wrap-start`: この文字数目から最大の文字数目までの、最も後ろの記号の後ろで折り返す
+    - `--mdmark-table-code-wrap-start`: この文字数目から最大の文字数目までの、最も後ろの記号の後ろで折り返し、
+      記号が無ければ最大の文字数目の後ろで折り返す
     - `--mdmark-color-bg-opaque`: `--mdmark-color-bg` を透明か半透明にすると、既定の背景色か、それに重ねた色になる
+      （相対色の構文を使用できないブラウザでは既定の背景色）。直接指定すると、その色になる
     - `--mdmark-color-border-muted`: `--mdmark-color-border` と `--mdmark-color-bg` から作る。上書きは `.mdmark` に記載する
 refs:
   - to: IF-472-35
