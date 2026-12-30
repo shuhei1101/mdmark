@@ -2718,7 +2718,7 @@ flows:
         description: 正常系と同じ。幅 800px の `<mdmark-table>` を 2 つ持つ。`mdmark-table-state` を受けて `detail` を要素ごとに記録する
       - name: 列の定義と行のデータ
         description: '正常系の 4 列で、`title` は全ての行を全角 8 文字以下にし、ピン止めと絞り込みは指定しない。`features` は `{ "resize": {}, "columns": {} }`。1 つ目の要素の `owner` に `hideMaxWidth: 767` を指定する'
-        notes: '`owner` は、1 つ目の要素では要素の幅を 390px にして隠し、2 つ目の要素ではテーブル設定で隠す'
+        notes: '`owner` は、1 つ目の要素では要素の幅を 390px にして隠し、2 つ目の要素ではテーブル設定で隠す。読み取った `state` を代入する新しい要素は、元の要素と同じ指定にし、1 つ目の要素の分は幅 390px で代入してから 800px に広げて `owner` を出し、2 つ目の要素の分は幅 800px で代入してからテーブル設定で `owner` を出す'
       - name: Mock
         description: 正常系と同じ
     flow: |-
