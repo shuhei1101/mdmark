@@ -44,9 +44,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-29T23:33:02.398499+00:00'
   - process: データ設計
-    status: todo
+    status: done
     updated_by: planner
-    updated_at: '2026-12-29T23:44:52.944361+00:00'
+    updated_at: '2026-12-30T01:39:23.535629+00:00'
     note: 表の状態の列の幅で、`0` を指定が無いものとして扱うことを追加する
   - process: インターフェース定義設計
     status: todo
