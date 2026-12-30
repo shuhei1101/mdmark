@@ -2222,10 +2222,10 @@ test("test_attach_auto_column_widths_when_menu_column_narrow", async () => {
       throw new Error("見出しのセルが無い");
     }
     expect(spaced()).toBe(true);
+    const middleWidth = middle.offsetWidth;
     if (lastResized) {
       resizeHead({ head: last, width: defined(heads[2]) });
     }
-    const middleWidth = middle.offsetWidth;
     // 実行
     resizeHead({ head: first, width: defined(heads[0]) - 100 });
     attached.refresh();
@@ -2240,6 +2240,35 @@ test("test_attach_auto_column_widths_when_menu_column_narrow", async () => {
     expect(content.scrollWidth).toBeLessThanOrEqual(content.clientWidth);
     expect(middle.offsetWidth).toBe(middleWidth);
   }
+});
+
+// 隠した表が同じ幅で再び見えたら、列の幅を変えずに onDecided のみを呼ぶ（正常系）
+test("test_attach_auto_column_widths_when_revealed", async () => {
+  // 準備
+  const onApply = vi.fn();
+  const onDecided = vi.fn();
+  const { root, headCells } = await attachMenu({
+    markdown: plainTable(4),
+    width: () => 800,
+    onApply,
+    onDecided,
+  });
+  await nextFrames();
+  const widths = () => headCells.map((cell) => cell.offsetWidth);
+  const before = widths();
+  onApply.mockClear();
+  onDecided.mockClear();
+  // 実行
+  root.style.display = "none";
+  await nextFrames();
+  const concealed = onDecided.mock.calls.length;
+  root.style.display = "";
+  await nextFrames();
+  // 検証
+  expect(concealed).toBe(0);
+  expect(onDecided).toHaveBeenCalledTimes(1);
+  expect(onApply).not.toHaveBeenCalled();
+  expect(widths()).toEqual(before);
 });
 
 // 取り除く関数で場所と余白を解除する（正常系）
