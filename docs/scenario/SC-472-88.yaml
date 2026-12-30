@@ -46,8 +46,8 @@ scenarios:
       - name: 見本のワークスペース
         description: 正常シナリオと同じ
       - name: Mock
-        description: 配布物を配る手元のサーバーは、初めは配布物の要求に応えず（オフラインの代わり）、再描画する前に配る状態へ戻す
-        notes: npm の registry は正常シナリオと同じ代役
+        description: 配布物と Mermaid を配る手元のサーバーは、初めはどちらの要求にも応えず、再描画する前にどちらも配る状態へ戻す
+        notes: 応えない状態はオフラインの代わり。npm の registry は正常シナリオと同じ代役
     flow: |-
       <!-- map -->
 
@@ -62,7 +62,7 @@ scenarios:
     expected:
       - プレビューに、配布物を読み込めず描けない理由と、再描画する操作が出る
       - Markdown と `mdmark.config.yaml` は書き換わらない
-      - 配布物を配る状態へ戻して再描画すると、見出し・表・注意書き・構成図が、正常シナリオと同じく表示される
+      - 配布物と Mermaid を配る状態へ戻して再描画すると、見出し・表・注意書き・構成図が、正常シナリオと同じく表示される
     test: test_error_when_distribution_unreachable
     uses:
       - SC-472-10#scenarios[異常シナリオ（配布物を読み込めない）]
