@@ -1002,16 +1002,19 @@ const besidePlaces = ({
   };
 };
 
-/** 線のラベルの置き場所。区間を長い順に参照し、図の中に収まる重ならない位置が無ければ、線の横と、その反対側を同じ順に参照する。それも無ければ、図の外へはみ出す位置を参照し、どこにも無ければ undefined */
+/** 線のラベルの置き場所。`lines` があれば、始めに、それにも重ならない位置を探す。続けて、区間を長い順に参照し、図の中に収まる重ならない位置が無ければ、線の横と、その反対側を同じ順に参照する。それも無ければ、図の外へはみ出す位置を参照し、どこにも無ければ undefined */
 const placeWireLabel = ({
   points,
   label,
   avoid,
+  lines = [],
   size,
 }: {
   points: Point[];
   label: LabelSize;
   avoid: Rect[];
+  /** できれば重ねない、ほかの線の矩形 */
+  lines?: Rect[];
   /** 図の大きさ */
   size: { width: number; height: number };
 }): PlacedWireLabel | undefined => {
@@ -1025,19 +1028,26 @@ const placeWireLabel = ({
     place: labelPlaceOn({ segment, label }),
   }));
   const candidates = [
-    ...usual.map((item) => ({ ...item, bounded: true })),
+    ...(lines.length > 0
+      ? usual.map((item) => ({
+          ...item,
+          bounded: true,
+          clearOf: [...avoid, ...lines],
+        }))
+      : []),
+    ...usual.map((item) => ({ ...item, bounded: true, clearOf: avoid })),
     ...sides.flatMap(({ segment, first, second }) => [
-      { segment, place: first, bounded: true },
-      { segment, place: second, bounded: true },
+      { segment, place: first, bounded: true, clearOf: avoid },
+      { segment, place: second, bounded: true, clearOf: avoid },
     ]),
     // 図の中に収まる位置が無いときだけ、図の外へはみ出す位置を使用する
-    ...usual.map((item) => ({ ...item, bounded: false })),
+    ...usual.map((item) => ({ ...item, bounded: false, clearOf: avoid })),
   ];
-  for (const { segment, place, bounded } of candidates) {
+  for (const { segment, place, bounded, clearOf } of candidates) {
     const rect = slideAlong({
       segment,
       rect: rectAround({ at: place.at, size: label }),
-      avoid,
+      avoid: clearOf,
       within: bounded ? size : undefined,
     });
     if (rect)
@@ -1084,6 +1094,52 @@ const labelObstacles = (layout: MapLayout): Rect[] => [
   ...titleRows(layout),
 ];
 
+/** 線と矢じりを避ける幅（px）。`WIRE_ROOM` は線の中心から片側の幅、`HEAD_ROOM` は端の記号の、線に沿った長さと片側の幅 */
+const WIRE_ROOM = 2;
+const HEAD_ROOM = { length: 10, side: 6 } as const;
+
+/** 2 点を結ぶ縦か横の区間を、両側に `room` だけ広げた矩形 */
+const segmentRect = ({
+  from: [x1, y1],
+  to: [x2, y2],
+  room,
+}: {
+  from: Point;
+  to: Point;
+  room: number;
+}): Rect => ({
+  x: Math.min(x1, x2) - room,
+  y: Math.min(y1, y2) - room,
+  w: Math.abs(x1 - x2) + room * 2,
+  h: Math.abs(y1 - y2) + room * 2,
+});
+
+/** 線の端 `tip` の記号の矩形。`next` は、端の次の点 */
+const headRect = ({ tip, next }: { tip: Point; next: Point }): Rect => {
+  const [dx, dy] = [Math.sign(next[0] - tip[0]), Math.sign(next[1] - tip[1])];
+  const { length, side } = HEAD_ROOM;
+  return {
+    x: tip[0] + (dx === 0 ? -side : Math.min(0, dx * length)),
+    y: tip[1] + (dy === 0 ? -side : Math.min(0, dy * length)),
+    w: dx === 0 ? side * 2 : length,
+    h: dy === 0 ? side * 2 : length,
+  };
+};
+
+/** 線の区間と、両端の記号の矩形 */
+const wireRects = ({ points }: MapWire): Rect[] =>
+  points.flatMap((...[to, index]) => {
+    const from = points[index - 1];
+    if (from === undefined) return [];
+    return [
+      segmentRect({ from, to, room: WIRE_ROOM }),
+      ...(index === 1 ? [headRect({ tip: from, next: to })] : []),
+      ...(index === points.length - 1
+        ? [headRect({ tip: to, next: from })]
+        : []),
+    ];
+  });
+
 /** 線を記載した順に、ノード・先に配置したラベル・2 行以上のタイトルの行に重ならないラベルの置き場所を決める。置き場所が無い線は入れない */
 export const placeWireLabels = ({
   layout,
@@ -1094,6 +1150,11 @@ export const placeWireLabels = ({
   reserved?: Rect[] | undefined;
 }): Map<string, PlacedWireLabel> => {
   const avoid = [...labelObstacles(layout), ...reserved];
+  // 往復の線のラベルのみ、ほかの線にも重ねない位置を優先する
+  const linesFor = (wire: MapWire): Rect[] =>
+    (wire.roundTrip?.labelRows ?? []).length === 0
+      ? []
+      : layout.wires.filter(({ id }) => id !== wire.id).flatMap(wireRects);
   const placed = new Map<string, PlacedWireLabel>();
   for (const wire of layout.wires) {
     const label = shownLabelSize(wire);
@@ -1102,6 +1163,7 @@ export const placeWireLabels = ({
       points: wire.points,
       label,
       avoid,
+      lines: linesFor(wire),
       size: layout,
     });
     if (!place) continue;
