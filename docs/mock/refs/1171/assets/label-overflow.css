@@ -13,3 +13,19 @@
 
 /* 画像の見出し: 図の枠のタイトルと同じ大きさ */
 .mock-export-title { margin: 0 0 8px; font-size: 14px; }
+
+/* 留まる参加者の行の背景: はみ出すラベルを含む幅を覆う */
+.mock-wide-heads {
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(-1 * var(--mock-extra-right)) 0 calc(-1 * var(--mock-extra-left));
+    background: inherit;
+  }
+
+  /* 留まっている間の境目の線も、同じ幅まで延ばす */
+  &.is-stuck::before { bottom: -1px; border-bottom: 1px solid var(--mdmark-color-border); }
+}

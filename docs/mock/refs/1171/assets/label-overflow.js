@@ -70,6 +70,11 @@ const widen = ({ host, extra }) => {
   sizer.style.height = `${stage.offsetHeight + extra.top + extra.bottom}px`;
   stage.style.insetInlineStart = `${extra.left}px`;
   stage.style.insetBlockStart = `${extra.top}px`;
+  // 縦に動かした間に留まる参加者の行の背景を、はみ出すラベルを含む幅まで広げる（参加者の位置は変えない）
+  const heads = stage.querySelector(".mdmark-diagram-seq-heads");
+  heads?.classList.add("mock-wide-heads");
+  heads?.style.setProperty("--mock-extra-left", `${extra.left}px`);
+  heads?.style.setProperty("--mock-extra-right", `${extra.right}px`);
   // 案 A は、上下にはみ出す図の枠を高くする。案 B は、枠の高さも今の表示のままにする
   if (extra.top + extra.bottom > 0) {
     if (scene.plan === "a") viewport.style.minHeight = sizer.style.height;
