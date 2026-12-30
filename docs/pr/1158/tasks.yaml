@@ -49,7 +49,9 @@ tasks:
     updated_at: '2026-12-30T01:39:23.535629+00:00'
     note: 表の状態の列の幅で、`0` を指定が無いものとして扱うことを追加する
   - process: インターフェース定義設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T01:48:49.550339+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: エージェント・MCP サーバーを変えない
