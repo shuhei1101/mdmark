@@ -457,20 +457,20 @@ PDF は、印刷のダイアログの送信先で「PDF に保存」を選んで
 
 <!-- table: {"kind": "data"} -->
 
-| キー | 型 | 既定 | 許可する値 | 説明 | 反映 |
-| --- | --- | --- | --- | --- | --- |
-| `mdmark.version` | `string` | `latest` | ・`latest`・`develop`・`v{X}.{Y}.{Z}` のどれか。ほかの値は VS Code が設定の入力欄で警告する<br>・`latest` のときはプレビューを開くときとリロードしたときに npm の registry の `dist-tags.latest` のバージョンを使用する。`develop` のときは `dist-tags.develop` の develop の最新の配布物を読み込む。バージョンを記載するとそのバージョンに固定する（配布物は npm の `{X}.{Y}.{Z}` を読み込む） | プレビューと書き出しに使用する、mdmark の配布物のバージョン | 再読み込み |
-| `mdmark.configPath` | `string` | `""` | 相対パスか絶対パス。相対パスは Markdown を含むワークスペースのフォルダから（ワークスペースの外の Markdown は Markdown のフォルダから）解決する | 拡張機能が読み込む YAML のパス。記載したときは上へ探さず、このファイルと端末の設定だけを重ねる | 即時 |
-| `mdmark.preview.liveUpdate` | `boolean` | `true` | `false` のときは保存したときだけ再描画する | `true` のときは Markdown の変更から `mdmark.preview.updateDelayMs` 待って再描画する | 即時 |
-| `mdmark.preview.updateDelayMs` | `integer` | `300` | 0〜5000 | 最後に打ってから再描画するまでのミリ秒。範囲の外の値は既定の値として扱う | 即時 |
-| `mdmark.preview.scrollPreviewWithEditor` | `boolean` | `true` |  | エディタをスクロールしたときに、プレビューを同じ箇所まで動かす | 即時 |
-| `mdmark.preview.scrollEditorWithPreview` | `boolean` | `true` |  | プレビューをスクロールしたときに、エディタを同じ箇所まで動かす | 即時 |
-| `mdmark.preview.theme` | `"auto" \| "light" \| "dark"` | `auto` | 文書の先頭の `<!-- page: {"scheme": …} -->` はこの設定より優先する。書き出す HTML には使用しない | `auto` は設定ファイルの `colorScheme`、無ければ VS Code のテーマの明暗に合わせ、`light`・`dark` はその配色に固定する | 即時 |
-| `mdmark.export.outputDir` | `string` | `""` | 空・相対パス・絶対パス。空のときは Markdown と同じフォルダ。相対パスは Markdown を含むワークスペースのフォルダから解決する | `mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf` が HTML を書き込むフォルダ | 即時 |
-| `mdmark.colorTheme` | `"" \| "dev-swiss" \| "theme-paper" \| "theme-slate" \| "theme-contrast"` | `""` | ・`package.json` の `enum` の値だけ<br>・プレビューと、`mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf` が書き出す HTML の配色のテーマ。空のときは設定ファイルの `colorTheme` に従い、そこにも無ければ mdmark の既定（dev-swiss）で描く。設定画面の表示は「Mdmark: Color Theme」、空の選択肢の文言は「（設定ファイルに従う）」（`package.json` の `enumItemLabels`）。明暗は `mdmark.preview.theme` が決める | プレビューと、拡張機能が書き出す HTML の配色のテーマ | 即時 |
-| `mdmark.timeouts.responseSec` | `integer` | `60` | 1〜3600 の整数。ほかの値は既定の値として扱う。前回のバージョンが無い場合と `develop` の場合の dist-tags、書き出しに使用する配布物、プレビューが読み込む配布物と拡張、読み込めない配布物の確認に使用する | npm の registry と配布物の配信元への要求 1 回の応答を待つ上限の秒数 | 再読み込み |
-| `mdmark.timeouts.versionCheckSec` | `integer` | `3` | 1〜3600 の整数。ほかの値は既定の値として扱う。超えた場合は前回のバージョンを使用する | `mdmark.version` が `latest` で前回のバージョンがある場合に、npm の registry の応答を待つ上限の秒数 | 再読み込み |
-| `mdmark.timeouts.printSec` | `integer \| null` | `null` | 1〜3600 の整数か `null`。ほかの値は `null` として扱う | `mdmark.printToPdf` で開いた HTML が、描き終えるまで印刷のダイアログを出さずに待つ上限の秒数。描き終えた場合は、上限を待たずに出す | 即時 |
+| キー | 型 | 既定 | 許可する値 | 省いた場合 | 説明 | 反映 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `mdmark.version` | `string` | `latest` | ・`latest`・`develop`・`v{X}.{Y}.{Z}` のどれか。ほかの値は VS Code が設定の入力欄で警告する<br>・`latest` のときはプレビューを開くときとリロードしたときに npm の registry の `dist-tags.latest` のバージョンを使用する。`develop` のときは `dist-tags.develop` の develop の最新の配布物を読み込む。バージョンを記載するとそのバージョンに固定する（配布物は npm の `{X}.{Y}.{Z}` を読み込む） |  | プレビューと書き出しに使用する、mdmark の配布物のバージョン | 再読み込み |
+| `mdmark.configPath` | `string` | `""` | 相対パスか絶対パス。相対パスは Markdown を含むワークスペースのフォルダから（ワークスペースの外の Markdown は Markdown のフォルダから）解決する | Markdown のフォルダから上へ `mdmark.config.yaml` を探して重ねる（空の文字列も同じ） | 拡張機能が読み込む YAML のパス。記載したときは上へ探さず、このファイルと端末の設定だけを重ねる | 即時 |
+| `mdmark.preview.liveUpdate` | `boolean` | `true` | `false` のときは保存したときだけ再描画する |  | `true` のときは Markdown の変更から `mdmark.preview.updateDelayMs` 待って再描画する | 即時 |
+| `mdmark.preview.updateDelayMs` | `integer` | `300` | 0〜5000 |  | 最後に打ってから再描画するまでのミリ秒。範囲の外の値は既定の値として扱う | 即時 |
+| `mdmark.preview.scrollPreviewWithEditor` | `boolean` | `true` |  |  | エディタをスクロールしたときに、プレビューを同じ箇所まで動かす | 即時 |
+| `mdmark.preview.scrollEditorWithPreview` | `boolean` | `true` |  |  | プレビューをスクロールしたときに、エディタを同じ箇所まで動かす | 即時 |
+| `mdmark.preview.theme` | `"auto" \| "light" \| "dark"` | `auto` | 文書の先頭の `<!-- page: {"scheme": …} -->` はこの設定より優先する。書き出す HTML には使用しない |  | `auto` は設定ファイルの `colorScheme`、無ければ VS Code のテーマの明暗に合わせ、`light`・`dark` はその配色に固定する | 即時 |
+| `mdmark.export.outputDir` | `string` | `""` | 空・相対パス・絶対パス。空のときは Markdown と同じフォルダ。相対パスは Markdown を含むワークスペースのフォルダから解決する |  | `mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf` が HTML を書き込むフォルダ | 即時 |
+| `mdmark.colorTheme` | `"" \| "dev-swiss" \| "theme-paper" \| "theme-slate" \| "theme-contrast"` | `""` | ・`package.json` の `enum` の値だけ<br>・プレビューと、`mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf` が書き出す HTML の配色のテーマ。空のときは設定ファイルの `colorTheme` に従い、そこにも無ければ mdmark の既定（dev-swiss）で描く。設定画面の表示は「Mdmark: Color Theme」、空の選択肢の文言は「（設定ファイルに従う）」（`package.json` の `enumItemLabels`）。明暗は `mdmark.preview.theme` が決める |  | プレビューと、拡張機能が書き出す HTML の配色のテーマ | 即時 |
+| `mdmark.timeouts.responseSec` | `integer` | `60` | 1〜3600 の整数。ほかの値は既定の値として扱う。前回のバージョンが無い場合と `develop` の場合の dist-tags、書き出しに使用する配布物、プレビューが読み込む配布物と拡張、読み込めない配布物の確認に使用する |  | npm の registry と配布物の配信元への要求 1 回の応答を待つ上限の秒数 | 再読み込み |
+| `mdmark.timeouts.versionCheckSec` | `integer` | `3` | 1〜3600 の整数。ほかの値は既定の値として扱う。超えた場合は前回のバージョンを使用する |  | `mdmark.version` が `latest` で前回のバージョンがある場合に、npm の registry の応答を待つ上限の秒数 | 再読み込み |
+| `mdmark.timeouts.printSec` | `integer \| null` | `null` | 1〜3600 の整数か `null`。ほかの値は `null` として扱う | 重ねた設定の `timeouts.moduleSec` の 1.5 倍を切り上げた秒数にする（`null` も同じ）。`timeouts.moduleSec` が既定の場合は 90 秒 | `mdmark.printToPdf` で開いた HTML が、描き終えるまで印刷のダイアログを出さずに待つ上限の秒数。描き終えた場合は、上限を待たずに出す | 即時 |
 
 <!-- /table -->
 

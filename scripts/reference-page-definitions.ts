@@ -1117,6 +1117,7 @@ const API_PAGE: ReferencePage = {
       summary:
         "文書をまたいだコメントの一覧を描き、選んだコメントへの操作を要素のイベントで通知する",
       source: "IF-834-1",
+      omitConstraints: ["契約"],
       data: [{ heading: "プロパティの構造", source: "DATA-834-1" }],
     },
     {

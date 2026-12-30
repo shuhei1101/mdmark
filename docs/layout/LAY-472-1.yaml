@@ -713,7 +713,7 @@ entries:
                     contents: 反映作業の一覧
                   - type: folder
                     name: '{work}'
-                    contents: 1 つの反映作業のスクリプトと、dry-run と起動確認のログ
+                    contents: 1 つの反映作業のスクリプトと、実行前の確認のログ
                     content_types:
                       - pr_doc
                     naming:
@@ -723,6 +723,8 @@ entries:
                       - 切り戻し.{ext}
                       - dry-run.log
                       - 起動確認.log
+                      - 複製での実行.log
+                      - 事前の実行.log
                       - '{module}.py'
                       - '{name}.tsv'
                       - 追従バージョン.txt

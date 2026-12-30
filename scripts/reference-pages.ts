@@ -47,6 +47,8 @@ export const INTERNAL_REFERENCE_PATTERNS = {
   source_path:
     /`(?:src|scripts|tests|vscode\/src|docs\/(?:agent-flow|architecture|component|config|data|dev-command|er|external-api|guide|interface|layout|library|mcp-server|mock|module|nonfunctional|pr|scenario|screen|test-procedure))\//gu,
   issue_number: /(?<![\w&[`])#\d{1,4}(?![\w-])/gu,
+  repository_issue: /\b[\w-]+\/[\w.-]+#\d{1,4}(?![\w-])/gu,
+  design_self: /この設計書/gu,
   design_phase: /設計で決め/gu,
   design_kind: /(?:モジュール構成|画面設計|部品設計)(?!『)/gu,
   constraint_title: /制約(?:の)?[『「][^』」]+[』」]/gu,
