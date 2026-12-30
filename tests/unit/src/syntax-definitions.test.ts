@@ -24,7 +24,7 @@ const readYaml = async (path: string): Promise<Record<string, unknown>> =>
   recordAt({ value: parse(await readRepoFile(path)), path: [] });
 
 /** 設計書の行 */
-type DesignRow = { key: string; default?: unknown; description?: unknown };
+type DesignRow = { key: string; description?: unknown };
 
 /** 設計書の行の並びか */
 const isDesignRows = (value: unknown): value is DesignRow[] =>
@@ -100,24 +100,18 @@ const fixedOmittedValues = (fields: DesignRow[]): Record<string, unknown> =>
     }),
   );
 
-// 機能の既定が設定の設計書と一致する（正常系）
-test("test_feature_defaults_match_config_design", async () => {
+// 機能の名前が設定の設計書のキーと一致する（正常系）
+test("test_feature_names_match_config_design", async () => {
   // 準備
   const { featureDefaults } = await loadDefinitions();
   const design = await readYaml("docs/config/CFG-472-3.yaml");
-  const rows = checked({ value: design["settings"], is: isDesignRows }).filter(
-    (row) => /^features\.[^.]+$/.test(row.key),
-  );
-  const expected = Object.fromEntries(
-    rows.map((row) => [
-      row.key.slice("features.".length),
-      String(row.default) === "true",
-    ]),
-  );
+  const expected = checked({ value: design["settings"], is: isDesignRows })
+    .filter((row) => /^features\.[^.]+$/.test(row.key))
+    .map((row) => row.key.slice("features.".length));
   // 実行
-  const defaults = featureDefaults();
+  const names = Object.keys(featureDefaults());
   // 検証
-  expect(defaults).toEqual(expected);
+  expect(new Set(names)).toEqual(new Set(expected));
 });
 
 // 機能の既定がコミットした設定の JSON Schema と一致する（正常系）

@@ -936,6 +936,12 @@ files:
     related:
       - to: scripts/css-values.ts
         type: tests
+  - path: unit/scripts/setting-defaults.test.ts
+    description: 「リファレンスに出す設定の既定値を原本から読み込む」を確認する単体テストで、setting-defaults.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:設定, topic:既定値, topic:リファレンス]
+    related:
+      - to: scripts/setting-defaults.ts
+        type: tests
   - path: unit/scripts/reference-pages.test.ts
     description: 「リファレンスのページを設計書から組み立てて書き出す」を確認する単体テストで、reference-pages.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:リファレンス]

@@ -43,6 +43,9 @@ const EMPTY_CSS_VALUES = {
   >(),
 };
 
+/** 既定値が無い表 */
+const NO_DEFAULTS: ReadonlyMap<string, string> = new Map();
+
 /** 設計書の並びから、ID で参照する表を作る */
 const createDocuments = (
   documents: Record<string, unknown>[],
@@ -152,7 +155,6 @@ test("test_load_design_documents", async () => {
       "docs/interface/index.yaml": "items: []\n",
       "docs/config/CFG-1-1.yaml": "id: CFG-1-1\nsettings: []\n",
       "docs/data/index.yaml": "items: []\n",
-      "docs/module/index.yaml": "items: []\n",
       "docs/nonfunctional/index.yaml": "items: []\n",
     },
   });
@@ -190,6 +192,7 @@ test("test_render_reference_pages", async () => {
     unpublished: NO_UNPUBLISHED,
     publicLinks: {},
     documents,
+    defaults: NO_DEFAULTS,
     cssValues: EMPTY_CSS_VALUES,
   });
   // 検証
@@ -227,6 +230,7 @@ test("test_render_reference_pages_when_guides", async () => {
     unpublished: NO_UNPUBLISHED,
     publicLinks: {},
     documents: createDocuments([createInterface()]),
+    defaults: NO_DEFAULTS,
     cssValues: EMPTY_CSS_VALUES,
   });
   // 検証
@@ -254,6 +258,7 @@ test("test_render_reference_pages_when_internal_text", async () => {
     unpublished: NO_UNPUBLISHED,
     publicLinks: {},
     documents,
+    defaults: NO_DEFAULTS,
     cssValues: EMPTY_CSS_VALUES,
   });
   // 検証
@@ -270,6 +275,9 @@ test("test_reference_pages_up_to_date", async () => {
   const { PUBLIC_DOCUMENT_LINKS, REFERENCE_PAGES, UNPUBLISHED_SOURCES } =
     await loadDefinitions();
   const { readCssValues } = await loadCssValues();
+  const { loadSettingDefaults } = await import(
+    "../../../scripts/setting-defaults.ts"
+  );
   const documents = await loadDesignDocuments({ root: REPOSITORY_ROOT });
   const names = listAt({
     value: documents.get("DATA-1000-1"),
@@ -289,6 +297,7 @@ test("test_reference_pages_up_to_date", async () => {
     unpublished: UNPUBLISHED_SOURCES,
     publicLinks: PUBLIC_DOCUMENT_LINKS,
     documents,
+    defaults: await loadSettingDefaults({ root: REPOSITORY_ROOT, documents }),
     cssValues,
   });
   // 検証
@@ -321,6 +330,7 @@ test("test_render_reference_pages_when_same_as_missing", async () => {
       unpublished: NO_UNPUBLISHED,
       publicLinks: {},
       documents: createDocuments([createInterface()]),
+      defaults: NO_DEFAULTS,
       cssValues: EMPTY_CSS_VALUES,
     }),
   ).toThrow("文書を描く: 無い見出し が同じページにありません");
@@ -345,7 +355,7 @@ test("test_render_interface_section", async () => {
           required: false,
           default: "{}",
           description: "描き方の指定。",
-          notes: "省けば既定で描く。",
+          constraints: "省けば既定で描く。",
         },
       ],
       request_example: "```ts\nmount(element);\n```",
@@ -355,8 +365,7 @@ test("test_render_interface_section", async () => {
       exceptions: [
         {
           name: "TypeError",
-          condition: "要素が無い",
-          notes: "要素を指定する",
+          condition: "要素が無い。要素を指定する",
         },
       ],
     }),
@@ -381,7 +390,9 @@ test("test_render_interface_section", async () => {
   expect(markdown).toMatch(/描き方の指定。(?:<br>)?省けば既定で描く。/);
   expect(markdown).toContain("```ts\nmount(element);\n```");
   expect(markdown).toMatch(/\| `handle` \| `Handle` \| 描いた文書。 \|/);
-  expect(markdown).toMatch(/\| TypeError \| 要素が無い \| 要素を指定する \|/);
+  expect(markdown).toContain(
+    "| 名前 | 発生条件 |\n| --- | --- |\n| TypeError | 要素が無い。要素を指定する |",
+  );
 });
 
 // CLI の小見出しにする（正常系）
@@ -426,7 +437,6 @@ test("test_render_interface_section_omits_internal", async () => {
         {
           item: "描く順番",
           constraint: "記載した順に描く。",
-          notes: "内部の補足",
           decided_by: "決めた経緯",
         },
         { item: "確認の方法", constraint: "掲載しない中身。" },
@@ -441,12 +451,7 @@ test("test_render_interface_section_omits_internal", async () => {
   // 検証
   expect(markdown).toContain("### 決まり");
   expect(markdown).toContain("#### 描く順番\n\n記載した順に描く。");
-  for (const hidden of [
-    "確認の方法",
-    "掲載しない中身",
-    "内部の補足",
-    "決めた経緯",
-  ]) {
+  for (const hidden of ["確認の方法", "掲載しない中身", "決めた経緯"]) {
     expect(markdown).not.toContain(hidden);
   }
 });
@@ -531,14 +536,13 @@ test("test_render_interface_section_when_limits", async () => {
       id: "NFR-1-1",
       requirements: [{ id: "print-wait", value: "10", unit: "秒" }],
     },
-    { id: "MOD-1-1", constants: [{ name: "STATE_LIMIT", value: "9" }] },
   ]);
   // 実行
   const markdown = renderInterfaceSection({
     section: createInterfaceSection({
       limits: [
         { name: "印刷の待ち", source: "NFR-1-1", key: "print-wait" },
-        { name: "保つ文書の数", source: "MOD-1-1", key: "STATE_LIMIT" },
+        { name: "保つ文書の数", value: "9" },
       ],
     }),
     documents,
@@ -614,6 +618,11 @@ test("test_render_interface_section_when_data", async () => {
         },
         { key: "rows", type: "Row[]", description: "行のデータ。" },
       ],
+      notes: {
+        項目の詳細: "- `columns`: 列の決まり",
+        "項目の詳細（2）": "- `rows`: 行の決まり",
+        検査: "内部の検査",
+      },
     },
   ]);
   // 実行
@@ -627,6 +636,10 @@ test("test_render_interface_section_when_data", async () => {
   const table = markdown.slice(markdown.indexOf("### 表のデータ"));
   expect(table).toMatch(/\| `columns` \|.*\| `Column\[\]` \|.*列の定義。 \|/);
   expect(table).toMatch(/\| `rows` \|.*\| `Row\[\]` \|.*行のデータ。 \|/);
+  expect(
+    table.endsWith("- `columns`: 列の決まり\n\n- `rows`: 行の決まり"),
+  ).toBe(true);
+  expect(table).not.toContain("内部の検査");
 });
 
 // キー 1 つの属性の表と記載例を作る（正常系）
@@ -638,32 +651,72 @@ test("test_render_settings_section", async () => {
       id: "CFG-1-1",
       settings: [
         createSetting({
-          default: "なし",
-          notes: {
-            実装: "内部の作り",
-            補足: "相対パスは設定のフォルダから。",
-            記載例: "```yaml\ntheme: a.css\n```",
-          },
+          allowed: "相対パスは設定のフォルダから。",
+          missing: "既定の CSS のみで描く",
         }),
       ],
+      notes: {
+        再読み込み: "内部の作り",
+        記載例: "**`index`**\n\n```yaml\nindex: a.yaml\n```",
+        "記載例（2）":
+          "**`theme`**\n\n```yaml\ntheme: a.css\n```\n\n文書に適用する。",
+      },
     },
   ]);
   // 実行
   const markdown = renderSettingsSection({
     section: createSettingsSection(),
     documents,
+    defaults: new Map([["CFG-1-1#theme", "`base.css`"]]),
   });
   // 検証
   expect(markdown.startsWith("## 見出し\n")).toBe(true);
   expect(markdown).toContain("適用する CSS のパス。");
-  expect(markdown).toMatch(/\| 型 \| `string` \|/);
-  expect(markdown).toMatch(/\| 既定 \| .*なし.* \|/);
-  expect(markdown).toContain("相対パスは設定のフォルダから。");
-  expect(markdown).toContain("```yaml\ntheme: a.css\n```");
+  expect(markdown).toContain("| 型 | `string` |");
+  expect(markdown).toContain("| 既定 | `base.css` |");
+  expect(markdown).toContain("| 許可する値 | 相対パスは設定のフォルダから。 |");
+  expect(markdown).toContain("| 省いた場合 | 既定の CSS のみで描く |");
+  expect(
+    markdown.endsWith("```yaml\ntheme: a.css\n```\n\n文書に適用する。"),
+  ).toBe(true);
+  expect(markdown).not.toContain("index: a.yaml");
   expect(markdown).not.toContain("内部の作り");
 });
 
-// 複数のキーを 1 つの表にする（正常系）
+// ページの定義の既定値を、原本の既定値より優先する（正常系）
+test("test_render_settings_section_when_section_defaults", async () => {
+  // 準備
+  const { renderSettingsSection } = await loadPages();
+  // 実行
+  const markdown = renderSettingsSection({
+    section: createSettingsSection({ defaults: { theme: "全ての CSS" } }),
+    documents: createDocuments([
+      { id: "CFG-1-1", settings: [createSetting()] },
+    ]),
+    defaults: new Map([["CFG-1-1#theme", "`base.css`"]]),
+  });
+  // 検証
+  expect(markdown).toContain("| 既定 | 全ての CSS |");
+  expect(markdown).not.toContain("base.css");
+});
+
+// 掲載しないキーの既定値を持つ定義で止める（異常系）
+test("test_render_settings_section_when_unknown_default", async () => {
+  // 準備
+  const { renderSettingsSection } = await loadPages();
+  // 実行・検証
+  expect(() =>
+    renderSettingsSection({
+      section: createSettingsSection({ defaults: { index: "a.yaml" } }),
+      documents: createDocuments([
+        { id: "CFG-1-1", settings: [createSetting()] },
+      ]),
+      defaults: NO_DEFAULTS,
+    }),
+  ).toThrow("見出し: 既定値を指定した index が掲載するキーにありません");
+});
+
+// 複数のキーを 1 つの表にし、記載例を続ける（正常系）
 test("test_render_settings_section_when_table", async () => {
   // 準備
   const { renderSettingsSection } = await loadPages();
@@ -671,9 +724,10 @@ test("test_render_settings_section_when_table", async () => {
     {
       id: "CFG-1-1",
       settings: [
-        createSetting({ default: "a" }),
-        createSetting({ key: "index", default: "b", description: "索引。" }),
+        createSetting({ missing: "適用しない" }),
+        createSetting({ key: "index", description: "索引。" }),
       ],
+      notes: { 記載例: "**`index`**\n\n```yaml\nindex: a.yaml\n```" },
     },
   ]);
   // 実行
@@ -683,13 +737,19 @@ test("test_render_settings_section_when_table", async () => {
       keys: ["theme", "index"],
     }),
     documents,
+    defaults: new Map([["CFG-1-1#index", "`b`"]]),
   });
   // 検証
   const rows = markdown.split("\n").filter((line) => line.startsWith("|"));
-  expect(rows).toHaveLength(4);
-  expect(rows[2]).toContain("`theme`");
-  expect(rows[3]).toContain("`index`");
-  expect(rows[0]).not.toContain("許可する値");
+  expect(rows).toEqual([
+    "| キー | 型 | 既定 | 省いた場合 | 説明 |",
+    "| --- | --- | --- | --- | --- |",
+    "| `theme` | `string` |  | 適用しない | 適用する CSS のパス。 |",
+    "| `index` | `string` | `b` |  | 索引。 |",
+  ]);
+  expect(markdown.endsWith("**`index`**\n\n```yaml\nindex: a.yaml\n```")).toBe(
+    true,
+  );
 });
 
 // 設計書に無いキーで止める（異常系）
@@ -703,6 +763,7 @@ test("test_render_settings_section_when_unknown_key", async () => {
       documents: createDocuments([
         { id: "CFG-1-1", settings: [createSetting()] },
       ]),
+      defaults: NO_DEFAULTS,
     }),
   ).toThrow("見出し: CFG-1-1 の unknown がありません");
 });
@@ -728,6 +789,7 @@ test("test_render_settings_section_when_constraints", async () => {
       documentNotes: ["記載例"],
     }),
     documents,
+    defaults: NO_DEFAULTS,
   });
   // 検証
   const table = markdown.lastIndexOf("\n| ");
@@ -753,6 +815,7 @@ test("test_render_settings_section_reload", async () => {
   const markdown = renderSettingsSection({
     section: createSettingsSection({ keys: reloads }),
     documents,
+    defaults: NO_DEFAULTS,
   });
   // 検証
   const rows = markdown
@@ -776,6 +839,7 @@ test("test_render_settings_section_when_unknown_reload", async () => {
       documents: createDocuments([
         { id: "CFG-1-1", settings: [createSetting({ reload: "later" })] },
       ]),
+      defaults: NO_DEFAULTS,
     }),
   ).toThrow("見出し: theme の reload の値 later に対応していません");
 });
@@ -791,6 +855,7 @@ test("test_render_settings_section_when_unknown_note", async () => {
       documents: createDocuments([
         { id: "CFG-1-1", settings: [createSetting()] },
       ]),
+      defaults: NO_DEFAULTS,
     }),
   ).toThrow("見出し: CFG-1-1 の 無い補足 がありません");
 });
@@ -802,7 +867,11 @@ const CSS_VARIABLE_DOCUMENT = {
     { key: "--mdmark-space", type: "string", description: "ブロックの間隔" },
     { key: "--mdmark-color-link", type: "string", description: "リンクの色" },
   ],
-  notes: { 補足: "上書きできる。", 公開しない変数: "内部の変数" },
+  notes: {
+    補足: "上書きできる。",
+    項目の詳細: "- `--mdmark-space`: 記載場所",
+    既定の値: "内部の変数",
+  },
 };
 
 // 既定とテーマの値の表を作る（正常系）
@@ -831,7 +900,7 @@ test("test_render_css_variable_section", async () => {
     },
   });
   // 検証
-  expect(markdown).toContain("上書きできる。");
+  expect(markdown).toContain("上書きできる。\n\n- `--mdmark-space`: 記載場所");
   expect(markdown).not.toContain("内部の変数");
   const [defaults = "", theme = ""] = markdown.split("#### theme-paper");
   const rows = defaults.split("\n").filter((line) => line.startsWith("| `--"));
@@ -1126,19 +1195,13 @@ test("test_find_uncovered_sources_when_stale", async () => {
 test("test_read_limit_when_missing", async () => {
   // 準備
   const { readLimit } = await loadPages();
-  const documents = createDocuments([
-    { id: "NFR-1-1", requirements: [] },
-    { id: "MOD-1-1", constants: [] },
-  ]);
   // 実行・検証
-  for (const { source, key } of [
-    { source: "NFR-1-1", key: "print-wait" },
-    { source: "MOD-1-1", key: "STATE_LIMIT" },
-  ]) {
-    expect(() =>
-      readLimit({ limit: { name: "上限", source, key }, documents }),
-    ).toThrow(`${source} の ${key} がありません`);
-  }
+  expect(() =>
+    readLimit({
+      limit: { name: "上限", source: "NFR-1-1", key: "print-wait" },
+      documents: createDocuments([{ id: "NFR-1-1", requirements: [] }]),
+    }),
+  ).toThrow("NFR-1-1 の print-wait がありません");
 });
 
 // 縦線と改行を変換する（正常系）
@@ -1220,7 +1283,6 @@ const createTree = async (lead: string): Promise<string> => {
       "docs/interface/IF-1-1.ts.yaml": `id: IF-1-1\ntitle: 文書を描く\nlead: ${lead}\nrequest: []\n`,
       "docs/config/index.yaml": "items: []\n",
       "docs/data/index.yaml": "items: []\n",
-      "docs/module/index.yaml": "items: []\n",
       "docs/nonfunctional/index.yaml": "items: []\n",
       "docs/guide/index.yaml": "items: []\n",
       "src/index.css": ":root { --mdmark-space: 1rem; }\n",
