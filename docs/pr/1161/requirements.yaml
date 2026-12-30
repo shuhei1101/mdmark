@@ -104,19 +104,27 @@ docs:
   - page: docs/guide/API.mark.md
     new: false
     change: 取得元を変更した生成処理で再生成し、記載が失われていないことを確認する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T09:32:17.629847+00:00'
   - page: docs/guide/CLI.mark.md
     new: false
     change: 取得元を変更した生成処理で再生成し、記載が失われていないことを確認する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T09:32:17.629847+00:00'
   - page: docs/guide/MCP.mark.md
     new: false
     change: 取得元を変更した生成処理で再生成し、記載が失われていないことを確認する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T09:32:17.629847+00:00'
   - page: docs/guide/VSCode拡張機能.mark.md
     new: false
     change: 取得元を変更した生成処理で再生成し、記載が失われていないことを確認する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T09:32:17.629847+00:00'
   - page: docs/index.yaml
     new: false
     change: モジュール構成のフォルダの行を削除する
