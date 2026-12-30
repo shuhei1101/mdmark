@@ -1,0 +1,15 @@
+// 既存の指定（補足の layout・開閉・中へ入る操作）と、往復の線を 1 本にまとめた場合の計測
+import { T, Lb, Ln, H, flow, body, stat, run } from "./samples.mts";
+const chart = flow(H.FLOW); const at = (r: any, id: string) => [...r.nodes, ...r.groups].find((n: any) => n.id === id);
+const mid = (n: any) => n.x + n.w / 2; const base = run(Ln, chart, {}).last;
+const log = (ok: boolean, ...a: any[]) => console.log(ok ? "OK" : "NG", ...a);
+{ const r = run(Ln, chart, { user: { align: "lib" } }).last; const u = at(r, "user"), l = at(r, "lib"); log(Math.abs(mid(u) - mid(l)) < 1, "align user=lib 中心x", mid(u), mid(l)); }
+{ const r = run(Ln, chart, { data: { order: 0 }, mermaid: { order: 1 } }).last; log(at(r, "data").x < at(r, "mermaid").x, "order data<mermaid", at(r, "data").x, at(r, "mermaid").x, "指定なし", at(base, "data").x, at(base, "mermaid").x); }
+for (const j of ["start", "center", "end"]) { const v = run(Ln, chart, { mount: { justify: j } }).last, b = run(Lb, chart, { mount: { justify: j } }).last; const off = (r: any) => at(r, "mount").y - at(r, "lib").y; log(off(v) === off(b), "justify", j, "lib 内の y", off(v), "修正前", off(b)); }
+{ const v = run(Ln, chart, { user: { pos: { x: 300, y: 500 } } }).last, b = run(Lb, chart, { user: { pos: { x: 300, y: 500 } } }).last; const p = at(v, "user"), q = at(b, "user"); log(p.x === q.x && p.y === q.y, "pos user", p.x, p.y, "修正前", q.x, q.y); }
+{ const id = chart.edges[0].id; const r = run(Ln, chart, { [id]: { ends: { from: "bottom", to: "top" } } }).last; const w = r.wires.find((x: any) => x.id === id), u = at(r, "user"), m = at(r, "mount"); log(w.points[0][1] === u.y + u.h && w.points.at(-1)[1] === m.y, "ends bottom→top", w.points[0], w.points.at(-1)); }
+{ const id = chart.edges[0].id; const via = { x: 420, y: 20 }; const r = run(Ln, chart, { [id]: { via: [via] } }).raw; const w = r.wires.find((x: any) => x.id === id); log(w.points.some((p: any) => p[0] === 24 + via.x && p[1] === 24 + via.y), "via", JSON.stringify(w.points)); }
+for (const view of [{ collapsed: ["read"] }, { collapsed: ["lib"] }, { collapsed: ["lib", "store"] }, { collapsed: [], entered: "lib" }, { collapsed: [], entered: "read" }]) {
+  const v = run(Ln, chart, {}, view).last, b = run(Lb, chart, {}, view).last; log(v.wires.length === b.wires.length && v.wires.every((w: any) => w.points.length > 1), "view", JSON.stringify(view), "線", v.wires.length, "修正前", b.wires.length, "交差・長さ", stat(b.wires), "→", stat(v.wires)); }
+const merge = (c: any) => { const seen = new Map<string, any>(); const edges: any[] = []; for (const e of c.edges) { const k = [e.from, e.to].sort().join("|"); if (seen.has(k)) seen.get(k).both = true; else { const n = { ...e }; seen.set(k, n); edges.push(n); } } return { ...c, edges }; };
+for (const [name, mk] of T) { const made = mk(); const c = made.chart ?? made; const m = merge(c); if (m.edges.length === c.edges.length) continue; const r = run(Ln, m, made.overrides ?? {}).last; console.log("まとめた場合", name, "線", c.edges.length, "→", m.edges.length, "交差・長さ", stat(r.wires), "2 本のまま", stat(run(Ln, c, made.overrides ?? {}).last.wires)); }

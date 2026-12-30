@@ -1,0 +1,19 @@
+OK align user=lib 中心x 1072.5 1072.5
+OK order data<mermaid 762 930 指定なし 1018 762
+OK justify start lib 内の y 60 修正前 60
+OK justify center lib 内の y 165 修正前 165
+OK justify end lib 内の y 270 修正前 270
+OK pos user 324 524 修正前 324 524
+OK ends bottom→top [ 207.5, 330 ] [ 614, 189 ]
+OK via [[273.5,299],[444,299],[444,44],[518,44],[518,220],[554,220]]
+OK view {"collapsed":["read"]} 線 9 修正前 9 交差・長さ [ 1, 3373 ] → [ 2, 3759 ]
+OK view {"collapsed":["lib"]} 線 4 修正前 4 交差・長さ [ 0, 609 ] → [ 1, 946 ]
+OK view {"collapsed":["lib","store"]} 線 3 修正前 3 交差・長さ [ 0, 192 ] → [ 2, 334 ]
+OK view {"collapsed":[],"entered":"lib"} 線 12 修正前 12 交差・長さ [ 10, 5059 ] → [ 2, 5187 ]
+OK view {"collapsed":[],"entered":"read"} 線 8 修正前 8 交差・長さ [ 4, 2001 ] → [ 4, 2001 ]
+まとめた場合 本文 LR 線 9 → 5 交差・長さ [ 0, 1910 ] 2 本のまま [ 4, 4171 ]
+まとめた場合 本文 TD 線 9 → 5 交差・長さ [ 0, 1262 ] 2 本のまま [ 1, 2755 ]
+まとめた場合 labeledFlow LR 線 8 → 7 交差・長さ [ 1, 2092 ] 2 本のまま [ 0, 2522 ]
+まとめた場合 labeledFlow TB 線 8 → 7 交差・長さ [ 0, 1298 ] 2 本のまま [ 0, 1362 ]
+まとめた場合 C4_DYNAMIC 線 4 → 3 交差・長さ [ 0, 192 ] 2 本のまま [ 0, 256 ]
+まとめた場合 LABELED_C4 線 5 → 4 交差・長さ [ 0, 791 ] 2 本のまま [ 0, 973 ]

@@ -45,6 +45,8 @@ export const MAP_LAYOUT = {
   minGap: 16,
   /** 先に引いた線が通った同じ向きの格子の区間 1 つの重み（曲がり 2 回分。別の通り道へ回るほうを選ばせる） */
   usedCost: 60,
+  /** 先に引いた線と直角に交わる 1 回の重み */
+  crossCost: Number(process.env["CROSS"] ?? 120),
   /** 同じ区間を通る線を並べるときの線の間と、同じ辺に並べる線の端の間 */
   wireGap: 16,
   /** 閉じたグループの数の行の高さ（補足の文字 12px × 行の高さ 1.4 の切り上げ） */
@@ -872,6 +874,8 @@ type LabeledLink = { from: string; to: string; width: number };
 
 /** 箱を配置するときに引く値 */
 type BoxContext = {
+  /** どれかの箱の、直下の子どうしに持ち上げた線が閉路を持つか（layoutBox が書き込む） */
+  cycles: { found: boolean };
   links: Array<RankLink>;
   overrides: Record<string, MapOverride>;
   /** 箱の ID ごとの、箱の中身の配置 */
@@ -1325,6 +1329,9 @@ const layoutBox = ({
   }
   const { links, overrides, placed, spread, measureText } = context;
   const lifted = liftLinks({ box, links });
+  const ids = box.children.map((child) => child.id);
+  if (forwardLinksOf({ ids, links: lifted }).length < lifted.length)
+    context.cycles.found = true;
   const rows = rankRows({
     ids: box.children.map((child) => child.id),
     context: { lifted, overrides, written: writtenOrderOf({ box, order: context.order }) },
@@ -1680,12 +1687,17 @@ type Routing = {
   cells: Cells;
   edgeId: string;
   used: UsedSteps;
+  /** 交差の重み（段の計算に閉路を持たない図は 0） */
+  crossCost: number;
   /** 両端以外のノードの出入り口の点（通ると usedCost の重み。そのノードに入る線と重ねない） */
   foreignPorts: Set<number>;
 };
 
 /** 先に引いた線が通った格子の区間（点から右へ・下へ進む区間を、その点の番号で持つ） */
-type UsedSteps = { right: Uint8Array; down: Uint8Array };
+type UsedSteps = {
+  right: Uint8Array;
+  down: Uint8Array;
+};
 
 /** 点から向き d へ 1 つ進む区間が、先に引いた線に使われているか */
 const isUsed = ({
@@ -1731,6 +1743,22 @@ const heuristicOf = ({
     return Math.max(0, distance) + count * MAP_LAYOUT.borderCost;
   };
 };
+
+/** 点を向き d へ直進して抜けるときに、先に引いた線がその点を直角に通り抜けているか */
+const crossesAt = ({
+  grid,
+  used,
+  point,
+  d,
+}: {
+  grid: Grid;
+  used: UsedSteps;
+  point: number;
+  d: number;
+}): boolean =>
+  d % 2 === 0
+    ? used.down[point] === 1 && used.down[point - grid.nx] === 1
+    : used.right[point] === 1 && used.right[point - 1] === 1;
 
 /** 1 つ進む区間の重み（先に引いた線が通った区間と、両端以外のノードの出入り口の点） */
 const reuseCost = ({
@@ -1779,7 +1807,11 @@ const visitSteps = ({
     const cross =
       bitCount(defined(cells.maskAt[point]) ^ defined(cells.maskAt[next])) *
       MAP_LAYOUT.borderCost;
-    const reuse = reuseCost({ routing, step: { point, next, d } });
+    const reuse =
+      reuseCost({ routing, step: { point, next, d } }) +
+      (d === dir && crossesAt({ grid, used: routing.used, point, d })
+        ? routing.crossCost
+        : 0);
     visit({
       next: next * 4 + d,
       cost: length + (d === dir ? 0 : MAP_LAYOUT.bendCost) + cross + reuse,
@@ -1946,6 +1978,7 @@ type RouteContext = {
   grid: Grid;
   ancestorsOf: Map<string, string[]>;
   used: UsedSteps;
+  crossCost: number;
 };
 
 /** 引いた線が通った格子の区間を、次の線の重みへ記録する */
@@ -2032,6 +2065,7 @@ const routeEdge = ({
     cells,
     edgeId: edge.id,
     used: context.used,
+    crossCost: context.crossCost,
     foreignPorts: foreignPortsOf({
       grid,
       context: {
@@ -2130,9 +2164,10 @@ const routeEdges = ({
     edges: ViewWire[];
     overrides: Record<string, MapOverride>;
     reserved?: Array<Rect & { id: string }>;
+    crossCost: number;
   };
 }): PlacedWire[] => {
-  const { edges, overrides, reserved = [] } = options;
+  const { edges, overrides, reserved = [], crossCost } = options;
   const vias = new Map(
     edges.map((edge) => [
       edge.id,
@@ -2167,6 +2202,7 @@ const routeEdges = ({
     overrides,
     vias,
     grid,
+    crossCost,
     ancestorsOf: new Map([
       ...[...groupEnds.values()].map((end): [string, string[]] => [
         end.id,
@@ -2248,9 +2284,11 @@ export const layoutMap = ({
         return [{ from, to, width: wireLabelWidth(label) }];
       })
     : [];
+  const cycles = { found: false };
   layoutBox({
     box: root,
     context: {
+      cycles,
       links,
       overrides,
       placed,
@@ -2332,6 +2370,7 @@ export const layoutMap = ({
       edges: shown,
       overrides,
       reserved,
+      crossCost: cycles.found ? MAP_LAYOUT.crossCost : 0,
     },
   }).map((wire) => {
     const first = wire.merged?.[0];
