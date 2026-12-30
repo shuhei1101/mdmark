@@ -699,7 +699,7 @@ Mermaid の読み取れない行（行番号・行の文字・修正方法）・
 - コードの折りたたみの行の開閉
 - ファイルツリーのフォルダの開閉
 - 表の並べ替え（並べた列と向き）と絞り込み（列ごとの選んだ値・キーワード・日付の範囲）
-- 表の列の幅（読者がつまみで変えた列の幅。幅の指定を解除した列は記載から削除する）
+- 表の列の幅（読者がつまみで変えた列の幅。幅の指定を解除した列は記載から削除する。列を隠している間も、変えた幅の記載を保つ）
 - 行の詳細・階層の表の行の開閉と、YAML の見本の表示
 - map の図の開閉・中へ入ったグループ・動かしたノードとグループの位置・変えたグループの大きさ・動かした線の区間・参加者の並び順（[map の状態の保存](./API.mark.md#map-の状態の保存)）
 - 図の表示する枠の高さ（[図の高さのリサイズハンドル](./API.mark.md#図の高さのリサイズハンドル)）
@@ -2349,6 +2349,7 @@ mdmark の中の拡張の登録表に追加する。同じページの以降の 
 | `fill` | 任意 | `boolean` | `false` | `true` の場合、表を要素の高さに収め、表の中で縦と横にスクロールさせる（要素のプロパティ。[要素の高さに収める](./API.mark.md#要素の高さに収める)）。キーと意味は[表のカスタム要素の指定](./API.mark.md#プロパティの構造)の `fill` | `true` |
 | `scrollPosition` | 任意 | `{ resetKey?: string }` | なし（縦と横の位置を保つ） | 行か `resetKey` を指定し直した場合の、表の中のスクロールの位置の扱い（要素のプロパティ。[要素の高さに収める](./API.mark.md#要素の高さに収める)）。キーと意味は[表のカスタム要素の指定](./API.mark.md#プロパティの構造)の `scrollPosition`<br>`fill` が `true` の場合のみ参照する | { "resetKey": "owner=佐藤&q=設計" } |
 | `scrollPosition.resetKey` | 任意 | `string` | なし（縦の位置を保つ） | アプリの絞り込みの条件など、表示する行の範囲を表す文字列。前に描いた値と違う場合に、縦の位置を先頭へ戻す | owner=佐藤&q=設計 |
+| `state.widths` | 任意 | `Record<string, number>` | なし（全ての列の幅を自動で計算する） | 利用者が変えた列の幅（`em`）。`columns[].key` をキーにする。見出しのセルの余白と罫線を含む外側の幅<br>0 以上の有限の数。`0` の列は、幅の指定が無いものとして扱う<br>戻し方と返却する値は、[変えた列の幅の保持と復元](./API.mark.md#変えた列の幅の保持と復元)に従う | `{ "title": 18 }` |
 
 <!-- /table -->
 
@@ -2393,7 +2394,7 @@ mdmark の中の拡張の登録表に追加する。同じページの以降の 
 | 名前 | 発生条件 | 内容 |
 | --- | --- | --- |
 | なし（正常終了） | 指定を確認して表を描く |  |
-| なし（通知ブロック・データの誤り） | `columns` が配列でないか空、`fill` が真偽値でない、`scrollPosition` がオブジェクトでないか `resetKey` のほかのキーを持つ、`scrollPosition.resetKey` が文字列でない（`scrollPosition` と `resetKey` の値が `undefined` の場合は、省いた場合と同じ）、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、`features` の機能の値がオブジェクトでないか `enabled` が真偽値でない、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].sortOrder` がオブジェクトでないか整数でない番号を持つ、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`pageSize` が 1 以上の整数でない、`rowProcessing` が `element`・`app` でない、`columns[].multiValue` が真偽値でない、`rowProcessing` が `app` の表で `totalRows` が無いか 0 以上の整数でない・`select` の絞り込みを持つ列か絞り込みを持つ `multiValue` の列に `filter.options` が無い・`multiValue` でない列の値が文字列の配列である、`state.page` が 1 以上の整数でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない | プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この表を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法 |
+| なし（通知ブロック・データの誤り） | `columns` が配列でないか空、`fill` が真偽値でない、`scrollPosition` がオブジェクトでないか `resetKey` のほかのキーを持つ、`scrollPosition.resetKey` が文字列でない（`scrollPosition` と `resetKey` の値が `undefined` の場合は、省いた場合と同じ）、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`state.widths` の値が 0 以上の有限の数でない、`features` がオブジェクトでないか受け付けないキーを持つ、`features` の機能の値がオブジェクトでないか `enabled` が真偽値でない、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].sortOrder` がオブジェクトでないか整数でない番号を持つ、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`pageSize` が 1 以上の整数でない、`rowProcessing` が `element`・`app` でない、`columns[].multiValue` が真偽値でない、`rowProcessing` が `app` の表で `totalRows` が無いか 0 以上の整数でない・`select` の絞り込みを持つ列か絞り込みを持つ `multiValue` の列に `filter.options` が無い・`multiValue` でない列の値が文字列の配列である、`state.page` が 1 以上の整数でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない | プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この表を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法 |
 | 描く処理が投げた例外（`window` の `error` イベント） | 指定の確認か表を描く処理が例外を投げる（値を読み取ると例外を投げる getter を持つ行など） | プロパティの代入は例外を投げない。失敗した要素は、前の表の操作とイベントの受け取りを解除し、要素の中を空にする。正しい指定を代入し直すと描く。ほかの要素は描き終える。`columns[].render` の例外は含まない（[セルの中身の描き方の例外](./API.mark.md#セルの中身の描き方の例外)） |
 | 描いた後の再計算が投げた例外（`window` の `error` イベント） | 描いた後に要素の幅か表示が変わった場合の、`columns[].hideMaxWidth` の列の表示の切り替え・列の幅・ピン止め・表のメニューのボタンの位置・見出し行を留める位置の再計算が例外を投げる | 要素の中を空にせず、描いた表と操作を残す。ほかの要素の再計算を続ける。次に要素の幅か表示が変わった時に、もう一度再計算する |
 
@@ -2730,6 +2731,24 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 押した編集できるセルは、確定の後に編集を始める。続けて上の代入を描く場合は、その編集を取り消さず、同じ行のキー・同じ列のセルを、代入された値の入力欄にして編集を続ける。そのセルが無くなったか編集できなくなった場合は、編集を終える
 
+#### 変えた列の幅の保持と復元
+
+`state` と `mdmark-table-state` の `widths` は、描かれている幅ではなく、利用者がつまみで変えた幅か、代入された幅を返却する。列が `columns[].hideMaxWidth` かテーブル設定で隠れている間も、`columns`・`rows`・`features` の代入で描き直した後も、同じ値を返却する。
+
+`widths` を持つ `state` を代入した場合と描き直した場合は、その列を次のとおり描く。
+
+- 見出しのセルの外側の幅を、`widths` の幅との差が 1px 以内になるように描く。利用側のページの `box-sizing` の指定によって変えない
+- 描く時点の最小幅から上限までの範囲を超える幅は、範囲に収めて描く。最小幅と上限は、列の幅のつまみで変えられる範囲と同じで、`columns[].hideMaxWidth` の列を隠した後の表で決める。収めた場合も `widths` は変えず、描いた幅は次に描き直すまで再調整しない
+- 隠れている列は、もう一度出した時点でその幅で描く
+
+次の列は、保持した幅を破棄して自動の幅で描き、`widths` に含めない。
+
+- つまみのダブルクリック・ダブルタップ・Enter で幅の指定を解除した列
+- 代入した `state` の `widths` に無い列と、値が `0` の列
+- 代入し直した `columns` に無い列
+
+`resize` の機能が無い表は、代入された `widths` を適用せずに自動の幅で描き、返却する `widths` を空にする
+
 ### 副作用
 
 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。セルの編集中のみ、入力欄の外の押下を判定するため、ページの `mousedown`・`mouseup`・`click`・`dragend`・`contextmenu`・`keydown` と、`window` の `blur` を受け取る。表を描いている間は `window` の `beforeprint`・`afterprint` を受け取り、要素を document から外すと受け取りをやめる。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
@@ -2771,7 +2790,7 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | `state.pinned` | 任意 | `array` | ピン止めしている列の `columns[].key` の並び。記載したときは、この並びだけでピン止めの列を決め、`columns[].pinned` を参照しない（空の配列はどの列もピン止めしない） |
 | `state.hidden` | 任意 | `array` | 隠している列の `columns[].key` の並び。記載した場合は、この並びのみで隠す列を決め、`columns[].hidden` を参照しない（空の配列はどの列も隠さない）。列を隠すと、`features` に記載しなくても、`features.columns` の `enabled` が `false` でも、`columns` の機能が付く。空の配列のみでは付かない |
 | `state.order` | 任意 | `array` | 列の `columns[].key` を今の並びの順にした配列。並びに無い列は末尾に `columns[]` の順で並べる |
-| `state.widths` | 任意 | `object` | `columns[].key` をキーにした、利用者が変えた列の幅（`em`。表のマーカーの設定の `columns.{列名}.width` と同じ単位）。変えていない列は含めない |
+| `state.widths` | 任意 | `object` | `columns[].key` をキーにした、利用者が変えた列の幅（`em`。表のマーカーの設定の `columns.{列名}.width` と同じ単位）。見出しのセルの余白を含む外側の幅で、列を隠している間も変えた幅を保つ。変えていない列は含めない。`0` の列は、幅の指定が無いものとして自動で計算する（誤りの通知を出さない）。負の数と、有限の数でない値は受け付けず、表の場所に誤りの通知を出す |
 | `columns[].hideMaxWidth` | 任意 | `int` | 要素（`<mdmark-table>`）の幅がこの値（px）以下のとき、その列の見出しとセルを隠す。幅がしきい値を超えるともう一度出す。幅で隠した列は `state.hidden` に含めない。1 以上の整数。`columns[].hidden` と同じく、先頭の列には指定できない。省くとどの幅でも隠さない |
 | `columns[].sortable` | 任意 | `bool` | `false` の列は、`sort` の機能を持つ表でも見出しに並べ替えのボタンを出さず、その列で並べ替えない。`state.sort.key` がこの列を指すときは、並べ替えていない状態として扱う（誤りの通知を出さない）。省くと `true`。`rowProcessing` が `app` の表では、長文の列にも並べ替えのボタンを出し、この値が `false` の列のみ出さない |
 | `columns[].verticalAlign` | 任意 | `enum` | その列のセルの中身の縦の位置。`top`（行の上端）/ `middle`（行の高さの中央）。見出しのセルには適用しない。省くと `middle` |
