@@ -15,7 +15,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-30T10:26:29.188043+00:00'
   - process: PoC 検証
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T10:54:35.083045+00:00'
   - process: 複合ユースケース設計
     status: todo
   - process: デザインスタイル選定
