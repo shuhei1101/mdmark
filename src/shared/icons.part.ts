@@ -1,6 +1,7 @@
 import type { IconNode } from "lucide";
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowRight,
   ArrowUp,
   ArrowUpToLine,
@@ -45,6 +46,8 @@ import {
   MessageSquareWarning,
   Minus,
   Move,
+  MoveHorizontal,
+  MoveVertical,
   OctagonAlert,
   PanelRight,
   PanelRightDashed,
@@ -141,6 +144,9 @@ const ICONS = {
   "arrow-up-to-line": ArrowUpToLine,
   "arrow-down": ArrowDown,
   "arrow-right": ArrowRight,
+  "arrow-left": ArrowLeft,
+  "move-horizontal": MoveHorizontal,
+  "move-vertical": MoveVertical,
   funnel: Funnel,
   link: Link,
   "list-tree": ListTree,

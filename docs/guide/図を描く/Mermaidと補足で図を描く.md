@@ -100,13 +100,78 @@ flowchart LR
 | --- | --- |
 | `{ID}@{ icon: "{名前}" }` | 種類の行にアイコンを描く。設定の `map.kinds` のアイコンより優先する |
 | `{ID}@{ img: "{URL}" }` | 名前の上に高さ 28px の画像を描く。読み込めない画像は描かず、名前だけを描く |
-| `[( )]`・`@{ shape: cyl }`（`database`・`db` も同じ） | 上下の端を楕円にした円柱で描く |
-| `{ }`・`@{ shape: diamond }`（`decision`・`question` も同じ） | 四角のまま通常のノードと同じ大きさで名前を描き、種類の行に分岐のアイコンを描く。読み上げでは名前の後ろに「、分岐」と伝える |
+| `{ID}[( )]`・`{ID}{ }` などの括弧の記号、`{ID}@{ shape: "{名前}" }` | 指定した形状で描く（[指定できる形状](#ノードの形状の一覧)）。四角以外は、設定の `map.kinds` の `shape` より優先する |
 
 アイコンの名前は Lucide のアイコンの名前（`database` など）で記載してください。
 `fa:user`・`logos:aws-lambda`・`mdi:account` のような外部のアイコン集の名前は、よく使用する名前を Lucide のアイコンに置き換えて描きます。
 置き換えられない名前と Lucide に無い名前は既定のアイコン（箱）で描き、図の前の記載の警告と `mdmark check` の `map_unknown_icon` で通知します。
 書き出した HTML には、使用したアイコンと相対パスの画像を埋めます。
+
+#### ノードの形状の一覧
+
+`flowchart` では、mermaid で指定できる形状を全て指定できます。
+名前と別名のどちらでも、同じ形状になります。
+
+| `shape` の名前 | 括弧の記号 | 別名 | 見え方 |
+| --- | --- | --- | --- |
+| `rect` | `[ ]` | `proc`・`process`・`rectangle` | 四角 |
+| `rounded` | `( )` | `event` | 角の丸い四角 |
+| `stadium` | `([ ])` | `terminal`・`pill` | 左右の端が半円の四角 |
+| `fr-rect` | `[[ ]]` | `subprocess`・`subproc`・`framed-rectangle`・`subroutine` | 左右に縦線を持つ四角 |
+| `diam` | `{ }` | `decision`・`diamond`・`question` | ひし形 |
+| `hex` | `{{ }}` | `hexagon`・`prepare` | 六角形 |
+| `circle` | `(( ))` | `circ` | 丸 |
+| `dbl-circ` | `((( )))` | `double-circle` | 二重丸 |
+| `lean-r` | `[/ /]` | `lean-right`・`in-out` | 右に傾いた平行四辺形 |
+| `lean-l` | `[\ \]` | `lean-left`・`out-in` | 左に傾いた平行四辺形 |
+| `trap-b` | `[/ \]` | `priority`・`trapezoid-bottom`・`trapezoid` | 下の辺が長い台形 |
+| `trap-t` | `[\ /]` | `manual`・`trapezoid-top`・`inv-trapezoid` | 上の辺が長い台形 |
+| `odd` | `> ]` |  | 左の辺が内側にへこんだ四角 |
+| `cyl` | `[( )]` | `db`・`database`・`cylinder` | 円柱 |
+| `h-cyl` |  | `das`・`horizontal-cylinder` | 横に倒した円柱 |
+| `lin-cyl` |  | `disk`・`lined-cylinder` | 上に線を持つ円柱 |
+| `datastore` |  | `data-store` | 上下の辺のみの四角 |
+| `bucket` |  |  | バケツ |
+| `bow-rect` |  | `stored-data`・`bow-tie-rectangle` | 左右の辺が左に曲がった四角 |
+| `win-pane` |  | `internal-storage`・`window-pane` | 左と上に線を持つ四角 |
+| `doc` |  | `document` | 下の辺が波の四角 |
+| `docs` |  | `documents`・`st-doc`・`stacked-document` | 重ねた書類 |
+| `lin-doc` |  | `lined-document` | 左に縦線を持つ書類 |
+| `tag-doc` |  | `tagged-document` | 右下に折り目を持つ書類 |
+| `flag` |  | `paper-tape` | 上下の辺が波の四角 |
+| `folder` |  | `directory` | フォルダ |
+| `notch-rect` |  | `card`・`notched-rectangle` | 左上の角を落とした四角 |
+| `st-rect` |  | `procs`・`processes`・`stacked-rectangle` | 重ねた四角 |
+| `lin-rect` |  | `lined-rectangle`・`lined-process`・`lin-proc`・`shaded-process` | 左に縦線を持つ四角 |
+| `div-rect` |  | `div-proc`・`divided-rectangle`・`divided-process` | 上に横線を持つ四角 |
+| `tag-rect` |  | `tagged-rectangle`・`tag-proc`・`tagged-process` | 右下に折り目を持つ四角 |
+| `sl-rect` |  | `manual-input`・`sloped-rectangle` | 上の辺が傾いた四角 |
+| `notch-pent` |  | `loop-limit`・`notched-pentagon` | 上の 2 つの角を落とした四角 |
+| `curv-trap` |  | `curved-trapezoid`・`display` | 左がとがり、右が丸い四角 |
+| `delay` |  | `half-rounded-rectangle` | 右の端が半円の四角 |
+| `tri` |  | `extract`・`triangle` | 上向きの三角 |
+| `flip-tri` |  | `manual-file`・`flipped-triangle` | 下向きの三角 |
+| `console` |  |  | 端末の画面 |
+| `browser` |  |  | ブラウザの画面 |
+| `person` |  |  | 人（頭と肩の下に名前を描く） |
+| `cloud` |  |  | 雲 |
+| `bang` |  |  | 爆発の吹き出し |
+| `text` |  |  | 枠線の無い文字 |
+| `brace` |  | `comment`・`brace-l` | 左の波括弧 |
+| `brace-r` |  |  | 右の波括弧 |
+| `braces` |  |  | 左右の波括弧 |
+| `sm-circ` |  | `start`・`small-circle` | 小さい丸（名前を描かない） |
+| `fr-circ` |  | `stop`・`framed-circle` | 中に塗りつぶした丸を持つ小さい丸（名前を描かない） |
+| `f-circ` |  | `junction`・`filled-circle` | 小さい塗りつぶした丸（名前を描かない） |
+| `cross-circ` |  | `summary`・`crossed-circle` | バツの入った丸（名前を描かない） |
+| `fork` |  | `join` | 塗りつぶした棒（名前を描かない） |
+| `hourglass` |  | `collate` | 砂時計（名前を描かない） |
+| `bolt` |  | `com-link`・`lightning-bolt` | 稲妻（名前を描かない） |
+
+分岐（ひし形）のノードは、読み上げでは名前の後ろに「、分岐」と伝えます。
+名前を描かない形状は、ポインターを重ねるかフォーカスすると、ツールチップに名前が出ます。
+ノードは名前が形状の内側に収まる大きさになり、線の端は形状の輪郭に接します。
+種類の色と計画した変更の色は、形状の輪郭に適用します。
 
 ### ノードと線の種類を設定で作る
 
@@ -133,6 +198,36 @@ mdmark はノードの種類と線の種類を持ちません。
 左右に並べる図は、ラベルが収まるように列の間隔を広げます。
 重ならない場所が無いラベルは描かず、線にポインターを重ねたときのツールチップに出します。
 キーの一覧は [map の設定](../設定.mark.md#map-の設定)です。
+
+### 往復する線を 1 本にまとめる
+
+<!-- code: {"raw": true} -->
+
+````markdown
+```mermaid
+flowchart LR
+  app[画面] -->|注文を送信する| api[サーバー]
+  api -->|受付番号を返却する| app
+```
+````
+
+`flowchart` の 2 つのノードの間を往復する線は、指定をしなくても、両端に矢じりを持つ 1 本の線になります。
+ラベルは記載した順に 1 行ずつ並び、行の先頭のアイコンが線の向きを示します。
+
+| 場面 | 見え方 |
+| --- | --- |
+| 1 行に収まらないラベル | 行の末尾を `…` で省略し、線のツールチップに全文を出す |
+| ラベルが 5 行以上 | 始めの 3 行と「ほか {残りの数} 件」を描き、線のツールチップに全ての行を出す |
+| 補足の `notes` の説明を持つ | 線のツールチップに、線ごとのラベルと説明を出す |
+
+次の線はまとめずに、1 本ずつ描きます。
+
+- 模様・太さ・色・矢じりの種類が異なる線
+- `---` のように向きを持たない線
+- 補足の `layout` で `ends` か `via` を指定した線
+- 補足の `changes` の種類が異なる線
+
+1 本ずつ描かせる場合は、どちらかの線に `map.lines` の別の種類を指定するか、補足の `layout` で `ends` を指定してください。
 
 ### 補足で説明・案内・上書きを付ける
 

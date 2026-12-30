@@ -1,0 +1,15 @@
+$ python3 docs/pr/1165/反映作業/MCP の常駐サーバーの再起動/疎通確認.py
+systemd の unit: ok（mdmark-mcp は active）
+MCP の応答: ok（v0.17.2+develop.f4170e2。変更は更新前）
+稼働中の commit: ok（f9b30ed79afe1b4ef0c50f24bcb3115d38fa5a5a）
+develop の配布物: failed
+develop の dist/cli.js に変更が入っていません。develop-dist の完了を確認してください
+終了コード: 1
+
+$ python3 docs/pr/1165/反映作業/MCP の常駐サーバーの再起動/確認.py
+unit の状態: ok（active）
+形状を描くモジュール: failed（更新前）
+終了コード: 1
+
+$ python3 docs/pr/1165/反映作業/MCP の常駐サーバーの再起動/切り戻し-import.py
+終了コード: 0

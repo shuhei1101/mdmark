@@ -7,8 +7,11 @@ import {
   createTips,
   type DiagramAnnotation,
   type DiagramAnnotations,
+  type DiagramTip,
+  type DiagramTipWire,
   groupInfo,
   infoLabel,
+  markStyle,
   ownerIdAttribute,
   renderFlow,
   renderText,
@@ -41,11 +44,12 @@ import {
   type AxisGridPlacement,
 } from "./axis-grid-layout.ts";
 import type { MapChange } from "./data.ts";
-import type { FlowArrow } from "./flowchart.ts";
-import { lucideIconOf, MAP_DECISION_ICON } from "./icon-names.ts";
+import type { FlowArrow, FlowEdge } from "./flowchart.ts";
+import { lucideIconOf } from "./icon-names.ts";
 import {
   MAP_LAYOUT,
   type MapLayout,
+  roundTripLabelSize,
   textWidth,
   wireLabelHeight,
   wireLabelWidth,
@@ -57,6 +61,7 @@ import {
 } from "./mermaid-style.ts";
 import type { Mindmap, MindmapItem } from "./mindmap.ts";
 import type { MindmapLayout, MindmapPlacement } from "./mindmap-layout.ts";
+import { isUnnamedShape, markRectsOf, nodeOutlineOf } from "./node-outline.ts";
 import {
   DEFAULT_PACKET_STYLE,
   type PacketFill,
@@ -66,6 +71,7 @@ import {
   renderPackets,
   resolvePacketMark,
 } from "./packet.ts";
+import { type RoundTrip, wireDirectionOf } from "./round-trip.ts";
 import {
   SEQ_ARROW_STYLES,
   type Sequence,
@@ -457,7 +463,7 @@ const arrowLineOf = ({
   wire,
 }: {
   lines: MapFlowArgs["lines"];
-  wire: MapWire;
+  wire: Pick<MapWire, "arrow" | "ends">;
 }): MapLine | undefined => {
   const arrow = wire.arrow ?? "-->";
   const own = lines[arrow];
@@ -474,7 +480,7 @@ const wireLineOf = ({
   wire,
 }: {
   args: Pick<MapFlowArgs, "lines" | "wireLines">;
-  wire: MapWire;
+  wire: Pick<MapWire, "id" | "arrow" | "ends">;
 }): MapLine | undefined => {
   const named = args.wireLines?.[wire.id];
   return (
@@ -693,7 +699,17 @@ const flowNamesOf = (layout: MapLayout): FlowNames => {
   return {
     nameOf,
     wireName: (wire) =>
-      `${nameOf(wire.from)}から${nameOf(wire.to)}への線${wire.merged === undefined && wire.label !== undefined ? `「${toSingleLineLabel(wire.label)}」` : ""}`,
+      (
+        wire.roundTrip?.members ??
+        (wire.merged !== undefined && wire.both === true
+          ? [wire, { from: wire.to, to: wire.from, label: undefined }]
+          : [wire])
+      )
+        .map(
+          ({ from, to, label }) =>
+            `${nameOf(from)}から${nameOf(to)}への線${wire.merged === undefined && label !== undefined ? `「${toSingleLineLabel(label)}」` : ""}`,
+        )
+        .join("、"),
   };
 };
 
@@ -718,6 +734,15 @@ const flowNode = ({
     h: node.h,
     name: node.label ?? node.lines.join(""),
     style: flowNodeStyle({ args, node }),
+    // 四角のノードは、種類の構造の枠線で描く
+    ...(node.outline === undefined || node.outline.shape === "rect"
+      ? {}
+      : {
+          outline: nodeOutlineOf({
+            node: { shape: node.outline.shape, w: node.w, h: node.h },
+            marks: node.outline.marks,
+          }),
+        }),
     ...(node.img === undefined ? {} : { img: node.img }),
     ...(note === undefined ? {} : { hint: note }),
     ...(href === undefined ? {} : { href }),
@@ -745,19 +770,15 @@ const mermaidPaint = ({
   };
 };
 
-/** ノードの種類の行のアイコン（分岐のアイコン、記載したアイコン、種類のアイコンの順に決める） */
+/** ノードの種類の行のアイコン（記載したアイコンを、種類のアイコンより優先する） */
 const nodeIcon = ({
   node,
   kindIcon,
 }: {
   node: MapNode;
   kindIcon: string | undefined;
-}): string | undefined => {
-  if (node.decision === true) return MAP_DECISION_ICON;
-  return node.icon === undefined
-    ? kindIcon
-    : lucideIconOf({ name: node.icon }).icon;
-};
+}): string | undefined =>
+  node.icon === undefined ? kindIcon : lucideIconOf({ name: node.icon }).icon;
 
 /** ノードの種類の行・アイコン・形状・色 */
 const flowNodeStyle = ({
@@ -774,8 +795,7 @@ const flowNodeStyle = ({
   return {
     label: note ? STATE_SHAPE_NAMES.note : kind.label,
     icon: nodeIcon({ node, kindIcon: kind.icon }),
-    // layoutMap は map の種類の形状に無い Mermaid の形状だけを持たせる
-    shape: node.shape ?? kind.shape,
+    shape: kind.shape,
     color: args.colors?.[node.id] ?? kind.color,
     ...mermaidPaint({ painted: args.styles?.nodes[node.id], changed }),
   };
@@ -801,22 +821,24 @@ const wireSegments = (points: Point[]): WireSegment[] =>
 /** 線のラベルの中心と、線の横に配置するか */
 type LabelPlace = { at: [number, number]; beside: boolean };
 
+/** ラベルの札の大きさ */
+type LabelSize = { w: number; h: number };
+
 /** 区間の中ほどに配置するラベル。区間より長いラベルは、横の区間は線の上、縦の区間は線の右に離す */
 const labelPlaceOn = ({
   segment: { from, to, length },
-  text,
+  label,
 }: {
   segment: WireSegment;
-  text: string;
+  label: LabelSize;
 }): LabelPlace => {
-  const width = wireLabelWidth(text);
   const [x, y] = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
-  if (width <= length) return { at: [x, y], beside: false };
+  if (label.w <= length) return { at: [x, y], beside: false };
   return {
     at:
       from[1] === to[1]
-        ? [x, y - LABEL_BESIDE_GAP - wireLabelHeight(text) / 2]
-        : [x + LABEL_BESIDE_GAP + width / 2, y],
+        ? [x, y - LABEL_BESIDE_GAP - label.h / 2]
+        : [x + LABEL_BESIDE_GAP + label.w / 2, y],
     beside: true,
   };
 };
@@ -831,7 +853,7 @@ const besideLabelAt = ({
 }): [number, number] | undefined => {
   const [segment] = wireSegments(points);
   if (!segment) return undefined;
-  const place = labelPlaceOn({ segment, text });
+  const place = labelPlaceOn({ segment, label: wireLabelSize(text) });
   return place.beside ? place.at : undefined;
 };
 
@@ -958,7 +980,7 @@ const rectAround = ({
 }): Rect => ({ x: x - w / 2, y: y - h / 2, w, h });
 
 /** 線のラベルの札の大きさの見積もり */
-const wireLabelSize = (text: string): { w: number; h: number } => ({
+const wireLabelSize = (text: string): LabelSize => ({
   w: wireLabelWidth(text),
   h: wireLabelHeight(text),
 });
@@ -966,12 +988,11 @@ const wireLabelSize = (text: string): { w: number; h: number } => ({
 /** 区間の横に離したラベルの中心。`first` は横の区間なら上・縦の区間なら右、`second` はその反対側 */
 const besidePlaces = ({
   segment: { from, to },
-  text,
+  label: { w, h },
 }: {
   segment: WireSegment;
-  text: string;
+  label: LabelSize;
 }): { first: LabelPlace; second: LabelPlace } => {
-  const { w, h } = wireLabelSize(text);
   const [x, y] = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
   const horizontal = from[1] === to[1];
   const gap = LABEL_BESIDE_GAP + (horizontal ? h : w) / 2;
@@ -981,42 +1002,52 @@ const besidePlaces = ({
   };
 };
 
-/** 線のラベルの置き場所。区間を長い順に参照し、図の中に収まる重ならない位置が無ければ、線の横と、その反対側を同じ順に参照する。それも無ければ、図の外へはみ出す位置を参照し、どこにも無ければ undefined */
+/** 線のラベルの置き場所。`lines` があれば、始めに、それにも重ならない位置を探す。続けて、区間を長い順に参照し、図の中に収まる重ならない位置が無ければ、線の横と、その反対側を同じ順に参照する。それも無ければ、図の外へはみ出す位置を参照し、どこにも無ければ undefined */
 const placeWireLabel = ({
   points,
-  text,
+  label,
   avoid,
+  lines = [],
   size,
 }: {
   points: Point[];
-  text: string;
+  label: LabelSize;
   avoid: Rect[];
+  /** できれば重ねない、ほかの線の矩形 */
+  lines?: Rect[];
   /** 図の大きさ */
   size: { width: number; height: number };
 }): PlacedWireLabel | undefined => {
   const segments = wireSegments(joinStraight(points));
   const sides = segments.map((segment) => ({
     segment,
-    ...besidePlaces({ segment, text }),
+    ...besidePlaces({ segment, label }),
   }));
   const usual = segments.map((segment) => ({
     segment,
-    place: labelPlaceOn({ segment, text }),
+    place: labelPlaceOn({ segment, label }),
   }));
-  const candidates = [
-    ...usual.map((item) => ({ ...item, bounded: true })),
+  // 図の中に収まる位置。線の上（長いラベルは横）を先に、続けて線の両側を参照する
+  const inside = [
+    ...usual,
     ...sides.flatMap(({ segment, first, second }) => [
-      { segment, place: first, bounded: true },
-      { segment, place: second, bounded: true },
+      { segment, place: first },
+      { segment, place: second },
     ]),
+  ].map((item) => ({ ...item, bounded: true, clearOf: avoid }));
+  const candidates = [
+    ...(lines.length > 0
+      ? inside.map((item) => ({ ...item, clearOf: [...avoid, ...lines] }))
+      : []),
+    ...inside,
     // 図の中に収まる位置が無いときだけ、図の外へはみ出す位置を使用する
-    ...usual.map((item) => ({ ...item, bounded: false })),
+    ...usual.map((item) => ({ ...item, bounded: false, clearOf: avoid })),
   ];
-  for (const { segment, place, bounded } of candidates) {
+  for (const { segment, place, bounded, clearOf } of candidates) {
     const rect = slideAlong({
       segment,
-      rect: rectAround({ at: place.at, size: wireLabelSize(text) }),
-      avoid,
+      rect: rectAround({ at: place.at, size: label }),
+      avoid: clearOf,
       within: bounded ? size : undefined,
     });
     if (rect)
@@ -1036,14 +1067,78 @@ type PlacedWireLabel = LabelPlace & { rect: Rect };
 const wireLabelOf = (wire: MapWire): string | undefined =>
   wire.merged !== undefined || wire.label === "" ? undefined : wire.label;
 
-/** ラベルを重ねない、ノード・閉じたグループ・2 行以上のタイトルの行の矩形 */
+/** 図に出すラベルの札の大きさ（ラベルの無い線は undefined） */
+const shownLabelSize = (wire: MapWire): LabelSize | undefined => {
+  const rows = wire.roundTrip?.labelRows ?? [];
+  if (rows.length > 0) return roundTripLabelSize(rows);
+  const text = wireLabelOf(wire);
+  return text === undefined ? undefined : wireLabelSize(text);
+};
+
+/** ノードの輪郭の外側に配置する、マーカーとバッジの矩形 */
+const outsideMarks = ({ x, y, w, h, outline }: MapNode): Rect[] =>
+  outline === undefined
+    ? []
+    : markRectsOf({
+        node: { shape: outline.shape, w, h },
+        marks: outline.marks,
+      }).map((mark) => ({ ...mark, x: x + mark.x, y: y + mark.y }));
+
+/** ラベルを重ねない、ノードとその外側のマーカー・閉じたグループ・2 行以上のタイトルの行の矩形 */
 const labelObstacles = (layout: MapLayout): Rect[] => [
   ...layout.nodes.map(({ x, y, w, h }) => ({ x, y, w, h })),
+  ...layout.nodes.flatMap(outsideMarks),
   ...layout.groups
     .filter((group) => group.collapsed)
     .map(({ x, y, w, h }) => ({ x, y, w, h })),
   ...titleRows(layout),
 ];
+
+/** 線と矢じりを避ける幅（px）。`WIRE_ROOM` は線の中心から片側の幅、`HEAD_ROOM` は端の記号の、線に沿った長さと片側の幅 */
+const WIRE_ROOM = 2;
+const HEAD_ROOM = { length: 10, side: 6 } as const;
+
+/** 2 点を結ぶ縦か横の区間を、両側に `room` だけ広げた矩形 */
+const segmentRect = ({
+  from: [x1, y1],
+  to: [x2, y2],
+  room,
+}: {
+  from: Point;
+  to: Point;
+  room: number;
+}): Rect => ({
+  x: Math.min(x1, x2) - room,
+  y: Math.min(y1, y2) - room,
+  w: Math.abs(x1 - x2) + room * 2,
+  h: Math.abs(y1 - y2) + room * 2,
+});
+
+/** 線の端 `tip` の記号の矩形。`next` は、端の次の点 */
+const headRect = ({ tip, next }: { tip: Point; next: Point }): Rect => {
+  const [dx, dy] = [Math.sign(next[0] - tip[0]), Math.sign(next[1] - tip[1])];
+  const { length, side } = HEAD_ROOM;
+  return {
+    x: tip[0] + (dx === 0 ? -side : Math.min(0, dx * length)),
+    y: tip[1] + (dy === 0 ? -side : Math.min(0, dy * length)),
+    w: dx === 0 ? side * 2 : length,
+    h: dy === 0 ? side * 2 : length,
+  };
+};
+
+/** 線の区間と、両端の記号の矩形 */
+const wireRects = ({ points }: MapWire): Rect[] =>
+  points.flatMap((...[to, index]) => {
+    const from = points[index - 1];
+    if (from === undefined) return [];
+    return [
+      segmentRect({ from, to, room: WIRE_ROOM }),
+      ...(index === 1 ? [headRect({ tip: from, next: to })] : []),
+      ...(index === points.length - 1
+        ? [headRect({ tip: to, next: from })]
+        : []),
+    ];
+  });
 
 /** 線を記載した順に、ノード・先に配置したラベル・2 行以上のタイトルの行に重ならないラベルの置き場所を決める。置き場所が無い線は入れない */
 export const placeWireLabels = ({
@@ -1055,14 +1150,20 @@ export const placeWireLabels = ({
   reserved?: Rect[] | undefined;
 }): Map<string, PlacedWireLabel> => {
   const avoid = [...labelObstacles(layout), ...reserved];
+  // 往復の線のラベルのみ、ほかの線にも重ねない位置を優先する
+  const linesFor = (wire: MapWire): Rect[] =>
+    (wire.roundTrip?.labelRows ?? []).length === 0
+      ? []
+      : layout.wires.filter(({ id }) => id !== wire.id).flatMap(wireRects);
   const placed = new Map<string, PlacedWireLabel>();
   for (const wire of layout.wires) {
-    const text = wireLabelOf(wire);
-    if (text === undefined) continue;
+    const label = shownLabelSize(wire);
+    if (label === undefined) continue;
     const place = placeWireLabel({
       points: wire.points,
-      text,
+      label,
       avoid,
+      lines: linesFor(wire),
       size: layout,
     });
     if (!place) continue;
@@ -1070,6 +1171,20 @@ export const placeWireLabels = ({
     avoid.push(place.rect);
   }
   return placed;
+};
+
+/** 置き場所を決めたラベルか、往復の線のラベルの行（置き場所が無ければ空） */
+const placedLabelOf = ({
+  wire: { label, roundTrip },
+  place,
+}: {
+  wire: MapWire;
+  place: PlacedWireLabel | undefined;
+}): Pick<MdmarkDiagramWire, "label" | "labelRows" | "labelAt" | "beside"> => {
+  if (place === undefined) return {};
+  const at = { labelAt: place.at, ...(place.beside ? { beside: true } : {}) };
+  if (roundTrip !== undefined) return { labelRows: roundTrip.labelRows, ...at };
+  return label === undefined ? {} : { label, ...at };
 };
 
 /** renderFlow に渡す線（置き場所を決めたラベルだけを出す） */
@@ -1084,19 +1199,13 @@ const flowWire = ({
   place: PlacedWireLabel | undefined;
 }): MdmarkDiagramWire => {
   const line = wireLineOf({ args, wire }) ?? {};
-  const tip = flowWireTip({ args, wire });
+  const tip = isMergedWire(wire) ? "" : (args.notes?.[wire.id] ?? "");
   return {
     id: wire.id,
     from: wire.from,
     to: wire.to,
     points: wire.points,
-    ...(place === undefined || wire.label === undefined
-      ? {}
-      : {
-          label: wire.label,
-          labelAt: place.at,
-          ...(place.beside ? { beside: true } : {}),
-        }),
+    ...placedLabelOf({ wire, place }),
     ...(tip === "" ? {} : { tip }),
     style: {
       ...line,
@@ -1119,7 +1228,7 @@ const wirePaint = ({
   args,
   id,
 }: {
-  args: MapFlowArgs;
+  args: Pick<MapFlowArgs, "styles" | "changes">;
   id: string;
 }): { stroke?: string; text?: string } => {
   const paint = { ...args.styles?.defaultWire, ...args.styles?.wires[id] };
@@ -1131,26 +1240,140 @@ const wirePaint = ({
   };
 };
 
-/** 線の説明。まとめた線は、補足の notes に説明を持つ元の線だけを並べる */
-const flowWireTip = ({
+/** 線の種類に記載の無い、模様・太さ・矢じり・色の既定 */
+const DEFAULT_LINE = {
+  dash: "solid",
+  width: "normal",
+  head: "filled",
+  color: "",
+} as const;
+
+/** 線の先の矢じりか端の記号の種類。先に印が無い線と、両端の記号が異なる線は undefined */
+const endLookOf = ({
+  ends,
+  head,
+}: {
+  ends: MapWire["ends"];
+  head: NonNullable<MapLine["head"]>;
+}): string | undefined => {
+  if (ends === undefined) return head === "none" ? undefined : head;
+  return ends.from === undefined || ends.from === ends.to ? ends.to : undefined;
+};
+
+/** 線の外観を文字列にする関数を返却する。設定・補足・`linkStyle`・計画した変更を適用した後の外観で、向きは含めない。向きを持たない線・見えない線・片側だけに記号を持つ線は `undefined` */
+export const wireLookOf =
+  (
+    args: Pick<
+      MapFlowArgs,
+      "lines" | "wireLines" | "colors" | "styles" | "changes"
+    >,
+  ): ((edge: FlowEdge) => string | undefined) =>
+  (edge) => {
+    if (edge.invisible === true) return undefined;
+    const line = { ...DEFAULT_LINE, ...wireLineOf({ args, wire: edge }) };
+    const end = endLookOf({
+      ends: edge.ends,
+      head: line.head ?? DEFAULT_LINE.head,
+    });
+    if (end === undefined) return undefined;
+    return JSON.stringify([
+      line.dash,
+      line.width,
+      end,
+      args.colors?.[edge.id] ?? line.color,
+      wirePaint({ args, id: edge.id }),
+      args.changes?.[edge.id] ?? "",
+    ]);
+  };
+
+/** 2 本以上の線を 1 本にまとめた線か（往復の線と、閉じたグループへの線） */
+const isMergedWire = (wire: MapWire): boolean =>
+  wire.roundTrip !== undefined || wire.merged !== undefined;
+
+/** まとめた線のツールチップを作るときに引く値 */
+type MergedTipContext = {
+  args: MapFlowArgs;
+  nameOf: (id: string) => string;
+  /** 補足の `notes` の説明（空の説明は undefined） */
+  noteOf: (id: string) => string | undefined;
+};
+
+/** 往復の線のツールチップに並べる元の線 */
+const roundTripTipWires = ({
+  context: { args, nameOf, noteOf },
+  roundTrip,
+}: {
+  context: MergedTipContext;
+  roundTrip: RoundTrip;
+}): DiagramTipWire[] => {
+  const rects = [...args.layout.nodes, ...args.layout.groups];
+  const rectOf = (id: string): Rect =>
+    defined(rects.find((rect) => rect.id === id));
+  return roundTrip.members.map(({ id, from, to, both, label }) => ({
+    from: nameOf(from),
+    to: nameOf(to),
+    label: label === undefined ? undefined : toSingleLineLabel(label),
+    direction: wireDirectionOf({ from: rectOf(from), to: rectOf(to), both }),
+    tip: noteOf(id),
+  }));
+};
+
+/** 閉じたグループへの線のツールチップに並べる、説明を持つ元の線 */
+const closedTipWires = ({
+  context: { noteOf },
+  merged,
+}: {
+  context: MergedTipContext;
+  merged: NonNullable<MapWire["merged"]>;
+}): DiagramTipWire[] =>
+  merged.flatMap(({ from, to, fromLabel, toLabel }) => {
+    const tip = noteOf(`${from}->${to}`);
+    return tip === undefined
+      ? []
+      : [
+          {
+            from: toSingleLineLabel(fromLabel),
+            to: toSingleLineLabel(toLabel),
+            tip,
+          },
+        ];
+  });
+
+/** まとめた線のツールチップの引数（出すものが無ければ `undefined`）。往復の線は全ての元の線、閉じたグループへの線は、説明を持つ元の線だけを並べる */
+const mergedWireTip = ({
   args,
   wire,
+  hidden,
+  nameOf,
 }: {
   args: MapFlowArgs;
   wire: MapWire;
-}): string => {
-  const own = args.notes?.[wire.id];
-  return [
-    ...(wire.merged ?? []).flatMap((item) => {
-      const note = args.notes?.[`${item.from}->${item.to}`];
-      return note === undefined || note === ""
-        ? []
-        : [
-            `${toSingleLineLabel(item.fromLabel)} → ${toSingleLineLabel(item.toLabel)}：${note}`,
-          ];
-    }),
-    ...(own === undefined ? [] : [own]),
-  ].join("\n");
+  /** ラベルを図に描いていないか */
+  hidden: boolean;
+  nameOf: (id: string) => string;
+}): Omit<DiagramTip, "id" | "label"> | undefined => {
+  const { roundTrip } = wire;
+  const context: MergedTipContext = {
+    args,
+    nameOf,
+    noteOf: (id) => (args.notes?.[id] === "" ? undefined : args.notes?.[id]),
+  };
+  const annotations = (roundTrip?.members ?? [wire]).flatMap(
+    ({ id }) => args.annotations?.[id] ?? [],
+  );
+  const merged =
+    roundTrip === undefined
+      ? closedTipWires({ context, merged: wire.merged ?? [] })
+      : roundTripTipWires({ context, roundTrip });
+  const tip = roundTrip === undefined ? context.noteOf(wire.id) : undefined;
+  const isNeeded = [
+    hidden,
+    roundTrip?.truncated === true,
+    annotations.length > 0,
+    tip !== undefined,
+    merged.some((item) => item.tip !== undefined),
+  ].includes(true);
+  return isNeeded ? { kind: "merged", merged, tip, annotations } : undefined;
 };
 
 /** 置き場所が無く、図に描いていないラベル（描いた線と、ラベルの無い線は undefined） */
@@ -1166,8 +1389,35 @@ const hiddenLabelOf = ({
   shown: MapWire;
 }): string | undefined => {
   const drawn =
-    wire.label !== undefined || args.drawnLabels?.has(wire.id) === true;
+    wire.label !== undefined ||
+    wire.labelRows !== undefined ||
+    args.drawnLabels?.has(wire.id) === true;
   return drawn ? undefined : wireLabelOf(shown);
+};
+
+/** まとめていない線の、押せる帯を持ち主にしたツールチップの引数（出すものが無ければ `undefined`） */
+const singleWireTip = ({
+  args,
+  wire,
+  shown,
+}: {
+  args: MapFlowArgs;
+  /** renderFlow に渡す線 */
+  wire: MdmarkDiagramWire;
+  /** 配置の線 */
+  shown: MapWire;
+}): (Omit<DiagramTip, "id" | "label"> & { label?: string }) | undefined => {
+  const annotations = args.annotations?.[wire.id];
+  const hidden = hiddenLabelOf({ args, wire, shown });
+  const described = wire.tip !== undefined || Boolean(annotations?.length);
+  if (hidden === undefined && !described) return undefined;
+  return {
+    kind: "wire",
+    ...(hidden === undefined ? {} : { label: hidden }),
+    unlabeled: hidden !== undefined,
+    tip: wire.tip,
+    annotations,
+  };
 };
 
 /** ラベルを描かない線の説明とまとめた元の線・注記だけを持つ線・置き場所が無いラベルの線の、線の押せる帯を持ち主にしたツールチップと、ツールチップを持つ線 */
@@ -1175,12 +1425,12 @@ const flowWireTips = ({
   args,
   mapId,
   wires,
-  wireName,
+  names: { nameOf, wireName },
 }: {
   args: MapFlowArgs;
   mapId: string;
   wires: MdmarkDiagramWire[];
-  wireName: (wire: MapWire) => string;
+  names: FlowNames;
 }): { tips: TipList; tipped: Set<string> } => {
   const tips = createTips(`${mapId}-wire`);
   const tipped = new Set<string>();
@@ -1190,23 +1440,64 @@ const flowWireTips = ({
   );
   const shownWires = new Map(args.layout.wires.map((wire) => [wire.id, wire]));
   for (const wire of bands) {
-    const annotations = args.annotations?.[wire.id];
     const shown = shownWires.get(wire.id);
     if (!shown) continue;
-    const hidden = hiddenLabelOf({ args, wire, shown });
-    const described = wire.tip !== undefined || Boolean(annotations?.length);
-    if (hidden === undefined && !described) continue;
+    const label = wireName(shown);
+    const tip = isMergedWire(shown)
+      ? mergedWireTip({
+          args,
+          wire: shown,
+          hidden:
+            wire.labelRows === undefined &&
+            (shown.roundTrip?.labelRows ?? []).length > 0,
+          nameOf,
+        })
+      : singleWireTip({ args, wire, shown });
+    if (tip === undefined) continue;
     tipped.add(wire.id);
-    tips.add({
-      kind: "wire",
-      label: hidden ?? wireName(shown),
-      unlabeled: hidden !== undefined,
-      tip: wire.tip,
-      owner: wire.id,
-      annotations,
-    });
+    tips.add({ label, ...tip, owner: wire.id });
   }
   return { tips, tipped };
+};
+
+/** 名前を図に描かない形状の、名前と説明のツールチップと、ノードの ID ごとの、押せる要素に付ける属性。`hints` がオフの場合は名前のみを出す */
+const unnamedNodeTips = ({
+  args,
+  mapId,
+}: {
+  args: MapFlowArgs;
+  mapId: string;
+}): { tips: TipList; attributes: Map<string, string> } => {
+  const tips = createTips(`${mapId}-name`);
+  const attributes = new Map<string, string>();
+  const unnamed = args.layout.nodes.filter(
+    ({ outline }) => outline !== undefined && isUnnamedShape(outline.shape),
+  );
+  for (const node of unnamed) {
+    const { label, icon } = flowNodeStyle({ args, node });
+    const annotations = args.annotations?.[node.id] ?? [];
+    const owner = `node:${node.id}`;
+    const id = tips.add({
+      kind: "name",
+      label: node.label ?? node.lines.join(""),
+      nodeKind: args.hints === false ? undefined : { label, icon },
+      hint: args.notes?.[node.id],
+      owner,
+      annotations,
+    });
+    const ownerId =
+      annotations.length > 0
+        ? noteOwnerId({
+            prefix: noteOwnerPrefix(args.id),
+            elementId: node.id,
+          })
+        : undefined;
+    attributes.set(
+      node.id,
+      `${ownerAttribute(ownerId)} aria-describedby="${id}" data-tip-owner="${escapeHtml(owner)}"`,
+    );
+  }
+  return { tips, attributes };
 };
 
 /** ノードの名前の中の用語に下線を付ける（名前の文字は逃がしたまま、名前の要素の中に置く） */
@@ -1239,13 +1530,72 @@ const markFlowNodes = ({
   context,
 }: {
   html: string;
-  context: { args: MapFlowArgs; nameOf: (id: string) => string };
+  context: {
+    args: MapFlowArgs;
+    nameOf: (id: string) => string;
+    /** ノードの ID ごとの、名前のツールチップを指す属性 */
+    tipAttributes: Map<string, string>;
+  };
 }): string => {
   const selectedIds = new Set(context.args.selected);
   return context.args.layout.nodes.reduce(
     (...[out, node]) =>
       markFlowNode({ html: out, context: { ...context, node, selectedIds } }),
     html,
+  );
+};
+
+/** 構成図のノードに、Mermaid の形状の名前と、名前を折り返す幅を付ける */
+const markShape = ({
+  html,
+  node: { outline },
+  value,
+}: {
+  html: string;
+  node: MapNode;
+  /** 正規表現に入れる値にした、ノードの ID */
+  value: string;
+}): string =>
+  outline === undefined
+    ? html
+    : html.replace(
+        new RegExp(
+          `(<div class="[^"]*map-kinded[^"]*"[^>]*\\sdata-node="${value}") style="`,
+        ),
+        `$1 data-mermaid-shape="${outline.shape}" style="--map-name-width:${String(outline.nameWidth)}px;`,
+      );
+
+/** 選ぶ・動かすキー操作の属性を、リンク先を持つノードはリンクに、持たないノードはノードを覆う押せる要素に付ける */
+const markPressable = ({
+  html,
+  value,
+  attributes: { owned, name, isDecision },
+  linked,
+}: {
+  html: string;
+  /** 正規表現に入れる値にした、ノードの ID */
+  value: string;
+  attributes: {
+    /** 注記の持ち主の `id` と、名前のツールチップを指す属性 */
+    owned: string;
+    name: string;
+    isDecision: boolean;
+  };
+  linked: boolean;
+}): string => {
+  // リンク先を持たないノードは、div がフォーカスを受けず、ノードを覆う押せる要素を先頭に入れて、中身をその兄弟にする
+  if (!linked)
+    return html.replace(
+      new RegExp(
+        `(<div class="[^"]*map-kinded[^"]*"[^>]*\\sdata-node="${value}"[^>]*>)`,
+      ),
+      `$1<span class="mdmark-diagram-node-hit"${owned} data-drag-owner role="button" tabindex="0" aria-roledescription="ノード" aria-keyshortcuts="${MAP_NODE_KEYS}"${isDecision ? " data-decision" : ""} aria-label="${name}"></span>`,
+    );
+  return html.replace(
+    new RegExp(
+      `(<div class="[^"]*map-kinded[^"]*"[^>]*\\sdata-node="${value}"[^>]*>[\\s\\S]*?<a class="mdmark-diagram-node-link" href="[^"]*") aria-label="[^"]*"`,
+    ),
+    `$1${owned} data-drag-owner aria-roledescription="ノード" aria-keyshortcuts="${MAP_LINK_KEYS}" aria-label="${name}"`,
   );
 };
 
@@ -1260,9 +1610,10 @@ const markFlowNode = ({
     nameOf: (id: string) => string;
     node: MapNode;
     selectedIds: Set<string>;
+    tipAttributes: Map<string, string>;
   };
 }): string => {
-  const { args, nameOf, node, selectedIds } = context;
+  const { args, nameOf, node, selectedIds, tipAttributes } = context;
   const value = regExpValue(node.id);
   const shape = args.shapes?.[node.id];
   // 開始・終了・分岐は形状だけを描き、選ばない
@@ -1275,28 +1626,20 @@ const markFlowNode = ({
     );
   }
   const selected = selectedIds.has(node.id);
+  const isDecision = node.outline?.shape === "diam";
+  const owned = `${ownerAttribute(plainOwnerId({ args, elementId: node.id }))}${tipAttributes.get(node.id) ?? ""}`;
   const name = escapeHtml(
     selectableName({
-      name: `${nameOf(node.id)}${node.decision === true ? MAP_DECISION_SUFFIX : ""}`,
+      name: `${nameOf(node.id)}${isDecision ? MAP_DECISION_SUFFIX : ""}`,
       selected,
     }),
   );
-  if (args.links?.[node.id] !== undefined) {
-    const linked = html.replace(
-      new RegExp(
-        `(<div class="[^"]*map-kinded[^"]*"[^>]*\\sdata-node="${value}"[^>]*>[\\s\\S]*?<a class="mdmark-diagram-node-link" href="[^"]*") aria-label="[^"]*"`,
-      ),
-      `$1${ownerAttribute(plainOwnerId({ args, elementId: node.id }))} data-drag-owner aria-roledescription="ノード" aria-keyshortcuts="${MAP_LINK_KEYS}" aria-label="${name}"`,
-    );
-    return selected ? markSelected({ html: linked, value }) : linked;
-  }
-  // ノードの div はフォーカスを受けず、ノードを覆う押せる要素を先頭に入れて、中身をその兄弟にする
-  const hit = html.replace(
-    new RegExp(
-      `(<div class="[^"]*map-kinded[^"]*"[^>]*\\sdata-node="${value}"[^>]*>)`,
-    ),
-    `$1<span class="mdmark-diagram-node-hit"${ownerAttribute(plainOwnerId({ args, elementId: node.id }))} data-drag-owner role="button" tabindex="0" aria-roledescription="ノード" aria-keyshortcuts="${MAP_NODE_KEYS}"${node.decision === true ? " data-decision" : ""} aria-label="${name}"></span>`,
-  );
+  const hit = markPressable({
+    html: markShape({ html, node, value }),
+    value,
+    attributes: { owned, name, isDecision },
+    linked: args.links?.[node.id] !== undefined,
+  });
   return selected ? markSelected({ html: hit, value }) : hit;
 };
 
@@ -1308,8 +1651,29 @@ export const MAP_CHANGE_LABELS: Readonly<Record<MapChange, string>> = {
 };
 
 /** 計画した変更のバッジ（読み上げは押せる要素の名前に足すため `aria-hidden`） */
-export const mapChangeBadge = (change: MapChange): string =>
-  `<span class="mdmark-map-change" data-change="${change}" aria-hidden="true">${MAP_CHANGE_LABELS[change]}</span>`;
+export const mapChangeBadge = ({
+  change,
+  at,
+}: {
+  change: MapChange;
+  /** 輪郭の外側に配置する位置（ノードの左上から。省くと右上の枠線に重ねる） */
+  at?: [number, number] | undefined;
+}): string =>
+  `<span class="mdmark-map-change" data-change="${change}"${markStyle(at)} aria-hidden="true">${MAP_CHANGE_LABELS[change]}</span>`;
+
+/** 輪郭で描くノードの、変更のバッジの位置（四角と同じ位置なら undefined） */
+const badgeAtOf = ({
+  args,
+  id,
+}: {
+  args: MapFlowArgs;
+  id: string;
+}): [number, number] | undefined => {
+  const node = args.layout.nodes.find((item) => item.id === id);
+  return node === undefined
+    ? undefined
+    : flowNode({ args, node }).outline?.badgeAt;
+};
 
 /** 計画した変更を、ノード・グループに class とバッジ、押せる要素の名前の末尾に変更の名前、線に class で付ける */
 const markChanges = ({
@@ -1341,7 +1705,7 @@ const markChanges = ({
         `(<div class="[^"]*\\bmdmark-diagram-node\\b[^"]*"[^>]*\\sdata-(?:node|group)="${value}"[^>]*>|<div class="[^"]*\\bmap-group\\b[^"]*"[^>]*\\sdata-group="${value}"[^>]*>)`,
         "g",
       ),
-      `$1${mapChangeBadge(change)}`,
+      `$1${mapChangeBadge({ change, at: badgeAtOf({ args, id }) })}`,
     );
     out = out.replace(
       new RegExp(
@@ -1596,6 +1960,50 @@ const wireHitBands = ({
     .join("");
 };
 
+/** 注記の持ち主の `id` の属性。往復の線は、注記を持つ始めの元の線の `id` にし、ほかの元の線の `id` を並べて持たせる */
+const wireOwnerAttributes = ({
+  annotations,
+  wire,
+}: {
+  annotations: DiagramAnnotations | undefined;
+  wire: MapWire;
+}): string => {
+  const ids = (wire.roundTrip?.members ?? [wire])
+    .map((item) => item.id)
+    .filter((id) => (annotations?.items[id]?.length ?? 0) > 0);
+  const [first, ...others] = ids;
+  if (annotations === undefined || first === undefined) return "";
+  const own = ownerIdAttribute({ annotations, elementId: first });
+  if (others.length === 0) return own;
+  const owners = others.map((elementId) =>
+    noteOwnerId({ prefix: annotations.ownerPrefix, elementId }),
+  );
+  return `${own} data-note-owners="${escapeHtml(JSON.stringify(owners))}"`;
+};
+
+/** ツールチップを持つ往復の線のラベルを、ポインターで開く持ち主にする（フォーカスは線の押せる帯が受ける） */
+const ownLabels = ({
+  html,
+  layout,
+  tipped,
+}: {
+  html: string;
+  layout: MapLayout;
+  tipped: Set<string>;
+}): string =>
+  layout.wires
+    .filter((wire) => wire.roundTrip !== undefined && tipped.has(wire.id))
+    .reduce(
+      (...[out, wire]) =>
+        out.replace(
+          new RegExp(
+            `(<span class="mdmark-diagram-label mdmark-wire-label)("[^>]*\\sdata-wire="${regExpValue(wire.id)}")`,
+          ),
+          `$1 is-tip-owner$2 data-tip-owner="${escapeHtml(wire.id)}"`,
+        ),
+      html,
+    );
+
 /** 線を押す・指す場所: 線ごとの `g` に、区間ごとの透明の帯を並べる（区間の移動にも使う） */
 const renderWireHits = ({
   layout,
@@ -1611,7 +2019,7 @@ const renderWireHits = ({
   const hits = layout.wires
     .map(
       (wire) =>
-        `<g class="map-wire-hit" data-wire="${escapeHtml(wire.id)}" data-drag-owner>${wireHitBands({ points: wire.points satisfies Point[], focus: `${ownerIdAttribute({ annotations, elementId: wire.id })}${tipped.has(wire.id) ? ` data-tip-owner="${escapeHtml(wire.id)}"` : ""} tabindex="0" role="button" aria-label="${escapeHtml(wireName(wire))}"` })}</g>`,
+        `<g class="map-wire-hit" data-wire="${escapeHtml(wire.id)}" data-drag-owner>${wireHitBands({ points: wire.points satisfies Point[], focus: `${wireOwnerAttributes({ annotations, wire })}${tipped.has(wire.id) ? ` data-tip-owner="${escapeHtml(wire.id)}"` : ""} tabindex="0" role="button" aria-label="${escapeHtml(wireName(wire))}"` })}</g>`,
     )
     .join("");
   return `<svg class="map-wire-hits" width="${String(layout.width)}" height="${String(layout.height)}">${hits}</svg>`;
@@ -1767,8 +2175,9 @@ export const renderMapFlow = ({
     args: tipArgs,
     mapId,
     wires,
-    wireName: names.wireName,
+    names,
   });
+  const nameTips = unnamedNodeTips({ args: tipArgs, mapId });
   const marker = termMarker({ terms, id: mapId });
   let html = markNodeTerms({
     html: part.html,
@@ -1805,6 +2214,7 @@ export const renderMapFlow = ({
           styles,
         },
         nameOf: names.nameOf,
+        tipAttributes: nameTips.attributes,
       },
     }),
     nodes: layout.nodes,
@@ -1948,7 +2358,7 @@ export const renderMapFlow = ({
   });
   return {
     html: markChanges({
-      html: `${groups}${html}${hitLayer}${closedHtml}`,
+      html: `${groups}${ownLabels({ html, layout, tipped: wireTips.tipped })}${hitLayer}${closedHtml}`,
       args: {
         layout,
         id: idArg,
@@ -1976,7 +2386,7 @@ export const renderMapFlow = ({
         styles,
       },
     }),
-    tips: `${markTipTerms({ tips: `${part.tips}${wireTips.tips.html()}${groupTips.html()}`, terms })}${marker.tips.html()}${inserted.tips}`,
+    tips: `${markTipTerms({ tips: `${part.tips}${nameTips.tips.html()}${wireTips.tips.html()}${groupTips.html()}`, terms })}${marker.tips.html()}${inserted.tips}`,
   };
 };
 

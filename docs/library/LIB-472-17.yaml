@@ -55,6 +55,10 @@ verification:
       file:// で開いて外への要求 0 件で 7 種類の図を描いた
     - CSS 変数から作った hex を `base` テーマの `themeVariables` に指定し、ライトとダークで SVG の色が一致した
     - VS Code のプレビューと同じ規則の CSP のページで、CSP 違反 0 件で描いた（Chromium）
+    - 2026-12-30 に、12.3.0 の `flowchart` の形状 53 種類を mdmark のテーマで描いて測定した（Chromium）
+      - `text` は枠線を持たず、面は `style` で色を指定した場合のみ塗られる
+      - `datastore` は上下の辺のみ、`brace`・`brace-r`・`braces` は括弧のみに線を持つ
+      - `sm-circ`・`fr-circ`・`fork`・`hourglass`・`bolt`・`f-circ`・`cross-circ` は、名前を表示しない
 license: MIT。商用利用できる。書き出した HTML に埋めるときは、モジュールの頭の著作権表示を残す
 official_url: https://mermaid.js.org/
 docs_url: https://mermaid.js.org/intro/

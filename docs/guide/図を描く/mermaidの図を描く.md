@@ -34,6 +34,7 @@ front matter の `title` が図の枠のタイトルになり、図の中には�
 `flowchart`・`sequenceDiagram`・`erDiagram`・`stateDiagram-v2`・`classDiagram`・`architecture-beta`・`C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment`・`mindmap`・`gantt`・`timeline`・`gitGraph`・`journey`・`block-beta` は、map の範囲に入れなくても map の図で描きます（機能 `map` がオフのときは mermaid の図で描く）。
 説明のツールチップ・案内・配置の上書きを付けるときは、[Mermaidと補足で図を描く](./Mermaidと補足で図を描く.md) の map の範囲に入れて補足を記載してください。
 map の図は、mermaid が読み取れる行を全て読み取り、mermaid と同じ意味で描きます。
+`flowchart` のノードは、括弧の記号と `@{ shape: … }` で指定した形状で描きます（[ノードの形状の一覧](./Mermaidと補足で図を描く.md#ノードの形状の一覧)）。
 次の行を持つコードブロックも map の図で描きます。
 
 | 行 | map の図での扱い |

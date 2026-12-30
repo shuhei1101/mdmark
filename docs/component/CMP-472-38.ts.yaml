@@ -99,6 +99,20 @@ states:
         value: hint
       - name: open
         value: 'true'
+  - name: RoundTrip
+    description: 往復の線を開いた。見出しを出さず、元の線の向きのアイコンとラベルの全文・説明を記載した順に並べる
+    args:
+      - name: kind
+        value: merged
+      - name: open
+        value: 'true'
+  - name: NodeName
+    description: 名前を図に描かない形状を開いた。種類の名前とアイコン・名前・説明・注記の順に出す
+    args:
+      - name: kind
+        value: name
+      - name: open
+        value: 'true'
 lead: map の構成図の線とマーカー、グラフの項目、埋め込んだ HTML の `data-hint` に付くツールチップ。補足の説明か、項目の名前と値を出す
 args:
   - name: kind
@@ -106,13 +120,14 @@ args:
     required: true
     choices: |-
       - `wire`（線の説明）・`hint`（ノードかグループの説明か、
-        埋め込んだ HTML の `data-hint` の文だけ）・`item`（グラフの項目の系列か項目の名前と値）・`merged`（map の構成図で閉じたグループへまとめた線の元の線）
+        埋め込んだ HTML の `data-hint` の文だけ）・`item`（グラフの項目の系列か項目の名前と値）・`merged`（map の構成図で 1 本にまとめた線の元の線）・
+        `name`（map の構成図で名前を図に描かない形状の名前）
       - map の構成図の線の補足の `notes` は `wire`、ノードとグループの補足の `notes` は `hint`
     description: ツールチップの種類
   - name: label
     type: string
     required: true
-    description: 持ち主の名前（線のラベル・ノードの名前）。ツールチップのタイトルに出す
+    description: 持ち主の名前（線のラベル・ノードの名前）。往復の線の `merged` を除き、ツールチップのタイトルに出す
   - name: tip
     type: string
     enabled_when: '`kind` が `wire` のとき'
@@ -128,7 +143,7 @@ args:
   - name: hint
     type: string
     required: false
-    enabled_when: '`kind` が `hint` か `io` のとき'
+    enabled_when: '`kind` が `hint`・`io`・`name` のとき'
     description: ノードの `hint` か `data-hint` の文。`io` と一緒に持つときは入力・処理・出力の後に出す
   - name: value
     type: string
@@ -139,7 +154,7 @@ args:
     type: array
     required: false
     enabled_when: '`kind` が `merged` のとき'
-    description: まとめた元の線（`{ from, to, label }`）。`{元} → {先}` とラベルを 1 行ずつ並べる（要素はオブジェクト）
+    description: まとめた元の線（`{ from, to, label, direction, tip }`。記載した順。値は補足『往復の線』）
   - name: annotations
     type: array
     required: false
@@ -150,6 +165,12 @@ args:
     default: 'false'
     enabled_when: '`kind` が `wire` の場合'
     description: 置き場所が無く、線のラベルを図に描いていないか
+  - name: nodeKind
+    type: object
+    required: false
+    default: なし（種類の行を出さない）
+    enabled_when: '`kind` が `name` のとき'
+    description: ノードの種類の名前とアイコン（`{ label, icon }`）。名前の上に出す
 events:
   - name: 開く・閉じる
     when: 持ち主にポインターを乗せるかフォーカスする。離すか Esc を押す。タッチの端末では持ち主をタップする。もう一度タップするか、ツールチップと持ち主の外をタップする
@@ -165,11 +186,13 @@ accessibility:
     - |-
       ツールチップは `role="tooltip"` で、持ち主（線のラベルのボタン・ノードの右上のマーカーのボタン・グループのタイトルの右のマーカーのボタン・`tabindex="0"` を持つグラフの項目）
       は `aria-describedby` でそれを指す
-    - ノードのマーカーの外では開かない
+    - ノードのマーカーの外では開かない。名前を図に描かない形状は、マーカーを持たず、ノードの押せる要素を持ち主にする
     - ノードのマーカーのボタンは、`io` を持つとき `aria-label="「{ノードの名前}」の入力・処理・出力"`、`hint` だけを持つとき `aria-label="「{ノードの名前}」の説明"` を持つ
     - 省略した文字を除くどの持ち主も `tooltips.diagramPlacement` に従う
     - ホバーとフォーカスの両方で出し、Esc で消え、上に乗っても消えない（WCAG 1.4.13）。タッチの端末では持ち主のタップで開閉を切り替え、ツールチップと持ち主の外のタップで閉じる。ポインターの形状は変えない
-    - 理解に必須のことは入れず、線とノードの要約だけで図を理解できるようにする。省略した文字の全文は例外とし、省略記号で全文があることを示す。印刷では出さない
+    - |-
+      理解に必須のことは入れず、線とノードの要約だけで図を理解できるようにする。名前を図に描かない形状の名前と省略した文字の全文は例外とし、
+      省略記号で全文があることを示す。印刷では出さない
     - グループのタイトルのマーカーのボタンは `aria-label="「{タイトル}」の説明"` を持つ。グラフの項目はフォーカスしたときに輪で示す
     - |-
       注記を参照する持ち主（線の押せる帯・ノードやグループのマーカーのボタン・メッセージの線の押せる帯・列の説明のボタン）
@@ -178,11 +201,14 @@ accessibility:
     - 注記だけを持つノード・グループのマーカーのボタンは `aria-label="「{名前}」の注記"`、説明と注記の両方を持つときは `aria-label="「{名前}」の説明と注記"` を持つ
     - 注記だけを持つ線も、説明を持つ線と同じ押せる帯を持つ
     - 埋め込んだ HTML の `data-hint` の要素の右上のマーカーのボタンは、図のノードのマーカーと同じく、押せる大きさを 24px 四方以上にする
-    - 線の説明の持ち主は線のラベルのボタンで、ラベルを描く線の押せる帯の上では開かない。ラベルの置き場所が無くラベルを描かない線だけは、押せる帯を持ち主にする（確認ログ）
+    - 線の説明の持ち主は線のラベルのボタンで、ラベルを描く線の押せる帯の上では開かない。ラベルを描かない線と往復の線のみ、押せる帯を持ち主にする（確認ログ）
     - 省略した文字の全文（部品設計『mapの軸と格子の配置の図』の `truncated`）は、文字の要素を持ち主にする。ポインターを乗せる・Tab でフォーカスする・タップ・クリックで開き、もう一度のタップでは閉じない
     - 持ち主にフォーカスがある間は、スクロールで閉じずに位置を合わせ、持ち主が図の枠か画面の外にある間は `visibility` で見せない。`hints` がオフでも出す
     - 意味にリンクかコードブロックを持つ用語のツールチップは `role="group"`・`aria-label`（「{用語}」の用語）で、用語の `aria-details` が指す
     - ツールチップは図の枠の層にあり DOM の順が用語の直後でないため、用語の Tab で意味の最初の移動先へ、最後の移動先の Tab で用語の次の移動先へ、最初の移動先の Shift+Tab で用語へ、`mount` がフォーカスを移す
+    - 往復の線を 1 本にまとめた線は、押せる帯を持ち主にする。ラベルにポインターを重ねるかタップした場合も開き、ラベルは Tab の移動先にしない
+    - '`merged` の向きのアイコンは `aria-hidden` にし、「{元}から{先}へ」のスクリーンリーダー向けの文字を添える'
+    - '`name` のツールチップは、`hints` がオフの場合も名前のみを出す'
 test_file: tests/integration/lib/diagram-tooltip.story.test.ts
 tags:
   - name: topic:ツールチップ
@@ -206,3 +232,10 @@ notes:
     - `WireLabelOnly`: 部品設計『mapの構成図』の WireLabelInTooltip から、補足の説明を除いた線
     - `TermMarkdown`: 部品設計『mapの構成図』の Default に、用語 `補足`（意味は `**JSON** の値。[例](https://example.com/)`）を名前に持つノードを加えた構成図
     - `HintWithTermMarkdown`: TermMarkdown の構成図のノードに、用語 `補足` を含む説明を付けたもの
+  往復の線: |-
+    - 対象: `kind` が `merged` で、両方の向きの線を持つもの。閉じたグループへまとめた線は、「{元} → {先}：{説明}」を 1 行ずつ出す
+    - 行: 向きのアイコンとラベルの全文を 1 行にし、説明があれば次の行に出す。ラベルを持たない線は「{元} → {先}」を出す
+    - `merged[].direction`: `right`・`left`・`up`・`down`・`horizontal`・`vertical`。閉じたグループへまとめた線は持たない。
+      アイコンは部品設計『mapの構成図』の補足『往復する線のラベル』と同じ
+    - 見出しを出さない。注記の区分は、全ての行の後ろに並べる
+    - 出す条件は、インターフェース定義『文書を描く』の制約「map の往復する線」のとおり

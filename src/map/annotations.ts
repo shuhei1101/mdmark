@@ -1,5 +1,5 @@
 import { NOTE_OWNER_PREFIX } from "../footnote/footnote.part.ts";
-import { isRecord } from "../shared/narrow.logic.ts";
+import { arrayOf, isRecord, isString } from "../shared/narrow.logic.ts";
 
 /** 図のツールチップに出す注記 1 つ */
 export type MapAnnotation = { number: number; html: string };
@@ -61,9 +61,48 @@ export const readMapAnnotations = ({
   return result;
 };
 
-/** 範囲の中の持ち主の `id` を、注記の一覧の戻るリンクの行き先に合わせる */
+/** 1 本にまとめた線へ振り替える前の、戻るリンクの行き先を保つ属性 */
+const OWN_HREF = "data-note-own-href";
+
+/** 帯が `data-note-owners` に持つ、ほかの元の線の持ち主の `id` */
+const mergedOwnersOf = (owner: HTMLElement): string[] => {
+  const raw = owner.dataset["noteOwners"];
+  const parsed: unknown = raw === undefined ? [] : JSON.parse(raw);
+  return arrayOf(isString)(parsed) ? parsed : [];
+};
+
+/** 前に描いた図で、1 本にまとめた線へ振り替えた戻るリンクの行き先を戻す */
+const restoreBackLinks = (range: HTMLElement): void => {
+  const prefix = `${NOTE_OWNER_PREFIX}${range.dataset["map"] ?? ""}-`;
+  for (const back of scopeOf(range).querySelectorAll<HTMLAnchorElement>(
+    `[${OWN_HREF}][data-note-owner^="${CSS.escape(prefix)}"]`,
+  )) {
+    back.setAttribute("href", back.getAttribute(OWN_HREF) ?? "");
+    back.removeAttribute(OWN_HREF);
+  }
+};
+
+/** まとめた線の帯が持つ、ほかの元の線の戻るリンクを、帯へ振り替える */
+const redirectBackLinks = ({
+  scope,
+  owner,
+}: {
+  scope: ParentNode;
+  owner: HTMLElement;
+}): void => {
+  for (const id of mergedOwnersOf(owner))
+    for (const back of scope.querySelectorAll<HTMLAnchorElement>(
+      `.mdmark-notes .mdmark-fn-back[data-note-owner="${CSS.escape(id)}"]`,
+    )) {
+      back.setAttribute(OWN_HREF, back.getAttribute("href") ?? "");
+      back.setAttribute("href", `#${owner.id}`);
+    }
+};
+
+/** 範囲の中の持ち主の `id` を、注記の一覧の戻るリンクの行き先に合わせる。1 本にまとめた線の帯は、元の線の全ての戻るリンクの行き先にする */
 export const linkAnnotationOwners = (range: HTMLElement): void => {
   const scope = scopeOf(range);
+  restoreBackLinks(range);
   for (const owner of range.querySelectorAll<HTMLElement>(
     `[id^="${NOTE_OWNER_PREFIX}"]`,
   )) {
@@ -72,5 +111,6 @@ export const linkAnnotationOwners = (range: HTMLElement): void => {
     );
     const href = back?.getAttribute("href") ?? "";
     if (href.startsWith("#")) owner.id = href.slice(1);
+    redirectBackLinks({ scope, owner });
   }
 };

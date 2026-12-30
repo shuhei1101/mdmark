@@ -2583,6 +2583,46 @@ files:
     visibility: internal
     description: '長い文字・切れ目の無い英数字・短い文字を持つ map の図の Markdown を種類ごとに作り、折り返した文字のモックの見本を変える際に参照する。'
     tags: [topic:モック, topic:図, tool:javascript]
+  - path: components/map-round-trip/index.html
+    visibility: internal
+    description: '部品『mapの構成図』のモック: 往復の線を 1 本にまとめる案と 2 本のまま引く案を図の向きとデータの量ごとに並べ、往復の線の示し方を決める際に参照する。'
+    tags: [topic:モック, topic:図, topic:線]
+  - path: components/map-mermaid-shapes/index.html
+    visibility: internal
+    description: '部品『mapの構成図』のモック: Mermaid の形状 53 種類を再現したノードを、枠線の濃さ・角の丸さ・分岐・人・名前の表示の案ごとに並べ、形状の見せ方を決める際に参照する。'
+    tags: [topic:モック, topic:図, topic:ノード]
+  - path: refs/1165/index.md
+    visibility: internal
+    description: '往復の線とノードの形状のモックへのリンクを場面ごとに並べ、モックを開く際に参照する。'
+    tags: [topic:モック, topic:図, topic:線]
+  - path: refs/1165/assets/scene.js
+    visibility: internal
+    description: 'URL のクエリから場面を決め、操作列のリンクと図を描く要素を作る共通の処理を持ち、往復の線とノードの形状のモックの場面を増やす際に参照する。'
+    tags: [topic:モック, topic:図, tool:javascript]
+  - path: refs/1165/assets/scene.css
+    visibility: internal
+    description: '往復の線とノードの形状のモックで共通のカタログの並びを持ち、モックの余白と見出しの外観を変える際に参照する。'
+    tags: [topic:モック, tool:css]
+  - path: refs/1165/assets/samples.js
+    visibility: internal
+    description: '往復の線を持つ構成図の Mermaid を案とデータの量ごとに作り、修正後の並びの座標を持ち、往復の線のモックの見本を変える際に参照する。'
+    tags: [topic:モック, topic:図, topic:線, tool:javascript]
+  - path: refs/1165/assets/shapes.js
+    visibility: internal
+    description: 'Mermaid の形状ごとの輪郭・中の線・大きさ・余白を持ち、形状の描き方を変える際に参照する。'
+    tags: [topic:モック, topic:図, topic:ノード, tool:javascript]
+  - path: refs/1165/assets/node-shapes.js
+    visibility: internal
+    description: '配布物の mount で描いたノードに形状の輪郭を重ね、線の端を輪郭に合わせ、形状のモックの場面を増やす際に参照する。'
+    tags: [topic:モック, topic:図, topic:ノード, tool:javascript]
+  - path: refs/1165/assets/node-shapes.css
+    visibility: internal
+    description: '形状の輪郭の面・枠線・選択の線と、名前を表示しない形状の名前の規則を持ち、形状のモックの外観を変える際に参照する。'
+    tags: [topic:モック, topic:図, topic:ノード, tool:css]
+  - path: refs/1165/assets/round-trip.js
+    visibility: internal
+    description: '配布物の mount で往復の線の案を場面ごとに描き、往復の線のモックの表示を変える際に参照する。'
+    tags: [topic:モック, topic:図, topic:線, tool:javascript]
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166
   reviewed: []

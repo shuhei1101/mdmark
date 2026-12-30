@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport: スマホ幅で等倍に表示する -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>map-round-trip（map の往復の線） | mdmark のモック</title>
+  <!-- 配布物の CSS（ライブラリ本体） -->
+  <link rel="stylesheet" href="../../../../dist/index.css">
+  <!-- 利用側のページの外観とモック専用の操作列（#287 で共有するアセット） -->
+  <link rel="stylesheet" href="../../refs/287/assets/scene.css">
+  <!-- カタログの並び（#1165 で共有するアセット） -->
+  <link rel="stylesheet" href="../../refs/1165/assets/scene.css">
+  <!-- 配布物の mount で図を描く -->
+  <script type="module" src="../../refs/1165/assets/round-trip.js"></script>
+</head>
+<body class="mdmark-theme-light">
+  <!-- モック専用の操作列: 案・同じ向きの線・種類が異なる線・データの量・配色の切り替え。行き先の URL と今の値の aria-current は scene.js が付ける -->
+  <div class="mock-bar" data-mock-bar>
+    <div class="mock-bar-group" role="group" aria-label="案">
+      <a class="mock-bar-item" data-scene-key="plan" data-scene-value="now">今の表示</a>
+      <a class="mock-bar-item" data-scene-key="plan" data-scene-value="a">案 A 1 本にまとめる</a>
+      <a class="mock-bar-item" data-scene-key="plan" data-scene-value="b">案 B 2 本のまま</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="案 A の同じ向きの線">
+      <a class="mock-bar-item" data-scene-key="same" data-scene-value="merge">同じ向きの線もまとめる</a>
+      <a class="mock-bar-item" data-scene-key="same" data-scene-value="split">同じ向きの線は分ける</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="種類が異なる往復の線">
+      <a class="mock-bar-item" data-scene-key="kinds" data-scene-value="keep">外観が異なる線は分ける</a>
+      <a class="mock-bar-item" data-scene-key="kinds" data-scene-value="symbol">記号が異なる線は分ける</a>
+      <a class="mock-bar-item" data-scene-key="kinds" data-scene-value="merge">種類が異なる線もまとめる</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="データの量">
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="normal">通常</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="long">長い</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="mixed">長い・短い</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="many">多い</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="over">上限を超える</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="empty">空</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="kinds">線の種類が異なる</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="配色">
+      <a class="mock-bar-item" data-scene-key="scheme" data-scene-value="light">明るい配色</a>
+      <a class="mock-bar-item" data-scene-key="scheme" data-scene-value="dark">ダーク</a>
+    </div>
+  </div>
+  <nav class="crumbs" aria-label="パンくずリスト">
+    <a href="../index.md">components</a> / map-round-trip
+  </nav>
+  <main class="mock-catalog mdmark" id="catalog"><h1>map-round-trip</h1></main>
+</body>
+</html>

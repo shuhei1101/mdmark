@@ -53,7 +53,8 @@ const itemRow = ({
   hasChildren: boolean;
 }): string => {
   const toggle = `<span class="mdmark-map-list-toggle" aria-hidden="true">${hasChildren ? iconSvg("chevron-down") : ""}</span>`;
-  const badge = item.change === undefined ? "" : mapChangeBadge(item.change);
+  const badge =
+    item.change === undefined ? "" : mapChangeBadge({ change: item.change });
   const kind =
     item.kind === undefined
       ? ""

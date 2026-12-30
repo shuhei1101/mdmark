@@ -580,6 +580,21 @@ test("test_apply_wire_shifts_when_inside_edge", async () => {
   expect(orthogonal(points)).toBe(true);
 });
 
+// 端が自動配置の経路と同じ辺に留まる線は、辺を記録しない（正常系。記録すると経路を引き直し、離した位置からずれる）
+test("test_apply_wire_shifts_when_same_sides", async () => {
+  // 準備
+  const { applyWireShifts } = await loadDrag();
+  // 実行: 縦の区間を C の左右の端の内側で右へ 20px
+  const { attachments } = applyWireShifts({
+    layout: lLayout(),
+    state: {
+      wireShifts: { "A->C": [{ segment: 1, offset: 20, count: 3 }] },
+    },
+  });
+  // 検証
+  expect(attachments["A->C"]).toEqual({});
+});
+
 // 越えた側の辺へ回り込む（正常系）
 test("test_apply_wire_shifts_when_beyond_edge", async () => {
   // 準備

@@ -236,3 +236,118 @@ export const GroupTitleWidths: Story = {
     source: "group-title-widths",
   },
 };
+
+export const NodeShapes: Story = {
+  name: "NodeShapes",
+  parameters: { server: { id: "map-flow" } },
+  args: { source: "shapes" },
+};
+
+export const NodeShapesLongName: Story = {
+  name: "NodeShapesLongName",
+  parameters: { server: { id: "map-flow" } },
+  args: { source: "shapes-long" },
+};
+
+export const DecisionWithKind: Story = {
+  name: "DecisionWithKind",
+  parameters: { server: { id: "map-flow" } },
+  args: { source: "decision-kind" },
+};
+
+export const PersonNode: Story = {
+  name: "PersonNode",
+  parameters: { server: { id: "map-flow" } },
+  args: { source: "person" },
+};
+
+export const UnnamedShapes: Story = {
+  name: "UnnamedShapes",
+  parameters: { server: { id: "map-flow" } },
+  args: {
+    source: "unnamed",
+    notes: '{"sm_circ": "受け付けた時点", "fork": "並行して進める"}',
+  },
+};
+
+export const ShapeSelected: Story = {
+  name: "ShapeSelected",
+  parameters: { server: { id: "map-flow" } },
+  args: {
+    source: "shape-marks",
+    selected: '["begin", "check", "done", "buyer"]',
+  },
+};
+
+export const ShapeChangesAndNotes: Story = {
+  name: "ShapeChangesAndNotes",
+  parameters: { server: { id: "map-flow" } },
+  args: {
+    source: "shape-marks",
+    notes:
+      '{"check": "担当者が確認する", "done": "控えを送る", "buyer": "会員を含む", "save": "台帳へ保存する"}',
+    changes:
+      '{"begin": "added", "check": "changed", "done": "removed", "buyer": "added", "save": "changed"}',
+  },
+};
+
+export const CyclicLayout: Story = {
+  name: "CyclicLayout",
+  parameters: { server: { id: "map-flow" } },
+  args: { source: "cyclic" },
+};
+
+export const RoundTripWires: Story = {
+  name: "RoundTripWires",
+  parameters: { server: { id: "map-flow" } },
+  args: {
+    source: "round-trip",
+    notes: '{"api->app": "受け付けられなかった場合は理由を返却する"}',
+  },
+};
+
+export const RoundTripVertical: Story = {
+  name: "RoundTripVertical",
+  parameters: { server: { id: "map-flow" } },
+  args: { source: "round-trip-vertical" },
+};
+
+export const RoundTripLabels: Story = {
+  name: "RoundTripLabels",
+  parameters: { server: { id: "map-flow" } },
+  args: { source: "round-trip-labels" },
+};
+
+export const RoundTripSeparate: Story = {
+  name: "RoundTripSeparate",
+  parameters: { server: { id: "map-flow" } },
+  args: { source: "round-trip-separate" },
+};
+
+export const RoundTripFocused: Story = {
+  name: "RoundTripFocused",
+  parameters: { server: { id: "map-flow" } },
+  args: {
+    source: "round-trip",
+    focus: '{"nodes": ["app", "api"], "wires": ["app->api"]}',
+  },
+};
+
+export const RoundTripCollapsed: Story = {
+  name: "RoundTripCollapsed",
+  parameters: { server: { id: "map-flow" } },
+  args: {
+    source: "round-trip-collapsed",
+    collapsed: '["back"]',
+    notes: '{"api->app": "受付番号を返却する"}',
+  },
+};
+
+export const RoundTripLabelInTooltip: Story = {
+  name: "RoundTripLabelInTooltip",
+  parameters: { server: { id: "map-flow" } },
+  args: {
+    source: "round-trip-unplaced",
+    notes: '{"q->p": "座標は図の左上から数える"}',
+  },
+};

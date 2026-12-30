@@ -617,6 +617,7 @@ notes:
       check --> store
       urgent --> done
       done --> notice
+      start --> done
     ```
   図のソース（2）: |-
     ```text
@@ -651,6 +652,7 @@ notes:
   修正前の計測: |-
     修正前の配布物の Chromium と WebKit で、画面幅 1600px と 390px のどちらも、次の割合になる。
     値は、ボタンの中でポインターを受ける面積の割合（Chromium）。
+    `stateDiagram-v2` は、図のソースに `start --> done` が無い図の値。
 
     <!-- table: {"kind": "data"} -->
 

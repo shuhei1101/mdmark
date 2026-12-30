@@ -44,6 +44,7 @@ import {
   parseFlowchart,
 } from "./flowchart.ts";
 import {
+  type FlowchartRules,
   LABEL_METRICS,
   layoutMap,
   leafHeight,
@@ -51,6 +52,7 @@ import {
   type MapLayout,
   type MapOverride,
   type MeasureText,
+  type PlacedWire,
   separateWires,
   spreadWireEnds,
 } from "./layout.ts";
@@ -64,7 +66,10 @@ import {
   renderMapFlow,
   renderMapPackets,
   selectableName,
+  wireLookOf,
 } from "./map.part.ts";
+import { attachToOutlines } from "./node-outline.ts";
+import { drawnWireOf } from "./round-trip.ts";
 import type { MapArgs, MapKind, MapLine } from "./spec.ts";
 import {
   applyMapSpec,
@@ -380,6 +385,88 @@ const withTitleMarks = ({
   return merged;
 };
 
+/** ノードの ID ごとの、説明のマーカーと変更のバッジ（どちらも無いノードは入れない） */
+export const nodeMarksOf = ({
+  chart,
+  changes,
+  notes,
+  annotations,
+  hints,
+}: {
+  chart: Flowchart;
+  changes: Record<string, MapChange>;
+  notes: Record<string, string>;
+  annotations: Record<string, readonly unknown[]>;
+  /** 説明のマーカーを出すか */
+  hints: boolean;
+}): FlowchartRules["marks"] =>
+  Object.fromEntries(
+    chart.nodes.flatMap(({ id }) => {
+      const info =
+        hints &&
+        ((notes[id] ?? "") !== "" || (annotations[id]?.length ?? 0) > 0);
+      const badge = changes[id] !== undefined;
+      return info || badge ? [[id, { info, badge }] as const] : [];
+    }),
+  );
+
+/** 構成図（`flowchart`）の、形状と往復の線の決まり。拡張を持つほかの種類の図は undefined */
+const flowchartRulesOf = ({
+  extension,
+  chart,
+  data,
+  contents,
+  shown,
+}: {
+  extension: MapFlowExtension | undefined;
+  chart: Flowchart;
+  data: MapData;
+  /** 描いて測った、ノードの ID ごとの文字の範囲（測るたびに書き換える） */
+  contents: FlowchartRules["contents"];
+  shown: Parameters<typeof wireLookOf>[0] &
+    Omit<Parameters<typeof nodeMarksOf>[0], "chart">;
+}): FlowchartRules | undefined =>
+  extension === undefined
+    ? {
+        contents,
+        marks: nodeMarksOf({ chart, ...shown }),
+        lookOf: wireLookOf(shown),
+        apart: new Set(
+          Object.entries(data.layout)
+            .filter(
+              ([, { ends, via }]) => ends !== undefined || via !== undefined,
+            )
+            .map(([id]) => id),
+        ),
+      }
+    : undefined;
+
+/** 線の端を、両端のノードの形状の輪郭につないだ線 */
+export const attachedWires = ({
+  layout,
+  wires,
+}: {
+  layout: MapLayout;
+  wires: PlacedWire[];
+}): PlacedWire[] => {
+  const outlines = new Map(
+    layout.nodes.flatMap(({ id, x, y, w, h, outline }) =>
+      outline === undefined
+        ? []
+        : [[id, { shape: outline.shape, x, y, w, h }] as const],
+    ),
+  );
+  if (outlines.size === 0) return wires;
+  return wires.map((wire) => ({
+    ...wire,
+    points: attachToOutlines({
+      points: wire.points,
+      from: outlines.get(wire.from),
+      to: outlines.get(wire.to),
+    }),
+  }));
+};
+
 /** 拡張の上書きに、種類の形状が pill のノードの左の余白を重ねる */
 const withPaddings = ({
   paddings,
@@ -521,6 +608,36 @@ const contentOverflow = (element: HTMLElement): number => {
   return bottom - top + frame - element.offsetHeight;
 };
 
+/** ノードの種類の行・画像・名前・補足 */
+const CONTENT_SELECTOR =
+  ".mdmark-diagram-node-kind, .mdmark-diagram-node-img, .mdmark-diagram-node-name, .mdmark-diagram-node-sub";
+
+/** 描いた種類の行と名前（と画像）の文字の範囲の大きさ（px。配置の座標の単位。描いていなければ `undefined`） */
+const drawnContentOf = (
+  element: HTMLElement,
+): { w: number; h: number } | undefined => {
+  const children = inFlowChildren(element).filter((child) =>
+    child.matches(CONTENT_SELECTOR),
+  );
+  const first = children[0];
+  const last = children.at(-1);
+  if (!first || !last || element.offsetHeight === 0) return undefined;
+  const scale = element.getBoundingClientRect().height / element.offsetHeight;
+  const widthOf = (child: Element): number => {
+    if (child.childNodes.length === 0)
+      return child.getBoundingClientRect().width;
+    const range = document.createRange();
+    range.selectNodeContents(child);
+    return range.getBoundingClientRect().width;
+  };
+  const height =
+    last.getBoundingClientRect().bottom - first.getBoundingClientRect().top;
+  return {
+    w: Math.ceil(Math.max(...children.map(widthOf)) / scale),
+    h: Math.ceil(height / scale),
+  };
+};
+
 /** 描いた名前の行の数（名前の要素が無ければ 0） */
 const drawnNameLines = (element: HTMLElement): number =>
   drawnTextLines({ element, selector: ".mdmark-diagram-node-name" });
@@ -529,8 +646,8 @@ const drawnNameLines = (element: HTMLElement): number =>
 const drawnTitleLines = (element: HTMLElement): number =>
   drawnTextLines({ element, selector: ".map-group-title" });
 
-/** タイトルの行の数を配置に合わせるための、計測と再配置の回数の上限（見積もりとの違いと、折り返して幅が狭くなった後の行の数の増加の 2 回に、1 回の余裕を加えた値） */
-const TITLE_MEASURE_LIMIT = 3;
+/** タイトルの行の数か、輪郭で描くノードの文字の範囲を配置に合わせるための、計測と再配置の回数の上限（見積もりとの違いと、折り返して幅が狭くなった後の行の数の増加の 2 回に、1 回の余裕を加えた値） */
+const MEASURE_LIMIT = 3;
 
 /** 要素の中の文字の描いた行の数（文字の要素が無ければ 0） */
 export const drawnTextLines = ({
@@ -748,8 +865,14 @@ const resetDisabled = (state: MapState): boolean =>
   Object.keys(state.wireShifts).length === 0 &&
   Object.keys(state.groupSizes).length === 0;
 
+/** 往復の線をまとめた線の ID ごとの、データの印を流す向き */
+type WireFlows = Map<string, "forward" | "backward" | "both">;
+
+/** 外から強調するノードと線（`flows` に無い線は、線の全ての向きに印を流す） */
+type FlowFocus = { nodes: string[]; wires: string[]; flows?: WireFlows };
+
 /** 選ぶ・強調するときに残すノードと線 */
-type Kept = { nodes: Set<string>; wires: Set<string> };
+type Kept = { nodes: Set<string>; wires: Set<string>; flows?: WireFlows };
 
 /** 線を指している間はその線を、次に選択、次に外からの強調を残す */
 const keptOf = ({
@@ -762,7 +885,7 @@ const keptOf = ({
   layout: MapLayout;
   hovered: string | undefined;
   selected: Set<string>;
-  focus: { nodes: string[]; wires: string[] } | undefined;
+  focus: FlowFocus | undefined;
   selectionOf: MapFlowExtension["selectionOf"];
 }): Kept | undefined => {
   const pointed = layout.wires.find((wire) => wire.id === hovered);
@@ -775,7 +898,11 @@ const keptOf = ({
     return selectionOf?.(selected) ?? selectedKept({ layout, selected });
   return focus === undefined
     ? undefined
-    : { nodes: new Set(focus.nodes), wires: new Set(focus.wires) };
+    : {
+        nodes: new Set(focus.nodes),
+        wires: new Set(focus.wires),
+        ...(focus.flows === undefined ? {} : { flows: focus.flows }),
+      };
 };
 
 /** 選んだノードと、そのノードの線（1 つなら出入りする線、2 つ以上なら選んだノードどうしの線） */
@@ -999,14 +1126,97 @@ const focusOf = ({
   target,
 }: {
   layout: MapLayout;
+  target: FlowFocus;
+}): FlowFocus =>
+  target.wires.length > 0
+    ? target
+    : {
+        nodes: target.nodes,
+        wires: wiresBetween({ layout, nodes: target.nodes }),
+      };
+
+/** シーケンス図の再生で強調する、送り手から受け手への線。往復の線をまとめた線は、送り手からの向きにだけ印を流す */
+const messageFocusOf = ({
+  layout,
+  target,
+}: {
+  layout: MapLayout;
   target: { nodes: string[]; wires: string[] };
-}): { nodes: string[]; wires: string[] } => ({
-  nodes: target.nodes,
-  wires:
-    target.wires.length > 0
-      ? target.wires
-      : wiresBetween({ layout, nodes: target.nodes }),
-});
+}): FlowFocus => {
+  const focus = focusOf({ layout, target });
+  const [sender] = target.nodes;
+  const flows: WireFlows = new Map(
+    layout.wires
+      .filter((wire) => isPaired(wire) && focus.wires.includes(wire.id))
+      .map((wire) => [wire.id, wire.from === sender ? "forward" : "backward"]),
+  );
+  return { ...focus, flows };
+};
+
+/** 両方の向きの線を 1 本にまとめた線か */
+const isPaired = (wire: PlacedWire): boolean =>
+  wire.roundTrip !== undefined ||
+  (wire.merged !== undefined && wire.both === true);
+
+/** 往復の線をまとめた線に流す、向きごとのデータの印。補足の packet は、その向きの元の線のうち、始めに指定した線のものを使用する */
+export const roundTripPackets = ({
+  wire,
+  flow,
+  layout,
+}: {
+  wire: PlacedWire;
+  flow: "forward" | "backward" | "both";
+  layout: MapData["layout"];
+}): MapPacketMark[] =>
+  (["forward", "backward"] as const)
+    .filter((direction) => flow === "both" || flow === direction)
+    .map((direction) => {
+      const packet = (wire.roundTrip?.members ?? [])
+        .filter(
+          ({ from, both }) =>
+            both || (from === wire.from) === (direction === "forward"),
+        )
+        .map(({ id }) => layout[id]?.packet)
+        .find((item) => item !== undefined);
+      // 色の「元」と「先」は、元の線の向きで指定する
+      const swapped: Record<string, string> = {
+        source: "target",
+        target: "source",
+      };
+      const color = packet?.color;
+      return {
+        wire: wire.id,
+        direction,
+        color:
+          direction === "forward" || color === undefined
+            ? color
+            : (swapped[color] ?? color),
+        shape: packet?.shape,
+        fill: packet?.fill,
+      };
+    });
+
+/** 描いた線 1 本に流すデータの印 */
+const wirePackets = ({
+  wire,
+  flow,
+  layout,
+  ownDirection,
+}: {
+  wire: PlacedWire;
+  /** 両方の向きをまとめた線に流す向き */
+  flow: "forward" | "backward" | "both";
+  layout: MapData["layout"];
+  /** 図の種類が決める、片方の向きの線に流す向き（省くと元から先） */
+  ownDirection: MapFlowExtension["packetDirection"];
+}): MapPacketMark[] => {
+  if (wire.roundTrip !== undefined)
+    return roundTripPackets({ wire, flow, layout });
+  const { color, shape, fill } = layout[wire.id]?.packet ?? {};
+  const own = wire.both ? "both" : (ownDirection?.(wire.id) ?? "forward");
+  const direction = isPaired(wire) ? flow : own;
+  return [{ wire: wire.id, direction, color, shape, fill }];
+};
 
 /** 閉じたグループの中のノードを最も外の閉じたグループに、描いていない線を両端を同じく付け替えた描いた線にする */
 const visibleTargetOf = ({
@@ -1015,7 +1225,7 @@ const visibleTargetOf = ({
 }: {
   context: { chart: Flowchart; layout: MapLayout; collapsed: string[] };
   target: { nodes: string[]; wires: string[] };
-}): { nodes: string[]; wires: string[] } => {
+}): FlowFocus => {
   const { chart, layout } = context;
   const closed = new Set(context.collapsed);
   const visible = (id: string): string => {
@@ -1027,18 +1237,44 @@ const visibleTargetOf = ({
       if (closed.has(at)) shown = at;
     return shown;
   };
-  const drawn = new Set(layout.wires.map((wire) => wire.id));
+  const flows: WireFlows = new Map();
+  const pairedIds = new Set(layout.wires.filter(isPaired).map(({ id }) => id));
+  /** 向きを足して、描いた線の ID を返却する */
+  const drawnBy = ({
+    wire,
+    direction,
+  }: {
+    wire: string;
+    direction: "forward" | "backward" | "both";
+  }): string => {
+    const known = flows.get(wire);
+    if (pairedIds.has(wire))
+      flows.set(
+        wire,
+        known === undefined || known === direction ? direction : "both",
+      );
+    return wire;
+  };
   const wires = target.wires.flatMap((id) => {
-    if (drawn.has(id)) return [id];
+    const drawn = drawnWireOf({ wires: layout.wires, edgeId: id });
+    if (drawn) return [drawnBy(drawn)];
     const edge = chart.edges.find((item) => item.id === id);
     if (!edge) return [];
     const from = visible(edge.from);
     const to = visible(edge.to);
-    return layout.wires
-      .filter((wire) => wire.from === from && wire.to === to)
-      .map((wire) => wire.id);
+    return layout.wires.flatMap((wire) => {
+      const forward = wire.from === from && wire.to === to;
+      const backward = isPaired(wire) && wire.from === to && wire.to === from;
+      if (!forward && !backward) return [];
+      const direction = edge.both ? "both" : forward ? "forward" : "backward";
+      return [drawnBy({ wire: wire.id, direction })];
+    });
   });
-  return { nodes: [...new Set(target.nodes.map(visible))], wires };
+  return {
+    nodes: [...new Set(target.nodes.map(visible))],
+    wires: [...new Set(wires)],
+    flows,
+  };
 };
 
 /** ノードかグループの、今の図での場所 */
@@ -1184,7 +1420,7 @@ export const attachMapFlow = function* ({
         args: {
           layout: {
             ...layout,
-            wires: applyWireShifts({ layout, state }).wires,
+            wires: drawnWires(),
           },
           kinds,
           lines,
@@ -1193,7 +1429,7 @@ export const attachMapFlow = function* ({
           styles,
           packetStyle: config.map.packets,
         },
-        marks: packetsOf(kept?.wires ?? []),
+        marks: packetsOf(kept),
       });
     const reset = figure.querySelector<HTMLButtonElement>(
       '[data-tool="reset"]',
@@ -1202,7 +1438,7 @@ export const attachMapFlow = function* ({
     extension?.afterRender?.({
       figure,
       // 読者が動かした線の区間を適用した、描いた図と同じ配置を渡す
-      layout: { ...layout, wires: applyWireShifts({ layout, state }).wires },
+      layout: { ...layout, wires: drawnWires() },
       view: {
         selected,
         step: currentStep,
@@ -1211,7 +1447,7 @@ export const attachMapFlow = function* ({
   };
   /** 描いたノードと閉じたグループの中身とグループのタイトルを測り、見積もりと違うものを測った大きさにして配置し直す処理。タイトルの行の数が配置と一致するまで、上限の回数まで繰り返す */
   const measureSteps = function* (): LayoutSteps<void> {
-    for (let count = 0; count < TITLE_MEASURE_LIMIT; count += 1) {
+    for (let count = 0; count < MEASURE_LIMIT; count += 1) {
       yield "read";
       const nodesChanged = measureNodes();
       const titlesChanged = measureTitles();
@@ -1221,6 +1457,24 @@ export const attachMapFlow = function* ({
       yield* refreshSteps();
       if (!titlesChanged && !extensionChanged) return;
     }
+  };
+  /** 輪郭で描くノードの、描いた文字の範囲を記録する。配置に使用した範囲と違えば `true` を返却する */
+  const measureContent = ({
+    id,
+    element,
+  }: {
+    id: string;
+    element: HTMLElement;
+  }): boolean => {
+    const drawn = drawnContentOf(element);
+    const known = contents[id];
+    const count = contentCounts.get(id) ?? 0;
+    // 利用側の CSS で、文字の範囲がノードの大きさで変わる場合も、計測と再配置を繰り返さない
+    if (drawn === undefined || count >= MEASURE_LIMIT) return false;
+    if (known?.w === drawn.w && known.h === drawn.h) return false;
+    contents[id] = drawn;
+    contentCounts.set(id, count + 1);
+    return true;
   };
   /** 描いたノードと閉じたグループの中身を測り、見積もりより大きいものを記録する。大きいものがあれば `true` を返却する */
   const measureNodes = (): boolean => {
@@ -1236,6 +1490,10 @@ export const attachMapFlow = function* ({
         `.mdmark-diagram-node[${attribute}="${CSS.escape(item.id)}"]`,
       );
       if (!element) continue;
+      if (element.classList.contains("has-outline")) {
+        changed = measureContent({ id: item.id, element }) || changed;
+        continue;
+      }
       // 名前の行の高さを拡張が決めるノードは、名前の行の数で高さを広げない
       const height = measuredHeight({
         element,
@@ -1273,6 +1531,9 @@ export const attachMapFlow = function* ({
   /** 測った大きさとタイトルの行の数を捨てる */
   const forgetMeasured = () => {
     for (const id of Object.keys(sizes)) Reflect.deleteProperty(sizes, id);
+    for (const id of Object.keys(contents))
+      Reflect.deleteProperty(contents, id);
+    contentCounts.clear();
     forgetTitles();
   };
   /** 測ったタイトルの行の数と、拡張が測った結果を捨てる */
@@ -1360,6 +1621,26 @@ export const attachMapFlow = function* ({
     annotations,
     hints: config.features["hints"] === true,
   });
+  const contents: FlowchartRules["contents"] = {};
+  /** ノードの ID ごとの、文字の範囲を測り直した回数 */
+  const contentCounts = new Map<string, number>();
+  // 形状と往復の線の決まりは、拡張を持たない構成図（`flowchart`）だけに適用する
+  const flowchartRules = flowchartRulesOf({
+    extension,
+    chart,
+    data,
+    contents,
+    shown: {
+      lines,
+      wireLines,
+      colors,
+      styles,
+      changes,
+      notes,
+      annotations,
+      hints: config.features["hints"] === true,
+    },
+  });
   yield "read";
   const measurers = {
     name: textMeasurerOf({
@@ -1372,7 +1653,7 @@ export const attachMapFlow = function* ({
   const { measureText } = measurers.name;
   const { measureText: measureLabel } = measurers.label;
   const paddings = pillPaddings({ chart, kinds });
-  let focus: { nodes: string[]; wires: string[] } | undefined;
+  let focus: FlowFocus | undefined;
   /** 指している線の ID */
   let hovered: string | undefined;
   /** 状態から自動配置し、拡張があれば線を引き直し、同じ区間の線を並べる */
@@ -1408,6 +1689,7 @@ export const attachMapFlow = function* ({
         nodeFit: config.map.node_fit,
         spread,
         labelGap: extension?.labelGap,
+        flowchart: flowchartRules,
         measureText,
       },
     });
@@ -1433,6 +1715,9 @@ export const attachMapFlow = function* ({
     return first.crowded > 0 ? placeOnce(first.crowded).layout : first.layout;
   };
   let layout: MapLayout = place();
+  /** 読者が動かした線の区間を適用し、端を形状の輪郭につないだ、描く線 */
+  const drawnWires = (): PlacedWire[] =>
+    attachedWires({ layout, wires: applyWireShifts({ layout, state }).wires });
   /** 帯で今出している手順の番号 */
   let currentStep: number | undefined;
   const frameId = frameIdOf({ index, modal: modal !== undefined });
@@ -1452,8 +1737,7 @@ export const attachMapFlow = function* ({
   ];
   const terms = termsOf(range);
   const body = () => {
-    const applied = applyWireShifts({ layout, state });
-    const shown = { ...layout, wires: applied.wires };
+    const shown = { ...layout, wires: drawnWires() };
     const packets: MapPacketMark[] = [];
     const part = (extension?.render ?? renderMapFlow)({
       layout: shown,
@@ -1602,23 +1886,17 @@ export const attachMapFlow = function* ({
     measure();
   });
   /** 線の上に流すデータの印（補足の layout の packet の色と形状。両向きの線は両方へ） */
-  const packetsOf = (wires: Iterable<string>): MapPacketMark[] =>
-    [...wires].flatMap((id) => {
-      const wire = layout.wires.find((item) => item.id === id);
-      if (!wire) return [];
-      const packet = data.layout[id]?.packet;
-      return [
-        {
-          wire: id,
-          direction: wire.both
-            ? "both"
-            : (extension?.packetDirection?.(id) ?? "forward"),
-          color: packet?.color,
-          shape: packet?.shape,
-          fill: packet?.fill,
-        },
-      ];
-    });
+  const packetsOf = (kept: Kept | undefined): MapPacketMark[] =>
+    layout.wires
+      .filter(({ id }) => kept?.wires.has(id) === true)
+      .flatMap((wire) =>
+        wirePackets({
+          wire,
+          flow: kept?.flows?.get(wire.id) ?? "both",
+          layout: data.layout,
+          ownDirection: extension?.packetDirection,
+        }),
+      );
   /** 選択だけを変える（配置し直さない） */
   const changeSelection = (selected: string[]) => {
     state = { ...state, selected };
@@ -2039,7 +2317,7 @@ export const attachMapFlow = function* ({
     locate: (id) => placeOfItem({ chart, layout, id }),
     focus: (target) => {
       band?.stop();
-      focus = focusOf({ layout, target });
+      focus = messageFocusOf({ layout, target });
       emphasize();
     },
     clearFocus: () => {

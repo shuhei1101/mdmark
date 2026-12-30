@@ -127,18 +127,27 @@ import {
   erToFlowchart,
   parseErDiagram,
 } from "../src/map/er.ts";
-import { neighborKept, shortestPathKept } from "../src/map/flow-view.ts";
+import {
+  attachedWires,
+  neighborKept,
+  nodeMarksOf,
+  roundTripPackets,
+  shortestPathKept,
+} from "../src/map/flow-view.ts";
 import { type Flowchart, parseFlowchart } from "../src/map/flowchart.ts";
 import { lucideIconOf } from "../src/map/icon-names.ts";
 import {
   estimateTextWidth,
+  type FlowchartRules,
   LABEL_METRICS,
   layoutMap,
   MAP_LAYOUT,
   type MapLayout,
   type MapOverride,
   separateWires,
+  splitLines,
   spreadWireEnds,
+  textWidth,
 } from "../src/map/layout.ts";
 import { type MapListItem, renderMapList } from "../src/map/list.part.ts";
 import { flowListItems, sequenceListItems } from "../src/map/list.ts";
@@ -158,9 +167,15 @@ import {
   renderMapStateDiagram,
   rewireMapArchitecture,
   rewireMapEr,
+  wireLookOf,
 } from "../src/map/map.part.ts";
 import { mindmapItemOf, parseMindmap } from "../src/map/mindmap.ts";
 import { layoutMindmap } from "../src/map/mindmap-layout.ts";
+import {
+  isUnnamedShape,
+  MERMAID_SHAPES,
+  type MermaidShape,
+} from "../src/map/node-outline.ts";
 import {
   DEFAULT_PACKET_STYLE,
   PACKET_FILLS,
@@ -1731,7 +1746,7 @@ const MAP_FLOW_ICONS_SHAPES = `flowchart LR
   A --> E
   E --> F`;
 
-/** 構成図の DecisionNode: 分岐のノードと、30 文字を超える名前の分岐のノードを通常のノードと並べた（モック `docs/mock/components/map-node-shapes/` の「分岐のノードの見せ方（#910）」の案 A2） */
+/** 構成図の DecisionNode: 分岐のノードと、30 文字を超える名前の分岐のノードを通常のノードと並べた */
 const MAP_FLOW_DECISION = `flowchart LR
   a[問い合わせを受け取る] --> b{保存先を持つか}
   b -->|持つ| c[保存する]
@@ -2331,6 +2346,102 @@ const MAP_FLOW_TITLE_WIDTHS = `flowchart LR
   end
 `;
 
+/** 形状の名前と、その形状のノードの記載 */
+const shapeNode = ({
+  shape,
+  label,
+}: {
+  shape: MermaidShape;
+  label: string;
+}): string =>
+  `${shape.replaceAll("-", "_")}@{ shape: ${shape}, label: "${label}" }`;
+
+/** 形状を 7 つずつ線でつないだ構成図 */
+const shapeRows = ({
+  shapes,
+  labelOf,
+}: {
+  shapes: readonly MermaidShape[];
+  labelOf: (shape: MermaidShape) => string;
+}): string =>
+  [
+    "flowchart LR",
+    ...Array.from({ length: Math.ceil(shapes.length / 7) }, (...[, row]) =>
+      shapes
+        .slice(row * 7, row * 7 + 7)
+        .map((shape) => shapeNode({ shape, label: labelOf(shape) }))
+        .join(" --> "),
+    ).map((line) => `  ${line}`),
+  ].join("\n");
+
+/** ノードの形状のストーリーの見本 */
+const MAP_FLOW_SHAPE_SOURCES: Record<string, string> = {
+  shapes: shapeRows({ shapes: MERMAID_SHAPES, labelOf: (shape) => shape }),
+  "shapes-long": shapeRows({
+    shapes: MERMAID_SHAPES.filter((shape) => !isUnnamedShape(shape)),
+    labelOf: () => "申し込みの内容と本人の確認書類を照合する担当者",
+  }),
+  "decision-kind": `flowchart TD
+  start([判定を始める]) --> stock{在庫はあるか}:::step
+  stock -->|ある| member{過去 1 年以内に購入した会員か}:::step
+  stock -->|無い| wait[入荷を待つ]`,
+  person: `flowchart LR
+  buyer@{ shape: person, label: "購入者" }:::step -->|注文| shop[注文の画面]
+  shop -->|通知| staff@{ shape: person, label: "配送と請求の両方を受け持つ担当者" }`,
+  unnamed: `flowchart LR
+  ${MERMAID_SHAPES.filter(isUnnamedShape)
+    .map((shape) => shapeNode({ shape, label: `${shape} の名前` }))
+    .join(" --> ")}`,
+  "shape-marks": `flowchart LR
+  begin@{ shape: sm-circ, label: "受付の開始" } --> check{承認}
+  check --> done((完了))
+  done --> buyer@{ shape: person, label: "購入者" }
+  buyer --> save[保存]`,
+  cyclic: `flowchart LR
+  s[開始] --> a[受付]
+  subgraph g[処理]
+    b[確認]
+    c[修正]
+  end
+  a --> b
+  b --> c
+  c --> a
+  b --> e[完了]`,
+};
+
+/** 往復の線のストーリーの見本 */
+const MAP_FLOW_ROUND_TRIPS: Record<string, string> = {
+  "round-trip": `flowchart LR
+  app[画面] -->|注文を送信する| api[サーバー]
+  api -->|受付番号を返却する| app
+  api -->|保存する| db[(台帳)]
+  db -->|結果| api`,
+  "round-trip-vertical": `flowchart TD
+  app[画面] -->|注文を送信する| api[サーバー]
+  api -->|受付番号を返却する| app`,
+  "round-trip-labels": `flowchart LR
+  app[画面] -->|注文の内容と届け先と支払いの方法を JSON にまとめて送信する| api[サーバー]
+  api -->|受付番号を返却する| app
+  app -->|取り消しを依頼する| api
+  api -->|取り消しの結果を返却する| app
+  app -->|配送の状況を問い合わせる| api
+  api -->|配送の状況を返却する| app`,
+  "round-trip-separate": `flowchart LR
+  a[画面] -->|依頼| b[サーバー]
+  b -.->|通知| a
+  c[窓口] -->|申し込み| d[審査]
+  d -->|差し戻し| c`,
+  "round-trip-collapsed": `flowchart LR
+  app[画面] -->|注文を送信する| api
+  api -->|受付番号を返却する| app
+  subgraph back[サーバー側]
+    api[受付] --> db[(台帳)]
+  end`,
+  "round-trip-unplaced": `flowchart LR
+  p[読み取る部分] -->|読み取った記法の結果を渡す処理| q[配置する部分]
+  q -->|配置した座標を戻す処理| p`,
+};
+
 /** 構成図のストーリーの見本（`changes` があれば計画した変更の見本、無ければ引数 `source` で選ぶ） */
 const mapFlowStorySource = ({
   source,
@@ -2339,7 +2450,7 @@ const mapFlowStorySource = ({
   source: unknown;
   changes: Record<string, MapChange> | undefined;
 }): string => {
-  if (changes !== undefined) return MAP_FLOW_CHANGES;
+  if (changes !== undefined && source === undefined) return MAP_FLOW_CHANGES;
   const sources: Record<string, string> = {
     long: MAP_FLOW_LONG,
     plain: MAP_FLOW_PLAIN,
@@ -2363,6 +2474,8 @@ const mapFlowStorySource = ({
     "long-title": LONG_TEXT_MAPS.flowchart(LONG_NAME),
     "wire-crosses-title": MAP_FLOW_WIRE_CROSSES_TITLE,
     "group-title-widths": MAP_FLOW_TITLE_WIDTHS,
+    ...MAP_FLOW_SHAPE_SOURCES,
+    ...MAP_FLOW_ROUND_TRIPS,
   };
   return sources[String(source)] ?? MAP_FLOW;
 };
@@ -2880,6 +2993,8 @@ const PLAIN_FLOW_SOURCES = [
   "long-title",
   "wire-crosses-title",
   "group-title-widths",
+  ...Object.keys(MAP_FLOW_SHAPE_SOURCES),
+  ...Object.keys(MAP_FLOW_ROUND_TRIPS),
 ];
 
 /** 構成図のストーリーの説明（見本の補足の説明に、引数の説明を重ねる） */
@@ -2896,6 +3011,68 @@ const mapFlowStoryNotes = ({
   ...jsonObject({ value: args["notes"], is: recordOf(isString) }),
 });
 
+/** 種類の行の高さ（px。文字の大きさ 11px × 行の高さ 1.35） */
+const STORY_KIND_ROW = 15;
+
+/** 構成図のストーリーの、形状と往復の線の決まり。画面では描いて測る文字の範囲を、種類の行を含めて見積もる */
+const mapFlowStoryRules = ({
+  chart,
+  args,
+  overrides,
+  shown,
+}: {
+  chart: Flowchart;
+  args: PartArgs;
+  overrides: Record<string, MapOverride>;
+  shown: Pick<
+    Parameters<typeof renderMapFlow>[0],
+    "lines" | "colors" | "styles" | "changes" | "notes" | "hints"
+  >;
+}): FlowchartRules => {
+  const { padX, padRight, border, nameSize } = LABEL_METRICS;
+  const maxWidth =
+    args["node_fit"] === "width"
+      ? MAP_LAYOUT.maxWidthWide
+      : MAP_LAYOUT.maxWidth;
+  const contents = Object.fromEntries(
+    chart.nodes.map((node) => {
+      const lines = splitLines({
+        text: node.label,
+        width: maxWidth - padX - padRight - border * 2,
+        measure: estimateTextWidth,
+      });
+      const hasKind = storyKindLabel({ chart, id: node.id }) !== undefined;
+      return [
+        node.id,
+        {
+          w: Math.ceil(
+            textWidth({ text: lines.join("\n"), measure: estimateTextWidth }),
+          ),
+          h:
+            Math.ceil(lines.length * nameSize * 1.35) +
+            (hasKind ? STORY_KIND_ROW : 0),
+        },
+      ];
+    }),
+  );
+  return {
+    contents,
+    marks: nodeMarksOf({
+      chart,
+      changes: shown.changes ?? {},
+      notes: shown.notes ?? {},
+      annotations: {},
+      hints: shown.hints !== false,
+    }),
+    lookOf: wireLookOf(shown),
+    apart: new Set(
+      Object.entries(overrides)
+        .filter(([, { ends, via }]) => ends !== undefined || via !== undefined)
+        .map(([id]) => id),
+    ),
+  };
+};
+
 /** 部品『mapの構成図』の 1 つの図の枠 */
 const mapFlowStory = (args: PartArgs): string => {
   const entered =
@@ -2909,12 +3086,22 @@ const mapFlowStory = (args: PartArgs): string => {
   const chart = parseFlowchart(
     mapFlowStorySource({ source: args["source"], changes }),
   );
+  const overrides = mapFlowStoryOverrides(args);
+  const shown = {
+    lines: mapFlowStoryLines(args),
+    notes: mapFlowStoryNotes({ args, data }),
+    colors: mapFlowStoryColors({ data, changes }),
+    changes,
+    styles: mapFlowStoryStyles(chart),
+    hints: hintsOf(args["hints"]),
+  };
   const placed = layoutMap({
     chart,
     view: { collapsed, entered },
     options: {
-      overrides: mapFlowStoryOverrides(args),
+      overrides,
       nodeFit: args["node_fit"] === "width" ? "width" : "height",
+      flowchart: mapFlowStoryRules({ chart, args, overrides, shown }),
       measureText: estimateTextWidth,
     },
   });
@@ -2923,10 +3110,16 @@ const mapFlowStory = (args: PartArgs): string => {
     ...placed,
     wires: separateWires({ ...placed, wires: spreadWireEnds(placed) }).wires,
   };
-  const layout =
-    args["source"] === "route" && args["moved"] === true
-      ? { ...separated, wires: routeAfterDrag(separated) }
-      : separated;
+  const layout = {
+    ...separated,
+    wires: attachedWires({
+      layout: separated,
+      wires:
+        args["source"] === "route" && args["moved"] === true
+          ? routeAfterDrag(separated)
+          : separated.wires,
+    }),
+  };
   const focus = jsonObject({
     value: args["focus"],
     is: objectOf({
@@ -2939,11 +3132,9 @@ const mapFlowStory = (args: PartArgs): string => {
     part: renderMapFlow({
       layout,
       kinds: MAP_CONFIG.kinds,
-      lines: mapFlowStoryLines(args),
-      notes: mapFlowStoryNotes({ args, data }),
+      ...shown,
       terms: jsonObject({ value: args["terms"], is: recordOf(isString) }),
       links: jsonObject({ value: args["links"], is: recordOf(isString) }),
-      hints: hintsOf(args["hints"]),
       collapsed,
       entered,
       selected,
@@ -2958,19 +3149,24 @@ const mapFlowStory = (args: PartArgs): string => {
             )
             .map((wire) => wire.id)
         : (focus?.wires ?? [])
-      ).map((wire) => ({
-        wire,
-        direction: "forward" as const,
-        color: data.layout[wire]?.packet?.color,
-        shape: data.layout[wire]?.packet?.shape,
-        fill: data.layout[wire]?.packet?.fill,
-      })),
+      ).flatMap((id) => {
+        const wire = layout.wires.find((item) => item.id === id);
+        if (wire?.roundTrip !== undefined)
+          return roundTripPackets({ wire, flow: "both", layout: data.layout });
+        const packet = data.layout[id]?.packet;
+        return [
+          {
+            wire: id,
+            direction: "forward" as const,
+            color: packet?.color,
+            shape: packet?.shape,
+            fill: packet?.fill,
+          },
+        ];
+      }),
       packetStyle: mapFlowStoryPacketStyle(args),
-      colors: mapFlowStoryColors({ data, changes }),
       dragging: undefined,
       id: "story-map",
-      changes,
-      styles: mapFlowStoryStyles(chart),
     }),
     frame: {
       width: layout.width,
@@ -2981,7 +3177,7 @@ const mapFlowStory = (args: PartArgs): string => {
   return finishFlowStory({ args, html });
 };
 
-/** アイコンと分岐の見本は、開いたときの見え方にする（アイコンの形状・記載の警告。読み込めない画像は、図の操作が削除した後の名前だけ） */
+/** アイコンの見本は、開いたときの見え方にする（アイコンの形状・記載の警告。読み込めない画像は、図の操作が削除した後の名前だけ） */
 const finishFlowStory = ({
   args,
   html,
@@ -2989,7 +3185,6 @@ const finishFlowStory = ({
   args: PartArgs;
   html: string;
 }): string => {
-  if (args["source"] === "decision") return fillStoryMapIcons(html);
   if (args["source"] !== "icons-shapes") return html;
   const broken = new RegExp(
     `<img class="mdmark-diagram-node-img" src="${STORY_BROKEN_NODE_IMAGE}"[^>]*>`,
@@ -3076,8 +3271,13 @@ const mapFlowStoryPacketStyle = (args: PartArgs) => ({
 /** 構成図のストーリーの配置の上書き（`route` は L 字の線の図の位置と端、`ends` は mount->marker の端、`groupSizes` は角で変えたグループの大きさ） */
 const mapFlowStoryOverrides = (args: PartArgs): Record<string, MapOverride> => {
   if (args["source"] === "route") return MAP_FLOW_ROUTE_OVERRIDES;
-  if (args["source"] === "unplaced-label")
+  if (
+    args["source"] === "unplaced-label" ||
+    args["source"] === "round-trip-unplaced"
+  )
     return storyPositions(parseMapData(UNPLACED_FLOW.data).data);
+  if (args["source"] === "round-trip-separate")
+    return { "d->c": { ends: { from: "bottom", to: "bottom" } } };
   const ends = jsonObject({ value: args["ends"], is: isMapEnds });
   const sizes =
     jsonObject({
@@ -3184,19 +3384,79 @@ const plainTipStory = ({
   return tipStoryBox({ owner, tip, open });
 };
 
-/** まとめた線のツールチップのストーリー: 閉じたグループへまとめた元の線を 1 行ずつ並べ、線の押せる帯の上に出す */
-const mergedTipStory = (open: boolean): string =>
-  tipStoryBox({
+/** map の図の中に、ツールチップと持ち主を並べる（往復の線と形状の名前のツールチップの外観は、map の図の中でのみ適用される） */
+const mapTipStoryBox = (args: Parameters<typeof tipStoryBox>[0]): string =>
+  `<div class="mdmark-diagram" data-diagram="map">${tipStoryBox(args)}</div>`;
+
+/** 1 本にまとめた線のツールチップのストーリー。`roundTrip` は往復の線、無ければ閉じたグループへの線 */
+const mergedTipStory = ({
+  roundTrip,
+  open,
+}: {
+  roundTrip: boolean;
+  open: boolean;
+}): string =>
+  mapTipStoryBox({
     owner: TIP_STORY_WIRE,
     tip: renderDiagramTip({
       id: "story-tip",
-      kind: "wire",
-      label: "記法の読み取りから配置への線",
-      tip: "Mermaid の記法の読み取り → 入れ子のグループの自動配置：ノードと線\n補足の検査 → 入れ子のグループの自動配置：layout の上書き",
+      kind: "merged",
+      label: roundTrip
+        ? "画面からサーバーへの線"
+        : "記法の読み取りから配置への線",
+      merged: roundTrip
+        ? [
+            {
+              from: "画面",
+              to: "サーバー",
+              label:
+                "注文の内容と届け先と支払いの方法を JSON にまとめて送信する",
+              direction: "right",
+              tip: "送信の前に入力を検査する",
+            },
+            {
+              from: "サーバー",
+              to: "画面",
+              label: "受付番号を返却する",
+              direction: "left",
+            },
+          ]
+        : [
+            {
+              from: "Mermaid の記法の読み取り",
+              to: "入れ子のグループの自動配置",
+              tip: "ノードと線",
+            },
+            {
+              from: "補足の検査",
+              to: "入れ子のグループの自動配置",
+              tip: "layout の上書き",
+            },
+          ],
       open,
     }),
     open,
   });
+
+/** 名前を図に描かない形状のツールチップのストーリー */
+const nodeNameTipStory = (open: boolean): string =>
+  fillStoryMapIcons(
+    mapTipStoryBox({
+      owner: TIP_STORY_WIRE,
+      tip: renderDiagramTip({
+        id: "story-tip",
+        kind: "name",
+        label: "受付の開始",
+        nodeKind: { label: "処理", icon: "cog" },
+        hint: "窓口が開いた時点",
+        annotations: [
+          { number: 1, html: "条件を満たさないときは次の工程へ進む。" },
+        ],
+        open,
+      }),
+      open,
+    }),
+  );
 
 /** 省略した文字の全文のストーリー */
 const fullTextTipStory = (open: boolean): string =>
@@ -4745,7 +5005,10 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     if (args["kind"] === "item" || args["group"] === true) {
       return itemOrGroupTipStory({ args, open });
     }
-    if (args["kind"] === "merged") return mergedTipStory(open);
+    if (args["kind"] === "merged") {
+      return mergedTipStory({ roundTrip: args["roundTrip"] === true, open });
+    }
+    if (args["kind"] === "name") return nodeNameTipStory(open);
     return args["full"] === true
       ? fullTextTipStory(open)
       : plainTipStory({ args, open });
