@@ -8869,11 +8869,12 @@ test("test_error_when_state_widths_invalid", async () => {
 // 幅の指定を解除した列と resize の機能が無い表では、保存した幅を適用せず、state の widths にも含めない（正常系（戻した列の幅を解除する））
 test("test_normal_when_restored_width_reset", async () => {
   // 準備
+  const spec = { ...resizableSpec(), features: { resize: {} } };
   const state = { widths: { title: 30 } };
   const { element, states } = await placeWidthTable({
-    spec: { ...resizableSpec(), state },
+    spec: { ...spec, state },
   });
-  const { element: plain } = await placeWidthTable({ spec: resizableSpec() });
+  const { element: plain } = await placeWidthTable({ spec });
   const automatic = widthOf({ element: plain, key: "title" });
   const restored = emToPx({ element, em: 30 });
   expect(Math.abs(automatic - restored)).toBeGreaterThan(1);
@@ -8910,8 +8911,8 @@ test("test_normal_when_restored_width_reset", async () => {
   // 実行・検証: resize の機能が無い表
   const { element: fixed } = await placeWidthTable({
     spec: {
-      ...resizableSpec(),
-      features: features({ resize: { enabled: false } }),
+      ...spec,
+      features: { resize: { enabled: false } },
     },
   });
   const before = widthOf({ element: fixed, key: "title" });
