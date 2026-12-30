@@ -31,8 +31,8 @@ use_cases:
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-39.yaml
-    impact: run_only
-    detail: 配置と線の経路を変えるため、グループの中へ入る操作と開閉を確認する
+    impact: changed
+    detail: 線がタイトルの行を通る状態遷移図の見本を、配置の変更の後も前提を満たす図に修正する。あわせて、グループの中へ入る操作と開閉を確認する
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-40.yaml
@@ -133,6 +133,11 @@ docs:
     status: done
     updated_by: planner
     updated_at: '2026-12-30T19:49:21.727594+00:00'
+  - page: docs/scenario/SC-472-39.yaml
+    change: 線がタイトルの行を通る状態遷移図の見本に、段の並びの変更の後も前提を満たす遷移を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T22:02:18.808080+00:00'
 scope_out:
   - item: フローチャートを Mermaid のライブラリで描く方式・図ごとの切り替え・種類ごとの既定の設定（#1162）
     reason: 利用者が、モックを確認した後に取りやめと決めたため（DP-3702）。代わりに、map の図でノードの形状を再現する
@@ -143,3 +148,6 @@ scope_out:
   - item: map の構成図で、同じ線の区間を続けて動かすと、前に動かした距離が失われる（`src/map/drag.ts` の `dragWire`）
     reason: 今回の要望に含まれない不具合で、develop でも起きる。修正には、つなぐ辺の計算の変更も必要なため
     plan: '#1168'
+  - item: map の図の外へはみ出す位置の線のラベルが、書き出した SVG で途中から切れる（`src/map/export.ts` の `exportMapSvg`）
+    reason: 今回の要望に含まれない不具合で、develop でも起きる
+    plan: '#1169'
