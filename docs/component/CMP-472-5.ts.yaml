@@ -160,7 +160,7 @@ args:
   - name: layout.nodes[].kind
     type: object
     required: false
-    default: なし（種類の行を空にし、`layout.nodes[].shape` の形状で描く）
+    default: なし（種類の行を空にし、`layout.nodes[].outline.shape` の形状で描く）
     description: 設定の `map.kinds` のそのノードのクラスの値（`{ label, icon, shape, color }`）。ノードの種類の行・形・色に使用する
   - name: layout.wires[].line
     type: object
@@ -170,7 +170,7 @@ args:
   - name: layout.wires[].merged
     type: array
     required: false
-    description: 閉じたグループへの線を 1 本にまとめたときの元の線（`{ from, to, label }`）
+    description: 閉じたグループへの線を 1 本にまとめた場合の元の線（`{ from, to, label }`）
   - name: notes
     type: object
     required: false
@@ -231,7 +231,7 @@ args:
     required: false
     default: なし（map の配色）
     description: Mermaid の `style`・`classDef` から読み取った色（`{ fill, stroke, color }`）
-  - name: layout.nodes[].shape
+  - name: layout.nodes[].outline.shape
     type: enum
     required: false
     default: '`rect`'
@@ -283,12 +283,12 @@ args:
     type: object
     required: false
     default: なし（`layout.wires[].label` を描く）
-    description: 往復の線をまとめた元の線（`members`）と、省略を適用したラベルの行（`labelRows` の `{ text, direction }`）
-  - name: marks
+    description: 往復の線の `members`（元の線）・`labelRows`（行の `{ text, direction }`）・`truncated`（省略の有無）
+  - name: layout.nodes[].outline.marks
     type: object
     required: false
-    default: '{}'
-    description: ノードの ID ごとの、説明のマーカーと変更のバッジの有無（`{ info, badge }`）
+    default: 'なし（四角と同じ位置に配置する）'
+    description: 配置の計算に使用した、説明のマーカーと変更のバッジの有無（`{ info, badge }`）
 events:
   - name: 開閉する
     when: グループの左上の山形のボタンか、閉じたグループの開くボタンを押す（Shift を押しながら押すと中のグループも）

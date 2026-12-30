@@ -190,8 +190,11 @@ export type PlacedNode = Rect & {
   img?: string;
   /** 形状が `rhombus`（分岐）のノードか */
   decision?: boolean;
-  /** 輪郭で描く形状と、線をつなぐ高さ（`FlowchartRules` を指定した図のみ） */
-  outline?: { shape: MermaidShape } & Pick<OutlineSize, "wireAt">;
+  /** 輪郭で描く形状と、線をつなぐ高さと、大きさの計算に使用したマーカーとバッジ（`FlowchartRules` を指定した図のみ） */
+  outline?: { shape: MermaidShape; marks: NodeMarks } & Pick<
+    OutlineSize,
+    "wireAt"
+  >;
 };
 
 /** 配置したノードに読み取ったノードから写す、クラス・形状で描く形状・アイコン・画像・分岐か */

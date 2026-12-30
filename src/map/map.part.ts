@@ -57,7 +57,6 @@ import {
 } from "./mermaid-style.ts";
 import type { Mindmap, MindmapItem } from "./mindmap.ts";
 import type { MindmapLayout, MindmapPlacement } from "./mindmap-layout.ts";
-import type { NodeMarks } from "./node-outline.ts";
 import {
   DEFAULT_PACKET_STYLE,
   type PacketFill,
@@ -178,8 +177,6 @@ export type MapFlowArgs = {
   packetStyle?: PacketStyle | undefined;
   /** 線のラベルを重ねない矩形のうち、図の種類が先に配置したもの */
   reserved?: Rect[] | undefined;
-  /** ノードの ID ごとの、説明のマーカーと変更のバッジ（輪郭で描くノードの位置を決める） */
-  marks?: Record<string, NodeMarks> | undefined;
   /** 図の種類の部品がラベルを描いた線の ID。指定した場合、renderMapFlow はラベルを描かず、この中に無い線のラベルをツールチップに出す */
   drawnLabels?: ReadonlySet<string> | undefined;
 };

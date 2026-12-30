@@ -133,7 +133,7 @@ export type TermLookup = (word: string) => string | undefined;
 export type DiagramTip = {
   /** ツールチップの `id` */
   id: string;
-  /** 線の詳細か、文だけか（ノード・グループの説明・埋め込んだ HTML の `data-hint`）か、グラフの項目か、用語か、1 本にまとめた往復の線か、名前を図に描かない形状の名前か */
+  /** 線の詳細か、文だけか（ノード・グループの説明・埋め込んだ HTML の `data-hint`）か、グラフの項目か、用語か、1 本にまとめた線（往復の線と、閉じたグループへの線）か、名前を図に描かない形状の名前か */
   kind: "wire" | "hint" | "item" | "term" | "merged" | "name";
   /** 持ち主の名前。ツールチップのタイトルに出す */
   label: string;
@@ -165,7 +165,8 @@ export type DiagramTipWire = {
   from: string;
   to: string;
   label?: string | undefined;
-  direction: MdmarkWireDirection;
+  /** 往復の線の向き。閉じたグループへの線は持たず、`{元} → {先}：{説明}` の行で描く */
+  direction?: MdmarkWireDirection | undefined;
   /** 補足の `notes` の説明 */
   tip?: string | undefined;
 };
