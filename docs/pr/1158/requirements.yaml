@@ -31,3 +31,6 @@ scope_out:
   - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
     reason: Sprint の区切りでタグを打つ際に、release の作業で実施するため
     plan: none
+  - item: 結合テスト `test_normal_when_many_tables_resized`（閉じた折りたたみと合計の集計）の失敗の修正
+    reason: develop でも同じ値で失敗する既存の事象で、列の幅の復元の要望に含まれないため
+    plan: '#1159'
