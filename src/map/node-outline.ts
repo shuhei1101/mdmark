@@ -686,6 +686,8 @@ const paddingOf = ({
   node: OutlinedNode;
   marks: NodeMarks;
 }): Padding => {
+  // 名前を描かない形状は、余白で箱が輪郭より広がると、押せる範囲の中心が輪郭からずれる
+  if (isUnnamedShape(node.shape)) return [0, 0, 0, 0];
   const drawing = DRAWINGS[node.shape];
   const [top, right, bottom, left] =
     typeof drawing.pad === "function"

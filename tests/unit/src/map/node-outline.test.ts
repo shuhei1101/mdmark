@@ -268,6 +268,7 @@ test("test_node_outline_of", async () => {
   expect(outlineOf("dbl-circ").lines).toHaveLength(1);
   expect(outlineOf("fr-circ").solid).toHaveLength(1);
   expect(outlineOf("fork").unnamed).toBe(true);
+  expect(outlineOf("fork").padding).toEqual([0, 0, 0, 0]);
   for (const shape of MERMAID_SHAPES)
     for (const d of [outlineOf(shape).face, outlineOf(shape).ring])
       expect(d, shape).not.toContain("NaN");
