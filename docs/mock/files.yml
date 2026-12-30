@@ -2587,14 +2587,10 @@ files:
     visibility: internal
     description: '部品『mapの構成図』のモック: 往復の線を 1 本にまとめる案と 2 本のまま引く案を図の向きとデータの量ごとに並べ、往復の線の示し方を決める際に参照する。'
     tags: [topic:モック, topic:図, topic:線]
-  - path: components/diagram-renderer-switch/index.html
-    visibility: internal
-    description: '部品『図の枠』のモック: 右上のパネルに Mermaid と mdmark の描画の切り替えを配置する案を状態ごとに並べ、切り替えの配置と示し方を決める際に参照する。'
-    tags: [topic:モック, topic:図, topic:ボタン, action:切り替え, tool:mermaid]
   - path: refs/1165/index.md
     visibility: internal
-    description: '往復の線と描画の切り替えのモックへのリンクを案ごとに並べ、モックを開く際に参照する。'
-    tags: [topic:モック, topic:図, topic:線, action:切り替え]
+    description: '往復の線のモックへのリンクを場面ごとに並べ、モックを開く際に参照する。'
+    tags: [topic:モック, topic:図, topic:線]
   - path: refs/1165/assets/scene.js
     visibility: internal
     description: 'URL のクエリから場面を決め、操作列のリンクと図を描く要素を作る共通の処理を持ち、#1165 のモックの場面を増やす際に参照する。'
@@ -2611,14 +2607,6 @@ files:
     visibility: internal
     description: '配布物の mount で往復の線の案を場面ごとに描き、往復の線のモックの表示を変える際に参照する。'
     tags: [topic:モック, topic:図, topic:線, tool:javascript]
-  - path: refs/1165/assets/renderer-switch.js
-    visibility: internal
-    description: '配布物で描いたフローチャートのパネルに描画の切り替えの項目を案ごとに追加し、切り替えのモックの動作を変える際に参照する。'
-    tags: [topic:モック, topic:図, topic:ボタン, action:切り替え, tool:javascript]
-  - path: refs/1165/assets/renderer-switch.css
-    visibility: internal
-    description: '描画の切り替えのボタン・メニュー・通知と狭い幅の折り返しの規則を持ち、切り替えのモックの外観を変える際に参照する。'
-    tags: [topic:モック, topic:図, topic:ボタン, action:切り替え, tool:css]
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166
   reviewed: []

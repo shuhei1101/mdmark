@@ -167,7 +167,7 @@ scenarios:
     setup:
       - name: 図を描いたページ
         description: 範囲の外に、xychart-beta・flowchart・sequenceDiagram を 1 つずつ持つ文書のページ
-        notes: xychart-beta は枠の幅より広い棒のチャート。flowchart は mermaid、sequenceDiagram は map の図
+        notes: xychart-beta は枠の幅より広い棒のチャート。ほかの 2 つは map の図で描かれる
       - name: Mock
         description: 『mermaidの図を描く』の正常シナリオと同じ
     flow: |-

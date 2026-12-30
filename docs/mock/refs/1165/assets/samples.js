@@ -98,10 +98,6 @@ ${wiresOf({ wires: [["a", "b", "確認を依頼する"], ["b", "a", "不足を�
   c -->|再び提出する| a
   b --> e[完了]`;
 
-/** ノードが 2 つのみの小さい図 */
-export const smallSource = ({ merge }) =>
-  `flowchart LR\n  a[送り手]\n  b[受け手]\n${wiresOf({ wires: [["a", "b", "依頼する"], ["b", "a", "返却する"]], d: "LR", merge, same: "merge" })}`;
-
 /** 閉じたグループの中と外を往復する図 */
 export const closedSource = ({ merge }) => `flowchart LR
   user([利用側のページ])

@@ -8,7 +8,6 @@ scenarios:
         description: 固有の CSS を読み込み、固有の部品を `registerExtension` で登録して描く HTML
       - name: 固有の部品の定義を持つ Markdown
         description: 固有の部品の定義 1 つと map の範囲 1 つを持つ文書
-        notes: map の範囲は、補足を持つ構成図にする
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える。固有の部品は、受けた定義のタイトルを要素に記載する手元のモジュール
     flow: |-

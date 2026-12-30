@@ -6,7 +6,7 @@ scenarios:
     setup:
       - name: 見本の文書
         description: 表・用語集・ライブラリ・画像・リンク・`script`・改行を持つ構成図の文書と、設定
-        notes: 設定は `theme.css` を指す。構成図は補足を持つ
+        notes: 設定は `theme.css` を指す
       - name: Mock
         description: 外部ライブラリは、URL の代わりに相対パスの手元のモジュールを `libraries` に記載する（書き出しがネットワークを読み込まない）
     flow: |-
@@ -691,42 +691,6 @@ scenarios:
       - 出力の警告に、読み込めなかったモジュールのマーカーの名前と、上限の時間と、上限を変更する設定のキーが出る
       - file:// で開くと、そのマーカーの場所に通知ブロックが出て、本文のほかの部分は描かれる
     test: test_normal_when_module_stalled
-  - name: 正常シナリオ（フローチャートの描画を切り替える）
-    setup:
-      - name: フローチャートを持つ文書
-        description: 補足の無い flowchart と sequenceDiagram を 1 つずつ持つ文書と、設定
-      - name: mdmark で描くフローチャートの文書
-        description: 補足を持つ flowchart のみを持つ文書 1 つ（同じ設定で別に書き出す）
-      - name: Mock
-        description: '`mermaid` の読み込み先を、手元のフォルダの相対パスにする'
-        notes: 書き出しで、ネットワークを使用しない
-    flow: |
-      <!-- map -->
-
-      ```mermaid
-      sequenceDiagram
-        actor W as 文書の作成者
-        participant C as mdmark CLI
-        participant F as 出力の HTML
-        actor R as 読者
-        W->>C: mdmark export 文書のパス
-        C->>C: 既定の描画が Mermaid の図があるので、mermaid をまとめる
-        C->>F: mermaid を埋めた HTML を書き込む
-        C-->>W: 出力のパス・終了コード 0
-        R->>F: HTML のみを空のフォルダへコピーして file:// で開く
-        F-->>R: mermaid の図のフローチャート
-        R->>F: 「…」で mdmark の描画を選び、元に戻す
-        F-->>R: 選んだ描画の図
-      ```
-
-      <!-- /map -->
-    expected:
-      - file:// で開くと、flowchart が mermaid の図、sequenceDiagram が map の図で描かれる
-      - flowchart の「…」で、mdmark の描画に切り替わり、Mermaid の描画にも戻る
-      - 開いてから切り替え終えるまで、ページ自身と画像の `data:` のほかの要求が 0 件
-      - 補足を持つ flowchart のみの文書の書き出しには、mermaid が埋められていない
-      - その書き出しの図は map の図で描かれ、「…」に描画の切り替えの項目が無い
-    test: test_normal_when_flowchart_switched
 lead: 文書の作成者が `mdmark export` で Markdown を 1 つ、配布物・利用側の CSS・外部ライブラリのモジュール・画像を埋めた 1 枚の HTML に書き出し、読者は file:// で開いて外を読み込まずに読み込む。
 primary_actor: 文書の作成者
 stakeholders:
@@ -757,4 +721,3 @@ tags:
   - name: topic:フロントマター
   - name: topic:画像
   - name: topic:タイムアウト
-  - name: tool:mermaid

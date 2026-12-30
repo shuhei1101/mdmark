@@ -55,11 +55,6 @@ verification:
       file:// で開いて外への要求 0 件で 7 種類の図を描いた
     - CSS 変数から作った hex を `base` テーマの `themeVariables` に指定し、ライトとダークで SVG の色が一致した
     - VS Code のプレビューと同じ規則の CSP のページで、CSP 違反 0 件で描いた（Chromium）
-    - 2026-12-30 に、12.3.0 の `flowchart` を `securityLevel: strict` で描いて測定した（Chromium。npm の配布物を手元で配信し、`render` を直接呼んだ）
-      - `click` のリンクは、`https:` と相対パスが記載のとおりの `href` を持つ `a` になり、`_blank` を記載しても `target` を持たない
-      - `javascript:` と `id:` のリンクは、`href` を持たない `a` になる。コールバックの行のノードは `a` に入らない
-      - 引用符で囲まない名前に `※[ID]` を記載すると、解釈できずに reject する。引用符で囲むと、記載のとおりの文字で出る
-      - `neutral` テーマのノードの枠線は、色ではなくグラデーションになる。塗りは 1 色になる
 license: MIT。商用利用できる。書き出した HTML に埋めるときは、モジュールの頭の著作権表示を残す
 official_url: https://mermaid.js.org/
 docs_url: https://mermaid.js.org/intro/

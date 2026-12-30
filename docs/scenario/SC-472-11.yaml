@@ -1,7 +1,7 @@
 id: SC-472-11
 visibility: internal
 title: mermaidの図を描く
-lead: 言語 `mermaid` のコードブロックを図の枠に入れて描く。フローチャートは既定で Mermaid の図に、map が描けるほかの種類は map の図に、残りの種類は Mermaid の図にする
+lead: 言語 `mermaid` のコードブロックを図の枠に入れて描く。map が描ける種類は map の図に、ほかは mdmark の外観の mermaid の図にする
 test_file: tests/e2e/単一ユースケース/mermaidの図を描く.spec.ts
 primary_actor: mdmark を使用するアプリのページ
 stakeholders:
@@ -10,16 +10,14 @@ stakeholders:
   - name: 文書の作成者
     interest: mermaid のコードブロックを修正せずに、そのまま図にできる
   - name: 利用側のアプリの開発者
-    interest: mermaid で描く図を持たない文書では、mermaid を読み込む時間と通信が増えず、持つ文書でも本文の表示を待たせない
+    interest: mermaid を使用しない文書と、map が描ける種類のコードブロックだけを持つ文書では、mermaid を読み込む時間と通信が増えない
 trigger: 利用側のページが、言語 `mermaid` のコードブロックを持つ文書を描かせる
 preconditions:
   - ページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込んでいる
 success_guarantee: |-
-  - mermaid のコードブロックが、図の種類ごとの既定の描画で、図の枠に入って描かれる
-  - 既定の描画は、フローチャートが Mermaid、map が描けるほかの種類が map で、設定の値のみで変更できる
-  - mermaid の読み込みを待たずに、本文が表示される
-  - map の図では、ノードに記載したアイコン・画像と、円柱・分岐のノードの形状が、ほかのノードと見分けられる見せ方で描かれる
-minimal_guarantee: mermaid で描けないコードブロックは、map が描ける種類は map の図で描かれ、ほかの種類はコードブロックのまま残る。ほかの本文と図は描かれる。
+  - mermaid のコードブロックが、map が描ける種類は map の図、それ以外の種類は mdmark の外観のテーマの mermaid の図として、図の枠に入って描かれる
+  - map の図では、ノードに記載したアイコン・画像が描かれ、Mermaid の記法で指定したノードの形状が再現される。分岐は、四角に分岐のアイコンを付けて描かれる
+minimal_guarantee: mermaid を読み込めない・記法を解釈できないコードブロックは、コードブロックのまま残り、ほかの本文と図は描かれる。
 scenarios:
   - name: 正常シナリオ
     setup:
@@ -28,7 +26,7 @@ scenarios:
         notes: 設定の `mermaid` の読み込み先は既定（jsDelivr のバージョンを固定した URL）のまま
       - name: mermaid のコードブロックを持つ Markdown
         description: 段落の間に、flowchart・sequenceDiagram・pie の mermaid を 1 つずつ持つ文書
-        notes: flowchart は `title`、sequenceDiagram は `actor` を持つ。設定に既定の描画の指定は無い
+        notes: flowchart は `title`、sequenceDiagram は `actor` を持つ。pie は map が描けない種類
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` と mermaid の本体と chunk を jsDelivr と同じパスで返却する手元の応答に差し替える
         notes: mermaid への要求を数える
@@ -42,25 +40,24 @@ scenarios:
         participant M as mdmark
         participant X as mermaid
         P->>M: 設定と Markdown を指定して描かせる
-        M->>M: 言語 mermaid のコードブロックを集め、図の種類ごとの既定の描画に分ける
-        M->>M: sequenceDiagram を、補足の無い map の図として描く
+        M->>M: 言語 mermaid のコードブロックを集め、map が描ける種類と描けない種類に分ける
+        M->>M: flowchart と sequenceDiagram を、補足の無い map の図として描く
         M->>X: 本体を要求
-        X-->>M: 本体と、flowchart と pie の chunk
+        X-->>M: 本体と、pie の chunk
         M->>M: 描く先の要素の CSS 変数からテーマを作る
-        M-->>P: flowchart と pie の場所に、図の枠に入れた mermaid の図を描く
+        M-->>P: pie の場所に、図の枠に入れた mermaid の図を描く
         P-->>U: 文書を表示
       ```
 
       <!-- /map -->
     expected:
-      - mermaid の本体への要求が 1 件（flowchart と pie の分をまとめて読み込む）
+      - mermaid の本体への要求が 1 件（pie の分だけ読み込む）
       - 3 つのコードブロックの場所に、それぞれ図の枠があり、コードブロックの文字が出ていない
-      - flowchart の図の枠は mermaid の図で、記載したノード・線とラベルが SVG の中に描かれる
-      - sequenceDiagram の図の枠は map の図で、同じ Mermaid を補足の無い map の範囲で囲んだ文書と同じ参加者とラベルで描かれる
+      - flowchart と sequenceDiagram の図の枠は map の図で、同じ Mermaid を補足の無い map の範囲で囲んだ文書と同じノード・線・参加者とラベルで描かれる
       - flowchart の図の枠のタイトルが front matter の `title` の文字
       - sequenceDiagram の actor が、設定に `map.kinds.actor` が無くても人のアイコンで描かれる
       - front matter の `title` を持たない sequenceDiagram の図の枠のタイトルが「シーケンス図」
-      - flowchart のノードの塗りと文字の色、pie の扇形の塗りと凡例の文字の色が、描く先の要素の CSS 変数の値と一致する
+      - pie の図の枠には mermaid の SVG の図があり、扇形の塗りと凡例の文字の色が、描く先の要素の CSS 変数の値と一致する
       - 図の文字の書体が、描く先の要素の本文の書体と一致する
       - コードブロックの前後の段落が描かれている
     test: test_normal
@@ -148,7 +145,8 @@ scenarios:
       <!-- /map -->
     expected:
       - pie の 1 つ目の扇形の塗りが、設定で上書きした `pie1` の色
-      - pie の扇形の枠線の色と flowchart のノードの塗りの色が、mermaid の `neutral` テーマの値で、描く先の要素の CSS 変数の値ではない
+      - pie の扇形の枠線の色が、mermaid の `neutral` テーマの値で、描く先の要素の CSS 変数の値ではない
+      - flowchart は map の図で、ノードの色が設定の `mermaid` のテーマに左右されない
     test: test_normal_when_theme_configured
   - name: 正常シナリオ（機能をオフにする）
     setup:
@@ -175,7 +173,7 @@ scenarios:
       <!-- /map -->
     expected:
       - mermaid への要求が 0 件
-      - flowchart のソースが、map の図にも mermaid の図にもならず、ほかの言語と同じコードブロックとして出ている
+      - flowchart のソースが、map の図にならず、ほかの言語と同じコードブロックとして出ている
       - 本文にマーカーの文字が出ていない
     test: test_normal_when_disabled
   - name: 異常シナリオ（mermaid を読み込めない）
@@ -198,17 +196,15 @@ scenarios:
         P->>M: 設定と Markdown を指定して描かせる
         M->>X: 本体を要求
         X-->>M: 404
-        M-->>P: flowchart は map の図で描き、pie は通知ブロックを配置してコードブロックのまま描く
-        P-->>U: map の図・通知ブロック・本文を表示
+        M-->>P: コードブロックの前に通知ブロックを配置し、コードブロックのまま描く
+        P-->>U: 通知ブロックと本文を表示
       ```
 
       <!-- /map -->
     expected:
       - pie のコードブロックの前に、mermaid を読み込めないことを記載した通知ブロックがあり、pie のソースがコードブロックのまま出ている
-      - flowchart は、既定が mermaid でも map の図として描かれ、通知ブロックが無い
+      - flowchart は mermaid を読み込めなくても、map の図として描かれている
       - コードブロックの前後の段落が描かれている
-      - flowchart の切り替えの項目で、表示中の mdmark が選ばれている
-      - '`documentKey` を指定して描いた場合も、mermaid の応答を正常に戻して再読み込みすると、flowchart が mermaid の図で描かれる'
     test: test_error_when_mermaid_not_found
   - name: 異常シナリオ（記法を解釈できない）
     setup:
@@ -250,8 +246,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: map の範囲と mermaid のコードブロックを持つ Markdown
-        description: flowchart を、補足を持つ範囲・補足の無い範囲・範囲の外に持つ文書と、mdmark のみの指定を持つ文書
-        notes: 2 つ目は、補足・`focus`・ノードの注記の参照・`plays_over` の対象の 4 つの図を持つ
+        description: 範囲の中と外に flowchart を持つ文書と、範囲の中のみに mermaid を持つ文書
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -263,18 +258,16 @@ scenarios:
         participant P as 利用側のページ
         participant M as mdmark
         P->>M: 設定と Markdown を指定して描かせる
-        M->>M: 補足など mdmark のみが表示できる指定を持つ flowchart は map、ほかは種類ごとの既定の描画にする
-        M-->>P: flowchart ごとに、決めた描画の図を描く
+        M->>M: 範囲の中のブロックは範囲の引数と補足で、範囲の外のコードブロックは補足の無い map の範囲として描く
+        M-->>P: どちらも map の図を描く
         P-->>U: 文書を表示
       ```
 
       <!-- /map -->
     expected:
-      - 1 つ目の文書の mermaid の本体への要求が 1 件で、2 つ目の文書は 0 件
-      - 補足を持つ範囲の flowchart は、範囲の引数と補足を適用した map の図として描かれる
-      - 補足の無い範囲の flowchart は mermaid の図として描かれ、図の枠のタイトルが範囲の引数の `title` の文字
-      - 範囲の外の flowchart は mermaid の図として描かれる
-      - 2 つ目の文書の 4 つの flowchart は、どれも map の図として描かれる
+      - どちらの文書も、mermaid の本体への要求が 0 件
+      - 範囲の中のブロックは、範囲の引数と補足を適用した map の図として描かれる
+      - 範囲の外のコードブロックは、補足の無い map の図として描かれる
     test: test_normal_when_inside_map
   - name: 正常シナリオ（click の行の URL でノードをリンクにする）
     setup:
@@ -295,7 +288,7 @@ scenarios:
         participant M as mdmark
         P->>M: 設定と Markdown を指定して描かせる
         M->>M: flowchart と classDiagram の click・link の行から URL を取り出し、許可する URL のノードをリンクにする
-        M-->>P: 図の枠に入れた図を描く
+        M-->>P: 図の枠に入れた map の図を描く
         P-->>U: 文書を表示
         U->>P: リンクのノードを押す
         P-->>U: 本文のリンクと同じく、同じタブで URL を開く
@@ -304,9 +297,8 @@ scenarios:
       <!-- /map -->
     expected:
       - |-
-        flowchart（mermaid の図）と classDiagram（map の図）のどちらでも、
-        `href` の形・`href` を持たない形（classDiagram は `link` の行）・後ろに `_blank` を持つ形のノードが、
-        `href` が記載した URL の文字のままのリンクの中にあり、リンクは `target` を持たない
+        `href` の形・`href` を持たない形（classDiagram は `link` の行）・後ろに `_blank` を持つ形のノードが、それぞれ `href` が記載した URL の文字のままのリンクの中にあり、
+        リンクは `target` を持たない
       - '`javascript:` の URL とコールバックの行のノードはリンクの中に無く、ノードとして描かれている'
       - リンクのノードを押すと、同じタブで URL を開く。ページが本文の要素に配置したクリックのイベントの処理が、押したリンクを受け取る
       - リンクのノードは Tab でフォーカスでき、Enter で URL を開く
@@ -356,7 +348,6 @@ scenarios:
     setup:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
-        notes: 設定で、flowchart の既定の描画を mdmark にする
       - name: map が描ける種類の mermaid のコードブロックだけを持つ Markdown
         description: map の範囲の外に、言語 `mermaid` の flowchart・sequenceDiagram・mindmap のコードブロックを 1 つずつ持つ文書
       - name: Mock
@@ -431,15 +422,12 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - |-
-        classDiagram・mindmap（map の図）の図の枠のタイトルが、それぞれ「クラス図」「マインドマップ」で、
-        flowchart・pie（mermaid の図）のタイトルが、それぞれ「フローチャート」「円グラフ」
+      - flowchart・classDiagram・mindmap（map の図）と pie（mermaid の図）の図の枠のタイトルが、それぞれ「フローチャート」「クラス図」「マインドマップ」「円グラフ」
     test: test_normal_when_untitled
   - name: 正常シナリオ（設定の行・外観を指定する行を持つ）
     setup:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
-        notes: 設定で、flowchart の既定の描画を mdmark にする
       - name: 設定の行・外観を指定する行を持つ mermaid のコードブロックの Markdown
         description: 範囲の外に、線の端・設定・外観の指定を持つ flowchart 4 つと mindmap 2 つを持つ文書
         notes: '丸の端・`%%{init}%%`・front matter の `config`・`style`・`::icon()`・`:::urgent`'
@@ -526,11 +514,11 @@ scenarios:
       - mermaid への要求が 0 件
       - 4 つのコードブロックの場所に、それぞれ map の図の枠があり、コードブロックの文字が出ていない。同じ Mermaid を補足の無い map の範囲で囲んだ文書と同じ要素・境界・配置先のノード・関係で描かれる
     test: test_normal_when_only_c4_kinds
-  - name: 異常シナリオ（mermaid が解釈できないフローチャート）
+  - name: 異常シナリオ（map が読み取れない行を持つ）
     setup:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
-      - name: 解釈できない行を持つ flowchart の Markdown
+      - name: map が読み取れない行を持つ mermaid のコードブロックの Markdown
         description: 範囲の外に、GitHub の Mermaid でも読み取れない行を持つ flowchart を 1 つ持つ文書
       - name: Mock
         description: 正常シナリオと同じ
@@ -543,24 +531,21 @@ scenarios:
         participant P as 利用側のページ
         participant M as mdmark
         P->>M: 設定と Markdown を指定して描かせる
-        M->>M: mermaid が解釈できないため、読み取れない行を飛ばして、補足の無い map の範囲として読み取る
+        M->>M: 読み取れない行を飛ばして、補足の無い map の範囲として読み取る
         M-->>P: 記載の警告と、読み取れた部分の map の図を描く
         P-->>U: 文書を表示
       ```
 
       <!-- /map -->
     expected:
-      - mermaid の本体への要求が 1 件
       - 図の枠の上に、読み取れない行を指す記載の警告がある（map の範囲の中の読み取れない行と同じ内容）
       - 読み取れた部分のノードと線で map の図が描かれている
-      - mermaid が文書の中に出すエラーの図が無い
-      - 切り替えの項目で、表示中の mdmark が選ばれている
-    test: test_error_when_flowchart_syntax_invalid
+      - mermaid への要求が 0 件
+    test: test_error_when_map_cannot_read
   - name: 異常シナリオ（map の部品を読み込めない）
     setup:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
-        notes: 設定で、flowchart の既定の描画を mdmark にする
       - name: map が描ける種類の mermaid のコードブロックを持つ Markdown
         description: 範囲の外の flowchart と、範囲の中の sequenceDiagram を、段落を挟んで持つ文書
       - name: Mock
@@ -592,7 +577,6 @@ scenarios:
     setup:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
-        notes: 設定で、flowchart の既定の描画を mdmark にする
       - name: アイコンと形状を指定した Markdown
         description: '外部のアイコン集の名前・画像・形状を指定した、flowchart と architecture-beta の文書'
         notes: '形状は円柱と判断のそれぞれの別名。アイコンの名前は、対応表にあるもの。同じ文字の判断と四角も持つ'
@@ -626,7 +610,6 @@ scenarios:
     setup:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
-        notes: 設定で、flowchart の既定の描画を mdmark にする
       - name: 対応の無いアイコンの名前を持つ Markdown
         description: '対応表に無いアイコンの名前を指定した、flowchart と architecture-beta の文書'
         notes: '名前は `fa:no-such-icon` と `logos:no-such-icon`'
@@ -652,14 +635,15 @@ scenarios:
       - それぞれの図の枠の上に、対応の無いアイコンの名前（`fa:no-such-icon`・`logos:no-such-icon`）を挙げた記載の警告がある
       - mermaid への要求が 0 件
     test: test_error_when_icon_name_unmapped
-  - name: 正常シナリオ（mermaid の読み込みを待たずに本文を表示する）
+  - name: 正常シナリオ（ノードの形状）
     setup:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
-      - name: flowchart を持つ Markdown
-        description: 段落の間に、言語 `mermaid` の flowchart を 1 つ持つ文書
+      - name: 形状ごとのノードを持つ Markdown
+        description: '括弧の記号と `@{ shape: … }` で指定する形状を 1 つずつ持つ flowchart の文書'
+        notes: Mermaid 12.3.0 の資料にある 53 種類と、長い名前・線・色を指定したノードを持つ
       - name: Mock
-        description: mermaid の本体への要求に、合図を受けるまで応答しない。ほかは正常シナリオと同じ
+        description: 正常シナリオと同じ
     flow: |
       <!-- map -->
 
@@ -668,82 +652,25 @@ scenarios:
         actor U as 読者
         participant P as 利用側のページ
         participant M as mdmark
-        participant X as mermaid
         P->>M: 設定と Markdown を指定して描かせる
-        M->>X: 本体を要求
-        M-->>P: 段落と、図の場所の読み込み中のブロックを描く
-        P-->>U: 本文を表示
-        X-->>M: 合図の後に、本体を返却する
-        M-->>P: 読み込み中のブロックを mermaid の図に替える
-        P-->>U: 図を表示
-      ```
-
-      <!-- /map -->
-    expected:
-      - mermaid の本体が応答する前に、図の前後の段落が表示され、図の場所に読み込み中のブロックがある
-      - 応答した後に、読み込み中のブロックが無くなり、図の場所に図の枠と mermaid の図がある
-    test: test_normal_when_mermaid_delayed
-  - name: 正常シナリオ（図の種類ごとの既定の描画を設定で変える）
-    setup:
-      - name: mdmark を読み込むページ
-        description: 正常シナリオと同じ
-        notes: 設定で、既定の描画を flowchart は mdmark、sequenceDiagram は Mermaid にする
-      - name: mermaid のコードブロックを持つ Markdown
-        description: flowchart・`graph`・sequenceDiagram・stateDiagram-v2・pie を 1 つずつ持つ文書
-      - name: Mock
-        description: 正常シナリオと同じ
-    flow: |
-      <!-- map -->
-
-      ```mermaid
-      sequenceDiagram
-        actor U as 読者
-        participant P as 利用側のページ
-        participant M as mdmark
-        P->>M: 既定の描画を変えた設定と Markdown を指定して描かせる
-        M->>M: 図の種類ごとに、設定の既定の描画に分ける
-        M-->>P: 種類ごとに決めた描画の図を描く
+        M->>M: 形状の記号と名前を読み取り、名前が収まる大きさを決める
+        M-->>P: mermaid を読み込まずに、形状を再現した map の図を描く
         P-->>U: 文書を表示
+        U->>P: ノードを選び、動かす
+        P-->>U: 形状を保って強調し、動かした位置に描く
       ```
 
       <!-- /map -->
     expected:
-      - flowchart と `graph` が、どちらも map の図で描かれる
-      - sequenceDiagram が mermaid の図で描かれる
-      - 設定に記載していない stateDiagram-v2 は map の図、pie は mermaid の図で描かれる
-    test: test_normal_when_default_renderer_configured
-  - name: '正常シナリオ（id: のリンク先を mermaid の図で開く）'
-    setup:
-      - name: mdmark を読み込むページ
-        description: 正常シナリオと同じ
-        notes: 利用側のページは、`id:` を URL に変える関数を指定する
-      - name: 'id: のリンク先を持つ flowchart の Markdown'
-        description: '`id:` のリンク先を持つノード 2 つの flowchart を、補足の無い範囲の中と範囲の外に持つ文書'
-        notes: 1 つは項目つきの ID、もう 1 つは関数が URL を返却しない ID
-      - name: Mock
-        description: 正常シナリオと同じ
-    flow: |
-      <!-- map -->
-
-      ```mermaid
-      sequenceDiagram
-        actor U as 読者
-        participant P as 利用側のページ
-        participant M as mdmark
-        P->>M: 設定と Markdown と id: を URL に変える関数を指定して描かせる
-        M->>P: ノードの id: のリンク先を URL に変えさせる
-        P-->>M: URL か、無し
-        M-->>P: URL を得たノードをリンクにした mermaid の図を描く
-        U->>P: リンクのノードを押す
-        P-->>U: 同じタブで URL を開く
-      ```
-
-      <!-- /map -->
-    expected:
-      - どちらの flowchart も mermaid の図で描かれ、項目つきの ID のノードが、関数の返却した URL のリンクの中にある
-      - 関数が URL を返却しない ID のノードはリンクの中に無く、ノードとして描かれている
-      - リンクのノードを押すと、同じタブで URL を開く
-    test: test_normal_when_mermaid_id_link
+      - 分岐を除く形状のノードが、指定した形状で描かれ、ほかの形状と見分けられる
+      - 四角（`[ ]`）と角の丸い四角（`( )`）が、角の丸さで見分けられる
+      - 名前を表示する形状では、長い名前も形状の内側に収まり、文字が欠けない
+      - 線の端が形状の輪郭に接し、輪郭から離れず、輪郭の内側にも入らない
+      - '`style`・`classDef` で指定した色が、形状の面と枠線に適用される'
+      - ノードを選ぶ・フォーカスする・動かす間も、形状が変わらない
+      - 明るい配色と暗い配色のどちらでも、形状の輪郭が背景と見分けられる
+      - mermaid への要求が 0 件で、図の前に記載の警告が無い
+    test: test_normal_when_node_shapes
 tags:
   - name: tool:mermaid
     main: true
