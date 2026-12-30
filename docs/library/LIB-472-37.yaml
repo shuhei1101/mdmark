@@ -14,7 +14,7 @@ catalogs:
     entries:
       - name: basedpyright --baselinemode=lock
         kind: コマンド
-        purpose: '`pyproject.toml` の `[tool.pyright]` で型検査し、ベースラインに無い違反と、違反が減ったのに更新していないベースラインで失敗する'
+        purpose: 'リポジトリの `pyproject.toml` の `[tool.pyright]` で型検査し、ベースラインに無い違反と、違反が減ったのに更新していないベースラインで失敗する'
       - name: basedpyright --writebaseline
         kind: コマンド
         purpose: 今の違反を `.basedpyright/baseline.json` に書き出す

@@ -14,7 +14,7 @@ catalogs:
     entries:
       - name: ruff check
         kind: コマンド
-        purpose: '`pyproject.toml` の `[tool.ruff.lint]` で lint の違反を検査する（`per-file-ignores` の規則を除く）'
+        purpose: 'リポジトリの `pyproject.toml` の `[tool.ruff.lint]` で lint の違反を検査する（`per-file-ignores` の規則を除く）'
       - name: ruff format --check
         kind: コマンド
         purpose: '`pyproject.toml` の `[tool.ruff.format]` と整形が合わないファイルを報告して失敗する（書き換えない）'

@@ -35,6 +35,7 @@ notes:
     | Python の検査 | `docs/pr/` の全ての Python |
 
     複雑さの上限は、`complexity` のみ 10 にし、ほかは規則の既定を使用する。
+    Biome の `useLiteralKeys` は無効にする。`noPropertyAccessFromIndexSignature` が求める記法を、反対の記法へ戻す修正を案内するため。
   既存の違反の扱い: |-
     - 既存の違反は、ESLint の除外の一覧・basedpyright のベースライン・ruff の `per-file-ignores` に記録する。tsc の違反は除外しない
     - 違反を修正した作業は、同じ commit で記録も減らす
@@ -44,7 +45,7 @@ notes:
   引数の受け方: |-
     - 引数が 2 つ以上の関数は、1 つのオブジェクトで受けて分割代入する
     - 呼び出し元が引数を決める関数（`sort`・`reduce`・markdown-it のルールなど）は、残余引数で受けて分割代入する。`eslint-disable` で除外しない
-    - 要素を探して返却する関数は、型引数ではなく要素のコンストラクターを受け、`instanceof` で絞る
+    - 要素を探して返却する関数は、型引数ではなく要素のコンストラクターを受け、`instanceof` で絞る。型引数では、実際の要素を確認せずに断定するため
   外部から受ける値の確認: |-
     利用側から受ける値と、JSON・YAML から読み込んだ値は `unknown` で受け、`src/shared/narrow.logic.ts` の判定の関数で絞る。
     確認した後の型で受けると、`no-unnecessary-condition` が確認を不要と判定するため。

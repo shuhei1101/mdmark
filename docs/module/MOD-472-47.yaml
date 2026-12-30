@@ -8,7 +8,22 @@ tags:
   - name: action:配布
 lead: Storybook のストーリーに部品の HTML を出す、描画のインターフェースとデコレーターの構成を定め、ストーリーの追加方法と配色の与え方を変えるときに参照する。
 diagrams:
-  - name: 分類の依存
+  - name: 分類の依存（図）
+    diagram: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart LR
+        own["部品の描画"]
+        own -.-> d1["map / 描画と操作"]
+        own -.-> d2["map / 点検"]
+        own -.-> d3["map / 読み取り"]
+        own -.-> d4["map / 配置"]
+        own -.-> d5["図"]
+      ```
+
+      <!-- /map -->
+  - name: 分類の依存（図以外）
     diagram: |-
       <!-- map -->
 
@@ -16,21 +31,16 @@ diagrams:
       flowchart LR
         own["部品の描画"]
         own -.-> d1["Markdown の値"]
-        own -.-> d2["map / 描画と操作"]
-        own -.-> d3["map / 点検"]
-        own -.-> d4["map / 読み取り"]
-        own -.-> d5["map / 配置"]
-        own -.-> d6["ビューとコメント"]
-        own -.-> d7["図"]
-        own -.-> d8["差分"]
-        own -.-> d9["拡張機能のWebview"]
-        own -.-> d10["描く"]
-        own -.-> d11["描画"]
-        own -.-> d12["書き出したHTMLの起動"]
-        own -.-> d13["索引と用語"]
-        own -.-> d14["記法の共通"]
-        own -.-> d15["記法の分類（表・タブ・脚注など）"]
-        own -.-> d16["設定と機能"]
+        own -.-> d2["ビューとコメント"]
+        own -.-> d3["差分"]
+        own -.-> d4["拡張機能のWebview"]
+        own -.-> d5["描く"]
+        own -.-> d6["描画"]
+        own -.-> d7["書き出したHTMLの起動"]
+        own -.-> d8["索引と用語"]
+        own -.-> d9["記法の共通"]
+        own -.-> d10["記法の分類（表・タブ・脚注など）"]
+        own -.-> d11["設定と機能"]
       ```
 
       <!-- /map -->

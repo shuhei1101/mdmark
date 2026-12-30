@@ -96,6 +96,7 @@ export default defineConfig([
       "import-x": importX,
     },
     rules: {
+      // 認知的複雑度と深さは規則の既定、引数は 1 つのオブジェクトで受けるため 1 にする
       complexity: ["error", 10],
       "max-depth": ["error", 4],
       "max-params": ["error", 1],
@@ -125,10 +126,12 @@ export default defineConfig([
     },
     rules: {
       "@typescript-eslint/switch-exhaustiveness-check": "error",
+      // キーを除いたオブジェクトを残余で作る書き方と、型の述語だけに使用する引数を認める
       "@typescript-eslint/no-unused-vars": [
         "error",
         { ignoreRestSiblings: true, argsIgnorePattern: "^_" },
       ],
+      // Standard Schema の仕様の型の複製（型だけの declare namespace）を認める
       "@typescript-eslint/no-namespace": ["error", { allowDeclarations: true }],
       "@typescript-eslint/consistent-type-assertions": [
         "error",

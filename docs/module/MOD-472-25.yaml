@@ -9,7 +9,22 @@ tags:
   - name: action:移動
 lead: "`dist/map.js` のエントリーポイントと、図の描画・開閉・選択・移動・案内・再生の構成を定め、map の図の操作を変えるときに参照する。"
 diagrams:
-  - name: 分類の依存
+  - name: 分類の依存（図）
+    diagram: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart LR
+        own["map / 描画と操作"]
+        own -.-> d1["map / 点検"]
+        own -.-> d2["map / 読み取り"]
+        own -.-> d3["map / 配置"]
+        own -.-> d4["mermaid"]
+        own -.-> d5["図"]
+      ```
+
+      <!-- /map -->
+  - name: 分類の依存（図以外）
     diagram: |-
       <!-- map -->
 
@@ -17,19 +32,15 @@ diagrams:
       flowchart LR
         own["map / 描画と操作"]
         own -.-> d1["Markdown の値"]
-        own -.-> d2["map / 点検"]
-        own -.-> d3["map / 読み取り"]
-        own -.-> d4["map / 配置"]
-        own -.-> d5["mermaid"]
-        own -.-> d6["ビューとコメント"]
-        own -.-> d7["図"]
-        own -.-> d8["拡張"]
-        own -.-> d9["描く"]
-        own -.-> d10["描画"]
-        own -.-> d11["索引と用語"]
-        own -.-> d12["記法の共通"]
-        own -.-> d13["記法の分類（表・タブ・脚注など）"]
-        own -.-> d14["設定と機能"]
+        own -.-> d2["コードブロック"]
+        own -.-> d3["ビューとコメント"]
+        own -.-> d4["拡張"]
+        own -.-> d5["描く"]
+        own -.-> d6["描画"]
+        own -.-> d7["索引と用語"]
+        own -.-> d8["脚注と注記"]
+        own -.-> d9["記法の共通"]
+        own -.-> d10["設定と機能"]
       ```
 
       <!-- /map -->
