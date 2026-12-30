@@ -86,8 +86,13 @@ docs:
   - page: docs/mock/components/index.md
     new: false
     change: 追加するモックの行を記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T22:54:50.726658+00:00'
 scope_out:
   - item: 端末の設定（`~/.config/project-index/settings.yaml`）の、mdmark 以外の配信元の行に残る `module`
     reason: 要望の対象は mdmark のみのため。ほかの配信元の種類は、各リポジトリの設計書の移行と合わせて決める
     plan: none
+  - item: map のブロック図で、線の長いラベルの下側が両側のブロックの後ろに隠れて読めない
+    reason: 要望は図の外へはみ出すラベルが対象で、ブロックとの重なりを含まないため。develop でも起きる不具合で、この PR がマージされなくても成り立つ
+    plan: '#1172'

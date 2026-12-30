@@ -2623,6 +2623,22 @@ files:
     visibility: internal
     description: '配布物の mount で往復の線の案を場面ごとに描き、往復の線のモックの表示を変える際に参照する。'
     tags: [topic:モック, topic:図, topic:線, tool:javascript]
+  - path: components/map-label-overflow/index.html
+    visibility: internal
+    description: '部品『mapの構成図』『図の枠』のモック: 図の外へはみ出す長いラベルの画面の表示と書き出した画像を、案・枠の幅・データの量ごとに並べ、はみ出すラベルの見せ方を決める際に参照する。'
+    tags: [topic:モック, topic:図, topic:ラベル]
+  - path: refs/1171/index.md
+    visibility: internal
+    description: 'PR #1171 のモックへのリンクを並べ、はみ出すラベルの案ごとの表示を開く際に参照する。'
+    tags: [topic:モック, topic:図]
+  - path: refs/1171/assets/label-overflow.js
+    visibility: internal
+    description: '配布物の mount で描いた図のラベルがはみ出す長さを測り、案ごとの表示の範囲と書き出した画像を作り、はみ出すラベルのモックの場面を増やす際に参照する。'
+    tags: [topic:モック, topic:図, topic:ラベル, tool:javascript]
+  - path: refs/1171/assets/label-overflow.css
+    visibility: internal
+    description: 'はみ出すラベルのモックで、書き出した画像を等倍で表示する枠の規則を持ち、画像の枠の外観を変える際に参照する。'
+    tags: [topic:モック, topic:図, tool:css]
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166
   reviewed: []

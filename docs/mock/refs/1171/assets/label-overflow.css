@@ -1,0 +1,15 @@
+/* #1171 のモックの、書き出した画像の枠。配布物の CSS の後に読み込む */
+
+/* 等倍の画像を、枠の中で横にスクロールする */
+.mock-export {
+  overflow-x: auto;
+  border: 1px solid var(--mdmark-color-border);
+  border-radius: var(--mdmark-radius);
+
+  & img { display: block; max-width: none; }
+
+  &:focus-visible { outline: 2px solid var(--mdmark-color-link); outline-offset: 2px; }
+}
+
+/* 画像の見出し: 図の枠のタイトルと同じ大きさ */
+.mock-export-title { margin: 0 0 8px; font-size: 14px; }
