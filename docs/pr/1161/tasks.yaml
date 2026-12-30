@@ -100,5 +100,7 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-30T09:37:57.949328+00:00'
   - process: 結合テスト作成
-    status: todo
-    note: 新規のテストは無い見込み。実行範囲の判定と、該当する既存のテストの実行
+    status: done
+    note: 既存の結合テスト setup-keys.test.ts の実行。新規のテストは無い
+    updated_by: planner
+    updated_at: '2026-12-30T10:01:39.608368+00:00'
