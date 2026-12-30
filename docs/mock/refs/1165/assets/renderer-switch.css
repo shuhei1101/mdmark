@@ -1,0 +1,97 @@
+/* #1165 のモック: 右上のパネルに追加する、描画の切り替えの項目の案。配布物の CSS の後に読み込む */
+
+/* 案 A: 並べた 2 つのボタン。今の描画は面と太い線で示す */
+.mdmark .mdmark-diagram-tools .mdmark-diagram-tool.mock-renderer {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  width: auto;
+  padding: 0 0.5rem;
+  font: inherit;
+  font-size: 0.8125rem;
+
+  &[aria-pressed="true"] {
+    border-color: var(--mdmark-color-text);
+    background: var(--mdmark-color-surface);
+  }
+}
+
+/* 案 B: パネルの下に開くメニュー */
+.mock-menu {
+  position: absolute;
+  inset-block-start: var(--mock-below, 2.75rem);
+  inset-inline-end: 0.375rem;
+  z-index: 3;
+  box-sizing: border-box;
+  max-inline-size: calc(100% - 0.75rem);
+  padding: 0.25rem;
+  border: 1px solid var(--mdmark-color-border);
+  border-radius: calc(var(--mdmark-radius) + 0.125rem);
+  background: var(--mdmark-color-bg-opaque);
+
+  &[hidden] { display: none; }
+}
+
+.mock-menu-item {
+  display: grid;
+  grid-template-columns: 1rem 1fr;
+  gap: 0.5rem;
+  align-items: baseline;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: var(--mdmark-radius);
+  background: transparent;
+  color: var(--mdmark-color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover, &[aria-pressed="true"] { background: var(--mdmark-color-surface); }
+  &:focus-visible { outline: 2px solid var(--mdmark-color-link); outline-offset: -2px; }
+}
+.mock-menu-name { display: block; font-size: 0.8125rem; }
+.mock-menu-note { display: block; color: var(--mdmark-color-muted); font-size: 0.75rem; }
+
+/* 切り替えられなかったことの表示: パネルの下に重ね、図を残す */
+.mock-alert {
+  position: absolute;
+  inset-block-start: var(--mock-below, 2.75rem);
+  inset-inline-end: 0.375rem;
+  z-index: 2;
+  box-sizing: border-box;
+  max-inline-size: min(24rem, calc(100% - 0.75rem));
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--mdmark-color-notice-border);
+  border-radius: var(--mdmark-radius);
+  background: var(--mdmark-color-notice-bg);
+  color: var(--mdmark-color-notice-text);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+/* 読み込み中 */
+.mock-spin {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--mdmark-color-border);
+  border-block-start-color: var(--mdmark-color-text);
+  border-radius: 50%;
+  animation: mock-spin 0.8s linear infinite;
+}
+@keyframes mock-spin { to { rotate: 1turn; } }
+@media (prefers-reduced-motion: reduce) { .mock-spin { animation: none; } }
+
+/* 狭い図の枠: 開いたパネルを折り返し。倍率の文字は折り返さない */
+.mdmark-diagram-zoom { white-space: nowrap; }
+@container (width < 30rem) {
+  .mdmark .mdmark-diagram-tools[data-open]:has([data-group="renderer"]) {
+    flex-wrap: wrap;
+
+    /* 案 A は文字の幅を取るため、切り替えを 1 行に分ける */
+    & > [data-plan="a"] { flex-basis: 100%; }
+    & > [data-plan="a"] + .mdmark-diagram-tools-group { padding-inline-start: 0; border-inline-start: 0; }
+  }
+}
