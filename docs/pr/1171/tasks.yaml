@@ -35,7 +35,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-30T22:30:44.748180+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T22:37:13.446669+00:00'
   - process: モック作成
     status: todo
     note: はみ出すラベルを持つ図の画面の表示のみ（判定フローチャート『モック要否』の q3 YES）
