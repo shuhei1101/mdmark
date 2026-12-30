@@ -2890,6 +2890,45 @@ flows:
       - 後ろの段落が表示されている
       - プロパティの代入が例外を投げない
     test: test_error_when_state_widths_invalid
+  - name: 正常系（戻した列の幅を解除する）
+    summary: 幅の指定を解除した列と `resize` の機能が無い表では、保存した幅を適用せず、`state` の `widths` にも含めない
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。幅 800px の `<mdmark-table>` を 3 つ持つ。`mdmark-table-state` を受けて `detail` を要素ごとに記録する
+      - name: 列の定義と行のデータ
+        description: 'どの要素も正常系と同じ。`features` は、1 つ目と 3 つ目の要素では `{ "resize": {} }`、2 つ目の要素では `{ "resize": { "enabled": false } }`'
+        notes: '`title` の自動の幅は、30em と 1px を超える差がある'
+      - name: 表の状態
+        description: '1 つ目と 2 つ目の要素に `state: { "widths": { "title": 30 } }` を代入し、3 つ目の要素には `state` を代入しない'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as 1 つ目の要素
+        participant T2 as 2 つ目の要素（resize が無効）
+        A->>T: 幅を持つ state を代入する
+        T->>A: タイトルを 30em で描いた表
+        A->>T: タイトルのつまみをダブルクリックする
+        T-->>A: mdmark-table-state（幅を含まない状態）
+        A->>T: 同じ内容の新しい columns を代入し直す
+        T->>A: タイトルを自動の幅で描いた表
+        A->>T: 幅を持つ state と、widths が空の state を順に代入する
+        T->>A: タイトルを自動の幅で描いた表
+        A->>T2: 幅を持つ state を代入する
+        T2->>A: タイトルを自動の幅で描いた表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 つ目の要素でダブルクリックすると、届いた `detail` と読み取った `state` の `widths` が `{}` になる
+      - ダブルクリックの後と、`columns` を代入し直した後の、`title` の `th` の外側の幅と、3 つ目の要素の `title` の幅の差が 1px 以内で、`columns` を代入し直した後も `state` の `widths` が `{}`
+      - '`widths` が空の `state` を代入した後も、同じ幅と `widths` になる'
+      - 2 つ目の要素の `title` の `th` の外側の幅が、`state` を代入する前の幅と同じ（差が 1px 以内）で、読み取った `state` の `widths` が `{}`
+    test: test_normal_when_restored_width_reset
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。セルの編集中のみ、入力欄の外の押下を判定するため、ページの `mousedown`・`mouseup`・`click`・`dragend`・`contextmenu`・`keydown` と、`window` の `blur` を受け取る。表を描いている間は `window` の `beforeprint`・`afterprint` を受け取り、要素を document から外すと受け取りをやめる。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -3537,7 +3576,13 @@ constraints:
       - 描く時点の最小幅から上限までの範囲を超える幅は、範囲に収めて描く。最小幅と上限は、インターフェース定義『文書を描く』の制約「列の幅」のとおりで、`columns[].hideMaxWidth` の列を隠した後の表で決める。収めた場合も `widths` は変えず、描いた幅は次に描き直すまで再調整しない
       - 隠れている列は、もう一度出した時点でその幅で描く
 
-      `0` の列は `widths` に無いものとして扱い、読み取った値にも含めない
+      次の列は、保持した幅を破棄して自動の幅で描き、`widths` に含めない。
+
+      - つまみのダブルクリック・ダブルタップ・Enter で幅の指定を解除した列
+      - 代入した `state` の `widths` に無い列と、値が `0` の列
+      - 代入し直した `columns` に無い列
+
+      `resize` の機能が無い表は、代入された `widths` を適用せずに自動の幅で描き、返却する `widths` を空にする
 refs:
   - to: DATA-793-1
     type: requires
