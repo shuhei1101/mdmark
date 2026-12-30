@@ -2152,7 +2152,7 @@ const attachTable = function* ({
   };
   // 列の幅を自動で決める処理（付ける前は無い）
   const autoWidths: { current?: AutoColumnWidths } = {};
-  /** 留まるかを決める列の幅。上限まで狭めた列は、つまみで幅を変えていなければ狭める前の幅で数える */
+  /** 留まるかを決める列の幅。上限まで狭めた列は、見える幅の大半を占めたまま留まらないよう、つまみで幅を変えていなければ狭める前の幅で数える */
   const fitWidth = ({
     column,
     width,

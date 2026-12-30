@@ -2568,7 +2568,7 @@
       overflow-wrap: anywhere;
     }
 
-    /* 選択中の行（表のカスタム要素の state の selectedRow）: 行の面と左端の線で示す */
+    /* 選択中の行（表のカスタム要素の state の selectedRow）: 行の面と左端の線で示す。フォーカスの枠線と重なっても、面で選択中と分かる */
     .mdmark-table tbody tr[aria-selected="true"] > td {
       background: var(--mdmark-color-current-bg);
     }
@@ -9727,7 +9727,7 @@
         content: none;
       }
 
-      /* 強調した行: 黄の地と左の線。マーカーの文字は持たず、スクリーンリーダーだけ `強調した行` */
+      /* 強調した行: 黄の地と左の線。マーカーの文字は持たず、スクリーンリーダーだけ `強調した行`。追加・削除した行も同じく、枠の横スクロールの影が透けて見えるよう地を半透明にする */
       &[data-kind="highlight"] {
         border-inline-start-color: var(--mdmark-color-code-highlight-line);
         background: var(--mdmark-color-code-highlight-bg);
@@ -12911,7 +12911,7 @@
     pointer-events: none;
   }
 
-  /* データの印の色合いの値: 色合いごとの 5 色。明るい配色を既定にし、ダークの配色（OS の設定と、描く先かその祖先の class）では暗い配色の値にする */
+  /* データの印の色合いの値: 色合いごとの 5 色。明るい配色を既定にし、ダークの配色（OS の設定と、描く先かその祖先の class）では暗い配色の値にする。どの値も、選べるテーマの背景とのコントラスト比を 3:1 以上にする */
   :root {
     --mdmark-map-packet-vivid-1: #3b82f6;
     --mdmark-map-packet-vivid-2: #1ca34d;

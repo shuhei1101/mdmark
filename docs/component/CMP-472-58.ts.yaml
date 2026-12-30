@@ -140,8 +140,8 @@ notes:
       番号の側の 0.4em の余白（`padding`。上に開くときは下側、`is-below` のときと、狭い画面でスクリプトが開いていない（`is-open` が無い）ときは上側）だけを持つ
     - 余白もツールチップの要素の中なので、ポインターが番号から余白を通って枠へ移っても閉じない
     - `bodies` が `a` 要素を持つかで `role` を選ぶ
-    - モックは `docs/mock/components/footnote/`（[確認ログ](../../pr/311/確認ログ.md)）
-  注記のマーカー: 「※」はリンクの `::before` で付け、タイトルには付けない。モックは `docs/mock/components/annotation/` の案 C（[確認ログ](../pr/562/確認ログ.yaml)）
+    - モックは `docs/mock/components/footnote/`（『確認ログ』（`docs/pr/311/確認ログ.md`））
+  注記のマーカー: 「※」はリンクの `::before` で付け、タイトルには付けない。モックは `docs/mock/components/annotation/` の案 C（『確認ログ』（`docs/pr/562/確認ログ.yaml`））
   ツールチップの段落: |-
     - `sup` の中にブロック要素（`p`）を配置しないよう、定義の段落の `p` を削除して `span.mdmark-fn-tip-body` に入れる（PoC の所見）
     - 段落以外のブロック（リスト・コードブロック）は文字にして段落として追加する
