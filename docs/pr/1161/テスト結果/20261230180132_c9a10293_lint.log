@@ -1,0 +1,107 @@
+$ npm run lint
+
+> lint
+> biome check .
+
+tests/unit/src/map/band.browser.test.ts:51:15 lint/complexity/useIndexOf  FIXABLE  ━━━━━━━━━━━━━━━━━
+
+  i Prefer Array#indexOf() over Array#findIndex() when looking for the index of an item.
+  
+    49 │           step === undefined
+    50 │             ? undefined
+  > 51 │             : steps.findIndex((item) => item === step),
+       │               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    52 │         ),
+    53 │       onStep: ({ index }) => stepped.push(index),
+  
+  i This callback only tests for equality against a single value. This value can be passed directly to indexOf() instead.
+  
+  i Unsafe fix: Replace Array#findIndex() with Array#indexOf()
+  
+     49  49 │             step === undefined
+     50  50 │               ? undefined
+     51     │ - ············:·steps.findIndex((item)·=>·item·===·step),
+         51 │ + ············:·steps.indexOf(step),
+     52  52 │           ),
+     53  53 │         onStep: ({ index }) => stepped.push(index),
+  
+
+Checked 1217 files in 29s. No fixes applied.
+Found 1 info.
+終了コード: 0
+
+$ npm run lint:eslint
+
+> lint:eslint
+> node scripts/eslint.ts
+
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 323 packages, and audited 324 packages in 30s
+
+138 packages are looking for funding
+  run `npm fund` for details
+
+10 vulnerabilities (9 moderate, 1 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/chore-docs-remove-file-unit-module-docs/scripts/reference-pages.ts
+  204:31  error  Unsafe argument of type error typed assigned to a parameter of type `string`  @typescript-eslint/no-unsafe-argument
+  213:24  error  Invalid type "any" of template literal expression                             @typescript-eslint/restrict-template-expressions
+  213:42  error  Invalid type "any" of template literal expression                             @typescript-eslint/restrict-template-expressions
+
+/home/shuhei2441/repo/mdmark/.claude/worktrees/chore-docs-remove-file-unit-module-docs/scripts/setting-defaults.ts
+  31:30  error  Async arrow function 'loadSettingDefaults' has no 'await' expression  @typescript-eslint/require-await
+
+✖ 4 problems (4 errors, 0 warnings)
+終了コード: 1
+
+$ npm run typecheck
+
+> typecheck
+> tsc --noEmit
+
+scripts/reference-pages.ts(204,37): error TS2339: Property 'source' does not exist on type 'ReferenceLimit'.
+  Property 'source' does not exist on type '{ name: string; } & { value: string; }'.
+scripts/reference-pages.ts(207,52): error TS2339: Property 'key' does not exist on type 'ReferenceLimit'.
+  Property 'key' does not exist on type '{ name: string; } & { value: string; }'.
+scripts/reference-pages.ts(210,48): error TS2339: Property 'key' does not exist on type 'ReferenceLimit'.
+  Property 'key' does not exist on type '{ name: string; } & { value: string; }'.
+scripts/reference-pages.ts(213,30): error TS2339: Property 'source' does not exist on type 'ReferenceLimit'.
+  Property 'source' does not exist on type '{ name: string; } & { value: string; }'.
+scripts/reference-pages.ts(213,48): error TS2339: Property 'key' does not exist on type 'ReferenceLimit'.
+  Property 'key' does not exist on type '{ name: string; } & { value: string; }'.
+終了コード: 1
+
+$ npm run typecheck:vscode
+
+> typecheck:vscode
+> tsc --noEmit -p vscode
+終了コード: 0
+
+$ sh -c npm run lint:py && npm run typecheck:py
+
+> lint:py
+> uv run ruff check && uv run ruff format --check
+
+Using CPython 3.14.3
+Creating virtual environment at: .venv
+Installed 5 packages in 8.07s
+All checks passed!
+166 files already formatted
+
+> typecheck:py
+> uv run basedpyright --baselinemode=lock
+
+0 errors, 0 warnings, 0 notes
+終了コード: 0
+
+$ actionlint
+終了コード: 0
