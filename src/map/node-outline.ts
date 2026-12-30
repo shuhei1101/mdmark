@@ -832,11 +832,15 @@ const CURVE_STEPS = 24;
 /** SVG の楕円の弧を、折れ線の点にする（始点を含めない） */
 const arcPoints = ({
   from: [x1, y1],
-  arc: [rxArg, ryArg, , large, sweep, x2, y2],
+  arc,
 }: {
   from: OutlinePoint;
-  arc: [number, number, number, number, number, number, number];
+  /** 命令 `A` の 7 つの値（傾きは使用しない） */
+  arc: number[];
 }): OutlinePoint[] => {
+  const [rxArg, ryArg] = [defined(arc[0]), defined(arc[1])];
+  const [large, sweep] = [arc[3], arc[4]];
+  const [x2, y2] = [defined(arc[5]), defined(arc[6])];
   if (rxArg === 0 || ryArg === 0) return [[x2, y2]];
   const [dx, dy] = [(x1 - x2) / 2, (y1 - y2) / 2];
   // 半径が 2 点の間に足りない場合は、届く大きさに広げる（SVG の規則）
@@ -885,27 +889,30 @@ const pairsOf = (values: number[]): OutlinePoint[] =>
     ],
   );
 
+/** 経路の命令ごとの、`from` から続く折れ線の点（`Z` は点を足さない） */
+const COMMAND_POINTS: Record<
+  string,
+  (args: { from: OutlinePoint; values: number[] }) => OutlinePoint[]
+> = {
+  L: ({ values }) => pairsOf(values),
+  A: ({ from, values }) => arcPoints({ from, arc: values }),
+  C: ({ from, values }) => bezierPoints([from, ...pairsOf(values)]),
+  Q: ({ from, values }) => bezierPoints([from, ...pairsOf(values)]),
+};
+
 /** 経路（`M`・`L`・`A`・`C`・`Q`・`Z` の絶対座標）を、閉じた多角形の点の並びにする */
 const polygonsOf = (d: string): OutlinePoint[][] => {
   const polygons: OutlinePoint[][] = [];
-  for (const [, command, body = ""] of d.matchAll(/([MLACQZ])([^MLACQZ]*)/g)) {
+  for (const [, command = "", body = ""] of d.matchAll(
+    /([MLACQZ])([^MLACQZ]*)/g,
+  )) {
     const values = (body.match(/-?[\d.]+/g) ?? []).map(Number);
-    if (command === "M") {
-      polygons.push(pairsOf(values));
-      continue;
+    if (command === "M") polygons.push(pairsOf(values));
+    else {
+      const points = defined(polygons.at(-1));
+      const from = defined(points.at(-1));
+      points.push(...(COMMAND_POINTS[command]?.({ from, values }) ?? []));
     }
-    const points = polygons.at(-1);
-    const from = points?.at(-1);
-    if (points === undefined || from === undefined) continue;
-    if (command === "L") points.push(...pairsOf(values));
-    else if (command === "A") {
-      const [rx = 0, ry = 0, turn = 0, large = 0, sweep = 0, x = 0, y = 0] =
-        values;
-      points.push(
-        ...arcPoints({ from, arc: [rx, ry, turn, large, sweep, x, y] }),
-      );
-    } else if (command !== "Z")
-      points.push(...bezierPoints([from, ...pairsOf(values)]));
   }
   return polygons;
 };

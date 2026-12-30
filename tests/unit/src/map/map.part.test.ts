@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import type { FlowEdge } from "../../../../src/map/flowchart.ts";
 import type { FlowchartRules } from "../../../../src/map/layout.ts";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
 import { itemsOf } from "../../../checked.ts";
@@ -5274,7 +5275,7 @@ test("test_render_map_flow_when_unnamed_shape", async () => {
   const hintless = renderMapFlow({ ...args, hints: false });
   const linked = renderMapFlow({ ...args, links: { a: "./start.md" } });
   // 検証
-  const tipOf = (tips: string, owner: string) =>
+  const tipOf = (...[tips, owner]: [string, string]) =>
     outerHtml({ html: tips, needle: `data-tip-for="node:${owner}"` });
   const text = plainText(tipOf(shown.tips, "a"));
   expect(text.indexOf("開始")).toBeLessThan(text.indexOf("受付の開始"));
@@ -5427,7 +5428,7 @@ test("test_render_map_flow_when_round_trip_collapsed", async () => {
 test("test_wire_look_of", async () => {
   // 準備
   const { wireLookOf } = await loadParts();
-  const edge = (id: string, extra = {}) => ({
+  const edge = (...[id, extra = {}]: [string, Partial<FlowEdge>?]) => ({
     id,
     from: "a",
     to: "b",

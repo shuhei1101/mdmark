@@ -13484,7 +13484,7 @@
     }
   }
   /* まとめた線のツールチップ: 向きのアイコンとラベルの全文を並べ、説明を次の行に出す */
-  .mdmark-wire-tip-row {
+  .mdmark-diagram[data-diagram="map"] .mdmark-diagram-tip .mdmark-wire-tip-row {
     display: flex;
     gap: 0.35em;
 
@@ -13498,13 +13498,17 @@
       margin-block-start: 0.3em;
     }
   }
-  .mdmark-wire-tip-note {
+  .mdmark-diagram[data-diagram="map"]
+    .mdmark-diagram-tip
+    .mdmark-wire-tip-note {
     display: block;
     color: var(--mdmark-color-muted);
     white-space: pre-line;
   }
   /* 名前を図に描かない形状のツールチップの、種類の行 */
-  .mdmark-node-tip-kind {
+  .mdmark-diagram[data-diagram="map"]
+    .mdmark-diagram-tip
+    .mdmark-node-tip-kind {
     display: flex;
     gap: 0.3rem;
     align-items: center;

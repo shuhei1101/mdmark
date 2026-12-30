@@ -103,6 +103,17 @@ test("test_is_unnamed_shape", async () => {
   ]);
 });
 
+/** 文字の範囲・マーカーの有無の組 */
+const FITS = CONTENTS.flatMap((content) =>
+  [NO_MARKS, BOTH_MARKS].map((marks) => ({ content, marks })),
+);
+
+/** 形状ごとの、余白の内側での文字の上下の位置（0 は上、1 は下。省くと中央） */
+const VERTICAL: Partial<Record<MermaidShape, number>> = {
+  tri: 1,
+  "flip-tri": 0,
+};
+
 // 文字の範囲の四隅が輪郭の内側に収まる（正常系）
 test("test_outline_size_of", async () => {
   // 準備
@@ -114,49 +125,42 @@ test("test_outline_size_of", async () => {
     outlineSizeOf,
   } = await loadOutline();
   const named = MERMAID_SHAPES.filter((shape) => !isUnnamedShape(shape));
-  for (const shape of named) {
-    for (const content of CONTENTS) {
-      for (const marks of [NO_MARKS, BOTH_MARKS]) {
-        // 実行
-        const size = outlineSizeOf({
-          shape,
-          content,
-          marks,
-          direction: "LR",
-          base: baseOf(content),
-        });
-        // 検証
-        const node = { shape, w: size.w, h: size.h };
-        const { padding, centered } = nodeOutlineOf({ node, marks });
-        const [top, right, bottom, left] = padding;
-        const inner = {
-          x: left,
-          y: top,
-          w: size.w - left - right,
-          h: size.h - top - bottom,
-        };
-        const label = `${shape} ${JSON.stringify({ content, marks, size })}`;
-        expect(inner.w, label).toBeGreaterThanOrEqual(content.w);
-        expect(inner.h, label).toBeGreaterThanOrEqual(content.h);
-        // 人は、頭と肩の下に名前を配置し、輪郭で囲まない
-        if (shape === "person") continue;
-        const x = centered ? inner.x + (inner.w - content.w) / 2 : inner.x;
-        const free = inner.h - content.h;
-        const y =
-          inner.y +
-          (shape === "tri" ? free : shape === "flip-tri" ? 0 : free / 2);
-        for (const [cx, cy] of [
-          [x, y],
-          [x + content.w, y],
-          [x, y + content.h],
-          [x + content.w, y + content.h],
-        ] as const)
-          expect(
-            isInsideOutline({ node, point: [cx, cy] }),
-            `${label} (${String(cx)}, ${String(cy)})`,
-          ).toBe(true);
-      }
-    }
+  const cases = named.flatMap((shape) =>
+    FITS.map((fit) => ({ shape, ...fit })),
+  );
+  for (const { shape, content, marks } of cases) {
+    // 実行
+    const size = outlineSizeOf({
+      shape,
+      content,
+      marks,
+      direction: "LR",
+      base: baseOf(content),
+    });
+    // 検証
+    const node = { shape, w: size.w, h: size.h };
+    const { padding, centered } = nodeOutlineOf({ node, marks });
+    const [top, right, bottom, left] = padding;
+    const room = {
+      x: size.w - left - right - content.w,
+      y: size.h - top - bottom - content.h,
+    };
+    const label = `${shape} ${JSON.stringify({ content, marks, size })}`;
+    expect(Math.min(room.x, room.y), label).toBeGreaterThanOrEqual(0);
+    const x = left + (centered ? room.x / 2 : 0);
+    const y = top + room.y * (VERTICAL[shape] ?? 0.5);
+    const corners: Array<[number, number]> = [
+      [x, y],
+      [x + content.w, y],
+      [x, y + content.h],
+      [x + content.w, y + content.h],
+    ];
+    // 人は、頭と肩の下に名前を配置し、輪郭で囲まない
+    if (shape !== "person")
+      expect(
+        corners.filter((point) => !isInsideOutline({ node, point })),
+        label,
+      ).toEqual([]);
   }
 });
 
@@ -250,7 +254,7 @@ test("test_node_outline_of", async () => {
   const outlineOf = (shape: MermaidShape) =>
     nodeOutlineOf({ node: { shape, w: 160, h: 100 }, marks: NO_MARKS });
   // 実行・検証
-  const pick = (key: "bordered" | "clear", value: boolean) =>
+  const pick = (...[key, value]: ["bordered" | "clear", boolean]) =>
     MERMAID_SHAPES.filter((shape) => outlineOf(shape)[key] === value);
   expect(pick("bordered", false)).toEqual([
     "datastore",

@@ -5,7 +5,7 @@ import type { FlowEdge } from "../../../../src/map/flowchart.ts";
 const loadRoundTrip = () => import("../../../../src/map/round-trip.ts");
 
 /** `a->b` の線。`#` の後ろは同じ両端の 2 本目からの番号 */
-const edge = (id: string, extra: Partial<FlowEdge> = {}): FlowEdge => {
+const edge = (...[id, extra = {}]: [string, Partial<FlowEdge>?]): FlowEdge => {
   const [from = "", to = ""] = id.replace(/#\d+$/, "").split("->");
   return { id, from, to, arrow: "-->", both: false, label: id, ...extra };
 };
@@ -77,7 +77,7 @@ test("test_group_round_trips_when_apart", async () => {
 test("test_pair_closed_wires", async () => {
   // 準備
   const { pairClosedWires } = await loadRoundTrip();
-  const wire = (id: string, look: string | undefined = "x") => {
+  const wire = (...[id, look = "x"]: [string, string?]) => {
     const [from = "", to = ""] = id.split("->");
     return { id, from, to, look };
   };
@@ -98,7 +98,7 @@ test("test_pair_closed_wires", async () => {
 test("test_wire_direction_of", async () => {
   // 準備
   const { wireDirectionOf } = await loadRoundTrip();
-  const at = (x: number, y: number) => ({ x, y, w: 100, h: 40 });
+  const at = (...[x, y]: [number, number]) => ({ x, y, w: 100, h: 40 });
   // 実行・検証
   const directions = [
     [at(0, 0), at(300, 20), false],

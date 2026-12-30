@@ -666,7 +666,7 @@ test("test_parse_flowchart_when_all_shapes", async () => {
     parseFlowchart(
       [
         "flowchart LR",
-        ...shapes.map((text, i) => `  n${String(i)}${text}`),
+        ...shapes.map((...[text, i]) => `  n${String(i)}${text}`),
       ].join("\n"),
     ).nodes.map((node) => node.shape);
   // 実行・検証

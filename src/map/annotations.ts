@@ -71,17 +71,38 @@ const mergedOwnersOf = (owner: HTMLElement): string[] => {
   return arrayOf(isString)(parsed) ? parsed : [];
 };
 
-/** 範囲の中の持ち主の `id` を、注記の一覧の戻るリンクの行き先に合わせる。1 本にまとめた線の帯は、元の線の全ての戻るリンクの行き先にする */
-export const linkAnnotationOwners = (range: HTMLElement): void => {
-  const scope = scopeOf(range);
+/** 前に描いた図で、1 本にまとめた線へ振り替えた戻るリンクの行き先を戻す */
+const restoreBackLinks = (range: HTMLElement): void => {
   const prefix = `${NOTE_OWNER_PREFIX}${range.dataset["map"] ?? ""}-`;
-  // 前に描いた図で振り替えた行き先を戻す
-  for (const back of scope.querySelectorAll<HTMLAnchorElement>(
+  for (const back of scopeOf(range).querySelectorAll<HTMLAnchorElement>(
     `[${OWN_HREF}][data-note-owner^="${CSS.escape(prefix)}"]`,
   )) {
     back.setAttribute("href", back.getAttribute(OWN_HREF) ?? "");
     back.removeAttribute(OWN_HREF);
   }
+};
+
+/** まとめた線の帯が持つ、ほかの元の線の戻るリンクを、帯へ振り替える */
+const redirectBackLinks = ({
+  scope,
+  owner,
+}: {
+  scope: ParentNode;
+  owner: HTMLElement;
+}): void => {
+  for (const id of mergedOwnersOf(owner))
+    for (const back of scope.querySelectorAll<HTMLAnchorElement>(
+      `.mdmark-notes .mdmark-fn-back[data-note-owner="${CSS.escape(id)}"]`,
+    )) {
+      back.setAttribute(OWN_HREF, back.getAttribute("href") ?? "");
+      back.setAttribute("href", `#${owner.id}`);
+    }
+};
+
+/** 範囲の中の持ち主の `id` を、注記の一覧の戻るリンクの行き先に合わせる。1 本にまとめた線の帯は、元の線の全ての戻るリンクの行き先にする */
+export const linkAnnotationOwners = (range: HTMLElement): void => {
+  const scope = scopeOf(range);
+  restoreBackLinks(range);
   for (const owner of range.querySelectorAll<HTMLElement>(
     `[id^="${NOTE_OWNER_PREFIX}"]`,
   )) {
@@ -90,12 +111,6 @@ export const linkAnnotationOwners = (range: HTMLElement): void => {
     );
     const href = back?.getAttribute("href") ?? "";
     if (href.startsWith("#")) owner.id = href.slice(1);
-    for (const id of mergedOwnersOf(owner))
-      for (const other of scope.querySelectorAll<HTMLAnchorElement>(
-        `.mdmark-notes .mdmark-fn-back[data-note-owner="${CSS.escape(id)}"]`,
-      )) {
-        other.setAttribute(OWN_HREF, other.getAttribute("href") ?? "");
-        other.setAttribute("href", `#${owner.id}`);
-      }
+    redirectBackLinks({ scope, owner });
   }
 };

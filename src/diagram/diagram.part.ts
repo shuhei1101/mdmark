@@ -15,6 +15,7 @@ import type {
   MdmarkChartDefinition,
   MdmarkChartSeries,
   MdmarkDiagramNode,
+  MdmarkDiagramWire,
   MdmarkFlowDefinition,
   MdmarkNodeOutline,
   MdmarkNodeStyle,
@@ -576,6 +577,16 @@ const labelRowsHtml = (rows: MdmarkWireLabelRow[]): string =>
     )
     .join("");
 
+/** 1 本にまとめた往復の線のラベル（`labelRows` を持たない線は空） */
+const renderLabelRows = (wire: MdmarkDiagramWire): string => {
+  const { id, labelRows, labelAt, points, beside } = wire;
+  if (labelRows === undefined || labelRows.length === 0) return "";
+  const [x, y] = labelAt ?? labelPosition(points);
+  const text = safeCssColor(wire.style.text);
+  const inset = text === undefined ? "" : `;color: ${escapeHtml(text)}`;
+  return `<span class="mdmark-diagram-label mdmark-wire-label" data-line="map"${beside === true ? " data-beside" : ""} data-wire="${escapeHtml(id)}"${boxStyle({ x, y, inset })}>${labelRowsHtml(labelRows)}</span>`;
+};
+
 /** 線のラベル。`tip` を持つラベルはフォーカスでき、ツールチップを指す */
 const renderLabel = ({
   wireId,
@@ -586,12 +597,9 @@ const renderLabel = ({
   annotations,
   beside: besideOption,
   text: textOption,
-  rows = [],
 }: {
   wireId: string;
   label: string | undefined;
-  /** 1 本にまとめた往復の線のラベルの行（`label` の代わりに描く） */
-  rows?: MdmarkWireLabelRow[] | undefined;
   tip: string | undefined;
   at: [number, number];
   tips: TipList;
@@ -603,7 +611,7 @@ const renderLabel = ({
 }): string => {
   const line = "map";
   const beside = besideOption ? " data-beside" : "";
-  if (rows.length === 0 && (label === undefined || label === "")) {
+  if (label === undefined || label === "") {
     return "";
   }
   const text = safeCssColor(textOption);
@@ -612,9 +620,6 @@ const renderLabel = ({
     y: at[1],
     ...(text === undefined ? {} : { inset: `;color: ${escapeHtml(text)}` }),
   });
-  if (rows.length > 0)
-    return `<span class="mdmark-diagram-label mdmark-wire-label" data-line="${line}"${beside} data-wire="${escapeHtml(wireId)}"${style}>${labelRowsHtml(rows)}</span>`;
-  if (label === undefined) return "";
   if (tip === undefined || tip === "") {
     return `<span class="mdmark-diagram-label" data-line="${line}"${beside} data-wire="${escapeHtml(wireId)}"${style}>${escapeHtml(label)}</span>`;
   }
@@ -913,10 +918,10 @@ export const renderFlow = ({
   }
   for (const wire of definition.wires) {
     parts.push(
+      renderLabelRows(wire),
       renderLabel({
         wireId: wire.id,
         label: wire.label,
-        rows: wire.labelRows,
         tip: hints ? wire.tip : undefined,
         at: wire.labelAt ?? labelPosition(wire.points),
         tips,

@@ -1737,29 +1737,38 @@ test.each(["LR", "TD"] as const)(
   },
 );
 
-/** 2 本の線の、直角に交わる区間の数 */
-const crossingsOf = (wires: Array<{ points: Array<[number, number]> }>) => {
-  const segments = wires.map(({ points }) =>
-    points
-      .slice(1)
-      .map((...[q, k]) => ({ p: defined(points[k]) as [number, number], q })),
+type Stretch = [[number, number], [number, number]];
+
+/** 横の区間と縦の区間が、端を除いて交わるか */
+const isCrossed = ({
+  across,
+  down,
+}: {
+  across: Stretch;
+  down: Stretch;
+}): boolean => {
+  const isBetween = ({ value, ends }: { value: number; ends: number[] }) =>
+    value > Math.min(...ends) && value < Math.max(...ends);
+  const [[left, y], [right, lastY]] = across;
+  const [[x, top], [lastX, bottom]] = down;
+  return (
+    y === lastY &&
+    x === lastX &&
+    isBetween({ value: x, ends: [left, right] }) &&
+    isBetween({ value: y, ends: [top, bottom] })
   );
-  const between = (...[value, a, b]: [number, number, number]) =>
-    value > Math.min(a, b) && value < Math.max(a, b);
-  let count = 0;
-  for (const [i, own] of segments.entries())
-    for (const other of segments.slice(i + 1))
-      for (const a of own)
-        for (const b of other) {
-          const [h, v] = a.p[1] === a.q[1] ? [a, b] : [b, a];
-          if (h.p[1] !== h.q[1] || v.p[0] !== v.q[0]) continue;
-          if (
-            between(v.p[0], h.p[0], h.q[0]) &&
-            between(h.p[1], v.p[1], v.q[1])
-          )
-            count += 1;
-        }
-  return count;
+};
+
+/** 線どうしが直角に交わる数 */
+const crossingsOf = (wires: Array<{ points: Array<[number, number]> }>) => {
+  const sides = wires.flatMap(({ points }) =>
+    points.slice(1).map((...[to, k]): Stretch => [defined(points[k]), to]),
+  );
+  return sides.reduce(
+    (...[sum, across]) =>
+      sum + sides.filter((down) => isCrossed({ across, down })).length,
+    0,
+  );
 };
 
 // 循環する図では、交差の少ない経路を選ぶ（正常系）
@@ -1813,7 +1822,7 @@ test("test_layout_map_when_shapes", async () => {
   const plain = await laid({ setup: { source } });
   const layout = await laidWithRules({ source });
   // 検証
-  const of = (from: typeof layout, id: string) =>
+  const of = (...[from, id]: [typeof layout, string]) =>
     defined(from.nodes.find((node) => node.id === id));
   expect(of(plain, "b").outline).toBeUndefined();
   expect(of(layout, "a").outline?.shape).toBe("rect");

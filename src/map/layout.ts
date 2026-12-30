@@ -5,6 +5,7 @@ import type {
   Direction,
   FlowArrow,
   Flowchart,
+  FlowEdge,
   FlowEnd,
   FlowNode,
 } from "./flowchart.ts";
@@ -2013,17 +2014,17 @@ const heuristicOf = ({
   };
 };
 
-/** 点を向き d へ直進して抜けるときに、先に引いた線がその点を直角に通り抜けているか */
-const crossesAt = ({
-  routing: { grid, used },
+/** 点を向き d へ直進して抜けるときの重み（先に引いた線がその点を直角に通り抜けていれば crossCost） */
+const crossingCost = ({
+  routing: { grid, used, crossCost },
   step: { point, d },
 }: {
   routing: Routing;
   step: { point: number; d: number };
-}): boolean =>
-  d % 2 === 0
-    ? used.down[point] === 1 && used.down[point - grid.nx] === 1
-    : used.right[point] === 1 && used.right[point - 1] === 1;
+}): number => {
+  const [lines, back] = d % 2 === 0 ? [used.down, grid.nx] : [used.right, 1];
+  return lines[point] === 1 && lines[point - back] === 1 ? crossCost : 0;
+};
 
 /** 1 つ進む区間の重み（先に引いた線が通った区間と、両端以外のノードの出入り口の点） */
 const reuseCost = ({
@@ -2072,14 +2073,12 @@ const visitSteps = ({
     const cross =
       bitCount(defined(cells.maskAt[point]) ^ defined(cells.maskAt[next])) *
       MAP_LAYOUT.borderCost;
-    const crossed = d === dir && crossesAt({ routing, step: { point, d } });
-    const reuse =
-      reuseCost({ routing, step: { point, next, d } }) +
-      (crossed ? routing.crossCost : 0);
-    visit({
-      next: next * 4 + d,
-      cost: length + (d === dir ? 0 : MAP_LAYOUT.bendCost) + cross + reuse,
-    });
+    const reuse = reuseCost({ routing, step: { point, next, d } });
+    const turn =
+      d === dir
+        ? crossingCost({ routing, step: { point, d } })
+        : MAP_LAYOUT.bendCost;
+    visit({ next: next * 4 + d, cost: length + turn + cross + reuse });
   }
 };
 
@@ -2501,6 +2500,24 @@ const outlineFieldOf = (
   return { outline: { shape, marks, nameWidth, wireAt } };
 };
 
+/** 描く線の矢印と端の記号を決める、始めの元の線 */
+const sourceEdgeOf = ({
+  chart,
+  wire: { id, merged },
+}: {
+  chart: Flowchart;
+  wire: Pick<PlacedWire, "id" | "merged">;
+}): FlowEdge => {
+  const first = merged?.[0];
+  return defined(
+    chart.edges.find((edge) =>
+      first === undefined
+        ? edge.id === id
+        : edge.from === first.from && edge.to === first.to,
+    ),
+  );
+};
+
 /** 往復の線をまとめた線が持つ、両端の印と元の線（まとめていない線は空） */
 const pairedFields = ({
   wire,
@@ -2729,22 +2746,15 @@ export const layoutMap = ({
       crossCost: cycles.found ? MAP_LAYOUT.crossCost : 0,
     },
   }).map((wire) => {
-    const first = wire.merged?.[0];
-    const source =
-      edgeById.get(wire.id) ??
-      (first === undefined
-        ? undefined
-        : chart.edges.find(
-            (edge) => edge.from === first.from && edge.to === first.to,
-          ));
+    const { arrow, both, ends } = sourceEdgeOf({ chart, wire });
     return {
       ...wire,
-      arrow: source?.arrow ?? "-->",
-      both: source?.both ?? false,
-      ...(source?.ends === undefined ? {} : { ends: source.ends }),
+      arrow,
+      both,
+      ...(ends === undefined ? {} : { ends }),
       ...pairedFields({
         wire: defined(viewWireOf.get(wire.id)),
-        ends: source?.ends,
+        ends,
         roundTrip: roundTripOf(wire.id),
       }),
     };
