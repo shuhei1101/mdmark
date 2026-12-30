@@ -23,7 +23,15 @@ docs:
   - page: docs/guide/API.mark.md
     new: false
     change: インターフェース定義の変更後に `npm run docs:reference` で再生成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T02:31:08.958528+00:00'
+  - page: docs/guide/カスタマイズ/表をカスタム要素で使用する.mark.md
+    new: false
+    change: 「表の状態を保存して戻す」に、`widths` の保持・上限を超える幅・`0` の扱いを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T02:31:10.951503+00:00'
 scope_out:
   - item: ai-monitor の結合テストで、復元後の列の幅の許容差を狭めること
     reason: 別のリポジトリの変更で、この修正を含むバージョンの採用が前提になるため
