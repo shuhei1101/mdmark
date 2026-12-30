@@ -88,23 +88,33 @@ docs:
   - page: docs/guide/図を描く/mermaidの図を描く.md
     new: false
     change: ノードの形状を再現することを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T19:49:21.727594+00:00'
   - page: docs/guide/図を描く/Mermaidと補足で図を描く.md
     new: false
     change: 往復の線の表示と、指定できるノードの形状の一覧を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T19:49:21.727594+00:00'
   - page: docs/guide/コアコンセプト/図を自動配置して辿る仕組み.md
     new: false
     change: ノードの並びの決め方と、往復の線のまとめ方を修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T19:49:21.727594+00:00'
   - page: docs/guide/書き方/記法.mark.md
     new: false
     change: ノードの形状の記載を修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T19:49:21.727594+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: map の配置・往復の線・ノードの形状の制約を、設計書から再度生成する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T19:49:21.727594+00:00'
   - page: docs/mock/components/index.md
     new: false
     change: 追加するモックの行を記載する
@@ -114,11 +124,15 @@ docs:
   - page: docs/guide/設定.mark.md
     new: false
     change: '`map.kinds` の `shape` より Mermaid の記法の形状を優先することを、設計書から再度生成する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T19:49:21.727594+00:00'
   - page: docs/guide/CLI.mark.md
     new: false
     change: 分岐のアイコンの記載を、設計書から再度生成してひし形に修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T19:49:21.727594+00:00'
 scope_out:
   - item: フローチャートを Mermaid のライブラリで描く方式・図ごとの切り替え・種類ごとの既定の設定（#1162）
     reason: 利用者が、モックを確認した後に取りやめと決めたため（DP-3702）。代わりに、map の図でノードの形状を再現する
