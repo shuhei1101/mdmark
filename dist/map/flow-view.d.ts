@@ -1,10 +1,10 @@
 import type { ResolvedConfig } from "../config.ts";
 import { type ResolveIdLink } from "../render/sanitize.ts";
 import { type LayoutSteps } from "../shared/layout-steps.logic.ts";
-import { type MapData, type MapStep } from "./data.ts";
+import { type MapChange, type MapData, type MapStep } from "./data.ts";
 import { type Flowchart } from "./flowchart.ts";
-import { type MapLayout, type MapOverride, type MeasureText } from "./layout.ts";
-import { type MapFlowArgs, type MapPart } from "./map.part.ts";
+import { type FlowchartRules, type MapLayout, type MapOverride, type MeasureText, type PlacedWire } from "./layout.ts";
+import { type MapFlowArgs, type MapPacketMark, type MapPart } from "./map.part.ts";
 import type { MapArgs, MapKind, MapLine } from "./spec.ts";
 import { type MapState } from "./state.ts";
 /** 強調するときに map-dim を付ける要素のセレクター（ノード・線・ラベル・ライフライン） */
@@ -147,6 +147,20 @@ export declare const shortestPathKept: ({ edges, ends, }: {
     nodes: Set<string>;
     wires: Set<string>;
 };
+/** ノードの ID ごとの、説明のマーカーと変更のバッジ（どちらも無いノードは入れない） */
+export declare const nodeMarksOf: ({ chart, changes, notes, annotations, hints, }: {
+    chart: Flowchart;
+    changes: Record<string, MapChange>;
+    notes: Record<string, string>;
+    annotations: Record<string, readonly unknown[]>;
+    /** 説明のマーカーを出すか */
+    hints: boolean;
+}) => FlowchartRules["marks"];
+/** 線の端を、両端のノードの形状の輪郭につないだ線 */
+export declare const attachedWires: ({ layout, wires, }: {
+    layout: MapLayout;
+    wires: PlacedWire[];
+}) => PlacedWire[];
 /** 範囲の `data-map-terms`（用語から描いた意味の HTML の JSON）を読み込む。HTML のまま配置するため、値の要素の他は取り除く。無ければ undefined */
 export declare const termsOf: (range: HTMLElement) => Record<string, string> | undefined;
 /** 図の枠の図のツールチップを差し替え、ツールチップの操作を付け直させる */
@@ -165,6 +179,12 @@ export declare const resizeObserverOf: (callback: () => void) => ResizeObserver 
 export declare const documentFontsReady: () => Promise<unknown> | undefined;
 /** 動きを減らす設定か */
 export declare const prefersReducedMotion: () => boolean;
+/** 往復の線をまとめた線に流す、向きごとのデータの印。補足の packet は、その向きの元の線のうち、始めに指定した線のものを使用する */
+export declare const roundTripPackets: ({ wire, flow, layout, }: {
+    wire: PlacedWire;
+    flow: "forward" | "backward" | "both";
+    layout: MapData["layout"];
+}) => MapPacketMark[];
 /** 構成図を読み取り、状態を読んで配置し、描いて測った大きさで配置し直し、操作を付ける処理を、書き込みと読み取りの工程に区切って返却する */
 export declare const attachMapFlow: ({ range, config, options, }: {
     range: HTMLElement;

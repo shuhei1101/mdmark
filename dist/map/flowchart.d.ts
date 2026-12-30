@@ -1,10 +1,9 @@
 import { type ResolveIdLink } from "../render/sanitize.ts";
 import { type MermaidStyles } from "./mermaid-style.ts";
+import { type MermaidShape } from "./node-outline.ts";
 import type { MapProblem } from "./spec.ts";
 /** グループとノードを並べる向き */
 export type Direction = "TB" | "LR";
-/** Mermaid のノードの形状 */
-export type FlowShape = "rect" | "round" | "stadium" | "circle" | "cylinder" | "rhombus" | "hexagon" | "subroutine" | "flag" | "lean-right" | "lean-left" | "trapezoid" | "trapezoid-alt" | "double-circle" | "doc";
 /** 線の端に付ける印 */
 export type FlowEnd = "circle" | "cross";
 /** Mermaid の矢印の種類（設定の map.lines のキー） */
@@ -12,7 +11,7 @@ export type FlowArrow = "-->" | "-.->" | "==>" | "---" | "-.-" | "===";
 export type FlowNode = {
     id: string;
     label: string;
-    shape: FlowShape;
+    shape: MermaidShape;
     classes: string[];
     /** 親のグループの ID（最上位は undefined） */
     parent: string | undefined;

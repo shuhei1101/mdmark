@@ -11,5 +11,5 @@ export declare const readMapAnnotations: ({ range, notes, }: {
         annotations?: string[] | undefined;
     }>;
 }) => Record<string, MapAnnotation[]>;
-/** 範囲の中の持ち主の `id` を、注記の一覧の戻るリンクの行き先に合わせる */
+/** 範囲の中の持ち主の `id` を、注記の一覧の戻るリンクの行き先に合わせる。1 本にまとめた線の帯は、元の線の全ての戻るリンクの行き先にする */
 export declare const linkAnnotationOwners: (range: HTMLElement) => void;

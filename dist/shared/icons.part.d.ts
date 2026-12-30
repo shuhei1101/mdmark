@@ -55,6 +55,9 @@ declare const ICONS: {
     "arrow-up-to-line": IconNode;
     "arrow-down": IconNode;
     "arrow-right": IconNode;
+    "arrow-left": IconNode;
+    "move-horizontal": IconNode;
+    "move-vertical": IconNode;
     funnel: IconNode;
     link: IconNode;
     "list-tree": IconNode;

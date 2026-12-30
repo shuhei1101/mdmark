@@ -2,6 +2,7 @@ import { type DiagramAnnotation } from "../diagram/diagram.part.ts";
 import type { AxisGrid, AxisGridSelection } from "./axis-grid.ts";
 import { type AxisGridLayout } from "./axis-grid-layout.ts";
 import type { MapChange } from "./data.ts";
+import type { FlowEdge } from "./flowchart.ts";
 import { type MapLayout } from "./layout.ts";
 import { type MermaidNodeStyle, type MermaidWireStyle } from "./mermaid-style.ts";
 import type { Mindmap } from "./mindmap.ts";
@@ -137,10 +138,16 @@ export declare const placeWireLabels: ({ layout, reserved, }: {
     /** 図の種類が先に配置した矩形 */
     reserved?: Rect[] | undefined;
 }) => Map<string, PlacedWireLabel>;
+/** 線の外観を文字列にする関数を返却する。設定・補足・`linkStyle`・計画した変更を適用した後の外観で、向きは含めない。向きを持たない線・見えない線・片側だけに記号を持つ線は `undefined` */
+export declare const wireLookOf: (args: Pick<MapFlowArgs, "lines" | "wireLines" | "colors" | "styles" | "changes">) => ((edge: FlowEdge) => string | undefined);
 /** 計画した変更の名前（バッジとスクリーンリーダー向けの名前） */
 export declare const MAP_CHANGE_LABELS: Readonly<Record<MapChange, string>>;
 /** 計画した変更のバッジ（読み上げは押せる要素の名前に足すため `aria-hidden`） */
-export declare const mapChangeBadge: (change: MapChange) => string;
+export declare const mapChangeBadge: ({ change, at, }: {
+    change: MapChange;
+    /** 輪郭の外側に配置する位置（ノードの左上から。省くと右上の枠線に重ねる） */
+    at?: [number, number] | undefined;
+}) => string;
 /** 部品『mapの構成図』の HTML。ノードと線（`notes` の説明を `hint`、`links` のリンク先を `href` にする）を renderFlow で描き、グループの面とタイトルの行・開閉と中へ入るボタン・説明のマーカー・閉じたグループを重ねる */
 export declare const renderMapFlow: ({ layout, id: idArg, hints: hintsArg, annotations: annotationsArg, packetStyle, packets, terms, nodeParts, kinds, lines, wireLines, notes, links, colors, collapsed, entered, selected, focus, dragging, collapsedTag, shapes, keep, changes, styles, reserved, drawnLabels, }: MapFlowArgs) => MapPart;
 /** 再生で進める単位 */
