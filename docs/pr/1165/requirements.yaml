@@ -109,6 +109,10 @@ docs:
     new: false
     change: 追加するモックの行を記載する
     status: todo
+  - page: docs/guide/設定.mark.md
+    new: false
+    change: '`map.kinds` の `shape` より Mermaid の記法の形状を優先することを、設計書から再度生成する'
+    status: todo
 scope_out:
   - item: フローチャートを Mermaid のライブラリで描く方式・図ごとの切り替え・種類ごとの既定の設定（#1162）
     reason: 利用者が、モックを確認した後に取りやめと決めたため（DP-3702）。代わりに、map の図でノードの形状を再現する
