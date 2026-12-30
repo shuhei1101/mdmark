@@ -916,6 +916,8 @@ elements:
       ノードを押して選び、線を押して両端を選び、Esc か「配置と選択を元に戻す」で解く。
       ノード・グループのタイトルの行・線の区間をドラッグか Alt + 矢印キーで動かす。
       線にポインターを乗せると強調する。
+      2 つのノードの間を往復する線は 1 本で描き、ラベルを省略した場合は、線にポインターを乗せるかフォーカスすると全文のツールチップを出す。
+      名前を図に描かない形状のノードは、ポインターを乗せるかフォーカスすると名前のツールチップを出す（`hints` がオフでも同じ）。
       補足の `notes` で説明を持つ線・ノード・グループ（グループはタイトルの右のマーカー）は、
       ポインターを乗せるかフォーカスすると説明のツールチップ（docs/component/CMP-472-38.ts#）を持ち主の下（`tooltips.diagramPlacement` が `top` なら上）に開く。
       `hints` がオフのときはマーカーとツールチップを出さない（シーケンス図・ER 図・状態遷移図の説明も同じ）。
@@ -949,6 +951,13 @@ elements:
         item: constraints[範囲の外の map の図に付く操作]
         type: references
         when: インターフェース定義『文書を描く』の制約「範囲の外の map の図に付く操作」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の往復する線]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の往復する線」を変えるときに、この要素の外観と挙動を突き合わせる。
+    overflow:
+      type: wrap
+      unbounded: true
   - name: map のシーケンス図
     id: map-sequence
     kind: image
@@ -1055,6 +1064,10 @@ elements:
         item: constraints[map の長い文字の折り返し]
         type: references
         when: インターフェース定義『文書を描く』の制約「map の長い文字の折り返し」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の段の並び]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の段の並び」を変えるときに、この要素の外観と挙動を突き合わせる。
     overflow:
       type: wrap
       unbounded: true
@@ -1103,6 +1116,10 @@ elements:
         item: constraints[範囲の外の map の図に付く操作]
         type: references
         when: インターフェース定義『文書を描く』の制約「範囲の外の map の図に付く操作」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の段の並び]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の段の並び」を変えるときに、この要素の外観と挙動を突き合わせる。
   - name: map のクラス図
     id: map-class
     kind: image
@@ -1155,6 +1172,10 @@ elements:
         item: constraints[map の長い文字の折り返し]
         type: references
         when: インターフェース定義『文書を描く』の制約「map の長い文字の折り返し」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の段の並び]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の段の並び」を変えるときに、この要素の外観と挙動を突き合わせる。
     overflow:
       type: wrap
       unbounded: true
@@ -1255,6 +1276,10 @@ elements:
         item: constraints[範囲の外の map の図に付く操作]
         type: references
         when: インターフェース定義『文書を描く』の制約「範囲の外の map の図に付く操作」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の段の並び]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の段の並び」を変えるときに、この要素の外観と挙動を突き合わせる。
   - name: map の案内の帯
     id: map-band
     kind: pane
