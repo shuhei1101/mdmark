@@ -70,7 +70,7 @@ import {
 import { insetOf } from "./table-inset.interact.ts";
 import {
   attachColumnResize,
-  COLUMN_RESIZE_STEP_PX,
+  type ColumnResize,
 } from "./table-resize.interact.ts";
 import {
   attachTableSettings,
@@ -109,11 +109,8 @@ const restoringTables = new WeakSet<HTMLElement>();
 /** 状態を戻している表で、まだ進めていない計測の処理（`div.mdmark-table` ごと） */
 const restoreQueues = new WeakMap<HTMLElement, Array<LayoutSteps<void>>>();
 
-/** 列の幅を変える処理（`div.mdmark-table` ごと） */
-const widthSetters = new WeakMap<
-  HTMLElement,
-  (args: { column: number; width: number }) => LayoutSteps<void>
->();
+/** 列の幅のつまみの操作（`resize` の機能を持つ `div.mdmark-table` ごと） */
+const columnResizers = new WeakMap<HTMLElement, ColumnResize>();
 
 /** 絞り込みを付ける列と種類を、`data-filter`（`0:select 2:date 4:select:all`）から読み込む */
 const readFilterKinds = (
@@ -408,12 +405,6 @@ const rowReplacers = new WeakMap<
 
 /** 狭い幅で隠す列を、通知を待たずに今の幅で判定する処理を返却する関数（狭い幅で隠す列を持つ `div.mdmark-table` ごと） */
 const narrowHiders = new WeakMap<HTMLElement, () => LayoutSteps<void>>();
-
-/** 列の幅を決めた後に 1 回だけ呼ぶ関数を受け取る関数（`div.mdmark-table` ごと。決めた後の表はその場で呼ぶ） */
-const widthDecisions = new WeakMap<
-  HTMLElement,
-  (callback: () => void) => void
->();
 
 /** ページで区切る本文の行（絞り込みで隠れた行を除く）を今の並びで返却する */
 const pageableRows = (table: HTMLTableElement): HTMLTableRowElement[] =>
@@ -2725,6 +2716,9 @@ const attachTable = function* ({
     }
     applyColumns();
     schedule(widthControls.columnsChanged());
+    if (columnResize) {
+      schedule(columnResize.drawPending());
+    }
     notifyHidden();
     notifyState();
     if (!eye.closest<HTMLElement>(".mdmark-table-settings")?.hidden) {
@@ -2780,8 +2774,8 @@ const attachTable = function* ({
             }),
           );
           // 留まっているかで列の幅の上限が変わる
-          if (refreshResizeValues) {
-            schedule(refreshResizeValues());
+          if (columnResize) {
+            schedule(columnResize.refreshValues());
           }
           notifyState();
         }
@@ -2943,8 +2937,7 @@ const attachTable = function* ({
     empty.remove();
     pageControls.delete(wrapper);
     rowReplacers.delete(wrapper);
-    widthDecisions.delete(wrapper);
-    widthSetters.delete(wrapper);
+    columnResizers.delete(wrapper);
     for (const row of originalRows) {
       row.hidden = false;
       for (const element of [row, ...detailsOf(row)]) {
@@ -2990,10 +2983,9 @@ const attachTable = function* ({
     wrapper.querySelector(".mdmark-col-resize.is-dragging") !== null;
   // つまみのドラッグで幅を変え、離したときに通知を待っているか
   let resizePending = false;
-  // 列の幅のつまみの値を書き換える関数（つまみの操作を付ける前は無い）
-  let refreshResizeValues: (() => LayoutSteps<void>) | undefined;
-  // 列の幅を中身から決め、幅を入れた後に留める位置を、列の幅を決め直した後につまみの値を決め直す
-  const decidedCallbacks: Array<() => void> = [];
+  // 列の幅のつまみの操作（付ける前と、`resize` の機能が無い表は無い）
+  let columnResize: ColumnResize | undefined;
+  // 列の幅を中身から決め、幅を入れた後に留める位置を、列の幅を決め直した後につまみの値を決め直し、待っていた列の幅を描く
   const widthControls = yield* attachAutoColumnWidths({
     table,
     options: {
@@ -3006,24 +2998,15 @@ const attachTable = function* ({
       menuSpaceFixed: isResizing,
       onApply: layoutSteps,
       onDecided: function* () {
-        if (refreshResizeValues) {
-          yield* refreshResizeValues();
-        }
-        for (const callback of decidedCallbacks.splice(0)) {
-          callback();
+        if (columnResize) {
+          yield* columnResize.refreshValues();
+          yield* columnResize.drawPending();
         }
       },
     },
   });
   autoWidths.current = widthControls;
   cleanups.push(widthControls.detach);
-  widthDecisions.set(wrapper, (callback) => {
-    if (table.hasAttribute("data-auto-width")) {
-      callback();
-    } else {
-      decidedCallbacks.push(callback);
-    }
-  });
   cleanups.push(
     attachNarrowHide({
       wrapper,
@@ -3039,7 +3022,7 @@ const attachTable = function* ({
   );
   yield* layoutSteps();
   if (features.includes("resize")) {
-    const columnResize = yield* attachColumnResize({
+    const attached = yield* attachColumnResize({
       table,
       options: {
         headCells,
@@ -3060,6 +3043,13 @@ const attachTable = function* ({
         onResize: function* () {
           yield* widthControls.refresh();
           yield* refreshPinSteps();
+        },
+        isDrawable: (column) =>
+          table.hasAttribute("data-auto-width") &&
+          !hiddenColumns.has(column) &&
+          !narrowHidden.has(column) &&
+          wrapper.clientWidth > 0,
+        onChange: () => {
           // ドラッグの間は離したときに 1 回だけ通知し、キーでの変更はすぐに通知する
           if (isResizing()) {
             resizePending = true;
@@ -3069,8 +3059,9 @@ const attachTable = function* ({
         },
       },
     });
-    cleanups.push(columnResize.detach);
-    widthSetters.set(wrapper, columnResize.setWidth);
+    columnResize = attached;
+    cleanups.push(attached.detach);
+    columnResizers.set(wrapper, attached);
     const onResizeEnd = (): void => {
       if (resizePending && !isResizing()) {
         resizePending = false;
@@ -3086,7 +3077,6 @@ const attachTable = function* ({
       wrapper.removeEventListener("pointerup", onResizeEnd);
       wrapper.removeEventListener("lostpointercapture", onResizeEnd);
     });
-    refreshResizeValues = columnResize.refreshValues;
   }
   if (followRows) {
     revealRow();
@@ -3516,36 +3506,22 @@ export type TableSortFilterStates = Map<
 const resizedWidths = (
   wrapper: HTMLElement,
 ): Array<{ column: number; width: number }> =>
-  keyedHeads(wrapper)
-    .filter((head) => head.classList.contains("is-resized"))
-    .map((head) => ({
-      column: Number(head.dataset["col"]),
-      width: head.offsetWidth,
-    }));
+  columnResizers.get(wrapper)?.widths() ?? [];
 
-/** 元の列の位置の見出しのセルへ、記録した列の幅を通知せずに戻す */
-const restoreWidths = ({
+/** 元の列の位置ごとの幅を、通知せずに戻す処理を返却する（`resize` の機能が無い表は何もしない） */
+const restoreWidthsSteps = function* ({
   wrapper,
   widths,
 }: {
   wrapper: HTMLElement;
   widths: Array<{ column: number; width: number }>;
-}): void => {
-  restoringTables.add(wrapper);
-  try {
-    for (const { column, width } of widths) {
-      runLayoutSteps([
-        restoreWidth({
-          wrapper,
-          head: keyedHeads(wrapper).find(
-            (head) => head.dataset["col"] === String(column),
-          ),
-          width,
-        }),
-      ]);
-    }
-  } finally {
-    restoringTables.delete(wrapper);
+}): LayoutSteps<void> {
+  const resizer = columnResizers.get(wrapper);
+  if (!resizer) {
+    return;
+  }
+  for (const item of widths) {
+    yield* resizer.restoreWidth(item);
   }
 };
 
@@ -3565,8 +3541,6 @@ const sortFilterRecord = ({
   const keys = keysByOriginal(wrapper);
   const named = keys.filter(Boolean);
   const distinct = new Set(named).size === named.length;
-  // 列の幅を決める前（表が見えていない間）で、まだ戻していない記録の列の幅
-  let waiting: Array<{ column: number; width: number }> | undefined;
   const key = partKey({ root, part: wrapper, kind: "table" });
   const marker = JSON.stringify(keys);
   return {
@@ -3585,14 +3559,9 @@ const sortFilterRecord = ({
           },
         });
       }
-      if (recorded.widths.length === 0) {
-        return;
-      }
-      waiting = recorded.widths;
-      widthDecisions.get(wrapper)?.(() => {
-        waiting = undefined;
-        restoreWidths({ wrapper, widths: recorded.widths });
-      });
+      runLayoutSteps([
+        restoreWidthsSteps({ wrapper, widths: recorded.widths }),
+      ]);
     },
     write: () => {
       const { sort, filters } = distinct
@@ -3601,7 +3570,7 @@ const sortFilterRecord = ({
       states.set(key, {
         sort,
         filters,
-        widths: waiting ?? resizedWidths(wrapper),
+        widths: resizedWidths(wrapper),
         marker,
       });
     },
@@ -3740,9 +3709,10 @@ export const captureTableState = (wrapper: HTMLElement): TableState => {
     filters,
     hidden: heads.filter((head) => head.hidden).map(keyOf),
     order: heads.map(keyOf),
-    widths: heads
-      .filter((head) => head.classList.contains("is-resized"))
-      .map((head) => ({ key: keyOf(head), width: head.offsetWidth })),
+    widths: resizedWidths(wrapper).flatMap(({ column, width }) => {
+      const key = original[column];
+      return key ? [{ key, width }] : [];
+    }),
     pinned: heads.filter(pressed).map(keyOf),
     page: currentPageOf(wrapper),
   };
@@ -3869,48 +3839,6 @@ const restoreFilter = ({
       )
       ?.click();
   }
-};
-
-/** 記録した列の幅にする（合わなければ、つまみの ←・→ キーと同じ幅ずつ近づける） */
-const restoreWidth = function* ({
-  wrapper,
-  head,
-  width,
-}: {
-  wrapper: HTMLElement;
-  head: HTMLTableCellElement | undefined;
-  width: number;
-}): LayoutSteps<void> {
-  const setWidth = widthSetters.get(wrapper);
-  if (!setWidth || !head?.querySelector(".mdmark-col-resize")) {
-    return;
-  }
-  const column = Number(head.dataset["col"]);
-  yield "read";
-  let current = head.offsetWidth;
-  if (current !== width) {
-    yield* setWidth({ column, width });
-    yield "read";
-    current = head.offsetWidth;
-  }
-  for (
-    let tries = 200;
-    tries > 0 && Math.abs(width - current) >= 8;
-    tries -= 1
-  ) {
-    const before = current;
-    yield* setWidth({
-      column,
-      width: before + Math.sign(width - before) * COLUMN_RESIZE_STEP_PX,
-    });
-    yield "read";
-    current = head.offsetWidth;
-    // 上限か最小幅に達した
-    if (current === before) {
-      break;
-    }
-  }
-  yield "write";
 };
 
 /** 記録した向きになるまで並べ替えのボタンを押す */
@@ -4051,9 +3979,15 @@ const applyTableState = function* ({
   yield* drainQueue(wrapper);
   restoreHidden({ wrapper, state, original });
   yield* drainQueue(wrapper);
-  for (const { key, width } of state.widths) {
-    yield* restoreWidth({ wrapper, head: headOfKey({ wrapper, key }), width });
-  }
+  // 列の幅の上限を、狭い幅の列を隠した後の表で決める
+  yield* hideNarrowColumnsSteps(wrapper);
+  yield* restoreWidthsSteps({
+    wrapper,
+    widths: state.widths.flatMap(({ key, width }) => {
+      const column = original.indexOf(key);
+      return column === -1 ? [] : [{ column, width }];
+    }),
+  });
   restorePins({ wrapper, state });
   yield* drainQueue(wrapper);
   restoreFilters({ wrapper, state, original });

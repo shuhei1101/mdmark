@@ -3614,6 +3614,47 @@ test("test_capture_table_state", async () => {
   expect(state.hidden).toEqual(["owner"]);
 });
 
+// 幅を変えた列を隠しても、変えた幅を記録する（正常系）
+test("test_capture_table_state_when_resized_column_hidden", async () => {
+  // 準備
+  addStyles();
+  const { attachTables, captureTableState } = await loadTables();
+  const keyed = await keyedTable({
+    columns: keyedColumns,
+    features: ["resize"],
+  });
+  setRootWidth({ root: keyed.root, width: 800 });
+  const narrow = await createNarrowRoot(["resize"]);
+  setRootWidth({ root: narrow, width: 900 });
+  detachers.push(
+    attachTables({ root: narrow, options: { narrowTarget: narrow } }),
+  );
+  await nextFrames();
+  const narrowWrapper = defined(
+    narrow.querySelector<HTMLElement>(".mdmark-table"),
+  );
+  // 実行: 担当の列を広げてから、テーブル設定と狭い幅のそれぞれで隠す
+  pressWidthKey({ root: keyed.root, column: 2, key: "ArrowRight" });
+  pressWidthKey({ root: narrow, column: 2, key: "ArrowRight" });
+  const before = [keyed.wrapper, narrowWrapper].map(
+    (wrapper) => captureTableState(wrapper).widths,
+  );
+  clickEye({ root: keyed.root, column: 2 });
+  setRootWidth({ root: narrow, width: 390 });
+  await vi.waitFor(() => {
+    expect(narrowHiddenCount(narrow)).toBeGreaterThan(0);
+  });
+  const after = [keyed.wrapper, narrowWrapper].map(
+    (wrapper) => captureTableState(wrapper).widths,
+  );
+  // 検証
+  expect(before.map((widths) => widths.map(({ key }) => key))).toEqual([
+    ["owner"],
+    ["owner"],
+  ]);
+  expect(after).toEqual(before);
+});
+
 // 描き直した表に記録した状態を戻す（正常系）
 test("test_restore_table_state", async () => {
   // 準備
@@ -3946,14 +3987,16 @@ test("test_capture_table_state_when_array_column", async () => {
   ).toBe("true");
 });
 
-/** 担当と更新日を 767px 以下で隠す 4 列の表を描く */
-const createNarrowRoot = async (): Promise<HTMLElement> => {
+/** 担当と更新日を 767px 以下で隠す 4 列の表を描く。`features` は既定の機能に加える機能 */
+const createNarrowRoot = async (
+  features: string[] = [],
+): Promise<HTMLElement> => {
   const { renderPlainTable, renderTable } = await import(
     "../../../../src/table/table.part.ts"
   );
   const tableOptions = {
     kind: "data" as const,
-    features: ["sort", "pin", "filter", "columns"],
+    features: ["sort", "pin", "filter", "columns", ...features],
     columns: ["タイトル", "状態", "担当", "更新日"],
     columnKeys: ["title", "state", "owner", "updated"],
     rows: [
@@ -4243,7 +4286,7 @@ test("test_restore_table_state_when_narrow_hidden", async () => {
     (cell) => cell.tagName === "TH",
   );
   expect(Math.abs((updatedHead?.offsetWidth ?? 0) - 200)).toBeLessThanOrEqual(
-    8,
+    1,
   );
 });
 
@@ -5548,6 +5591,48 @@ test("test_attach_tables_when_widths_states", async () => {
   expect(allHeadWidths(sixth)).toEqual([other, second2]);
 });
 
+// 幅を変えた列を隠した後に記録しても、描き直しで変えた幅に戻す（正常系）
+test("test_attach_tables_when_hidden_widths_states", async () => {
+  // 準備
+  addStyles();
+  const { attachTables } = await loadTables();
+  const sortFilterStates: TableSortFilterStates = new Map();
+  const markdown = stateTable().replace(
+    '"kind": "data"',
+    '"kind": "data", "features": {"columns": {}}',
+  );
+  const draw = (): { root: HTMLElement; detach: () => void } => {
+    const { root } = createRoot(markdown);
+    setRootWidth({ root, width: 600 });
+    const detach = attachTables({ root, options: { sortFilterStates } });
+    detachers.push(detach);
+    return { root, detach };
+  };
+  const first = draw();
+  pressWidthKey({ root: first.root, column: 1, key: "ArrowRight" });
+  const widened = pressWidthKey({
+    root: first.root,
+    column: 1,
+    key: "ArrowRight",
+  });
+  // 実行: 状態の列を隠し、値の列で並べ替えてから描き直す
+  clickEye({ root: first.root, column: 1 });
+  defined(
+    first.root
+      .querySelectorAll("thead th")[2]
+      ?.querySelector<HTMLButtonElement>(".mdmark-sort"),
+  ).click();
+  const recorded = [...sortFilterStates.values()].map((state) => state.widths);
+  first.detach();
+  removeRoots();
+  const second = draw();
+  // 検証
+  expect(recorded).toEqual([[{ column: 1, width: widened }]]);
+  expect(
+    Math.abs(defined(allHeadWidths(second.root)[1]) - widened),
+  ).toBeLessThanOrEqual(1);
+});
+
 /** 表の操作を、行を置き換える処理を最後まで進める関数にして読み込む */
 const loadRowReplacer = async () => {
   const { replaceTableRows, ...rest } = await loadTables();
@@ -6723,6 +6808,7 @@ test("test_restore_table_state_steps_when_width_restored", async () => {
     const handle = defined(head.querySelector(".mdmark-col-resize"));
     return {
       wanted: width,
+      recorded: captureTableState(wrapper).widths,
       restored: head.offsetWidth,
       min: Number(handle.getAttribute("aria-valuemin")),
       max: Number(handle.getAttribute("aria-valuemax")),
@@ -6738,7 +6824,135 @@ test("test_restore_table_state_steps_when_width_restored", async () => {
   expect(Math.abs(over.restored - over.max)).toBeLessThanOrEqual(1);
   expect(narrow.restored).toBeGreaterThan(narrow.wanted);
   expect(over.restored).toBeLessThan(over.wanted);
+  for (const { recorded, wanted } of [wider, narrow, over]) {
+    expect(recorded).toEqual([{ key: "title", width: wanted }]);
+  }
   expect(onStateChange).not.toHaveBeenCalled();
+});
+
+/** 状態・担当・更新日を 767px 以下で隠し、表のメニューのボタンを持つ、短い値の 4 列の表を、幅 390px の描く先に付ける */
+const attachNarrowResizeTable = async (): Promise<{
+  wrapper: HTMLElement;
+  head: HTMLElement;
+}> => {
+  const { renderPlainTable, renderTable } = await import(
+    "../../../../src/table/table.part.ts"
+  );
+  const { attachTables } = await loadTables();
+  const tableOptions = unchecked<TableOptions>({
+    kind: "data",
+    features: ["count", "resize"],
+    columns: keyedColumns.map((column) => column.title),
+    columnKeys: keyedColumns.map((column) => column.key),
+    rows: [["設計", "進行中", "佐藤", "2026-11-20"]],
+    narrowHide: [1, 2, 3].map((column) => ({ column, maxWidth: 767 })),
+  });
+  const root = createRootFromHtml(
+    renderTable({ ...tableOptions, body: renderPlainTable(tableOptions) }),
+  );
+  setRootWidth({ root, width: 390 });
+  detachers.push(attachTables({ root, options: { narrowTarget: root } }));
+  return {
+    wrapper: defined(root.querySelector<HTMLElement>(".mdmark-table")),
+    head: defined(root.querySelector<HTMLElement>("thead th")),
+  };
+};
+
+// 狭い幅でほかの列が隠れる表でも、隠した後の表の上限で列の幅を戻す（正常系）
+test("test_restore_table_state_steps_when_width_restored_in_narrow", async () => {
+  // 準備
+  addStyles();
+  const { captureTableState, restoreTableStateSteps } = await loadTables();
+  const first = await attachNarrowResizeTable();
+  await nextFrames();
+  // 1 列目を上限まで広げる
+  const handle = defined(
+    first.head.querySelector<HTMLElement>(".mdmark-col-resize"),
+  );
+  const drawn = first.head.offsetWidth;
+  while (
+    first.head.offsetWidth < Number(handle.getAttribute("aria-valuemax"))
+  ) {
+    pressResizeKey({ handle, key: "ArrowRight" });
+  }
+  const widened = first.head.offsetWidth;
+  const state = captureTableState(first.wrapper);
+  const second = await attachNarrowResizeTable();
+  // 実行
+  runSteps(restoreTableStateSteps({ wrapper: second.wrapper, state }));
+  const restored = second.head.offsetWidth;
+  await nextFrames();
+  // 検証
+  expect(widened).toBeGreaterThan(drawn);
+  expect(Math.abs(restored - widened)).toBeLessThanOrEqual(1);
+  expect(Math.abs(second.head.offsetWidth - widened)).toBeLessThanOrEqual(1);
+});
+
+// 利用者が隠した列の幅は、列を出した時に描く（正常系）
+test("test_restore_table_state_steps_when_width_restored_hidden", async () => {
+  // 準備
+  addStyles();
+  const { captureTableState, restoreTableStateSteps } = await loadTables();
+  const onStateChange = vi.fn();
+  const { root, wrapper } = await keyedTable({
+    columns: keyedColumns,
+    features: ["resize"],
+    onStateChange,
+  });
+  setRootWidth({ root, width: 800 });
+  await nextFrames();
+  // 実行
+  runSteps(
+    restoreTableStateSteps({
+      wrapper,
+      state: {
+        ...captureTableState(wrapper),
+        hidden: ["owner"],
+        widths: [{ key: "owner", width: 200 }],
+      },
+    }),
+  );
+  const recorded = captureTableState(wrapper);
+  clickEye({ root, column: 2 });
+  // 検証
+  expect(recorded.hidden).toEqual(["owner"]);
+  expect(recorded.widths).toEqual([{ key: "owner", width: 200 }]);
+  expect(Math.abs(defined(allHeadWidths(root)[2]) - 200)).toBeLessThanOrEqual(
+    1,
+  );
+  expect(onStateChange).toHaveBeenCalledTimes(1);
+});
+
+// 見えていない表に戻した列の幅は、表が見えた時に描く（正常系）
+test("test_restore_table_state_steps_when_width_restored_invisible", async () => {
+  // 準備
+  addStyles();
+  const { captureTableState, restoreTableStateSteps } = await loadTables();
+  const { root, wrapper } = await keyedTable({
+    columns: keyedColumns,
+    features: ["resize"],
+  });
+  setRootWidth({ root, width: 800 });
+  root.style.display = "none";
+  await nextFrames();
+  // 実行
+  runSteps(
+    restoreTableStateSteps({
+      wrapper,
+      state: {
+        ...captureTableState(wrapper),
+        widths: [{ key: "title", width: 240 }],
+      },
+    }),
+  );
+  const recorded = captureTableState(wrapper).widths;
+  root.style.display = "";
+  await nextFrames();
+  // 検証
+  expect(recorded).toEqual([{ key: "title", width: 240 }]);
+  expect(Math.abs(defined(allHeadWidths(root)[0]) - 240)).toBeLessThanOrEqual(
+    1,
+  );
 });
 
 // 戻し終えた後の操作は、その場で再計算する（正常系）

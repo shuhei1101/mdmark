@@ -132,7 +132,7 @@ functions:
       内側の幅と表の左右の枠線は、計測用の要素を配置する前に 1 回のみ取得し、幅を書き込んだ後に再取得しない。
       付ける途中で例外が起きた場合は、監視を止め、入れた CSS 変数と属性を取り除いてから例外を投げる。
       囲みの大きさの変化は `watchResize` の `width` で監視し、同じ処理を、同時に大きさが変わったほかの表とまとめて進める。内側の幅は、読み取りの工程で取得する。戻り値の `refresh`・`columnsChanged`・`redistribute`・`remeasure` は、工程に区切った処理を返却し、呼ぶ側が進める（1 つの表のみを最後まで進めるか、ほかの表とまとめる）。
-      `is-resized` の列の外側の幅（インラインの `width` に余白と罫線を加えた値）は、幅を書き込む前の読み取りの工程で全ての列の分を取得し、書き込みの工程では取得しない。
+      `is-resized` の列の外側の幅（`writeColumnWidth` が入れたインラインの `width`）は、幅を書き込む前の読み取りの工程で全ての列の分を取得し、書き込みの工程では取得しない。
       どの列も、`measureColumns` が返却した `head`（見出しのセルの中身（`.mdmark-th`。列名・並べ替えのアイコン・ピン止めと絞り込みのボタン）が収まる外側の幅）を、初めて測るときも後から表示した列を測るときもそのまま使用し、見出しを列ごとに再計測しない。この幅を `columnBounds` の `min` の下限にし、つまみの最小幅として見出しのセルのインラインの `--mdmark-column-head-width`（`head` の値。`{幅}px`）にも入れる（`--mdmark-column-min-width` は、描いたときの幅とつまみで入れた幅を持つため使用しない）。列の中身が収まる幅（`columnBounds` が折り返さない列は `longest`、折り返す列は `longestWord`。`range.min`・長文の列の最小の幅は含めない）を、つまみの最小幅として見出しのセルのインラインの `--mdmark-column-content-width`（`{幅}px`）に入れる（`is-resized` の列は前に入れた値を残す）。
       囲みの `data-long`（長文の列）と `data-width`（`{位置}:{min}-{max}`。空の側は持たない）を読み取り、列ごとに `columnBounds` を呼ぶ。
       最下段の見出しのセルが `mdmark-wide` の列は `nowrap`。
@@ -151,10 +151,10 @@ functions:
       `isFillScroller` が真の表は、縦のスクロールバーの幅を除いて列の幅を決める（補足「要素の高さに収めた表の幅」）。
       戻り値の `columnsChanged` は、列の表示か並びを変えた後に呼び、再計測せず、表示している列の `--mdmark-auto-width` を変えずに `--mdmark-auto-table-width` を表示している列の幅の合計にする。
       後から表示した列は、前に決めた幅があればその幅、無ければその時点で測って `columnBounds` の `min`（`is-resized` の列は `offsetWidth`）を入れる。測った列を加えた幅の合計が `available` を超える場合は、`min` が `cap` を超える `cappable` の列を `capped` の列と同じく上限まで狭める。
-      戻り値の `refresh` は、列の幅のつまみで幅を入れた後と戻した後に呼び、再計測せず、ほかの列の `--mdmark-auto-width` を変えずに `--mdmark-auto-table-width` を表示している列の幅（`is-resized` の列はインラインの `width` に余白と罫線を追加した外側の幅）の合計にする（つまみで戻した列は、今の見える幅で決めた幅指定なしの幅に戻る）。
+      戻り値の `refresh` は、列の幅のつまみで幅を入れた後と戻した後に呼び、再計測せず、ほかの列の `--mdmark-auto-width` を変えずに `--mdmark-auto-table-width` を表示している列の幅（`is-resized` の列は `writeColumnWidth` が入れたインラインの `width`）の合計にする（つまみで戻した列は、今の見える幅で決めた幅指定なしの幅に戻る）。
       まだ幅を決めていない表では、`refresh` は決め、`columnsChanged` は何もしない。
       戻り値の `redistribute` は、狭い幅で隠す列が変わった後に呼び、表示している列を今の見える幅で描いた直後と同じ手順で決め直す（`ResizeObserver` と同じ処理）。
-            `onApply` は列の幅を決めた後と、`refresh`・`columnsChanged` で表の幅を合わせた後に呼ぶ。`onDecided` は、描いた直後・`ResizeObserver`・まだ幅を決めていない表の `refresh` で列の幅を決めた（決め直した）後だけ、`onApply` の後に呼ぶ（測り直さずに表の幅だけを合わせた後には呼ばない）。
+            `onApply` は列の幅を決めた後と、`refresh`・`columnsChanged` で表の幅を合わせた後に呼ぶ。`onDecided` は、描いた直後・`ResizeObserver`・まだ幅を決めていない表の `refresh` で列の幅を決めた（決め直した）後だけ、`onApply` の後に呼ぶ（測り直さずに表の幅だけを合わせた後には呼ばない）。幅を決めた後に `display: none` で見えなくなった表が同じ幅で再び見えた場合は、列の幅を変えずに `onDecided` のみを呼ぶ。
       描いたときに表が `display: none` の祖先（選ばれていないタブなど）の中にあり `clientWidth` が 0 のときは決めず、見えて幅が 0 でなくなったときに `ResizeObserver` で決める（閉じた `details`・`hidden="until-found"` の中は幅を測れるので、そのまま決める）
     args:
       - name: params
@@ -182,6 +182,7 @@ functions:
       - MOD-1088-1#functions[isFillScroller]
       - MOD-1088-1#functions[fillMinHeightSteps]
       - MOD-1088-1#functions[fillScrollbarWidth]
+      - MOD-472-226#functions[writeColumnWidth]
     unit_tests:
       - name: test_attach_auto_column_widths
         case: 正常
@@ -192,7 +193,7 @@ functions:
       - name: test_attach_auto_column_widths_when_resized_container
         case: 正常
         summary: 包む要素の幅が変わったときだけ再計算し、つまみで変えた列の幅を保つ
-        condition: 同じ表を付けた後に 1 列目の見出しのセルに `is-resized` とインラインの `width` を入れて `refresh` を呼び、包む要素の高さだけを変え、続けて幅を 900px にする
+        condition: 同じ表を付けた後に 1 列目の見出しのセルに `is-resized` を付け、`writeColumnWidth` で幅を入れて `refresh` を呼び、包む要素の高さだけを変え、続けて幅を 900px にする
         mock: なし
         expected: '`refresh` の後、1 列目の `--mdmark-auto-width` が無く、`--mdmark-auto-table-width` が 1 列目の `offsetWidth` を含む合計。高さだけの変化では `onApply` が呼ばれず、900px にした後に呼ばれ、`説明` の `--mdmark-auto-width` が `45em` の幅'
       - name: test_attach_auto_column_widths_when_hidden
@@ -276,7 +277,7 @@ functions:
       - name: test_attach_auto_column_widths_when_capped_resized
         case: 正常
         summary: つまみで幅を変えた狭める列は、変えた幅のまま is-capped を持ち続ける
-        condition: '`test_attach_auto_column_widths_when_capped` の表で、説明の列の見出しのセルに `is-resized` とインラインの `width` 480px を入れてから、包む要素の幅を 340px にする'
+        condition: '`test_attach_auto_column_widths_when_capped` の表で、説明の列の見出しのセルに `is-resized` を付け、`writeColumnWidth` で 480px を入れてから、包む要素の幅を 340px にする'
         mock: なし
         expected: 説明の列の幅が 480px のまま `is-capped` を持ち、参照先の列の `--mdmark-auto-width` が 340px の 0.8 倍（差が 2px 以内）
       - name: test_attach_auto_column_widths_when_capped_boundary
@@ -288,13 +289,13 @@ functions:
       - name: test_attach_auto_column_widths_when_reset_after_resize
         case: 正常
         summary: つまみで広げた列の幅の指定を、見える幅が変わった後に解除すると、今の見える幅で決めた幅になる
-        condition: '`test_attach_auto_column_widths_when_capped` の表（包む要素 390px）で、説明の列の見出しのセルに `is-resized` とインラインの `width` 480px を入れ、包む要素を 360px にしてから、`is-resized` と `width` を解除して `refresh` を呼ぶ'
+        condition: '`test_attach_auto_column_widths_when_capped` の表（包む要素 390px）で、説明の列の見出しのセルに `is-resized` を付け、`writeColumnWidth` で 480px を入れ、包む要素を 360px にしてから、`is-resized` とインラインの幅の指定を解除して `refresh` を呼ぶ'
         mock: なし
         expected: 説明の列の見出しのセルの `offsetWidth` が 360 の 0.8 倍（差が 2px 以内）。390px で決めた幅（312px）には戻らない
       - name: test_attach_auto_column_widths_when_remeasured
         case: 正常
         summary: 行を置き換えた後の remeasure で、新規の行の中身から幅を決め直す
-        condition: 短い文字のみの 2 列の表に付け、`tbody` の行を長文の行に置き換えて `redistribute` を呼び、続けて `remeasure` を呼ぶ。別の回で 1 列目に `is-resized` と `width` 200px を入れてから同じ操作をする
+        condition: 短い文字のみの 2 列の表に付け、`tbody` の行を長文の行に置き換えて `redistribute` を呼び、続けて `remeasure` を呼ぶ。別の回で 1 列目に `is-resized` を付け、`writeColumnWidth` で 200px を入れてから同じ操作をする
         mock: なし
         expected: '`redistribute` の後は幅が置き換える前と同じで、`remeasure` の後は長文の列の `--mdmark-auto-width` が広がる。`is-resized` の列は `remeasure` の後も 200px'
       - name: test_attach_auto_column_widths_when_capped_column_shown
@@ -306,13 +307,13 @@ functions:
       - name: test_attach_auto_column_widths_when_width_restored
         case: 正常
         summary: つまみで広げた後に見える幅を変えて戻しても、ほかの列の幅を変えない
-        condition: '`data-features="sort pin resize"` の短い値の 3 列の表を幅 1280px の要素に付け、1 列目の見出しのセルに `is-resized` と、ピン止めのボタンを含む幅の合計は見える幅を超え、除くと収まる `width` を入れて `refresh` を呼ぶ。包む要素の幅を 1px 狭めて戻し、300px 狭めて戻す。長文の列（`data-long`）を持つ 3 列の表でも、1 列目を 100px 広げて同じ操作をする'
+        condition: '`data-features="sort pin resize"` の短い値の 3 列の表を幅 1280px の要素に付け、1 列目の見出しのセルに `is-resized` を付け、ピン止めのボタンを含む幅の合計は見える幅を超え、除くと収まる幅を `writeColumnWidth` で入れて `refresh` を呼ぶ。包む要素の幅を 1px 狭めて戻し、300px 狭めて戻す。長文の列（`data-long`）を持つ 3 列の表でも、1 列目を 100px 広げて同じ操作をする'
         mock: なし（ブラウザ）
         expected: どちらの表も、幅を戻した後の 2・3 列目の `--mdmark-auto-width` と `offsetWidth` が、`refresh` の直後と同じ（差が 1px 以内）
       - name: test_attach_auto_column_widths_when_resized_narrower
         case: 正常
         summary: つまみで狭めた列があっても、ほかの列の上限の適用を変えない
-        condition: '`test_attach_auto_column_widths_when_capped_fits` の表で、説明の列の見出しのセルに `is-resized` と `width` 200px を入れて `refresh` を呼び、包む要素の幅を 1px 狭めて戻す'
+        condition: '`test_attach_auto_column_widths_when_capped_fits` の表で、説明の列の見出しのセルに `is-resized` を付け、`writeColumnWidth` で 200px を入れて `refresh` を呼び、包む要素の幅を 1px 狭めて戻す'
         mock: なし（ブラウザ）
         expected: 説明の列が 200px のまま `is-capped` を持ち、名前の列の `--mdmark-auto-width` が付けた直後と同じ（差が 1px 以内）
       - name: test_attach_auto_column_widths_when_failed
@@ -410,6 +411,18 @@ functions:
         mock: なし
         expected: 増えた回数が 2 個と 6 個で同じ
         notes: '`src/index.css` を適用し、幅を占めるスクロールバーを表示するプロジェクト `unit-browser-scrollbar` で実行する'
+      - name: test_attach_auto_column_widths_when_resized_border_box
+        case: 正常
+        summary: 利用側が余白を幅に含める指定をしても、つまみで変えた列の外側の幅を、メニューのボタンの余白の有無によらず保つ
+        condition: '`* { box-sizing: border-box }` の `style` を配置したページで、`menuColumn` が最も右の列を返却するはみ出さない表に付け、最も右の列に `is-resized` を付けて `writeColumnWidth` で 240 を入れ、`refresh` を呼ぶ。続けて 1 列目に、表がはみ出す幅を同じく入れて `refresh` を呼ぶ。`style` を配置しないページでも同じ操作をする'
+        mock: なし（ブラウザ）
+        expected: どちらのページでも、`mdmark-th-menu-space` が付いている間と外れた後の、最も右の列の `offsetWidth` が 240。`--mdmark-auto-table-width` が、列ごとの `offsetWidth` の合計と同じ（差が 1px 以内）
+      - name: test_attach_auto_column_widths_when_revealed
+        case: 正常
+        summary: 隠した表が同じ幅で再び見えたら、列の幅を変えずに onDecided のみを呼ぶ
+        condition: '幅 800px の要素に 4 列の表を付けて 2 フレーム待ち、要素を `display: none` にして 2 フレーム待ってから、`display` を戻して 2 フレーム待つ'
+        mock: '`onApply`・`onDecided` を記録する関数'
+        expected: 隠した後は `onDecided` が呼ばれず、戻した後に `onDecided` が 1 回のみ呼ばれて `onApply` は呼ばれない。列ごとの見出しの `offsetWidth` が隠す前と同じ
   - name: cellOfColumn
     title: 元の列の位置のセルを返却する
     container: src/table/table-width.interact.ts
@@ -496,9 +509,9 @@ notes:
     | ボタンの列の `--mdmark-column-head-width` | `head` | `head` に余白を加えた幅 |
     | ボタンの列の幅 | 変えない | 見出しの下限に余白を加えた幅より狭い場合のみ、その幅まで広げる（`is-resized` の列も同じ） |
 
-    `mdmark-th-menu-space` の有無を変えた `is-resized` の列は、外側の幅を保つように、インラインの `width` を余白の分のみ増減する。
+    `is-resized` の列は、インラインの `width` が外側の幅のため、`mdmark-th-menu-space` の有無を変えても幅が変わらない。ボタンの列を広げる場合は、`writeColumnWidth` で入れる。
 
-    `ResizeObserver` は囲みを見、内側の幅が前の計算と同じなら何もしない。内側の幅は、場所の有無と表の幅で変わらない。
+    `ResizeObserver` は囲みを見、内側の幅が前の計算と同じなら何もしない（見えない間を挟んだ場合は `onDecided` のみを進める）。内側の幅は、場所の有無と表の幅で変わらない。
     折りたたむ表は、`details` の `toggle` で開いた際に、列の幅を計算せず `onApply` と `onDecided` のみを進める（閉じている間に測ったボタンの位置・ピン止め・つまみの値を合わせるため）。
   要素の高さに収めた表の幅: |-
     `isFillScroller` が真の表は、`fill` を指定しない表と同じ手順に、次の工程を加えて列の幅を決める。

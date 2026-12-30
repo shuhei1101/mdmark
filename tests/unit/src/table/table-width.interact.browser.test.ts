@@ -40,6 +40,11 @@ const importTableWidth = (): Promise<typeof TableWidthInteractModule> =>
     ).href
   );
 
+/** 見出しのセルに外側の幅を入れる処理（実装が無い間は、使用するテストのみが失敗する） */
+const { writeColumnWidth } = await import(
+  "../../../../src/table/table-resize.interact.ts"
+);
+
 /** 工程に区切らない関数を、工程に区切った処理を返却する関数にする */
 const toSteps = (run: () => void) =>
   function* (): LayoutStepsLogicModule.LayoutSteps<void> {
@@ -580,8 +585,7 @@ test("test_attach_auto_column_widths_when_resized_container", async () => {
     throw new Error("見出しのセルが無い");
   }
   // 実行: 1 列目をつまみで変えた状態にして決め直す
-  first.classList.add("is-resized");
-  first.style.width = "200px";
+  resizeHead({ head: first, width: 200 });
   handle.refresh();
   // 検証
   expect(first.style.getPropertyValue("--mdmark-auto-width")).toBe("");
@@ -1418,7 +1422,7 @@ const isCappedColumn = ({
   return new Set(states).size === 1 ? states[0] : undefined;
 };
 
-/** 見出しのセルに、つまみで変えた幅を入れる */
+/** 見出しのセルに、つまみで変えた幅（外側の幅）を入れる */
 const resizeHead = ({
   head,
   width,
@@ -1427,8 +1431,7 @@ const resizeHead = ({
   width: number;
 }): void => {
   head.classList.add("is-resized");
-  head.style.width = `${String(width)}px`;
-  head.style.minWidth = `${String(width)}px`;
+  writeColumnWidth({ cell: head, width });
 };
 
 // 見える幅を超える表で、上限を超える列のみを上限まで狭めて is-capped を付ける（正常系）
@@ -1704,18 +1707,13 @@ test("test_attach_auto_column_widths_when_width_restored", async () => {
     detachers.push(attached.detach);
     const head = defined(headCells[0]);
     const others = headCells.slice(1);
-    const style = getComputedStyle(head);
-    const padding = head.offsetWidth - Number.parseFloat(style.width);
     const rest = others.reduce((...[sum, cell]) => sum + autoWidthOf(cell), 0);
     // 短い値の表は、ピン止めのボタンを含む幅の合計が見える幅を 10px 超える幅にする
     const outer =
       markdown === LONG_COLUMN_TABLE
         ? head.offsetWidth + 100
         : scroller.clientWidth - rest + 10;
-    resizeHead({
-      head,
-      width: style.boxSizing === "border-box" ? outer : outer - padding,
-    });
+    resizeHead({ head, width: outer });
     attached.refresh();
     showPins(root);
     const widths = () => others.map((cell) => cell.offsetWidth);
@@ -2122,11 +2120,7 @@ test("test_attach_auto_column_widths_when_menu_space_resized", async () => {
   const before = others();
   const outer = head.offsetWidth;
   const resizeTo = (width: number): void => {
-    const inset =
-      getComputedStyle(head).boxSizing === "border-box"
-        ? 0
-        : horizontalInset(head);
-    resizeHead({ head, width: width - inset });
+    resizeHead({ head, width });
     attached.refresh();
   };
   expect(spaced()).toBe(false);
@@ -2147,6 +2141,46 @@ test("test_attach_auto_column_widths_when_menu_space_resized", async () => {
   expect(spacedColumns(headCells)).toEqual([3]);
   expect(others()).toEqual(before);
 });
+
+// 利用側が余白を幅に含める指定をしても、つまみで変えた列の外側の幅を、メニューのボタンの余白の有無によらず保つ（正常系）
+test.each([
+  { page: "指定なし", css: "" },
+  { page: "border-box", css: "* { box-sizing: border-box }" },
+])(
+  "test_attach_auto_column_widths_when_resized_border_box ($page)",
+  async ({ css }) => {
+    // 準備
+    const style = document.createElement("style");
+    style.textContent = css;
+    document.head.append(style);
+    detachers.push(() => {
+      style.remove();
+    });
+    const { table, wrapper, headCells, attached, spaced } = await attachMenu({
+      markdown: plainTable(4),
+      width: ({ heads, padding }) => sumOf(heads) + padding + 240,
+    });
+    const last = defined(headCells.at(-1));
+    const total = () =>
+      Number.parseFloat(
+        table.style.getPropertyValue("--mdmark-auto-table-width"),
+      );
+    const drawn = () => sumOf(headCells.map((cell) => cell.offsetWidth));
+    // 実行・検証: 余白が付いている間
+    resizeHead({ head: last, width: 240 });
+    attached.refresh();
+    expect(spacedColumns(headCells)).toEqual([3]);
+    expect(last.offsetWidth).toBe(240);
+    expect(Math.abs(total() - drawn())).toBeLessThanOrEqual(1);
+    // 実行・検証: 表がはみ出して余白が外れた後
+    resizeHead({ head: defined(headCells[0]), width: wrapper.clientWidth });
+    attached.refresh();
+    expect(spaced()).toBe(true);
+    expect(spacedColumns(headCells)).toEqual([]);
+    expect(last.offsetWidth).toBe(240);
+    expect(Math.abs(total() - drawn())).toBeLessThanOrEqual(1);
+  },
+);
 
 // 列の表示と並びの変更で、場所と余白の列を決め直す（正常系）
 test("test_attach_auto_column_widths_when_menu_space_columns_changed", async () => {
@@ -2187,23 +2221,13 @@ test("test_attach_auto_column_widths_when_menu_column_narrow", async () => {
     if (!first || !middle || !last) {
       throw new Error("見出しのセルが無い");
     }
-    const insetOf = (cell: HTMLElement): number =>
-      getComputedStyle(cell).boxSizing === "border-box"
-        ? 0
-        : horizontalInset(cell);
     expect(spaced()).toBe(true);
-    if (lastResized) {
-      resizeHead({
-        head: last,
-        width: defined(heads[2]) - insetOf(last),
-      });
-    }
     const middleWidth = middle.offsetWidth;
+    if (lastResized) {
+      resizeHead({ head: last, width: defined(heads[2]) });
+    }
     // 実行
-    resizeHead({
-      head: first,
-      width: defined(heads[0]) - 100 - insetOf(first),
-    });
+    resizeHead({ head: first, width: defined(heads[0]) - 100 });
     attached.refresh();
     // 検証
     expect(spaced()).toBe(false);
@@ -2216,6 +2240,35 @@ test("test_attach_auto_column_widths_when_menu_column_narrow", async () => {
     expect(content.scrollWidth).toBeLessThanOrEqual(content.clientWidth);
     expect(middle.offsetWidth).toBe(middleWidth);
   }
+});
+
+// 隠した表が同じ幅で再び見えたら、列の幅を変えずに onDecided のみを呼ぶ（正常系）
+test("test_attach_auto_column_widths_when_revealed", async () => {
+  // 準備
+  const onApply = vi.fn();
+  const onDecided = vi.fn();
+  const { root, headCells } = await attachMenu({
+    markdown: plainTable(4),
+    width: () => 800,
+    onApply,
+    onDecided,
+  });
+  await nextFrames();
+  const widths = () => headCells.map((cell) => cell.offsetWidth);
+  const before = widths();
+  onApply.mockClear();
+  onDecided.mockClear();
+  // 実行
+  root.style.display = "none";
+  await nextFrames();
+  const concealed = onDecided.mock.calls.length;
+  root.style.display = "";
+  await nextFrames();
+  // 検証
+  expect(concealed).toBe(0);
+  expect(onDecided).toHaveBeenCalledTimes(1);
+  expect(onApply).not.toHaveBeenCalled();
+  expect(widths()).toEqual(before);
 });
 
 // 取り除く関数で場所と余白を解除する（正常系）

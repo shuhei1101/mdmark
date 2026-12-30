@@ -37638,6 +37638,118 @@ test("test_normal_when_column_width_restored", async () => {
   });
 });
 
+// 利用側のページが余白を幅に含めても、つまみで変えた列のみを広げ、描き直した後も同じ幅で描く（正常系（余白を幅に含めるページで変えた列の幅を保つ））
+test("test_normal_when_column_width_restored_with_border_box", async () => {
+  await withViewport({
+    width: 1280,
+    run: async () => {
+      // 準備
+      sessionStorage.clear();
+      vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(
+        () => {},
+      );
+      addOuterStyle("* { box-sizing: border-box }");
+      const el = createElement();
+      el.style.width = "1280px";
+      const doc = {
+        el,
+        markdown: resizeTable('{"kind": "data"}'),
+        documentKey: "doc-a",
+      };
+      const [wrapper] = itemsOf({
+        list: await mountKeyedTables(doc),
+        count: 1,
+      });
+      const { heads, handles: columnHandles } = resizeParts(wrapper);
+      const opened = headWidths(heads);
+      // 実行
+      dragResizeHandle({
+        handle: itemAt({ items: columnHandles, index: 0 }),
+        dx: 120,
+      });
+      await nextFrames();
+      const dragged = headWidths(heads);
+      // 検証: 1 列目のみが広がる
+      expectSameWidths({
+        actual: dragged,
+        expected: opened.map((...[width, column]) =>
+          column === 0 ? width + 120 : width,
+        ),
+      });
+      // 実行・検証: 描き直しを 2 回繰り返す
+      for (let count = 0; count < 2; count += 1) {
+        handles.at(-1)?.destroy();
+        expectSameTables({
+          actual: tableWidths(await mountKeyedTables(doc)),
+          expected: [dragged],
+        });
+      }
+      sessionStorage.clear();
+    },
+  });
+});
+
+// 幅を変えた列をテーブル設定で隠した後に状態を記載しても、描き直すと変えた幅で描く（正常系（隠した列の変えた幅を保つ））
+test("test_normal_when_hidden_column_width_kept", async () => {
+  await withViewport({
+    width: 1280,
+    run: async () => {
+      // 準備
+      sessionStorage.clear();
+      vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(
+        () => {},
+      );
+      const el = createElement();
+      el.style.width = "1280px";
+      const doc = {
+        el,
+        markdown: resizeTable('{"kind": "data", "features": {"columns": {}}}'),
+        documentKey: "doc-a",
+      };
+      const names = (): string[] =>
+        [...el.querySelectorAll("tbody tr")].map(
+          (row) => row.querySelector("td")?.textContent ?? "",
+        );
+      const [wrapper] = itemsOf({
+        list: await mountKeyedTables(doc),
+        count: 1,
+      });
+      const { heads, handles: columnHandles } = resizeParts(wrapper);
+      const opened = headWidths(heads);
+      const order = names();
+      // 実行: 説明の列を広げてから隠し、名前の列で並べ替える
+      dragResizeHandle({
+        handle: itemAt({ items: columnHandles, index: 1 }),
+        dx: 80,
+      });
+      await nextFrames();
+      const dragged = itemAt({ items: headWidths(heads), index: 1 });
+      expect(dragged).toBeGreaterThan(itemAt({ items: opened, index: 1 }));
+      openTableSettings(wrapper).eye(1).click();
+      expect(itemAt({ items: heads, index: 1 }).hidden).toBe(true);
+      find({
+        type: HTMLButtonElement,
+        el: itemAt({ items: heads, index: 0 }),
+        selector: ".mdmark-sort",
+      }).click();
+      const sorted = names();
+      expect(sorted).not.toEqual(order);
+      // 実行: 描き直す
+      handles.at(-1)?.destroy();
+      const [restored] = itemsOf({
+        list: await mountKeyedTables(doc),
+        count: 1,
+      });
+      // 検証
+      const note = itemAt({ items: resizeParts(restored).heads, index: 1 });
+      expect(note.hidden).toBe(false);
+      expect(Math.abs(note.offsetWidth - dragged)).toBeLessThanOrEqual(1);
+      expect(names()).toEqual(sorted);
+      sessionStorage.clear();
+    },
+  });
+});
+
 // 記載した時点と列が変わった表では、同じ文書のキーでも列の幅を戻さない（正常系（列が変わった表では列の幅を戻さない））
 test("test_normal_when_column_width_not_restored_after_columns_changed", async () => {
   // 準備

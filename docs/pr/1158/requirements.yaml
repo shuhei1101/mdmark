@@ -1,0 +1,44 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: changed
+    detail: 列が隠れた表と、共通の CSS で余白を幅に含めるアプリの画面でも、保存した列の幅が変えた時と同じ幅で復元されることと、幅が 0 の保存済みの状態でも表が表示されることを追加する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: run_only
+    detail: ページを開き直して表の状態を戻す流れが、今の期待値のままであることを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: run_only
+    detail: 列の幅の変更・解除と、文書を開き直した後の幅の保持が、今の期待値のままであることを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: run_only
+    detail: 列の幅を変えた表の印刷と、印刷後の幅の復元を確認する
+    depends_on: []
+docs:
+  - page: docs/guide/API.mark.md
+    new: false
+    change: インターフェース定義の変更後に `npm run docs:reference` で再生成する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T02:31:08.958528+00:00'
+  - page: docs/guide/カスタマイズ/表をカスタム要素で使用する.mark.md
+    new: false
+    change: 「表の状態を保存して戻す」に、`widths` の保持・上限を超える幅・`0` の扱いを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T02:31:10.951503+00:00'
+scope_out:
+  - item: ai-monitor の結合テストで、復元後の列の幅の許容差を狭めること
+    reason: 別のリポジトリの変更で、この修正を含むバージョンの採用が前提になるため
+    plan: shuhei1101/ai-monitor#4283
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: Sprint の区切りでタグを打つ際に、release の作業で実施するため
+    plan: none
+  - item: 結合テスト `test_normal_when_many_tables_resized`（閉じた折りたたみと合計の集計）の失敗の修正
+    reason: 一部のテストのみを実行した場合に develop でも同じ値で失敗する既存の事象で、列の幅の復元の要望に含まれないため（全件の実行では成功した）
+    plan: '#1159'

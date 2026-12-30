@@ -344,7 +344,7 @@ scenarios:
     expected:
       - 最初に指定した絞り込みの条件で、状態が `レビュー中` の行だけが出る
       - 並べ替え・絞り込み・ピン止め・列の表示・列の幅を変えるたびに、表の状態が変わったイベントが今の状態を持って届く
-      - 「開き直す」を押すと、作り直した表が保存した状態と同じ並べ替え・絞り込み・ピン止め・列の表示・列の幅で描かれる
+      - 「開き直す」を押すと、作り直した表が保存した状態と同じ並べ替え・絞り込み・ピン止め・列の表示・列の幅で描かれ、担当の列の幅と広げた直後の幅の差が 1px 以内になる
       - 状態のプロパティを参照すると、今の状態が返却される
     test: test_normal_when_state_restored
   - name: 正常シナリオ（複数の値を持つ列で絞り込む）
@@ -1806,6 +1806,176 @@ scenarios:
         item: scenarios[正常シナリオ（アプリが絞り込んだ項目を先頭から表示する）]
         type: change_together
         when: 縦の位置を先頭へ戻す条件を変える際に、ビューも同じ条件にするかを確認する。
+  - name: 正常シナリオ（列を隠した幅で列の幅を戻す）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（表の状態を保持して戻す）と同じ。列の幅の変更を付ける。絞り込みの条件は最初に指定しない。「列の定義を替える」のボタンで、タイトルの列のピン止めの指定のみを変えた列の定義を指定し直す
+        notes: '`<mdmark-table>` の幅は 346px と 390px の 2 通り'
+      - name: 列の定義と行のデータ
+        description: 正常シナリオと同じ 4 列と 5 行。状態・担当・更新日の列に、767px 以下の狭い幅で隠すしきい値を指定する。タイトルは、全ての行を短い文にした表と、1 行を 40 文字の文にした表の 2 通り
+        notes: 短い文の表は、広げる前に `<mdmark-table>` の幅に収まる
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: しきい値を持つ列の定義と行のデータを指定する
+        T-->>U: タイトルの列のみの表
+        U->>T: タイトルの列の幅を 120px 広げる
+        T-->>A: 表の状態が変わったイベント（広げた列の幅）
+        U->>A: 「開き直す」を押す
+        A->>T: 作り直した要素に保存した状態を指定する
+        T-->>U: 広げた時と同じ幅のタイトルの列
+        U->>A: 「列の定義を替える」を 2 回押す
+        A->>T: 列の定義を指定し直す
+        T-->>U: 広げた時と同じ幅のタイトルの列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 通りの幅と 2 通りの表の全ての組み合わせで、「開き直す」を押した後のタイトルの列の幅と、広げた直後の幅の差が 1px 以内になる
+      - 続けて「列の定義を替える」を 2 回押しても、タイトルの列の幅と広げた直後の幅の差が 1px 以内のままになる
+    test: test_normal_when_column_width_restored_with_hidden_columns
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（狭い幅で列を隠す）]
+        type: references
+        when: 狭い幅で隠す列の条件を変える際に、隠した列がある表でも列の幅が戻るかを確認する。
+  - name: 正常シナリオ（隠れている列の幅を保つ）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（列を隠した幅で列の幅を戻す）と同じ
+        notes: '`<mdmark-table>` の幅は、始めは 800px で、390px にした後に 800px へ戻す'
+      - name: 列の定義と行のデータ
+        description: 正常シナリオ（列を隠した幅で列の幅を戻す）の短い文の表と同じ
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant T as mdmark-table
+        U->>T: 担当の列の幅を広げる
+        T-->>A: 表の状態が変わったイベント（広げた列の幅）
+        U->>A: 画面の幅を狭くする
+        T-->>U: 担当の列を隠した表
+        A->>T: 状態のプロパティを参照する
+        T-->>A: 担当の列の、広げた時の幅
+        U->>A: 「列の定義を替える」を押す
+        A->>T: 列の定義を指定し直す
+        U->>A: 「開き直す」を押す
+        A->>T: 作り直した要素に、参照した状態を指定する
+        U->>A: 画面の幅を戻す
+        T-->>U: 広げた時と同じ幅の担当の列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 担当の列が隠れている間に状態のプロパティを参照すると、担当の列の幅が、広げた時に届いたイベントと同じ値で返却される
+      - 列の定義の指定し直しと「開き直す」の後に画面の幅を戻すと、担当の列がもう一度出て、広げた直後の幅との差が 1px 以内になる
+    test: test_normal_when_hidden_column_width_kept
+  - name: 正常シナリオ（余白を幅に含める画面で列の幅を戻す）
+    setup:
+      - name: アプリの画面
+        description: '正常シナリオ（列を隠した幅で列の幅を戻す）と同じ。全ての要素の幅に余白と枠線を含める共通の CSS（`* { box-sizing: border-box }`）を読み込む'
+        notes: '`<mdmark-table>` の幅は 600px と 1000px の 2 通り。600px ではタイトルの列のみ、1000px では 4 列を表示する'
+      - name: 列の定義と行のデータ
+        description: 正常シナリオ（列を隠した幅で列の幅を戻す）の短い文の表と同じ
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant T as mdmark-table
+        U->>T: タイトルの列の幅を 120px 広げる
+        T-->>U: タイトルの列のみが広がった表
+        T-->>A: 表の状態が変わったイベント（広げた列の幅）
+        U->>A: 「開き直す」を押す
+        A->>T: 作り直した要素に保存した状態を指定する
+        T-->>U: 広げた時と同じ幅のタイトルの列
+        U->>A: 「列の定義を替える」を 2 回押す
+        A->>T: 列の定義を指定し直す
+        T-->>U: 広げた時と同じ幅のタイトルの列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 幅 1000px でタイトルの列を広げても、状態・担当・更新日の列の幅と、広げる前の幅の差が 1px 以内になる
+      - 2 通りの幅とも、「開き直す」を押した後のタイトルの列の幅と、広げた直後の幅の差が 1px 以内になる
+      - 続けて「列の定義を替える」を 2 回押しても、タイトルの列の幅と広げた直後の幅の差が 1px 以内のままになる
+    test: test_normal_when_column_width_restored_with_border_box
+  - name: 正常シナリオ（テーブル設定で隠した列の幅を保つ）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（表の状態を保持して戻す）と同じ。絞り込みの条件は最初に指定しない
+        notes: '`<mdmark-table>` の幅は 800px'
+      - name: 列の定義と行のデータ
+        description: 正常シナリオと同じ
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant T as mdmark-table
+        U->>T: 担当の列の幅を広げる
+        U->>T: テーブル設定で担当の列を隠す
+        T-->>A: 表の状態が変わったイベント（隠した列と、広げた時の幅）
+        U->>A: 「開き直す」を押す
+        A->>T: 作り直した要素に保存した状態を指定する
+        T-->>U: 担当の列を隠した表
+        U->>T: テーブル設定で担当の列を表示する
+        T-->>U: 広げた時と同じ幅の担当の列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 担当の列を隠した時に届くイベントで、担当の列の幅が、広げた時に届いたイベントと同じ値になる
+      - 「開き直す」を押すと、誤りの通知が出ず、担当の列を隠した表が描かれる
+      - 担当の列を表示すると、担当の列の幅と広げた直後の幅の差が 1px 以内になる
+    test: test_normal_when_column_width_kept_after_hidden_in_settings
+  - name: 正常シナリオ（幅が 0 の保存済みの状態を戻す）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオと同じ。保存済みの状態として、担当の列の幅が `0`、タイトルの列の幅が `30`（`em`）の状態を最初に指定する
+      - name: 列の定義と行のデータ
+        description: 正常シナリオと同じ
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 幅が 0 の列を持つ、保存済みの状態を指定する
+        T-->>U: 担当の列を自動の幅で描いた表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 誤りの通知が出ず、4 列と 5 行の表が描かれる
+      - 担当の列の幅と、状態を指定しない表の担当の列の幅の差が 1px 以内になる
+      - タイトルの列の幅と、保存済みの状態の幅（30em）の差が 1px 以内になる
+      - 状態のプロパティを参照すると、担当の列の幅が含まれない
+    test: test_normal_when_zero_width_state_restored
 tags:
   - name: topic:表
     main: true
@@ -1824,3 +1994,4 @@ tags:
   - name: topic:ボタン
   - name: action:削除
   - name: action:絞り込み
+  - name: topic:幅

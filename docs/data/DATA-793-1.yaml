@@ -151,7 +151,7 @@ fields:
   - key: state.widths
     title: 列の幅
     type: object
-    description: '`columns[].key` をキーにした、利用者が変えた列の幅（`em`。表のマーカーの設定の `columns.{列名}.width` と同じ単位）。変えていない列は含めない'
+    description: '`columns[].key` をキーにした、利用者が変えた列の幅（`em`。表のマーカーの設定の `columns.{列名}.width` と同じ単位）。見出しのセルの余白を含む外側の幅で、列を隠している間も変えた幅を保つ。変えていない列は含めない。`0` の列は、幅の指定が無いものとして自動で計算する（誤りの通知を出さない）。負の数と、有限の数でない値は受け付けず、表の場所に誤りの通知を出す'
     example: '{"title": 18}'
   - key: columns[].hideMaxWidth
     title: 狭い幅で隠すしきい値
