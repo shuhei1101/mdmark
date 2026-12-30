@@ -106,4 +106,4 @@ export const dataSource = ({ d, data, merge, same }) =>
   `flowchart ${d}\n  a[送り手]\n  b[受け手]\n${wiresOf({ wires: DATA[data], d, merge, same })}`;
 
 /** まとめた線のツールチップに出す、向きごとの全てのラベル */
-export const dataNote = (data) => DATA[data].map(([from, , label]) => `- ${from === "a" ? "→" : "←"} ${label}`).join("\n");
+export const dataNote = (data) => DATA[data].map(([from, , label]) => `${from === "a" ? "→" : "←"} ${label}`).join("\n");
