@@ -1,4 +1,5 @@
-# 0ca0ad34 での lint（npm run check の 6 つのコマンドを同時に実行）。違反なし。info 1 件（band.browser.test.ts）は、この PR が変更していないファイル
+# 0ca0ad34 での lint（npm run check の 6 つのコマンド）。違反なし。info 1 件（band.browser.test.ts）は、この PR が変更していないファイル
+# 6 つを同時に実行した回で、lint:eslint のみ 200 秒の上限で時間切れ（終了コード 124）になったため、単独で再実行した（末尾の出力。終了コード 0）
 $ npm run lint
 
 > lint
@@ -63,3 +64,11 @@ $ npm run lint:eslint
 > node scripts/eslint.ts
 
 終了コード: 124
+
+# lint:eslint の再実行
+$ npm run lint:eslint
+
+> lint:eslint
+> node scripts/eslint.ts
+
+終了コード: 0
