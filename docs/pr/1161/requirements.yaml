@@ -1,13 +1,7 @@
 docs:
-  - page: docs/module
-    new: false
-    change: ファイル単位の設計書を削除し、分類の設計書と目次を v17.0.0 のスキーマに合わせる
-    status: done
-    updated_by: planner
-    updated_at: '2026-12-30T07:22:13.087494+00:00'
   - page: docs/interface
     new: false
-    change: 廃止された notes・字数の超過・長文と、削除したモジュール構成の名前や今のタイトルと一致しない分類の名前での参照を修正する
+    change: 廃止された notes・字数の超過・長文を修正し、「モジュール構成『…』」の参照を削除か変更する
     status: todo
   - page: docs/scenario
     new: false
@@ -51,11 +45,11 @@ docs:
     status: todo
   - page: docs/layout/LAY-472-1.yaml
     new: false
-    change: 字数の超過と、モジュール構成のフォルダの記載を修正する
+    change: 字数の超過を修正し、docs/module のフォルダの記載を削除する（削除は済み）
     status: todo
   - page: docs/dev-command/CMD-472-1.yaml
     new: false
-    change: 長文と、削除した設計書への参照を修正する
+    change: 長文を修正し、docs/module を検索・追加するコマンドを修正する（コマンドは修正済み）
     status: todo
   - page: docs/test-procedure/TP-472-1.yaml
     new: false
@@ -91,6 +85,12 @@ docs:
     new: false
     change: 取得元を変更した生成処理で再生成し、記載が失われていないことを確認する
     status: todo
+  - page: docs/index.yaml
+    new: false
+    change: モジュール構成のフォルダの行を削除する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:43:02.758373+00:00'
 scope_out:
   - item: knowledge の rules.yaml の design-schemas/v16.0.2 のエントリへの projects.exclude の追加
     reason: 変更前のプラグインで動くセッションの確認が必要で、knowledge#815 で扱う
