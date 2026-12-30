@@ -42161,7 +42161,7 @@ if (import.meta.main) {
     argv: process.argv.slice(2),
     env: process.env,
     pluginRoot: join5(import.meta.dirname, ".."),
-    version: localVersionOf("v0.17.2+develop.d7b1023"),
+    version: localVersionOf("v0.17.2+develop.5fc64b1"),
     run: createRunExternal({ commandSec: await readCommandSec(process.env) }),
     stdout: (line) => {
       console.log(line);
