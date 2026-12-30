@@ -67077,7 +67077,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.17.2+develop.5fc64b1";
+  return "v0.17.2+develop.f4170e2";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -95314,6 +95314,7 @@ var createParser = () => {
     ["mdmark_build_badges", buildBadges],
     ["mdmark_build_kbds", buildKbds],
     ["mdmark_build_text_colors", buildTextColors],
+    // `fig` のマーカーが図の部品に番号を付けるため、図表の番号より前に配置する
     ["mdmark_build_diagrams", buildDiagrams],
     ["mdmark_build_embedded_html", buildEmbeddedHtml],
     // 範囲の中の mermaid のブロックに印を付けるため、コードブロックの飾りより前に配置する
