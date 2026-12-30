@@ -116,7 +116,7 @@ scenarios:
       <!-- /map -->
     expected:
       - 終了コードが 0 で、`build.out` に HTML が 1 つある
-      - 起点の文書から mermaid の文書へ移ると、mermaid のコードブロックの場所に図の枠と SVG の図がある
+      - 起点の文書から mermaid の文書へ移ると、mermaid のコードブロックの場所に図の枠と mermaid の図があり、「…」で mdmark の描画に切り替わり、元にも戻る
       - 外への要求が 0 件
       - mermaid のコードブロックを持たない文書だけを `include` にした build の出力には、mermaid が埋められていない
     test: test_normal_when_mermaid

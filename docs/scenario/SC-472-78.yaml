@@ -940,6 +940,32 @@ scenarios:
       - 終了コードが 0 以外
       - 設定・索引・文書が変わっていない
     test: test_normal_when_timeouts_invalid
+  - name: 正常シナリオ（図の種類ごとの既定の描画に誤りがある）
+    setup:
+      - name: 既定の描画に誤りを持つフォルダ
+        description: 正常シナリオの設定に、図の種類ごとの既定の描画を記載したもの
+        notes: 知らない種類 `flowchat`・知らない描画 `svg`・map が描けない `pie` に mdmark・正しい指定
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant C as mdmark CLI
+        W->>C: mdmark check
+        C->>C: 図の種類ごとの既定の描画を、記載できる種類と描画に照合する
+        C-->>W: ファイル・場所・種類・内容の一覧・終了コード 0 以外
+      ```
+
+      <!-- /map -->
+    expected:
+      - 誤った 3 つの指定の場所を指す `schema` の行が 1 つずつあり、内容に記載できる種類か描画が並ぶ
+      - 正しい指定の場所を指す行が無い
+      - 終了コードが 0 以外
+      - 設定・索引・文書が変わっていない
+    test: test_normal_when_default_renderer_drift
 lead: '`mdmark check` で、設定・索引・文書のずれを点検し、ファイル・場所・種類・内容の一覧を受け取る'
 primary_actor: 文書の作成者
 trigger: 文書や索引を書き換えた後、書き出す前にずれを確認する

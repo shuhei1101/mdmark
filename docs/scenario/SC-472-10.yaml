@@ -6,6 +6,7 @@ scenarios:
     setup:
       - name: 見本のワークスペース
         description: 見出し・表・注意書き・map の構成図を持つ Markdown を 1 つ配置したフォルダ。`mdmark.version` は既定の `latest`
+        notes: 構成図は補足を持つ
       - name: Mock
         description: ビルドした配布物を配る手元のサーバーと、npm の registry の代役
         notes: '`latest` は `0.7.0`、`develop` は `0.8.0-develop.gabc1234`'
@@ -613,7 +614,7 @@ scenarios:
     setup:
       - name: 2 つの Markdown のワークスペース
         description: '見出し・閉じたセクション・グループの ID が同じ、`a.md` と `b.md` のフォルダ'
-        notes: どちらも map の構成図を持つ
+        notes: どちらも補足つきの map の構成図を持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-

@@ -452,7 +452,7 @@ scenarios:
         notes: 1 つの要素に `mount` の `documentKey` を `doc-a`・`doc-b` と変えて、`destroy` してから描き直す
       - name: 文書 A の Markdown
         description: '開閉・タブ・行の畳み・ツリー・表・図・動画の、状態を保つ部品を並べた文書'
-        notes: 構成図は、高さの上限を超える大きさで、枠の高さを変えられる
+        notes: 構成図は補足を持ち、高さの上限を超える大きさで、枠の高さを変えられる
       - name: 文書 B の Markdown
         description: 文書 A と同じ部品を同じ順に並べ、文字だけを変えた文書
       - name: Mock

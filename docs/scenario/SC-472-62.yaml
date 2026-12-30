@@ -552,6 +552,7 @@ scenarios:
       - map の図が描かれず、範囲の中の mermaid のブロックと、範囲の外の flowchart のコードブロックが、どちらも mermaid の図で描かれる（map をオフにした文書では、map が描ける種類も mermaid で描く）
       - 補足の文字とマーカーの文字が出ていない
       - 記載の警告が出ていない
+      - mermaid の図の「…」に、描画の切り替えの項目が無い
     test: test_normal_when_map_disabled
   - name: 正常シナリオ（2 つの文を比べる記法を解除する）
     setup:

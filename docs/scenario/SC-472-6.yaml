@@ -438,6 +438,36 @@ scenarios:
       - '`.html` と、書き込みかけの配布物が残らない'
       - 応答を待つ間、mdmark を読み込み中であることを示す進捗の通知が出て、上限を過ぎると消える
     test: test_error_when_dist_stalled
+  - name: 正常シナリオ（フローチャートの描画を切り替える）
+    setup:
+      - name: フローチャートを持つワークスペース
+        description: 補足の無い flowchart を 1 つ持つ文書と、補足を持つ flowchart のみの文書
+        notes: '`mermaid` の読み込み先が、既定の URL の場合と、手元のコピーの相対パスの場合で書き出す'
+      - name: Mock
+        description: 正常シナリオと同じ。既定の URL は手元の応答で返却し、書き出した HTML は Chromium で file:// で開く
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant EX as 拡張機能
+        participant B as ブラウザ（Chromium）
+        W->>EX: mdmark: HTML に書き出す
+        EX->>EX: 相対パスの場合のみ、mermaid をまとめて HTML に埋める
+        W->>B: 書き出した HTML を file:// で開く
+        B-->>W: mermaid の図のフローチャート
+        W->>B: 「…」で mdmark の描画を選び、元に戻す
+        B-->>W: 選んだ描画の図
+      ```
+
+      <!-- /map -->
+    expected:
+      - どちらの読み込み先でも、補足の無い flowchart が mermaid の図で描かれ、「…」で mdmark の描画に切り替わり、元にも戻る
+      - 既定の URL の場合、書き出した HTML に mermaid が埋められていない
+      - 相対パスの場合、補足の無い flowchart を持つ文書の HTML にのみ mermaid が埋められている
+      - 相対パスの場合、補足を持つ flowchart のみの文書の HTML は、map の図で描かれ、「…」に描画の切り替えの項目が無い
+    test: test_normal_when_flowchart_switched
 lead: 文書の作成者が、開いている Markdown をコマンドパレットから HTML に書き出し、既定のブラウザで開く。
 primary_actor: 文書の作成者
 stakeholders:
@@ -458,3 +488,4 @@ tags:
   - name: topic:フロントマター
   - name: topic:配布物
   - name: topic:タイムアウト
+  - name: tool:mermaid

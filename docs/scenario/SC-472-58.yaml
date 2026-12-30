@@ -776,6 +776,32 @@ scenarios:
       - '9 列の表は、行ごとの「列名: 値」の並びで出ている。4 列の表は、行と列の表の組みで出ている'
       - どのブラウザで印刷しても同じ
     test: test_normal_when_table_printed_after_media_switched
+  - name: 正常シナリオ（表示中の描画で図を印刷する）
+    setup:
+      - name: 文書を描いたページ
+        description: 補足の無い flowchart を 2 つ持つ文書を描き、1 つ目のみ mdmark の描画に切り替えたページ
+      - name: Mock
+        description: 正常シナリオと同じ。mermaid の本体と chunk も手元の応答で返却する
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant B as ブラウザ
+        participant M as mdmark
+        U->>M: 1 つ目の図を mdmark の描画に切り替える
+        U->>B: 印刷を始める
+        B->>M: 印刷の前のイベント
+        B-->>U: 表示中の描画のままの図を持つ、印刷の出力
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 つ目の図が map の図、2 つ目の図が mermaid の図で印刷に出る
+      - 図の「…」と切り替えの項目は、印刷に出ない
+      - 印刷を終えた後も、2 つの図が印刷の前と同じ描画で表示されている
+    test: test_normal_when_switched_diagram_printed
 lead: '描いた文書を印刷・PDF にすると、折り畳みを開き、図表を改ページで切らず、明るい配色で出す。終わると画面の表示に戻る'
 primary_actor: 読者
 stakeholders:
@@ -795,3 +821,4 @@ tags:
   - name: topic:テーブル
   - name: topic:幅
   - name: action:絞り込み
+  - name: topic:図
