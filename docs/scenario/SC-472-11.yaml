@@ -148,7 +148,7 @@ scenarios:
       <!-- /map -->
     expected:
       - pie の 1 つ目の扇形の塗りが、設定で上書きした `pie1` の色
-      - pie の扇形の枠線の色と flowchart のノードの枠線の色が、mermaid の `neutral` テーマの値で、描く先の要素の CSS 変数の値ではない
+      - pie の扇形の枠線の色と flowchart のノードの塗りの色が、mermaid の `neutral` テーマの値で、描く先の要素の CSS 変数の値ではない
     test: test_normal_when_theme_configured
   - name: 正常シナリオ（機能をオフにする）
     setup:
