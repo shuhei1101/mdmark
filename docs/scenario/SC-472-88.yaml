@@ -6,9 +6,9 @@ scenarios:
     setup:
       - name: 見本のワークスペース
         description: 見出し・表・注意書き・構成図を持つ長い文書と、設定・CSS のフォルダ
-        notes: 設定は `features`・`libraries`・`theme` を持つ
+        notes: 設定は `features`・`libraries`・`theme` を持つ。構成図は `flowchart` のコードブロックで、補足は無い
       - name: Mock
-        description: 配布物を配る手元のサーバー・そのバージョンを返却する registry・ブラウザを開く操作の代役
+        description: 配布物と Mermaid を配る手元のサーバー・配布物のバージョンを返却する registry・ブラウザを開く操作の代役
         notes: ブラウザを開く操作は、開いた URL を記録する
     flow: |-
       <!-- map -->
@@ -28,11 +28,11 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - プレビューが Markdown の横の列に開き、見出し・表・注意書き・map の構成図が mdmark で描かれる
+      - プレビューが Markdown の横の列に開き、見出し・表・注意書きが mdmark で描かれ、構成図が既定の Mermaid の描画で表示される
       - エディタで見出しを書き換えると、保存せずにプレビューの見出しが書き換えた文字になる
       - エディタを文書の最後のセクションまで動かすと、プレビューにそのセクションの見出しが出る
       - 書き出し先に HTML が 1 つ書き込まれ、ブラウザで開く代役にその HTML の URL が渡る
-      - 書き出した HTML を開くと、プレビューと同じ見出し・表・注意書き・map の構成図が描かれ、プレビューと同じ要素に `theme` の CSS の規則が該当する
+      - 書き出した HTML を開くと、プレビューと同じ見出し・表・注意書きと、プレビューと同じ描画の構成図が表示され、プレビューと同じ要素に `theme` の CSS の規則が該当する
       - PDF に印刷すると、もう一度書き出した HTML がブラウザで開き、印刷のダイアログが呼ばれる
     test: test_normal
     uses:
@@ -62,7 +62,7 @@ scenarios:
     expected:
       - プレビューに、配布物を読み込めず描けない理由と、再描画する操作が出る
       - Markdown と `mdmark.config.yaml` は書き換わらない
-      - 配布物を配る状態へ戻して再描画すると、見出し・表・注意書き・map の構成図が描かれる
+      - 配布物を配る状態へ戻して再描画すると、見出し・表・注意書き・構成図が、正常シナリオと同じく表示される
     test: test_error_when_distribution_unreachable
     uses:
       - SC-472-10#scenarios[異常シナリオ（配布物を読み込めない）]
