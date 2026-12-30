@@ -49732,7 +49732,7 @@ const KIND_SHAPES = `flowchart TD
 const KIND_SHAPES_CONFIG = {
   map: {
     kinds: {
-      judge: { label: "判定", icon: "cog" },
+      judge: { label: "判定", icon: "cog", color: "purple" },
       boxy: { shape: "rect" },
       pilly: { shape: "pill" },
     },
@@ -49741,15 +49741,26 @@ const KIND_SHAPES_CONFIG = {
 
 /** 隣り合う 2 つの丸と、グループの右端の丸が、説明と変更の両方を持つ構成図 */
 const MARKED_CIRCLES = `flowchart TD
-  top[受付] --> first((確認))
-  top --> second((保存))
-  top --> third
+  top[受付] -->|確認する| first((確認))
+  top -->|保存する| second((保存))
+  top -->|控える| third
   subgraph g[右の枠]
     third((控え))
   end
 `;
 
-/** `MARKED_CIRCLES` の補足 */
+/** 2 行のラベルを線の中央に配置すると、丸のマーカーとバッジに重なる構成図 */
+const MARKED_CIRCLES_NEAR_LABEL = `flowchart TD
+  top[受付] -->|確認| first((確認))
+  top -->|保存| second((保存))
+  top -->|控え| third
+  first -->|申し込みの<br>内容| second
+  subgraph g[右の枠]
+    third((控え))
+  end
+`;
+
+/** `MARKED_CIRCLES` と `MARKED_CIRCLES_NEAR_LABEL` の補足 */
 const MARKED_CIRCLES_DATA = JSON.stringify({
   version: 1,
   notes: {
@@ -49787,6 +49798,61 @@ const unionBox = (boxes: DOMRect[]) => ({
 
 /** ノードの名前の文字の範囲 */
 const nameTextRect = (node: HTMLElement): DOMRect => nameBox(node).text;
+
+/** 丸のマーカーとバッジが、隣のノード・線・線のラベルに重ならず、グループの枠か図の端の内側にあるか */
+const expectMarksClear = (figure: Element): void => {
+  const stage = mapStage(figure).getBoundingClientRect();
+  const group = find({
+    type: HTMLElement,
+    el: figure,
+    selector: '.map-group[data-group="g"]',
+  }).getBoundingClientRect();
+  const nodes = ["top", "first", "second", "third"].map((id) => ({
+    id,
+    box: mapNode({ figure, id }).getBoundingClientRect(),
+  }));
+  const wires = mapWireIds(figure);
+  // ラベルを持つ線は、全て図にラベルを描く
+  const labels = wires.map((id) => ({
+    id,
+    box: mapLabelOf({ figure, id }).getBoundingClientRect(),
+  }));
+  for (const id of ["first", "second", "third"]) {
+    const marks = [
+      ...mapNode({ figure, id }).querySelectorAll(
+        ":scope > .mdmark-map-change, :scope > .mdmark-diagram-info > svg",
+      ),
+    ].map((mark) => mark.getBoundingClientRect());
+    expect(marks, id).toHaveLength(2);
+    const frame = id === "third" ? group : stage;
+    const others = [...nodes.filter((node) => node.id !== id), ...labels];
+    for (const mark of marks) {
+      expect(mark.right, id).toBeLessThanOrEqual(frame.right);
+      expect(mark.top, id).toBeGreaterThanOrEqual(frame.top);
+      expect(
+        others
+          .filter(({ box }) => mapOverlaps({ a: mark, b: box }))
+          .map((other) => other.id),
+        id,
+      ).toEqual([]);
+      const rect = {
+        x: mark.left - stage.left,
+        y: mark.top - stage.top,
+        w: mark.width,
+        h: mark.height,
+      };
+      expect(
+        wires.filter((wire) =>
+          mapPolylineEntersRect({
+            points: mapWirePoints({ figure, id: wire }),
+            rect,
+          }),
+        ),
+        id,
+      ).toEqual([]);
+    }
+  }
+};
 
 // Mermaid の 53 種類の形状を、文字が収まる大きさの輪郭で描き、線の端を輪郭に接して描く（正常系（map のノードの形状を再現する））
 test("test_normal_when_map_node_shapes_drawn", async () => {
@@ -49869,6 +49935,13 @@ test("test_normal_when_map_node_shapes_drawn", async () => {
     mapWirePath({ figure, id: "stock->member" }),
   ).stroke;
   expect(getComputedStyle(faceOf("member")).stroke).toBe(line);
+  // 検証: 色を持つ種類のノードの枠線は、種類の色
+  expect(getComputedStyle(faceOf("stock")).stroke).toBe(
+    mapResolvedColor({
+      el: styled.el,
+      value: "var(--mdmark-color-accent-purple-text)",
+    }),
+  );
   // 実行・検証: 選択と移動の後も、形状が変わらず、線の端が輪郭に接する
   const shapeOf = () => faceOf("stock").getAttribute("d");
   const drawnShape = shapeOf();
@@ -49890,53 +49963,15 @@ test("test_normal_when_map_node_shapes_drawn", async () => {
   removeMounted(styled.el);
   // 実行: 説明と変更の両方を持つ丸を並べて描く
   const marked = await mountMap({
-    markdown: mapRange({ mermaid: MARKED_CIRCLES, data: MARKED_CIRCLES_DATA }),
+    markdown: [MARKED_CIRCLES, MARKED_CIRCLES_NEAR_LABEL]
+      .map((mermaid) => mapRange({ mermaid, data: MARKED_CIRCLES_DATA }))
+      .join("\n"),
   });
-  const circles = defined(marked.figures()[0]);
-  const stage = mapStage(circles).getBoundingClientRect();
-  const group = find({
-    type: HTMLElement,
-    el: circles,
-    selector: '.map-group[data-group="g"]',
-  }).getBoundingClientRect();
-  for (const id of ["first", "second", "third"]) {
-    const owner = mapNode({ figure: circles, id });
-    const marks = [
-      ...owner.querySelectorAll(
-        ":scope > .mdmark-map-change, :scope > .mdmark-diagram-info > svg",
-      ),
-    ].map((mark) => mark.getBoundingClientRect());
-    expect(marks, id).toHaveLength(2);
-    const frame = id === "third" ? group : stage;
-    for (const mark of marks) {
-      // 検証: 隣のノード・線に重ならず、グループの枠か図の端の内側にある
-      expect(mark.right, id).toBeLessThanOrEqual(frame.right);
-      expect(mark.top, id).toBeGreaterThanOrEqual(frame.top);
-      for (const other of ["top", "first", "second", "third"].filter(
-        (name) => name !== id,
-      ))
-        expect(
-          mapOverlaps({
-            a: mark,
-            b: mapNode({ figure: circles, id: other }).getBoundingClientRect(),
-          }),
-          `${id} の印と ${other}`,
-        ).toBe(false);
-      for (const wire of mapWireIds(circles))
-        expect(
-          mapPolylineEntersRect({
-            points: mapWirePoints({ figure: circles, id: wire }),
-            rect: {
-              x: mark.left - stage.left,
-              y: mark.top - stage.top,
-              w: mark.width,
-              h: mark.height,
-            },
-          }),
-          `${id} の印と ${wire}`,
-        ).toBe(false);
-    }
-  }
+  await vi.waitFor(() => {
+    expect(marked.figures()).toHaveLength(2);
+  });
+  // 検証: マーカーとバッジが、隣のノード・線・線のラベルに重ならず、枠の内側にある
+  for (const circles of marked.figures()) expectMarksClear(circles);
 });
 
 /** 短い名前と長い名前の人と、名前を描かない 7 種類の形状を持つ構成図 */
