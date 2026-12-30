@@ -2,11 +2,7 @@ import { icons as lucideIcons } from "lucide";
 import { ICON_NAME_PATTERN } from "../inline/inline-icon.syntax.ts";
 import { parseArchitecture } from "../map/architecture.ts";
 import { parseFlowchart } from "../map/flowchart.ts";
-import {
-  lucideIconOf,
-  MAP_DECISION_ICON,
-  MAP_DEFAULT_ICON,
-} from "../map/icon-names.ts";
+import { lucideIconOf, MAP_DEFAULT_ICON } from "../map/icon-names.ts";
 import type { MapKind } from "../map/spec.ts";
 import type { MdmarkIconNode } from "../shared/icon-node.logic.ts";
 import { bundledIconNode } from "../shared/icons.part.ts";
@@ -26,14 +22,11 @@ const pascalName = (name: string): string =>
 /** 言語 `mermaid` のフェンスのコードブロックの中身 */
 const MERMAID_FENCE_PATTERN = /^```mermaid[^\n]*\n([\s\S]*?)^```/gm;
 
-/** flowchart の `@{ icon }` と分岐のノードに描く Lucide のアイコンの名前 */
+/** flowchart の `@{ icon }` に描く Lucide のアイコンの名前 */
 const flowchartIconNames = (mermaid: string): string[] =>
-  parseFlowchart(mermaid).nodes.flatMap((node) => [
-    ...(node.icon === undefined
-      ? []
-      : [lucideIconOf({ name: node.icon }).icon]),
-    ...(node.shape === "rhombus" ? [MAP_DECISION_ICON] : []),
-  ]);
+  parseFlowchart(mermaid).nodes.flatMap((node) =>
+    node.icon === undefined ? [] : [lucideIconOf({ name: node.icon }).icon],
+  );
 
 /** architecture-beta の service・group に描く Lucide のアイコンの名前 */
 const architectureIconNames = (mermaid: string): string[] => {
@@ -43,7 +36,7 @@ const architectureIconNames = (mermaid: string): string[] => {
   );
 };
 
-/** 文書の map の図（flowchart の `@{ icon }`・分岐のノード・architecture-beta のアイコン）に描く Lucide のアイコンの名前 */
+/** 文書の map の図（flowchart の `@{ icon }`・architecture-beta のアイコン）に描く Lucide のアイコンの名前 */
 const mapIconNames = (markdown: string): string[] =>
   [...markdown.matchAll(MERMAID_FENCE_PATTERN)].flatMap((match) => {
     const mermaid = match[1] ?? "";

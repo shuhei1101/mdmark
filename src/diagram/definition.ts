@@ -58,29 +58,13 @@ export type MdmarkNodeOutline = {
 export type MdmarkNodeStyle = {
   label?: string | undefined;
   icon?: string | undefined;
-  shape?:
-    | "rounded"
-    | "rect"
-    | "pill"
-    | "double"
-    | MdmarkMermaidShape
-    | undefined;
+  shape?: "rounded" | "rect" | "pill" | "double" | undefined;
   color?: string | undefined;
   /** Mermaid の `style`・`classDef` の面・枠線・名前の文字の色（CSS の色のまま） */
   fill?: string | undefined;
   stroke?: string | undefined;
   text?: string | undefined;
 };
-
-/** map の構成図のノードの、Mermaid の記法で指定する形状 */
-export type MdmarkMermaidShape =
-  | "lean-right"
-  | "lean-left"
-  | "trapezoid"
-  | "trapezoid-alt"
-  | "double-circle"
-  | "doc"
-  | "cylinder";
 
 /** map の構成図の線の種類（模様・太さ・矢じり・色の名前） */
 export type MdmarkWireStyle = {

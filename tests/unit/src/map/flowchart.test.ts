@@ -45,11 +45,11 @@ test("test_parse_flowchart_when_shapes", async () => {
   // 検証
   expect(chart.nodes.map((node) => node.shape)).toEqual([
     "stadium",
-    "cylinder",
-    "rhombus",
+    "cyl",
+    "diam",
     "circle",
-    "hexagon",
-    "subroutine",
+    "hex",
+    "fr-rect",
   ]);
 });
 

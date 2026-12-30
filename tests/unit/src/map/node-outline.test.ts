@@ -293,7 +293,12 @@ test("test_place_node_marks", async () => {
     const rects = markRectsOf({ node, marks: BOTH_MARKS });
     expect(rects, shape).toHaveLength(2);
     for (const rect of rects) {
-      // 左下の角（輪郭に最も近い角）が輪郭の外側にある
+      // 左下の角（輪郭に最も近い角）が輪郭の外側にある。人は頭の右にある
+      if (shape === "person") {
+        expect(rect.x).toBeGreaterThan(node.w / 2 + 11);
+        expect(rect.y + rect.h).toBeLessThan(46);
+        continue;
+      }
       expect(
         isInsideOutline({ node, point: [rect.x, rect.y + rect.h] }),
         shape,
@@ -384,7 +389,7 @@ test("test_attach_to_outlines_when_covered_bend", async () => {
   // 検証
   expect(bent).toHaveLength(2);
   expect(bent[0]?.[0]).toBe(120);
-  expect(bent[0]?.[1]).toBeCloseTo(75, 5);
+  expect(bent[0]?.[1]).toBeCloseTo(80, 5);
   expect(bent[1]).toEqual([120, 200]);
   expect(group).toEqual([
     [10, 10],

@@ -1,5 +1,5 @@
 import { NOTE_OWNER_PREFIX } from "../footnote/footnote.part.ts";
-import { isRecord } from "../shared/narrow.logic.ts";
+import { arrayOf, isRecord, isString } from "../shared/narrow.logic.ts";
 
 /** 図のツールチップに出す注記 1 つ */
 export type MapAnnotation = { number: number; html: string };
@@ -61,9 +61,27 @@ export const readMapAnnotations = ({
   return result;
 };
 
-/** 範囲の中の持ち主の `id` を、注記の一覧の戻るリンクの行き先に合わせる */
+/** 1 本にまとめた線へ振り替える前の、戻るリンクの行き先を保つ属性 */
+const OWN_HREF = "data-note-own-href";
+
+/** 帯が `data-note-owners` に持つ、ほかの元の線の持ち主の `id` */
+const mergedOwnersOf = (owner: HTMLElement): string[] => {
+  const raw = owner.dataset["noteOwners"];
+  const parsed: unknown = raw === undefined ? [] : JSON.parse(raw);
+  return arrayOf(isString)(parsed) ? parsed : [];
+};
+
+/** 範囲の中の持ち主の `id` を、注記の一覧の戻るリンクの行き先に合わせる。1 本にまとめた線の帯は、元の線の全ての戻るリンクの行き先にする */
 export const linkAnnotationOwners = (range: HTMLElement): void => {
   const scope = scopeOf(range);
+  const prefix = `${NOTE_OWNER_PREFIX}${range.dataset["map"] ?? ""}-`;
+  // 前に描いた図で振り替えた行き先を戻す
+  for (const back of scope.querySelectorAll<HTMLAnchorElement>(
+    `[${OWN_HREF}][data-note-owner^="${CSS.escape(prefix)}"]`,
+  )) {
+    back.setAttribute("href", back.getAttribute(OWN_HREF) ?? "");
+    back.removeAttribute(OWN_HREF);
+  }
   for (const owner of range.querySelectorAll<HTMLElement>(
     `[id^="${NOTE_OWNER_PREFIX}"]`,
   )) {
@@ -72,5 +90,12 @@ export const linkAnnotationOwners = (range: HTMLElement): void => {
     );
     const href = back?.getAttribute("href") ?? "";
     if (href.startsWith("#")) owner.id = href.slice(1);
+    for (const id of mergedOwnersOf(owner))
+      for (const other of scope.querySelectorAll<HTMLAnchorElement>(
+        `.mdmark-notes .mdmark-fn-back[data-note-owner="${CSS.escape(id)}"]`,
+      )) {
+        other.setAttribute(OWN_HREF, other.getAttribute("href") ?? "");
+        other.setAttribute("href", `#${owner.id}`);
+      }
   }
 };

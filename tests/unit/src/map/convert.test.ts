@@ -295,7 +295,7 @@ test("test_flow_to_map_when_judgement", async () => {
   const shapeOf = (id: string) =>
     chart.nodes.find((node) => node.id === id)?.shape;
   expect(shapeOf("start")).toBe("stadium");
-  expect(shapeOf("q0")).toBe("rhombus");
+  expect(shapeOf("q0")).toBe("diam");
   expect(shapeOf("a1")).toBe("rect");
   expect(shapeOf("r1")).toBe("stadium");
   expect(

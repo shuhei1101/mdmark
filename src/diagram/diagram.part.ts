@@ -16,8 +16,10 @@ import type {
   MdmarkChartSeries,
   MdmarkDiagramNode,
   MdmarkFlowDefinition,
+  MdmarkNodeOutline,
   MdmarkNodeStyle,
   MdmarkWireDirection,
+  MdmarkWireLabelRow,
   MdmarkWireStyle,
 } from "./definition.ts";
 import { jumpPaths, RESIZE, ZOOM } from "./geometry.ts";
@@ -262,6 +264,69 @@ const wireTipSection = ({
   return `<span class="mdmark-term-tip-section"><span class="mdmark-term-tip-heading">${escapeHtml(tip.label)}</span>${meaning}</span>`;
 };
 
+/** 線の向きのアイコン */
+const DIRECTION_ICONS = {
+  right: "arrow-right",
+  left: "arrow-left",
+  up: "arrow-up",
+  down: "arrow-down",
+  horizontal: "move-horizontal",
+  vertical: "move-vertical",
+} as const satisfies Record<MdmarkWireDirection, IconName>;
+
+/** ツールチップの、まとめた元の線 1 本。向きを持つ線は、向きのアイコンとラベルの次の行に説明を出す */
+const mergedTipRow = ({
+  from,
+  to,
+  label,
+  direction,
+  tip,
+}: DiagramTipWire): string => {
+  const ends = `${from} → ${to}`;
+  if (direction === undefined)
+    return `<span class="mdmark-term-tip-meaning">${escapeHtml(tip === undefined ? ends : `${ends}：${tip}`)}</span>`;
+  const text = label === undefined || label === "" ? ends : label;
+  const note =
+    tip === undefined || tip === ""
+      ? ""
+      : `<span class="mdmark-wire-tip-note">${escapeHtml(tip)}</span>`;
+  return `<span class="mdmark-term-tip-meaning mdmark-wire-tip-row">${iconSvg(DIRECTION_ICONS[direction])}<span><span class="mdmark-visually-hidden">${escapeHtml(`${from}から${to}へ`)}</span>${escapeHtml(text)}${note}</span></span>`;
+};
+
+/** まとめた線のツールチップの区分。往復の線は見出しを出さない。元の線を持たない場合は空にする */
+const mergedTipSection = (tip: DiagramTip): string => {
+  const wires = tip.merged ?? [];
+  const own =
+    tip.tip === undefined || tip.tip === ""
+      ? ""
+      : `<span class="mdmark-term-tip-meaning">${escapeHtml(tip.tip)}</span>`;
+  if (wires.length === 0 && own === "") return "";
+  const heading = wires.some((wire) => wire.direction !== undefined)
+    ? ""
+    : `<span class="mdmark-term-tip-heading">${escapeHtml(tip.label)}</span>`;
+  return `<span class="mdmark-term-tip-section">${heading}${wires.map(mergedTipRow).join("")}${own}</span>`;
+};
+
+/** 名前を図に描かない形状のツールチップの区分（種類の行・名前・説明） */
+const nameTipSection = (tip: DiagramTip): string => {
+  const icon = kindIcon(tip.nodeKind?.icon);
+  const label =
+    tip.nodeKind?.label === undefined
+      ? ""
+      : `<span>${escapeHtml(tip.nodeKind.label)}</span>`;
+  const kind =
+    icon === "" && label === ""
+      ? ""
+      : `<span class="mdmark-node-tip-kind">${icon}${label}</span>`;
+  const hint =
+    tip.hint === undefined || tip.hint === ""
+      ? ""
+      : `<span class="mdmark-term-tip-meaning">${escapeHtml(tip.hint)}</span>`;
+  // 説明を持たない場合は、名前のみを本文の文字で出す
+  const name = `<span class="${hint === "" ? "mdmark-term-tip-meaning" : "mdmark-term-tip-heading"}">${escapeHtml(tip.label)}</span>`;
+  return `<span class="mdmark-term-tip-section">${kind}${name}${hint}</span>`;
+};
+
 /** 用語のツールチップ。意味は描いた HTML なのでエスケープせず、中へ Tab で移れるときは名前を持つまとまりにする */
 const renderDefinitionTip = ({
   tip,
@@ -290,7 +355,12 @@ export const renderDiagramTip = (source: DiagramTip): string => {
   if (tip.kind === "term") {
     return renderDefinitionTip({ tip, parts });
   }
-  const section = wireTipSection({ tip, notes });
+  const section =
+    tip.kind === "merged"
+      ? mergedTipSection(tip)
+      : tip.kind === "name"
+        ? nameTipSection(tip)
+        : wireTipSection({ tip, notes });
   return `<div class="mdmark-diagram-tip" id="${escapeHtml(tip.id)}" role="tooltip" data-tip-for="${owner}"${hidden}>${section}${notes}</div>`;
 };
 
@@ -497,6 +567,15 @@ const renderWire = ({
   return visible + target;
 };
 
+/** 往復の線のラベルの行。行の先頭に向きのアイコンを付ける */
+const labelRowsHtml = (rows: MdmarkWireLabelRow[]): string =>
+  rows
+    .map(
+      ({ text, direction }) =>
+        `<span class="mdmark-wire-label-row">${direction === undefined ? "" : iconSvg(DIRECTION_ICONS[direction])}<span>${escapeHtml(text)}</span></span>`,
+    )
+    .join("");
+
 /** 線のラベル。`tip` を持つラベルはフォーカスでき、ツールチップを指す */
 const renderLabel = ({
   wireId,
@@ -507,9 +586,12 @@ const renderLabel = ({
   annotations,
   beside: besideOption,
   text: textOption,
+  rows = [],
 }: {
   wireId: string;
   label: string | undefined;
+  /** 1 本にまとめた往復の線のラベルの行（`label` の代わりに描く） */
+  rows?: MdmarkWireLabelRow[] | undefined;
   tip: string | undefined;
   at: [number, number];
   tips: TipList;
@@ -521,7 +603,7 @@ const renderLabel = ({
 }): string => {
   const line = "map";
   const beside = besideOption ? " data-beside" : "";
-  if (label === undefined || label === "") {
+  if (rows.length === 0 && (label === undefined || label === "")) {
     return "";
   }
   const text = safeCssColor(textOption);
@@ -530,6 +612,9 @@ const renderLabel = ({
     y: at[1],
     ...(text === undefined ? {} : { inset: `;color: ${escapeHtml(text)}` }),
   });
+  if (rows.length > 0)
+    return `<span class="mdmark-diagram-label mdmark-wire-label" data-line="${line}"${beside} data-wire="${escapeHtml(wireId)}"${style}>${labelRowsHtml(rows)}</span>`;
+  if (label === undefined) return "";
   if (tip === undefined || tip === "") {
     return `<span class="mdmark-diagram-label" data-line="${line}"${beside} data-wire="${escapeHtml(wireId)}"${style}>${escapeHtml(label)}</span>`;
   }
@@ -589,8 +674,14 @@ const nodeInfo = ({
     annotations: notes,
   });
   const label = infoLabel({ name: node.name, described, annotated });
-  return `<button class="mdmark-diagram-info" type="button"${ownerIdAttribute({ annotations, elementId: node.id })} aria-label="${escapeHtml(label)}" aria-describedby="${id}" data-tip-owner="${escapeHtml(owner)}">${iconSvg("info")}</button>`;
+  return `<button class="mdmark-diagram-info" type="button"${ownerIdAttribute({ annotations, elementId: node.id })} aria-label="${escapeHtml(label)}" aria-describedby="${id}" data-tip-owner="${escapeHtml(owner)}"${markStyle(node.outline?.infoAt)}>${iconSvg("info")}</button>`;
 };
+
+/** 輪郭の外側に配置する、マーカーとバッジの位置の `style`（位置を持たなければ空） */
+export const markStyle = (at: [number, number] | undefined): string =>
+  at === undefined
+    ? ""
+    : ` style="left:${num(at[0])}px;top:${num(at[1])}px;right:auto"`;
 
 /** ノードの画像として描く URL（`data:`・`http:`・`https:` と、スキームを持たない相対パス） */
 const NODE_IMAGE_URL = /^(?:data:|https?:|(?![a-z][a-z0-9+.-]*:))/i;
@@ -619,7 +710,11 @@ const renderNode = ({
     node.sub === undefined
       ? ""
       : `<span class="mdmark-diagram-node-sub">${renderText({ text: node.sub, context })}</span>`;
-  const info = nodeInfo({ node, tips, hints, annotations });
+  // 名前を図に描かない形状は、説明もツールチップに出すため、マーカーを付けない
+  const info =
+    node.outline?.unnamed === true
+      ? ""
+      : nodeInfo({ node, tips, hints, annotations });
   // リンク先を持つノード: ノードの全体を覆うリンクを配置し、右上のマーカーはリンクの後ろ（リンクの外）に配置する
   const link =
     node.href === undefined
@@ -680,6 +775,28 @@ const mermaidColors = (style: MdmarkNodeStyle): string => {
     .join("");
 };
 
+/** Mermaid の形状の輪郭の SVG。選択とフォーカスの線・後ろに重ねる面・面・中の線・塗る部分の順に重ねる */
+const outlineSvg = ({
+  outline,
+  box: { w, h },
+}: {
+  outline: MdmarkNodeOutline;
+  box: { w: number; h: number };
+}): string => {
+  const path = ({ name, d }: { name: string; d: string }): string =>
+    `<path class="mdmark-node-outline-${name}" d="${d}"></path>`;
+  const face = `face${outline.clear ? " is-clear" : ""}${outline.bordered ? "" : " is-bare"}`;
+  const paths = [
+    { name: "ring", d: outline.ring },
+    { name: "gap", d: outline.ring },
+    ...outline.back.map((d) => ({ name: "face", d })),
+    { name: face, d: outline.face },
+    ...outline.lines.map((d) => ({ name: "line", d })),
+    ...outline.solid.map((d) => ({ name: "solid", d })),
+  ];
+  return `<svg class="mdmark-node-outline" width="${num(w)}" height="${num(h)}" aria-hidden="true">${paths.map(path).join("")}</svg>`;
+};
+
 /** map の構成図のノード: 設定の種類の名前・アイコン・構造・色で描く。種類の行は名前もアイコンも無いときも高さを取る空の行にする */
 const renderStyledNode = ({
   node,
@@ -692,7 +809,7 @@ const renderStyledNode = ({
   link,
   info,
 }: {
-  node: Pick<MdmarkDiagramNode, "id" | "name">;
+  node: Pick<MdmarkDiagramNode, "id" | "name" | "outline">;
   style: MdmarkNodeStyle;
   box: { x: number; y: number; w: number; h: number };
   classes: string;
@@ -709,7 +826,17 @@ const renderStyledNode = ({
   const empty = icon === "" && label === "" ? " is-empty" : "";
   const color = kindColor(style.color);
   const painted = mermaidColors(style);
-  return `<div class="${classes} map-kinded" data-kind="map" data-shape="${style.shape ?? "rounded"}"${color.data} data-node="${escapeHtml(node.id)}"${boxStyle({ ...box, inset: color.tint + painted })}><span class="mdmark-diagram-node-kind${empty}">${icon}${label}</span>${image}<span class="mdmark-diagram-node-name">${name}</span>${sub}${link}${info}</div>`;
+  const { outline } = node;
+  const outlined =
+    outline === undefined
+      ? { classes: "", shape: style.shape ?? "rounded", inset: "", svg: "" }
+      : {
+          classes: ` has-outline${outline.centered ? " is-centered" : ""}${outline.unnamed ? " is-unnamed" : ""}`,
+          shape: "outline",
+          inset: `;padding:${outline.padding.map((value) => `${num(value)}px`).join(" ")}`,
+          svg: outlineSvg({ outline, box }),
+        };
+  return `<div class="${classes}${outlined.classes} map-kinded" data-kind="map" data-shape="${outlined.shape}"${color.data} data-node="${escapeHtml(node.id)}"${boxStyle({ ...box, inset: color.tint + painted + outlined.inset })}>${outlined.svg}<span class="mdmark-diagram-node-kind${empty}">${icon}${label}</span>${image}<span class="mdmark-diagram-node-name">${name}</span>${sub}${link}${info}</div>`;
 };
 
 /** 説明を持つグループのタイトルの右のマーカー（説明が無ければ空） */
@@ -789,6 +916,7 @@ export const renderFlow = ({
       renderLabel({
         wireId: wire.id,
         label: wire.label,
+        rows: wire.labelRows,
         tip: hints ? wire.tip : undefined,
         at: wire.labelAt ?? labelPosition(wire.points),
         tips,

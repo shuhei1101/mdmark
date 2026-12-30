@@ -621,6 +621,9 @@ test("test_attach_map_flow_when_content_in_bottom_padding", async () => {
   expect(after).toBe((before ?? 0) + 6);
 });
 
+/** 四角のノードだけを持つ図 */
+const RECT_FLOW = "flowchart LR\n  a[受付] --> b[検査]\n";
+
 // 中身が下の余白より上にあるノードは高くしない（正常系）
 test("test_attach_map_flow_when_content_above_bottom_padding", async () => {
   // 準備（全てのノードの中身の下端を、内側の下端より 2px 上にする）
@@ -630,7 +633,7 @@ test("test_attach_map_flow_when_content_above_bottom_padding", async () => {
     margins: { above: 0, below: -2 },
   });
   // 実行
-  await setUp();
+  await setUp({ mermaid: RECT_FLOW });
   // 検証
   const layout = await loadLayout();
   expect(vi.mocked(layout.layoutMap)).toHaveBeenCalledTimes(1);
@@ -638,16 +641,16 @@ test("test_attach_map_flow_when_content_above_bottom_padding", async () => {
 
 // 中身を上下の中央に配置するノードを 1 回で高くする（正常系）
 test("test_attach_map_flow_when_centered_content_overflows", async () => {
-  // 準備（user の名前を、内側の上端と下端からそれぞれ 10px はみ出させる）
+  // 準備（mount の名前を、内側の上端と下端からそれぞれ 10px はみ出させる）
   await clearLayoutCalls();
   placeContent({
-    selector: '[data-node="user"]',
+    selector: '[data-node="mount"]',
     margins: { above: 10, below: 10 },
   });
   // 実行
   await setUp();
   // 検証
-  const { before, after } = await measuredHeights("user");
+  const { before, after } = await measuredHeights("mount");
   expect(before).toBeDefined();
   expect(after).toBe((before ?? 0) + 20);
 });
@@ -720,7 +723,7 @@ test("test_attach_map_flow_when_kind_row_hidden", async () => {
     margins: { above: 0, below: -2 },
   });
   // 実行
-  await setUp();
+  await setUp({ mermaid: RECT_FLOW });
   // 検証
   const layout = await loadLayout();
   expect(vi.mocked(layout.layoutMap)).toHaveBeenCalledTimes(1);
@@ -1916,7 +1919,7 @@ test("test_attach_map_flow_when_round_trip_ends", async () => {
     mermaid: ROUND_TRIP,
     data: JSON.stringify({
       version: 1,
-      layout: { "b->a": { ends: { to: "top" } } },
+      layout: { "b->a": { ends: { to: { side: "top" } } } },
     }),
   });
   // 検証

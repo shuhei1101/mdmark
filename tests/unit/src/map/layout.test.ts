@@ -1794,7 +1794,8 @@ const laidWithRules = async ({
       flowchart: {
         contents: {},
         marks: {},
-        lookOf: (edge) => (edge.arrow === "---" ? undefined : edge.arrow),
+        lookOf: ({ arrow, ends }) =>
+          arrow === "---" && ends === undefined ? undefined : arrow,
         apart: new Set(),
         ...rules,
       },

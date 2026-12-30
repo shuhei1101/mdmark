@@ -348,7 +348,7 @@ export const architectureToFlowchart = (
   const nodes: FlowNode[] = diagram.services.map((service) => ({
     id: service.id,
     label: service.label,
-    shape: "round",
+    shape: "rounded",
     classes: [
       service.junction
         ? "mdmark-arch-junction"

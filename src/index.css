@@ -13311,61 +13311,206 @@
     color: var(--map-node-text);
   }
 
-  /* Mermaid の記法の形状: 平行四辺形・台形は斜めの辺で切り、名前を内側に収める余白を取る */
+  /* 構成図（flowchart）のノード: 色の指定が無い枠線は、線と同じ色にする */
   .mdmark-diagram[data-diagram="map"]
-  .mdmark-diagram-node:is(
-    [data-shape="lean-right"],
-    [data-shape="lean-left"],
-    [data-shape="trapezoid"],
-    [data-shape="trapezoid-alt"]
-  ) {
-    padding-inline: 20px;
+  .mdmark-diagram-node[data-mermaid-shape]:not(.map-dim, .map-faded) {
+    --node-color: var(--map-kind, var(--mdmark-color-diagram-line));
+  }
+  .mdmark-diagram[data-diagram="map"]
+    .mdmark-diagram-node[data-mermaid-shape="rect"]:not(
+      .map-dim,
+      .map-faded,
+      [style*="--map-node-stroke"]
+    ) {
+    border-color: var(--node-color);
+  }
+
+  /* 四角のほかの Mermaid の形状: 面と枠線を SVG の輪郭で描き、ノードの矩形の枠線と面を消す（矩形の枠線の幅は残し、文字の余白の基準にする） */
+  .mdmark-diagram[data-diagram="map"] .mdmark-diagram-node.has-outline {
+    isolation: isolate;
+    border-color: transparent;
     border-radius: 0;
-    /* 斜めの辺は枠線を切るため、面の色で形を見せる */
-    background: var(--map-node-fill, var(--mdmark-color-surface));
+    background: none;
+
+    &.is-selected {
+      outline: none;
+    }
+    &.is-centered {
+      align-items: center;
+      text-align: center;
+    }
+    &[data-mermaid-shape="tri"] {
+      justify-content: flex-end;
+    }
+    &[data-mermaid-shape="flip-tri"] {
+      justify-content: flex-start;
+    }
+    & .mdmark-diagram-node-name {
+      max-width: var(--map-name-width);
+    }
+    /* 説明のマーカーの場所は、輪郭の余白か外側に取ってある */
+    & .mdmark-diagram-node-kind {
+      padding-inline-end: 0;
+    }
+    /* 押せる要素のフォーカスは、輪郭に沿う線で示す */
+    & :is(.mdmark-diagram-node-hit, .mdmark-diagram-node-link):focus-visible {
+      outline: none;
+    }
+    /* 外側に配置するマーカーとバッジの位置は、枠線の外側の左上から測る */
+    & > :is(.mdmark-diagram-info, .mdmark-map-change)[style] {
+      margin: -1.5px 0 0 -1.5px;
+    }
   }
+  .mdmark-node-outline {
+    --outline-color: var(
+      --map-node-stroke,
+      var(--map-kind, var(--mdmark-color-diagram-line))
+    );
+
+    position: absolute;
+    inset: -1.5px auto auto -1.5px;
+    z-index: -2;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--outline-color);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+
+    & .mdmark-node-outline-face {
+      fill: var(--map-node-fill, var(--mdmark-color-bg-opaque));
+
+      &.is-clear {
+        fill: var(--map-node-fill, none);
+      }
+      &.is-bare {
+        stroke: none;
+      }
+    }
+    & .mdmark-node-outline-solid {
+      fill: var(--outline-color);
+    }
+    /* 選択とフォーカスの線: 輪郭から 2px 離した 2px の線を、太い線に背景の色の線を重ねて描く */
+    & .mdmark-node-outline-ring {
+      stroke: var(--mdmark-color-link);
+      stroke-width: 9.5;
+      visibility: hidden;
+    }
+    & .mdmark-node-outline-gap {
+      fill: var(--mdmark-color-bg);
+      stroke: var(--mdmark-color-bg);
+      stroke-width: 5.5;
+      visibility: hidden;
+    }
+  }
+  .mdmark-diagram-node:is(
+      .is-selected,
+      :has(
+        > :is(.mdmark-diagram-node-hit, .mdmark-diagram-node-link):focus-visible
+      )
+    )
+    > .mdmark-node-outline
+    :is(.mdmark-node-outline-ring, .mdmark-node-outline-gap) {
+    visibility: visible;
+  }
+  /* リンク先を持つ形状のホバー: 輪郭の面に種類の色をうっすら敷く */
+  .mdmark-diagram-node.has-link:hover
+    > .mdmark-node-outline
+    .mdmark-node-outline-face {
+    fill: color-mix(in oklab, var(--node-color) 8%, var(--mdmark-color-bg));
+  }
+  /* 強調しない形状: 輪郭の線と面を、ほかのノードの枠線と面と同じ割合で背景の色と混ぜる */
   .mdmark-diagram[data-diagram="map"]
-    .mdmark-diagram-node[data-shape="lean-right"] {
-    clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+    :is(.map-dim, .map-faded, .map-focus .mdmark-diagram-node:not(.map-keep))
+    > .mdmark-node-outline {
+    stroke: color-mix(
+      in srgb,
+      var(--outline-color) 35%,
+      var(--mdmark-color-bg)
+    );
+
+    & .mdmark-node-outline-solid {
+      fill: color-mix(
+        in srgb,
+        var(--outline-color) 35%,
+        var(--mdmark-color-bg)
+      );
+    }
   }
-  .mdmark-diagram[data-diagram="map"]
-    .mdmark-diagram-node[data-shape="lean-left"] {
-    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 14px 100%);
+  .mdmark-diagram[data-diagram="map"] .map-faded > .mdmark-node-outline {
+    stroke-dasharray: 5 4;
   }
-  .mdmark-diagram[data-diagram="map"]
-    .mdmark-diagram-node[data-shape="trapezoid"] {
-    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+  /* 名前を図に描かない形状: 名前はツールチップに出し、押せる範囲を 24px 四方以上にする */
+  .mdmark-diagram[data-diagram="map"] .mdmark-diagram-node.is-unnamed {
+    & :is(.mdmark-diagram-node-name, .mdmark-diagram-node-kind) {
+      display: none;
+    }
+    & > :is(.mdmark-diagram-node-hit, .mdmark-diagram-node-link) {
+      inset: 50% auto auto 50%;
+      width: max(100% + 3px, 24px);
+      height: max(100% + 3px, 24px);
+      translate: -50% -50%;
+    }
   }
-  .mdmark-diagram[data-diagram="map"]
-    .mdmark-diagram-node[data-shape="trapezoid-alt"] {
-    clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 14px 100%);
+
+  /* 往復の線のラベル: 元の線を 1 行ずつ左に寄せて並べ、行の先頭の向きのアイコンの位置を統一する（寸法は src/map/round-trip.ts の LABEL_ROW と合わせる） */
+  .mdmark-diagram[data-diagram="map"] .mdmark-wire-label {
+    text-align: start;
+
+    & .mdmark-wire-label-row {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    & .mdmark-diagram-icon {
+      flex: none;
+      width: 11px;
+      height: 11px;
+      color: var(--mdmark-color-text);
+    }
+    /* 全文か説明のツールチップを開くラベルは、線の押せる範囲より前面に重ねる */
+    &.is-tip-owner {
+      z-index: 1;
+      cursor: default;
+    }
+    &.is-tip-owner .mdmark-wire-label-row > span {
+      text-decoration: underline dashed var(--mdmark-color-term-underline);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.25em;
+    }
   }
-  /* 二重の円: 丸い端の二重の枠 */
-  .mdmark-diagram[data-diagram="map"]
-  .mdmark-diagram-node[data-shape="double-circle"] {
-    border-style: double;
-    border-width: 4px;
-    border-radius: 999px;
-    padding-inline: 16px;
+  /* まとめた線のツールチップ: 向きのアイコンとラベルの全文を並べ、説明を次の行に出す */
+  .mdmark-wire-tip-row {
+    display: flex;
+    gap: 0.35em;
+
+    & + & {
+      margin-block-start: 0.35em;
+    }
+    & > .mdmark-diagram-icon {
+      flex: none;
+      width: 1em;
+      height: 1em;
+      margin-block-start: 0.3em;
+    }
   }
-  /* 文書: 下の辺を波打たせた形 */
-  .mdmark-diagram[data-diagram="map"] .mdmark-diagram-node[data-shape="doc"] {
-    border-radius: 2px 2px 50% 50% / 2px 2px 12px 12px;
+  .mdmark-wire-tip-note {
+    display: block;
+    color: var(--mdmark-color-muted);
+    white-space: pre-line;
   }
-  /* 円柱: 上下の端を楕円にし、上の端の楕円の下の弧を擬似要素で描く */
-  .mdmark-diagram[data-diagram="map"]
-  .mdmark-diagram-node[data-shape="cylinder"] {
-    border-radius: 50% / 12px;
-    padding-block-start: 20px;
-    &::before {
-      content: "";
-      position: absolute;
-      inset-inline: -1.5px;
-      inset-block-start: -1.5px;
-      height: 24px;
-      border: inherit;
-      border-radius: 50%;
-      pointer-events: none;
+  /* 名前を図に描かない形状のツールチップの、種類の行 */
+  .mdmark-node-tip-kind {
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+    color: var(--mdmark-color-muted);
+    font-size: 0.75rem;
+
+    & svg {
+      width: 1em;
+      height: 1em;
     }
   }
 
@@ -15191,6 +15336,33 @@
         /* biome-ignore lint/complexity/noImportantStyles: 名前の行の折り返しと装飾の指定より強くする */
         text-decoration: line-through var(--mdmark-color-diff-del-sign) 2px !important;
       }
+    }
+
+    /* 計画した変更の形状: 矩形の枠線の代わりに、輪郭の線の色と太さで示す */
+    .mdmark-diagram-node.has-outline:is(
+        .map-change-added,
+        .map-change-changed,
+        .map-change-removed
+      ) {
+      /* biome-ignore lint/complexity/noImportantStyles: 計画した変更の枠線の色より強くする */
+      border-color: transparent !important;
+      box-shadow: none;
+    }
+
+    .map-change-added > .mdmark-node-outline {
+      --outline-color: var(--mdmark-color-diff-add-sign);
+      stroke-width: 2.5;
+    }
+
+    .map-change-changed > .mdmark-node-outline {
+      --outline-color: var(--mdmark-color-accent-orange-text);
+      stroke-width: 2.5;
+    }
+
+    .map-change-removed > .mdmark-node-outline {
+      --outline-color: var(--mdmark-color-diff-del-sign);
+      stroke-width: 2;
+      stroke-dasharray: 5 4;
     }
 
     /* 計画した変更の線: 経路の全ての区間の色を変え、削除は破線にする */

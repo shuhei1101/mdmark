@@ -5,28 +5,11 @@ import {
 } from "../render/sanitize.ts";
 import { toMultilineLabel, toWireLabel } from "../shared/label-lines.logic.ts";
 import { type MermaidStyles, readMermaidStyles } from "./mermaid-style.ts";
+import { type MermaidShape, mermaidShapeOf } from "./node-outline.ts";
 import type { MapProblem } from "./spec.ts";
 
 /** グループとノードを並べる向き */
 export type Direction = "TB" | "LR";
-
-/** Mermaid のノードの形状 */
-export type FlowShape =
-  | "rect"
-  | "round"
-  | "stadium"
-  | "circle"
-  | "cylinder"
-  | "rhombus"
-  | "hexagon"
-  | "subroutine"
-  | "flag"
-  | "lean-right"
-  | "lean-left"
-  | "trapezoid"
-  | "trapezoid-alt"
-  | "double-circle"
-  | "doc";
 
 /** 線の端に付ける印 */
 export type FlowEnd = "circle" | "cross";
@@ -37,7 +20,7 @@ export type FlowArrow = "-->" | "-.->" | "==>" | "---" | "-.-" | "===";
 export type FlowNode = {
   id: string;
   label: string;
-  shape: FlowShape;
+  shape: MermaidShape;
   classes: string[];
   /** 親のグループの ID（最上位は undefined） */
   parent: string | undefined;
@@ -265,65 +248,18 @@ export const mapLinkProblems = ({
 };
 
 /** 形状ごとの開きと閉じ。長い開きから順に試す */
-const SHAPES: Array<{ open: string; close: string; shape: FlowShape }> = [
-  { open: "(((", close: ")))", shape: "double-circle" },
+const SHAPES: Array<{ open: string; close: string; shape: MermaidShape }> = [
+  { open: "(((", close: ")))", shape: "dbl-circ" },
   { open: "([", close: "])", shape: "stadium" },
   { open: "((", close: "))", shape: "circle" },
-  { open: "[(", close: ")]", shape: "cylinder" },
-  { open: "[[", close: "]]", shape: "subroutine" },
-  { open: "{{", close: "}}", shape: "hexagon" },
+  { open: "[(", close: ")]", shape: "cyl" },
+  { open: "[[", close: "]]", shape: "fr-rect" },
+  { open: "{{", close: "}}", shape: "hex" },
   { open: "[", close: "]", shape: "rect" },
-  { open: "(", close: ")", shape: "round" },
-  { open: "{", close: "}", shape: "rhombus" },
-  { open: ">", close: "]", shape: "flag" },
+  { open: "(", close: ")", shape: "rounded" },
+  { open: "{", close: "}", shape: "diam" },
+  { open: ">", close: "]", shape: "odd" },
 ];
-
-/** `{ID}@{ shape: … }` の形状の名前と別名（mermaid の名前）から形状 */
-const FLOW_SHAPE_NAMES: Record<string, FlowShape> = {
-  rect: "rect",
-  rectangle: "rect",
-  proc: "rect",
-  process: "rect",
-  rounded: "round",
-  event: "round",
-  stadium: "stadium",
-  pill: "stadium",
-  terminal: "stadium",
-  subroutine: "subroutine",
-  subproc: "subroutine",
-  "fr-rect": "subroutine",
-  framed: "subroutine",
-  cyl: "cylinder",
-  cylinder: "cylinder",
-  database: "cylinder",
-  db: "cylinder",
-  circle: "circle",
-  circ: "circle",
-  odd: "flag",
-  diamond: "rhombus",
-  diam: "rhombus",
-  decision: "rhombus",
-  question: "rhombus",
-  hex: "hexagon",
-  hexagon: "hexagon",
-  prepare: "hexagon",
-  "lean-r": "lean-right",
-  "lean-right": "lean-right",
-  "in-out": "lean-right",
-  "lean-l": "lean-left",
-  "lean-left": "lean-left",
-  "out-in": "lean-left",
-  "trap-b": "trapezoid",
-  trapezoid: "trapezoid",
-  priority: "trapezoid",
-  "trap-t": "trapezoid-alt",
-  "inv-trapezoid": "trapezoid-alt",
-  manual: "trapezoid-alt",
-  "dbl-circ": "double-circle",
-  "double-circle": "double-circle",
-  doc: "doc",
-  document: "doc",
-};
 
 /** 線の属性の行（`{ID}@{ animate: … }` など）だけが持つキー */
 const EDGE_ATTRIBUTE_KEYS = ["animate", "animation", "curve"];
@@ -405,7 +341,7 @@ const nodeLabel = (label: string): string =>
 /** 形状と名前と、`@{ … }` に記載したアイコン・画像 */
 type ShapeRead = {
   label: string;
-  shape: FlowShape;
+  shape: MermaidShape;
   icon?: string;
   img?: string;
 };
@@ -415,7 +351,7 @@ const readAttributeShape = (body: string): ShapeRead => {
   const values = readAttributes(body);
   return {
     label: nodeLabel(values["label"] ?? ""),
-    shape: FLOW_SHAPE_NAMES[values["shape"] ?? ""] ?? "rect",
+    shape: mermaidShapeOf(values["shape"] ?? "") ?? "rect",
     ...pictureOf(values),
   };
 };
@@ -466,18 +402,18 @@ const readShape = (cursor: Cursor): ShapeRead | undefined => {
 /** `[/ /]`・`[\ \]`・`[/ \]`・`[\ /]` の斜めの辺を持つ形状 */
 const readSlanted = (
   tail: string,
-): { label: string; shape: FlowShape; consumed: number } | undefined => {
+): { label: string; shape: MermaidShape; consumed: number } | undefined => {
   const match = /^\[([/\\])([^\]]*?)([/\\])\]/.exec(tail);
   if (!match?.[1] || !match[3]) return undefined;
   const key = `${match[1]}${match[3]}`;
-  const shape: FlowShape =
+  const shape: MermaidShape =
     key === "//"
-      ? "lean-right"
+      ? "lean-r"
       : key === "\\\\"
-        ? "lean-left"
+        ? "lean-l"
         : key === "/\\"
-          ? "trapezoid"
-          : "trapezoid-alt";
+          ? "trap-b"
+          : "trap-t";
   const label = (match[2] ?? "").replace(/^"(.*)"$/s, "$1");
   return {
     label: decodeEntities(toMultilineLabel(label)),
@@ -497,7 +433,7 @@ const pictureOf = (
 type NodeRef = {
   id: string;
   label?: string;
-  shape?: FlowShape;
+  shape?: MermaidShape;
   icon?: string;
   img?: string;
   classes: string[];
