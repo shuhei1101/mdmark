@@ -170,7 +170,7 @@ args:
   - name: layout.wires[].merged
     type: array
     required: false
-    description: 1 本にまとめた元の線（`{ id, from, to, label }`。記載した順）。往復の線と、閉じたグループへの線が持つ
+    description: 閉じたグループへの線を 1 本にまとめたときの元の線（`{ from, to, label }`）
   - name: notes
     type: object
     required: false
@@ -279,11 +279,16 @@ args:
     required: false
     default: なし（ラベルを描かない）
     description: 線のラベル。ノードにもほかのラベルにも重ならない位置に描き、置き場所が無ければ描かずに線の押せる帯のツールチップへ出す（補足『線のラベルの置き場所』）
-  - name: layout.wires[].labelRows
-    type: array
+  - name: layout.wires[].roundTrip
+    type: object
     required: false
     default: なし（`layout.wires[].label` を描く）
-    description: 往復の線のラベルの行（`{ text, direction }`）。省略と「ほか {数} 件」を適用した後の並び
+    description: 往復の線をまとめた元の線（`members`）と、省略を適用したラベルの行（`labelRows` の `{ text, direction }`）
+  - name: marks
+    type: object
+    required: false
+    default: '{}'
+    description: ノードの ID ごとの、説明のマーカーと変更のバッジの有無（`{ info, badge }`）
 events:
   - name: 開閉する
     when: グループの左上の山形のボタンか、閉じたグループの開くボタンを押す（Shift を押しながら押すと中のグループも）

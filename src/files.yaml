@@ -445,6 +445,12 @@ files:
   - path: map/layout.ts
     description: 「入れ子の自動配置の layoutMap と線の経路」を受け持ち、構成図の配置を変える際に参照する。
     tags: [topic:図, topic:map]
+  - path: map/node-outline.ts
+    description: 「構成図のノードの Mermaid の形状の輪郭・大きさ・線の端・マーカーの位置」を受け持ち、ノードの形状の描き方を変える際に参照する。
+    tags: [topic:図, topic:map, topic:ノード]
+  - path: map/round-trip.ts
+    description: 「構成図の往復の線を 1 本にまとめる条件と、ラベルの行」を受け持ち、往復の線のまとめ方と表示を変える際に参照する。
+    tags: [topic:図, topic:map, topic:線]
   - path: map/lucide-names.ts
     description: 「Lucide のアイコンの名前の lucideIconNames」を受け持ち、設定のアイコンの点検を変える際に参照する。
     tags: [topic:図, topic:map]

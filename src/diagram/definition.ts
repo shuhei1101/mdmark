@@ -23,6 +23,35 @@ export type MdmarkDiagramNode = {
   img?: string;
   /** 設定の map.kinds の種類（種類の行の名前・アイコン・構造・色） */
   style: MdmarkNodeStyle;
+  /** Mermaid の形状の輪郭。省いたノードは、種類の構造の枠線で描く */
+  outline?: MdmarkNodeOutline;
+};
+
+/** ノードに重ねる、Mermaid の形状の輪郭（SVG の path の `d`。座標はノードの左上から） */
+export type MdmarkNodeOutline = {
+  /** 面と枠線 */
+  face: string;
+  /** 面の後ろに重ねる面 */
+  back: string[];
+  /** 面の中の線 */
+  lines: string[];
+  /** 枠線の色で塗る部分 */
+  solid: string[];
+  /** 選択とフォーカスの線を沿わせる範囲 */
+  ring: string;
+  /** 枠線を描くか（`text`・`datastore`・括弧の形状は、面に枠線を持たない） */
+  bordered: boolean;
+  /** 色を指定しない場合に、面を塗らないか */
+  clear: boolean;
+  /** 文字の余白（px。上・右・下・左） */
+  padding: [number, number, number, number];
+  /** 文字を左右の中央に寄せるか */
+  centered: boolean;
+  /** 名前を図に描かず、ツールチップに出すか */
+  unnamed: boolean;
+  /** 輪郭の外側に配置する、説明のマーカーと変更のバッジの左上（持たない場合は、四角と同じ位置） */
+  infoAt?: [number, number];
+  badgeAt?: [number, number];
 };
 
 /** map の構成図のノードの種類（種類の行の名前・Lucide のアイコンの名前・構造・色の名前） */
@@ -84,10 +113,27 @@ export type MdmarkDiagramWire = {
   labelAt?: [number, number];
   /** ラベルを線に重ねず線の横に置くか（`data-beside` を付ける） */
   beside?: boolean;
+  /** 1 本にまとめた往復の線のラベルの行。`label` の代わりに、行頭に向きのアイコンを付けて描く */
+  labelRows?: MdmarkWireLabelRow[];
   /** ラベルの詳細。持つラベルにツールチップを付ける */
   tip?: string;
   /** 設定の map.lines の線の種類（模様・太さ・矢じり・色） */
   style: MdmarkWireStyle;
+};
+
+/** 図の中での線の向き（`horizontal`・`vertical` は両方の向き） */
+export type MdmarkWireDirection =
+  | "right"
+  | "left"
+  | "up"
+  | "down"
+  | "horizontal"
+  | "vertical";
+
+/** 往復の線のラベルの 1 行。「ほか {数} 件」の行は向きを持たない */
+export type MdmarkWireLabelRow = {
+  text: string;
+  direction?: MdmarkWireDirection;
 };
 
 /** map の構成図のノードと線（自動配置の結果から作り、`renderFlow` に渡す） */

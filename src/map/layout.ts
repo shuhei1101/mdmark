@@ -9,6 +9,13 @@ import type {
   FlowEnd,
   FlowNode,
 } from "./flowchart.ts";
+import type {
+  MermaidShape,
+  NodeContent,
+  NodeMarks,
+  OutlineSize,
+} from "./node-outline.ts";
+import type { RoundTrip, WireLookOf } from "./round-trip.ts";
 
 /** 描いた文書の CSS の `.mdmark-diagram-node` と同じ文字の大きさ（px）・行の高さの倍率・余白（px）。`padRight` は map のノードが右上の i と開閉の山形の分だけ右に空ける幅、`padPill` は種類の形状が `pill` のノードの左の余白、`border` はノードの枠線の幅。CSS を修正したときは合わせて修正する */
 export const LABEL_METRICS = {
@@ -107,6 +114,17 @@ export type MapOverride = {
   titleLines?: number | undefined;
 };
 
+/** 構成図（`flowchart`）のみが指定する、形状と往復の線の決まり。省いた図は、ノードを四角で配置し、往復の線をまとめない */
+export type FlowchartRules = {
+  /** 描いて測った、ノードの ID ごとの文字の範囲（測っていないノードは見積もる） */
+  contents: Record<string, NodeContent>;
+  /** ノードの ID ごとの、説明のマーカーと変更のバッジ */
+  marks: Record<string, NodeMarks>;
+  lookOf: WireLookOf;
+  /** 補足の `ends` か `via` を指定した線の ID */
+  apart: ReadonlySet<string>;
+};
+
 /** 辺ごとの、線が辺から出ていく向き（routeEdges の向きの番号） */
 const SIDE_DIRECTION: Record<MapSide, number> = {
   right: 0,
@@ -172,6 +190,8 @@ export type PlacedNode = Rect & {
   img?: string;
   /** 形状が `rhombus`（分岐）のノードか */
   decision?: boolean;
+  /** 輪郭で描く形状と、線をつなぐ高さ（`FlowchartRules` を指定した図のみ） */
+  outline?: { shape: MermaidShape } & Pick<OutlineSize, "wireAt">;
 };
 
 /** 配置したノードに読み取ったノードから写す、クラス・形状で描く形状・アイコン・画像・分岐か */
@@ -218,6 +238,8 @@ export type PlacedWire = {
   to: string;
   label: string | undefined;
   merged: MergedWire[] | undefined;
+  /** 1 本にまとめた往復の線。閉じたグループへの線は `merged` のみを持つ */
+  roundTrip?: RoundTrip | undefined;
   points: Array<[number, number]>;
   /** Mermaid の矢印（設定の map.lines を引く） */
   arrow?: FlowArrow;
@@ -2158,6 +2180,7 @@ export const layoutMap = ({
     spread?: number | undefined;
     /** 左右に並べる箱の段の間を、線のラベルの幅に合わせて広げるか（省くと広げる） */
     labelGap?: boolean | undefined;
+    flowchart?: FlowchartRules | undefined;
     /** 名前の 1 行の幅を測る関数（ブラウザは描くフォントで測り、DOM を持たない呼び出しは estimateTextWidth） */
     measureText: MeasureText;
   };

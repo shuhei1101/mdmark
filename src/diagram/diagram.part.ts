@@ -17,6 +17,7 @@ import type {
   MdmarkDiagramNode,
   MdmarkFlowDefinition,
   MdmarkNodeStyle,
+  MdmarkWireDirection,
   MdmarkWireStyle,
 } from "./definition.ts";
 import { jumpPaths, RESIZE, ZOOM } from "./geometry.ts";
@@ -132,8 +133,8 @@ export type TermLookup = (word: string) => string | undefined;
 export type DiagramTip = {
   /** ツールチップの `id` */
   id: string;
-  /** 線の詳細か、文だけか（ノード・グループの説明・埋め込んだ HTML の `data-hint`）か、グラフの項目か、用語か */
-  kind: "wire" | "hint" | "item" | "term";
+  /** 線の詳細か、文だけか（ノード・グループの説明・埋め込んだ HTML の `data-hint`）か、グラフの項目か、用語か、1 本にまとめた往復の線か、名前を図に描かない形状の名前か */
+  kind: "wire" | "hint" | "item" | "term" | "merged" | "name";
   /** 持ち主の名前。ツールチップのタイトルに出す */
   label: string;
   /** グラフの項目の値の文（`item` のとき） */
@@ -144,6 +145,10 @@ export type DiagramTip = {
   unlabeled?: boolean | undefined;
   /** ノード・グループの説明か `data-hint` の文 */
   hint?: string | undefined;
+  /** まとめた元の線（`merged` のとき。記載した順） */
+  merged?: DiagramTipWire[] | undefined;
+  /** ノードの種類の名前とアイコン（`name` のとき） */
+  nodeKind?: Pick<MdmarkNodeStyle, "label" | "icon"> | undefined;
   /** 用語の描いた意味の HTML（`term` のとき）。エスケープしない */
   meaning?: string | undefined;
   /** 持ち主を参照する名前（線の `id`・`node:{ノードの id}`・`term:{単語}`）。省くとタイトル */
@@ -152,6 +157,17 @@ export type DiagramTip = {
   open?: boolean;
   /** 持ち主が参照する注記（番号の順）。`html` は描いた HTML なのでエスケープしない */
   annotations?: DiagramAnnotation[] | undefined;
+};
+
+/** ツールチップに並べる、まとめた元の線 1 本 */
+export type DiagramTipWire = {
+  /** 元と先のノードの名前（1 行） */
+  from: string;
+  to: string;
+  label?: string | undefined;
+  direction: MdmarkWireDirection;
+  /** 補足の `notes` の説明 */
+  tip?: string | undefined;
 };
 
 /** 図のツールチップに出す注記 1 つ */

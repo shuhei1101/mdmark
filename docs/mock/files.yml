@@ -2597,11 +2597,11 @@ files:
     tags: [topic:モック, topic:図, topic:線]
   - path: refs/1165/assets/scene.js
     visibility: internal
-    description: 'URL のクエリから場面を決め、操作列のリンクと図を描く要素を作る共通の処理を持ち、#1165 のモックの場面を増やす際に参照する。'
+    description: 'URL のクエリから場面を決め、操作列のリンクと図を描く要素を作る共通の処理を持ち、往復の線とノードの形状のモックの場面を増やす際に参照する。'
     tags: [topic:モック, topic:図, tool:javascript]
   - path: refs/1165/assets/scene.css
     visibility: internal
-    description: '#1165 のモックで共通のカタログの並びを持ち、モックの余白と見出しの外観を変える際に参照する。'
+    description: '往復の線とノードの形状のモックで共通のカタログの並びを持ち、モックの余白と見出しの外観を変える際に参照する。'
     tags: [topic:モック, tool:css]
   - path: refs/1165/assets/samples.js
     visibility: internal
