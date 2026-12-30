@@ -1,56 +1,50 @@
 id: MOD-472-41
 visibility: internal
-title: ライブラリ本体 / 検査
-lead: ESLint の道具と設定（`tools/eslint/`）・tsconfig の型検査のオプション・Python の検査の設定（`pyproject.toml`）・検査の npm scripts と、テストの起動で Git のリポジトリの場所を指す環境変数を削除する処理。配布物には入らない。
-notes:
-  道具を分ける理由: 直下の `typescript` 7.0 は JavaScript の API（`createProgram` など）を持たず、typescript-eslint 8 は TypeScript 6.1 未満だけに対応する。`eslint-plugin-jsx-a11y` 6.10 は ESLint 9 までに対応する。このため ESLint の実行に要るものを `tools/eslint/` に分け、直下の型検査・`scripts/baseline.ts` の ESLint 10 には手を入れない
-  適用の範囲: 複雑さの規則と、knowledge の規約『TypeScript のスタイル』のうち機械で判定できる記載方法の規則（関数の記載方法・型の断定・継承を持たないクラス・`interface`・`enum`・`any`・`import type`・`export default`）と、型の情報を使用する規則（typescript-eslint の `strictTypeChecked` と `@typescript-eslint/switch-exhaustiveness-check`・`@typescript-eslint/consistent-type-assertions`）は、`src/`・`scripts/`・`vscode/src/`・`vscode/scripts/`・`plugin/` とテストコード（`tests/`・`vscode/tests/`）の TypeScript に、同じ値で適用する。型の情報を使用する規則は、tsconfig の対象から除外した `tests/integration/ClaudeCodeプラグイン/mdmark-style/` に適用しない。他の ESLint の規則は Webview（`vscode/src/webview/`）だけに適用する。Python の検査（ruff・basedpyright）は `docs/pr/` の全ての Python に適用する
-  外部が引数を決めるコールバック: '`Array.prototype.sort`・`reduce`・markdown-it のルール・`String.prototype.replace` の置き換えの関数など、呼び出し元が 2 つ以上の引数を指定する関数は、残余引数（`...args: Parameters<RenderRule>` など）で 1 つの引数に受けて分割代入する。違反を `eslint-disable` のコメントで除外しない'
-  閾値: knowledge の規約『設計原則』が上限の値を持たないため、`sonarjs/cognitive-complexity` は規則の既定（15）、`max-depth` は ESLint の既定（4）、`complexity` は 10 にする。`max-params` は規約『TypeScript のスタイル』の「引数が 2 つ以上ならオブジェクトで受ける」に合わせて 1 にする
-  テストの環境変数: 削除する変数は Git が返却する一覧に任せ、名前を列挙しない。削除するのはテストの起動（Vitest は `vitest.config.ts`、VS Code 拡張機能の結合テストは `vscode/tests/integration/run.ts`）にし、テストの呼び出し元を問わず守る
-  開発用の処理の配置場所: npm は GitHub の参照から入れるとき、バージョンのタグの中身で `prepare` を実行するため、`tools/eslint/` の依存の導入を `prepare` に配置しない。`tools/eslint/` の依存は `runEslint` が起動で無いときだけ入れる。`tools/eslint/package-lock.json` が変わった取り込みの後は、開発コマンドの取り込み後の追従でもう一度入れる
-  ディレクトリ: |-
-    ```tree
-    {リポジトリの直下}/
-    ├── tools/
-    │   └── eslint/
-    │       ├── package.json               # ESLint 9・TypeScript 6.0・typescript-eslint・plugin だけを持つ package
-    │       ├── package-lock.json
-    │       ├── eslint.config.js           # 既存の TypeScript とテストコードに複雑さと記載方法の規則を、Webview（vscode/src/webview/）に他の規則も適用する ESLint の Flat Config
-    │       └── eslint-suppressions.json   # 記載方法の規則の既存の違反を、ファイルと規則ごとの件数で固定する除外の一覧
-    ├── scripts/
-    │   └── eslint.ts                      # tools/eslint/ の ESLint が無ければ入れてから、除外の一覧を指定して起動する
-    ├── tests/
-    │   └── git-env.ts                     # Git のリポジトリの場所を指す環境変数を削除する
-    ├── vitest.config.ts                   # 読み込んだ時点で git-env.ts の処理を呼ぶ
-    ├── biome.json                         # 除外の一覧とベースラインを検査と整形の対象から除外する
-    ├── pyproject.toml                     # Python の検査（ruff・basedpyright）の設定と開発の依存
-    ├── uv.lock
-    ├── .python-version                    # 3.14
-    ├── .basedpyright/
-    │   └── baseline.json                  # basedpyright の既存の違反のベースライン
-    └── package.json                       # 検査の npm scripts（lint:eslint・typecheck:vscode・lint:py・typecheck:py・check）
-    ```
-
-    整形とリポジトリ全体の lint は今と同じ Biome（`biome check .`）が受け持ち、ESLint は Biome に無い複雑さと記載方法の規則を `src/`・`scripts/`・`vscode/src/`・`vscode/scripts/`・`plugin/`・`tests/`・`vscode/tests/` の TypeScript に、React・アクセシビリティ・import の向き・Tailwind の規則を Webview に適用する。
-    Python の lint は ruff、型検査は basedpyright が受け持ち、`uv run` で `pyproject.toml` の開発の依存から起動する。
-    配布物の対応ブラウザの下限の確認（`eslint-plugin-compat`）は今と同じく `scripts/baseline.ts` が ESLint の `Linter` を直接呼ぶ（この設定を読み込まない）。
-  除外の一覧: 記載方法の規則を適用した時点の既存の違反は、ESLint の除外の一覧 `tools/eslint/eslint-suppressions.json`（ファイルと規則ごとの件数）に入れて git で管理する。ESLint は一覧の件数を超える違反だけを報告し、一覧より違反が減ったファイルが残ると失敗する（`--pass-on-unpruned-suppressions` を指定しない）。違反を修正した作業は `npm run lint:eslint -- --prune-suppressions` で一覧の件数を減らして同じ commit に入れる。規則を追加したときだけ `--suppress-rule` でその規則の違反を一覧に加え、他の規則の件数を増やさない。一覧はリポジトリの直下からのパスで照合するため、違反を持つファイルを改名・移動・分割する作業は、同じ commit で一覧の更新前のパスの行を更新後のパスへ移す（分割は件数を分け、規則ごとの合計を増やさない）。一覧は ESLint が書き出す形式のまま持ち、Biome の検査と整形の対象から除外する。型の情報を使用する規則の既存の違反は、tsconfig のオプションによる tsc の違反を修正した後に、規則ごとの `--suppress-rule` で一覧に加える（型が変わると違反の件数も変わるため）。Python の既存の違反は、basedpyright をベースライン `.basedpyright/baseline.json`（`--writebaseline`）、ruff を `pyproject.toml` の `per-file-ignores` のファイルごとの行に記録する。Python の違反を修正した作業は、同じ commit で `--writebaseline` でベースラインを書き出し、違反が無くなった ruff の規則をそのファイルの行から削除する。ruff の整形の違反は除外を持たず、設定を入れる commit で既存のスクリプトを `ruff format` で整形する（振る舞いを変えない。整形してからベースラインと `per-file-ignores` を記録する）。ベースラインは basedpyright が書き出す形式のまま持ち、Biome の検査と整形の対象から除外する
-  再利用と新規作成の判定: |-
-    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
-    | --- | --- | --- | --- |
-    | 除外の一覧 `tools/eslint/eslint-suppressions.json` | suppress・除外の一覧・eslint-disable | 設計書・コードに ESLint の違反を除外する一覧は無い（`suppress` はクリックの抑止の変数だけ） | 新規作成する |
-  使用しない兄弟の束縛: '`@typescript-eslint/no-unused-vars` は `ignoreRestSiblings: true` にする（`strictTypeChecked` の既定は `false`）。キーを除いたオブジェクトを残余（`{ kind: _kind, ...rest }`）で作る書き方を、関数を作らずに認めるため。除くキーの束縛は `_` で始まる名前にする'
-  利用側から受ける値の確認: '利用側から受けて型どおりか確認する関数（公開関数の引数・設定・索引・拡張のモジュール・ストーリーの値・JSON と YAML の読み込みの確認）は、確認する値を `unknown` で受けて `MOD-938-1` の判定の関数で絞る。確認した後の型（`MdmarkExtension` など）で受けない。型が保証しない値の確認を `no-unnecessary-condition` が不要と判定し、確認を削除する修正を案内するため'
-  テストの読み込んだ値の確認: 'テストで `JSON.parse`・YAML の `parse`・`import()` が返却する値は `unknown` の変数で受け、キーの値は `expect(...).toMatchObject`・`toEqual` で確認するか、`MOD-938-1` の判定の関数で絞ってから参照する。`any` のキーを参照しない。入れ子の値は `tests/value-at.ts`・`vscode/tests/value-at.ts` の `valueAt`・`textAt`・`listAt`・`recordAt` で絞って参照し、`expect.stringMatching` など `any` を返却する非対称の一致は `tests/matchers.ts` の `unknown` を返却する関数で指定する'
-  引数の受け方: '引数が 2 つ以上の関数は、モジュール構成の引数の表の 1 行目に `params`（引数をまとめたオブジェクト）を配置し、引数を `params.{名前}` の行にする。コードでは `params` の名前を付けずに分割代入して受ける（`({ a, b }: { a: A; b: B })`）。引数の表に 2 つ以上の引数が並ぶ関数は、`外部が引数を決めるコールバック` の関数と、mod の `$` を受け取る関数（[mod.tsx](id:MOD-472-351) の `notes` のビルド）だけにする。型の文字列の関数型も、引数が 2 つ以上なら `({ a, b }: { a: A; b: B }) => R` と 1 つのオブジェクトで受ける（外部のライブラリが決める型を除く）'
-  tsconfig: 'ルート（`tsconfig.json`。`tsconfig.dist.json` は `extends` で受け継ぐ）・`vscode/tsconfig.json`・雛形（`templates/tsconfig.json`・`templates/js/tsconfig.json`）の `compilerOptions` は、`strict: true` に加えて `noUncheckedIndexedAccess`・`exactOptionalPropertyTypes`・`noImplicitOverride`・`noPropertyAccessFromIndexSignature`・`noUnusedLocals`・`noUnusedParameters`・`noFallthroughCasesInSwitch`・`forceConsistentCasingInFileNames` を `true` にする。tsc の違反は除外の一覧を持たず、オプションを入れる commit で修正して 0 件にする。Biome の `complexity.useLiteralKeys` は `biome.json` で off にする（`noPropertyAccessFromIndexSignature` が求めるブラケット記法を、反対のドット記法へ戻す修正を案内するため）'
-  型を検めずに受ける箇所: '型を検めずに `T` として受けるのは、`tests/unchecked.ts`・`vscode/tests/unchecked.ts` の `unchecked` でテストの対象へ型に合わない値・一部だけの偽物を指定するときと、`import()`・`require`・ページに読み込んだライブラリ・拡張機能の `activate` が返却するモジュール（実行時にモジュールの型を確認できない）を受けるときと、SDK の型 `JsonSchemaValidator<T>` に合わせる `ACCEPT_ALL_VALIDATOR`（引数はツールを呼ぶときに検める）だけにする。確認できる値（`catch` で受けた値・待ち受けのポート・要素の数が決まった並び・読み込んだ JSON と YAML・モックが受けた引数・テストの対象が返却した値）は、`tests/checked.ts`・`vscode/tests/checked.ts` の `errorOf`・`failureOf`・`portOf`・`itemsOf`・`elementOf`・`checked` と `tests/definitions.ts` の `chartDefinitionOf`・`paramDefinitionOf` で確認して受ける。`as` の断定は使用できないため、常に真を返却する型の述語（`(_value: unknown): _value is T => true`）で絞る。型の述語だけに使用する引数は `_` で始める（`no-unused-vars` の `argsIgnorePattern: "^_"`）'
-  要素の種類の指定: '要素を探して返却する関数は、返却する要素の種類を型引数（`querySelector<T>`）で決めず、種類のコンストラクター（`type: HTMLButtonElement`）を受けて `instanceof` で絞る。型引数で決めると実際の要素を確認せずに断定することになり、`no-unnecessary-type-parameters` が報告するため'
-  仕様の型の複製: '`src/standard-schema.ts` は Standard Schema の仕様の型を仕様と同じ `declare namespace` の構造で複製し、利用側は公開の型（`StandardSchemaV1.Issue` など）を参照する。`@typescript-eslint/no-namespace` は `allowDeclarations: true` にして、型だけを持つ `declare namespace` を認める'
+title: "ライブラリ本体 / 検査"
 tags:
   - name: topic:検査
     main: true
   - name: action:検査
   - name: action:起動
   - name: action:削除
+lead: ESLint・型検査・Python の検査の道具と設定の構成を定め、検査の規則・既存の違反の扱い・適用する範囲を変えるときに参照する。
+diagrams:
+  - name: 分類の依存
+    diagram: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart LR
+        own["検査"]
+        own -.-> d1["記法の共通"]
+      ```
+
+      <!-- /map -->
+notes:
+  道具の分担: |-
+    - 整形と全体の lint は Biome、複雑さと記載方法の規則と Webview の規則は ESLint、Python は ruff と basedpyright で検査する
+    - ESLint の実行に要るものは `tools/eslint/` に分ける。typescript-eslint 8 は TypeScript 6.1 未満のみに対応するため
+    - `tools/eslint/` の依存の導入を `prepare` に配置しない。GitHub の参照からの導入でも実行されるため。無い場合のみ、検査の起動で入れる
+    - `scripts/baseline.ts` は、この設定を読み込まずに ESLint を直接呼ぶ
+  適用の範囲: |-
+    | 規則 | 対象 |
+    | --- | --- |
+    | 複雑さ・記載方法・型の情報を使用する規則 | 全ての TypeScript（テストコードを含む） |
+    | 型の情報を使用する規則の例外 | `tests/integration/ClaudeCodeプラグイン/mdmark-style/` |
+    | React・アクセシビリティ・import の向き・Tailwind | `vscode/src/webview/` |
+    | Python の検査 | `docs/pr/` の全ての Python |
+
+    複雑さの上限は、`complexity` のみ 10 にし、ほかは規則の既定を使用する。
+  既存の違反の扱い: |-
+    - 既存の違反は、ESLint の除外の一覧・basedpyright のベースライン・ruff の `per-file-ignores` に記録する。tsc の違反は除外しない
+    - 違反を修正した作業は、同じ commit で記録も減らす
+    - 規則を追加した場合のみ、その規則の違反を一覧に加える
+    - 違反を持つファイルを移動・分割した場合は、一覧の行も移し、規則ごとの合計を増やさない
+    - 記録はツールが書き出す形式のまま持ち、Biome の対象から除外する
+  引数の受け方: |-
+    - 引数が 2 つ以上の関数は、1 つのオブジェクトで受けて分割代入する
+    - 呼び出し元が引数を決める関数（`sort`・`reduce`・markdown-it のルールなど）は、残余引数で受けて分割代入する。`eslint-disable` で除外しない
+    - 要素を探して返却する関数は、型引数ではなく要素のコンストラクターを受け、`instanceof` で絞る
+  外部から受ける値の確認: |-
+    利用側から受ける値と、JSON・YAML から読み込んだ値は `unknown` で受け、`src/shared/narrow.logic.ts` の判定の関数で絞る。
+    確認した後の型で受けると、`no-unnecessary-condition` が確認を不要と判定するため。

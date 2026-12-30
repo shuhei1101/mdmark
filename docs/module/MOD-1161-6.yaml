@@ -1,0 +1,33 @@
+id: MOD-1161-6
+visibility: internal
+title: "ClaudeCodeプラグイン / プラグインのビルド"
+tags:
+  - name: topic:ビルド
+    main: true
+  - name: topic:プラグイン
+  - name: topic:スキル
+  - name: topic:ライセンス
+  - name: tool:esbuild
+lead: Claude Code プラグインの配布物・まとめた依存のライセンス・`SKILL.md` の生成とガイドの索引の検査の構成を定め、プラグインのビルドを変えるときに参照する。
+diagrams:
+  - name: 分類の依存
+    diagram: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart LR
+        own["プラグインのビルド"]
+        own -.-> d1["ビルド"]
+        own -.-> d2["索引と用語"]
+        own -.-> d3["記法の共通"]
+      ```
+
+      <!-- /map -->
+notes:
+  まとめる範囲: |-
+    - フックと、スキルが呼ぶ `setup.js` をまとめる。MCP サーバーとガイドはまとめない
+    - `plugin/guide-index.yaml` はガイドの索引の原本で、プラグインは参照しない
+    - `plugin/skills/{名前}/SKILL.md` は、`docs/agent-flow/` のエージェントフローから生成する
+  プラグインのバージョン: |-
+    `plugin/.claude-plugin/plugin.json` は `version` を持たない。
+    Claude Code が commit の短縮 SHA をバージョンにし、develop の変更がそのまま利用者へ届く。

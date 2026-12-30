@@ -1,7 +1,15 @@
 id: MOD-472-2
 visibility: internal
 title: "ClaudeCodeプラグイン / MCPサーバー"
-lead: '`mdmark serve` が 127.0.0.1 の Streamable HTTP で待ち受ける MCP の常駐サーバー。`export_html`・`build_site`・`check`・`list_templates`・`add_template`・`apply_template` を登録し、作業のフォルダを引数の `project_dir` で受け、引数を検査してから CLI と同じ処理を呼ぶ。`src/cli/main.ts` は読み込まない。'
+tags:
+  - name: tool:mcp
+    main: true
+  - name: topic:サーバー
+  - name: tool:claude-code
+  - name: action:検査
+  - name: action:登録
+  - name: action:待ち受け
+lead: 127.0.0.1 の Streamable HTTP で待ち受ける MCP の常駐サーバーの構成を定め、ツールの追加と、引数の検査・起動の処理を変えるときに参照する。
 diagrams:
   - name: 全体
     diagram: |-
@@ -24,22 +32,27 @@ diagrams:
       ```
 
       <!-- /map -->
+  - name: 分類の依存
+    diagram: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart LR
+        own["プラグインのMCPサーバー"]
+        own -.-> d1["CLI"]
+        own -.-> d2["プラグインのセットアップ"]
+        own -.-> d3["記法の共通"]
+        own -.-> d4["設定を重ねて読み込む"]
+      ```
+
+      <!-- /map -->
 notes:
-  ディレクトリ: |-
-    ```tree
-    src/plugin/
-    ├── mcp.ts        # MCP サーバーの組み立て・ツールの登録・プロンプトファイルからの instructions と description
-    ├── prompt.ts     # プロンプトファイルの読み込み・検査・描画
-    ├── http.ts       # mdmark serve の HTTP の待ち受け・ポートの読み取り・要求と応答の変換
-    ├── tools.ts      # ツールの定義と処理・ツールの結果への変換
-    ├── templates.ts  # CSS のテンプレートの索引・一覧・登録・配置（別の設計書）
-    └── arguments.ts  # ツールの引数の検査・SDK に指定する素通しの検証器
-    ```
-tags:
-  - name: tool:mcp
-    main: true
-  - name: topic:サーバー
-  - name: tool:claude-code
-  - name: action:検査
-  - name: action:登録
-  - name: action:待ち受け
+  依存の決まり: |-
+    - ツールは CLI と同じ処理を呼び、`src/cli/main.ts` は読み込まない
+    - 作業のフォルダは、引数の `project_dir` で受ける
+    - 引数は、ツールを呼ぶ前に検査する
+  プロンプトファイルの検査の分担: |-
+    | 検査する側 | 内容 |
+    | --- | --- |
+    | `project-index.yaml` の `prompts` の行（knowledge の `prompt.schema.yaml`） | 必須のキー・`vars` の型・知らないキー |
+    | `prompt.ts`（実行時） | `id` とパスの一致・`lang` の本文の有無・未定義の変数・使用する構文 |

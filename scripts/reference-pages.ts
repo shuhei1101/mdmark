@@ -52,7 +52,7 @@ export const INTERNAL_REFERENCE_PATTERNS = {
 } as const satisfies Record<string, RegExp>;
 
 /** 設計書の ID から中身を参照する表 */
-type DesignDocuments = ReadonlyMap<string, Record<string, unknown>>;
+export type DesignDocuments = ReadonlyMap<string, Record<string, unknown>>;
 
 /** 設計書の参照をリンクに変換するための、公開する先 1 つ */
 export type ReferenceLink = {

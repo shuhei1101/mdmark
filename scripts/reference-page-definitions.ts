@@ -14,15 +14,22 @@ type SectionBase = {
   guides?: readonly string[];
 };
 
-/** 原本を指す上限 */
+/** 原本を指す上限。非機能要件の要件か、実装の定数の値を指定する */
 export type ReferenceLimit = {
   /** ページに出す名前 */
   name: string;
-  /** 非機能要件かモジュール構成の設計書の ID */
-  source: string;
-  /** 非機能要件の要件の ID か、モジュール構成の定数の名前 */
-  key: string;
-};
+} & (
+  | {
+      /** 非機能要件の設計書の ID */
+      source: string;
+      /** 要件の ID */
+      key: string;
+    }
+  | {
+      /** 実装の定数の値 */
+      value: string;
+    }
+);
 
 /** 続けてキーの表を出すデータの設計書 */
 type SectionData = { heading: string; source: string };
@@ -60,6 +67,8 @@ export type SettingsSection = SectionBase & {
   constraints?: readonly { source: string; items: readonly string[] }[];
   /** 表の後ろに掲載する、設定の設計書の最上位の補足の名前 */
   documentNotes?: readonly string[];
+  /** 設定ファイルに原本が無いキー（環境変数など）と、値の要約を掲載するキーの既定値 */
+  defaults?: Readonly<Record<string, string>>;
 };
 
 /** CSS 変数の一覧の設計書を元にするセクション */

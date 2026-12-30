@@ -1,22 +1,32 @@
 id: MOD-472-19
 visibility: internal
 title: "VS Code 拡張機能 / 拡張機能の入口"
-lead: 拡張機能の `activate` と、`vscode/package.json` の `contributes`（コマンド・ショートカット・メニュー・設定）。コマンドと VS Code の通知を各機能へつなぐ。
-notes:
-  ディレクトリ: |-
-    ```tree
-    vscode/
-    ├── package.json      # 拡張機能の定義（main・engines・contributes・scripts・依存）
-    └── src/
-        ├── extension.ts  # activate（コマンドと通知の登録、テストのときの戻り値）
-        ├── deps.ts       # 各処理が受ける共通の依存 ExtensionDeps と globalState のキー
-        ├── workspace.ts  # 相対パスの設定の基準のフォルダ（baseDirOf）
-        ├── escape.ts     # HTML として特別な文字のエスケープ（vscode を import しない）
-        └── log.ts        # ログの出力先の型（vscode を import しない）
-    ```
-
-    `extension.ts` はビルドが `vscode/dist/extension.cjs`（CommonJS。`vscode` はまとめない）にまとめ、`package.json` の `main` が指す。
 tags:
   - name: topic:エントリポイント
     main: true
   - name: tool:vscode
+lead: 拡張機能の `activate` と、`vscode/package.json` の `contributes`（コマンド・ショートカット・設定）をつなぐ構成を定め、コマンドを追加・変更するときに参照する。
+diagrams:
+  - name: 分類の依存
+    diagram: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart LR
+        own["拡張機能の入口"]
+        own -.-> d1["拡張機能のWebview"]
+        own -.-> d2["拡張機能のプレビュー"]
+        own -.-> d3["拡張機能の書き出し"]
+        own -.-> d4["拡張機能の設定"]
+        own -.-> d5["記法の共通"]
+        own -.-> d6["設定を重ねて読み込む"]
+      ```
+
+      <!-- /map -->
+notes:
+  配布の形式: |-
+    `extension.ts` は `vscode/dist/extension.cjs`（CommonJS）にまとめ、`package.json` の `main` が指す。
+    `vscode` はまとめない。
+  依存の決まり: |-
+    各機能は、共通の依存を `ExtensionDeps` で受ける。
+    HTML のエスケープとログの出力先の型は、`vscode` を import しない。

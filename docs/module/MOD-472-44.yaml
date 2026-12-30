@@ -1,36 +1,35 @@
 id: MOD-472-44
 visibility: internal
-title: ライブラリ本体 / 設定と機能
-lead: 利用側が指定する設定に既定を適用する処理と、設定の `features` に文書の `features` のマーカーを重ねて機能のオン・オフを決める処理。どちらも DOM に頼らず、ブラウザと Node で動く。
-notes:
-  設定の Schema: '`schemas/mdmark.config.schema.json`（draft 2020-12）は設定の設計書の `settings` と同じキーと型を持つ。
-
-    `features` は値が真偽値のオブジェクト、`libraries` はキーが `MARK_NAME_PATTERN`（`propertyNames.pattern`）で値が文字列のオブジェクト。
-
-    `features.syntax` は真偽値、`syntax` は `url`（文字列）を持つオブジェクト。
-
-    `side-toc` は `mode`（`hover` / `fixed` の列挙）を持つオブジェクト。
-
-    `colorTheme` は文字列（知らない名前は Schema で拒まず、`mdmark check` が `unknown_color_theme` で返却する）。
-
-    `colorScheme` も文字列（知らない値は `unknown_color_scheme` で返却する）。
-
-    `map.kinds`・`map.lines` の `color` も文字列（知らない色の名前は Schema で拒まず、`mdmark check` が `schema` で返却する）。
-
-    `labels` は `paramCopy`（`minLength: 1` の文字列）を持つオブジェクト。
-
-    Schema を変えたら `migrations/no-steps.yaml` に `version: next` の行を配置する。
-
-    他の Issue が追加するキーを拒まないよう、最上位は `additionalProperties` を許可する'
-  ディレクトリ: |-
-    ```tree
-    src/
-    ├── config.ts    # 設定の型・既定・既定を適用する resolveConfig・ページの設定を重ねる applyPageSettings
-    └── features.ts  # 文書のマーカーを重ねる resolveFeatures
-    schemas/
-    └── mdmark.config.schema.json  # 設定の JSON Schema
-    ```
+title: "ライブラリ本体 / 設定と機能"
 tags:
   - name: topic:機能フラグ
     main: true
   - name: topic:設定
+lead: 設定に既定を適用し、文書のマーカーを重ねて機能のオン・オフを決める構成を定め、設定のキーと機能を追加・変更するときに参照する。
+diagrams:
+  - name: 分類の依存
+    diagram: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart LR
+        own["設定と機能"]
+        own -.-> d1["map / 描画と操作"]
+        own -.-> d2["map / 読み取り"]
+        own -.-> d3["表"]
+        own -.-> d4["記法の共通"]
+      ```
+
+      <!-- /map -->
+notes:
+  設定の Schema: |-
+    - `schemas/mdmark.config.schema.json` は、設定の設計書と同じキーと型を持つ
+    - 最上位は知らないキーを許可する
+    - 知らないテーマ・配色・色の名前は Schema で拒まず、`mdmark check` がずれとして返却する
+    - Schema を変更した場合は、移行の手順か `migrations/no-steps.yaml` の行を追加する
+  読み込みの上限の受け渡し: |-
+    `dist/index.js` と部品の配布ファイルは、共通のファイルを持たない。
+    `src/module-limit.ts` を部品の側から呼ぶと、`setDefaultTimeouts` の値を持たないコピーを読み取る。
+    部品へは、`dist/index.js` の側が決めた上限を引数で指定する。
+  動作する環境: |-
+    DOM を使用せず、ブラウザと Node で動く。

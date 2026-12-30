@@ -137,7 +137,7 @@ export default defineConfig([
     },
   },
   {
-    // mod の `$` を受け取る関数は、`claude plugin validate` が最上位の `function` 宣言と先頭の引数の `$` だけを認める（MOD-472-351・LIB-472-1）
+    // mod の `$` を受け取る関数は、`claude plugin validate` が最上位の `function` 宣言と先頭の引数の `$` だけを認める
     basePath: REPO_ROOT,
     files: ["src/mdmark-style/**/*.ts"],
     rules: {

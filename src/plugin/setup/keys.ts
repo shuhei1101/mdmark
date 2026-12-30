@@ -43,7 +43,7 @@ const getIn = ({
 };
 
 /** `allOf` の `$ref` を先に展開し、`properties` を 1 つにまとめる */
-const mergeProperties = ({
+export const mergeProperties = ({
   schema,
   resolveRef,
 }: {

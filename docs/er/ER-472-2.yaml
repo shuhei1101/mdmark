@@ -298,7 +298,6 @@ refs:
     item: constraints[map の範囲]
     type: references
     when: この設計書を変えるときに、インターフェース定義『文書をHTML文字列にする』の制約「map の範囲」での扱いに矛盾しないかを確認する。
-  - to: MOD-472-139
-    item: data_models[MapData]
-    type: references
-    when: この設計書を変えるときに、モジュール構成『data.ts』の型 `MapData` の構造と一致するかを確認する。
+  - to: MOD-472-27
+    type: requires
+    when: この設計書を変えるときに、モジュール構成『ライブラリ本体 / map / 読み取り』が読み取る補足の構造と一致するかを確認する。

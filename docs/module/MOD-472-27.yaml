@@ -1,13 +1,35 @@
 id: MOD-472-27
 visibility: internal
-title: ライブラリ本体 / map / 読み取り
-lead: map の範囲の `flowchart`・`sequenceDiagram`・`erDiagram`・`stateDiagram-v2`・`classDiagram`・`architecture-beta`・`C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment` の Mermaid と、補足の JSON のオブジェクトを読み取る。描画を止めず、読み取れない行と箇所を項目にして返却する。
-refs:
-  - to: ER-472-2
-    type: requires
-    when: この設計書を変えるときに、ER 図『map の補足』と、キーの名前・型・制約が一致するかを確認する。
+title: "ライブラリ本体 / map / 読み取り"
 tags:
   - name: topic:map
     main: true
   - name: topic:図
   - name: action:描画
+lead: map の範囲の Mermaid（図の種類ごと）と、補足の JSON を読み取る構成を定め、対応する図の種類や記法を増やすときに参照する。
+diagrams:
+  - name: 分類の依存
+    diagram: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart LR
+        own["map / 読み取り"]
+        own -.-> d1["map / 描画と操作"]
+        own -.-> d2["map / 点検"]
+        own -.-> d3["map / 配置"]
+        own -.-> d4["描画"]
+        own -.-> d5["記法の共通"]
+      ```
+
+      <!-- /map -->
+refs:
+  - to: ER-472-2
+    type: requires
+    when: この設計書を変えるときに、ER 図『map の補足』と、キーの名前・型・制約が一致するかを確認する。
+notes:
+  読み取れない行の扱い: |-
+    描画を止めず、読み取れない行と箇所を項目にして返却する。
+  アイコンの名前: |-
+    よく使用する名前のみを Lucide のアイコンへ対応付け、無い名前は記載の警告で知らせる。
+    名前を加える場合は、対応表と `MAP_ICON_NAMES` を同じ commit で変更する。

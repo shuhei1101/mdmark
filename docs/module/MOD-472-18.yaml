@@ -1,7 +1,12 @@
 id: MOD-472-18
 visibility: internal
 title: "VS Code 拡張機能 / プレビュー"
-lead: 差分でないプレビューのパネル 1 つと差分のパネルを開き、Webview の HTML・CSP を組み、再描画・スクロールの同期・リンクの振り分け・エディタへの追従・倍率を担う拡張機能の側の処理。
+tags:
+  - name: topic:プレビュー
+    main: true
+  - name: tool:vscode
+  - name: action:描画
+lead: 拡張機能の側で、プレビューのパネルを開いて Webview の HTML を組み、再描画・スクロールの同期・リンクの振り分けをする構成を定め、プレビューを変えるときに参照する。
 diagrams:
   - name: 全体
     diagram: |-
@@ -21,23 +26,31 @@ diagrams:
       ```
 
       <!-- /map -->
+  - name: 分類の依存
+    diagram: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart LR
+        own["拡張機能のプレビュー"]
+        own -.-> d1["CLI"]
+        own -.-> d2["バージョンを上げる"]
+        own -.-> d3["拡張機能のWebview"]
+        own -.-> d4["拡張機能の入口"]
+        own -.-> d5["拡張機能の設定"]
+        own -.-> d6["索引と用語"]
+        own -.-> d7["記法の共通"]
+        own -.-> d8["設定と機能"]
+        own -.-> d9["設定を重ねて読み込む"]
+      ```
+
+      <!-- /map -->
 notes:
-  ディレクトリ: |-
-    ```tree
-    vscode/src/preview/
-    ├── manager.ts       # PreviewManager（差分でないパネル 1 つと差分のパネルと、エディタ・設定の変更の振り分け）
-    ├── panel.ts         # PreviewPanel（1 つのパネルの HTML・メッセージ・再描画の待ち）
-    ├── html.ts          # Webview の HTML と CSP（vscode を import しない）
-    ├── scroll-guard.ts  # エディタを動かした直後の通知を捨てる判定（vscode を import しない）
-    ├── links.ts         # 押したリンクの開き先の見分け（vscode を import しない）
-    ├── diff-target.ts   # 差分ビューの対象とパネルのキー（vscode を import しない）
-    ├── assets.ts        # 画像・動画・音声の探す場所の候補（vscode を import しない）
-    ├── follow.ts        # アクティブなエディタに追従するかの判定（vscode を import しない）
-    ├── zoom.ts          # 倍率の段階と移す先の倍率（vscode を import しない）
-    └── includes.ts      # 取り込む文書の読み取り
-    ```
-tags:
-  - name: topic:プレビュー
-    main: true
-  - name: tool:vscode
-  - name: action:描画
+  vscode を import しない処理: |-
+    次の判定と変換は `vscode` を import せず、単体テストで確認する。
+    VS Code の API を呼ぶ処理は、結合テストで確認する。
+
+    - Webview の HTML と CSP・リンクの開き先・差分ビューの対象
+    - スクロールの通知を捨てる判定・追従の判定・倍率の段階・アセットを探す場所の候補
+  パネルの数: |-
+    差分でないプレビューのパネルは 1 つにし、差分のパネルは変更前と変更後の組ごとに 1 つにする。

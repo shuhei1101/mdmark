@@ -1,16 +1,6 @@
 id: MOD-472-21
 visibility: internal
 title: "VS Code 拡張機能 / 設定"
-lead: VS Code の設定 `mdmark.*` の読み取りと、`mdmark.config.yaml` の場所の解決・端末の設定と重ねた設定の読み取り・`mount` に指定するキーの取り出し・雛形の作成。
-notes:
-  ディレクトリ: |-
-    ```tree
-    vscode/src/
-    ├── settings.ts     # settings.json の mdmark.* を読み込み、範囲の外の値を既定に戻す（vscode を import しない）
-    ├── config.ts       # 設定ファイルの場所・読み取り・features と libraries の取り出し・雛形（vscode を import しない）
-    ├── config-file.ts  # mdmark.openConfig（設定ファイルを開く・雛形を作るか尋ねる）
-    └── extensions-bundle.ts # 重ねた設定の extensions を esbuild-wasm で ES モジュールにまとめる（vscode を import しない）
-    ```
 tags:
   - name: topic:設定
     main: true
@@ -18,3 +8,25 @@ tags:
   - name: action:読み取り
   - name: action:作成
   - name: action:取り出し
+lead: VS Code の設定・`mdmark.config.yaml`・読み込む配布物のバージョンを決める構成を定め、拡張機能の設定の読み取り方を変えるときに参照する。
+diagrams:
+  - name: 分類の依存
+    diagram: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart LR
+        own["拡張機能の設定"]
+        own -.-> d1["CLI"]
+        own -.-> d2["バージョンを上げる"]
+        own -.-> d3["拡張機能の入口"]
+        own -.-> d4["索引と用語"]
+        own -.-> d5["記法の共通"]
+        own -.-> d6["設定と機能"]
+        own -.-> d7["設定を重ねて読み込む"]
+      ```
+
+      <!-- /map -->
+notes:
+  vscode を import しない処理: |-
+    設定の値の検査・設定ファイルの場所と読み取り・拡張のまとめは `vscode` を import せず、単体テストで確認する。

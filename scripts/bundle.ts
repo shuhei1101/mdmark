@@ -39,7 +39,7 @@ export const bundleDefines = (version: string): Record<string, string> => {
 
 /** まとめたパッケージの入力のパスにある、依存の配置場所 */
 export const NODE_MODULES_SEGMENT = "node_modules/";
-/** まとめたパッケージの配布物の中に取り込まれ、`node_modules` に無いパッケージのライセンスの本文を配置するフォルダ */
+/** まとめたパッケージの配布物の中に取り込まれ、`node_modules` に無いパッケージのライセンスの本文を配置するフォルダ。MCP の SDK は ajv などを取り込み、その著作権表示を含まないため */
 const EMBEDDED_LICENSES_DIR = "scripts/licenses";
 // 差し替えた postcss を配置する esbuild の名前空間
 const STUB_NAMESPACE = "stub";
@@ -114,7 +114,7 @@ export const readEmbeddedLicenseBlock = ({
   return `${name}\n\n${readFileSync(path, "utf8")}`;
 };
 
-/** `postcss` の import を、`parse` を呼ぶと例外を投げる空の部品に差し替える esbuild のプラグイン */
+/** `postcss` の import を、`parse` を呼ぶと例外を投げる空の部品に差し替える esbuild のプラグイン。sanitize-html は postcss を import するのみで呼ばないため、まとめて配布物を大きくしない */
 export const postcssStubPlugin: Plugin = {
   name: "stub-postcss",
   setup(pluginBuild) {

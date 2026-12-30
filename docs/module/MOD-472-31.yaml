@@ -1,7 +1,12 @@
 id: MOD-472-31
 visibility: internal
 title: "ライブラリ本体 / ビューとコメント"
-lead: ビューとコメントの部品を `dist/index.js` と別の配布ファイル（`dist/view.js`・`dist/comments.js`）に分け、マーカーのある文書と `mountView`・`mountComments` を呼んだときにだけ読み込む処理と、その部品の HTML。ブラウザでだけ動く（部品の HTML と箇所の探し方は Node でも動く）。
+tags:
+  - name: topic:ビュー
+    main: true
+  - name: topic:コメント
+  - name: action:配布
+lead: ビューとコメントの部品を別の配布ファイルに分け、必要な場合のみ読み込む構成を定め、ビューとコメントの描画と操作を変えるときに参照する。
 diagrams:
   - name: 全体
     diagram: |-
@@ -46,34 +51,33 @@ diagrams:
       ```
 
       <!-- /map -->
+  - name: 分類の依存
+    diagram: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart LR
+        own["ビューとコメント"]
+        own -.-> d1["Markdown の値"]
+        own -.-> d2["map / 描画と操作"]
+        own -.-> d3["拡張"]
+        own -.-> d4["描く"]
+        own -.-> d5["描画"]
+        own -.-> d6["表"]
+        own -.-> d7["見出しとセクション"]
+        own -.-> d8["記法の共通"]
+        own -.-> d9["設定と機能"]
+      ```
+
+      <!-- /map -->
 notes:
-  配布ファイルの分け方: '`src/views/index.ts` と `src/comments/index.ts` は別の esbuild のエントリーポイントで、使用する関数（表の部品・表の操作・通知ブロックなど）をそれぞれのファイルにまとめる（`dist/index.js` を `import` しない）。`dist/index.js` は `src/part-modules.ts`・`src/mount-parts.ts`・2 つの `spec.ts` だけを持ち、部品の HTML と操作を持たない。部品の CSS は `src/index.css` に入れる'
-  ディレクトリ: |-
-    ```tree
-    src/
-    ├── part-modules.ts      # 部品のモジュールのファイル名・読み込みの差し替え・1 回だけ読み込む loadPartModule（dist/index.js）
-    ├── mount-parts.ts       # 公開関数 mountView・mountComments と、mount が呼ぶ attachParts（dist/index.js）
-    ├── views/
-    │   ├── mdmark-view-focus.interact.ts # `<mdmark-view>` のカードと表形式のフォーカスの記録と復元（dist/index.js）
-    │   ├── view.syntax.ts   # ビューのマーカーの囲み（dist/index.js）
-    │   ├── spec.ts          # 公開の型 MdmarkViewOptions・MdmarkViewHandle、使用できるアイコンと既定の対応、引数の検査（dist/index.js）
-    │   ├── index.ts         # dist/view.js のエントリーポイント。drawView・attachView
-    │   ├── view.part.ts     # ビューの HTML とアイコンの形状（dist/view.js）
-    │   └── {部品}.part.stories.ts # 部品設計の states ごとのストーリー
-    └── comments/
-        ├── spec.ts          # 公開の型 MdmarkComment・MdmarkCommentDraft・MdmarkCommentStore・MdmarkCommentsHandle、引数とコメントの構造の検査（dist/index.js）
-        ├── comment-focus.interact.ts # コメントの付け直しの前後のフォーカスの記録と復元（dist/comments.js）
-        ├── mdmark-comment-list-focus.interact.ts # `<mdmark-comment-list>` のフォーカスの記録と復元（dist/index.js）
-        ├── anchor.ts        # 選んだ範囲から下書きを作る・本文の文字から箇所を探す（dist/comments.js）
-        ├── marks.interact.ts # 箇所を区切ってマーカーで包み、属性・線・付いたコメントを管理する（dist/comments.js）
-        ├── bubble.ts        # 吹き出しのコメントの修正と削除の操作（dist/comments.js）
-        ├── margin.ts        # 本文の列の右の余白の列に、箇所の行の高さで余白のマーカーを配置する（dist/comments.js）
-        ├── index.ts         # dist/comments.js のエントリーポイント。attachComments
-        ├── comment.part.ts  # コメントのボタン・入力欄・マーカー・吹き出し・箇所が見つからないコメントの一覧・余白のマーカーの HTML（dist/comments.js）
-        └── {部品}.part.stories.ts # 部品設計の states ごとのストーリー
-    ```
-tags:
-  - name: topic:ビュー
-    main: true
-  - name: topic:コメント
-  - name: action:配布
+  配布ファイルの分け方: |-
+    - `src/views/index.ts` と `src/comments/index.ts` を別のエントリーポイントにし、使用する関数をそれぞれにまとめる
+    - `dist/index.js` は、部品の読み込み・公開関数・2 つの `spec.ts` のみを持ち、部品の HTML と操作を持たない
+    - 部品の CSS は `src/index.css` に入れる
+  Markdown の処理の受け取り方: |-
+    `dist/comments.js` に Markdown の処理を含めない。
+    コメントの本文を描く関数は、`dist/index.js` に含まれる呼び出し元が作って指定する。
+    `src/comments/index.ts` から `comment-body.ts` を import しない。
+  動作する環境: |-
+    操作はブラウザのみで動き、部品の HTML とコメントの箇所の探し方は Node でも動く。

@@ -1,28 +1,6 @@
 id: MOD-472-17
 visibility: internal
 title: "VS Code 拡張機能 / ビルドと配布"
-lead: 拡張機能を esbuild、Webview を Vite で書き出し、タグとバージョンを照合して .vsix を GitHub Release に添え、Marketplace へ公開する。拡張機能ホストで実行する結合テストの起動も持つ。配布物には入らない。
-notes:
-  ディレクトリ: |-
-    ```tree
-    vscode/
-    ├── .vscodeignore              # .vsix に入れないもの（src/・tests/・scripts/・out/・node_modules/・media/test/・icon.svg）
-    ├── icon.svg                   # 拡張機能のアイコンの原本。.vsix に入れない
-    ├── icon.png                   # icon.svg から書き出した 256×256px のアイコン（package.json の icon が指す）
-    ├── tsconfig.json              # 型の検査（types: node・vscode・mocha、jsx: react-jsx、paths: `@/*` → `src/webview/*`）
-    ├── scripts/
-    │   ├── build.ts               # dist/extension.cjs（esbuild）・media/preview.js・media/preview.css（Vite）と、--tests のとき out/test/ と media/test/axe.js を書き込む
-    │   └── release-check.ts       # タグと package.json の version を照合する
-    └── tests/integration/
-        ├── run.ts                 # 代役の配信を起動し、runTests を 1.141.0 と stable で呼ぶ
-        ├── stub-server.ts         # 代役の配信（配布物と registry）。結合テストが使用する
-        ├── index.ts               # 拡張機能ホストの中で mocha を動かす run()
-        └── {インターフェース定義}.test.ts
-    .github/workflows/
-    └── vscode-release.yml         # vscode-v* のタグで .vsix を作り Release に添え、Marketplace へ公開する
-    ```
-
-    `dist/`・`media/`（丸ごと）・`out/`・`.vscode-test/` は git の管理の外（`.gitignore`）にする。Webview の Vite の設定（`vite.config.ts`）は設計書『VS Code 拡張機能 / Webview』にある。
 tags:
   - name: topic:ci
     main: true
@@ -32,3 +10,21 @@ tags:
   - name: action:書き出し
   - name: action:照合
   - name: action:起動
+lead: 拡張機能と Webview の書き出し・.vsix の作成・Release と Marketplace への公開の構成を定め、拡張機能のビルドと配布を変えるときに参照する。
+diagrams:
+  - name: 分類の依存
+    diagram: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart LR
+        own["拡張機能のビルドと配布"]
+        own -.-> d1["記法の共通"]
+      ```
+
+      <!-- /map -->
+notes:
+  ビルドの分担: |-
+    - 拡張機能の本体は esbuild、Webview は Vite でまとめる
+    - `icon.svg` は原本で、.vsix には書き出した `icon.png` のみを入れる
+    - `dist/`・`media/`・`out/`・`.vscode-test/` は git の管理の外にする

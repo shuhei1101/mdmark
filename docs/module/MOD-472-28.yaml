@@ -1,9 +1,23 @@
 id: MOD-472-28
 visibility: internal
-title: ライブラリ本体 / map / 配置
-lead: 構成図を、表示するノードとグループの集合を決めてから入れ子の内側から配置し、線の経路を引く。シーケンス図の表示する行を決める。
+title: "ライブラリ本体 / map / 配置"
 tags:
   - name: topic:map
     main: true
   - name: topic:図
   - name: action:配置
+lead: 構成図を、表示するノードとグループの集合を決めてから入れ子の内側から配置し、線の経路を引く。シーケンス図の表示する行を決める。
+diagrams:
+  - name: 分類の依存
+    diagram: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart LR
+        own["map / 配置"]
+        own -.-> d1["map / 読み取り"]
+        own -.-> d2["図"]
+        own -.-> d3["記法の共通"]
+      ```
+
+      <!-- /map -->

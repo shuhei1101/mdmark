@@ -1,7 +1,6 @@
 id: MOD-472-26
 visibility: internal
-title: ライブラリ本体 / map / 点検
-lead: map の範囲の読み取りの項目に、補足が指す ID と設定の `map` の種類・線・アイコンの照合を加え、書き方の警告と点検のずれにする項目を集める。
+title: "ライブラリ本体 / map / 点検"
 tags:
   - name: topic:map
     main: true
@@ -9,3 +8,22 @@ tags:
   - name: action:読み取り
   - name: action:点検
   - name: action:照合
+lead: map の範囲の構造・補足が指す ID・設定の種類とアイコンの照合の構成を定め、記載の警告と点検のずれを変えるときに参照する。
+diagrams:
+  - name: 分類の依存
+    diagram: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart LR
+        own["map / 点検"]
+        own -.-> d1["map / 読み取り"]
+        own -.-> d2["mermaid"]
+        own -.-> d3["記法の共通"]
+      ```
+
+      <!-- /map -->
+notes:
+  照合に使用する名前: |-
+    補足とマーカーの引数のキーと section の名前は、記載したままの文字（`key`）で照合する。
+    `label` は改行を空白に置き換えた文字のため、使用しない。

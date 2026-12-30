@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v14.4.0/schemas/knowledge-files.schema.yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v17.0.0/schemas/knowledge-files.schema.yaml
 files:
   - path: .vscodeignore
     description: 「.vsix に入れないもの（src/・tests/・scripts/・out/・node_modules/）」を受け持ち、拡張機能のビルド・テスト・配布を変える際に参照する。
@@ -19,7 +19,7 @@ files:
     description: モジュール構成『VS Code 拡張機能 / 拡張機能の入口』のうち「拡張機能の定義（main・engines・contributes・scripts・依存）」を受け持ち、拡張機能の起動やコマンドの登録を変える際に参照する。
     tags: [tool:vscode, topic:エントリポイント]
     related:
-      - to: MOD-472-84
+      - to: MOD-472-17
         type: implements
       - to: SCR-472-1
         type: implements
@@ -27,175 +27,175 @@ files:
     description: モジュール構成『VS Code 拡張機能 / ビルドと配布』のうち「拡張機能の本体とプレビューの配布物、テスト用のファイルの書き込み」を受け持ち、拡張機能のビルド・テスト・配布を変える際に参照する。
     tags: [tool:vscode, topic:ci, topic:バンドル]
     related:
-      - to: MOD-472-85
+      - to: MOD-472-17
         type: implements
   - path: scripts/release-check.ts
     description: モジュール構成『VS Code 拡張機能 / ビルドと配布』のうち「タグと package.json の version を照合する」を受け持ち、拡張機能のビルド・テスト・配布を変える際に参照する。
     tags: [tool:vscode, topic:ci, topic:検査]
     related:
-      - to: MOD-472-82
+      - to: MOD-472-17
         type: implements
   - path: src/config-file.ts
     description: モジュール構成『VS Code 拡張機能 / 設定』のうち「mdmark.openConfig（設定ファイルを開く・雛形を作るか尋ねる）」を受け持ち、拡張機能の設定の読み込み方を変える際に参照する。
     tags: [tool:vscode, topic:設定]
     related:
-      - to: MOD-472-105
+      - to: MOD-472-21
         type: implements
   - path: src/extensions-bundle.ts
     description: モジュール構成『VS Code 拡張機能 / 設定』のうち「設定の extensions を esbuild-wasm で ES モジュールにまとめる処理」を受け持ち、プレビューと書き出しへの拡張の当て方を変える際に参照する。
     tags: [tool:vscode, tool:esbuild]
     related:
-      - to: MOD-472-106
+      - to: MOD-472-21
         type: implements
   - path: src/config.ts
     description: 「設定ファイルの場所・端末の設定と重ねた設定の読み取り・mount に指定するキーの取り出し・雛形（vscode を import しない）」を受け持ち、拡張機能の設定の読み込み方を変える際に参照する。
     tags: [tool:vscode, topic:設定]
     related:
-      - to: MOD-472-104
+      - to: MOD-472-21
         type: implements
   - path: src/deps.ts
     description: モジュール構成『VS Code 拡張機能 / 拡張機能の入口』のうち「各処理が受ける共通の依存 ExtensionDeps と globalState のキー」を受け持ち、拡張機能の起動やコマンドの登録を変える際に参照する。
     tags: [tool:vscode, topic:エントリポイント]
     related:
-      - to: MOD-472-98
+      - to: MOD-472-19
         type: implements
   - path: src/escape.ts
     description: HTML として特別な文字のエスケープ（vscode を import しない）を受け持ち、拡張機能が組み立てる HTML のエスケープを変える際に参照する。
     tags: [tool:vscode, topic:エントリポイント]
     related:
-      - to: MOD-647-5
+      - to: MOD-472-19
         type: implements
   - path: src/export/export.ts
     description: 「mdmark.exportHtml・mdmark.openInBrowser・mdmark.printToPdf の本体」を受け持ち、HTML への書き出しや PDF への印刷を変える際に参照する。
     tags: [tool:vscode, tool:html, topic:書き出し]
     related:
-      - to: MOD-472-99
+      - to: MOD-472-20
         type: implements
   - path: src/export/embed.ts
     description: 「相対パスの libraries と html-scripts.url を埋める処理（vscode を import しない）」を受け持ち、HTML への書き出しで相対パスのライブラリの埋め方を変える際に参照する。
     tags: [tool:vscode, tool:html, topic:書き出し]
     related:
-      - to: MOD-472-102
+      - to: MOD-472-20
         type: implements
   - path: src/export/dist.ts
-    description: モジュール構成『VS Code 拡張機能 / 書き出し / dist.ts』のうち「書き出しで描く配布物の取得・保存・読み込み（vscode を import しない）」を受け持ち、書き出しで描く配布物の読み込み方を変える際に参照する。
+    description: モジュール構成『VS Code 拡張機能 / 書き出し』のうち「書き出しで描く配布物の取得・保存・読み込み（vscode を import しない）」を受け持ち、書き出しで描く配布物の読み込み方を変える際に参照する。
     tags: [tool:vscode, topic:書き出し, action:読み込み]
     related:
-      - to: MOD-472-369
+      - to: MOD-472-20
         type: implements
   - path: src/export/html.ts
     description: モジュール構成『VS Code 拡張機能 / 書き出し』のうち「書き出す先のパスと HTML の組み立て（vscode を import しない）」を受け持ち、HTML への書き出しや PDF への印刷を変える際に参照する。
     tags: [tool:vscode, tool:html, topic:書き出し]
     related:
-      - to: MOD-472-100
+      - to: MOD-472-20
         type: implements
   - path: src/export/write.ts
     description: モジュール構成『VS Code 拡張機能 / 書き出し』のうち「一時ファイルからの置き換え（vscode を import しない）」を受け持ち、HTML への書き出しや PDF への印刷を変える際に参照する。
     tags: [tool:vscode, tool:html, topic:書き出し]
     related:
-      - to: MOD-472-101
+      - to: MOD-472-20
         type: implements
   - path: src/extension.ts
     description: モジュール構成『VS Code 拡張機能 / 拡張機能の入口』のうち「activate（コマンドと通知の登録、テストのときの戻り値）」を受け持ち、拡張機能の起動やコマンドの登録を変える際に参照する。
     tags: [tool:vscode, topic:エントリポイント]
     related:
-      - to: MOD-472-96
+      - to: MOD-472-19
         type: implements
   - path: src/log.ts
     description: モジュール構成『VS Code 拡張機能 / 拡張機能の入口』のうち「ログの出力先の型（vscode を import しない）」を受け持ち、拡張機能の起動やコマンドの登録を変える際に参照する。
     tags: [tool:vscode, topic:エントリポイント]
     related:
-      - to: MOD-472-97
+      - to: MOD-472-19
         type: implements
   - path: src/messages.ts
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「拡張機能 ⇄ Webview のメッセージの型（型だけ）」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview]
     related:
-      - to: MOD-472-52
+      - to: MOD-472-16
         type: implements
   - path: src/preview/assets.ts
     description: モジュール構成『VS Code 拡張機能 / プレビュー』のうち「文書が指すファイルを探す場所の候補（vscode を import しない）」を受け持ち、プレビューのパネルの振る舞いを変える際に参照する。
     tags: [tool:vscode, topic:プレビュー, topic:ファイル]
     related:
-      - to: MOD-472-94
+      - to: MOD-472-18
         type: implements
   - path: src/preview/diff-target.ts
     description: モジュール構成『VS Code 拡張機能 / プレビュー』のうち「差分ビューの対象とパネルのキー（vscode を import しない）」を受け持ち、プレビューのパネルの振る舞いを変える際に参照する。
     tags: [tool:vscode, topic:プレビュー, topic:差分]
     related:
-      - to: MOD-472-93
+      - to: MOD-472-18
         type: implements
   - path: src/preview/follow.ts
     description: モジュール構成『VS Code 拡張機能 / プレビュー』のうち「アクティブなエディタに追従するかの判定（vscode を import しない）」を受け持ち、プレビューがエディタに追従する条件を変える際に参照する。
     tags: [tool:vscode, topic:プレビュー, topic:エディタ]
     related:
-      - to: MOD-900-2
+      - to: MOD-472-18
         type: implements
   - path: src/preview/html.ts
     description: モジュール構成『VS Code 拡張機能 / プレビュー』のうち「Webview の HTML と CSP（vscode を import しない）」を受け持ち、プレビューのパネルの振る舞いを変える際に参照する。
     tags: [tool:vscode, topic:プレビュー, tool:html]
     related:
-      - to: MOD-472-92
+      - to: MOD-472-18
         type: implements
   - path: src/preview/includes.ts
     description: モジュール構成『VS Code 拡張機能 / プレビュー』のうち「取り込む文書の読み取り（vscode を import しない）」を受け持ち、プレビューのパネルの振る舞いを変える際に参照する。
     tags: [tool:vscode, topic:プレビュー, topic:ファイル]
     related:
-      - to: MOD-472-95
+      - to: MOD-472-18
         type: implements
   - path: src/preview/links.ts
     description: モジュール構成『VS Code 拡張機能 / プレビュー』のうち「押したリンクの開き先の見分け（vscode を import しない）」を受け持ち、プレビューのパネルの振る舞いを変える際に参照する。
     tags: [tool:vscode, topic:プレビュー]
     related:
-      - to: MOD-472-88
+      - to: MOD-472-18
         type: implements
   - path: src/preview/manager.ts
     description: モジュール構成『VS Code 拡張機能 / プレビュー』のうち「PreviewManager（Markdown ごとのパネルと、エディタ・設定の変更の振り分け）」を受け持ち、プレビューのパネルの振る舞いを変える際に参照する。
     tags: [tool:vscode, topic:プレビュー]
     related:
-      - to: MOD-472-89
+      - to: MOD-472-18
         type: implements
   - path: src/preview/panel.ts
     description: モジュール構成『VS Code 拡張機能 / プレビュー』のうち「PreviewPanel（1 つのパネルの HTML・メッセージ・再描画の待ち）」を受け持ち、プレビューのパネルの振る舞いを変える際に参照する。
     tags: [tool:vscode, topic:プレビュー]
     related:
-      - to: MOD-472-90
+      - to: MOD-472-18
         type: implements
   - path: src/preview/scroll-guard.ts
     description: モジュール構成『VS Code 拡張機能 / プレビュー』のうち「エディタを動かした直後の通知を捨てる判定（vscode を import しない）」を受け持ち、プレビューのパネルの振る舞いを変える際に参照する。
     tags: [tool:vscode, topic:プレビュー, topic:スクロール]
     related:
-      - to: MOD-472-91
+      - to: MOD-472-18
         type: implements
   - path: src/preview/zoom.ts
     description: モジュール構成『VS Code 拡張機能 / プレビュー』のうち「倍率の段階と移す先の倍率（vscode を import しない）」を受け持ち、プレビューの拡大・縮小を変える際に参照する。
     tags: [tool:vscode, topic:プレビュー, topic:拡大]
     related:
-      - to: MOD-900-1
+      - to: MOD-472-18
         type: implements
   - path: src/settings.ts
     description: 「settings.json の mdmark.* を読み込み、範囲の外の値を既定に戻す（vscode を import しない）」を受け持ち、拡張機能の設定の読み込み方を変える際に参照する。
     tags: [tool:vscode, topic:設定]
     related:
-      - to: MOD-472-103
+      - to: MOD-472-21
         type: implements
   - path: src/loading.ts
     description: 応答を待つ間の読み込み中の表示を、1 秒を過ぎた場合のみ出す処理を受け持ち、書き出しと印刷の進捗の通知を変える際に参照する。
     tags: [tool:vscode, topic:タイムアウト]
     related:
-      - to: MOD-1142-5
+      - to: MOD-472-19
         type: implements
   - path: src/version.ts
-    description: モジュール構成『VS Code 拡張機能 / 読み込むバージョン』のうち「dist-tags の取得・読み込むバージョンの決め方」を受け持ち、プレビューが読み込む mdmark のバージョンの決め方を変える際に参照する。
+    description: モジュール構成『VS Code 拡張機能 / 設定』のうち「dist-tags の取得・読み込むバージョンの決め方」を受け持ち、プレビューが読み込む mdmark のバージョンの決め方を変える際に参照する。
     tags: [tool:vscode, topic:バージョン]
     related:
-      - to: MOD-472-22
+      - to: MOD-472-21
         type: implements
   - path: src/workspace.ts
-    description: モジュール構成『VS Code 拡張機能 / 拡張機能の入口 / workspace.ts』の、相対パスの設定の基準にするフォルダ（baseDirOf）の決め方を受け持ち、設定の相対パスの解決の基準を変える際に参照する。
+    description: モジュール構成『VS Code 拡張機能 / 拡張機能の入口』の、相対パスの設定の基準にするフォルダ（baseDirOf）の決め方を受け持ち、設定の相対パスの解決の基準を変える際に参照する。
     tags: [tool:vscode, topic:エントリポイント]
     related:
-      - to: MOD-647-6
+      - to: MOD-472-19
         type: implements
   - path: tests/integration/00-undecidable.test.ts
     description: 拡張機能ホストの中で「前回のバージョンが空で dist-tags も取れず、読み込む mdmark のバージョンを決められない場面」の振る舞いを確認する結合テストで、この操作の振る舞いを変えた際に参照する。
@@ -222,7 +222,7 @@ files:
     description: モジュール構成『VS Code 拡張機能 / ビルドと配布』のうち「拡張機能ホストの中で mocha を動かす run()」を受け持ち、拡張機能のビルド・テスト・配布を変える際に参照する。
     tags: [tool:vscode, topic:ci]
     related:
-      - to: MOD-472-86
+      - to: MOD-1161-7
         type: implements
   - path: tests/integration/open-config.test.ts
     description: 拡張機能ホストの中で「設定ファイルを開く」の振る舞いを確認する結合テストで、この操作の振る舞いを変えた際に参照する。
@@ -282,7 +282,7 @@ files:
     description: モジュール構成『VS Code 拡張機能 / ビルドと配布』のうち「代役の配信を起動し、runTests を対応する最小のバージョンと stable で呼ぶ」を受け持ち、拡張機能のビルド・テスト・配布を変える際に参照する。
     tags: [tool:vscode, topic:ci]
     related:
-      - to: MOD-472-81
+      - to: MOD-1161-7
         type: implements
   - path: tests/integration/scroll-sync.test.ts
     description: 拡張機能ホストの中で「エディタとプレビューのスクロールを合わせる」の振る舞いを確認する結合テストで、この操作の振る舞いを変えた際に参照する。
@@ -294,7 +294,7 @@ files:
     description: モジュール構成『VS Code 拡張機能 / ビルドと配布』のうち「代役の配信（配布物と dist-tags）。結合テストが使用する」を受け持ち、拡張機能のビルド・テスト・配布を変える際に参照する。
     tags: [tool:vscode, topic:ci]
     related:
-      - to: MOD-472-87
+      - to: MOD-1161-7
         type: implements
   - path: tsconfig.json
     description: 'モジュール構成『VS Code 拡張機能 / ビルドと配布』のうち「型の検査（types: node・vscode・mocha）」を受け持ち、拡張機能のビルド・テスト・配布を変える際に参照する。'
@@ -306,85 +306,85 @@ files:
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「shadcn/ui の CLI の設定」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview, topic:部品]
     related:
-      - to: MOD-472-62
+      - to: MOD-472-16
         type: implements
   - path: src/webview/app/app.tsx
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「Webview のアプリ」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview, tool:react]
     related:
-      - to: MOD-472-74
+      - to: MOD-472-16
         type: implements
   - path: src/webview/features/preview/panel/assets.ts
     description: 「相対パスの画像・動画・音声を集める・Webview の URL に替える・再生できない動画・音声を通知に替える」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview]
     related:
-      - to: MOD-472-70
+      - to: MOD-472-16
         type: implements
   - path: src/webview/features/preview/panel/boot.ts
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「パネルの始め方・始め方を読み込む・保存した行を読み込む」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview]
     related:
-      - to: MOD-472-53
+      - to: MOD-472-16
         type: implements
   - path: src/webview/features/preview/panel/diff-source.ts
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「差分の全文・差分の取り出し元の docId・差分の取り出し元を作る」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview]
     related:
-      - to: MOD-472-57
+      - to: MOD-472-16
         type: implements
   - path: src/webview/features/preview/panel/document-view.ts
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「再生してから調べるまでの待ち・描いた文書・描いた文書を作る」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview]
     related:
-      - to: MOD-472-59
+      - to: MOD-472-16
         type: implements
   - path: src/webview/features/preview/panel/hooks/use-document-view.ts
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「描いた文書を持つ」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview, tool:react]
     related:
-      - to: MOD-472-64
+      - to: MOD-472-16
         type: implements
   - path: src/webview/features/preview/panel/hooks/use-host-messages.ts
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「拡張機能のメッセージを受ける」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview, tool:react]
     related:
-      - to: MOD-472-65
+      - to: MOD-472-16
         type: implements
   - path: src/webview/features/preview/panel/hooks/use-link-clicks.ts
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「リンクの押下を受ける」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview, tool:react]
     related:
-      - to: MOD-472-67
+      - to: MOD-472-16
         type: implements
   - path: src/webview/features/preview/panel/hooks/use-load-mdmark.ts
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「読み込み中を出すまでの待ち・配布物を読み込む」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview, tool:react]
     related:
-      - to: MOD-472-60
+      - to: MOD-472-16
         type: implements
   - path: src/webview/features/preview/panel/hooks/use-media-errors.ts
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「再生できない動画・音声を受ける」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview, tool:react]
     related:
-      - to: MOD-472-68
+      - to: MOD-472-16
         type: implements
   - path: src/webview/features/preview/panel/hooks/use-scroll-sync.ts
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「スクロールを通知する」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview, tool:react]
     related:
-      - to: MOD-472-66
+      - to: MOD-472-16
         type: implements
   - path: src/webview/features/preview/panel/load-mdmark.ts
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「読み込んだ配布物・配布物を読み込む・読み込めない理由を見分ける・差分の色分けに対応するかを確認する」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview]
     related:
-      - to: MOD-472-55
+      - to: MOD-472-16
         type: implements
   - path: src/webview/features/preview/panel/panel-screen.tsx
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「プレビューのパネル」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview, tool:react]
     related:
-      - to: MOD-472-75
+      - to: MOD-472-16
         type: implements
       - to: SCR-472-2
         type: implements
@@ -392,25 +392,25 @@ files:
     description: 「行のマーカー・行のマーカーを集める・行を位置にする・位置を行にする・位置を切り捨てない行にする・上端の帯の高さを測る」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview]
     related:
-      - to: MOD-472-56
+      - to: MOD-472-16
         type: implements
   - path: src/webview/main.tsx
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「パネルを始める」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview, tool:react]
     related:
-      - to: MOD-472-63
+      - to: MOD-472-16
         type: implements
   - path: src/webview/shared/adapters/vscode-api.ts
     description: 「Webview の状態・VS Code の Webview の API・VS Code の API を取る」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview]
     related:
-      - to: MOD-472-54
+      - to: MOD-472-16
         type: implements
   - path: src/webview/shared/components/config-band.tsx
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「設定ファイルを読み込めない帯」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview, tool:react]
     related:
-      - to: MOD-472-76
+      - to: MOD-472-16
         type: implements
       - to: CMP-472-63
         type: implements
@@ -418,7 +418,7 @@ files:
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「プレビューの状態の表示の props・プレビューの状態・プレビューの状態の表示」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview, tool:react]
     related:
-      - to: MOD-472-58
+      - to: MOD-472-16
         type: implements
       - to: CMP-472-29
         type: implements
@@ -426,61 +426,61 @@ files:
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「Alert」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview, tool:react]
     related:
-      - to: MOD-472-77
+      - to: MOD-472-16
         type: implements
   - path: src/webview/shared/components/ui/button.tsx
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「Button」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview, tool:react]
     related:
-      - to: MOD-472-78
+      - to: MOD-472-16
         type: implements
   - path: src/webview/shared/components/ui/spinner.tsx
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「Spinner」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview, tool:react]
     related:
-      - to: MOD-472-79
+      - to: MOD-472-16
         type: implements
   - path: src/webview/shared/lib/cn.ts
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「class を結ぶ」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview]
     related:
-      - to: MOD-472-69
+      - to: MOD-472-16
         type: implements
   - path: src/webview/shared/lib/media-error.ts
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「再生できない動画・音声の通知を描く」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview]
     related:
-      - to: MOD-472-71
+      - to: MOD-472-16
         type: implements
   - path: src/webview/shared/styles/panel.css
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「パネルの CSS」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview]
     related:
-      - to: MOD-472-80
+      - to: MOD-472-16
         type: implements
   - path: src/webview/testing/fake-vscode-api.ts
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「VS Code の API の代役を作る」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview]
     related:
-      - to: MOD-472-72
+      - to: MOD-472-16
         type: implements
   - path: src/webview/testing/msw/handlers.ts
     description: モジュール構成『VS Code 拡張機能 / Webview』のうち「MSW のハンドラ」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:webview]
     related:
-      - to: MOD-472-73
+      - to: MOD-472-16
         type: implements
   - path: src/webview/vite-env.d.ts
     description: Webview の TypeScript に vite/client の型を読み込ませる型の参照を受け持ち、Webview の型の参照を変える際に参照する。
     tags: [tool:vscode, topic:webview, tool:vite]
     related:
-      - to: MOD-589-4
+      - to: MOD-472-16
         type: implements
   - path: vite.config.ts
     description: モジュール構成『VS Code 拡張機能 / ビルドと配布』のうち「Webview の Vite の設定」を受け持ち、プレビューのパネルの中の描き方を変える際に参照する。
     tags: [tool:vscode, topic:バンドル]
     related:
-      - to: MOD-472-61
+      - to: MOD-472-16
         type: implements
   - path: src/webview/features/preview/panel/panel-screen.stories.tsx
     description: 画面設計『VS Code のプレビュー』の状態ごとの Storybook のストーリーを並べ、画面の状態を追加・変更する際に参照する。

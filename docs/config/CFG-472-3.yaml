@@ -168,10 +168,9 @@ settings:
     description: 索引の `terms` と用語集の表の用語に下線と意味のツールチップを付け、索引の `terms[].avoid` と用語集の表のやめた言い方の列のやめた言い方に波線のマーカーと代わりの用語のツールチップを付け、`<!-- glossary -->` の表を用語集に入れる。オフのときは本文の用語に下線を付けず、マーカーを取り除き、表を普通の表として描く（記載の警告も出さない）
     reload: reload
     refs:
-      - to: MOD-472-263
-        item: functions[termsRule]
-        type: references
-        when: 設定 `features.glossary` を変えるときに、モジュール構成『term.syntax.ts』の関数 `termsRule` での扱いに矛盾しないかを確認する。
+      - to: MOD-472-42
+        type: requires
+        when: 設定 `features.glossary` を変えるときに、モジュール構成『ライブラリ本体 / 索引と用語』のコアルールの扱いと矛盾しないかを確認する。
   - key: features.backlinks
     title: 被参照の機能
     file: mdmark.config.yaml
@@ -181,10 +180,9 @@ settings:
     description: 文書の末尾に関連文書（被参照）の一覧を配置し、索引の文書の `aliases` に一致した単語のツールチップに関連文書を出す。オフのときは末尾の一覧を出さず、文書の別名にのみ一致する単語に下線を付けず、ツールチップから「関連文書」の区分を削除する。オフの文書は参照の表で参照元にも参照先にもならない
     reload: reload
     refs:
-      - to: MOD-472-264
-        item: functions[backlinksRule]
-        type: references
-        when: 設定 `features.backlinks` を変えるときに、モジュール構成『backlinks.syntax.ts』の関数 `backlinksRule` での扱いに矛盾しないかを確認する。
+      - to: MOD-472-42
+        type: requires
+        when: 設定 `features.backlinks` を変えるときに、モジュール構成『ライブラリ本体 / 索引と用語』のコアルールの扱いと矛盾しないかを確認する。
   - key: features.text-color
     title: 本文の文字の色の機能
     file: mdmark.config.yaml

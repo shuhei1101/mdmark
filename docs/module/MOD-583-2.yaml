@@ -1,17 +1,25 @@
 id: MOD-583-2
 visibility: internal
-title: ライブラリ本体 / ファイルツリー
-lead: 言語 `tree` のコードブロックをファイルツリーにするコアルールと部品と、`mount` が付けるフォルダの開閉とコピーの操作。操作だけはブラウザでだけ動く。
-notes:
-  ディレクトリ: |-
-    ```tree
-    src/tree/
-    ├── tree.syntax.ts       # ファイルツリー
-    ├── tree.part.ts         # ファイルツリーの renderTree・renderTreeBar・fileIconOf・folderOpenByDefault
-    ├── {部品}.part.stories.ts # 部品設計の states ごとのストーリー（上の部品ごとに 1 つ）
-    └── tree.interact.ts     # ファイルツリーのフォルダの開閉とコピー
-    ```
+title: "ライブラリ本体 / ファイルツリー"
 tags:
   - name: topic:ファイルツリー
     main: true
   - name: topic:ツリー
+lead: 言語 `tree` のコードブロックをファイルツリーにするコアルールと部品と、`mount` が付けるフォルダの開閉とコピーの操作。操作だけはブラウザでだけ動く。
+diagrams:
+  - name: 分類の依存
+    diagram: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart LR
+        own["ファイルツリー"]
+        own -.-> d1["map / 描画と操作"]
+        own -.-> d2["コードブロック"]
+        own -.-> d3["描画"]
+        own -.-> d4["表"]
+        own -.-> d5["記法の共通"]
+        own -.-> d6["設定と機能"]
+      ```
+
+      <!-- /map -->

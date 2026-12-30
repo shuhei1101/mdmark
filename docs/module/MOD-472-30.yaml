@@ -1,35 +1,6 @@
 id: MOD-472-30
 visibility: internal
-title: ライブラリ本体 / バージョンを上げる
-lead: '`mdmark upgrade` の処理。バージョンの読み取りと比較、移行の手順の読み取り・検め・適用、コピーと戻し、変更履歴の行の抽き出し、標準入力での質問を持ち、`runUpgrade` がこれらと CLI の点検をつなぐ。'
-refs:
-  - to: IF-472-28
-    type: requires
-    when: この設計書を変えるときに、インターフェース定義『バージョンを上げる』の入出力と制約を満たすかを確認する。
-  - to: ER-472-5
-    type: requires
-    when: この設計書を変えるときに、ER 図『移行の手順』と、キーの名前・型・制約が一致するかを確認する。
-notes:
-  ディレクトリ: |-
-    ```tree
-    src/cli/
-    ├── versions.ts    # バージョンの書式・比較・呼んだ CLI のバージョン
-    ├── migrations.ts  # 移行の手順の読み取り・構造の検め・適用
-    ├── backup.ts      # 適用する前のコピーとコピーからの戻し
-    ├── changelog.ts   # 変更履歴の表から範囲の行を抽き出す
-    ├── prompt.ts      # 標準入力の 1 行を回答にする質問
-    └── upgrade.ts     # mdmark upgrade
-    schemas/
-    └── mdmark.steps.schema.json  # steps.yaml の JSON Schema
-    migrations/
-    ├── v{バージョン}/        # 出したバージョンの steps.yaml とスクリプト
-    ├── next/          # 出していないバージョンの steps.yaml とスクリプト（release で v{バージョン}/ へ移す）
-    │   ├── steps.yaml
-    │   ├── {スクリプト}.mjs  # 移行の手順のスクリプト
-    │   ├── {まとめた処理}.js   # スクリプトが読み込む書き換えの処理（ビルドがまとめて commit する）
-    │   └── THIRD_PARTY_LICENSES.txt  # まとめた依存のライセンス（ビルドが書き込んで commit する）
-    └── no-steps.yaml  # 移行の手順が要らないスキーマの変更の一覧
-    ```
+title: "ライブラリ本体 / バージョンを上げる"
 tags:
   - name: topic:エイリアス
     main: true
@@ -39,3 +10,33 @@ tags:
   - name: topic:ステップ
   - name: topic:索引
   - name: topic:タグ
+lead: "`mdmark upgrade` の、移行の手順の読み取りと適用・コピーと戻し・変更履歴の抽出の構成を定め、移行の処理や手順のスクリプトを変えるときに参照する。"
+diagrams:
+  - name: 分類の依存
+    diagram: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart LR
+        own["バージョンを上げる"]
+        own -.-> d1["CLI"]
+        own -.-> d2["記法の共通"]
+        own -.-> d3["設定を重ねて読み込む"]
+      ```
+
+      <!-- /map -->
+refs:
+  - to: IF-472-28
+    type: requires
+    when: この設計書を変えるときに、インターフェース定義『バージョンを上げる』の入出力と制約を満たすかを確認する。
+  - to: ER-472-5
+    type: requires
+    when: この設計書を変えるときに、ER 図『移行の手順』と、キーの名前・型・制約が一致するかを確認する。
+notes:
+  移行の手順の配置: |-
+    - 公開前のバージョンの手順は `migrations/next/` に配置し、release で `migrations/v{バージョン}/` へ移す
+    - 移行が要らないスキーマの変更は、`migrations/no-steps.yaml` に行を追加する
+    - スクリプトが使用する書き換えの処理は、ビルドが 1 ファイルにまとめて commit する
+  手順のスクリプトの上限: |-
+    手順を適用する前に、`timeouts.commandSec` の設定から上限を決める。
+    `settings` が真の場合は端末の設定から決め、読み込めない場合と範囲外の場合は既定を使用する。

@@ -1,7 +1,14 @@
 id: MOD-472-29
 visibility: internal
 title: "ライブラリ本体 / mermaid"
-lead: '`mount` が描いた mermaid のコードブロックを、mermaid で描いた SVG の図の枠に置き換える処理。描く先の CSS 変数から mermaid のテーマの変数を作り、配色の明暗が変わったら再描画する。ソースの読み取りと図の部品の HTML は DOM を使用せず、読み込みと描画はブラウザでだけ動く。'
+tags:
+  - name: tool:mermaid
+    main: true
+  - name: topic:図
+  - name: action:読み取り
+  - name: action:読み込み
+  - name: action:描画
+lead: mermaid のコードブロックを mermaid で描いた図の枠に置き換える構成を定め、テーマの変数・配色の切り替え・図の描画を変えるときに参照する。
 diagrams:
   - name: 全体
     diagram: |-
@@ -27,20 +34,30 @@ diagrams:
       ```
 
       <!-- /map -->
+  - name: 分類の依存
+    diagram: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart LR
+        own["mermaid"]
+        own -.-> d1["コードブロック"]
+        own -.-> d2["ビューとコメント"]
+        own -.-> d3["図"]
+        own -.-> d4["描く"]
+        own -.-> d5["描画"]
+        own -.-> d6["記法の共通"]
+        own -.-> d7["設定と機能"]
+      ```
+
+      <!-- /map -->
 notes:
-  他の分類への変更: '`mount` は記法の操作と外部ライブラリの後に `attachMermaid` を呼ぶ（分類『描く』）。`render` は機能 `mermaid` がオンなら言語 `mermaid` のコードブロックに `data-mdmark-mermaid` を付ける（分類『コードブロック』）。図の枠は種類 `mermaid` と倍率の下限を持ち、`attachDiagrams` は指定した図だけに付けられる（分類『図』）。書き出しは mermaid をまとめ、起動の処理が `setEmbeddedMermaid` で指定する（分類『CLI』『書き出したHTMLの起動』）'
-  ディレクトリ: |-
-    ```tree
-    src/
-    ├── mermaid.ts          # mermaid を読み込んで図にする attachMermaid と、埋めたモジュールの記録・テーマの変数の解決・actor のアイコンの置き換え
-    ├── mermaid-source.ts   # ソースのタイトルの取り出し・図の種類の名前・テーマの変数の対応表（DOM を使用しない）
-    └── diagram/
-        └── mermaid.part.ts # 部品『mermaid の図』の renderMermaidDiagram（分類『図』）
-    ```
-tags:
-  - name: tool:mermaid
-    main: true
-  - name: topic:図
-  - name: action:読み取り
-  - name: action:読み込み
-  - name: action:描画
+  ほかの分類との分担: |-
+    | 分類 | 受け持つこと |
+    | --- | --- |
+    | 描く | 記法の操作と外部ライブラリの後に、mermaid の図を付ける |
+    | コードブロック | 機能がオンの場合に、対象のコードブロックへ属性を付ける |
+    | 図 | 図の枠（倍率の下限を含む）を描く |
+    | CLI・書き出したHTMLの起動 | mermaid をまとめ、読み込み済みのモジュールとして指定する |
+  動作する環境: |-
+    ソースの読み取りと図の部品の HTML は DOM を使用せず、読み込みと描画はブラウザのみで動く。

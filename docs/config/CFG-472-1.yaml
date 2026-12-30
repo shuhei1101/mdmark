@@ -34,10 +34,9 @@ settings:
     reload: restart
     allowed: 1〜65535 の整数。範囲外・整数でない値は `mdmark serve` が起動せず終了コード 1 で終わる
     refs:
-      - to: MOD-472-15
-        item: constants[DEFAULT_PORT]
-        type: references
-        when: 設定 `MDMARK_PORT` を変えるときに、モジュール構成『port.ts』の定数 `DEFAULT_PORT` での扱いに矛盾しないかを確認する。
+      - to: MOD-472-2
+        type: requires
+        when: 設定 `MDMARK_PORT` を変えるときに、モジュール構成『ClaudeCodeプラグイン / MCPサーバー』の待ち受けの処理と矛盾しないかを確認する。
     visibility: user
     notes:
       実装: src/plugin/http.ts#readPort

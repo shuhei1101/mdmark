@@ -1,7 +1,11 @@
 id: MOD-472-37
 visibility: internal
 title: "ライブラリ本体 / 描く"
-lead: 利用側のページの要素に文書を描き、再描画と片付けを受け持つ処理。記法の操作を付け、文書のマーカーにある外部ライブラリと拡張のモジュールを読み込んでマーカーの場所に描かせ、色分けの対象のコードブロックを色分けし、印刷の前後で折り畳みと記法を開いて戻す。ブラウザでだけ動く（色分けの HTML を行に分ける `src/highlight-lines.ts` だけは DOM を使用せず、部品の描画のインターフェースも使用する）。
+tags:
+  - name: action:描画
+    main: true
+  - name: topic:文書
+lead: ページの要素に文書を描き、再描画・片付け・外部ライブラリの読み込み・色分け・印刷を受け持つ構成を定め、`mount` の処理を変えるときに参照する。
 diagrams:
   - name: 全体
     diagram: |-
@@ -27,22 +31,30 @@ diagrams:
       ```
 
       <!-- /map -->
+  - name: 分類の依存
+    diagram: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart LR
+        own["描く"]
+        own -.-> d1["mermaid"]
+        own -.-> d2["ビューとコメント"]
+        own -.-> d3["図"]
+        own -.-> d4["差分"]
+        own -.-> d5["拡張"]
+        own -.-> d6["描画"]
+        own -.-> d7["純粋な Markdown"]
+        own -.-> d8["索引と用語"]
+        own -.-> d9["記法の共通"]
+        own -.-> d10["記法の分類（表・タブ・脚注など）"]
+        own -.-> d11["設定と機能"]
+      ```
+
+      <!-- /map -->
 notes:
-  単体テストの実行場所: このページの関数は DOM を使用するため、単体テストを `tests/unit/src/{mount,libraries,highlight,print}.browser.test.ts` に配置し（DOM を使用しない `highlight-lines.ts` は `tests/unit/src/highlight-lines.test.ts` で `unit` プロジェクト）、Vitest のプロジェクト `unit-browser`（Chromium、`tests/unit/**/*.browser.test.ts`）で実行する。`unit` プロジェクトは `*.browser.test.ts` を除く
-  ディレクトリ: |-
-    ```tree
-    src/
-    ├── mount.ts            # 公開関数 mount と、描いた要素の記録
-    ├── drawn-waits.ts      # 完了を待たずに始めた描画の処理を描画ごとにまとめて待つ createDrawnWaits（DOM を使用しない）
-    ├── interact.ts         # 描いた文書に記法の操作を付ける attachInteractions（機能のフォルダの *.interact.ts を呼ぶ）
-    ├── libraries.ts        # マーカーの場所に外部ライブラリのモジュールを描かせる loadLibraries と、埋めたモジュールの記録
-    ├── highlight.ts        # 色分けのライブラリを読み込んでコードブロックを色分けする highlightCodeBlocks と、埋めたモジュールの記録
-    ├── highlight-lines.ts  # 色分けした HTML を行に分ける splitHighlightedLines・highlightLines（DOM を使用しない）
-    ├── html-scripts.ts     # 埋め込んだ HTML の範囲の ts・js を変換して動かす runHtmlScripts と、変換のライブラリの読み込み・埋めた関数の記録
-    ├── inline-icons.ts     # まとめていない名前のアイコンを jsDelivr から読み込む loadInlineIcons
-    └── print.ts            # 印刷の前後で折り畳みを開いて戻す attachPrint
-    ```
-tags:
-  - name: action:描画
-    main: true
-  - name: topic:文書
+  読み込みの上限: |-
+    描くたびに設定から上限を決め、外部ライブラリ・色分け・mermaid・アイコン・範囲のスクリプトの読み込みに指定する。
+  単体テストの実行場所: |-
+    DOM を使用する処理は `*.browser.test.ts` に配置し、`unit-browser` プロジェクト（Chromium）で実行する。
+    DOM を使用しない処理は、`unit` プロジェクトで実行する。
