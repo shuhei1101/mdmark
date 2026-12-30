@@ -102,10 +102,16 @@ const fitWire = ({ wire, stage }) => {
   const points = [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((found) => [Number(found[1]), Number(found[2])]);
   const [from, to] = wire.dataset.wire.replace(/#\d+$/, "").split("->");
   const nodeOf = (id) => stage.querySelector(`[data-node="${id}"]`);
+  const isCovered = ({ id, point: [x, y] }) => nodeOf(id)?.matches(".mock-shaped") && isInside({ node: nodeOf(id), x, y });
+  // 線を飛び越す弧を持たない線は、広げた形状に隠れる折れ点を省き、矢じりを輪郭の外に出す
+  const isPlain = !/A/i.test(d);
+  while (isPlain && points.length > 2 && isCovered({ id: from, point: points[1] })) points.shift();
+  while (isPlain && points.length > 2 && isCovered({ id: to, point: points.at(-2) })) points.pop();
   const start = reach({ node: nodeOf(from), end: points[0], next: points[1] });
   const end = reach({ node: nodeOf(to), end: points.at(-1), next: points.at(-2) });
-  // 途中の、線を飛び越す弧は変えない
-  const next = d.replace(/-?[\d.]+,-?[\d.]+/, start.join(",")).replace(/-?[\d.]+,-?[\d.]+(?=\D*$)/, end.join(","));
+  const next = isPlain
+    ? `M${[start, ...points.slice(1, -1), end].map((point) => point.join(",")).join(" L")}`
+    : d.replace(/-?[\d.]+,-?[\d.]+/, start.join(",")).replace(/-?[\d.]+,-?[\d.]+(?=\D*$)/, end.join(","));
   wire.dataset.mock = next;
   wire.setAttribute("d", next);
 };
