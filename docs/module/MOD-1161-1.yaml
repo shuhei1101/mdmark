@@ -2,7 +2,7 @@ id: MOD-1161-1
 visibility: internal
 title: "ライブラリ本体 / Markdown の値"
 tags:
-  - name: topic:Markdown
+  - name: topic:markdown
     main: true
   - name: topic:値
   - name: topic:相対パス

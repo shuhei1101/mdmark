@@ -2,7 +2,7 @@ id: MOD-1161-2
 visibility: internal
 title: "ライブラリ本体 / 純粋な Markdown"
 tags:
-  - name: topic:Markdown
+  - name: topic:markdown
     main: true
   - name: topic:記法
   - name: action:変換
