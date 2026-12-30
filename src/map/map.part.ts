@@ -1027,19 +1027,19 @@ const placeWireLabel = ({
     segment,
     place: labelPlaceOn({ segment, label }),
   }));
+  // 図の中に収まる位置。線の上（長いラベルは横）を先に、続けて線の両側を参照する
+  const inside = [
+    ...usual,
+    ...sides.flatMap(({ segment, first, second }) => [
+      { segment, place: first },
+      { segment, place: second },
+    ]),
+  ].map((item) => ({ ...item, bounded: true, clearOf: avoid }));
   const candidates = [
     ...(lines.length > 0
-      ? usual.map((item) => ({
-          ...item,
-          bounded: true,
-          clearOf: [...avoid, ...lines],
-        }))
+      ? inside.map((item) => ({ ...item, clearOf: [...avoid, ...lines] }))
       : []),
-    ...usual.map((item) => ({ ...item, bounded: true, clearOf: avoid })),
-    ...sides.flatMap(({ segment, first, second }) => [
-      { segment, place: first, bounded: true, clearOf: avoid },
-      { segment, place: second, bounded: true, clearOf: avoid },
-    ]),
+    ...inside,
     // 図の中に収まる位置が無いときだけ、図の外へはみ出す位置を使用する
     ...usual.map((item) => ({ ...item, bounded: false, clearOf: avoid })),
   ];
