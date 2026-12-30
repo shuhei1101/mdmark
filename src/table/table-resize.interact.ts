@@ -39,7 +39,11 @@ export type ColumnResizeOptions = {
   maxWidth: (column: number) => number;
   /** 幅を変えた後と戻した後に呼ぶ */
   onResize: (column: number) => LayoutSteps<void>;
-  /** 見出しのセルに幅を入れた後、外側の幅を測る前に呼ぶ（表の幅を列の幅の合計に合わせる） */
+  /** 読者の操作で幅を変えた後と戻した後に、`onResize` に続けて呼ぶ */
+  onChange: () => void;
+  /** 列の幅を今描けるか（列の幅を決めて見えている表の、表示している列か） */
+  isDrawable: (column: number) => boolean;
+  /** 見出しのセルに幅を入れた後に呼ぶ（表の幅を列の幅の合計に合わせる） */
   onWidthWritten?: () => LayoutSteps<void>;
   /** 工程に区切った処理を実行する（状態を戻す間は、ためて後でまとめる） */
   schedule: (steps: LayoutSteps<void>) => void;
@@ -90,50 +94,28 @@ const minWidthSteps = function* (cells: HTMLElement[]): LayoutSteps<number[]> {
   return widths;
 };
 
-/** 見出しのセルの内側の幅を `width`・`min-width`・`--mdmark-column-min-width` に入れる */
-const writeInnerWidth = ({
+/** 見出しのセルの外側の幅（余白と罫線を含む。px）を、利用側の `box-sizing` によらず `width` にする */
+export const writeColumnWidth = ({
   cell,
-  inner,
+  width,
 }: {
   cell: HTMLElement;
-  inner: number;
+  width: number;
 }): void => {
-  const value = `${String(Math.max(0, inner))}px`;
+  const value = `${String(Math.max(0, width))}px`;
+  cell.style.boxSizing = "border-box";
   cell.style.width = value;
   cell.style.minWidth = value;
   cell.style.setProperty(MIN_WIDTH_VARIABLE, value);
 };
 
-/** 見出しのセルの外側の幅を `outer` にする。入れた後に測った外側の幅が違えば、差を加えて入れ直す */
-const writeOuterWidth = function* ({
-  cell,
-  outer,
-  onWritten,
-}: {
-  cell: HTMLElement;
-  outer: number;
-  onWritten?: (() => LayoutSteps<void>) | undefined;
-}): LayoutSteps<void> {
-  yield "read";
-  const inner = outer - insetOf(cell);
-  yield "write";
-  writeInnerWidth({ cell, inner });
-  if (onWritten) {
-    yield* onWritten();
-  }
-  yield "read";
-  const diff = outer - cell.getBoundingClientRect().width;
-  yield "write";
-  if (Math.abs(diff) >= 0.5) {
-    writeInnerWidth({ cell, inner: inner + diff });
-  }
-};
-
-/** 付けた列の幅のつまみの操作。`detach` は受け取りを削除して幅の指定を全て戻し、`refreshValues` は全ての列のつまみの値を書き換える処理、`setWidth` はつまみのドラッグと同じく列の幅を変える処理を返却する */
+/** 付けた列の幅のつまみの操作。`detach` は受け取りを削除して幅の指定を全て戻し、`refreshValues` は全ての列のつまみの値を書き換える処理、`restoreWidth` は指定された幅を保持して描く処理（描けない列は保持のみする）、`drawPending` は保持したまま描いていない列のうち描けるようになった列を描く処理、`widths` は保持している幅（外側の幅。px）を返却する */
 export type ColumnResize = {
   detach: () => void;
   refreshValues: () => LayoutSteps<void>;
-  setWidth: (args: { column: number; width: number }) => LayoutSteps<void>;
+  restoreWidth: (args: { column: number; width: number }) => LayoutSteps<void>;
+  drawPending: () => LayoutSteps<void>;
+  widths: () => Array<{ column: number; width: number }>;
 };
 
 /** 表の最下段の見出しのつまみに、ドラッグ・←→ キーで列の幅を変え、ダブルクリック・ダブルタップ・Enter で戻す操作を付ける */
@@ -144,7 +126,15 @@ export const attachColumnResize = function* ({
   table: HTMLTableElement;
   options: ColumnResizeOptions;
 }): LayoutSteps<ColumnResize> {
-  const { headCells, maxWidth, onResize, onWidthWritten, schedule } = options;
+  const {
+    headCells,
+    maxWidth,
+    onResize,
+    onChange,
+    isDrawable,
+    onWidthWritten,
+    schedule,
+  } = options;
   const initialVariables = headCells.map((cell) =>
     cell.style.getPropertyValue(MIN_WIDTH_VARIABLE),
   );
@@ -152,8 +142,11 @@ export const attachColumnResize = function* ({
   const handles = headCells.map((cell) =>
     cell.querySelector<HTMLElement>(`:scope > .${HANDLE_CLASS}`),
   );
-  // 幅を指定した列と、ほかの列の幅を保つために今の幅で止めた列
-  const resized = new Set<number>();
+  // 幅を指定した列ごとの保持する幅と、そのうち描くのを待っている列と描いた列
+  const kept = new Map<number, number>();
+  const pending = new Set<number>();
+  const drawn = new Set<number>();
+  // ほかの列の幅を保つために今の幅で止めた列
   const frozen = new Set<number>();
   let drag: DragState | undefined;
   let lastTap: { column: number; time: number } | undefined;
@@ -174,6 +167,7 @@ export const attachColumnResize = function* ({
     if (!cell) {
       return;
     }
+    cell.style.boxSizing = "";
     cell.style.width = "";
     cell.style.minWidth = "";
     const variable = initialVariables[column];
@@ -213,9 +207,7 @@ export const attachColumnResize = function* ({
   };
   const allColumns = headCells.map((...[, column]) => column);
   /** 最初に幅を指定するとき、表が残りの幅を列に配り直さないよう、ほかの列を今の幅で止める */
-  const freezeOthers = function* (
-    column: number,
-  ): LayoutSteps<Array<{ cell: HTMLElement; outer: number }>> {
+  const freezeOthers = function* (column: number): LayoutSteps<void> {
     yield "read";
     const others = headCells.flatMap((...[cell, index]) =>
       index === column || cell.hidden
@@ -224,8 +216,7 @@ export const attachColumnResize = function* ({
             {
               index,
               cell,
-              outer: cell.getBoundingClientRect().width,
-              inset: insetOf(cell),
+              width: cell.getBoundingClientRect().width,
             },
           ],
     );
@@ -234,11 +225,10 @@ export const attachColumnResize = function* ({
     if (isTable) {
       table.style.width = "auto";
     }
-    for (const { index, cell, outer, inset } of others) {
+    for (const { index, cell, width } of others) {
       frozen.add(index);
-      writeInnerWidth({ cell, inner: outer - inset });
+      writeColumnWidth({ cell, width });
     }
-    return others;
   };
   /** 列の幅の指定を全て解除し、表の幅を付けたときに戻す */
   const unfreeze = (): void => {
@@ -248,26 +238,25 @@ export const attachColumnResize = function* ({
     frozen.clear();
     table.style.width = initialTableWidth;
   };
-  /** 列の外側の幅を、列の最小幅から上限までに収めて見出しのセルに入れる */
-  const setColumnWidth = function* ({
+  /** 列の外側の幅を、列の最小幅から上限までに収めて見出しのセルに入れ、入れた幅を返却する */
+  const drawWidth = function* ({
     column,
     width,
   }: {
     column: number;
     width: number;
-  }): LayoutSteps<void> {
+  }): LayoutSteps<number> {
     const cell = headCells[column];
     if (!cell) {
-      return;
+      return width;
     }
     yield "write";
     // 自動で列の幅を決めた表は、ほかの列の幅を CSS 変数が保つので固定しない
-    const others =
-      resized.size === 0 && !table.hasAttribute("data-auto-width")
-        ? yield* freezeOthers(column)
-        : [];
+    if (drawn.size === 0 && !table.hasAttribute("data-auto-width")) {
+      yield* freezeOthers(column);
+    }
     frozen.delete(column);
-    resized.add(column);
+    drawn.add(column);
     // mdmark-wide の列は幅を指定すると折り返すので、class を付けてから最小幅を測る
     for (const target of cellsOf(column)) {
       target.classList.add("is-resized");
@@ -280,28 +269,69 @@ export const attachColumnResize = function* ({
       max: Math.floor(maxWidth(column)),
     });
     yield "write";
-    yield* writeOuterWidth({ cell, outer: target, onWritten: onWidthWritten });
-    for (const other of others) {
-      yield* writeOuterWidth(other);
+    writeColumnWidth({ cell, width: target });
+    if (onWidthWritten) {
+      yield* onWidthWritten();
     }
     yield* onResize(column);
     yield* valueSteps([column]);
+    return target;
+  };
+  /** 読者の操作で列の幅を変え、描いた幅を保持して通知する */
+  const setColumnWidth = function* (args: {
+    column: number;
+    width: number;
+  }): LayoutSteps<void> {
+    kept.set(args.column, yield* drawWidth(args));
+    onChange();
+  };
+  /** 描くのを待っている列のうち、描けるようになった列を、保持した幅で描く */
+  const drawPending = function* (): LayoutSteps<void> {
+    if (pending.size === 0) {
+      return;
+    }
+    yield "read";
+    for (const column of [...pending].filter(isDrawable)) {
+      const width = kept.get(column);
+      pending.delete(column);
+      if (width !== undefined) {
+        yield* drawWidth({ column, width });
+      }
+    }
+  };
+  /** 指定された幅を保持し、通知せずに描く（描けない列は待つ。つまみの無い列は何もしない） */
+  const restoreWidth = function* ({
+    column,
+    width,
+  }: {
+    column: number;
+    width: number;
+  }): LayoutSteps<void> {
+    if (!handles[column]) {
+      return;
+    }
+    kept.set(column, width);
+    pending.add(column);
+    yield* drawPending();
   };
   /** 列の幅の指定を解除し、描いた直後の幅に戻す */
   const resetWidth = (column: number): void => {
-    if (!resized.has(column)) {
+    if (!kept.has(column)) {
       return;
     }
-    resized.delete(column);
+    kept.delete(column);
+    pending.delete(column);
+    drawn.delete(column);
     clearWidth(column);
     for (const target of cellsOf(column)) {
       target.classList.remove("is-resized");
     }
-    if (resized.size === 0) {
+    if (drawn.size === 0) {
       unfreeze();
     }
     schedule(onResize(column));
     updateValues(column);
+    onChange();
   };
 
   /** タッチのタップを数え、前のタップから `DOUBLE_TAP_MS` 以内なら幅を戻す */
@@ -430,13 +460,15 @@ export const attachColumnResize = function* ({
     for (const remove of removers) {
       remove();
     }
-    for (const column of resized) {
+    for (const column of drawn) {
       clearWidth(column);
       for (const target of cellsOf(column)) {
         target.classList.remove("is-resized");
       }
     }
-    resized.clear();
+    kept.clear();
+    pending.clear();
+    drawn.clear();
     unfreeze();
   };
   const refreshValues = (): LayoutSteps<void> => valueSteps(allColumns);
@@ -450,5 +482,11 @@ export const attachColumnResize = function* ({
     detach();
     throw error;
   }
-  return { detach, refreshValues, setWidth: setColumnWidth };
+  return {
+    detach,
+    refreshValues,
+    restoreWidth,
+    drawPending,
+    widths: () => [...kept].map(([column, width]) => ({ column, width })),
+  };
 };

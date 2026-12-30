@@ -2371,6 +2371,7 @@ const headWidthStyle = ({
     ...(width === undefined
       ? []
       : [
+          "box-sizing:border-box",
           `width:${String(width)}px`,
           `min-width:${String(width)}px`,
           `--mdmark-column-min-width:${String(width)}px`,

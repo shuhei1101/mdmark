@@ -725,12 +725,12 @@ const widthsStateIssue = (widths: unknown): TableSpecIssue | undefined => {
   }
   const bad = Object.entries(widths).find(
     ([, width]) =>
-      !(typeof width === "number" && Number.isFinite(width) && width > 0),
+      !(typeof width === "number" && Number.isFinite(width) && width >= 0),
   );
   return bad
     ? issueOf({
         path: `state.widths.${bad[0]}`,
-        reason: " に正の数（em）を指定してください。",
+        reason: " に 0 以上の数（em）を指定してください。",
       })
     : undefined;
 };
@@ -1038,7 +1038,7 @@ export const toInternalState = ({
     ).filter(known),
     order: [...order, ...keys.filter((key) => !order.includes(key))],
     widths: Object.entries(state.widths ?? {})
-      .filter(([key]) => known(key))
+      .filter(([key, width]) => known(key) && width > 0)
       .map(([key, width]) => ({ key, width: width * emPx })),
     pinned: (
       state.pinned ??

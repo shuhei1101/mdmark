@@ -15,6 +15,7 @@ import {
   isFillScroller,
 } from "./table-fill.interact.ts";
 import { insetOf } from "./table-inset.interact.ts";
+import { writeColumnWidth } from "./table-resize.interact.ts";
 
 /** 列の幅を決めるときに測る本文の行の数の上限。表の先頭から数える */
 export const MEASURE_ROWS = 200;
@@ -715,10 +716,10 @@ export const attachAutoColumnWidths = function* ({
     });
   };
 
-  /** つまみで幅を変えた列の外側の幅（px）。インラインの `width`（中身の幅）に余白と罫線を足す */
+  /** つまみで幅を変えた列の外側の幅（px）。`writeColumnWidth` が入れたインラインの `width` */
   const resizedWidth = (head: HTMLTableCellElement): number => {
     const width = Number.parseFloat(head.style.width);
-    return Number.isNaN(width) ? head.offsetWidth : width + insetOf(head);
+    return Number.isNaN(width) ? head.offsetWidth : width;
   };
 
   /** 列の見出しの中身が収まる外側の幅（px）。`withPin` が偽のときは、ピン止めのボタンを除く */
@@ -818,22 +819,6 @@ export const attachAutoColumnWidths = function* ({
     );
   };
 
-  /** 見出しのセルのインラインの幅（つまみで変えた幅）を `delta` だけ増やす */
-  const growInlineWidth = ({
-    head,
-    delta,
-  }: {
-    head: HTMLTableCellElement;
-    delta: number;
-  }): void => {
-    for (const name of ["width", "min-width", DRAWN_WIDTH_VARIABLE]) {
-      const value = Number.parseFloat(head.style.getPropertyValue(name));
-      if (!Number.isNaN(value)) {
-        head.style.setProperty(name, `${String(Math.max(0, value + delta))}px`);
-      }
-    }
-  };
-
   /** 自動で決めた列の幅を記録し、見出しのセルの変数に入れる */
   const assignWidth = ({
     column,
@@ -849,7 +834,7 @@ export const attachAutoColumnWidths = function* ({
     );
   };
 
-  /** 見出しのセルに表のメニューのボタンの余白を付けるか外し、見出しの中身が収まる幅に余白を加える。つまみで変えた列は、余白が変わっても外側の幅を保つ */
+  /** 見出しのセルに表のメニューのボタンの余白を付けるか外し、見出しの中身が収まる幅に余白を加える */
   const writeMenuPadding = ({
     column,
     head,
@@ -860,12 +845,7 @@ export const attachAutoColumnWidths = function* ({
     padded: boolean;
   }): void => {
     const padding = menuPaddings[column] ?? 0;
-    if (head.classList.contains(MENU_PADDING_CLASS) !== padded) {
-      head.classList.toggle(MENU_PADDING_CLASS, padded);
-      if (isResized(column)) {
-        growInlineWidth({ head, delta: padded ? -padding : padding });
-      }
-    }
+    head.classList.toggle(MENU_PADDING_CLASS, padded);
     const headMin = headMins.get(column);
     if (headMin !== undefined) {
       head.style.setProperty(
@@ -906,7 +886,7 @@ export const attachAutoColumnWidths = function* ({
     const current = resized.get(column);
     const head = headCells[column];
     if (current !== undefined && head && current < minimum) {
-      growInlineWidth({ head, delta: minimum - current });
+      writeColumnWidth({ cell: head, width: minimum });
       resized.set(column, minimum);
     }
     if ((assigned.get(column) ?? minimum) < minimum) {
@@ -1307,11 +1287,22 @@ export const attachAutoColumnWidths = function* ({
     yield* applySteps();
   };
 
-  /** 内側の幅が前の計算と違うか、要素の高さに収めた表の縦のスクロールバーに関わる高さが変わったときだけ、列の幅を決め直す */
+  // 幅を決めた後に、表が見えなくなっているか
+  let concealed = false;
+  /** 内側の幅が前の計算と違うか、要素の高さに収めた表の縦のスクロールバーに関わる高さが変わったときだけ、列の幅を決め直す。同じ幅で再び見えた表は、列の幅を変えずに `onDecided` のみを進める */
   const resizeSteps = function* (): LayoutSteps<void> {
     yield "read";
     const width = innerWidth();
-    if (width === 0 || (width === lastWidth && !isFillChanged())) {
+    if (width === 0) {
+      concealed = lastWidth !== undefined;
+      return;
+    }
+    const revealed = concealed;
+    concealed = false;
+    if (width === lastWidth && !isFillChanged()) {
+      if (revealed && onDecided) {
+        yield* onDecided();
+      }
       return;
     }
     yield* applySteps();
