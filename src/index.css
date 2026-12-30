@@ -13326,8 +13326,11 @@
   }
 
   /* 四角のほかの Mermaid の形状: 面と枠線を SVG の輪郭で描き、ノードの矩形の枠線と面を消す（矩形の枠線の幅は残し、文字の余白の基準にする） */
-  .mdmark-diagram[data-diagram="map"] .mdmark-diagram-node.has-outline {
+  .mdmark-diagram[data-diagram="map"]
+    .mdmark-diagram-stage
+    > .mdmark-diagram-node.map-kinded.has-outline {
     isolation: isolate;
+    justify-content: center;
     border-color: transparent;
     border-radius: 0;
     background: none;
