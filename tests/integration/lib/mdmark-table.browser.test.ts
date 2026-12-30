@@ -8479,3 +8479,446 @@ test("test_normal_when_table_printed_after_media_switched_across_browsers", asyn
     expect(widths[1]).toBe(widths[0]);
   });
 });
+
+/** 列の幅を変えられる 4 列の定義。ピン止めと絞り込みは指定しない */
+const widthColumns = (
+  overrides: Partial<Record<string, Partial<MdmarkTableColumn>>> = {},
+): MdmarkTableColumn[] =>
+  columns().map(({ key, title }) => ({ key, title, ...overrides[key] }));
+
+/** タイトルの 1 列のみを持つ行のデータ */
+const titleRows = (): MdmarkTableRow[] =>
+  shortRows().map(({ key, values }) => ({
+    key,
+    values: { title: values["title"] ?? "" },
+  }));
+
+/** `width` の幅の要素に、列の幅を決め終えた表を描き、届いた表の状態を記録する */
+const placeWidthTable = async ({
+  width = TABLE_WIDTH,
+  spec,
+}: {
+  width?: number;
+  spec: Parameters<typeof assign>[0]["spec"];
+}): Promise<{ element: StatefulTable; states: MdmarkTableState[] }> => {
+  const element: StatefulTable = await placeTable();
+  element.style.width = `${String(width)}px`;
+  const states = recordStates(element);
+  await assign({ element, spec });
+  await nextFrames();
+  return { element, states };
+};
+
+/** 指定を代入し、列の幅を決め終えるまで待つ */
+const assignWidths = async (
+  args: Parameters<typeof assign>[0],
+): Promise<void> => {
+  await assign(args);
+  await nextFrames();
+};
+
+/** 列の見出しのセルの外側の幅（px） */
+const widthOf = (args: { element: Element; key: string }): number =>
+  headOf(args).getBoundingClientRect().width;
+
+/** 列の幅のつまみ */
+const gripOf = (args: { element: Element; key: string }): HTMLElement =>
+  find({
+    type: HTMLElement,
+    root: headOf(args),
+    selector: ":scope > .mdmark-col-resize",
+  });
+
+/** 列の幅のつまみを横へ `dx` だけドラッグし、変えた幅を返却する */
+const dragWidth = async ({
+  dx,
+  ...target
+}: {
+  element: Element;
+  key: string;
+  dx: number;
+}): Promise<number> => {
+  dragResizeHandle({ handle: gripOf(target), dx });
+  await nextFrames();
+  return widthOf(target);
+};
+
+/** 2 つの幅の差が 1px 以内であることを確認する */
+const expectSameWidth = ({
+  actual,
+  expected,
+  label,
+}: {
+  actual: number;
+  expected: number;
+  label?: string;
+}): void => {
+  expect(Math.abs(actual - expected), label).toBeLessThanOrEqual(1);
+};
+
+/** タイトルの `pinned` を変えた `columns` を 2 回代入し直し、その度にタイトルの幅が `expected` のままであることを確認する */
+const expectWidthKeptOnColumns = async ({
+  element,
+  columnsOf,
+  expected,
+  label,
+}: {
+  element: StatefulTable;
+  columnsOf: (title: Partial<MdmarkTableColumn>) => MdmarkTableColumn[];
+  expected: number;
+  label: string;
+}): Promise<void> => {
+  for (const pinned of [true, false]) {
+    await assignWidths({ element, spec: { columns: columnsOf({ pinned }) } });
+    expectSameWidth({
+      actual: widthOf({ element, key: "title" }),
+      expected,
+      label: `${label}・pinned: ${String(pinned)}`,
+    });
+  }
+};
+
+// 狭い幅でほかの列が隠れた表でも、保存した列の幅を、変えた時と同じ幅で描く（正常系（列を隠した幅で列の幅を戻す））
+test("test_normal_when_column_width_restored_with_hidden_columns", async () => {
+  // 準備
+  vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
+  const hidden = { hideMaxWidth: 767 };
+  const hiddenColumns = (title: Partial<MdmarkTableColumn>) =>
+    widthColumns({ title, state: hidden, owner: hidden, updated: hidden });
+  const tables = [
+    { name: "短い文", columnsOf: hiddenColumns, rows: shortRows() },
+    {
+      name: "長い文",
+      columnsOf: hiddenColumns,
+      rows: shortRows().map((...[row, index]) =>
+        index === 1
+          ? { ...row, values: { ...row.values, title: "長".repeat(40) } }
+          : row,
+      ),
+    },
+    {
+      name: "1 列",
+      columnsOf: (title: Partial<MdmarkTableColumn>) =>
+        widthColumns({ title }).slice(0, 1),
+      rows: titleRows(),
+    },
+  ];
+  for (const width of [346, 390]) {
+    for (const { name, columnsOf, rows: data } of tables) {
+      for (const tableFeatures of [{ resize: {}, count: {} }, { resize: {} }]) {
+        const label = `${String(width)}px・${name}・${Object.keys(tableFeatures).join("+")}`;
+        const spec = {
+          columns: columnsOf({}),
+          rows: data,
+          features: tableFeatures,
+        };
+        const first = await placeWidthTable({ width, spec });
+        expect(visibleColumnKeys(first.element), label).toEqual(["title"]);
+        const before = widthOf({ element: first.element, key: "title" });
+        // 実行: 広げて、最後の detail を別の要素に代入する
+        const widened = await dragWidth({
+          element: first.element,
+          key: "title",
+          dx: 120,
+        });
+        expect(widened, label).toBeGreaterThan(before);
+        const state = defined(first.states.at(-1));
+        const second = await placeWidthTable({
+          width,
+          spec: { ...spec, state },
+        });
+        // 検証
+        expectSameWidth({
+          actual: widthOf({ element: second.element, key: "title" }),
+          expected: widened,
+          label,
+        });
+        await expectWidthKeptOnColumns({
+          element: second.element,
+          columnsOf,
+          expected: widened,
+          label,
+        });
+        expect(second.element.state?.widths, label).toEqual(state.widths);
+        expect(second.states, label).toEqual([]);
+      }
+    }
+  }
+});
+
+// 幅を変えた列が隠れている間も、変えた幅を state で返却し、もう一度出した時に同じ幅で描く（正常系（隠れている列の幅を保つ））
+test("test_normal_when_hidden_column_width_kept", async () => {
+  // 準備
+  vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
+  const cases = [
+    {
+      name: "狭い幅",
+      owner: { hideMaxWidth: 767 },
+      hiddenWidth: 390,
+      hide: async (element: StatefulTable) => {
+        await resizeTo({ element, width: 390 });
+      },
+      show: async (element: StatefulTable) => {
+        await resizeTo({ element, width: TABLE_WIDTH });
+      },
+    },
+    {
+      name: "テーブル設定",
+      owner: {},
+      hiddenWidth: TABLE_WIDTH,
+      hide: (element: StatefulTable) => pressEyes({ element, presses: [2] }),
+      show: (element: StatefulTable) => pressEyes({ element, presses: [2] }),
+    },
+  ];
+  for (const { name, owner, hiddenWidth, hide, show } of cases) {
+    const spec = {
+      columns: widthColumns({ owner }),
+      rows: shortRows(),
+      features: { resize: {}, columns: {} },
+    };
+    const { element, states } = await placeWidthTable({ spec });
+    // 実行: 担当の列を広げてから隠す
+    const widened = await dragWidth({ element, key: "owner", dx: RESIZE_DX });
+    const saved = defined(defined(states.at(-1)).widths?.["owner"]);
+    await hide(element);
+    const state = defined(element.state);
+    // 検証
+    expect(visibleColumnKeys(element), name).not.toContain("owner");
+    expect(state.widths?.["owner"], name).toBe(saved);
+    if (name === "テーブル設定") {
+      expect(states, name).toHaveLength(2);
+      expect(states.at(-1)?.widths?.["owner"], name).toBe(saved);
+    }
+    // 実行・検証: columns を代入し直してから担当を出す
+    await assignWidths({
+      element,
+      spec: { columns: widthColumns({ owner, title: { pinned: true } }) },
+    });
+    await show(element);
+    expect(visibleColumnKeys(element), name).toContain("owner");
+    expectSameWidth({
+      actual: widthOf({ element, key: "owner" }),
+      expected: widened,
+      label: name,
+    });
+    // 実行・検証: 隠した間に読み取った state を新しい要素に代入し、担当を出す
+    const { element: restored } = await placeWidthTable({
+      width: hiddenWidth,
+      spec: { ...spec, state },
+    });
+    expect(restored.querySelector(".mdmark-notice"), name).toBeNull();
+    expect(visibleColumnKeys(restored), name).not.toContain("owner");
+    await show(restored);
+    expect(visibleColumnKeys(restored), name).toContain("owner");
+    expectSameWidth({
+      actual: widthOf({ element: restored, key: "owner" }),
+      expected: widened,
+      label: `${name}・新しい要素`,
+    });
+  }
+});
+
+// 利用側のページが余白を幅に含めても、つまみで変えた列のみを広げ、保存した幅を同じ幅で描く（正常系（余白を幅に含める画面で列の幅を戻す））
+test("test_normal_when_column_width_restored_with_border_box", async () => {
+  // 準備
+  vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
+  const style = document.createElement("style");
+  style.textContent = "* { box-sizing: border-box }";
+  document.head.append(style);
+  placed.push(style);
+  const tables = [
+    {
+      name: "4 列",
+      columnsOf: (title: Partial<MdmarkTableColumn>) => widthColumns({ title }),
+      rows: shortRows(),
+      others: ["state", "owner", "updated"],
+    },
+    {
+      name: "1 列",
+      columnsOf: (title: Partial<MdmarkTableColumn>) =>
+        widthColumns({ title }).slice(0, 1),
+      rows: titleRows(),
+      others: [],
+    },
+  ];
+  for (const { name, columnsOf, rows: data, others } of tables) {
+    const spec = {
+      columns: columnsOf({}),
+      rows: data,
+      features: { resize: {}, count: {} },
+    };
+    const { element, states } = await placeWidthTable({ width: 1000, spec });
+    const before = widthOf({ element, key: "title" });
+    const othersBefore = others.map((key) => widthOf({ element, key }));
+    // 実行
+    const widened = await dragWidth({ element, key: "title", dx: 120 });
+    // 検証: タイトルの列のみが広がる
+    expectSameWidth({ actual: widened, expected: before + 120, label: name });
+    others.forEach((...[key, index]) => {
+      expectSameWidth({
+        actual: widthOf({ element, key }),
+        expected: defined(othersBefore[index]),
+        label: `${name}・${key}`,
+      });
+    });
+    // 実行・検証: 最後の detail を別の要素に代入する
+    const { element: restored } = await placeWidthTable({
+      width: 1000,
+      spec: { ...spec, state: defined(states.at(-1)) },
+    });
+    expectSameWidth({
+      actual: widthOf({ element: restored, key: "title" }),
+      expected: widened,
+      label: name,
+    });
+    await expectWidthKeptOnColumns({
+      element: restored,
+      columnsOf,
+      expected: widened,
+      label: name,
+    });
+  }
+});
+
+// 広い画面で保存した幅を狭い画面で戻すと、上限に収めて描き、state は保存した幅のまま返却する（正常系（上限を超える列の幅を戻す））
+test("test_normal_when_restored_width_exceeds_limit", async () => {
+  // 準備
+  vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
+  const spec = {
+    columns: widthColumns(),
+    rows: shortRows(),
+    features: { resize: {} },
+  };
+  const { element: wide, states } = await placeWidthTable({ spec });
+  const widened = await dragWidth({
+    element: wide,
+    key: "title",
+    dx: 600 - widthOf({ element: wide, key: "title" }),
+  });
+  expectSameWidth({ actual: widened, expected: 600 });
+  const state = defined(states.at(-1));
+  // 実行: 狭い要素に代入する
+  const { element: narrow } = await placeWidthTable({
+    width: 390,
+    spec: { ...spec, state },
+  });
+  // 検証
+  const scroller = find({
+    type: HTMLElement,
+    root: narrow,
+    selector: ".mdmark-table-scroll",
+  });
+  expect(widthOf({ element: narrow, key: "title" })).toBeLessThanOrEqual(
+    scroller.clientWidth,
+  );
+  expect(narrow.state?.widths?.["title"]).toBe(state.widths?.["title"]);
+  // 実行・検証: 読み取った state を広い要素に代入する
+  const { element: restored } = await placeWidthTable({
+    spec: { ...spec, state: defined(narrow.state) },
+  });
+  expectSameWidth({
+    actual: widthOf({ element: restored, key: "title" }),
+    expected: widened,
+  });
+});
+
+/** 列の幅のつまみを持つ、正常系の列の定義と行のデータ */
+const resizableSpec = () => ({
+  columns: columns(),
+  rows: rows(),
+  features: features({ resize: {} }),
+});
+
+/** `widths` に記載した `em` を、要素の文字の大きさで px にする */
+const emToPx = ({ element, em }: { element: Element; em: number }): number =>
+  em * Number.parseFloat(getComputedStyle(element).fontSize);
+
+// widths の値が 0 の列を、幅の指定が無いものとして自動の幅で描く（正常系（幅が 0 の状態を戻す））
+test("test_normal_when_zero_width_state_restored", async () => {
+  // 準備・実行
+  const { element } = await placeWidthTable({
+    spec: { ...resizableSpec(), state: { widths: { owner: 0, title: 30 } } },
+  });
+  const { element: plain } = await placeWidthTable({ spec: resizableSpec() });
+  // 検証
+  expect(element.querySelector(".mdmark-notice")).toBeNull();
+  expect(shownColumnKeys(element)).toHaveLength(4);
+  expect(shownKeys(element)).toHaveLength(5);
+  expectSameWidth({
+    actual: widthOf({ element, key: "owner" }),
+    expected: widthOf({ element: plain, key: "owner" }),
+  });
+  expectSameWidth({
+    actual: widthOf({ element, key: "title" }),
+    expected: emToPx({ element, em: 30 }),
+  });
+  expect(element.state?.widths).toEqual({ title: 30 });
+});
+
+// 0 以上の有限の数でない widths の値は、表を描かずに通知ブロックを出す（異常系（読み込めない列の幅））
+test("test_error_when_state_widths_invalid", async () => {
+  for (const owner of [-1, Number.NaN, Number.POSITIVE_INFINITY, "10"]) {
+    await expectInvalidSpec({
+      element: await placeTable(),
+      spec: { ...resizableSpec(), state: { widths: { owner } } },
+      name: "state.widths.owner",
+    });
+  }
+});
+
+// 幅の指定を解除した列と resize の機能が無い表では、保存した幅を適用せず、state の widths にも含めない（正常系（戻した列の幅を解除する））
+test("test_normal_when_restored_width_reset", async () => {
+  // 準備
+  const state = { widths: { title: 30 } };
+  const { element, states } = await placeWidthTable({
+    spec: { ...resizableSpec(), state },
+  });
+  const { element: plain } = await placeWidthTable({ spec: resizableSpec() });
+  const automatic = widthOf({ element: plain, key: "title" });
+  const restored = emToPx({ element, em: 30 });
+  expect(Math.abs(automatic - restored)).toBeGreaterThan(1);
+  const expectAutomatic = (label: string): void => {
+    expectSameWidth({
+      actual: widthOf({ element, key: "title" }),
+      expected: automatic,
+      label,
+    });
+    expect(element.state?.widths, label).toEqual({});
+  };
+  expectSameWidth({
+    actual: widthOf({ element, key: "title" }),
+    expected: restored,
+  });
+  // 実行・検証: つまみをダブルクリックする
+  gripOf({ element, key: "title" }).dispatchEvent(
+    new MouseEvent("dblclick", { bubbles: true, cancelable: true }),
+  );
+  await nextFrames();
+  expect(states.map(({ widths }) => widths)).toEqual([{}]);
+  expectAutomatic("解除の後");
+  // 実行・検証: 同じ内容の columns を代入し直す
+  await assignWidths({ element, spec: { columns: columns() } });
+  expectAutomatic("columns の代入の後");
+  // 実行・検証: 幅を持つ state と、widths が空の state を順に代入する
+  await assignWidths({ element, spec: { state } });
+  expectSameWidth({
+    actual: widthOf({ element, key: "title" }),
+    expected: restored,
+  });
+  await assignWidths({ element, spec: { state: { widths: {} } } });
+  expectAutomatic("widths が空の state の代入の後");
+  // 実行・検証: resize の機能が無い表
+  const { element: fixed } = await placeWidthTable({
+    spec: {
+      ...resizableSpec(),
+      features: features({ resize: { enabled: false } }),
+    },
+  });
+  const before = widthOf({ element: fixed, key: "title" });
+  await assignWidths({ element: fixed, spec: { state } });
+  expectSameWidth({
+    actual: widthOf({ element: fixed, key: "title" }),
+    expected: before,
+  });
+  expect(fixed.state?.widths).toEqual({});
+});
