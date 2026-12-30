@@ -13444,8 +13444,12 @@
   .mdmark-diagram[data-diagram="map"] .map-faded > .mdmark-node-outline {
     stroke-dasharray: 5 4;
   }
-  /* 名前を図に描かない形状: 名前はツールチップに出し、押せる範囲を 24px 四方以上にする */
-  .mdmark-diagram[data-diagram="map"] .mdmark-diagram-node.is-unnamed {
+  /* 名前を図に描かない形状: 名前はツールチップに出し、押せる範囲を 24px 四方以上にして、線の押せる範囲より前面に重ねる */
+  .mdmark-diagram[data-diagram="map"]
+    .mdmark-diagram-stage
+    > .mdmark-diagram-node.map-kinded.has-outline.is-unnamed {
+    z-index: 1;
+    padding: 0;
     & :is(.mdmark-diagram-node-name, .mdmark-diagram-node-kind) {
       display: none;
     }
