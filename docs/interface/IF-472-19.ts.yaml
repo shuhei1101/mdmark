@@ -9,7 +9,8 @@ flows:
     summary: 外部の URL を既定のブラウザで開く
     setup:
       - name: リンクを持つ文書のプレビュー
-        description: '`https://example.com/`・同じフォルダの `other.md`・同じ文書の見出しへの `#` のリンク（見出しは画面の外）を持つ `guide.md` のプレビューを開いた状態'
+        description: '外部・同じフォルダの文書・同じ文書の見出しへのリンクを持つ `guide.md` のプレビュー'
+        notes: 指す見出しは画面の外にある
       - name: Mock
         description: '`env.openExternal` を、指定された URL を記録する代役に差し替える'
     flow: |-
@@ -111,7 +112,8 @@ flows:
     summary: 右側の目次の項目を押すと、囲む閉じたセクションと見出し自身の閉じたセクションを開いて見出しへ移り、拡張機能へは送信しない
     setup:
       - name: 閉じたセクションを持つ文書のプレビュー
-        description: '`## 導入` を閉じた状態で描き、その中に閉じた状態の `### 注意` と段落を持つ `guide.md` のプレビューを開いた状態。右側の目次は既定の出し方'
+        description: '`## 導入` を閉じた状態で描き、その中に閉じた状態の `### 注意` と段落を持つ `guide.md` のプレビューを開いた状態'
+        notes: 右側の目次は既定の出し方
       - name: Mock
         description: 正常系（外部の URL）と同じ。拡張機能が受けたメッセージを記録する
     flow: |-
@@ -134,7 +136,8 @@ flows:
     summary: map の図のノードのリンクを、本文のリンクと同じ種類ごとの先で開く
     setup:
       - name: ノードのリンクを持つ文書のプレビュー
-        description: 同じフォルダの `other.md` と `https://aka.ms/mdmark` を `click` の行で指すノードの map の構成図を持つ Markdown のプレビューを開いた状態
+        description: 文書と外部の URL を `click` で指すノードの、map の構成図のプレビューを開いた状態
+        notes: リンク先は同じフォルダの `other.md` と `https://aka.ms/mdmark`
       - name: Mock
         description: 正常系（外部の URL）と同じ
     flow: |-
@@ -156,11 +159,15 @@ flows:
     expected:
       - '`other.md` を指すノードを押すと、`other.md` がエディタで開き、プレビューが `other.md` を描く'
       - '`https://aka.ms/mdmark` を指すノードを押すと、`env.openExternal` の代役にその URL が 1 回だけ渡る'
-      - '`https://aka.ms/mdmark` を指すノードを押してもプレビューの文書が変わらない。`https://aka.ms/mdmark` を指すノードの種類の行の上で押したまま 100px 動かして離したときは（ノードが動く）、`openLink` が送信されず、`env.openExternal` の代役が呼ばれない'
+      - '`https://aka.ms/mdmark` を指すノードを押してもプレビューの文書が変わらない'
+      - '`https://aka.ms/mdmark` を指すノードの種類の行の上で押したまま 100px 動かして離したときは（ノードが動く）、`openLink` が送信されず、`env.openExternal` の代役が呼ばれない'
     test: test_normal_when_map_node_link
 lead: プレビューで押したリンクを、外部の URL は既定のブラウザ、Markdown へのリンクは VS Code のエディタ、`#` で始まるリンクはプレビューの中で開く。
 idempotent: true
-side_effects: 既定のブラウザか VS Code のエディタでリンク先を開く。外部の URL では、プレビューの文書とスクロールの位置は変えない（`#` のリンクはプレビューの中で移る）。Markdown へのリンクで開いたエディタはアクティブになり、プレビューがその文書へ追従する（プレビューを再描画する.ts の制約「アクティブなエディタへの追従」）
+side_effects: |-
+  - 既定のブラウザか VS Code のエディタでリンク先を開く
+  - 外部の URL では、プレビューの文書とスクロールの位置は変えない（`#` のリンクはプレビューの中で移る）
+  - Markdown へのリンクで開いたエディタはアクティブになり、プレビューがその文書へ追従する（プレビューを再描画する.ts の制約「アクティブなエディタへの追従」）
 callers:
   - SC-472-31#
 request:
@@ -173,15 +180,21 @@ exceptions:
   - name: なし（正常終了）
     condition: リンクの種類ごとに決めた先で開く
   - name: なし（開けないリンク）
-    condition: '`http:`・`https:`・`mailto:` 以外のスキームか、相対パスの先にファイルが無い'
-    notes: 何もしない。スキームは mdmark の sanitize が `http`・`https`・`mailto` と相対 URL だけを残すため、ほかのスキームは届かない
+    condition: |-
+      - `http:`・`https:`・`mailto:` 以外のスキームか、相対パスの先にファイルが無い
+      - 何もしない。スキームは mdmark の sanitize が `http`・`https`・`mailto` と相対 URL だけを残すため、ほかのスキームは届かない
 constraints:
   - item: リンクの見分け方
     constraint: |-
-      Webview は本文の `a`（map の図のノードの `a.mdmark-diagram-node-link` を含む。ノードを動かした後の `click` は mdmark が `window` のキャプチャで止めるため、`document` まで届かず送信しない）の `click` を `document` のキャプチャで受け、`preventDefault` と `stopPropagation` を呼んで `openLink` を送信する（VS Code の Webview の外枠は `window` の `click` でリンクを開くため、伝えると 2 回開く）。
+      Webview は本文の `a`（map の図のノードの `a.mdmark-diagram-node-link` を含む。
+      ノードを動かした後の `click` は mdmark が `window` のキャプチャで止めるため、`document` まで届かず送信しない）の `click` を `document` のキャプチャで受け、
+      `preventDefault` と `stopPropagation` を呼んで `openLink` を送信する（VS Code の Webview の外枠は `window` の `click` でリンクを開くため、
+      伝えると 2 回開く）。
       `#` で始まるリンクだけは送信せず、Webview の中でその `id` の要素へ `scrollIntoView` する。
-      右側の目次（`.mdmark-side-toc`）の中のリンクはキャプチャでは止めずに右側の目次へ届け（閉じたセクションを開いて移り、狭い幅ではパネルを隠す）、`document` のバブリングで `preventDefault` と `stopPropagation` を呼ぶ。
-      拡張機能は `http:`・`https:`・`mailto:` を `env.openExternal` で開き、相対パスは Markdown のフォルダから解決して、`.md` は `window.showTextDocument`、それ以外のファイルは `vscode.open` で開く。
+      右側の目次（`.mdmark-side-toc`）の中のリンクはキャプチャでは止めずに右側の目次へ届け（閉じたセクションを開いて移り、狭い幅ではパネルを隠す）、
+      `document` のバブリングで `preventDefault` と `stopPropagation` を呼ぶ。
+      拡張機能は `http:`・`https:`・`mailto:` を `env.openExternal` で開き、相対パスは Markdown のフォルダから解決して、
+      `.md` は `window.showTextDocument`、それ以外のファイルは `vscode.open` で開く。
       相対パスの `#` 以降は使用しない
   - item: 開く列
     constraint: Markdown へのリンクは、元の Markdown のエディタと同じ列に開く。プレビューは閉じない

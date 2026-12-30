@@ -35,14 +35,12 @@ states:
       - name: html
         value: とても長い強調の文字で行の幅を超えて次の行へ折り返すときの見え方を確認する
   - name: Dark
-    description: 暗い配色
+    description: 暗い配色。ストーリーは暗い配色で描く
     args:
       - name: html
         value: 決め手
       - name: color
         value: yellow
-    notes:
-      定義: ストーリーは暗い配色で描く
 css_properties:
   - name: --mdmark-highlight-bg
     syntax: <color>
@@ -57,7 +55,10 @@ refs:
     type: references
     when: インターフェース定義『文書をHTML文字列にする』の制約「蛍光ペン」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`<mark class="mdmark-highlight" data-color="{color}">{html}</mark>`（`color` が無いときは `data-color` を付けない）。コメントの `mark.mdmark-comment-mark` とは class で分ける。モックは `docs/mock/components/highlighter/`'
+  HTML: |-
+    - `<mark class="mdmark-highlight" data-color="{color}">{html}</mark>`（`color` が無いときは `data-color` を付けない）
+    - コメントの `mark.mdmark-comment-mark` とは class で分ける
+    - モックは `docs/mock/components/highlighter/`
 tags:
   - name: topic:蛍光ペン
     main: true

@@ -96,6 +96,9 @@ export default defineConfig([
       "import-x": importX,
     },
     rules: {
+      // 呼び出し元が引数を決める関数（`sort`・`reduce` など）は、除外せずに残余引数で受けて分割代入する
+      // 要素を探して返却する関数は、型引数では実際の要素を確認できないため、要素のコンストラクターを受けて `instanceof` で絞る
+      // 認知的複雑度と深さは規則の既定、引数は 1 つのオブジェクトで受けるため 1 にする
       complexity: ["error", 10],
       "max-depth": ["error", 4],
       "max-params": ["error", 1],
@@ -125,10 +128,12 @@ export default defineConfig([
     },
     rules: {
       "@typescript-eslint/switch-exhaustiveness-check": "error",
+      // キーを除いたオブジェクトを残余で作る書き方と、型の述語だけに使用する引数を認める
       "@typescript-eslint/no-unused-vars": [
         "error",
         { ignoreRestSiblings: true, argsIgnorePattern: "^_" },
       ],
+      // Standard Schema の仕様の型の複製（型だけの declare namespace）を認める
       "@typescript-eslint/no-namespace": ["error", { allowDeclarations: true }],
       "@typescript-eslint/consistent-type-assertions": [
         "error",
@@ -137,7 +142,7 @@ export default defineConfig([
     },
   },
   {
-    // mod の `$` を受け取る関数は、`claude plugin validate` が最上位の `function` 宣言と先頭の引数の `$` だけを認める（MOD-472-351・LIB-472-1）
+    // mod の `$` を受け取る関数は、`claude plugin validate` が最上位の `function` 宣言と先頭の引数の `$` だけを認める
     basePath: REPO_ROOT,
     files: ["src/mdmark-style/**/*.ts"],
     rules: {

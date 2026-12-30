@@ -7,7 +7,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、設定を指定して文書を描く HTML
       - name: 5 種の注意書きを持つ Markdown
-        description: '`> [!NOTE]`・`> [!TIP]`・`> [!IMPORTANT]`・`> [!WARNING]`・`> [!CAUTION]` の引用を 1 つずつ持ち、それぞれの 2 行目に本文の段落を持つ文書'
+        description: '5 種類の注意書きを 1 つずつ持つ文書。どれも 2 行目に本文を持つ'
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える
     flow: |-
@@ -206,8 +206,8 @@ scenarios:
         description: '`features.comments` を `true` にした設定と、コメントの読み込みと保存の関数を指定して文書を描く HTML。ほかは正常シナリオと同じ'
         notes: 画面と描く先の要素の幅は 390px
       - name: 折り返すタイトルを持つ注意書きの Markdown
-        description: 390px の幅で 2 行以上に折り返す同じタイトルを持つ、`[!NOTE]` と `[!NOTE]-` の注意書きを、装飾なし・太字・リンク・インラインコードで並べた文書
-        notes: 装飾は、タイトルの先頭・途中・末尾の 5 文字に 1 つずつ付ける
+        description: 2 行以上に折り返す同じタイトルを、開いた注意書きと折り畳みに持つ文書
+        notes: 装飾なし・太字・リンク・コードの 4 通り。装飾は、先頭・途中・末尾の 5 文字に付ける
       - name: コメントの読み込みと保存の関数
         description: 読み込みで、装飾なしのタイトルの先頭・途中・末尾の 5 文字に付いたコメントを返却する手元の関数
       - name: Mock
@@ -236,7 +236,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: '`features.comments` を `true` にした設定と、コメントの読み込みと保存の関数を指定して文書を描く HTML。ほかは正常シナリオと同じ'
       - name: リンクと脚注を持つタイトルの Markdown
-        description: '`## 変更履歴` と段落、1 行目が `> [!WARNING]- 設定の [変更履歴](#変更履歴) と確認の手順[^1]` で本文の段落を持つ引用、脚注の定義を持つ文書'
+        description: '折り畳みの注意書きのタイトルに、見出しへのリンクと脚注の参照を持つ文書'
       - name: コメントの読み込みと保存の関数
         description: 読み込みで、タイトルの `確認` に付いたコメントを返却する手元の関数
       - name: Mock
@@ -273,7 +273,7 @@ scenarios:
         description: '`features.comments` を `true` にした設定と、コメントの読み込みと保存の関数を指定して文書を描く HTML。ほかは正常シナリオと同じ'
         notes: 選べる全てのテーマを、明るい配色と暗い配色で 1 回ずつ描く
       - name: 5 種のタイトルを持つ注意書きの Markdown
-        description: '`NOTE`・`TIP`・`IMPORTANT`・`WARNING`・`CAUTION` の注意書きを、種類ごとに違う文字のタイトル付きで、折りたたまないものと折りたたむもので並べた文書'
+        description: '5 種類の注意書きを、異なるタイトルで、開いたものと折り畳みで並べた文書'
       - name: コメントの読み込みと保存の関数
         description: 読み込みで、全てのタイトルの途中の文字に付いたコメントを返却する手元の関数
       - name: Mock
@@ -296,7 +296,7 @@ scenarios:
       - 全てのテーマの明るい配色と暗い配色で、マーカーの中の文字と背景のコントラスト比が 4.5 以上
       - axe が `color-contrast` を検出しない
     test: test_normal_when_comment_in_every_kind_title
-lead: 文書の作成者が GitHub と同じ `> [!NOTE]` などの引用で注意書きを記載すると、mdmark が種類ごとのタイトル・色・アイコンを持つ枠に描く。種類の後ろの文字はタイトルにし、末尾に `-` を付けた注意書きは閉じた、`+` を付けた注意書きは開いた折り畳みにする。注意書きは入れ子にできる。
+lead: GitHub と同じ `> [!NOTE]` などの引用を、種類ごとの枠に描く。末尾の `-`・`+` で折り畳みにし、入れ子にもできる
 primary_actor: 文書の作成者
 stakeholders:
   - name: 読者

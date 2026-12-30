@@ -3,13 +3,17 @@ visibility: internal
 title: "プレビューを再描画する"
 entry:
   kind: trigger
-  value: Markdown の変更（`workspace.onDidChangeTextDocument`）・保存（`workspace.onDidSaveTextDocument`）・アクティブなエディタの変更（`window.onDidChangeActiveTextEditor`）・設定ファイルの作成・変更・削除（`workspace.createFileSystemWatcher`）・設定 `mdmark.*` の変更・Webview の `ready`
+  value: |-
+    Markdown の変更（`workspace.onDidChangeTextDocument`）・保存（`workspace.onDidSaveTextDocument`）・
+    アクティブなエディタの変更（`window.onDidChangeActiveTextEditor`）・設定ファイルの作成・変更・削除（`workspace.createFileSystemWatcher`）・
+    設定 `mdmark.*` の変更・Webview の `ready`
 flows:
   - name: 正常系
     summary: 打つたびに待ち、最後の全文だけを送信する
     setup:
       - name: プレビューを開いたワークスペース
-        description: プレビューを開く.ts の正常系の後。`mdmark.preview.liveUpdate` は既定の `true`、`mdmark.preview.updateDelayMs` は既定の 300
+        description: プレビューを開く.ts の正常系の後
+        notes: '`mdmark.preview.liveUpdate` は既定の `true`、`mdmark.preview.updateDelayMs` は既定の 300'
       - name: Mock
         description: プレビューを開く.ts の正常系と同じ。Webview へ送信したメッセージを時刻つきで記録する
     flow: |-
@@ -88,7 +92,8 @@ flows:
     summary: 設定ファイルの `labels` を `config` に入れ、操作できる部品の今の値をコピーするボタンを設定の文言で再描画する
     setup:
       - name: プレビューを開いたワークスペース
-        description: 正常系と同じ。`mdmark.config.yaml` は `labels` を持たず、`guide.md` は `<!-- param -->` のマーカーで操作できる部品の定義を 1 つ持つ
+        description: 正常系と同じ。`guide.md` は操作できる部品の定義を 1 つ持つ
+        notes: '`mdmark.config.yaml` は `labels` を持たない'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -140,8 +145,8 @@ flows:
     summary: 背面の間は送信せず、`ready` を受けて最後の全文を送信し、再作成した Webview を背面に回す前の位置へ戻す
     setup:
       - name: プレビューを開いたワークスペース
-        description: 見出しを多く持つ長い Markdown を左の列のエディタで開き、右の列にプレビューを開いた状態。プレビューを、見えている範囲の先頭が見出し A の途中に該当する（見出し A の上端が先頭より上に出る）までスクロールし、見出し A の見えている範囲の先頭からの位置を記録してから、右の列で別の Markdown を開いてプレビューのパネルをその後ろに回す。エディタは左の列に見えたまま
-        notes: 書き換える見出し B は、エディタの見えている範囲にある見出し A より下の見出し。エディタのスクロールを動かさずに書き換える
+        description: 長い文書のプレビューを見出し A の途中までスクロールし、別の文書のパネルの後ろに回した状態
+        notes: 見出し A の位置を記録する。書き換える見出し B は、エディタに見えている、A より下の見出し
       - name: Mock
         description: 正常系と同じ。Webview から届いたメッセージも記録する
     flow: |-
@@ -170,7 +175,8 @@ flows:
     summary: 設定ファイルからの相対パスの libraries を Webview で読み込める URL にして指定する
     setup:
       - name: 自作の図のワークスペース
-        description: '`config/mdmark.config.yaml` に `libraries: { my-lib: ./libs/my-lib.js }`、`config/libs/my-lib.js` はマーカーの場所に `data-drawn` を付ける `draw` を持つ。`mdmark.configPath` は `config/mdmark.config.yaml`。`docs/guide.md` は `<!-- my-lib -->` を持つ'
+        description: '`config/` の設定が手元の自作の図を指し、`docs/guide.md` がそのマーカーを持つワークスペース'
+        notes: '`mdmark.configPath` で設定を指定する。`draw` はマーカーの場所に `data-drawn` を付ける'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -249,9 +255,11 @@ flows:
     summary: 開いたまま設定ファイルにまだ CSP に無い origin の `libraries` を追加して保存すると、HTML をもう一度入れてそのモジュールを読み込む
     setup:
       - name: 見本のワークスペース
-        description: '`<!-- my-chart: {"label": "a"} -->` のマーカーを持つ `guide.md` と、`libraries` を持たない `mdmark.config.yaml` を配置したフォルダ。プレビューを開いて `rendered` を受けてある'
+        description: '`my-chart` のマーカーを持つ文書と、`libraries` を持たない設定のフォルダ'
+        notes: プレビューを開き、`rendered` を受信済みにする
       - name: Mock
-        description: 配布物と registry の代役の配信とは別の origin（別のポート）で、`draw` がマーカーの場所に `data-drawn` を付けるモジュール `my-chart.js` を配る手元のサーバー
+        description: 別の origin で、自作の図のモジュール `my-chart.js` を配る手元のサーバー
+        notes: '`draw` はマーカーの場所に `data-drawn` を付ける'
     flow: |-
       <!-- map -->
 
@@ -277,11 +285,11 @@ flows:
       - '`rendered` を受けた後、マーカーの場所が `data-mdmark-drawn` を持ち、通知ブロックが無い'
     test: test_normal_when_library_origin_added
   - name: 正常系（テーマの設定を変える）
-    summary: '`mdmark.colorTheme` を変えると、設定ファイルの `colorTheme` を上書きした config で再描画し、空に戻すと設定ファイルのテーマで描く'
+    summary: '`mdmark.colorTheme` を変えるとそのテーマで再描画し、空に戻すと設定ファイルのテーマで描く'
     setup:
       - name: プレビューを開いたワークスペース
-        description: '正常系と同じ。`mdmark.config.yaml` に `colorTheme: theme-paper` を記載し、`mdmark.colorTheme` は空'
-        notes: '`mdmark.preview.theme` は `light`'
+        description: '正常系と同じ。`mdmark.config.yaml` に `colorTheme: theme-paper` を記載する'
+        notes: '`mdmark.colorTheme` は空、`mdmark.preview.theme` は `light`'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -303,7 +311,9 @@ flows:
 
       <!-- /map -->
     expected:
-      - '`mdmark.colorTheme` を `theme-slate` にした後の `render` の `config.colorTheme` と Webview の文書の `data-mdmark-color-theme` が `theme-slate`（背景色の計算値はライブラリ本体の『文書を描く』の結合テストが確認する）'
+      - |-
+        `mdmark.colorTheme` を `theme-slate` にした後の `render` の `config.colorTheme` と Webview の文書の `data-mdmark-color-theme` が
+        `theme-slate`（背景色の計算値はライブラリ本体の『文書を描く』の結合テストが確認する）
       - 空に戻した後の `render` の `config.colorTheme` と Webview の文書の `data-mdmark-color-theme` が `theme-paper`
       - 設定ファイルの中身が変わっていない
     test: test_normal_when_color_theme_changed
@@ -311,7 +321,8 @@ flows:
     summary: 差分ビューの変更後の側を書き換えると、待ってから変更前と変更後の全文で同じパネルを再描画する
     setup:
       - name: 差分のプレビュー
-        description: プレビューを開く.ts の正常系（差分ビューから開く）の後。`mdmark.preview.liveUpdate` は既定の `true`、`mdmark.preview.updateDelayMs` は既定の 300
+        description: プレビューを開く.ts の正常系（差分ビューから開く）の後
+        notes: '`mdmark.preview.liveUpdate` は既定の `true`、`mdmark.preview.updateDelayMs` は既定の 300'
       - name: Mock
         description: プレビューを開く.ts の正常系（差分ビューから開く）と同じ。Webview へ送信したメッセージを時刻つきで記録する
     flow: |-
@@ -344,7 +355,8 @@ flows:
     summary: 差分のパネルも、再作成した Webview を背面に回す前の位置へ戻す
     setup:
       - name: 差分のプレビューを開いたワークスペース
-        description: 見出しを多く持つ長い Markdown で、プレビューを開く.ts の正常系（差分ビューから開く）の後。差分のプレビューを、見えている範囲の先頭が見出し A の途中に該当する（見出し A の上端が先頭より上に出る）までスクロールし、見出し A の見えている範囲の先頭からの位置を記録してから、同じ列で別の Markdown を開いて差分のパネルをその後ろに回す
+        description: 差分のプレビューを見出し A の途中までスクロールし、別の文書のパネルの後ろに回した状態
+        notes: 差分ビューから開いた長い文書。見出し A の、表示範囲の先頭からの位置を記録する
       - name: Mock
         description: プレビューを開く.ts の正常系（差分ビューから開く）と同じ。Webview から届いたメッセージも記録する
     flow: |-
@@ -435,7 +447,8 @@ flows:
     summary: 設定ファイルの `map` を `config` に入れ、map の図を設定の種類と線で再描画する
     setup:
       - name: プレビューを開いたワークスペース
-        description: 正常系と同じ。`mdmark.config.yaml` は `map` を持たず、`guide.md` は `:::store` のノードと `-.->` の線を持つ map の範囲を 1 つ持つ
+        description: 正常系と同じ。`guide.md` は map の範囲を 1 つ持ち、設定は `map` を持たない
+        notes: 範囲は `:::store` のノードと `-.->` の線を持つ
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -460,11 +473,11 @@ flows:
       - '`map.kinds.store.shape` を知らない値 `hexagon` にして保存すると、`render` の `config.map` にその値のまま入り、`configError` が送信されず、ノードが角の丸い四角で描かれる'
     test: test_normal_when_map_configured
   - name: 正常系（アクティブなエディタを切り替える）
-    summary: アクティブなエディタを別の Markdown に替えると、その文書のフォルダを `<base>` にした HTML をもう一度入れて、その文書と設定で描き、エディタの見えている行へ合わせる
+    summary: 別の Markdown のエディタへ替えると、その文書と設定で描き、見えている行へ合わせる
     setup:
       - name: 2 つの Markdown のワークスペース
-        description: '見出しで区切った 10 のセクションを持つ長い `a.md` と、`docs/` に配置した、見出しで区切った 10 のセクションと注意書きと相対パスの画像 `images/b.png` を持つ長い `b.md` と、`docs/images/b.png` のフォルダ。`docs/mdmark.config.yaml` に `features.callout: false` を記載する。左の列のエディタのタブで `a.md` と `b.md` を開き、`a.md` を表にして右の列にプレビューを開いた状態'
-        notes: '`b.md` のエディタは 5 番目のセクションの見出しの行を見えている先頭にしておく'
+        description: '長い `a.md` と、注意書き・画像を持つ別のフォルダの長い `b.md` を開き、`a.md` のプレビューを出した状態'
+        notes: '`docs/` の設定は `features.callout: false`。`b.md` のエディタは 5 番目のセクションを先頭にする'
       - name: Mock
         description: プレビューを開く.ts の正常系と同じ。拡張機能と Webview の間のメッセージを記録する
     flow: |-
@@ -568,7 +581,8 @@ flows:
     summary: パネルが背面の間にアクティブなエディタを替えると、表に戻したときに替えた文書を描き、替えた先のエディタの行へ合わせる
     setup:
       - name: 2 つの Markdown のワークスペース
-        description: 正常系（アクティブなエディタを切り替える）と同じ。プレビューを `a.md` の 3 番目のセクションまでスクロールしてから、右の列で `notes.txt` を開いてパネルを背面に回す
+        description: 正常系（アクティブなエディタを切り替える）と同じ
+        notes: プレビューを `a.md` の 3 番目のセクションまでスクロールしてから、右の列で `notes.txt` を開いてパネルを背面に回す
       - name: Mock
         description: 正常系（アクティブなエディタを切り替える）と同じ
     flow: |-
@@ -599,8 +613,8 @@ flows:
     summary: アクティブなエディタを同じフォルダの別の Markdown に替えると、HTML を入れずに `render` だけで描き、エディタの見えている行へ合わせる
     setup:
       - name: 同じフォルダの 2 つの Markdown のワークスペース
-        description: 見出しで区切った 10 のセクションを持つ長い `a.md` と `c.md` を同じフォルダに配置したワークスペース。左の列のエディタのタブで `a.md` と `c.md` を開き、`a.md` を表にして右の列にプレビューを開いた状態
-        notes: '`c.md` のエディタは 5 番目のセクションの見出しの行を見えている先頭にしておく'
+        description: 同じフォルダの長い `a.md` と `c.md` をタブで開き、`a.md` のプレビューを出した状態
+        notes: '`c.md` のエディタは、5 番目のセクションの見出しを先頭にする'
       - name: Mock
         description: 正常系（アクティブなエディタを切り替える）と同じ
     flow: |-
@@ -630,7 +644,8 @@ flows:
     summary: Markdown の `uri` を文書のキーにして描き、別の Markdown へ切り替えて戻ると、読者が変えた部品の状態で描く
     setup:
       - name: 同じフォルダの 2 つの Markdown のワークスペース
-        description: '見出し `## 導入` の直後に `<!-- section: {"open": false} -->` を持ち、グループ `lib` を持つ map の構成図を持つ `a.md` と、同じ見出し・マーカーと同じグループの ID の map の構成図を持つ `b.md` を同じフォルダに配置し、左の列のエディタのタブで両方を開き、`a.md` を表にして右の列にプレビューを開いた状態'
+        description: '閉じたセクションとグループ `lib` の構成図を持つ `a.md`・`b.md` を開いた状態'
+        notes: 2 つの見出しとグループの ID は同じ。`a.md` のプレビューを右の列に出す
       - name: Mock
         description: 正常系（同じフォルダの Markdown へ切り替える）と同じ
     flow: |-
@@ -661,10 +676,11 @@ flows:
         type: references
         when: フロー「正常系（別の Markdown へ切り替えて戻る）」を変えるときに、シナリオ『VSCodeでプレビューを開く』の「正常シナリオ（別の Markdown へ切り替えて戻る）」の手順と期待値に一致するかを確認する。
   - name: 異常系（描く Markdown を替えられない）
-    summary: アクティブなエディタの Markdown へ替える処理が失敗すると、拡張機能のログに文書のパスと理由を出力し、同じ Markdown へ戻ったときも替える処理をやり直す
+    summary: 文書を替える処理が失敗するとログに出力し、同じ文書へ戻ったときにやり直す
     setup:
       - name: 2 つのフォルダを持つワークスペース
-        description: 別のフォルダにある `a.md` と `docs/b.md`、Markdown でない `notes.txt` を左の列のエディタで開き、`a.md` のプレビューを右の列に開いて `rendered` を受けた状態
+        description: 別のフォルダの `a.md`・`docs/b.md` と `notes.txt` を開き、`a.md` のプレビューを出した状態
+        notes: '`rendered` を受信済みにする'
       - name: Mock
         description: 正常系と同じ。1 回目に `b.md` へ替える間のみ、Webview の `html` への代入で例外を投げる
         notes: 例外のメッセージは `HTML を入れられない`
@@ -695,8 +711,12 @@ flows:
       <!-- /map -->
     expected:
       - 拡張機能のログに、`描く Markdown を替えられない`・`b.md` のパス・`HTML を入れられない` を持つ `error` の行が 1 行ある
-      - 失敗した後と `notes.txt` へ移った後のパネルのタイトルが `プレビュー b.md` で、Webview の HTML の `<base>` は `a.md` のフォルダのまま、`uri` が `b.md` の `render` は 0 回
-      - '`b.md` のタブへ戻ると、Webview の HTML の `<base>` が `docs/` になり、新しい HTML から `ready` が届いて `uri` が `b.md` の `render` が送信され、Webview に `b.md` の見出しがある'
+      - |-
+        失敗した後と `notes.txt` へ移った後のパネルのタイトルが `プレビュー b.md` で、Webview の HTML の `<base>` は `a.md` のフォルダのまま、
+        `uri` が `b.md` の `render` は 0 回
+      - |-
+        `b.md` のタブへ戻ると、Webview の HTML の `<base>` が `docs/` になり、新しい HTML から `ready` が届いて `uri` が `b.md` の `render` が送信され、
+        Webview に `b.md` の見出しがある
       - 続けて `a.md` のタブを選ぶと、`uri` が `a.md` の `render` が送信される
     test: test_error_when_switch_fails
   - name: 異常系（render を送信できない）
@@ -730,10 +750,11 @@ flows:
       - 2 回目の書き換えの後、Webview の見出しが 2 回目に記載した文字
     test: test_error_when_render_fails
   - name: 異常系（切り替えた Markdown の render を送信できない）
-    summary: 同じフォルダの Markdown へ替えた直後の `render` の送信が失敗すると、同じ Markdown へ戻ったときに HTML をもう一度入れてやり直す
+    summary: 文書を替えた直後の送信が失敗すると、同じ文書へ戻ったときに HTML を入れ直す
     setup:
       - name: 同じフォルダの Markdown を開いたワークスペース
-        description: 同じフォルダにある `a.md` と `c.md`、Markdown でない `notes.txt` を左の列のエディタで開き、`a.md` のプレビューを右の列に開いて `rendered` を受けた状態
+        description: 同じフォルダの `a.md`・`c.md` と `notes.txt` を開き、`a.md` のプレビューを出した状態
+        notes: '`rendered` を受信済みにする'
       - name: Mock
         description: 正常系と同じ。`c.md` の 1 回目の `render` のみ、Webview への `postMessage` を失敗させる
         notes: 例外のメッセージは `メッセージを送信できない`
@@ -764,7 +785,10 @@ flows:
     test: test_error_when_switch_render_fails
 lead: 開いているプレビューを、Markdown と設定ファイルの最後の内容で再描画する。
 idempotent: true
-side_effects: Webview へ `render`・`configError`・`configOk`・`scrollToLine` を送信する。差分でないパネルが描く Markdown をアクティブな Markdown のエディタの文書に替え、タブのタイトルを替える。Markdown と設定ファイルは書き換えない
+side_effects: |-
+  - Webview へ `render`・`configError`・`configOk`・`scrollToLine` を送信する
+  - 差分でないパネルが描く Markdown をアクティブな Markdown のエディタの文書に替え、タブのタイトルを替える
+  - Markdown と設定ファイルは書き換えない
 callers:
   - SC-472-77#
   - SC-472-31#scenarios[正常シナリオ（Markdown へのリンク）]
@@ -774,80 +798,156 @@ exceptions:
   - name: なし（正常終了）
     condition: 最後の全文と設定で再描画する
   - name: なし（設定ファイルを読み込めない）
-    condition: 重ねた設定ファイルのどれかが YAML として読み込めない・設定の構造に合わない
-    notes: 例外を投げず、前に使用した設定（無ければそのファイルを除いた残りの設定）で描いたまま、`configError` で読み込めないファイルと行かキーを通知する
+    condition: |-
+      - 重ねた設定ファイルのどれかが YAML として読み込めない・設定の構造に合わない
+      - 例外を投げず、前に使用した設定（無ければそのファイルを除いた残りの設定）で描いたまま、`configError` で読み込めないファイルと行かキーを通知する
   - name: なし（描く Markdown を替えられない）
-    condition: アクティブなエディタの Markdown へ替える処理が失敗した
-    notes: 例外を投げず、拡張機能のログに `error` で文書のパスと理由を出力する。パネルは開いたままで、タイトルは替える先の Markdown の名前、HTML は前の Markdown のフォルダのままになる。読み込みを許可するフォルダが前の Markdown と同じなら中身も前のままで、違えば VS Code が前の HTML を読み込み直し、`ready` を受けてその HTML に替える先の Markdown を描く（相対パスの画像は前の Markdown のフォルダから探す）。次にアクティブになったエディタが Markdown なら、同じ文書でも替える処理をやり直す
+    condition: |-
+      - アクティブなエディタの Markdown へ替える処理が失敗した
+      - 例外を投げず、拡張機能のログに `error` で文書のパスと理由を出力する。パネルは開いたままで、タイトルは替える先の Markdown の名前、HTML は前の Markdown のフォルダのままになる。
+        読み込みを許可するフォルダが前の Markdown と同じなら中身も前のままで、違えば VS Code が前の HTML を読み込み直し、
+        `ready` を受けてその HTML に替える先の Markdown を描く（相対パスの画像は前の Markdown のフォルダから探す）。次にアクティブになったエディタが Markdown なら、同じ文書でも替える処理をやり直す
   - name: なし（render を送信できない）
-    condition: '`render` を作るか送信する処理が失敗した（パネルが見えているのに Webview に届かなかったときを含む）'
-    notes: 例外を投げず、拡張機能のログに `error` で文書のパスと理由を出力する。Webview は前に描いた内容のままで、次の再描画のきっかけで送信する。取り込む文書を読み込めないことと、パネルを閉じたことによる失敗は含めない
+    condition: |-
+      - `render` を作るか送信する処理が失敗した（パネルが見えているのに Webview に届かなかったときを含む）
+      - 例外を投げず、拡張機能のログに `error` で文書のパスと理由を出力する。Webview は前に描いた内容のままで、次の再描画のきっかけで送信する。取り込む文書を読み込めないことと、パネルを閉じたことによる失敗は含めない
   - name: なし（切り替えた Markdown の render を送信できない）
-    condition: 描く Markdown を替えた後、最初の `rendered` を受ける前に `render` を作るか送信する処理が失敗した
-    notes: 例外の行「なし（render を送信できない）」と同じ扱いに加えて、失敗したことを保持し、同じ文書へ戻ったときも替える処理をやり直す
+    condition: |-
+      - 描く Markdown を替えた後、最初の `rendered` を受ける前に `render` を作るか送信する処理が失敗した
+      - 例外の行「なし（render を送信できない）」と同じ扱いに加えて、失敗したことを保持し、同じ文書へ戻ったときも替える処理をやり直す
 constraints:
   - item: 再描画するきっかけ
-    constraint: '`mdmark.preview.liveUpdate` が `true` のときは Markdown の変更から、`false` のときは Markdown の保存から再描画する。重ねた設定ファイル（ワークスペースの外の端末の設定を含む）・`theme` の CSS・`extensions` のファイル・前回 `aliases` を作るときに読み込んだ YAML のファイル（`paths` の glob に該当する新規のファイルは、設定を再読み込みするまで取得しない）の作成・変更・削除、前回送った `includes` のファイルの保存・削除、`mdmark.configPath`・`mdmark.preview.theme`・`mdmark.colorTheme` の変更でも再描画する。保存と設定ファイルは待たずに送信する'
+    constraint: |-
+      - `mdmark.preview.liveUpdate` が `true` のときは Markdown の変更から、`false` のときは Markdown の保存から再描画する
+      - 重ねた設定ファイル（ワークスペースの外の端末の設定を含む）・`theme` の CSS・`extensions` のファイル・
+        前回 `aliases` を作るときに読み込んだ YAML のファイル（`paths` の glob に該当する新規のファイルは、設定を再読み込みするまで取得しない）の作成・変更・削除、
+        前回送った `includes` のファイルの保存・削除、`mdmark.configPath`・`mdmark.preview.theme`・`mdmark.colorTheme` の変更でも再描画する
+      - 保存と設定ファイルは待たずに送信する
   - item: 再描画するまでの待ち
     constraint: Markdown の最後の変更から `mdmark.preview.updateDelayMs` 待って送信する。範囲の外の値は既定の値として扱う
     decided_by: NFR-472-1#requirements[再描画するまでの待ち]
   - item: 送信する中身
-    constraint: '`TextDocument.getText()` の全文（保存していない書き換えを含む）と、インターフェース定義『設定を重ねて読み込む』を `purpose: preview` で呼んで重ねた設定のうち `mount` の `config` が読み込むキー（`mdmark.colorTheme` が空でないときは `colorTheme` をその値で上書きする）、`mdmark.preview.theme`、インターフェース定義『プレビューを開く』の制約「取り込む文書」のとおり再描画するたびに再読み込みした `includes`、プレビューを開く.ts の制約「エイリアス」のとおり作った `aliases`（設定に `aliases` が無いときは持たない）。差分のパネルは、変更後の文書の全文を `markdown`、その時点の変更前の文書の全文を `previous` に入れる。それ以外のパネルは `previous` を送信しない。`render` を作るか送信する処理が失敗したときは、拡張機能のログに `error` で `render を送信できない`・文書のパス・理由を出力する'
+    constraint: |-
+      - `TextDocument.getText()` の全文（保存していない書き換えを含む）と、
+        インターフェース定義『設定を重ねて読み込む』を `purpose: preview` で呼んで重ねた設定のうち `mount` の `config` が読み込むキー（`mdmark.colorTheme` が空でないときは
+        `colorTheme` をその値で上書きする）、`mdmark.preview.theme`、インターフェース定義『プレビューを開く』の制約「取り込む文書」のとおり再描画するたびに再読み込みした `includes`、
+        プレビューを開く.ts の制約「エイリアス」のとおり作った `aliases`（設定に `aliases` が無いときは持たない）
+      - 差分のパネルは、変更後の文書の全文を `markdown`、その時点の変更前の文書の全文を `previous` に入れる
+      - それ以外のパネルは `previous` を送信しない
+      - `render` を作るか送信する処理が失敗したときは、拡張機能のログに `error` で `render を送信できない`・文書のパス・理由を出力する
   - item: 背面のパネル
     constraint: |-
       パネルが見えていない間は送信せず、最後の全文だけを持つ。
       Webview の `ready` を受けたら、その時点の全文と設定で `render` を送信する。
-      Webview は見えている先頭の元の行番号（スクロールを合わせる.ts の制約「プレビューから合わせる」と同じ内分で求め、整数に切り捨てない）を、スクロールの通知と `render` を描いた後に Webview の状態（`setState`）へ保存する。
-      再作成した Webview（HTML をもう一度入れたときを含む）は、起動したときに `getState` の行を読み込んでおき、最初の `render` を描いた後にその行を `scrollToLine` と同じ位置に配置してから保存する。
+      Webview は見えている先頭の元の行番号（スクロールを合わせる.ts の制約「プレビューから合わせる」と同じ内分で求め、整数に切り捨てない）を、
+      スクロールの通知と `render` を描いた後に Webview の状態（`setState`）へ保存する。
+      再作成した Webview（HTML をもう一度入れたときを含む）は、起動したときに `getState` の行を読み込んでおき、
+      最初の `render` を描いた後にその行を `scrollToLine` と同じ位置に配置してから保存する。
       その行へ戻すまでは、スクロールの通知でも `render` を描いた後でも保存しない。
       戻したスクロールでは `revealLine` を送信しない。
       保存した行が無いとき（開いた直後）は先頭から描く
-    notes: '背面の間の `postMessage` は届かない（[PoC: VS Code の Webview で jsDelivr の mdmark を描く](https://github.com/shuhei1101/mdmark/pull/70)）。`retainContextWhenHidden` は `false` のままで、背面に回ると Webview が再作成される。位置を元の行番号で持つのは、背面の間の書き換えで文書の高さが変わっても同じ箇所へ戻すため'
+
+      <!-- 公開しない補足 -->
+
+      - 背面の間の `postMessage` は届かない（[PoC: VS Code の Webview で jsDelivr の mdmark
+        を描く](https://github.com/shuhei1101/mdmark/pull/70)）。`retainContextWhenHidden` は `false` のままで、背面に回ると Webview が再作成される。
+        位置を元の行番号で持つのは、背面の間の書き換えで文書の高さが変わっても同じ箇所へ戻すため
   - item: 設定ファイルの場所
-    constraint: '`mdmark.configPath` が空（既定）のときは、Markdown のフォルダを起点にインターフェース定義『設定を重ねて読み込む』で探して重ねる。値を記載したときは Markdown を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ）から解決したそのファイルと端末の設定だけを重ねる。設定ファイルが 1 つも無ければ端末の設定だけで描き、通知は出さない。重ねた設定ファイルのどれかを読み込めない・設定の構造に合わないときは、端末の設定 → 上 → 近いの順で最初の 1 つを帯に出す'
-    notes: docs/config/CFG-472-2
+    constraint: |-
+      - `mdmark.configPath` が空（既定）のときは、Markdown のフォルダを起点にインターフェース定義『設定を重ねて読み込む』で探して重ねる。
+        値を記載したときは Markdown を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ）から解決したそのファイルと端末の設定だけを重ねる。
+        設定ファイルが 1 つも無ければ端末の設定だけで描き、通知は出さない。重ねた設定ファイルのどれかを読み込めない・設定の構造に合わないときは、端末の設定 → 上 → 近いの順で最初の 1 つを帯に出す
+
+      <!-- 公開しない補足 -->
+
+      - docs/config/CFG-472-2
   - item: 設定の取り出し方
-    constraint: 重ねた設定から、`mount` の `config` に指定できるキーのうち `assets` を除く全てのキーを取り出す。`colorTheme`・`colorScheme` は値が文字列のときだけ、他のキーは値がマップのときだけ指定する。プレビューでは、`colorScheme` は `mdmark.preview.theme` が `auto` のときだけ指定する。HTML への書き出しでは、`mdmark.preview.theme` によらず指定する。`theme` の CSS と `extensions` のモジュールは、プレビューと書き出しに適用する。他のキーは指定しない。キーの中の知らない名前と型の違う値は mdmark が無視する。最上位がマップでないファイルと空のファイルは、設定なしとして扱う
-    notes: docs/config/CFG-472-3。キーの型は `MdmarkConfig`、一覧はモジュール構成『設定と機能 / config.ts』の定数。重ね方はインターフェース定義『設定を重ねて読み込む』、明暗はプレビューを開く.ts の制約「配色」、`theme`・`extensions` の適用は制約「theme と extensions」
+    constraint: |-
+      - 重ねた設定から、`mount` の `config` に指定できるキーのうち `assets` を除く全てのキーを取り出す。
+        `colorTheme`・`colorScheme` は値が文字列のときだけ、他のキーは値がマップのときだけ指定する。
+        プレビューでは、`colorScheme` は `mdmark.preview.theme` が `auto` のときだけ指定する。HTML への書き出しでは、`mdmark.preview.theme` によらず指定する。
+        `theme` の CSS と `extensions` のモジュールは、プレビューと書き出しに適用する。他のキーは指定しない。キーの中の知らない名前と型の違う値は mdmark が無視する。
+        最上位がマップでないファイルと空のファイルは、設定なしとして扱う
+
+      <!-- 公開しない補足 -->
+
+      - docs/config/CFG-472-3。キーの型は `MdmarkConfig`、一覧は `src/config.ts` の定数。
+        重ね方はインターフェース定義『設定を重ねて読み込む』、明暗はプレビューを開く.ts の制約「配色」、`theme`・`extensions` の適用は制約「theme と extensions」
   - item: libraries の URL
-    constraint: '`libraries` の各 URL と `html-scripts.url`・`syntax.url` に適用する。
-
+    constraint: |-
+      `libraries` の各 URL と `html-scripts.url`・`syntax.url` に適用する。
       `http:`・`https:` の URL はそのまま指定する。
-
       それ以外は、その値を記載した設定ファイルのフォルダを基準に解決したファイルを `asWebviewUri` で Webview で読み込める URL にして指定する。
-
       `localResourceRoots` の外のファイルは Webview が読み込めず、mdmark がそのマーカーの場所に通知ブロックを出す（`syntax.url` は色分けせずに描く）。
-
       `syntax.url` はフォルダの URL のため、Webview の URL の末尾に `/` を付ける。
-
-      再読み込みした `libraries` と `html-scripts.url`・`mermaid.url`・`syntax.url`（`html-scripts.url`・`mermaid.url`・`syntax.url` を記載しないときは既定の jsDelivr）の `http:`・`https:` の origin の集まりが今の HTML の CSP に入れた集まりと違うときは、`render` でなく Webview の HTML をもう一度入れる（`ready` を受けて全文を送信する）'
+      再読み込みした `libraries` と `html-scripts.url`・`mermaid.url`・`syntax.url`（`html-scripts.url`・`mermaid.url`・
+      `syntax.url` を記載しないときは既定の jsDelivr）の `http:`・`https:` の origin の集まりが今の HTML の CSP に入れた集まりと違うときは、
+      `render` でなく Webview の HTML をもう一度入れる（`ready` を受けて全文を送信する）
   - item: 設定ファイルを読み込めないとき
-    constraint: '重ねた設定ファイルのどれかを YAML として読み込めないとき、または設定の構造に合わないときは、読み込めないファイルのパスと、行の番号か合わない設定のキーを、プレビューに出す。前に使用した設定があればその設定で、無ければそのファイルを除いた残りの設定で描く。読み込めるようになったら、変更後の設定で描き直す'
-    notes: 読み込めないときは `configError` を送信する。`YAMLParseError` の `linePos[0].line`（1 始まり）を `line` に、設定の構造に合わないときは最初のずれのキーを `settingKey` に、ファイルのパス（インターフェース定義『設定を重ねて読み込む』の制約「パスの表示」）を `path` に入れる。読み込めるようになったら、変更後の設定の `render` と `configOk` を送信する
+    constraint: |-
+      - 重ねた設定ファイルのどれかを YAML として読み込めないとき、または設定の構造に合わないときは、読み込めないファイルのパスと、行の番号か合わない設定のキーを、プレビューに出す。
+        前に使用した設定があればその設定で、無ければそのファイルを除いた残りの設定で描く。読み込めるようになったら、変更後の設定で描き直す
+
+      <!-- 公開しない補足 -->
+
+      - 読み込めないときは `configError` を送信する。
+        `YAMLParseError` の `linePos[0].line`（1 始まり）を `line` に、設定の構造に合わないときは最初のずれのキーを `settingKey` に、
+        ファイルのパス（インターフェース定義『設定を重ねて読み込む』の制約「パスの表示」）を `path` に入れる。読み込めるようになったら、変更後の設定の `render` と `configOk` を送信する
   - item: 設定が変わったときの描き方
-    constraint: Webview は `render` の `uri`・`config`・`aliases` が前と同じときは `update`、どれかが違うときは `destroy` してから `mount` で描く。`mount` の `documentKey` には `render` の `uri` を指定し、描く Markdown を替えて戻ったときに、読者が変えた部品の状態をその Markdown の状態で描く（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）。スクロールの位置は再描画する前の位置を保つ
-    notes: '`update` は `mount` に指定した設定を使用する（文書を描く.ts のレスポンス）'
+    constraint: |-
+      - Webview は `render` の `uri`・`config`・`aliases` が前と同じときは `update`、どれかが違うときは `destroy` してから `mount` で描く。
+        `mount` の `documentKey` には `render` の `uri` を指定し、描く Markdown を替えて戻ったときに、
+        読者が変えた部品の状態をその Markdown の状態で描く（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）。スクロールの位置は再描画する前の位置を保つ
+
+      <!-- 公開しない補足 -->
+
+      - `update` は `mount` に指定した設定を使用する（文書を描く.ts のレスポンス）
   - item: 差分のパネルを再描画するきっかけ
-    constraint: 差分のパネルは、変更後の文書の変更・保存だけを制約「再描画するきっかけ」のとおり受け、変更前の文書の変更では再描画しない。設定ファイルと設定の変更は他のパネルと同じ
-    notes: 変更前の側は `git:` の読み取り専用の文書か、要件のスコープ外（変更前の側の書き換え）
+    constraint: |-
+      - 差分のパネルは、変更後の文書の変更・保存だけを制約「再描画するきっかけ」のとおり受け、変更前の文書の変更では再描画しない。設定ファイルと設定の変更は他のパネルと同じ
+
+      <!-- 公開しない補足 -->
+
+      - 変更前の側は `git:` の読み取り専用の文書か、要件のスコープ外（変更前の側の書き換え）
   - item: theme と extensions
-    constraint: '重ねた設定の `theme` の CSS を Webview の URI にした `link` で配布物の CSS の後に読み込み、`extensions` のモジュールを拡張機能の中で esbuild-wasm で 1 つずつまとめ（`.ts` も読み込み、URL の import はまとめに取り込む。引数は CLI の書き出しと同じ）、拡張機能の保存場所（`globalStorageUri`）のファイルに書き込んで、`mount` の前に `import()` して `registerExtension` で登録する（CLI の書き出しと同じ順）。
-
+    constraint: |-
+      重ねた設定の `theme` の CSS を Webview の URI にした `link` で配布物の CSS の後に読み込み、
+      `extensions` のモジュールを拡張機能の中で esbuild-wasm で 1 つずつまとめ（`.ts` も読み込み、URL の import はまとめに取り込む。引数は CLI の書き出しと同じ）、
+      拡張機能の保存場所（`globalStorageUri`）のファイルに書き込んで、`mount` の前に `import()` して `registerExtension` で登録する（CLI の書き出しと同じ順）。
       CSP には `extensions` のための origin を追加しない。
-
       `localResourceRoots` に `theme` のファイルのフォルダとまとめたファイルのフォルダを追加し、設定を再読み込みしたときは前に追加したフォルダを削除してもう一度追加する。
-
       `theme` の CSS だけが変わったときは HTML をもう一度入れず、`{ type: "theme", href }`（変えた回数の `?v={回数}` を付けた URL）を送信して `link` の `href` を替えさせる。
-
       `extensions` の並びかそのファイル、`theme` のパスが変わったときは HTML をもう一度入れる。
-
       まとめるのは `extensions` の並びかそのファイルが変わったときだけで、Markdown の書き換えではまとめない。
-
-      まとめられない・登録できない拡張は飛ばして描く'
+      まとめられない・登録できない拡張は飛ばして描く
   - item: アクティブなエディタへの追従
-    constraint: '`window.onDidChangeActiveTextEditor` で受けたエディタの文書の `languageId` が `markdown` のとき、差分でないパネルが描く Markdown をその文書に替え、タブのタイトルを `プレビュー {ファイル名}` にする。替えた文書のフォルダが前の文書のフォルダと違えば、プレビューを開く.ts の制約「パネル」のとおり `<base>` を替えた文書のフォルダにした HTML をもう一度入れ、`ready` を受けて `zoom`・`render` を送信する。読み込みを許可するフォルダ（`localResourceRoots`）は HTML を入れる直前に待ちを挟まずに設定し、前の HTML に替えた文書を描かない（HTML を入れられなかったときを除く）。同じフォルダなら HTML を入れず、その文書の全文とその文書のフォルダから重ねた設定で `render` だけを送信する（制約「送信する中身」。`config` か `aliases` が前と違えば Webview は `mount` で再描画する）。エディタが無いとき・文書が Markdown でないとき・文書が今描いている Markdown と同じときは何も送信せず、最後に描いた Markdown を出し続ける。アクティブなタブの入力が `TabInputTextDiff` で、文書の URI がその `original` のとき（差分ビューの変更前の側）は替えない。変更後の側は、差分でないパネルに `previous` を持たない `render` で色分けせずに描く。差分のパネルは追従しない。パネルが背面にある間は描く Markdown だけを替えて送信せず、`ready` を受けて替えた文書を送信する（制約「背面のパネル」）。替える処理が失敗したときは、拡張機能のログに `error` で `描く Markdown を替えられない`・文書のパス・理由を出力し、失敗したことを保持する。タイトルは替える先の文書の名前のままにする。替えた後の最初の `rendered` を受ける前に `render` の送信が失敗したときも、失敗したことを保持する。失敗を保持している間は、次に受けた Markdown の文書が今描いている Markdown と同じでも、フォルダが同じでも、HTML をもう一度入れて替える処理をやり直す。HTML をもう一度入れたら（リロードで入れたときを含む）保持をやめる。パネルを閉じたことによる失敗は、ログに出力しない'
+    constraint: |-
+      - `window.onDidChangeActiveTextEditor` で受けたエディタの文書の `languageId` が `markdown` のとき、差分でないパネルが描く Markdown をその文書に替え、
+        タブのタイトルを `プレビュー {ファイル名}` にする
+      - 替えた文書のフォルダが前の文書のフォルダと違えば、プレビューを開く.ts の制約「パネル」のとおり `<base>` を替えた文書のフォルダにした HTML をもう一度入れ、
+        `ready` を受けて `zoom`・`render` を送信する
+      - 読み込みを許可するフォルダ（`localResourceRoots`）は HTML を入れる直前に待ちを挟まずに設定し、前の HTML に替えた文書を描かない（HTML を入れられなかったときを除く）
+      - 同じフォルダなら HTML を入れず、その文書の全文とその文書のフォルダから重ねた設定で `render` だけを送信する（制約「送信する中身」。
+        `config` か `aliases` が前と違えば Webview は `mount` で再描画する）
+      - エディタが無いとき・文書が Markdown でないとき・文書が今描いている Markdown と同じときは何も送信せず、最後に描いた Markdown を出し続ける
+      - アクティブなタブの入力が `TabInputTextDiff` で、文書の URI がその `original` のとき（差分ビューの変更前の側）は替えない
+      - 変更後の側は、差分でないパネルに `previous` を持たない `render` で色分けせずに描く
+      - 差分のパネルは追従しない
+      - パネルが背面にある間は描く Markdown だけを替えて送信せず、`ready` を受けて替えた文書を送信する（制約「背面のパネル」）
+      - 替える処理が失敗したときは、拡張機能のログに `error` で `描く Markdown を替えられない`・文書のパス・理由を出力し、失敗したことを保持する
+      - タイトルは替える先の文書の名前のままにする
+      - 替えた後の最初の `rendered` を受ける前に `render` の送信が失敗したときも、失敗したことを保持する
+      - 失敗を保持している間は、次に受けた Markdown の文書が今描いている Markdown と同じでも、フォルダが同じでも、HTML をもう一度入れて替える処理をやり直す
+      - HTML をもう一度入れたら（リロードで入れたときを含む）保持をやめる
+      - パネルを閉じたことによる失敗は、ログに出力しない
   - item: 描く Markdown を替えたときの位置
-    constraint: Webview の状態（`setState`）に保存する元の行番号には、`render` の `uri` を添える。再作成した Webview は、最初の `render` の `uri` が保存した `uri` と違えば保存した行へ戻さない。Webview は `rendered` に描いた `render` の `uri` を添える。拡張機能は描く Markdown を替えた後、替えた先の `uri` を持つ最初の `rendered` を受けたら、替えた先のエディタの `visibleRanges[0].start.line` を `scrollToLine` で送信する。`mdmark.preview.scrollPreviewWithEditor` が `false` のときは送信せず、文書の先頭から描く
+    constraint: |-
+      - Webview の状態（`setState`）に保存する元の行番号には、`render` の `uri` を添える
+      - 再作成した Webview は、最初の `render` の `uri` が保存した `uri` と違えば保存した行へ戻さない
+      - Webview は `rendered` に描いた `render` の `uri` を添える
+      - 拡張機能は描く Markdown を替えた後、替えた先の `uri` を持つ最初の `rendered` を受けたら、
+        替えた先のエディタの `visibleRanges[0].start.line` を `scrollToLine` で送信する
+      - `mdmark.preview.scrollPreviewWithEditor` が `false` のときは送信せず、文書の先頭から描く
 tags:
   - name: topic:プレビュー
     main: true

@@ -26,12 +26,12 @@ fields:
   - key: columns[].pinned
     title: ピン止め
     type: bool
-    description: 描いた直後にピン止めする。`pin` の機能が付く。意味は表のマーカーの設定の `columns.{列名}.pinned` と同じ。`state` を指定せずに描き直す場合は、描いていた表に無かった列にのみ適用し、描いていた表にあった列は今のピン止めを保つ
+    description: 描いた直後にピン止めする。`pin` の機能が付く。意味は表のマーカーの設定の `columns.{列名}.pinned` と同じ
     example: 'true'
   - key: columns[].hidden
     title: 最初から隠す
     type: bool
-    description: 描いた直後に列を隠す。`columns` の機能（列の表示・非表示）が付く。`state` を指定しない最初の描画で `features.columns` の `enabled` が `false` の場合は、機能が付かず、列も隠さない。`state` を指定せずに描き直す場合は、描いていた表に無かった列にのみ適用し、描いていた表にあった列は今の表示を保つ。描いた後に列の表示を変える場合は `state.hidden` を指定する
+    description: 描いた直後に列を隠す。`columns` の機能（列の表示・非表示）が付く
     example: 'true'
   - key: columns[].filter
     title: 絞り込み
@@ -41,12 +41,12 @@ fields:
   - key: columns[].filter.type
     title: 絞り込みの種類
     type: enum
-    description: '`select`（値を選ぶ）/ `text`（文字で絞る）/ `date`（日付の範囲）。省くと、表のマーカーの設定の `columns.{列名}.filter.type` と同じ決め方で決める。`rowProcessing` が `app` の表で省くと、`columns[].filter.options` を持つ列は `select`、持たない列は `text` にする'
+    description: '`select`（値を選ぶ）/ `text`（文字で絞る）/ `date`（日付の範囲）'
     example: select
   - key: columns[].filter.match
     title: 配列の値の絞り込みの方法
     type: enum
-    description: 値が文字列の配列の列で、描いた直後の絞り込みの方法。`any`（選んだ値のどれかを含む行）/ `all`（選んだ値を全て含む行）。利用者は絞り込みのドロワーで切り替えられる。省くと `any`
+    description: 値が文字列の配列の列で、描いた直後の絞り込みの方法。`any`（選んだ値のどれかを含む行）/ `all`（選んだ値を全て含む行）
     example: all
   - key: columns[].width
     title: 列の幅
@@ -62,7 +62,7 @@ fields:
     title: 行のデータ
     type: array
     required: true
-    description: 行のデータ。配列の順が、並べ替えていないときの行の順。空の配列は空の表を描く。`rowProcessing` が `app` の表では、アプリが並べ替え・絞り込み・ページ分けを済ませた 1 ページ分の行のみを指定する
+    description: 行のデータ。配列の順が、並べ替えていないときの行の順。空の配列は空の表を描く
   - key: rows[].key
     title: 行のキー
     type: string
@@ -74,12 +74,12 @@ fields:
     title: 列ごとの値
     type: object
     required: true
-    description: '`columns[].key` をキーにした値の組。値は文字列・数値・`null`・文字列の配列のどれかで、文字にして出し HTML として解釈しない。文字列の配列は、値ごとのチップにして並べる。文字列の配列の列は、並べ替えでは値を `, ` でつないだ文字列で比べ（`columns[].sortOrder` を持つ列は `columns[].sortOrder` のとおりに比べる）、`columns[].editable` が `true` でも編集を始めず、`columns[].filter.type` に `text`・`date` を指定しても `select` として絞り込む。`null` と列のキーが無い値は空のセルにする。並べ替えと絞り込みはこの値で動き、数値は数値のまま比べる。セルの編集のイベントは、前の値を指定された型のまま、確定した値を入力欄の文字列で通知する'
+    description: '`columns[].key` をキーにした値の組。値は文字列・数値・`null`・文字列の配列のどれかで、文字にして出し HTML として解釈しない'
     example: '{"title": "列の幅を広げる", "owner": "佐藤"}'
   - key: features
     title: 表の機能
     type: object
-    description: 種類 `data` の機能に追加する・削除する機能。受け付けるキーは `sort`・`pin`・`filter`・`resize`・`count`・`columns`・`reorder`・`add`（行の追加）・`rowpress`（行の押下）で、`add`・`rowpress` を除くキーの意味は表のマーカーの設定の `features` と同じ。`total`・`copy`・`rowlink` と知らないキーは受け付けず、表の場所に誤りの通知を出す。列の定義に記載した機能は、記載しなくても付く。隠した列があることにより付いた `columns` の機能は、全ての列を表示した後も、同じ要素を描き直す間は保つ
+    description: 種類 `data` の機能に追加する・削除する機能
     example: '{"columns": {}, "reorder": {}, "add": {}}'
   - key: features.add
     title: 行の追加
@@ -89,7 +89,7 @@ fields:
   - key: rows[].editable
     title: 編集できる行
     type: bool
-    description: '`false` の行は、`columns[].editable` が `true` の列のセルでも編集を始めず、編集できるセルの目印を出さない。省くと `true`'
+    description: '`false` の行は、`columns[].editable` が `true` の列のセルでも編集を始めず、編集できるセルの目印を出さない'
     example: 'false'
   - key: rows[].className
     title: 行の class
@@ -109,7 +109,7 @@ fields:
   - key: state
     title: 表の状態
     type: object
-    description: 利用者が表で変える並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅・今のページの今の値。指定すると描いた直後にその状態にする。表の部品は利用者の操作で状態が変わるたびに今の値を通知し、アプリが参照できるようにする。省いたキーは今と同じ既定にする。子のキーで無い列のキーを指したときは、その列のキーを無視する（誤りの通知を出さない）。記載したキーは、列の定義の同じ意味の指定（`columns[].pinned`・`columns[].hidden`・`columns[].filter.match`）より優先する
+    description: 利用者が表で変える並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅・今のページの今の値。指定すると描いた直後にその状態にする
     example: '{"sort": {"key": "updated", "direction": "desc"}, "pinned": ["title"]}'
   - key: state.sort
     title: 並べ替え
@@ -131,17 +131,17 @@ fields:
   - key: state.filters
     title: 絞り込みの値
     type: object
-    description: '`columns[].key` をキーにした、列ごとの絞り込みの値。`columns[].filter` を持たない列のキーは無視する。値の構造は絞り込みの種類ごとに次のとおり（`select` は選んだ値の配列、`text` は文字列、`date` は `from`・`to` の組。値が文字列の配列の列は `values`（選んだ値の配列）と `match` の組）'
+    description: '`columns[].key` をキーにした、列ごとの絞り込みの値。`columns[].filter` を持たない列のキーは無視する'
     example: '{"state": ["未着手"], "tags": {"values": ["表"], "match": "all"}}'
   - key: state.pinned
     title: ピン止めの列
     type: array
-    description: ピン止めしている列の `columns[].key` の並び。記載したときは、この並びだけでピン止めの列を決め、`columns[].pinned` を参照しない（空の配列はどの列もピン止めしない）
+    description: ピン止めしている列の `columns[].key` の並び
     example: '["title"]'
   - key: state.hidden
     title: 隠した列
     type: array
-    description: 隠している列の `columns[].key` の並び。記載した場合は、この並びのみで隠す列を決め、`columns[].hidden` を参照しない（空の配列はどの列も隠さない）。列を隠すと、`features` に記載しなくても、`features.columns` の `enabled` が `false` でも、`columns` の機能が付く。空の配列のみでは付かない
+    description: 隠している列の `columns[].key` の並び
     example: '["updated"]'
   - key: state.order
     title: 列の並び
@@ -151,17 +151,17 @@ fields:
   - key: state.widths
     title: 列の幅
     type: object
-    description: '`columns[].key` をキーにした、利用者が変えた列の幅（`em`。表のマーカーの設定の `columns.{列名}.width` と同じ単位）。見出しのセルの余白を含む外側の幅で、列を隠している間も変えた幅を保つ。変えていない列は含めない。`0` の列は、幅の指定が無いものとして自動で計算する（誤りの通知を出さない）。負の数と、有限の数でない値は受け付けず、表の場所に誤りの通知を出す'
+    description: '`columns[].key` をキーにした、利用者が変えた列の幅（`em`。表のマーカーの設定の `columns.{列名}.width` と同じ単位）'
     example: '{"title": 18}'
   - key: columns[].hideMaxWidth
     title: 狭い幅で隠すしきい値
     type: int
-    description: 要素（`<mdmark-table>`）の幅がこの値（px）以下のとき、その列の見出しとセルを隠す。幅がしきい値を超えるともう一度出す。幅で隠した列は `state.hidden` に含めない。1 以上の整数。`columns[].hidden` と同じく、先頭の列には指定できない。省くとどの幅でも隠さない
+    description: 要素（`<mdmark-table>`）の幅がこの値（px）以下のとき、その列の見出しとセルを隠す。幅がしきい値を超えるともう一度出す
     example: '767'
   - key: columns[].sortable
     title: 並べ替え
     type: bool
-    description: '`false` の列は、`sort` の機能を持つ表でも見出しに並べ替えのボタンを出さず、その列で並べ替えない。`state.sort.key` がこの列を指すときは、並べ替えていない状態として扱う（誤りの通知を出さない）。省くと `true`。`rowProcessing` が `app` の表では、長文の列にも並べ替えのボタンを出し、この値が `false` の列のみ出さない'
+    description: '`false` の列は、`sort` の機能を持つ表でも見出しに並べ替えのボタンを出さず、その列で並べ替えない'
     example: 'false'
   - key: columns[].verticalAlign
     title: 縦の位置
@@ -171,12 +171,12 @@ fields:
   - key: columns[].addInput
     title: 行の追加の入力欄
     type: bool
-    description: '`false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず、行の追加のイベントで通知する値にその列のキーを含めない。`true` の列も、入力行を開いた時点の `state.hidden` にある列は同じ扱いにする（`columns[].hideMaxWidth` で隠れている列は欄を配置する）。`features.add` を持たない表では参照しない。省くと `true`'
+    description: '`false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず、行の追加のイベントで通知する値にその列のキーを含めない'
     example: 'false'
   - key: editCaret
     title: 編集を始めるときの入力位置
     type: enum
-    description: 編集できるセルで編集を始めたときの入力位置。`select`（値を全て選ぶ）/ `pointer`（セルを押した位置の文字の間。値の右の余白を押したときと、キーで編集を始めたときは末尾）。`columns[].editCaret` を指定した列はそちらを優先する。省くと `select`
+    description: 編集できるセルで編集を始めたときの入力位置
     example: pointer
   - key: columns[].editCaret
     title: 列の編集を始めるときの入力位置
@@ -191,17 +191,17 @@ fields:
   - key: features.add.duplicateKeyMessage
     title: 重なるキーの文言
     type: string
-    description: 行の追加で行のキーが `rows[].key` にあるときに、部品の文言の代わりに出す文言。`{key}` の箇所を入力したキーに置き換える。文字のまま出し、HTML として解釈しない。省くと部品の文言
+    description: 行の追加で行のキーが `rows[].key` にあるときに、部品の文言の代わりに出す文言。`{key}` の箇所を入力したキーに置き換える
     example: '{key} はすでにあります'
   - key: columns[].filter.options
     title: 選択肢の並び
     type: array
-    description: select の絞り込みのドロワーの選択肢の並び。文字列の配列。行の値に出る値のうちこの配列にある値をこの順で先に並べ、この配列に無い値をその後ろに値の昇順（列の並べ替えと同じ比べ方）で並べる。行の値とこの配列の値は、値を文字にした値で照合する。この配列にあってどの行の値にも出ない値は選択肢に出さない。`rowProcessing` が `app` の表では、行の値を参照せずに、この配列の値を全てこの順で選択肢に出す。`app` の表で絞り込みの種類が `select` の列と `columns[].multiValue` が `true` の列は、`columns[].filter` を持つ場合にこの配列を必須とし、無ければ表の場所に誤りの通知を出す。絞り込みの種類が `select` になる列（`columns[].filter.type` を省いて `select` になる列を含む）と、値が文字列の配列の列で使用し、`text`・`date` の列では参照しない。省くと行に値が出る順に並べる
+    description: select の絞り込みのドロワーの選択肢の並び。文字列の配列
     example: '["未着手", "停止中", "進行中", "完了"]'
   - key: columns[].sortOrder
     title: 値ごとの並べ替えの順
     type: object
-    description: 列の値をキー、並べ替えの順の番号を値にした組。その列で並べ替えると、昇順は番号の小さい順、降順は番号の大きい順に行を並べる。同じ番号の値どうしは、指定しない列と同じ比べ方で並べる。番号の無い値（空のセルを含む）は、向きによらず番号のある値の後ろに、指定しない列と同じ比べ方と向きで並べる。比べた結果が同じ行は `rows[]` の順のまま並べる。行の値とキーは、値を文字にした値で照合する。値が文字列の配列の列は、セルの値のうち最も小さい番号でその行の順を決め、どの値にも番号が無い行を番号の無い行にする。オブジェクトでない値と、整数でない番号を 1 つでも持つ組は受け付けず、表の場所に誤りの通知を出す。`columns[].sortable` が `false` の列では参照しない。絞り込みの選択肢の並びには使用しない。`rowProcessing` が `app` の表では参照しない。省くと指定しない列と同じ比べ方で並べる
+    description: 列の値をキー、並べ替えの順の番号を値にした組。その列で並べ替えると、昇順は番号の小さい順、降順は番号の大きい順に行を並べる
     example: '{"未着手": 1, "停止中": 2, "進行中": 3, "完了": 4}'
   - key: columns[].sortOrder.{値}
     title: 値の並べ替えの順の番号
@@ -211,32 +211,32 @@ fields:
   - key: pageSize
     title: 1 ページの行数
     type: int
-    description: 1 ページに描く行の数。指定すると、絞り込み・並べ替えを適用した後の全行をこの行数で区切り、今のページ（`state.page`）の行だけを描き、表の下に件数と範囲・前へ・`{今} / {全}`・次へを配置する。件数の表示と集計は区切る前の全行で数える。1 以上の整数。`rowProcessing` が `app` の表では、行を区切らず、範囲と全ページ数の計算のみに使用する。省くと区切らずに全行を描き、表の下のページの操作を配置しない
+    description: 1 ページに描く行の数
     example: '50'
   - key: state.page
     title: 今のページ
     type: int
-    description: 描いているページの番号（1 始まり）。`pageSize` を指定した表だけが参照する。全ページ数を超える値は最後のページに合わせる。絞り込み・並べ替え・`pageSize` を変えると 1 に戻る。行のデータ（`rows`）を指定し直したときは 1 に戻さず、全ページ数を超える場合だけ最後のページに合わせる（`rowProcessing` が `app` の表では、全体の件数（`totalRows`）が減って超えた場合も同じ）。省くと 1
+    description: 描いているページの番号（1 始まり）。`pageSize` を指定した表だけが参照する。全ページ数を超える値は最後のページに合わせる
     example: '3'
   - key: rowProcessing
     title: 行の処理の担当
     type: enum
-    description: 並べ替え・絞り込み・ページ分けの担当。`element`（表の部品が `rows[]` の全ての行を処理する）/ `app`（アプリが済ませた 1 ページ分の行を `rows[]` に指定する）。`app` の表は、`rows[]` を指定した順で全て描き、利用者の操作では行の順と表示を変えずに状態を通知する。`app` の表は、列の並べ替えの可否・絞り込みの種類・値が文字列の配列の列を、行のデータによらず列の定義のみで決める。ほかの値は受け付けず、表の場所に誤りの通知を出す。省くと `element`
+    description: 並べ替え・絞り込み・ページ分けの担当
     example: app
   - key: totalRows
     title: 全体の件数
     type: int
-    description: 絞り込みを適用した後の、全てのページの行の数。0 以上の整数。`rowProcessing` が `app` の表では必須で、件数・範囲・全ページ数をこの値と `pageSize` から計算する。無い場合と 0 以上の整数でない場合は、表の場所に誤りの通知を出す。`rowProcessing` が `element` の表では参照しない
+    description: 絞り込みを適用した後の、全てのページの行の数。0 以上の整数
     example: '1280'
   - key: columns[].multiValue
     title: 複数の値を持つ列
     type: bool
-    description: '`true` の列は、行のデータによらず、値が文字列の配列の列として扱う（絞り込みに `columns[].filter.match` の切り替えを出し、編集を始めない）。文字列か数値の値は、要素が 1 つの配列とみなす。`false` は省いた場合と同じ。省いた列は、`rowProcessing` が `element` の表では値に文字列の配列が 1 つでもあれば同じ扱いにし、`app` の表では 1 つの値の列として扱う。`app` の表で `true` でない列に文字列の配列の値があれば、表の場所に誤りの通知を出す'
+    description: '`true` の列は、値によらず、文字列の配列の列として扱う'
     example: 'true'
   - key: features.rowpress
     title: 行の押下
     type: object
-    description: 行を押せる表にする機能。省いた場合と `{}` は、行を押せる表にする。`enabled` が `false` の表は、行に押せる見た目とキーボードのフォーカスを付けず、行の押下を通知しない。この表でも、`columns[].editable` が `true` の列のセルは編集できる
+    description: 行を押せる表にする機能。省いた場合と `{}` は、行を押せる表にする
     example: '{"enabled": false}'
   - key: features.rowpress.enabled
     title: 行の押下の有効
@@ -246,17 +246,17 @@ fields:
   - key: fill
     title: 要素の高さいっぱいの表示
     type: bool
-    description: '`true` の場合、表を要素の高さに収め、はみ出した行と列を表の中で縦・横にスクロールさせる。「行追加」のボタンとページの操作は要素の高さの中に残し、表の部分のみを縮める。行の追加の入力行を開いた場合など、表を縮めても収まらない場合は、要素の中身全体を縦にスクロールさせる。行が少なく要素の高さに収まる場合は、行の高さに合わせる。要素に高さの指定が無い場合は、省いた場合と同じ高さで描く。印刷では高さを制限しない。真偽値でない値は受け付けず、表の場所に誤りの通知を出す。省くと `false`（中身の高さまで伸び、縦はページか、表を囲む区画のスクロールで参照する）'
+    description: '`true` の場合、表を要素の高さに収め、はみ出した行と列を表の中で縦・横にスクロールさせる'
     example: 'true'
   - key: scrollPosition
     title: スクロールの位置
     type: object
-    description: 行のデータか `scrollPosition.resetKey` を指定し直した場合の、表の中のスクロールの位置の扱い。`fill` が `true` の表のみが参照する。省くと、縦と横の位置を保つ。オブジェクトでない値と、知らないキーを持つ組は受け付けず、表の場所に誤りの通知を出す。位置の扱いの指定を追加する場合は、このオブジェクトのキーにする
+    description: 行のデータか `scrollPosition.resetKey` を指定し直した場合の、表の中のスクロールの位置の扱い
     example: '{"resetKey": "owner=佐藤&q=設計"}'
   - key: scrollPosition.resetKey
     title: 先頭へ戻す判定のキー
     type: string
-    description: アプリの絞り込みの条件など、表示する行の範囲を表す文字列。前に描いた値と違う値を指定すると、縦の位置を先頭へ戻し、横の位置は保つ。同じ値の間は、`rows[]` の行の数と並びが変わっても縦の位置を保つ（表の並べ替え・絞り込み・今のページが変わった場合は、この値によらず先頭へ戻す）。値の有無が変わった場合も、違う値として扱う。空の文字列も値として扱う。文字列でない値は受け付けず、表の場所に誤りの通知を出す。値は比較のみに使用し、画面に出さない
+    description: アプリの絞り込みの条件など、表示する行の範囲を表す文字列。前に描いた値と違う値を指定すると、縦の位置を先頭へ戻し、横の位置は保つ
     example: owner=佐藤&q=設計
 lifecycle:
   - key: （全体）
@@ -282,7 +282,9 @@ usage:
       - fill
       - scrollPosition
 notes:
-  セルの中身の差し替え: セルの中身の描き方（スロットか描画の関数）は、データでなく JavaScript の関数や要素になるため、インターフェース定義設計で決める。`rowProcessing` が `element` の表の並べ替えと絞り込みは、差し替えた中身でなく `rows[].values` の値で動く
+  セルの中身の差し替え: |-
+    - セルの中身の描き方（スロットか描画の関数）は、データでなく JavaScript の関数や要素になるため、インターフェース定義設計で決める
+    - `rowProcessing` が `element` の表の並べ替えと絞り込みは、差し替えた中身でなく `rows[].values` の値で動く
   行のキーの検査: 行の追加の入力行で入力した行のキーの検査（`validateKey`）は、データでなく JavaScript の関数になるため、インターフェース定義設計で決める
   状態の通知: 状態が変わったときのイベントの名前と `detail` の構造は、インターフェース定義設計で決める。`detail` は `state` と同じキーと構造にする
   スクロールの位置の指定の名前: キーの名前を `scroll` にすると、要素の標準のメソッド `scroll()` を上書きするため、`scrollPosition` にする

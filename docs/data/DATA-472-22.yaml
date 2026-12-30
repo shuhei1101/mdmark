@@ -19,7 +19,7 @@ fields:
   - key: meaning
     title: 意味の列
     type: object
-    description: 意味の列。セルの記法を保った値を、文字のみの値と別に持つ。ツールチップには、索引の用語の意味（`terms[].meaning`）と同じ記法を Markdown として表示し、照合の結果（`collectMatches`）には文字のみの値を返却する。セルに記載した HTML は、`<br>` を改行にし、ほかのタグは取り除き、中の文字のみを残す。`alias_row` が無いとき必須で、`alias_row` と一緒に記載しない
+    description: 意味の列。セルの記法を保った値を、文字のみの値と別に持つ
     required: false
     example: '{"column": "意味"}'
   - key: meaning.column
@@ -54,10 +54,17 @@ fields:
     title: エイリアスの元の行
     type: ref
     ref: DATA-472-6#fields[id]
-    description: 表を囲まず、この行から作った `term` のエイリアスで用語集の表を描くときの、設定の `aliases` の行の `id`。記載したマーカーは閉じのマーカーを持たず、`term`・`meaning`・`aliases`・`avoid` と一緒に記載しない。描く表の列は `用語`・`別名`・`使用しない言い方`・`意味`・`詳細` に固定する
+    description: 表を囲まず、この行から作った `term` のエイリアスで用語集の表を描くときの、設定の `aliases` の行の `id`
     example: terms
 refs:
   - to: ER-477-16
     item: tables[glossary]
     type: references
     when: この設計書を変えるときに、ER 図『用語集の表のマーカーの設定』のテーブル「glossary」と、同じ意味のキーの名前・型が一致するかを確認する。
+notes:
+  項目の詳細: |-
+    - `meaning`: ツールチップには、索引の用語の意味（`terms[].meaning`）と同じ記法を Markdown として表示し、
+      照合の結果（`collectMatches`）には文字のみの値を返却する。セルに記載した HTML は、`<br>` を改行にし、ほかのタグは取り除き、中の文字のみを残す。`alias_row` が無いとき必須で、
+      `alias_row` と一緒に記載しない
+    - `alias_row`: 記載したマーカーは閉じのマーカーを持たず、
+      `term`・`meaning`・`aliases`・`avoid` と一緒に記載しない。描く表の列は `用語`・`別名`・`使用しない言い方`・`意味`・`詳細` に固定する

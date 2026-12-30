@@ -3,7 +3,10 @@ visibility: internal
 title: 'ER 図: マーカーの設定の共通の決まり'
 lead: HTML コメントのマーカーの名前の後ろに記載する JSON のオブジェクトの、全てのマーカーに共通の決まりと共通のオブジェクト。
 overview: |-
-  マーカーの名前の後ろに、最上位の波括弧を含めた JSON のオブジェクトを 1 つ記載する（複数の行にわたってよい）。機能を後から追加してもキーの名前と階層を変えずに済むように、同じ意味の設定は同じキーにまとめ、列ごと・機能ごとの設定はオブジェクトに入れる。対象は HTML コメントのマーカーの引数で、設定ファイル（`mdmark.config.yaml`）と、コメントでない記法（画像の `{width=…}`・`[!NOTE]`・`badge:` など）は対象にしない。マーカーごとのキーは、この設計書を関連に持つマーカーごとの設計書が持つ。
+  マーカーの名前の後ろに、最上位の波括弧を含めた JSON のオブジェクトを 1 つ記載する（複数の行にわたってよい）。
+  機能を後から追加してもキーの名前と階層を変えずに済むように、同じ意味の設定は同じキーにまとめ、列ごと・機能ごとの設定はオブジェクトに入れる。
+  対象は HTML コメントのマーカーの引数で、設定ファイル（`mdmark.config.yaml`）と、コメントでない記法（画像の `{width=…}`・`[!NOTE]`・`badge:` など）は対象にしない。
+  マーカーごとのキーは、この設計書を関連に持つマーカーごとの設計書が持つ。
 
   | 項目 | 決まり |
   | --- | --- |
@@ -90,15 +93,24 @@ tables:
         example: 用語
 notes:
   引数を持たないマーカー: |-
-    `toc`・`pagebreak`・`columns`・`column`・`cards`・`html`・`chart`・`param` は引数を持たない。図の部品（`chart`・`param`）の定義は、今と同じく範囲の中の `json` のコードブロックに記載する。
+    - `toc`・`pagebreak`・`columns`・`column`・`cards`・`html`・`chart`・`param` は引数を持たない
+    - 図の部品（`chart`・`param`）の定義は、今と同じく範囲の中の `json` のコードブロックに記載する
   今の引数との対応: |-
-    移行（`migrations/`）が、文書の今の記載を JSON に書き換えるときの対応。表の `columns.{列名}.width.min`・`columns.{列名}.width.max`（列の幅の自動計算 shuhei1101/mdmark#458 で使用する）と、`code` の `lines.start` は今の引数に無く、JSON にするときに追加する。移行は、移行の手順が JSON のオブジェクトへ書き出す設定だけを書き出す。移行の手順が書き出さない記載（`+total` の無い `total=` など）・読み込めない記載は書き出さず、移行の報告に挙げる。`closed` と `open` の両方は `collapse.open` の `false`、値の無い `title=` は `collapse.title` を省く。`section` は最初の引数だけを、`details` の `open` は最後の単語のときだけを移す。
+    移行（`migrations/`）が、文書の今の記載を JSON に書き換えるときの対応。
+    表の `columns.{列名}.width.min`・`columns.{列名}.width.max`（列の幅の自動計算 shuhei1101/mdmark#458 で使用する）と、
+    `code` の `lines.start` は今の引数に無く、JSON にするときに追加する。移行は、移行の手順が JSON のオブジェクトへ書き出す設定だけを書き出す。
+    移行の手順が書き出さない記載（`+total` の無い `total=` など）・読み込めない記載は書き出さず、移行の報告に挙げる。
+    `closed` と `open` の両方は `collapse.open` の `false`、値の無い `title=` は `collapse.title` を省く。
+    `section` は最初の引数だけを、`details` の `open` は最後の単語のときだけを移す。
 
     | 今の引数 | マーカー | JSON のキー |
     | --- | --- | --- |
     | 種類（`data`・`plain`） | `table` | `kind` |
     | `+機能`・`-機能` | `table` | `+機能` は `features.{機能}` の `{}`、`-機能` は `features.{機能}.enabled` の `false`。列の設定に移した機能（`filter=`・`hide=`・`pin=`・`total=` を記載した表の `+filter`・`+columns`・`+pin`・`+total`）は記載しない |
     | `filter=列名:種類` | `table` | `columns.{列名}.filter.type` |
+  今の引数との対応（2）: |-
+    | 今の引数 | マーカー | JSON のキー |
+    | --- | --- | --- |
     | `hide=列名` | `table` | `columns.{列名}.hidden` の `true` |
     | `total=列名:計算` | `table` | `columns.{列名}.total[].calc` |
     | `pin=列名` | `table` | `columns.{列名}.pinned` の `true` |
@@ -108,6 +120,9 @@ notes:
     | `row-color=列名:値=色` | `table` | `rows.colors[]` の `column`・`value`・`color` |
     | `row-at=位置=色` | `table` | `rows.colors[]` の `at`・`color`。`2-4` は `{"from": 2, "to": 4}`。`row-color=` から移した要素の後ろに並べる |
     | `header-rows=N`・`row-header=N` | `table` | `header.rows`・`header.columns` |
+  今の引数との対応（3）: |-
+    | 今の引数 | マーカー | JSON のキー |
+    | --- | --- | --- |
     | `tree=`・`type=`・`required=`・`default=` | `table` | `tree.key.column`・`tree.type.column`・`tree.required.column`・`tree.default.column` |
     | `example=見出し` | `table` | `tree.example.heading` |
     | `closed`・`open`・`title=見出し` | `table`・`tabs`・`steps` | `collapse.open` の `false`・`true` と `collapse.title` |
@@ -118,6 +133,9 @@ notes:
     | `closed`・`open` | `section` | `open` の `false`・`true` |
     | タイトル・`open` | `details` | `title`・`open` の `true` |
     | `closed` | `wide` | `open` の `false` |
+  今の引数との対応（4）: |-
+    | 今の引数 | マーカー | JSON のキー |
+    | --- | --- | --- |
     | 行の位置 | `row-detail` | `at` |
     | ID | `fig` | `id` |
     | `cols=列の数` | `gallery` | `columns` |

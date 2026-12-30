@@ -13,7 +13,10 @@ trigger: 文書の作成者かツールが、バージョンを指定して npm 
 preconditions:
   - 文書の作成者の手元に Node 24 以降がある
   - npm レジストリへつながる
-success_guarantee: '`npm install` のみで CLI の実行時の依存がそろい、`init`・`check`・`export`・`export-markdown`・`build`・`upgrade`・`serve`・`--version` の全てが、GitHub の参照から入れた同じバージョンの CLI と同じ結果になる。'
+success_guarantee: |-
+  `npm install` のみで CLI の実行時の依存がそろい、
+  `init`・`check`・`export`・`export-markdown`・`build`・`upgrade`・`serve`・`--version` の全てが、
+  GitHub の参照から入れた同じバージョンの CLI と同じ結果になる。
 minimal_guarantee: 取得に失敗した場合は、npm が 0 以外の終了コードで終わり、作業のフォルダの文書は変わらない。
 scenarios:
   - name: 正常シナリオ
@@ -32,7 +35,8 @@ scenarios:
       - name: 空いたポート
         description: '`MDMARK_PORT` に、待ち受けるプロセスの無いポートを指定する'
       - name: Mock
-        description: registry からの `@shuhei_nishikawa/mdmark` の取得を、`npm pack` で作ったファイルのパスの指定に差し替える。依存は npm レジストリから実際に取得し、Claude Code の代わりに常駐サーバーへ HTTP でつなぐ MCP のクライアントを使用する
+        description: registry からの `@shuhei_nishikawa/mdmark` の取得を、`npm pack` で作ったファイルのパスの指定に差し替える
+        notes: 依存は npm レジストリから実際に取得し、Claude Code の代わりに常駐サーバーへ HTTP でつなぐ MCP のクライアントを使用する
     flow: |-
       <!-- map -->
 

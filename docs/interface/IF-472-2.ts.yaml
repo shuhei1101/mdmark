@@ -44,8 +44,7 @@ request:
     required: true
     location: argument
     description: 作業のフォルダの絶対パス。プラグインの PreToolUse のフックが `CLAUDE_PROJECT_DIR` の値を入れる
-    constraints: 絶対パスで、そのフォルダがある
-    notes: '`tools/list` の `inputSchema` には出さず、サーバーの引数の検査だけが必須にする'
+    constraints: 絶対パスで、そのフォルダがある。`tools/list` の `inputSchema` には出さず、サーバーの引数の検査だけが必須にする
 request_example: |-
   ```json
   {"file": "brand.css", "name": "brand", "description": "見出しを社の色にする", "tags": ["見出し", "色"]}
@@ -68,20 +67,15 @@ exceptions:
   - name: なし（正常終了）
     condition: 登録できた
   - name: ツールのエラー（同じ名前のテンプレートがある）
-    condition: 索引に同じ `name` の行があり、`overwrite` が `true` でない
-    notes: 内容の文に、同じ名前があることと、`overwrite` を `true` にすれば置き換えられることを記載する。CSS と索引を書き換えない
+    condition: 索引に同じ `name` の行があり、`overwrite` が `true` でない。内容の文に、同じ名前があることと、`overwrite` を `true` にすれば置き換えられることを記載する。CSS と索引を書き換えない
   - name: ツールのエラー（CSS が無い）
-    condition: '`file` のファイルが無い、または拡張子が `.css` でない'
-    notes: 内容の文に、無いパスか拡張子を記載する。何も書き換えない
+    condition: '`file` のファイルが無い、または拡張子が `.css` でない。内容の文に、無いパスか拡張子を記載する。何も書き換えない'
   - name: ツールのエラー（引数が合わない）
-    condition: '`name` の文字・`description`・`tags` が制約に合わない'
-    notes: 内容の文に、合わない引数の名前と許可する値を記載する。索引を読み込まず、何も書き換えない
+    condition: '`name` の文字・`description`・`tags` が制約に合わない。内容の文に、合わない引数の名前と許可する値を記載する。索引を読み込まず、何も書き換えない'
   - name: ツールのエラー（索引を読み込めない）
-    condition: 既にある索引が YAML として読み込めない、またはスキーマに合わない
-    notes: '`list_templates` と同じ文。何も書き換えない'
+    condition: 既にある索引が YAML として読み込めない、またはスキーマに合わない。`list_templates` と同じ文。何も書き換えない
   - name: ツールのエラー（作業のフォルダが無い）
-    condition: '`project_dir` が無い、絶対パスでない、またはそのフォルダが無い'
-    notes: ほかのツールと同じ文
+    condition: '`project_dir` が無い、絶対パスでない、またはそのフォルダが無い。ほかのツールと同じ文'
 error_format: 'ツールの結果を `isError: true` にし、内容のテキストに、何が合わないかと修正方法を日本語の 1 文で記載する。'
 constraints:
   - item: テンプレートのフォルダと索引
@@ -90,7 +84,11 @@ constraints:
   - item: CSS のファイル名
     constraint: テンプレートのフォルダの CSS は `{name}.css`。索引の `file` にこの名前を記載する
   - item: 書き込みの順
-    constraint: 書き込む索引をスキーマで検査してから、CSS を書き込み、索引を書き込む。検査に通らなければ何も書き込まない。索引は同じフォルダの一時ファイルに書き込んでから rename で置き換える。索引の書き込みに失敗したら、記載した CSS を削除し（`overwrite` のときは元の中身に戻し）、エラーにする
+    constraint: |-
+      - 書き込む索引をスキーマで検査してから、CSS を書き込み、索引を書き込む
+      - 検査に通らなければ何も書き込まない
+      - 索引は同じフォルダの一時ファイルに書き込んでから rename で置き換える
+      - 索引の書き込みに失敗したら、記載した CSS を削除し（`overwrite` のときは元の中身に戻し）、エラーにする
   - item: 索引の並び
     constraint: 新規の名前は末尾に追加する。`overwrite` で置き換える行は元の位置のまま
 flows:
@@ -102,7 +100,8 @@ flows:
       - name: 作業のフォルダ
         description: CSS `brand.css`
       - name: Mock
-        description: Claude Code の代わりに、起動した常駐サーバーへ HTTP でつなぐ MCP のクライアント。`project_dir` に作業のフォルダの絶対パスを入れて呼ぶ
+        description: Claude Code の代わりに、起動した常駐サーバーへ HTTP でつなぐ MCP のクライアント
+        notes: '`project_dir` に作業のフォルダの絶対パスを入れて呼ぶ'
     flow: |-
       <!-- map -->
 
@@ -128,11 +127,13 @@ flows:
     summary: 同じ名前を `overwrite` で置き換え、行を 1 つのままにする
     setup:
       - name: 端末の設定
-        description: 一時フォルダの `settings.yaml`。常駐サーバーを `MDMARK_CONFIG` でこのファイルを指して起動する。正常系の登録を終えたテンプレートのフォルダ
+        description: 一時フォルダの `settings.yaml`。常駐サーバーを `MDMARK_CONFIG` でこのファイルを指して起動する。
+        notes: 正常系の登録を終えたテンプレートのフォルダ
       - name: 作業のフォルダ
         description: 中身を書き換えた `brand.css`
       - name: Mock
-        description: Claude Code の代わりに、起動した常駐サーバーへ HTTP でつなぐ MCP のクライアント。`project_dir` に作業のフォルダの絶対パスを入れて呼ぶ
+        description: Claude Code の代わりに、起動した常駐サーバーへ HTTP でつなぐ MCP のクライアント
+        notes: '`project_dir` に作業のフォルダの絶対パスを入れて呼ぶ'
     flow: |-
       <!-- map -->
 
@@ -178,11 +179,13 @@ flows:
     summary: '`overwrite` なしの同じ名前は、何も書き換えずにエラーにする'
     setup:
       - name: 端末の設定
-        description: 一時フォルダの `settings.yaml`。常駐サーバーを `MDMARK_CONFIG` でこのファイルを指して起動する。正常系の登録を終えたテンプレートのフォルダ
+        description: 一時フォルダの `settings.yaml`。常駐サーバーを `MDMARK_CONFIG` でこのファイルを指して起動する。
+        notes: 正常系の登録を終えたテンプレートのフォルダ
       - name: 作業のフォルダ
         description: 正常系（上書きする）と同じ
       - name: Mock
-        description: Claude Code の代わりに、起動した常駐サーバーへ HTTP でつなぐ MCP のクライアント。`project_dir` に作業のフォルダの絶対パスを入れて呼ぶ
+        description: Claude Code の代わりに、起動した常駐サーバーへ HTTP でつなぐ MCP のクライアント
+        notes: '`project_dir` に作業のフォルダの絶対パスを入れて呼ぶ'
     flow: |-
       <!-- map -->
 
@@ -210,7 +213,8 @@ flows:
       - name: 作業のフォルダ
         description: CSS を持たない
       - name: Mock
-        description: Claude Code の代わりに、起動した常駐サーバーへ HTTP でつなぐ MCP のクライアント。`project_dir` に作業のフォルダの絶対パスを入れて呼ぶ
+        description: Claude Code の代わりに、起動した常駐サーバーへ HTTP でつなぐ MCP のクライアント
+        notes: '`project_dir` に作業のフォルダの絶対パスを入れて呼ぶ'
     flow: |-
       <!-- map -->
 

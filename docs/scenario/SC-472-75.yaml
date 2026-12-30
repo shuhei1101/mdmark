@@ -5,10 +5,10 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: mdmark を読み込むページ
-        description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、索引・描く文書の `id`・ほかの文書から算出した参照を指定して文書を描く HTML
+        description: 固定のバージョンの配布物を読み込み、索引・文書の `id`・参照を指定して描く HTML
       - name: 3 つの文書を持つ索引
-        description: '`docs/index.yaml` に配置する索引。文書 `arch`（`path` は `設計/arch.md`、タイトル `アーキテクチャ`）・`api`（`path` は `api.md`、タイトル `API`、`related` に `{to: arch, type: requires, when: API の前提の構成を確認するとき}`）・`guide`（`path` は `使い方/guide.md`、タイトル `使用方法`）を持つ'
-        notes: 3 つの文書を別のフォルダに配置する
+        description: '別々のフォルダの 3 つの文書を持つ、`docs/index.yaml` の索引'
+        notes: '`api` は、`arch` への `requires` の関連を持つ'
       - name: ほかの文書の本文
         description: '`guide` の本文が `../設計/arch.md` へのリンクを持つ'
       - name: 描く Markdown
@@ -69,7 +69,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 別名を持つ索引
-        description: 正常シナリオの 3 つの文書のうち `api` が `aliases` に `公開関数`、`description` に `mount と render の引数`を持ち、用語 `ワークスペース` を持つ索引。`guide` も `aliases` に `ワークスペース` を持つ
+        description: 正常シナリオの `api` に別名と概要を加え、`guide` に用語と同じ別名を加えた索引
+        notes: 用語は `ワークスペース`、`api` の別名は `公開関数`
       - name: 描く Markdown
         description: '`arch` の本文。段落に `公開関数` と `ワークスペース` が出る'
       - name: Mock
@@ -135,7 +136,8 @@ scenarios:
       - name: タイトルを持たない行を含む索引
         description: 正常シナリオの 3 つの文書のうち `api` の行が `title` を持たない索引
       - name: ほかの文書の本文
-        description: '`api` の本文の先頭のフロントマターが、`title` に `公開関数の一覧`、`aliases` に `公開関数`、`description` に `mount と render の引数` を持つ'
+        description: '先頭のフロントマターに、`title`・`aliases`・`description` を持つ `api` の本文'
+        notes: 別名は `公開関数`
       - name: 描く Markdown
         description: '`arch` の本文。段落に `公開関数` が出る'
       - name: Mock
@@ -171,7 +173,10 @@ trigger: 利用側のページが、索引・描く文書の `id`・ほかの文
 preconditions:
   - ページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込んでいる
   - 被参照の機能（`backlinks`）がオン（既定）
-success_guarantee: 描いた文書の末尾に、その文書を `related`・本文のリンク・文書の別名で参照している文書が、「関連文書」のタイトルで、タイトルとその文書へのリンクで並ぶ。本文の単語に別名が一致した文書は、その単語のツールチップに並ぶ。別名は、全角と半角・英字の大文字と小文字・前後の空白の違いを区別せずに照合する。
+success_guarantee: |-
+  - 描いた文書の末尾に、その文書を `related`・本文のリンク・文書の別名で参照している文書が、「関連文書」のタイトルで、タイトルとその文書へのリンクで並ぶ
+  - 本文の単語に別名が一致した文書は、その単語のツールチップに並ぶ
+  - 別名は、全角と半角・英字の大文字と小文字・前後の空白の違いを区別せずに照合する
 minimal_guarantee: 参照されていない文書も、索引に無い文書も、本文は描かれる。
 refs:
   - to: SC-472-65

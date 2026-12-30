@@ -260,7 +260,7 @@ export type TableOptions = {
   pager?: TablePager | undefined;
   /** 本文のセルが値の配列の列の位置 */
   arrayColumns?: number[] | undefined;
-  /** 行ごとの、値の配列の列の位置をキーにした行の値の配列 */
+  /** 行ごとの、値の配列の列の位置をキーにした行の値の配列。`td` の `data-values` に入れ、`render` で中身を差し替えたセルでも、絞り込みの候補と照合に同じ値を使用する */
   arrayValues?: Array<Record<number, readonly string[]>> | undefined;
 };
 
@@ -1699,7 +1699,7 @@ type TablePager = {
 /** 数を 3 桁ごとに `,` で区切る */
 const groupDigits = (value: number): string => value.toLocaleString("en-US");
 
-/** 表の下に配置するページの操作（件数と範囲・前へ・`{今} / {全}`・次へ）の HTML を返却する */
+/** 表の下に配置するページの操作（件数と範囲・前へ・`{今} / {全}`・次へ）の HTML を返却する。1 つのページに表が複数並ぶため、ランドマーク（`nav`）ではなく `role="group"` にする */
 export const renderTablePager = ({
   page,
   pageSize,

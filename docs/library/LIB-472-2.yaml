@@ -53,7 +53,8 @@ catalogs:
           - name: config.inputSchema
             type: StandardSchema
             required: false
-            description: 入力の Schema。Standard Schema（zod 4 など）か `fromJsonSchema` で包んだ JSON Schema。SDK が JSON Schema（2020-12）に変えて `tools/list` に出す
+            description: 入力の Schema。Standard Schema（zod 4 など）か `fromJsonSchema` で包んだ JSON Schema
+            constraints: SDK が JSON Schema（2020-12）に変えて `tools/list` に出す
           - name: callback
             type: (args, ctx) => Promise<CallToolResult>
             required: true
@@ -61,7 +62,8 @@ catalogs:
           - name: config.annotations
             type: '{ readOnlyHint?: boolean; destructiveHint?: boolean; idempotentHint?: boolean; openWorldHint?: boolean; title?: string }'
             required: false
-            description: 'ツールの振る舞いのヒント。`tools/list` の `annotations` にそのまま出る。`readOnlyHint: true` はツールが周りを書き換えないことを示す'
+            description: 'ツールの振る舞いのヒント。`tools/list` の `annotations` にそのまま出る'
+            constraints: '`readOnlyHint: true` はツールが周りを書き換えないことを示す'
         returns:
           - name: content
             type: "{ type: 'text', text: string }[]"
@@ -71,8 +73,10 @@ catalogs:
             description: ツールの失敗を表す
           - name: structuredContent?
             type: Record<string, unknown>
-            description: 構造化した結果。`outputSchema` を登録していないツールでも返却でき、クライアントの `callTool` の結果にそのまま届く（2.3.1 で確認した）
-            notes: 旧バージョンのクライアントのため、同じ JSON の文字列を `content` にも入れる
+            description: 構造化した結果
+            constraints: |-
+              - `outputSchema` を登録していないツールでも返却でき、クライアントの `callTool` の結果にそのまま届く（2.3.1 で確認した）
+              - 旧バージョンのクライアントのため、同じ JSON の文字列を `content` にも入れる
       - name: fromJsonSchema
         kind: 関数
         purpose: JSON Schema を `inputSchema` に指定できる構造に包み、引数に型を付ける。検査に使用する検証器を差し替えられる
@@ -85,7 +89,10 @@ catalogs:
             type: jsonSchemaValidator
             required: false
             default: Node では ajv の検証器
-            description: '入力を検査する検証器（`getValidator(schema)` が `(input) => { valid, data, errorMessage }` を返却する）。どの入力も `valid: true` で返却する検証器を指定すると、SDK は検査せずに入力をそのまま処理へ指定する'
+            description: '入力を検査する検証器。常に `valid: true` を返却するものを指定すると、検査を省く'
+            constraints: |-
+              - 入力を検査する検証器（`getValidator(schema)` が `(input) => { valid, data, errorMessage }` を返却する）
+              - どの入力も `valid: true` で返却する検証器を指定すると、SDK は検査せずに入力をそのまま処理へ指定する
         refs:
           - to: LIB-472-2
             item: limitations[入力の検査のエラーの文]
@@ -186,7 +193,7 @@ catalogs:
             type: URL
             required: true
             description: サーバーの URL（`http://127.0.0.1:{port}/mcp`）
-lead: Model Context Protocol の公式 TypeScript SDK。サーバーの `@modelcontextprotocol/server` とクライアントの `@modelcontextprotocol/client` に分かれ、ツールの登録・Streamable HTTP の通信・プロトコルのバージョンの取り決めを持つ。
+lead: MCP の公式の TypeScript SDK。サーバーとクライアントのパッケージに分かれ、ツールの登録と Streamable HTTP の通信を持つ
 purl: pkg:npm/%40modelcontextprotocol/server@2.3.1
 supplier: Model Context Protocol（Anthropic）
 dependency_scope: 必須
@@ -195,25 +202,35 @@ upstream: modelcontextprotocol/typescript-sdk
 verification:
   state: 済
   date: '2026-10-26'
-  detail: '`McpServer`・`registerTool`（`fromJsonSchema` の入力）・`serveStdio` で最小のサーバーを記載した。
-
-    Claude Code 2.1.309 を `claude -p --mcp-config --strict-mcp-config` で繋ぐと、`_meta` に `io.modelcontextprotocol/protocolVersion: 2026-07-28` を付けた `server/discover` → `subscriptions/listen` → `server/discover` → `tools/list` の順に新方式で決まり、`server/discover` の結果に `instructions` と `resultType: complete` が返った。
-
+  detail: |-
+    `McpServer`・`registerTool`（`fromJsonSchema` の入力）・`serveStdio` で最小のサーバーを記載した。
+    Claude Code 2.1.309 を `claude -p --mcp-config --strict-mcp-config` で繋ぐと、
+    `_meta` に `io.modelcontextprotocol/protocolVersion: 2026-07-28` を付けた `server/discover` → `subscriptions/listen` →
+    `server/discover` → `tools/list` の順に新方式で決まり、`server/discover` の結果に `instructions` と `resultType: complete` が返った。
     モデルからの `tools/call` は Claude Code の認証切れで確認していない。
-
-    `@modelcontextprotocol/client` 2.3.1 の `Client` と `StdioClientTransport` で `versionNegotiation.mode` を `legacy`・`auto` にして繋ぐと、両方とも `getInstructions()` が `instructions` を返却し、`callTool` はハンドラーの戻り値・ハンドラーが返却した `isError: true`・Schema に合わない入力の `isError: true`（`Input validation error: Invalid arguments for tool read_guide: data/names must be array`）を返却した。
-
-    2026-10-26 に、`createMcpHandler` と `hostHeaderValidationResponse`・`originValidationResponse`・`localhostAllowedHostnames`・`localhostAllowedOrigins` を `node:http` のサーバーに記載した常駐サーバー（`MDMARK_PORT=18799 node dist/cli.js serve`）で、`curl` の `tools/list` が 7 つのツールを返却し、`/mcp` 以外が 404、Host が `evil.example` の要求が 403 になることを確認した。
-
-    `@modelcontextprotocol/client` の `Client` と `StreamableHTTPClientTransport` で `listTools` が 7 つを返却し、`abort()` の後に同じポートへの接続が拒まれることを単体テストで確認した。
-
-    Claude Code の `claude mcp list` が `http://127.0.0.1:18801/mcp` を `✔ Connected` と報告した'
+    `@modelcontextprotocol/client` 2.3.1 の `Client` と `StdioClientTransport` で `versionNegotiation.mode` を `legacy`・
+    `auto` にして繋ぐと、両方とも `getInstructions()` が `instructions` を返却し、
+    `callTool` はハンドラーの戻り値・ハンドラーが返却した `isError: true`・
+    Schema に合わない入力の `isError: true`（
+    `Input validation error: Invalid arguments for tool read_guide: data/names must be array`）を返却した。
+    2026-10-26 に、`createMcpHandler` と `hostHeaderValidationResponse`・`originValidationResponse`・
+    `localhostAllowedHostnames`・`localhostAllowedOrigins` を `node:http`
+    のサーバーに記載した常駐サーバー（`MDMARK_PORT=18799 node dist/cli.js serve`）で、`curl` の `tools/list` が 7 つのツールを返却し、`/mcp` 以外が 404、
+    Host が `evil.example` の要求が 403 になることを確認した。
+    `@modelcontextprotocol/client` の `Client` と `StreamableHTTPClientTransport` で `listTools` が 7 つを返却し、
+    `abort()` の後に同じポートへの接続が拒まれることを単体テストで確認した。
+    Claude Code の `claude mcp list` が `http://127.0.0.1:18801/mcp` を `✔ Connected` と報告した
 license: Apache-2.0（商用利用可）。リポジトリは MIT から移行中で、再許諾の同意が無い分は MIT のまま
 official_url: https://github.com/modelcontextprotocol/typescript-sdk
 docs_url: https://ts.sdk.modelcontextprotocol.io/v2/
 selection:
-  candidates: 公式 SDK v2（`@modelcontextprotocol/server` 2.3.1）・自前の JSON-RPC（`node:readline`）・公式 SDK v1（`@modelcontextprotocol/sdk` 1.32.1）・tmcp 1.20.0・FastMCP 4.23.7 を比べた（[ライブラリ選定の案](https://github.com/shuhei1101/mdmark/pull/72#discussion_r4357797368)）
-  decision: MCP の仕様 2026-07-28 の `server/discover` と、それより前の `initialize` の両方に回答できるのは v2 と自前だけで、v2 は仕様の改訂への追従と入力の検査を任せられる（[合格](https://github.com/shuhei1101/mdmark/pull/72#discussion_r4357833926)）
+  candidates: |-
+    公式 SDK v2（`@modelcontextprotocol/server` 2.3.1）・自前の JSON-RPC（`node:readline`）・
+    公式 SDK v1（`@modelcontextprotocol/sdk` 1.32.1）・tmcp 1.20.0・
+    FastMCP 4.23.7 を比べた（[ライブラリ選定の案](https://github.com/shuhei1101/mdmark/pull/72#discussion_r4357797368)）
+  decision: |-
+    MCP の仕様 2026-07-28 の `server/discover` と、それより前の `initialize` の両方に回答できるのは v2 と自前だけで、
+    v2 は仕様の改訂への追従と入力の検査を任せられる（[合格](https://github.com/shuhei1101/mdmark/pull/72#discussion_r4357833926)）
   consequences: 開発用の依存に入れ、esbuild でプラグインの JavaScript にまとめる。まとめた配布物に、取り込まれた ajv と zod の著作権表示を入れる。クライアントはテストにだけ使用する
 install: |-
   ```bash

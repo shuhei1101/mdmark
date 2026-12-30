@@ -5,9 +5,7 @@ implementation: src/map/map.part.ts#renderMapErDiagram
 story: Parts/MapEr
 states:
   - name: Default
-    description: テーブル 5 つ・分類のグループ「記録」・関連 5 本。テーブルは種類の行を持たない 1 行（高さ 36px）のテーブル名の行と、列の行（キー・名前・型・説明のボタン）を持ち、テーブル名の行の右端に枠線の無い下向きの山形の開閉のボタンを、列の説明のボタンには丸の枠線を持たない 14px の線の i を列の行の高さの中央に出し、関連は FK の列の行の高さの辺から引き、両端に多重度を出す
-    notes:
-      定義: モックの `ER`・`ER_DATA`（`docs/mock/refs/531/assets/samples.js`）
+    description: テーブル 5 つ・分類「記録」・関連 5 本。関連は FK の列の行から引き、両端に多重度を出す
   - name: ColumnsCollapsed
     description: 「注文」の列を閉じた。テーブル名と右向きの山形の開閉のボタンの 1 行（高さ 36px。列の数の文字は出さない）になり、関連はノードの辺の中ほどにつながる
     args:
@@ -36,14 +34,14 @@ states:
       - name: fanouts
         value: '[{"wire": "r1", "from": "顧客", "to": "注文"}, {"wire": "r2", "from": "注文", "to": "明細"}, {"wire": "r3", "from": "商品", "to": "明細"}]'
   - name: FanoutTip
-    description: PathSelected の場面で、「顧客」→「注文」の行が増える旨のマーカーにフォーカスした。図のツールチップに「顧客 から 注文 へたどると、顧客 の 1 行に 注文 の行が複数つながる」旨が出る
+    description: 行が増える関連のマーカーにフォーカスした。1 行に複数の行がつながる旨のツールチップが出る
     args:
       - name: selected
         value: '["顧客", "明細"]'
       - name: fanouts
         value: '[{"wire": "r1", "from": "顧客", "to": "注文"}, {"wire": "r2", "from": "注文", "to": "明細"}, {"wire": "r3", "from": "商品", "to": "明細"}]'
   - name: PacketDirection
-    description: 「注文」を選んだ。「顧客」→「注文」（`||--o{`）の線ではデータの印が「注文」から「顧客」へ、「注文」→「明細」（`||--|{`）の線では「明細」から「注文」へ流れる
+    description: 「注文」を選んだ。データの印は、多重度の多い側から少ない側へ流れる
     args:
       - name: selected
         value: '["注文"]'
@@ -52,45 +50,33 @@ states:
   - name: Narrow
     description: 幅 390px の置き場所。図は倍率 1 のまま表示する枠の中で横にスクロールする
   - name: LineBreaks
-    description: テーブル名・関連のラベル・`subgraph` のタイトルに改行を持つ。テーブル名の行が 2 行の高さになり、列の行がその下から始まる。関連の線の端は、下がった列の行の縦の中ほどにつながる。列の説明のツールチップは、改行の位置が空白になる
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map の構成図の部品で描く図の文字を改行する）の `erDiagram`
+    description: 名前・ラベル・タイトルの改行。テーブル名の行が 2 行になり、関連の端は、下がった列の行に付く
   - name: SubgraphCollapsed
-    description: Mermaid の `subgraph` のグループを閉じた。入れ子のグループの中を含むテーブルの数を「テーブル 3 件」の行で出す。開いたままの分類のグループは変わらない
+    description: '`subgraph` のグループを閉じた。入れ子の中を含むテーブルの数を出し、ほかの分類は変わらない'
     args:
       - name: collapsed
         value: '["外の枠"]'
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map の ER 図の subgraph のグループを閉じる）の `erDiagram`。「外の枠」はテーブル 1 つと、テーブル 2 つを持つ「中の枠」を持つ
   - name: WireLabelsClear
-    description: '`direction LR` の ER 図で、関連が日本語 10〜20 文字のラベルを持つ。隣り合う段の間がラベルの幅に合わせて広がり、全てのラベルが、テーブル・多重度の文字・ほかのラベルのどれにも重ならずに見える'
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map の線のラベルをノードとほかのラベルに重ねない）の `erDiagram`
+    description: '`LR` の図で、10〜20 文字のラベルを、テーブル・多重度・ほかのラベルと重ならずに描く'
   - name: WireLabelInTooltip
-    description: 16px の間隔で隣り合わせて固定した 2 つのテーブルの間の関連。日本語 20 文字のラベルの置き場所が無いため、関連の線と多重度のみが見え、線の押せる帯がラベルのツールチップの持ち主になる
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map の線のラベルをノードとほかのラベルに重ねない）の、置き場所が無いラベルを持つ `erDiagram`
+    description: ラベルの置き場所が無い関連。線と多重度のみを描き、ラベルはツールチップに出す
   - name: LongNames
-    description: 改行を持たない長いテーブル名（日本語・切れ目の無い英数字）と、2 文字のテーブル名を持つ。長い名前は開閉のボタンの左の幅で折り返して全文を描き、列の行がその下から始まる。関連の線の端は、下がった列の行の縦の中ほどにつながる。2 文字の名前の行は 1 行（高さ 36px）のまま
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map のクラス図と ER 図の長い名前を折り返す）の `erDiagram`
+    description: 長いテーブル名。ボタンの左の幅で折り返して全文を描き、関連の端は、下がった列の行に付く
   - name: LongNamesCollapsed
-    description: LongNames の長い名前のテーブルの列を閉じた。名前の全文を描いたまま、テーブル名の行のみの高さになる
+    description: LongNames の長い名前のテーブルの列を閉じた。名前の全文を描いたまま、テーブル名の行のみの高さになる。LongNames と同じ
     args:
       - name: collapsed
         value: 長い名前のテーブル名
-    notes:
-      定義: LongNames と同じ
-lead: map の `erDiagram` を、テーブルを列の行を持つノード、補足の `groups` の分類を入れ子のグループにして、構成図の部品の上に描く。関連の端を列の行の高さへ付け替え、両端の多重度とラベル、列の開閉、2 つのテーブルの経路の強調と行が増える関連のマーカーを持つ。
+lead: map の `erDiagram` を、列の行を持つテーブルのノードにして描く。関連の端を列の行に付け、多重度・列の開閉・経路の強調を持つ
 args:
   - name: layout
     type: object
     required: true
-    description: '自動配置の結果（`MapLayout`）。テーブルはノード、分類はグループ。関連の線は、自動配置の経路の両端を、つなぐ列（コメントが `参照: {相手のテーブル}.{列}` の FK の列、相手のテーブル名で始まる名前の FK の列、PK の列の順）の行の縦の中ほどの、左右の辺のうち相手のテーブルの中心に近い方の辺（横の中心の差が無いときは右の辺）へ付け替え、両端のテーブルとその祖先のグループ以外のテーブルを横切らない経路で描く'
+    description: '自動配置の結果（`MapLayout`）。テーブルはノード、分類はグループ'
   - name: layout.nodes[].columns
     type: array
     required: true
-    description: テーブルの列（`{ name, type, keys, comment, note }`。`keys` は `PK`・`FK`・`UK` の並び）。列ごとにキー・名前・型の行と、`note`（補足の `{テーブル}.{列}` の説明）か `comment` があるときは説明のボタンを描く（要素はオブジェクト）
+    description: テーブルの列（`{ name, type, keys, comment, note }`。`keys` は `PK`・`FK`・`UK` の並び）
   - name: layout.wires[].cardinality
     type: object
     required: true
@@ -104,7 +90,7 @@ args:
     type: array
     required: false
     default: '[]'
-    description: 列を閉じたテーブル名と、閉じたグループ（補足の `groups` の分類と、Mermaid の `subgraph`）の ID。閉じたテーブルはテーブル名と右向きの山形の開閉のボタンの 1 行で描き（列の数はボタンのスクリーンリーダー向けの名前に持つ）、閉じたグループは名前の行の下の行に「テーブル {数} 件」（入れ子のグループの中を含む）を出す
+    description: 列を閉じたテーブル名と、閉じたグループ（補足の `groups` の分類と、Mermaid の `subgraph`）の ID
   - name: entered
     type: string
     required: false
@@ -119,7 +105,7 @@ args:
     type: array
     required: false
     default: '[]'
-    description: 2 つ選んだときに、経路を 1 の側から多の側へたどる関連（`{ wire, from, to }`）。関連の両端を除いた最も長い区間の中ほどの、ラベルの反対側に `button.map-er-fanout`（「×n」）を、描いたラベルと多重度の文字に重ならない位置に配置する。ラベルの位置は変えない（要素はオブジェクト）
+    description: 2 つ選んだときに、経路を 1 の側から多の側へたどる関連（`{ wire, from, to }`）
   - name: focus
     type: object
     required: false
@@ -129,22 +115,22 @@ args:
     type: array
     required: false
     default: '[]'
-    description: データの印を流す関連。向きは関連の両端の多重度で決め、多い側（`}|`・`}o`・`|{`・`o{` の端）のテーブルから少ない側のテーブルへ流す（多い側が線の元なら `forward`、先なら `backward`。両端が同じ側の関連は `forward`）。ほかは構成図の部品と同じ（要素はオブジェクト）
+    description: データの印を流す関連
   - name: terms
     type: object
     required: false
     default: なし（下線を付けない）
-    description: 用語から、部品『Markdownの値』で描いた意味の HTML への対応（`data-map-terms`）。テーブル名と列の名前の中の用語を `span.mdmark-term` にする
+    description: 用語から、部品『Markdownの値』で描いた意味の HTML への対応（`data-map-terms`）
   - name: layout.wires[].label
     type: string
     required: false
     default: なし（ラベルを描かない）
-    description: 関連のラベル。全ての関連の多重度を配置した後に、関連を記載した順に置き場所を決める。両端の区間を除いた区間を長い順に、次に両端の区間を長い順に参照し、縦の区間は線の右、横の区間は線の上で、区間の中ほどに最も近い、図の中に収まる重ならない位置に描く。どの区間にも無ければ、図の中に収まる範囲で、線の反対側（縦の区間は左、横の区間は下）を同じ順に参照する。それも無い場合のみ、図の外へはみ出す位置を参照する。重ねない対象は、部品設計『mapの構成図』の補足『線のラベルの置き場所』の対象と多重度の文字で、置き場所が無いラベルの扱いも同じ
+    description: 関連のラベル。全ての関連の多重度を配置した後に、関連を記載した順に置き場所を決める
   - name: nameLines
     type: object
     required: false
     default: なし（文字の幅の見積もりで決める）
-    description: 描いて測った、`<br>` を持たない長いテーブル名の行数（テーブル名から行数への対応）。テーブル名の行の高さ・列の行の位置・関連の線の端の位置に使用する。`mount` が、描いた後と `document.fonts.ready` の後に測って決める
+    description: 描いて測った、`<br>` を持たない長いテーブル名の行数（テーブル名から行数への対応）。テーブル名の行の高さ・列の行の位置・関連の線の端の位置に使用する
 events:
   - name: 列を開閉する
     when: テーブル名の行の開閉のボタンを押す（全て開く・全て閉じるはテーブルと分類の両方）
@@ -176,7 +162,10 @@ accessibility:
   rules:
     - 列の開閉のボタンは `aria-expanded` と `aria-label="{テーブル}の列を開く"`（開いているときは `閉じる`）を持つ
     - 列の説明のボタンと行が増える旨のマーカーは `button` で、フォーカスとポインターで図のツールチップを出し、`aria-describedby` でつなぐ。Esc とフォーカスを解除したときに閉じる
-    - テーブルのノードは構成図のノードと同じく、ノードの全体を覆う押せる要素（`span.mdmark-diagram-node-hit`）が `tabindex="0"` を持ってノードの代わりにフォーカスを受け、列の開閉と列の説明のボタンを入れ子にしない。選んだかをスクリーンリーダー向けの名前の末尾の `（選択中）` で伝える
+    - |-
+      テーブルのノードは構成図のノードと同じく、ノードの全体を覆う押せる要素（`span.mdmark-diagram-node-hit`）が `tabindex="0"` を持ってノードの代わりにフォーカスを受け、
+      列の開閉と列の説明のボタンを入れ子にしない
+    - 選んだかをスクリーンリーダー向けの名前の末尾の `（選択中）` で伝える
     - 列の名前の文字は選んでコピーできる
     - 列の開閉のボタンと列の説明のボタンは、押せる大きさを 24px 四方にする
     - 行が増える旨のマーカーは色だけでなく「×n」の文字で示す
@@ -201,9 +190,27 @@ tags:
   - name: topic:er図
   - name: topic:図
 notes:
-  再利用と新規作成の判定: |-
-    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
-    | --- | --- | --- | --- |
-    | 引数 `nameLines`（描いて測った名前の行数） | 行数・折り返し・lines・計測 | 部品設計『mapの構成図』のグループのタイトルの行数 | 役割が似るが、対象がノードの名前で、列の行と線の端の位置に反映する点が違うため、別に新規作成する。部品設計『mapのクラス図』とは同じ名前と意味にする |
-    | 状態 `LongNames`・`LongNamesCollapsed` | 長い・LongText・閉じた | 状態 `LineBreaks`・`ColumnsCollapsed` | 役割が似るが、改行を持たない長い名前を見せる点が違うため、別に新規作成する |
-    | 状態 WireLabelsClear・WireLabelInTooltip | 関連のラベル・多重度・ツールチップ | 部品設計『mapの構成図』の同じ名前の状態・状態 LineBreaks | 役割が似るが、多重度の文字を含めて重ねない配置は ER 図のみが持つため、別に新規作成する |
+  引数の詳細: |-
+    - `layout`: 関連の線は、自動配置の経路の両端を、つなぐ列（コメントが `参照: {相手のテーブル}.{列}` の FK の列、相手のテーブル名で始まる名前の FK の列、PK の列の順）の行の縦の中ほどの、
+      左右の辺のうち相手のテーブルの中心に近い方の辺（横の中心の差が無いときは右の辺）へ付け替え、両端のテーブルとその祖先のグループ以外のテーブルを横切らない経路で描く
+    - `layout.nodes[].columns`: 列ごとにキー・名前・型の行と、`note`（補足の `{テーブル}.{列}` の説明）か `comment` があるときは説明のボタンを描く（要素はオブジェクト）
+    - `collapsed`: 閉じたテーブルはテーブル名と右向きの山形の開閉のボタンの 1 行で描き（列の数はボタンのスクリーンリーダー向けの名前に持つ）、
+      閉じたグループは名前の行の下の行に「テーブル {数} 件」（入れ子のグループの中を含む）を出す
+    - `fanouts`: 関連の両端を除いた最も長い区間の中ほどの、ラベルの反対側に `button.map-er-fanout`（「×n」）を、
+      描いたラベルと多重度の文字に重ならない位置に配置する。ラベルの位置は変えない（要素はオブジェクト）
+    - `packets`: 向きは関連の両端の多重度で決め、多い側（`}|`・`}o`・`|{`・`o{` の端）のテーブルから少ない側のテーブルへ流す（多い側が線の元なら `forward`、先なら `backward`。
+      両端が同じ側の関連は `forward`）。ほかは構成図の部品と同じ（要素はオブジェクト）
+    - `terms`: テーブル名と列の名前の中の用語を `span.mdmark-term` にする
+  引数の詳細（2）: |-
+    - `layout.wires[].label`: 両端の区間を除いた区間を長い順に、次に両端の区間を長い順に参照し、縦の区間は線の右、横の区間は線の上で、区間の中ほどに最も近い、
+      図の中に収まる重ならない位置に描く。どの区間にも無ければ、図の中に収まる範囲で、線の反対側（縦の区間は左、横の区間は下）を同じ順に参照する。それも無い場合のみ、図の外へはみ出す位置を参照する。重ねない対象は、
+      部品設計『mapの構成図』の補足『線のラベルの置き場所』の対象と多重度の文字で、置き場所が無いラベルの扱いも同じ
+    - `nameLines`: `mount` が、描いた後と `document.fonts.ready` の後に測って決める
+  状態の補足: |-
+    - `Default`: モックの `ER`・`ER_DATA`（`docs/mock/refs/531/assets/samples.js`）
+    - `LineBreaks`: インターフェース定義『文書を描く』の正常系（map の構成図の部品で描く図の文字を改行する）の `erDiagram`
+    - `SubgraphCollapsed`: インターフェース定義『文書を描く』の正常系（map の ER 図の subgraph のグループを閉じる）の `erDiagram`。「外の枠」はテーブル 1 つと、
+      テーブル 2 つを持つ「中の枠」を持つ
+    - `WireLabelsClear`: インターフェース定義『文書を描く』の正常系（map の線のラベルをノードとほかのラベルに重ねない）の `erDiagram`
+    - `WireLabelInTooltip`: インターフェース定義『文書を描く』の正常系（map の線のラベルをノードとほかのラベルに重ねない）の、置き場所が無いラベルを持つ `erDiagram`
+    - `LongNames`: インターフェース定義『文書を描く』の正常系（map のクラス図と ER 図の長い名前を折り返す）の `erDiagram`

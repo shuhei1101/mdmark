@@ -5,7 +5,8 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: 図を描いたページ
-        description: map の構成図を描いたページ。補足の `notes` で、ラベルを持つ線 1 本・ラベルの置き場所が無くラベルを描かない線 1 本・ノード 1 つ・システムの枠のグループと層のグループの 1 つに説明を持たせる
+        description: 線 2 本・ノード・グループ 2 つに説明を持つ map の構成図のページ
+        notes: 線の 1 本は、置き場所が無くラベルを描かないもの
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える
     flow: |-
@@ -29,7 +30,8 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - 説明を持つ線のラベルの上で、`notes` の説明を記載した `role="tooltip"` の要素が出る。線そのもの（押せる帯）の上と、説明を持たない線では出ない。ラベルの置き場所が無く、ラベルを描かない説明を持つ線だけは、線そのもの（押せる帯）の上で出る
+      - 説明を持つ線のラベルの上で、`notes` の説明を記載した `role="tooltip"` の要素が出る。線そのもの（押せる帯）の上と、説明を持たない線では出ない
+      - ラベルの置き場所が無く、ラベルを描かない説明を持つ線だけは、線そのもの（押せる帯）の上で出る
       - ツールチップの上へポインターを動かしても消えない
       - 説明を持つノードの右上のマーカーの上で、`notes` の説明を記載したツールチップがノードの下に出る（ツールチップの上端がノードの下端より下にある）。ノードのマーカーの外では出ない
       - ツールチップを持つノードにはマーカーがあり、持たないノードには無い
@@ -89,7 +91,7 @@ scenarios:
   - name: 正常シナリオ（埋め込んだ HTML の data-hint）
     setup:
       - name: ヒントを持つ HTML を描いたページ
-        description: '`<!-- html -->` の範囲の `html` のコードブロックに、`data-hint` を付けたノード 1 つと、付けないノード 1 つを配置して描いたページ'
+        description: '`data-hint` を付けたノードと、付けないノードを持つ埋め込んだ HTML のページ'
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える
     flow: |-
@@ -143,8 +145,8 @@ scenarios:
   - name: 正常シナリオ（ノードと線の注記）
     setup:
       - name: 注記を参照する図を描いたページ
-        description: 文書に ID `cond` の注記（本文 `条件を満たさないときは次の工程へ進む`）を定義し、補足でノード 1 つと線 1 本から `cond` を参照し、そのノードに `notes` の説明も持たせた map の構成図を描いたページ
-        notes: 補足で注記を参照するキーはインターフェース定義設計で決める
+        description: ノードと線から同じ注記 `cond` を参照する map の構成図のページ
+        notes: ノードは説明も持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -169,7 +171,8 @@ scenarios:
   - name: 正常シナリオ（ヒントを削除する）
     setup:
       - name: ヒントを削除して描いたページ
-        description: 正常シナリオ（ER 図のテーブル）の ER 図と、`data-hint` を付けたノードを持つ HTML と、正常シナリオの map の構成図と、正常シナリオ（ノードと線の注記）の注記を参照する map の構成図と、補足の `notes` で説明を持つメッセージ 1 つを含む map のシーケンス図を、設定の `features.hints` を `false` にして描いたページ
+        description: 各正常シナリオの図とヒントを持つ HTML を、`features.hints` を `false` にして描いたページ
+        notes: ER 図・構成図・注記を参照する構成図と、説明を持つシーケンス図
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -223,7 +226,8 @@ scenarios:
   - name: 正常シナリオ（設定で上に出す）
     setup:
       - name: 上に出す設定で描いたページ
-        description: 正常シナリオ（ER 図のテーブル）の ER 図と、`data-hint` を付けたノードを持つ HTML と、正常シナリオの map の構成図と、補足の `notes` で説明を持つメッセージ 1 つを含む map のシーケンス図と、索引に記載した用語を持つ段落を、設定の `tooltips.diagramPlacement` を `top`、`tooltips.placement` を `bottom` にして描いたページ
+        description: 図のツールチップを上、本文を下に出す設定で、各正常シナリオの図と用語を描いたページ
+        notes: ER 図・構成図・ヒントを持つ HTML と、説明を持つシーケンス図
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -280,8 +284,8 @@ scenarios:
   - name: 正常シナリオ（タッチ）
     setup:
       - name: 図を描いたページ
-        description: 正常シナリオの map の構成図を、タッチの端末（`hasTouch`）として開いたページ
-        notes: Chromium のタッチの再現では `:hover` が残らないため、外のタップで閉じる期待値は今の実装でも pass する。iOS の `:hover` が残る状態は単体テストで、`pointerleave`・`blur` を発火させずに外の `pointerdown` だけで閉じることを確認する
+        description: 正常シナリオの構成図を、タッチの端末（`hasTouch`）として開いたページ
+        notes: Chromium では `:hover` が残らないため、iOS で残る状態での閉じ方は単体テストで確認する
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -314,7 +318,7 @@ scenarios:
   - name: 正常シナリオ（ER 図のテーブル）
     setup:
       - name: 図を描いたページ
-        description: map の ER 図の補足の `notes` に、テーブル 1 つの説明と、そのテーブルの列 2 つの説明（`{テーブル}.{列}`）を記載した ER 図を描いたページ
+        description: テーブル 1 つと、その列 2 つに説明を持つ map の ER 図のページ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -434,13 +438,17 @@ scenarios:
       - 説明を持つメンバーの行に説明のマーカーがあり、ポインターを乗せるとそのメンバーの説明を記載した `role="tooltip"` の要素が出る
       - メンバーの説明のマーカーにポインターを乗せても、ポインターの形状ははてな（`help`）にならない
     test: test_normal_when_class_member_note
-lead: 読者が、図の線・ノード・グループ・ノードの中の用語・グラフの項目・ER 図のテーブルにポインターを乗せるかフォーカスして、詳細をツールチップで読み込む。map の図の線・ノード・グループは補足の `notes` の説明、用語は用語集の意味、グラフの項目は系列の名前と値を出す。埋め込んだ HTML の要素の `data-hint` も同じツールチップで出し、設定の `features.hints` でまとめて削除できる。
+lead: 読者が、図の要素にポインターを乗せるかフォーカスして、説明・用語の意味・値をツールチップで確認する。設定でまとめて削除できる
 primary_actor: 読者
 trigger: 読者が、図の線やノードに記載した要約より詳しく知りたくなる
 preconditions:
   - 文書に図が描かれている（『図を描く』）
   - 用語のツールチップを出すときは、索引か用語集の表に用語がある
-success_guarantee: ツールチップはホバーとフォーカスの両方で出て、Esc で消え、ツールチップの上に乗っても消えない（WCAG 1.4.13）。タッチの端末では、タップで出て、ツールチップと持ち主の外のタップか、同じ持ち主のもう一度のタップで消える。図のツールチップは既定で持ち主の下に出て、下に収まらないときだけ上に出る。設定の `tooltips.diagramPlacement` で上を先にでき、本文の用語のツールチップの位置（`tooltips.placement`）とは別に決定する。
+success_guarantee: |-
+  - ツールチップはホバーとフォーカスの両方で出て、Esc で消え、ツールチップの上に乗っても消えない（WCAG 1.4.13）
+  - タッチの端末では、タップで出て、ツールチップと持ち主の外のタップか、同じ持ち主のもう一度のタップで消える
+  - 図のツールチップは既定で持ち主の下に出て、下に収まらないときだけ上に出る
+  - 設定の `tooltips.diagramPlacement` で上を先にでき、本文の用語のツールチップの位置（`tooltips.placement`）とは別に決定する
 minimal_guarantee: ツールチップを出せない環境（印刷）でも、ノードと線の要約と図の外の用語集で図を読み込める。
 test_file: tests/e2e/単一ユースケース/図の要素のツールチップを確認する.spec.ts
 tags:

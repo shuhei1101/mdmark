@@ -1,3 +1,4 @@
+// 使用しない関数を配布物にまとめないよう、使用する関数のみを名前で import する
 import { diffChars, diffLines, diffWords } from "diff";
 
 /** 比べた結果の 1 つの切れ */

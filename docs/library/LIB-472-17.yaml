@@ -7,14 +7,18 @@ version:
   latest: 12.3.0
   checked_on: '2026-11-08'
   source: 既定の jsDelivr の URL（`https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.esm.min.mjs`）
-  pinning: 完全一致。上げるときは、テーマの変数の名前（`rowOdd`・`useGradient` など）と図の SVG の作り（`actor-man`・状態遷移図の終了のマーカー）が変わっていないかを、mermaid の図の結合テストとスクリーンショットで確認する
+  pinning: |-
+    - 完全一致
+    - 上げるときは、テーマの変数の名前（`rowOdd`・`useGradient` など）と図の SVG の作り（`actor-man`・状態遷移図の終了のマーカー）が変わっていないかを、
+      mermaid の図の結合テストとスクリーンショットで確認する
 catalogs:
   - name: API
     version: 12.3.0
     entries:
       - name: initialize
         kind: 関数
-        purpose: '`startOnLoad`・`securityLevel`・`theme`・`themeVariables`・図の種類ごとの設定（`gantt.useWidth` など）を設定する'
+        purpose: '起動の方法・安全性・テーマ・図の種類ごとの設定を指定する'
+        description: '`startOnLoad`・`securityLevel`・`theme`・`themeVariables`・図の種類ごとの設定（`gantt.useWidth` など）を設定する'
       - name: render
         kind: 関数
         purpose: id とソースから SVG の文字列を返却する Promise。解釈できないソースは reject し、文書に `#d{id}` のエラーの図を残す
@@ -23,7 +27,8 @@ catalogs:
     entries:
       - name: dist/mermaid.esm.min.mjs
         kind: ES モジュール
-        purpose: 本体（30,936 バイト）。図の種類ごとの chunk（`dist/chunks/mermaid.esm.min/*.mjs`）を literal の `import()` で読み込む
+        purpose: 本体（30,936 バイト）。図の種類ごとの chunk を `import()` で読み込む
+        description: 本体（30,936 バイト）。図の種類ごとの chunk（`dist/chunks/mermaid.esm.min/*.mjs`）を literal の `import()` で読み込む
   - name: テーマの変数
     version: 12.3.0
     entries:
@@ -35,7 +40,8 @@ catalogs:
         purpose: ノードの影。シーケンス図の参加者のノードの SVG の filter の影は、この変数では削除されない
       - name: rowOdd・rowEven
         kind: 変数
-        purpose: ER 図の属性の行の背景色（`attributeBackgroundColorOdd`・`attributeBackgroundColorEven` ではなく、こちらが該当する）
+        purpose: ER 図の属性の行の背景色。`attributeBackgroundColor*` ではなく、こちらを適用する
+        description: ER 図の属性の行の背景色（`attributeBackgroundColorOdd`・`attributeBackgroundColorEven` ではなく、こちらが該当する）
 lead: テキストの記法から flowchart・シーケンス図・クラス図・状態遷移図・ER 図・ガントチャート・円グラフなどの SVG を描く図のライブラリ。ES モジュールの本体と、図の種類ごとの chunk に分けて配る。
 purl: pkg:npm/mermaid@12.3.0
 supplier: mermaid の保守者（Knut Sveidqvist ほか）
@@ -43,7 +49,12 @@ upstream: mermaid-js/mermaid
 verification:
   state: 済
   date: '2026-11-08'
-  detail: '[PoC: mermaid のまとめ方・CSS 変数のテーマ・プレビューの CSP](https://github.com/shuhei1101/mdmark/pull/384)で、jsDelivr の `mermaid.esm.min.mjs` と chunk を CLI の `bundleViewer` で動的 `import()` を残さずに 1 つのスクリプトにまとめ、file:// で開いて外への要求 0 件で 7 種類の図を描いた。CSS 変数から作った hex を `base` テーマの `themeVariables` に指定し、ライトとダークで SVG の色が一致した。VS Code のプレビューと同じ規則の CSP のページで、CSP 違反 0 件で描いた（Chromium）'
+  detail: |-
+    - [PoC: mermaid のまとめ方・CSS 変数のテーマ・プレビューの CSP](https://github.com/shuhei1101/mdmark/pull/384)で、
+      jsDelivr の `mermaid.esm.min.mjs` と chunk を CLI の `bundleViewer` で動的 `import()` を残さずに 1 つのスクリプトにまとめ、
+      file:// で開いて外への要求 0 件で 7 種類の図を描いた
+    - CSS 変数から作った hex を `base` テーマの `themeVariables` に指定し、ライトとダークで SVG の色が一致した
+    - VS Code のプレビューと同じ規則の CSP のページで、CSP 違反 0 件で描いた（Chromium）
 license: MIT。商用利用できる。書き出した HTML に埋めるときは、モジュールの頭の著作権表示を残す
 official_url: https://mermaid.js.org/
 docs_url: https://mermaid.js.org/intro/

@@ -3,8 +3,8 @@ visibility: internal
 title: mdmark
 repository: shuhei1101/mdmark
 lead: |-
-  ライブラリ本体・CLI・Claude Code プラグインのフックのコードは `src/`、VS Code 拡張機能は `vscode/`、テストは `tests/`、文書の原本は `docs/` の種類のフォルダに分ける。
-  配布物は `dist/`（ライブラリ本体・CLI）と `plugin/`（Claude Code プラグイン）にビルドして、git で管理する。
+  コードは `src/` と `vscode/`、テストは `tests/`、文書の原本は `docs/` に分ける。
+  配布物は `dist/` と `plugin/` にビルドし、git で管理する
 tags:
   - name: topic:フォルダ
     main: true
@@ -137,7 +137,7 @@ entries:
             contents: '`vscode-v*` のタグで .vsix を作り Release に添えるワークフロー'
           - type: file
             name: develop-dist.yml
-            contents: develop への push で配布物を再作成して commit し、jsDelivr のキャッシュを削除して、develop のビルドを npm へプレリリースとして公開するワークフロー
+            contents: develop への push で配布物を再作成し、npm へプレリリースとして公開するワークフロー
           - type: file
             name: test.yml
             contents: 単体テストと結合テストをランナーで全件実行し、ログを成果物に添付するワークフロー
@@ -320,16 +320,6 @@ entries:
           - IF-{issue}-{n}.yaml
           - index.yaml
       - type: folder
-        name: module
-        contents: モジュール構成と、分類ごとのまとめの設計書
-        content_types:
-          - design_doc
-          - index
-        naming:
-          - MOD-{issue}-{n}.yaml
-          - MOD-{issue}-{n}.{lang}.yaml
-          - index.yaml
-      - type: folder
         name: component
         contents: 部品設計
         content_types:
@@ -421,7 +411,7 @@ entries:
           - index.yaml
       - type: folder
         name: guide
-        contents: 利用者が参照する公開ドキュメントと、その目次と管理用の YAML。直下には、変更履歴・用語集・設計書から生成するリファレンス・分類のトップのページを配置し、ほかのページは機能のフォルダに分ける
+        contents: 利用者向けの公開ドキュメントと目次。直下に、変更履歴・用語集・リファレンスを配置する
         content_types:
           - public_doc
           - pages
@@ -434,7 +424,7 @@ entries:
         children:
           - type: folder
             name: '{feature}'
-            contents: 機能ごとのページ（導入・記載する・図を描く・カスタマイズ・書き出す・VSCodeで確認する・ClaudeCodeで使用する・コアコンセプト・書き方）と、そのフォルダの目次
+            contents: 機能ごとのページ（導入・図を描く・書き出すなど）と、そのフォルダの目次
             content_types:
               - public_doc
               - pages
@@ -723,7 +713,7 @@ entries:
                     contents: 反映作業の一覧
                   - type: folder
                     name: '{work}'
-                    contents: 1 つの反映作業のスクリプトと、dry-run と起動確認のログ
+                    contents: 1 つの反映作業のスクリプトと、実行前の確認のログ
                     content_types:
                       - pr_doc
                     naming:
@@ -733,6 +723,8 @@ entries:
                       - 切り戻し.{ext}
                       - dry-run.log
                       - 起動確認.log
+                      - 複製での実行.log
+                      - 事前の実行.log
                       - '{module}.py'
                       - '{name}.tsv'
                       - 追従バージョン.txt
@@ -1084,6 +1076,12 @@ entries:
       - type: file
         name: css-values.ts
         contents: '`src/index.css` などから、公開する CSS 変数の値を読み込む'
+        content_types:
+          - script
+          - pages
+      - type: file
+        name: setting-defaults.ts
+        contents: 設定の既定値を、JSON Schema などの原本から読み込む
         content_types:
           - script
           - pages
@@ -1963,7 +1961,7 @@ entries:
       - tool_config
   - type: file
     name: project-index.yaml
-    contents: dev-docs と project-index の配信元の設定（文書の種類ごとのパス・スキーマと、書き込みの前に実行する検査コマンドと、dev-docs の画面のタブとサイドバーの構成）
+    contents: dev-docs と project-index の配信元の設定（種類・検査コマンド・画面の構成）
     content_types:
       - tool_config
   - type: file
@@ -1997,7 +1995,7 @@ entries:
     contents: Git で管理しないもののパターン
   - type: file
     name: files.yaml
-    contents: 直下・`docs/` の直下・`docs/_theme/`・`tools/`・`.claude-plugin/` のファイルの概要文・タグ・関連の一覧（project-index の files の行）
+    contents: 直下・`docs/` の直下・`tools/` などのファイルの、概要文・タグ・関連の一覧
     content_types:
       - file_list
   - type: file
@@ -2192,3 +2190,21 @@ notes:
     | `docs/_theme/assets/vendor/` | mermaid の配布物のコピー |
 
     バイナリのファイル（画像・動画）は project-index が管理用の YAML の対象にしない。
+  場所ごとの利用側への届き方: |-
+    | 場所 | 利用側への届き方 |
+    | --- | --- |
+    | `src/` | ビルドして `dist/` |
+    | `dist/` | npm のパッケージ `@shuhei_nishikawa/mdmark`（`dist/`・`LICENSE` と、CLI が実行時に読み込む `templates/`・`content/prompts/`・`docs/guide/変更履歴.mark.md`・`migrations/`）として公開し、jsDelivr から npm の完全なバージョン（既定）か、GitHub の `develop`・バージョンのタグを指定した URL で読み込む。CLI は `npx github:shuhei1101/mdmark#develop` か `#v{バージョン}` か、npm のパッケージで入れる |
+    | `templates/` | CLI の `init` が配置する |
+    | `schemas/` | CDN と CLI |
+    | `docs/` | `visibility` が `public` の文書を GitHub Pages で公開する（`_config.yml` の `exclude` で `internal` を除く） |
+    | `migrations/` | CLI の `upgrade` が `v{バージョン}/` を読み込む（`next/` と `no-steps.yaml` は配布物のビルドだけが読み込む） |
+    | `plugin/guide-index.yaml` | 配布物のビルドが検査し、Claude Code が dev-docs の配信元 `mdmark` からタグ `topic:ガイド` で絞って参照する |
+  場所ごとの利用側への届き方（2）: |-
+    | 場所 | 利用側への届き方 |
+    | --- | --- |
+    | `.claude-plugin/` | `/plugin marketplace add shuhei1101/mdmark` |
+    | `plugin/` | プラグインのマーケットプレイスから Claude Code が入れる。`plugin.json` は `version` を持たず、develop の commit がプラグインの更新で届く |
+    | `vscode/` | GitHub Release に添えた .vsix と、タグのワークフローが公開する Visual Studio Marketplace（拡張機能の ID `ShuheiNishikawa.mdmark-vscode`・表示名 `mdmark for VS Code`） |
+    | `mdmark-style/` | プラグインのマーケットプレイスから Claude Code が入れる。`plugin.json` は `version` を持たず、develop の commit がプラグインの更新で届く |
+    | `config/distribution.yaml` | 届けない。AI Monitor がタグの時点の内容で、使用するリポジトリへ追従 Issue を起票する |

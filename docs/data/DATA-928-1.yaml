@@ -7,7 +7,7 @@ fields:
   - key: mode
     title: 既定の見せ方
     type: enum
-    description: 描いた直後の見せ方。`tabs`（タブ）/ `side-by-side`（横並び）/ `inline`（インライン）。省くと `tabs`。ほかの値は記載の警告にし、`tabs` で描く。画面で描く先が 48rem 未満のときは `side-by-side` を `inline` で描く。印刷のときはこの条件を適用せず、選んでいる見せ方で描く
+    description: 描いた直後の見せ方。`tabs`（タブ）/ `side-by-side`（横並び）/ `inline`（インライン）。省くと `tabs`
     example: side-by-side
   - key: collapse
     title: 共通のオブジェクトの折り畳み
@@ -24,3 +24,5 @@ tags:
     main: true
   - name: topic:マーカー
   - name: action:切り替え
+notes:
+  項目の詳細: '- `mode`: ほかの値は記載の警告にし、`tabs` で描く。画面で描く先が 48rem 未満のときは `side-by-side` を `inline` で描く。印刷のときはこの条件を適用せず、選んでいる見せ方で描く'

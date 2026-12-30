@@ -24,7 +24,7 @@ fields:
   - key: file
     title: 対象のファイル
     type: string
-    description: '`rename_key`・`set_default`・`map_values` が書き換える YAML。`config` は設定ファイル、`index` は設定の `index` が指す索引'
+    description: '`rename_key`・`set_default`・`map_values` が書き換える YAML'
     example: config
   - key: from
     title: 元のキー・マーカー
@@ -71,3 +71,5 @@ refs:
     item: tables[migrations/{バージョン}/steps.yaml]
     type: references
     when: この設計書を変えるときに、ER 図『移行の手順』のテーブル「migrations/{バージョン}/steps.yaml」と、同じ意味のキーの名前・型が一致するかを確認する。
+notes:
+  項目の詳細: '- `file`: `config` は設定ファイル、`index` は設定の `index` が指す索引'

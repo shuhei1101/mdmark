@@ -11,8 +11,8 @@ flows:
       - name: 配布物を読み込む Node の処理
         description: ビルドした `dist/index.js` を読み込み、`collectMatches` を呼ぶ
       - name: 2 つの文書の索引と本文
-        description: リクエスト例の索引。`guide` の本文は、段落に `ワークスペース` を 2 回と `WS`・`公開関数` を記載し、見出し・行内のコード・リンクの文字にも `ワークスペース` を記載する。`api` の本文は、段落に `ワークスペース` と自身の別名 `公開関数` を記載する
-        notes: 見出し・コード・リンクの中の単語と、文書自身の別名が一致にならないことを決定的に発生させる
+        description: リクエスト例の索引と、用語・別名を段落・見出し・コード・リンクに持つ本文
+        notes: 段落の外の単語と、文書自身の別名が、一致にならないことを確認する
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -48,8 +48,8 @@ flows:
       - name: 配布物を読み込む Node の処理
         description: 正常系と同じ
       - name: 用語集のページを持つ索引と本文
-        description: '文書 `glossary`（`path` は `用語集.md`）と `guide` を持つ索引。`用語集.md` の本文は `<!-- glossary: {"term": {"column": "用語"}, "aliases": {"column": "別名"}, "meaning": {"column": "意味"}} -->` で、用語 `マーカー`（意味 `HTML コメントで記載する指定`）の行を持つ表を囲む。`guide` の本文の段落に `マーカー` と `印刷` を記載する'
-        notes: '`印刷` は単語の区切りが 1 単語（`Intl.Segmenter` を持つ Node で実行する）'
+        description: '用語集の表を持つ文書 `glossary` と、用語と `印刷` を段落に持つ `guide` の索引と本文'
+        notes: '`印刷` は、`Intl.Segmenter` の区切りで 1 単語になる'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -66,7 +66,9 @@ flows:
 
       <!-- /map -->
     expected:
-      - '`byDocument.guide` が `マーカー` の 1 件を持ち、`kind` が `glossary`、`id` が `glossary:glossary:マーカー`、`title` が `マーカー`、`description` が `HTML コメントで記載する指定`'
+      - |-
+        `byDocument.guide` が `マーカー` の 1 件を持ち、`kind` が `glossary`、`id` が `glossary:glossary:マーカー`、`title` が `マーカー`、
+        `description` が `HTML コメントで記載する指定`
       - '`印刷` の `マーカー` は `byDocument.guide` に無い'
       - '`byDocument.glossary` が表の中の `マーカー` を持たない'
     test: test_normal_when_glossary_table
@@ -81,8 +83,8 @@ flows:
       - name: 配布物を読み込む Node の処理
         description: 正常系と同じ
       - name: HTML と図の部品に用語を記載した本文
-        description: 正常系の索引と、`guide` の本文。`<!-- html -->` の範囲の `html` のコードブロックに、段落の `ワークスペース` と、`ワークスペース` を文字に持つリンクを記載する。`<!-- map -->` の範囲の Mermaid に、名前が `ワークスペース` のノードと名前が `公開関数` のノードを記載する
-        notes: '`公開関数` は文書の別名で用語ではないため、map の範囲では参照にならないことを決定的に発生させる'
+        description: '`html` の範囲の段落とリンク、map のノードの名前に、用語を記載した `guide` の本文'
+        notes: '文書の別名 `公開関数` は用語ではないため、map の範囲では参照にならないことを確認する'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -114,8 +116,8 @@ flows:
       - name: 配布物を読み込む Node の処理
         description: 正常系と同じ
       - name: 記法を含む行の本文
-        description: 正常系の索引に用語 `A&B`（ID `ab`、意味 `A と B の組`）を追加したものと、`guide` の本文。`\*記号\* の後ろのワークスペース`・`&amp; の後ろの WS と A&amp;B`・`**ワークスペース** と *WS*`・`> 引用の中の WS` の行と、`| WS | ワークスペース |` の行を持つ表を記載する
-        notes: 照合した文字の位置が本文の位置からずれる記載方法を並べる
+        description: 用語 `A&B` を加えた索引と、文字参照・エスケープ・強調・引用・表に単語を持つ本文
+        notes: 照合した文字の位置が、本文の位置からずれる記載方法を並べる
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -142,7 +144,8 @@ flows:
       - name: 配布物を読み込む Node の処理
         description: 正常系と同じ
       - name: 機能をオフにした 2 つの文書
-        description: '正常系の索引に文書 `memo` を追加し、用語 `ワークスペース` の `avoid` に `作業場` を加えたものと、`guide`・`memo` の本文。どちらも段落に `ワークスペース`・`公開関数`・`作業場` を記載し、`guide` の頭に `<!-- features: {"glossary": false} -->`、`memo` の頭に `<!-- features: {"glossary": false, "backlinks": false} -->` を記載する'
+        description: '機能 `glossary` と `backlinks` のオフの組み合わせが異なる、`guide`・`memo` の本文'
+        notes: 用語に使用しない言い方 `作業場` を加え、段落に用語・別名・`作業場` を記載する
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -175,7 +178,8 @@ flows:
       - name: 配布物を読み込む Node の処理
         description: 正常系と同じ
       - name: 合わない用語と文書を持つ索引
-        description: 正常系の索引に、`meaning` を持たない用語 `マーカー`（ID `mark`）と `path` を持たない文書 `broken`（別名 `壊れた文書`）を追加したもの。`guide` の本文は段落に `WS`・`マーカー`・`壊れた文書` を記載する
+        description: 意味の無い用語 `マーカー` と、`path` の無い文書 `broken` を加えた索引
+        notes: '`guide` の段落に、正しい別名と、2 つの使用できない単語を記載する'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -202,8 +206,8 @@ flows:
       - name: 配布物を読み込む Node の処理
         description: 正常系と同じ
       - name: やめた言い方を記載した本文
-        description: 正常系の索引の用語 `ワークスペース` の `avoid` に `作業場` を加えたものと、`guide`・`api` の本文。`guide` は 1 つ目のセクションの段落に `作業場` を 2 回と `ワークスペース` を、2 つ目のセクションの段落に `作業場` を記載し、見出し・行内のコードにも `作業場` を記載する。`<!-- html -->` の範囲の `html` のコードブロックの段落に `作業場` を、`<!-- map -->` の範囲の Mermaid のノードの名前に `作業場` を記載する。`api` は段落に `ワークスペース` を記載する
-        notes: 同じセクションに 2 回書き、描いた文書のセクションごとに最初の 1 回だけという制限が有効にならないことを決定的に確認する
+        description: 使用しない言い方を、段落・見出し・コード・`html`・map に記載した本文
+        notes: 同じセクションにも 2 回記載し、セクションごとに 1 回の制限が適用されないことを確認する
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -240,8 +244,8 @@ flows:
       - name: 配布物を読み込む Node の処理
         description: 正常系と同じ
       - name: 表記の違う単語を記載した本文
-        description: 正常系の索引の用語 `ワークスペース`（別名 `WS`）の `avoid` に `workplace` を加えたもの。`guide` の本文は 1 行目の段落が `ﾜｰｸｽﾍﾟｰｽとＷＳ`、3 行目の段落が `ws と WorkPlace`
-        notes: 半角カナの `ﾜｰｸｽﾍﾟｰｽ`（8 文字）が NFKC で 7 文字になり、正規化した位置と本文の位置がずれることを決定的に発生させる
+        description: 半角カナ・全角・大文字小文字のみが異なる単語を記載した `guide` の本文
+        notes: 正規化で文字数が変わり、本文の位置とずれることを確認する。使用しない言い方は `workplace`
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -276,7 +280,8 @@ flows:
       - name: 索引
         description: 文書 `guide`（`guide.md`）だけを持ち、`terms` を持たない索引
       - name: エイリアス
-        description: '`command` の `単体テスト`（ID `unit-test`、説明 `ライブラリ本体の単体テストを実行する`、コマンド `npm run test:unit`）、`avoid` の `作業場`（ID `workplace`、置き換え先 `ワークスペース`）、`env` の `開発サーバー`（ID `dev-server`、URL `http://127.0.0.1:8767/`）'
+        description: 'コマンド `単体テスト`・使用しない言い方 `作業場`・環境 `開発サーバー` のエイリアス'
+        notes: '`作業場` の置き換え先は `ワークスペース`'
       - name: エイリアスが出る本文
         description: '`guide` の本文。段落に `単体テスト` を 2 回と `作業場`・`開発サーバー` を記載する'
       - name: Mock
@@ -295,7 +300,9 @@ flows:
 
       <!-- /map -->
     expected:
-      - '`byDocument.guide` が `単体テスト` の 2 件を持ち、どちらも `kind` が `alias`、`aliasType` が `command`、`id` が `unit-test`、`title` が `単体テスト`、`description` が `ライブラリ本体の単体テストを実行する`'
+      - |-
+        `byDocument.guide` が `単体テスト` の 2 件を持ち、どちらも `kind` が `alias`、`aliasType` が `command`、`id` が `unit-test`、
+        `title` が `単体テスト`、`description` が `ライブラリ本体の単体テストを実行する`
       - '`targets` が `unit-test` を 1 回だけ持ち、`dev-server` と `workplace` を持たない'
       - '`avoided.guide` が `作業場` の 1 件を持ち、`kind` が `alias`、`aliasType` が `avoid`、`id` が `workplace`、`title` が `ワークスペース`'
       - '`byDocument.guide` と `avoided.guide` が `開発サーバー` を持たない'
@@ -307,15 +314,15 @@ flows:
         type: references
         when: フロー「正常系（エイリアス）」を変えるときに、シナリオ『本文に出た用語と文書の参照を取り出す』の「正常シナリオ（エイリアスを指定する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（多くの文書と用語の一致を求める）
-    summary: 本文の文書 1 件と、1 つの単語だけを本文に持つ文書・用語を 676 件ずつ指定しても、非機能要件『多くの文書と用語の一致を求める時間』の上限の中で一致を返却する
+    summary: 文書と用語を 676 件ずつ指定しても、非機能要件の上限の中で一致を返却する
     setup:
       - name: 配布物を読み込む Node の処理
         description: 正常系と同じ
       - name: 表の多い本文
         description: インターフェース定義『文書を描く』の「正常系（表の多い文書の列の幅を決める）」と同じ、表 16 個・本文のセル 480 個の文書（ID `self`）
       - name: 1 つの単語の文書と用語
-        description: 5〜20 文字のかなと漢字の後ろに連番を付けた単語 676 件。単語ごとに、その単語だけを本文に持つ文書（ID `w{連番}`）と、その単語を `term`・`meaning` に持つ用語（ID `W-{連番}`）を索引に並べる
-        notes: MindStella が描いた本文の単語の位置を求めるときと同じ指定（文書 677 件・用語 676 件）
+        description: 異なる単語 676 件ごとに、文書と用語を 1 つずつ持つ索引
+        notes: MindStella が単語の位置を求める場合と同じ規模（文書 677 件・用語 676 件）
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -345,27 +352,28 @@ request:
     required: true
     location: argument
     description: 利用側が索引の YAML を読み込んだオブジェクト。構造は ER 図『索引』
-    notes: Schema に合わない文書・用語の項目は除いて照合する（`collectReferences` と同じ）
+    constraints: Schema に合わない文書・用語の項目は除いて照合する（`collectReferences` と同じ）
   - name: input.documents
     type: Record<string, string>
     required: true
     location: argument
     description: 文書のパス（索引のファイルからの相対パス。区切りは `/`）から、その文書の Markdown を参照する表。複数の文書を指定できる
+    constraints: 索引に無いパスの文書は、`input.frontmatter` に使用できる `title` を持つときだけ索引の文書として加え、ほかは無視する。他の文書の用語集の表の用語も、この表にある本文から読み込む
     example: '{ "使い方/guide.md": "# 使用方法\n\nワークスペースを開く。" }'
-    notes: 索引に無いパスの文書は、`input.frontmatter` に使用できる `title` を持つときだけ索引の文書として加え、ほかは無視する。他の文書の用語集の表の用語も、この表にある本文から読み込む
   - name: input.config
     type: MdmarkConfig
     required: false
     default: なし（全てのキーに既定を適用する）
     location: argument
-    description: '`mount` の `config` と同じ。読み込むのは `features`（文書ごとの `<!-- features: {…} -->` を重ねて、`glossary`・`backlinks`・`html`・`diagrams` のオン・オフを文書ごとに決める）だけ'
+    description: '`mount` の `config` と同じ'
+    constraints: '読み込むのは `features`（文書ごとの `<!-- features: {…} -->` を重ねて、`glossary`・`backlinks`・`html`・`diagrams` のオン・オフを文書ごとに決める）だけ'
   - name: input.aliases
     type: MdmarkAlias[]
     required: false
     default: なし（エイリアスを照合しない）
     location: argument
     description: '`mount` の `aliases` と同じ。構造は ER 図『エイリアス』'
-    notes: 使用できないエイリアス（`env` を含む）は `mount` と同じく除いて照合する
+    constraints: 使用できないエイリアス（`env` を含む）は `mount` と同じく除いて照合する
   - name: input.frontmatter
     type: Record<string, unknown>
     required: false
@@ -392,29 +400,33 @@ response:
   - name: byDocument
     type: Record<string, MdmarkMatch[]>
     description: 文書の `id` から、その文書の本文の一致の並びを参照する表
-    constraints: キーは `documents` に本文がある索引の文書だけ。一致が無い文書は空の並び
-    notes: 並びは本文の頭からの順（行の順、同じ行は始まりの順）。同じ参照先の出現を全て並べる
+    constraints: キーは `documents` に本文がある索引の文書だけ。一致が無い文書は空の並び。並びは本文の頭からの順（行の順、同じ行は始まりの順）。同じ参照先の出現を全て並べる
   - name: byDocument[].kind
     type: '"term" | "glossary" | "doc" | "alias"'
-    description: 参照先の種類。`term` は索引の用語、`glossary` は用語集の表の用語、`doc` は別名が一致した文書、`alias` は `input.aliases` のエイリアス
+    description: 参照先の種類
+    constraints: '`term` は索引の用語、`glossary` は用語集の表の用語、`doc` は別名が一致した文書、`alias` は `input.aliases` のエイリアス'
   - name: byDocument[].aliasType?
     type: '"term" | "doc" | "command" | "url" | "skill" | "tool" | "path"'
     description: エイリアスの `alias_type`
-    notes: '`kind` が `alias` のときだけ持つ'
+    constraints: '`kind` が `alias` のときだけ持つ'
   - name: byDocument[].id
     type: string
-    description: 参照先の ID。`term` は `terms[].id`、`glossary` は `glossary:{表を持つ文書の id}:{用語}`、`doc` は `docs[].id`、`alias` はエイリアスの `id`
+    description: 参照先の ID
+    constraints: '`term` は `terms[].id`、`glossary` は `glossary:{表を持つ文書の id}:{用語}`、`doc` は `docs[].id`、`alias` はエイリアスの `id`'
   - name: byDocument[].title
     type: string
-    description: 参照先のタイトル。`term` は `terms[].term`、`glossary` は用語の列、`doc` は `docs[].title`、`alias` はエイリアスの `name`
+    description: 参照先のタイトル
+    constraints: '`term` は `terms[].term`、`glossary` は用語の列、`doc` は `docs[].title`、`alias` はエイリアスの `name`'
   - name: byDocument[].description?
     type: string
-    description: 参照先の短い説明。`term` は `terms[].meaning`、`glossary` は意味の列、`doc` は `docs[].description`、`alias` はエイリアスの `description`
-    notes: '`doc` で `docs[].description` を持たないときはキーを持たない'
+    description: 参照先の短い説明
+    constraints: |-
+      - `term` は `terms[].meaning`、`glossary` は意味の列、`doc` は `docs[].description`、`alias` はエイリアスの `description`
+      - `doc` で `docs[].description` を持たないときはキーを持たない
   - name: byDocument[].text
     type: string
     description: 一致した文字列（照合した辞書の単語。別名で一致したときはその別名）
-    notes: 索引・用語集の表に記載した表記で、本文の表記とは限らない。本文の表記は `line`・`start`・`end` で参照する
+    constraints: 索引・用語集の表に記載した表記で、本文の表記とは限らない。本文の表記は `line`・`start`・`end` で参照する
   - name: byDocument[].line
     type: number
     description: 一致した本文の Markdown の行
@@ -426,13 +438,11 @@ response:
   - name: byDocument[].end
     type: number
     description: その行の中の末尾の位置（含まない）
-    constraints: UTF-16 の位置
-    notes: 本文の文字が実体参照やエスケープで記載されているときは、本文に記載したままの範囲を指す（`A&amp;B` に一致した `A&B` は `A&amp;B` の範囲）
+    constraints: UTF-16 の位置。本文の文字が実体参照やエスケープで記載されているときは、本文に記載したままの範囲を指す（`A&amp;B` に一致した `A&B` は `A&amp;B` の範囲）
   - name: targets
     type: MdmarkMatchTarget[]
     description: 指定した全ての文書の参照先を、種類と ID の組で重なりを除いてまとめた並び
-    constraints: 同じ参照先は 1 回だけ入る
-    notes: 並びは索引の `docs` の順に文書を確認して、その文書の中の初出の順
+    constraints: 同じ参照先は 1 回だけ入る。並びは索引の `docs` の順に文書を確認して、その文書の中の初出の順
   - name: targets[].kind
     type: '"term" | "glossary" | "doc" | "alias"'
     description: '`byDocument[].kind` と同じ'
@@ -451,15 +461,15 @@ response:
   - name: avoided
     type: Record<string, MdmarkAvoidedMatch[]>
     description: 文書の `id` から、その文書の本文に出たやめた言い方の並びを参照する表
-    constraints: キーは `byDocument` と同じ。やめた言い方が無い文書と `glossary` がオフの文書は空の並び
-    notes: 並びは本文の頭からの順。同じやめた言い方の出現を全て並べる
+    constraints: キーは `byDocument` と同じ。やめた言い方が無い文書と `glossary` がオフの文書は空の並び。並びは本文の頭からの順。同じやめた言い方の出現を全て並べる
   - name: avoided[].kind
     type: '"term" | "glossary" | "alias"'
-    description: 代わりの用語の種類。`byDocument[].kind` の `term`・`glossary` と同じ。`alias` は `term` の種類のエイリアスの `avoid` か `avoid` の種類のエイリアスで、`avoid` の種類は `title` を `replacement` にし `description` を持たない
+    description: 代わりの用語の種類。`byDocument[].kind` の `term`・`glossary` と同じ
+    constraints: '`alias` は `term` の種類のエイリアスの `avoid` か `avoid` の種類のエイリアスで、`avoid` の種類は `title` を `replacement` にし `description` を持たない'
   - name: avoided[].aliasType?
     type: '"term" | "avoid"'
     description: エイリアスの `alias_type`
-    notes: '`kind` が `alias` のときだけ持つ'
+    constraints: '`kind` が `alias` のときだけ持つ'
   - name: avoided[].id
     type: string
     description: 代わりの用語の ID。`byDocument[].id` と同じ記載方法
@@ -505,16 +515,27 @@ exceptions:
   - name: なし（正常終了）
     condition: 文書ごとの一致と、まとめた参照先を返却する
   - name: なし（Schema に合わない索引）
-    condition: 索引の文書・用語の項目が Schema に合わない
-    notes: 例外を投げず、合わない項目を除いて照合する。合わないことを知るには `checkIndex` を呼ぶ
+    condition: 索引の文書・用語の項目が Schema に合わない。例外を投げず、合わない項目を除いて照合する。合わないことを知るには `checkIndex` を呼ぶ
 constraints:
   - item: 実行する環境
     constraint: Node とブラウザで動き、DOM に頼らない。単語の区切りは実行環境に依る（`Intl.Segmenter` の有無と辞書で決定する）ため、同じ実行環境で描いた文書の下線と同じ一致を返却する
   - item: 照合の規則
-    constraint: 用語のツールチップと同じ辞書（索引の `terms` → `input.aliases` → 照合する文書の用語集の表 → ほかの文書の表。文書の別名は照合する文書自身の別名を除く）と、始まりと終わりが単語の区切りと合う一致を長い単語から取る照合を使用する。照合の前に、単語と本文の文字の両方を用語のツールチップと同じく正規化する。正規化した後に同じになる単語は 1 つの単語として扱い、先の辞書の用語を使用する。セクションごとに最初の 1 回のみに付ける下線とやめた言い方のマーカーの制限は、取り出しには適用しない
+    constraint: |-
+      - 用語のツールチップと同じ辞書（索引の `terms` → `input.aliases` → 照合する文書の用語集の表 → ほかの文書の表。文書の別名は照合する文書自身の別名を除く）と、
+        始まりと終わりが単語の区切りと合う一致を長い単語から取る照合を使用する
+      - 照合の前に、単語と本文の文字の両方を用語のツールチップと同じく正規化する
+      - 正規化した後に同じになる単語は 1 つの単語として扱い、先の辞書の用語を使用する
+      - セクションごとに最初の 1 回のみに付ける下線とやめた言い方のマーカーの制限は、取り出しには適用しない
   - item: 照合する範囲
-    constraint: 本文の地の文（コード・リンク・見出し・用語集の表の中を除く）、`html` がオンなら埋め込んだ HTML の文字（`a`・`code`・`pre`・`button`・見出しが直接持つ文字と、タグ・属性の値・中身ごと落ちる要素を除く）、`diagrams` がオンなら図の部品の範囲（`chart`・`param`）の定義と埋め込んだ HTML の中の custom element の定義の `{{単語}}`、`map` がオンなら map の範囲の Mermaid のノード・参加者の名前とメッセージ・注記の文（インターフェース定義『文書を描く』の制約「map の用語の下線」で下線にする文字）
-    notes: 図の部品の `{{単語}}` と map の範囲の文字は、単語を正規化した後に用語に一致し、意味が空でないときだけ参照にする（文書の別名は参照しない）
+    constraint: |-
+      - 本文の地の文（コード・リンク・見出し・用語集の表の中を除く）、
+        `html` がオンなら埋め込んだ HTML の文字（`a`・`code`・`pre`・`button`・見出しが直接持つ文字と、タグ・属性の値・中身ごと落ちる要素を除く）、
+        `diagrams` がオンなら図の部品の範囲（`chart`・`param`）の定義と埋め込んだ HTML の中の custom element の定義の `{{単語}}`、
+        `map` がオンなら map の範囲の Mermaid のノード・参加者の名前とメッセージ・注記の文（インターフェース定義『文書を描く』の制約「map の用語の下線」で下線にする文字）
+
+      <!-- 公開しない補足 -->
+
+      - 図の部品の `{{単語}}` と map の範囲の文字は、単語を正規化した後に用語に一致し、意味が空でないときだけ参照にする（文書の別名は参照しない）
   - item: 機能のオフ
     constraint: 文書のマーカーで `glossary` がオフの文書は用語・エイリアス・やめた言い方を、`backlinks` がオフの文書は文書の別名を照合しない。`glossary` がオフの文書の用語集の表は、ほかの文書の照合にも入れない
   - item: 位置の数え方
@@ -522,10 +543,19 @@ constraints:
   - item: 計算の量
     constraint: 全ての文書の本文を 1 回ずつ解析する。結果は利用側が持ち、文書を書き換えたときに再作成する
   - item: やめた言い方
-    constraint: 照合の辞書のやめた言い方（索引の `terms[].avoid` と、エイリアスの `avoid` の種類の `name`・`aliases` と `term` の種類の `avoid`。用語の単語・別名と同じ単語は除く）を用語・文書の別名の単語に加えて照合し、やめた言い方の単語に該当したところを `avoided` に入れる。用語・別名の一部として出たやめた言い方は返却しない。照合する範囲は地の文と、`html` がオンなら埋め込んだ HTML の文字で、図の部品の `{{単語}}` は照合しない
-    notes: 長い単語から取るため、用語・別名の一部として出たやめた言い方は返却しない。`byDocument` はやめた言い方を加えない照合のまま変えない
+    constraint: |-
+      - 照合の辞書のやめた言い方（索引の `terms[].avoid` と、エイリアスの `avoid` の種類の `name`・`aliases` と `term` の種類の `avoid`。
+        用語の単語・別名と同じ単語は除く）を用語・文書の別名の単語に加えて照合し、やめた言い方の単語に該当したところを `avoided` に入れる。用語・別名の一部として出たやめた言い方は返却しない。
+        照合する範囲は地の文と、`html` がオンなら埋め込んだ HTML の文字で、図の部品の `{{単語}}` は照合しない
+
+      <!-- 公開しない補足 -->
+
+      - 長い単語から取るため、用語・別名の一部として出たやめた言い方は返却しない。`byDocument` はやめた言い方を加えない照合のまま変えない
   - item: フロントマター
-    constraint: 本文の先頭のフロントマターは、インターフェース定義『文書をHTML文字列にする』の制約「フロントマター」と同じ判定で除外してから照合する。フロントマターの中の用語・文書の別名は一致として返却しない。一致の位置は、除外する前の元の本文で数える（制約「位置の数え方」）
+    constraint: |-
+      - 本文の先頭のフロントマターは、インターフェース定義『文書をHTML文字列にする』の制約「フロントマター」と同じ判定で除外してから照合する
+      - フロントマターの中の用語・文書の別名は一致として返却しない
+      - 一致の位置は、除外する前の元の本文で数える（制約「位置の数え方」）
   - item: フロントマターのメタデータ
     constraint: インターフェース定義『参照の表を作る』の制約「フロントマターのメタデータ」と同じ規則で、索引の文書を補い、索引に無い文書を加えてから照合する。返却する参照先のタイトル・短い説明も、補った値を使用する
 refs:

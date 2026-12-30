@@ -12,6 +12,7 @@ export type MapSpec = {
   collapsed: string[];
 };
 
+// 項目を加える場合は、`readMapState` の読み取りにも加える。保存先は `mount` が渡す記録で、sessionStorage のキーをここで作らない
 /** 図ごとに保つ状態 */
 export type MapState = {
   collapsed: string[];

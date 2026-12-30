@@ -3,17 +3,19 @@ visibility: internal
 title: バージョンを上げる
 entry:
   kind: operation
-  value: '`mdmark upgrade [--plan] [--yes] [--config {設定ファイル} | --settings]`（CLI。`npx github:shuhei1101/mdmark#v{目標のバージョン} upgrade` で呼ぶ）'
+  value: |-
+    `mdmark upgrade [--plan] [--yes] [--config {設定ファイル} | --settings]`（CLI。
+    `npx github:shuhei1101/mdmark#v{目標のバージョン} upgrade` で呼ぶ）
 flows:
   - name: 正常系
     summary: 2 つのバージョンの手順をバージョンの順に適用し、点検に合格してバージョンを書き換える
     setup:
       - name: 手元のバージョンが古いフォルダ
-        description: '`version: v0.3.0`・`legacy: 1`・`index`・`build` を記載したコメントつきの設定と、索引と、マーカー `<!-- note -->` を持つ文書 2 つの一時フォルダ'
-        notes: '`legacy` は点検が拒まない最上位の知らないキーで、名前を変えても点検が通る'
+        description: '`version: v0.3.0` の設定・索引・`note` のマーカーを持つ文書 2 つの一時フォルダ'
+        notes: '設定はコメントと、点検が許可する知らないキー `legacy` を持つ'
       - name: Mock
-        description: 作業ツリーをコピーした一時フォルダ（テスト用のパッケージ）の `migrations/` と `docs/guide/変更履歴.mark.md` をテスト用のものに差し替え、`npm run build -- --version v0.5.0` でバージョンを埋めた `dist/cli.js` を子プロセスで実行する
-        notes: '`v0.4.0` は `rename_key`（`file: config`・`legacy` → `renamed`）、`v0.5.0` は `replace_mark`（`<!-- note -->` → `<!-- callout -->`）。変更履歴は v0.3.0・v0.4.0・v0.5.0 の行を持つ'
+        description: 移行の手順と変更履歴を差し替え、`v0.5.0` でビルドした `dist/cli.js`
+        notes: '`v0.4.0` はキー `legacy` の改名、`v0.5.0` は `note` から `callout` への書き換え'
     flow: |-
       <!-- map -->
 
@@ -101,7 +103,7 @@ flows:
       - name: 手元のバージョンが古いフォルダ
         description: 正常系と同じ
       - name: Mock
-        description: 'テスト用のパッケージを `--version v0.4.0` でビルドし、`v0.4.0` の手順を `set_default`（`file: config`・`key: title`・`ask`）に差し替える'
+        description: '`v0.4.0` でビルドし、手順を `title` を質問する `set_default` に差し替える'
         notes: 標準入力に `設計の文書` を指定する
     flow: |-
       <!-- map -->
@@ -301,7 +303,8 @@ flows:
       - name: 手元のバージョンが古いフォルダ
         description: 正常系と同じ。設定の `build.out` は `dist/docs.html`
       - name: Mock
-        description: '正常系と同じ。`v0.5.0` の手順を `map_values`（`file: config`・`key: build.out`・`dist/docs.html` → `dist/docs.txt`）に差し替える'
+        description: '正常系と同じ。`v0.5.0` の手順を、`build.out` の値を変える `map_values` に差し替える'
+        notes: '`dist/docs.html` を `dist/docs.txt` にする'
     flow: |-
       <!-- map -->
 
@@ -327,7 +330,8 @@ flows:
     summary: 適用した後の点検で図の定義にずれがあると、コピーから戻してずれを出す
     setup:
       - name: 図の定義にずれを持つ手元のバージョンが古いフォルダ
-        description: 正常系のフォルダの文書の 1 つの 5 行目の `<!-- chart -->` の範囲に、項目 3 つに対して系列 `売上` の値を 2 つだけ持つグラフの定義を記載したもの
+        description: 正常系の文書の 1 つに、値の数が項目と合わないグラフの定義を記載したもの
+        notes: 5 行目の `chart` の範囲で、項目 3 つに対し、系列 `売上` の値が 2 つ
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -488,10 +492,11 @@ flows:
     summary: 語彙を削除する `call` の手順を適用し、文書のタグを書き換えて索引の `schema` を `2` にし、点検に合格させる
     setup:
       - name: 語彙を持つ索引のフォルダ
-        description: '正常系のフォルダの索引を、`schema: 1`・最上位の `tags` が `topic:mcp`（`aliases` に `MCP`）・`topic:old`（`deprecated` が `topic:mcp`）、`docs[0].tags` が `[MCP]`、`docs[1].tags` が `[topic:old]` にしたもの'
+        description: '正常系の索引に、最上位の `tags`（語彙）と、別名・廃止したタグを持つ文書を記載したもの'
+        notes: 語彙は `topic:mcp`（別名 `MCP`）と、廃止した `topic:old`。`schema` は 1
       - name: Mock
-        description: 正常系と同じテスト用のパッケージ。`migrations/v0.5.0/` に、`drop-tag-vocabulary.mjs` を持つ移行の手順のフォルダの `steps.yaml` と全てのスクリプトを配置する
-        notes: '`steps.yaml` の手順が `destructive: true` のため `--yes` を指定する'
+        description: 正常系と同じパッケージ。`v0.5.0` に `drop-tag-vocabulary.mjs` の手順を配置する
+        notes: '手順が `destructive: true` のため、`--yes` を指定する'
     flow: |-
       <!-- map -->
 
@@ -518,13 +523,14 @@ flows:
       - 設定の `version` が `v0.5.0`
     test: test_normal_when_tag_vocabulary_dropped
   - name: 正常系（文書のマーカーを JSON の記載へ書き換える）
-    summary: 文書のマーカーを書き換える `call` の手順を適用し、今の書き方のマーカーを移行の手順が書き出す設定だけの JSON のオブジェクトにし、書き換えない記載を移行の報告に出す
+    summary: 以前の書き方のマーカーを JSON へ書き換え、書き換えない記載を移行の報告に出す
     setup:
       - name: 今の書き方のマーカーを持つフォルダ
-        description: シナリオ『バージョンを上げる』の「正常シナリオ（文書のマーカーを JSON の記載へ書き換える）」と「正常シナリオ（書き換えない記載を移行の報告に挙げる）」の文書を、設定の `build.include` に該当させたフォルダ
+        description: シナリオ『バージョンを上げる』の、マーカーを JSON へ書き換える文書と、書き換えない記載の文書
+        notes: どちらも設定の `build.include` に該当させる
       - name: Mock
-        description: 呼んだ CLI のバージョンを目標のバージョンにし、リポジトリの `migrations/` の、手元のバージョンより後で目標のバージョン以下の移行の手順（`migrations/v0.11.0/` を含む）を使用する
-        notes: '`--yes` を指定する'
+        description: リポジトリの `migrations/` のうち、手元より後で目標以下のバージョンの手順を使用する
+        notes: '目標は、呼んだ CLI のバージョン。`--yes` を指定する'
     flow: |-
       <!-- map -->
 
@@ -548,7 +554,9 @@ flows:
     expected:
       - 終了コードが 0
       - 文書のマーカーがシナリオの期待値のとおりの JSON のオブジェクトになり、マーカーの外の本文・閉じのマーカー・引数の無いマーカー・コードブロックの中が変わっていない
-      - '標準出力の手順の行の下に、`total=数量:sum`・`filter=名前:range`・拡張のマーカー・`libraries` のマーカーの移行の報告の行が、`{文書の相対パス}:{行}: {マーカーの名前}: {記載}: {理由}` の構造で 1 つずつある'
+      - |-
+        標準出力の手順の行の下に、`total=数量:sum`・`filter=名前:range`・拡張のマーカー・`libraries` のマーカーの移行の報告の行が、
+        `{文書の相対パス}:{行}: {マーカーの名前}: {記載}: {理由}` の構造で 1 つずつある
       - 書き換えた文書を `render` で描いた文字列に、書き換えた記法のマーカーの記載の警告が無い（書き換えない拡張・`libraries` のマーカーの今の書き方の警告は残る）
       - 設定の `version` が目標のバージョン
     test: test_normal_when_document_marks_migrated
@@ -562,10 +570,11 @@ flows:
         type: references
         when: フロー「正常系（文書のマーカーを JSON の記載へ書き換える）」を変えるときに、シナリオ『バージョンを上げる』の「正常シナリオ（書き換えない記載を移行の報告に挙げる）」の手順と期待値に一致するかを確認する。
   - name: 正常系（廃止した図の範囲を map へ書き換える）
-    summary: 文書の `flow`・`sequence` の範囲を map の範囲へ書き換える `call` の手順を適用し、使用していた種類を設定の `map.kinds`・`map.lines` へ追記し、写せない値と書き換えない範囲を移行の報告に出す
+    summary: '`flow`・`sequence` の範囲を map へ書き換え、種類を設定へ追記し、写せない値を報告する'
     setup:
       - name: 廃止した図の範囲を持つフォルダ
-        description: シナリオ『バージョンを上げる』の「正常シナリオ（座標で記載した図を map へ書き換える）」の文書と、「正常シナリオ（書き換えない記載を移行の報告に挙げる）」の読み取れない定義の `flow` の範囲を、設定の `build.include` に該当させたフォルダ。設定は `map` を持たない
+        description: シナリオ『バージョンを上げる』の、座標で記載した図の文書と、読み取れない `flow` の範囲
+        notes: 設定の `build.include` に該当させ、設定は `map` を持たない
       - name: Mock
         description: 呼んだ CLI のバージョンを目標のバージョンにし、リポジトリの `migrations/next/` の移行の手順を目標のバージョンの手順として使用する
         notes: '`--yes` を指定する'
@@ -591,7 +600,10 @@ flows:
       <!-- /map -->
     expected:
       - 終了コードが 0
-      - '読み取れる定義の `flow`・`sequence` の範囲が、シナリオの期待値のとおりの `<!-- map: {…} -->` 〜 `<!-- /map -->` の範囲（`mermaid` のブロック 1 つと補足 `<!-- map-data: {"version": 1, …} -->`）になり、範囲の外の本文とコードブロックの中が変わっていない'
+      - |-
+        読み取れる定義の `flow`・`sequence` の範囲が、
+        シナリオの期待値のとおりの `<!-- map: {…} -->` 〜 `<!-- /map -->` の範囲（`mermaid` のブロック 1 つと補足 `<!-- map-data: {"version": 1, …} -->`）
+        になり、範囲の外の本文とコードブロックの中が変わっていない
       - 読み取れない定義の `flow` の範囲は書き換わっていない
       - 設定に `map.kinds`・`map.lines` が加わり、ほかのキーとコメント・キーの並びが変わっていない
       - '標準出力の手順の行の下に、`{文書の相対パス}:{行}: {マーカーの名前}: {項目}: {理由}` の構造の移行の報告の行が、写せない値（範囲・更新日・`stickyTitles`）ごとと、読み取れない定義の範囲ごとに 1 つずつある'
@@ -612,7 +624,8 @@ flows:
     summary: 文書の `er` の範囲を `erDiagram` の map の範囲へ書き換える `call` の手順を適用し、写せない値と書き換えない範囲を移行の報告に出す
     setup:
       - name: ER 図の部品の範囲を持つフォルダ
-        description: シナリオ『バージョンを上げる』の「正常シナリオ（部品の定義で記載した ER 図を map へ書き換える）」の文書と、「正常シナリオ（書き換えない記載を移行の報告に挙げる）」の定義に無いテーブル `payments` を関係の先に指す `er` の範囲を、設定の `build.include` に該当させたフォルダ
+        description: シナリオ『バージョンを上げる』の、部品の定義の ER 図の文書と、無いテーブルを指す `er` の範囲
+        notes: 設定の `build.include` に該当させる。無いテーブルは `payments`
       - name: Mock
         description: 呼んだ CLI のバージョンを目標のバージョンにし、リポジトリの `migrations/next/` の移行の手順を目標のバージョンの手順として使用する
         notes: '`--yes` を指定する'
@@ -638,10 +651,14 @@ flows:
       <!-- /map -->
     expected:
       - 終了コードが 0
-      - '読み取れる定義の `er` の範囲が、シナリオの期待値のとおりの `<!-- map: {"title": "{元の題}"} -->` 〜 `<!-- /map -->` の範囲（`erDiagram` の `mermaid` のブロック 1 つと補足 `<!-- map-data: {"version": 1, …} -->`）になり、範囲の外の本文とコードブロックの中が変わっていない'
+      - |-
+        読み取れる定義の `er` の範囲が、シナリオの期待値のとおりの `<!-- map: {"title": "{元の題}"} -->` 〜 `<!-- /map -->` の範囲（`erDiagram` の `mermaid`
+        のブロック 1 つと補足 `<!-- map-data: {"version": 1, …} -->`）になり、範囲の外の本文とコードブロックの中が変わっていない
       - 定義に無いテーブルを指す `er` の範囲は書き換わっていない
       - 設定ファイルは `version` のほかが変わっていない
-      - '標準出力の手順の行の下に、`{文書の相対パス}:{行}: er: {項目}: {理由}` の移行の報告の行が、写せない値（テーブルの `kind`・`color`、列の `nn`、`scope`・`updated`）ごとと、書き換えない範囲ごとに 1 つずつある'
+      - |-
+        標準出力の手順の行の下に、`{文書の相対パス}:{行}: er: {項目}: {理由}` の移行の報告の行が、写せない値（テーブルの `kind`・`color`、列の `nn`、`scope`・`updated`）ごとと、
+        書き換えない範囲ごとに 1 つずつある
       - 書き換えた文書を `mount` で描くと、範囲の場所に map の ER 図が描かれ、書き方の警告が無い
       - 設定の `version` が目標のバージョン
     test: test_normal_when_retired_er_migrated
@@ -752,7 +769,8 @@ flows:
       - name: 手元のバージョンが古いフォルダ
         description: 正常系と同じ
       - name: Mock
-        description: 呼んだ CLI のバージョンを `v0.5.0+develop.abc1234` にし、`migrations/next/steps.yaml` に `rename_key` を 1 つ配置する
+        description: CLI のバージョンを `v0.5.0+develop.abc1234` にし、`migrations/next/` に手順を配置する
+        notes: 手順は `rename_key` を 1 つ
     flow: |-
       <!-- map -->
 
@@ -775,9 +793,11 @@ flows:
     summary: 設定の `build` が Schema に合わなくても、`build.include` の文書をコピーに入れ、点検のずれで文書も戻す
     setup:
       - name: build が Schema に合わない手元のバージョンが古いフォルダ
-        description: '正常系のフォルダから索引と設定の `index` を削除し、設定の `build` を `include: ["docs/*.md"]` だけにしたもの（`out` が無い）'
+        description: '正常系のフォルダから索引を削除し、設定の `build` を `include` のみにしたもの'
+        notes: Schema に必要な `out` が無い
       - name: Mock
-        description: '正常系と同じ。`v0.5.0` の手順を、`--config` の設定を YAML として読み込み `build.include` に該当する文書の `<!-- note -->` を `<!-- callout -->` に書き換えて終了コード 0 で終わるスクリプトを実行する `call`（`files: [documents]`）に差し替える'
+        description: '正常系と同じ。`v0.5.0` の手順を、マーカーを書き換えるスクリプトの `call` に差し替える'
+        notes: 設定の `build.include` に該当する文書を書き換え、終了コード 0 で終わる
     flow: |-
       <!-- map -->
 
@@ -808,9 +828,11 @@ flows:
     summary: 索引の `docs[].path` が索引のフォルダの外を指す文書もコピーに入れ、手順の失敗で文書も戻す
     setup:
       - name: 索引が索引のフォルダの外の文書を指す手元のバージョンが古いフォルダ
-        description: '正常系のフォルダに `<!-- note -->` を持つ `notes/c.md` を配置し、索引の `docs` に `path: ../notes/c.md` の行を追加したもの。`notes/c.md` は設定の `build.include`（`docs/*.md`）に該当しない'
+        description: '正常系の索引に、索引のフォルダの外の `notes/c.md` を指す行を加えたもの'
+        notes: 文書は `note` のマーカーを持ち、設定の `build.include` に該当しない
       - name: Mock
-        description: '正常系と同じ。`v0.5.0` の手順を、索引の `docs[].path` の文書の `<!-- note -->` を `<!-- callout -->` に書き換えた後に終了コード 1 で終わるスクリプトを実行する `call`（`files: [documents]`）に差し替える'
+        description: '正常系と同じ。`v0.5.0` の手順を、書き換えた後に失敗するスクリプトの `call` に差し替える'
+        notes: 索引の文書の `note` を `callout` にし、終了コード 1 で終わる
     flow: |-
       <!-- map -->
 
@@ -840,7 +862,8 @@ flows:
     summary: 書き換える文書に設定ファイルのフォルダの外のものがあると、コピーを取る前に止め、何も書き換えない
     setup:
       - name: 索引が設定ファイルのフォルダの外の文書を指す手元のバージョンが古いフォルダ
-        description: '正常系のフォルダを一時フォルダの中の `work/` に配置し、`<!-- note -->` を持つ `outside.md` を `work/` と同じ階層に配置して、索引の `docs` に `path: ../../outside.md` の行を追加したもの'
+        description: '正常系のフォルダを `work/` に配置し、索引がその外の `outside.md` を指すもの'
+        notes: '文書は `note` のマーカーを持つ。行は `path: ../../outside.md`'
       - name: Mock
         description: '正常系と同じ。`v0.5.0` の手順を `call`（`files: [documents]`）に差し替える'
     flow: |-
@@ -866,7 +889,8 @@ flows:
     summary: '`check.map.idLinks.mode` が `warn` でも、`id:` のリンク先を適用後の点検のずれにせずにバージョンを書き換える'
     setup:
       - name: 手元のバージョンが古いフォルダ
-        description: '正常系のフォルダの設定に `check.map.idLinks.mode: warn` を記載し、文書 1 つに `click A "id:SC-1"` の行を持つ `flowchart` の map の範囲を記載したもの'
+        description: '正常系の設定に `idLinks.mode: warn` を記載し、`id:` のリンクを持つ map の文書を加えたもの'
+        notes: リンクは `click A "id:SC-1"`
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -901,7 +925,8 @@ flows:
       - name: 手元のバージョンが古いフォルダ
         description: 正常系と同じ。設定の `timeouts.commandSec` を `1` にする
       - name: Mock
-        description: '正常系と同じ。`v0.5.0` の手順を、プロセスの ID をファイルに書き込んで `SIGTERM` を無視し続けるスクリプトを実行する `call`（`files: [config]`）に差し替える'
+        description: '正常系と同じ。`v0.5.0` の手順を、`SIGTERM` を無視するスクリプトの `call` に差し替える'
+        notes: スクリプトは、プロセスの ID をファイルに記録する
     flow: |-
       <!-- map -->
 
@@ -932,7 +957,7 @@ flows:
         item: scenarios[異常シナリオ（手順のスクリプトが上限まで終わらない）]
         type: references
         when: フロー「異常系（スクリプトが上限まで終わらない・終了コード 1）」を変える際に、シナリオ『バージョンを上げる』の「異常シナリオ（手順のスクリプトが上限まで終わらない）」の手順と期待値に一致するかを確認する。
-lead: 文書の作成者が、設定の手元のバージョンから呼んだ CLI のバージョンまでの移行の手順をバージョンの順に設定・索引・文書へ適用し、`mdmark check` と同じ点検が通ったら設定の `version` を呼んだ CLI のバージョンにする。適用する前にコピーを取り、失敗したらコピーから戻す。
+lead: 手元のバージョンから CLI のバージョンまでの移行の手順を適用し、点検に合格したら `version` を更新する。失敗したら、コピーから戻す
 idempotent: true
 side_effects: 設定・索引・文書を書き換え、設定ファイルのあるフォルダの `.mdmark/backup/{日時}/` にコピーを配置する。`--plan` は何も書き換えない
 exclusivity: 排他しない。同じフォルダで同時に実行しないことを前提にする
@@ -971,20 +996,30 @@ request:
     required: false
     default: 'false'
     location: argument
-    description: 移行の対象を端末の設定（`MDMARK_CONFIG`、無ければ `${XDG_CONFIG_HOME:-~/.config}/mdmark/settings.yaml`）にする。`--config` と一緒には指定できない
-    notes: '`file: config` の手順と `files` が `[config]` だけの `call` だけを端末の設定へ当て（`call` のスクリプトの `--config` は端末の設定のパス）、`index`・`documents` の手順は飛ばす。点検は端末の設定の構造だけを確認する'
+    description: 移行の対象を端末の設定にする。`--config` と一緒には指定できない
+    constraints: |-
+      - 移行の対象を端末の設定（`MDMARK_CONFIG`、無ければ `${XDG_CONFIG_HOME:-~/.config}/mdmark/settings.yaml`）にする。`--config` と一緒には指定できない
+      - `file: config` の手順と `files` が `[config]` だけの `call` だけを端末の設定へ当て（`call` のスクリプトの `--config` は端末の設定のパス）、
+        `index`・`documents` の手順は飛ばす。点検は端末の設定の構造だけを確認する
   - name: 標準入力
     type: string
     required: false
     default: なし（質問が無ければ読み込まない）
     location: argument
-    description: 質問への回答。質問 1 つに 1 行を読み込む。質問は手元のバージョン（設定に `version` が無いとき）→ 値を聞く手順（適用する順）→ 壊す手順の確認（`--yes` が無いとき）の順に出す
+    description: 質問への回答。質問 1 つに 1 行を読み込む
+    constraints: 質問は手元のバージョン（設定に `version` が無いとき）→ 値を聞く手順（適用する順）→ 壊す手順の確認（`--yes` が無いとき）の順に出す
     example: v0.3.0
 response:
   - name: 標準出力
     type: string
-    description: '`手元のバージョン: {バージョン}`・`目標のバージョン: {バージョン}` の後に、適用するバージョンごとに `{バージョン}:` の行と手順 1 つ 1 行（`  {種類}: {説明}`。壊すマーカーのある手順は種類の後ろに `（壊す手順）`）、`変更履歴:` の行と変更履歴の行 1 つ 1 行（`  {バージョン} {PR} {変更}`）を出す。最後に、適用したときは `コピー: {パス}` と `バージョンを {目標のバージョン} にしました`、`--plan` のときは `--plan のため書き換えていません`、適用する手順が無いときは `手元のバージョンが目標のバージョンと同じです。適用する手順はありません` を出す'
-    notes: コピーのパスは設定ファイルのあるフォルダからの相対パス。手順のないバージョンは行を出さない
+    description: 'バージョン・適用する手順・変更履歴・結果の一覧'
+    constraints: |-
+      - `手元のバージョン: {バージョン}`・`目標のバージョン: {バージョン}` の後に、
+        適用するバージョンごとに `{バージョン}:` の行と手順 1 つ 1 行（`  {種類}: {説明}`。壊すマーカーのある手順は種類の後ろに `（壊す手順）`）、
+        `変更履歴:` の行と変更履歴の行 1 つ 1 行（`  {バージョン} {PR} {変更}`）を出す。
+        最後に、適用したときは `コピー: {パス}` と `バージョンを {目標のバージョン} にしました`、`--plan` のときは `--plan のため書き換えていません`、
+        適用する手順が無いときは `手元のバージョンが目標のバージョンと同じです。適用する手順はありません` を出す
+      - コピーのパスは設定ファイルのあるフォルダからの相対パス。手順のないバージョンは行を出さない
   - name: 標準エラー
     type: string
     description: 質問の文と、誤りの原因と修正方法の 1 文。点検が通らないときは、`mdmark check` と同じ構造のずれの行を出す
@@ -1009,47 +1044,53 @@ exceptions:
   - name: なし（正常終了）
     condition: 手順を適用して点検が通り、バージョンを書き換えた。`--plan` で示した。手元のバージョンが目標のバージョンと同じ。終了コード 0
   - name: 壊す手順を断った（終了コード 1）
-    condition: '`--yes` が無く、壊す手順の確認に `y` 以外を回答した'
-    notes: 何も書き換えず、コピーも取らない。`--yes` で確認せずに適用できることを出す
+    condition: '`--yes` が無く、壊す手順の確認に `y` 以外を回答した。何も書き換えず、コピーも取らない。`--yes` で確認せずに適用できることを出す'
   - name: 手順の失敗（終了コード 1）
-    condition: 手順を適用する途中で、`call` のスクリプトが 0 以外で終わったか、待ちの上限まで終わらなかったか、ファイルを書き込めなかった
-    notes: コピーから戻し、失敗したバージョン・手順の説明・理由と、`call` のスクリプトが標準エラーへ書き込んだ行を出す
+    condition: |-
+      - 手順を適用する途中で、`call` のスクリプトが 0 以外で終わったか、待ちの上限まで終わらなかったか、ファイルを書き込めなかった
+      - コピーから戻し、失敗したバージョン・手順の説明・理由と、`call` のスクリプトが標準エラーへ書き込んだ行を出す
   - name: 点検のずれ（終了コード 1）
-    condition: 全ての手順を適用した後の点検でずれが 1 件以上ある
-    notes: コピーから戻し、ずれの行を出す
+    condition: 全ての手順を適用した後の点検でずれが 1 件以上ある。コピーから戻し、ずれの行を出す
   - name: 手元のバージョンが新しい（終了コード 1）
-    condition: 手元のバージョンが呼んだ CLI のバージョンより新しい
-    notes: 手元のバージョンと目標のバージョンと、`npx github:shuhei1101/mdmark#{手元のバージョン} upgrade` など手元のバージョン以上の CLI でもう一度呼ぶことを出す
+    condition: |-
+      - 手元のバージョンが呼んだ CLI のバージョンより新しい
+      - 手元のバージョンと目標のバージョンと、`npx github:shuhei1101/mdmark#{手元のバージョン} upgrade` など手元のバージョン以上の CLI でもう一度呼ぶことを出す
   - name: 手元のバージョンの書式の誤り（終了コード 1）
-    condition: 設定の `version` か、質問への回答が `v{MAJOR}.{MINOR}.{PATCH}` に合わない
-    notes: 書式を示す
+    condition: 設定の `version` か、質問への回答が `v{MAJOR}.{MINOR}.{PATCH}` に合わない。書式を示す
   - name: 回答が無い（終了コード 1）
-    condition: 質問に回答する前に標準入力が終わった
-    notes: 何も書き換えない。回答する質問を出す
+    condition: 質問に回答する前に標準入力が終わった。何も書き換えない。回答する質問を出す
   - name: 手順のファイルの誤り（終了コード 1）
-    condition: 適用するバージョンの `steps.yaml` が読み込めないか、`schemas/mdmark.steps.schema.json` に合わないか、`call` のスクリプトが無い
-    notes: 何も書き換えない。バージョンと合わないところと、mdmark をもう一度入れることを出す
+    condition: |-
+      - 適用するバージョンの `steps.yaml` が読み込めないか、`schemas/mdmark.steps.schema.json` に合わないか、`call` のスクリプトが無い
+      - 何も書き換えない。バージョンと合わないところと、mdmark をもう一度入れることを出す
   - name: 設定ファイルが無い・読み込めない（終了コード 1）
-    condition: '`--config` のファイルが無い、今のフォルダと上のフォルダに `mdmark.config.yaml` が無い、または YAML として読み込めない'
-    notes: '`mdmark check` と同じ文を出す'
+    condition: '`--config` のファイルが無い、今のフォルダと上のフォルダに `mdmark.config.yaml` が無い、または YAML として読み込めない。`mdmark check` と同じ文を出す'
   - name: 手元のバージョンが develop（終了コード 1）
-    condition: 設定の `version` が `develop`
-    notes: 何も書き換えず、コピーも取らない。設定の `version` に今の文書が合わせてあるバージョンを `v{MAJOR}.{MINOR}.{PATCH}` で記載してからもう一度呼ぶことを出す
+    condition: |-
+      - 設定の `version` が `develop`
+      - 何も書き換えず、コピーも取らない。設定の `version` に今の文書が合わせてあるバージョンを `v{MAJOR}.{MINOR}.{PATCH}` で記載してからもう一度呼ぶことを出す
   - name: develop のビルドで出していない手順がある（終了コード 1）
-    condition: develop のビルドの CLI で呼び、パッケージの `migrations/next/steps.yaml` が手順を 1 つ以上持つ
-    notes: 何も書き換えない。ビルドの元のバージョン（`+` より前）のタグの CLI（`npx github:shuhei1101/mdmark#v{ビルドの元のバージョン} upgrade`）で呼ぶことを出す
+    condition: |-
+      - develop のビルドの CLI で呼び、パッケージの `migrations/next/steps.yaml` が手順を 1 つ以上持つ
+      - 何も書き換えない。ビルドの元のバージョン（`+` より前）のタグの CLI（`npx github:shuhei1101/mdmark#v{ビルドの元のバージョン} upgrade`）で呼ぶことを出す
   - name: コピーを取れない（終了コード 1）
-    condition: 制約「文書」の文書に設定ファイルのフォルダの外のものがあるか、コピーのフォルダへ書き込めない
-    notes: 何も書き換えない。コピーを取れないファイルと理由（設定ファイルのフォルダの外にあることなど）を出す
+    condition: 制約「文書」の文書に設定ファイルのフォルダの外のものがあるか、コピーのフォルダへ書き込めない。何も書き換えない。コピーを取れないファイルと理由（設定ファイルのフォルダの外にあることなど）を出す
   - name: 引数の組が誤り（終了コード 1）
-    condition: '`--config` と `--settings` を一緒に指定した'
-    notes: 何も書き換えない。一緒に指定できないことを出す
+    condition: '`--config` と `--settings` を一緒に指定した。何も書き換えない。一緒に指定できないことを出す'
 constraints:
   - item: 目標のバージョン
-    constraint: ビルドが呼んだ CLI（`dist/cli.js`）に埋めたバージョン（ライブラリ本体の `version()` と同じ出所）。`version.ini` は読み込まない。引数では受けない。develop のビルド（埋めたバージョンが `+develop.` を含む）は、`+` より前のビルドの元のバージョンを目標にする
-    notes: hotfix のビルドは `version.ini` を上げず `--version` で打つタグのバージョンを埋める。引数で古いバージョンを受けると、呼んだ CLI の構造で点検して目標のバージョンでは正しい設定を戻してしまう
+    constraint: |-
+      - ビルドが呼んだ CLI（`dist/cli.js`）に埋めたバージョン（ライブラリ本体の `version()` と同じ出所）。`version.ini` は読み込まない。引数では受けない。
+        develop のビルド（埋めたバージョンが `+develop.` を含む）は、`+` より前のビルドの元のバージョンを目標にする
+
+      <!-- 公開しない補足 -->
+
+      - hotfix のビルドは `version.ini` を上げず `--version` で打つタグのバージョンを埋める。引数で古いバージョンを受けると、呼んだ CLI の構造で点検して目標のバージョンでは正しい設定を戻してしまう
   - item: 手元のバージョン
-    constraint: 設定の `version`。`develop` のときは手順を選ばずに止める。無ければ標準エラーに `手元のバージョン（v{MAJOR}.{MINOR}.{PATCH}）を入れてください:` を出し、標準入力の 1 行を手元のバージョンにする（`--plan` のときも聞く）
+    constraint: |-
+      - 設定の `version`
+      - `develop` のときは手順を選ばずに止める
+      - 無ければ標準エラーに `手元のバージョン（v{MAJOR}.{MINOR}.{PATCH}）を入れてください:` を出し、標準入力の 1 行を手元のバージョンにする（`--plan` のときも聞く）
     decided_by: CFG-472-3#settings[version]
   - item: バージョンの比較
     constraint: '`v{MAJOR}.{MINOR}.{PATCH}` の 3 つの数を左から数として比べる'
@@ -1059,78 +1100,126 @@ constraints:
   - item: 手順の検め
     constraint: 適用する全てのバージョンの `steps.yaml` を、質問と書き換えの前に `schemas/mdmark.steps.schema.json` で検める。1 つでも合わなければ何も書き換えない
   - item: 質問の順
-    constraint: 手元のバージョン → 値を聞く手順（適用する順。キーが既にある `set_default` は聞かない）→ 壊す手順の確認（`--yes` が無く壊すマーカーの手順が 1 つ以上あるとき 1 回だけ）の順に、全て書き換えの前に聞く。`--plan` では手元のバージョンだけを聞く。確認は `y` だけを承諾とする
+    constraint: |-
+      - 手元のバージョン → 値を聞く手順（適用する順。キーが既にある `set_default` は聞かない）→ 壊す手順の確認（`--yes` が無く壊すマーカーの手順が 1 つ以上あるとき 1 回だけ）の順に、全て書き換えの前に聞く
+      - `--plan` では手元のバージョンだけを聞く
+      - 確認は `y` だけを承諾とする
   - item: コピー
-    constraint: 書き換えの前に、設定ファイルと、手順が書き換えうる全てのファイル（`file`・`files` が指すものと、`replace_mark` の対象の文書）を、設定ファイルのあるフォルダの `.mdmark/backup/{yyyymmddHHMMSS}/` へ、そのフォルダからの相対パスを保って写す。`.mdmark/.gitignore`（中身は `*`）が無ければ配置する。適用した後も削除しない。写すファイルに設定ファイルのフォルダの外のものがあれば、何も写さずに止める
-    notes: 日時は利用者の手元の時刻
+    constraint: |-
+      - 書き換えの前に、設定ファイルと、手順が書き換えうる全てのファイル（`file`・`files` が指すものと、`replace_mark` の対象の文書）を、
+        設定ファイルのあるフォルダの `.mdmark/backup/{yyyymmddHHMMSS}/` へ、そのフォルダからの相対パスを保って写す。`.mdmark/.gitignore`（中身は `*`）が無ければ配置する。
+        適用した後も削除しない。写すファイルに設定ファイルのフォルダの外のものがあれば、何も写さずに止める
+
+      <!-- 公開しない補足 -->
+
+      - 日時は利用者の手元の時刻
   - item: 戻し
     constraint: 手順の失敗か点検のずれで、コピーの全てのファイルを元の場所へ書き込んで戻す。`call` のスクリプトは `files` に挙げたものだけを書き換える
   - item: 再適用
-    constraint: '`rename_key` は元のキーがあり変更後のキーが無いときだけ名前を変え、他は何もしない。`set_default` はキーが無いときだけ追加する。`map_values` は値が解釈しの表の元の値のときだけ替える。`replace_mark` は `from` を `to` に書き換える（`to` は `from` を含まない）。`call` のスクリプトはもう一度適用しても結果が変わらないように記載する'
+    constraint: |-
+      - `rename_key` は元のキーがあり変更後のキーが無いときだけ名前を変え、他は何もしない。`set_default` はキーが無いときだけ追加する。`map_values` は値が解釈しの表の元の値のときだけ替える。
+        `replace_mark` は `from` を `to` に書き換える（`to` は `from` を含まない）。`call` のスクリプトはもう一度適用しても結果が変わらないように記載する
+
+      <!-- 公開しない補足 -->
+
+      - コピーから戻せずに止まっても（Ctrl-C など）、次の `upgrade` が同じ手元のバージョンからもう一度適用できる
     decided_by: ER-472-5#tables[migrations/{バージョン}/steps.yaml]
-    notes: コピーから戻せずに止まっても（Ctrl-C など）、次の `upgrade` が同じ手元のバージョンからもう一度適用できる
   - item: YAML の書き換え
     constraint: 設定と索引はコメント・キーの並び・触らないキーの記載方法を残して書き換える
     decided_by: LIB-472-36#
   - item: 文書
-    constraint: '`replace_mark` と `files` の `documents` が指す文書は、次を合わせたもの（同じ文書は 1 回だけ扱う）。① 設定の `build` の対象（`include` に該当し `exclude` に該当しないもの）。`build` が Schema に合わなくても、設定を Schema で検める前の `build.include`・`build.exclude` の文字の値（文字 1 つか文字の並び。並びの中の文字でない要素は飛ばす）で集める。② 索引のフォルダの下の Markdown（`mdmark check` と同じ集め方）。③ 索引の `docs[].path` が指す文書（索引のファイルのフォルダからの相対パス。索引のフォルダの外を指すものも含む。`path` が文字でない行は飛ばす）。①と③は `call` のスクリプトが書き換える文書の集め方と同じ。索引を YAML として読み込めないときは②と③を集めない。③は、ファイルがあるものだけを集める（無いファイルを指す行は飛ばし、スクリプトの移行の報告に任せる）。集めた文書に設定ファイルのフォルダの外のものがあれば、制約「コピー」のとおりコピーを取る前に止め、何も書き換えない'
+    constraint: |-
+      - `replace_mark` と `files` の `documents` が指す文書は、次を合わせたもの（同じ文書は 1 回だけ扱う）
+      - ① 設定の `build` の対象（`include` に該当し `exclude` に該当しないもの）
+      - `build` が Schema に合わなくても、設定を Schema で検める前の `build.include`・`build.exclude` の文字の値（文字 1 つか文字の並び。並びの中の文字でない要素は飛ばす）で集める
+      - ② 索引のフォルダの下の Markdown（`mdmark check` と同じ集め方）
+      - ③ 索引の `docs[].path` が指す文書（索引のファイルのフォルダからの相対パス。索引のフォルダの外を指すものも含む。`path` が文字でない行は飛ばす）
+      - ①と③は `call` のスクリプトが書き換える文書の集め方と同じ
+      - 索引を YAML として読み込めないときは②と③を集めない
+      - ③は、ファイルがあるものだけを集める（無いファイルを指す行は飛ばし、スクリプトの移行の報告に任せる）
+      - 集めた文書に設定ファイルのフォルダの外のものがあれば、制約「コピー」のとおりコピーを取る前に止め、何も書き換えない
   - item: スクリプトの呼び方
-    constraint: '`node {スクリプト} --config {設定ファイルの絶対パス}` を設定ファイルのあるフォルダで実行し、終了コード 0 以外を失敗にする。スクリプトが標準出力に書き込んだ行は、適用した手順の行の下に字下げして標準出力へ出し、失敗したときに標準エラーへ書き込んだ行は失敗の理由の後ろに標準エラーへ出す。スクリプトの拡張子は `.js` か `.mjs`。待ちの上限は、手順を適用する前に重ねた設定の `timeouts.commandSec`（既定 600 秒。範囲外の値の場合も既定）で、スクリプト 1 つごとにかける。超えたらスクリプトのプロセスを強制終了して失敗にし、失敗の理由に、上限の秒数と `timeouts.commandSec` を含める'
-    notes: 待ちの上限は規約『資源値の決め方』の長い処理の下限値で、ハングの検知のみを役目にする（実測が無い）。`npx` が入れたパッケージは `node_modules` の下にあり、Node はそこの `.ts` の型を落とさない（`ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`）ため `.ts` は受けない
+    constraint: |-
+      - `node {スクリプト} --config {設定ファイルの絶対パス}` を設定ファイルのあるフォルダで実行し、終了コード 0 以外を失敗にする。
+        スクリプトが標準出力に書き込んだ行は、適用した手順の行の下に字下げして標準出力へ出し、失敗したときに標準エラーへ書き込んだ行は失敗の理由の後ろに標準エラーへ出す。スクリプトの拡張子は `.js` か `.mjs`。
+        待ちの上限は、手順を適用する前に重ねた設定の `timeouts.commandSec`（既定 600 秒。範囲外の値の場合も既定）で、スクリプト 1 つごとにかける。
+        超えたらスクリプトのプロセスを強制終了して失敗にし、失敗の理由に、上限の秒数と `timeouts.commandSec` を含める
+
+      <!-- 公開しない補足 -->
+
+      - 待ちの上限は規約『資源値の決め方』の長い処理の下限値で、ハングの検知のみを役目にする（実測が無い）。
+        `npx` が入れたパッケージは `node_modules` の下にあり、
+        Node はそこの `.ts` の型を落とさない（`ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`）ため `.ts` は受けない
   - item: 点検
-    constraint: 全ての手順を適用した後に、`mdmark check` と同じ点検（呼んだ CLI の構造）を実行する。文書の本文の知らないマーカー（`unknown_mark`）と今の書き方のマーカー（`legacy_mark`。書き換えない記載は移行の報告に挙げる）と、移行の報告に挙げた廃止した図の範囲（`retired_diagram`）は点検しない。設定の `check.map.idLinks.mode` は適用せず、`skip` と同じく map の `id:` のリンク先をずれにしない（移行と関係の無いずれで、バージョンを上げられなくなることを防ぐため）。図の定義の点検（`diagram_invalid`）は実行する。ずれが 0 件のときだけバージョンを書き換える
+    constraint: |-
+      - 全ての手順を適用した後に、`mdmark check` と同じ点検（呼んだ CLI の構造）を実行する
+      - 文書の本文の知らないマーカー（`unknown_mark`）と今の書き方のマーカー（`legacy_mark`。書き換えない記載は移行の報告に挙げる）と、
+        移行の報告に挙げた廃止した図の範囲（`retired_diagram`）は点検しない
+      - 設定の `check.map.idLinks.mode` は適用せず、`skip` と同じく map の `id:` のリンク先をずれにしない（移行と関係の無いずれで、バージョンを上げられなくなることを防ぐため）
+      - 図の定義の点検（`diagram_invalid`）は実行する
+      - ずれが 0 件のときだけバージョンを書き換える
     decided_by: IF-472-39#
   - item: 文書のマーカーの移行
-    constraint: 'マーカーの設定を JSON のオブジェクトで記載するバージョンの移行の手順は、`files` が `[documents]` の `call` の手順 1 つで、制約「文書」の文書のマーカーのうち、名前の後ろが `{` で始まらない記法のマーカーの引数を、ER 図『マーカーの設定の共通の決まり』の「今の引数との対応」の表で JSON のオブジェクトに書き換える。
-
-      書き出すのは移行の前のバージョンが適用していた設定だけで、書き出した JSON のオブジェクトを描いた結果は、移行の前のバージョンで書き換える前の記載を描いた結果から、書き出さない記載の記載の警告を除いたものと同じになる（書き換えない拡張と `libraries` のマーカーの記載の警告は、前と後の両方に残る）。
-
+    constraint: |-
+      マーカーの設定を JSON のオブジェクトで記載するバージョンの移行の手順は、`files` が `[documents]` の `call` の手順 1 つで、制約「文書」の文書のマーカーのうち、
+      名前の後ろが `{` で始まらない記法のマーカーの引数を、ER 図『マーカーの設定の共通の決まり』の「今の引数との対応」の表で JSON のオブジェクトに書き換える。
+      書き出すのは移行の前のバージョンが適用していた設定だけで、書き出した JSON のオブジェクトを描いた結果は、移行の前のバージョンで書き換える前の記載を描いた結果から、
+      書き出さない記載の記載の警告を除いたものと同じになる（書き換えない拡張と `libraries` のマーカーの記載の警告は、前と後の両方に残る）。
       引数の無くなるマーカーは `<!-- 名前 -->` にする。
-
       コードブロックと行内のコードの中・閉じのマーカー・引数の無いマーカー・マーカーの外の本文は書き換えない。
-
-      移行の前のバージョンが適用していなかった記載（`+total` の無い表の `total=` など）・読み込めない記載（知らない絞り込みの種類など）は書き出さず、拡張と設定の `libraries` のマーカーは引数をキーへ移す対応を持たないため書き換えない。
-
+      移行の前のバージョンが適用していなかった記載（`+total` の無い表の `total=` など）・読み込めない記載（知らない絞り込みの種類など）は書き出さず、
+      拡張と設定の `libraries` のマーカーは引数をキーへ移す対応を持たないため書き換えない。
       どれも移行の報告の行（`{文書の相対パス}:{行}: {マーカーの名前}: {記載}: {書き出さない理由か書き換えない理由}`）を標準出力に 1 つずつ記載し、制約「スクリプトの呼び方」のとおり手順の行の下に出す。
-
-      報告の行が無ければ書き換えた文書の数だけを記載する'
+      報告の行が無ければ書き換えた文書の数だけを記載する
   - item: 廃止した図の範囲の移行
-    constraint: '`flow`・`sequence` を廃止したバージョンの移行の手順は、`files` が `[config, documents]` の `call` の手順 1 つで、制約「文書」の文書の `<!-- flow -->`・`<!-- sequence -->` の範囲（コードブロックと行内のコードの中を除く）を、`<!-- map: {"title": "{題名}"} -->` 〜 `<!-- /map -->` の範囲（Mermaid の `mermaid` のブロック 1 つと補足 `<!-- map-data: {JSON のオブジェクト} -->`）に書き換える。
-
-      フロー図は `flowchart` にし、`frame` と `lanes` を `subgraph` の入れ子、ノードと線とラベルを同じ ID と向き、判定フローチャートの開始・質問・アクション・結果のノードを Mermaid のノードの形、ノードの種類を Mermaid のクラス、`flow` 以外の線の種類を補足の `layout` の `line`、ノードの `href` を `click` の行、ノードの `sub`・`io`・`hint` と線の `tip` と `frame`・`lanes` の `hint` を補足の `notes` の説明にし、名前の `{{単語}}` を `単語` にする。
-
-      シーケンス図は `sequenceDiagram` にし、参加者を `participant`、メッセージを元の順と向き（`reply` は点線の矢印）、`loop` を最後のメッセージから最初までを囲む `loop` 〜 `end`、メッセージの `tip` を補足の `notes` の説明にする。
-
+    constraint: |-
+      `flow`・`sequence` を廃止したバージョンの移行の手順は、`files` が `[config, documents]` の `call` の手順 1 つで、
+      制約「文書」の文書の `<!-- flow -->`・`<!-- sequence -->` の範囲（コードブロックと行内のコードの中を除く）を、
+      `<!-- map: {"title": "{題名}"} -->` 〜 `<!-- /map -->` の範囲（Mermaid の `mermaid` のブロック 1 つと補足
+      `<!-- map-data: {JSON のオブジェクト} -->`）に書き換える。
+      フロー図は `flowchart` にし、`frame` と `lanes` を `subgraph` の入れ子、ノードと線とラベルを同じ ID と向き、
+      判定フローチャートの開始・質問・アクション・結果のノードを Mermaid のノードの形、ノードの種類を Mermaid のクラス、`flow` 以外の線の種類を補足の `layout` の `line`、
+      ノードの `href` を `click` の行、ノードの `sub`・`io`・`hint` と線の `tip` と `frame`・`lanes` の `hint` を補足の `notes` の説明にし、
+      名前の `{{単語}}` を `単語` にする。
+      シーケンス図は `sequenceDiagram` にし、参加者を `participant`、メッセージを元の順と向き（`reply` は点線の矢印）、`loop` を最後のメッセージから最初までを囲む `loop` 〜 `end`、
+      メッセージの `tip` を補足の `notes` の説明にする。
       文書が使用していたノードの種類と線の種類は、設定の `map.kinds`・`map.lines` に名前・アイコン・形・模様として追記する（同じ名前の行があれば書き換えない）。
-
       座標と大きさは写さず、報告にも挙げない。
-
-      map の読み取りが ID として読み取れない `id`（`-`・`.`・空白などを含むもの）と、Mermaid の予約語（`end` など）の `id` は、図の中で重ならない ID に置き換え（線・補足・`click` の行も同じ ID にする）、元の `id` と置き換えた ID を報告に挙げる。
-
+      map の読み取りが ID として読み取れない `id`（`-`・`.`・空白などを含むもの）と、Mermaid の予約語（`end` など）の `id` は、
+      図の中で重ならない ID に置き換え（線・補足・`click` の行も同じ ID にする）、元の `id` と置き換えた ID を報告に挙げる。
       タイトルの行の範囲・更新日と `stickyTitles` は書き出さず、範囲の外の本文・コードブロックの中は書き換えない。
-
       部品の定義を読み取れない範囲は書き換えない。
+      設定の `extensions` の拡張が既定の書き出しで持つ `directive` が `flow`・`sequence` のときは、その名前の範囲を書き換えず、
+      移行の報告にも挙げない（拡張の `directive` は、スクリプトがインターフェース定義『設定と索引を点検する』の制約「知っているマーカー」と同じ読み込み方で取る）。
+      写さない値と書き換えない範囲は、移行の報告の行（`{文書の相対パス}:{行}: {マーカーの名前}: {項目}: {理由}`）を標準出力に 1 つずつ記載する
 
-      設定の `extensions` の拡張が既定の書き出しで持つ `directive` が `flow`・`sequence` のときは、その名前の範囲を書き換えず、移行の報告にも挙げない（拡張の `directive` は、スクリプトがインターフェース定義『設定と索引を点検する』の制約「知っているマーカー」と同じ読み込み方で取る）。
+      <!-- 公開しない補足 -->
 
-      写さない値と書き換えない範囲は、移行の報告の行（`{文書の相対パス}:{行}: {マーカーの名前}: {項目}: {理由}`）を標準出力に 1 つずつ記載する'
+      - 種類ごとの Mermaid の形とクラス、`map.kinds`・`map.lines` の値の対応は、移行のスクリプトが持つ。確認ログ『今の flow・sequence を map へ変換する方法』
     decided_by: SC-472-27#scenarios[正常シナリオ（座標で記載した図を map へ書き換える）]
-    notes: 種類ごとの Mermaid の形とクラス、`map.kinds`・`map.lines` の値の対応はモジュール構成設計。確認ログ『今の flow・sequence を map へ変換する方法』
   - item: バージョンの書き換え
     constraint: 設定の `version` を目標のバージョンにする。無ければ最上位の先頭に追加する
   - item: 変更履歴
-    constraint: パッケージの変更履歴の表のうち、バージョンの列が手元のバージョンより新しく目標のバージョン以下の行を、表の並びで出す。PR の列はリンクの文字（`#40`）だけを出す
-    notes: 変更履歴の原本は `docs/guide/変更履歴.mark.md`
+    constraint: |-
+      パッケージの変更履歴の表のうち、バージョンの列が手元のバージョンより新しく目標のバージョン以下の行を、表の並びで出す。PR の列はリンクの文字（`#40`）だけを出す。
+
+      <!-- 公開しない補足 -->
+
+      変更履歴の原本は `docs/guide/変更履歴.mark.md`
   - item: 動く Node のバージョン
     constraint: Node 24 以降
     decided_by: NFR-472-1#requirements[CLI が動く Node のバージョン]
   - item: ER 図の部品の範囲の移行
     constraint: |-
-      `er` を廃止したバージョンの移行の手順は、`files` が `[documents]` の `call` の手順 1 つで、制約「文書」の文書の `<!-- er -->` の範囲（コードブロックと行内のコードの中を除く）を、`<!-- map: {"title": "{題}"} -->` 〜 `<!-- /map -->` の範囲（`erDiagram` の `mermaid` のブロック 1 つと補足 `<!-- map-data: {JSON のオブジェクト} -->`）に書き換える。
+      `er` を廃止したバージョンの移行の手順は、`files` が `[documents]` の `call` の手順 1 つで、制約「文書」の文書の `<!-- er -->` の範囲（コードブロックと行内のコードの中を除く）を、
+      `<!-- map: {"title": "{題}"} -->` 〜 `<!-- /map -->` の範囲（`erDiagram` の `mermaid` のブロック 1 つと補足
+      `<!-- map-data: {JSON のオブジェクト} -->`）に書き換える。
 
-      テーブルは物理名 `name`、列は型 `type`・名前 `name` と主キー `pk` を `PK`・外部キー `fk` を `FK`、関係は元 `from` と先 `to` の `id` が指すテーブルの物理名 `name` と両端の多重度（`fromCard`・`toCard`）とラベルにする。
+      テーブルは物理名 `name`、列は型 `type`・名前 `name` と主キー `pk` を `PK`・外部キー `fk` を `FK`、
+      関係は元 `from` と先 `to` の `id` が指すテーブルの物理名 `name` と両端の多重度（`fromCard`・`toCard`）とラベルにする。
 
-      テーブルの論理名 `label` と概要 `desc` を補足の `notes` のテーブルの説明（論理名を先頭に配置し、概要を続ける）、列の `desc` を `notes` の `{テーブル}.{列}` の説明、`folded` を補足の `layout` のそのテーブルの `collapsed: true` にする。名前の `{{単語}}` を `単語` にする。
+      テーブルの論理名 `label` と概要 `desc` を補足の `notes` のテーブルの説明（論理名を先頭に配置し、概要を続ける）、列の `desc` を `notes` の `{テーブル}.{列}` の説明、
+      `folded` を補足の `layout` のそのテーブルの `collapsed: true` にする。名前の `{{単語}}` を `単語` にする。
 
       座標と大きさ（テーブルの `x`・`y`・`w` と図の `width`）は写さず、報告にも挙げない。
 
@@ -1145,12 +1234,22 @@ constraints:
       設定の `extensions` の拡張が既定の書き出しで持つ `directive` が `er` のときは、その名前の範囲を書き換えず、移行の報告にも挙げない。
 
       写さない値と書き換えない範囲は、移行の報告の行（`{文書の相対パス}:{行}: er: {項目}: {理由}`）を標準出力に 1 つずつ記載する
+
+      <!-- 公開しない補足 -->
+
+      - 確認ログ『ER 図の部品を map の ER 図へ統合して廃止するか』
     decided_by: SC-472-27#scenarios[正常シナリオ（部品の定義で記載した ER 図を map へ書き換える）]
-    notes: 確認ログ『ER 図の部品を map の ER 図へ統合して廃止するか』。関数の分け方と、flow・sequence の移行のスクリプトと共通にする範囲はモジュール構成設計
   - item: map の印の廃止した引数の移行
-    constraint: 'map の印の `play`・`interval` を廃止したバージョンの移行の手順は、`files` が `[documents]` の `call` の手順 1 つ（壊す手順ではない）で、制約「文書」の文書の `<!-- map: {JSON のオブジェクト} -->`（コードブロックと行内のコードの中を除く）から `play`・`interval` のキーを削除し、ほかのキーの値と並びを変えずに、`:` と `,` の後ろに空白を 1 つ配置した 1 行の JSON で書き込む。キーが無くなる印は `<!-- map -->` にする。JSON として読み取れない引数の印と、`play`・`interval` を持たない印は書き換えない。報告の行は出さず、書き換えた文書の数を記載する'
+    constraint: |-
+      - map の印の `play`・`interval` を廃止したバージョンの移行の手順は、`files` が `[documents]` の `call` の手順 1 つ（壊す手順ではない）で、
+        制約「文書」の文書の `<!-- map: {JSON のオブジェクト} -->`（コードブロックと行内のコードの中を除く）から `play`・`interval` のキーを削除し、ほかのキーの値と並びを変えずに、
+        `:` と `,` の後ろに空白を 1 つ配置した 1 行の JSON で書き込む。キーが無くなる印は `<!-- map -->` にする。
+        JSON として読み取れない引数の印と、`play`・`interval` を持たない印は書き換えない。報告の行は出さず、書き換えた文書の数を記載する
+
+      <!-- 公開しない補足 -->
+
+      - 確認ログ『連続再生の廃止に、今ある自動で進める機能とマーカーの引数 play・interval を含めるか』
     decided_by: SC-472-27#scenarios[正常シナリオ（map の印の廃止した引数を削除する）]
-    notes: 確認ログ『連続再生の廃止に、今ある自動で進める機能とマーカーの引数 play・interval を含めるか』
 test_file: tests/integration/lib/upgrade.test.ts
 tags:
   - name: topic:バージョン

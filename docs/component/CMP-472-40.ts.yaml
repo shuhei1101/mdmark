@@ -45,8 +45,6 @@ states:
         value: '2'
       - name: caption
         value: 配色ごとのプレビュー
-    notes:
-      定義: スロットに部品『ギャラリー』を入れる
 lead: '`<!-- fig: {"id": "ID"} -->` の直後の図と表を囲み、種類ごとの通し番号のタイトルを付ける。図は下に `図 1` と画像の title、表は上に `表 1` を配置する。'
 args:
   - name: kind
@@ -89,7 +87,13 @@ refs:
     type: references
     when: インターフェース定義『文書をHTML文字列にする』の制約「ギャラリー」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`<figure class="mdmark-figure" id="fig-{id}">{画像}<figcaption class="mdmark-figure-caption"><b>図 {number}</b>{caption}</figcaption></figure>`。表は `figcaption`（`<b>表 {number}</b>`）を表の前に配置する。タイトルの構造は確認ログの決定（図表の番号のタイトル）。モックは `docs/mock/components/figure/`'
+  HTML: |-
+    次の HTML。表は `figcaption`（`<b>表 {number}</b>`）を表の前に配置する。タイトルの構造は確認ログの決定（図表の番号のタイトル）。モックは `docs/mock/components/figure/`
+
+    ```html
+    <figure class="mdmark-figure" id="fig-{id}">{画像}<figcaption class="mdmark-figure-caption"><b>図 {number}</b>{caption}</figcaption></figure>
+    ```
+  状態の補足: '- `Gallery`: スロットに部品『ギャラリー』を入れる'
 tags:
   - name: topic:図表
     main: true

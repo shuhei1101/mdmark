@@ -2,6 +2,7 @@ import { isRewrite, pairSideBySide } from "../diff/blocks.ts";
 import { computeDiff, type DiffEngine, jsdiffEngine } from "../diff/compute.ts";
 import { defined } from "../shared/narrow.logic.ts";
 
+// ブロックの組の対応付けは、差分の `pairSideBySide` を使用する。項目・コードブロックの行・表の行に分け直す処理は、`pairSideBySide` に入れると呼び出し元で切り替える引数が増えるため、ここに持つ
 /** 向かい合う 1 組のブロック。`before`・`after` は 1 つ目・2 つ目の文のブロックの HTML */
 export type CompareRow = {
   kind: "same" | "change" | "add" | "del";

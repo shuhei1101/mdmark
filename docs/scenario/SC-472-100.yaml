@@ -8,7 +8,11 @@ trigger: 読者が、言語が markdown のコードブロックの中身を描�
 preconditions:
   - ページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込んでいる
   - コードブロックの機能（`code`）がオン（既定）
-success_guarantee: 言語が `markdown`・`md` のコードブロックだけに Raw のボタンが出る。描いた直後は中身を描いた結果で（code のマーカーで指定したコードブロックは元の Markdown で）、Raw のボタンを押すと元の Markdown が出て、もう一度押すと描いた結果に戻る。どちらの表示でも、コピーボタンは元の Markdown をコピーする。描いた結果の中の動画・音声・画像では、本文と同じ操作と、利用側のページの再生を始めない指定が有効になる。
+success_guarantee: |-
+  - 言語が `markdown`・`md` のコードブロックだけに Raw のボタンが出る
+  - 描いた直後は中身を描いた結果で（code のマーカーで指定したコードブロックは元の Markdown で）、Raw のボタンを押すと元の Markdown が出て、もう一度押すと描いた結果に戻る
+  - どちらの表示でも、コピーボタンは元の Markdown をコピーする
+  - 描いた結果の中の動画・音声・画像では、本文と同じ操作と、利用側のページの再生を始めない指定が有効になる
 minimal_guarantee: 描いた結果を出せないときも、元の Markdown の表示とコピーボタンは今のとおり使用できる。
 scenarios:
   - name: 正常シナリオ
@@ -16,7 +20,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、設定を指定して文書を描く HTML
       - name: 言語 markdown のコードブロックを持つ Markdown
-        description: 見出し・箇条書き・表を記載した言語 `markdown` のコードブロック 1 つと、同じ中身の言語 `md` のコードブロック 1 つと、言語 `ts` のコードブロック 1 つを配置した文書
+        description: 見出し・箇条書き・表を記載した `markdown` と `md` のコードブロックと、`ts` の文書
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える
     flow: |-
@@ -52,7 +56,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 既定を元の Markdown にしたコードブロックを持つ Markdown
-        description: code のマーカーで既定を元の Markdown にした言語 `markdown` のコードブロック 1 つと、マーカーの無い言語 `markdown` のコードブロック 1 つを配置した文書
+        description: 既定を元の Markdown にした `markdown` のコードブロックと、マーカーの無い同じ種類の文書
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -103,7 +107,7 @@ scenarios:
       - name: 再生を始めない指定をするページ
         description: 正常シナリオと同じページで、`mount` に動画・音声の再生を始めない指定をして描く
       - name: 動画と画像を記載したコードブロックを持つ Markdown
-        description: '`![自動再生](auto.mp4){autoplay}`・`![操作の様子](demo.mp4){modal}`・`![グラフ](chart.png)` をそれぞれ 1 つの段落で記載した、言語 `markdown` のコードブロック 1 つを配置した文書'
+        description: '自動再生の動画・`modal` の動画・画像を記載した、`markdown` のコードブロックの文書'
         notes: コードブロックの外に、動画と画像を配置しない
       - name: Mock
         description: 正常シナリオと同じ。動画と画像は手元の応答で返却する
@@ -138,8 +142,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: ファイルツリーの見本を記載した Markdown
-        description: 見出し・箇条書き・言語 `tree` のコードブロック（罫線の行が 2 行以上）を記載した、言語 `markdown`・`md`・`MD` のコードブロックを 1 つずつと、中の罫線に上の行より 2 段以上深い行を持つ言語 `markdown` のコードブロック 1 つを配置した文書
-        notes: 外側のコードブロックは 4 つのバッククォートで囲む
+        description: 見出し・箇条書き・ツリーを記載した、言語 `markdown`・`md`・`MD` のコードブロックの文書
+        notes: 4 つのバッククォートで囲む。2 段以上深い罫線を持つ `markdown` も 1 つ持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-

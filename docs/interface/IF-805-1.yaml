@@ -8,8 +8,15 @@ entry:
   value: '`.github/workflows/develop-dist.yml`（`push` の `branches: [develop]` と、手動の起動 `workflow_dispatch`）'
 lead: develop の先頭の commit のソースから配布物を再作成して commit し、jsDelivr の `@develop` のキャッシュを削除する。失敗したら対応を依頼する Issue を起票する。
 permissions: '`contents: write`・`issues: write`・`id-token: write`'
-exclusivity: "同じ ref の実行は、先に起動した実行を止める（`concurrency` の `group: develop-dist-${{ inputs.ref || 'develop' }}`・`cancel-in-progress: true`）"
-side_effects: 配布物に差分があれば、対象の ref へ生成物の commit を push する。commit で変わった `dist/` の配布ファイルごとに jsDelivr のキャッシュの削除を要求する（一時的な失敗は、1 ファイルにつき 2 回まで再要求する）。develop の先頭の `dist/` のバージョンが公開先の registry に無ければ、公開して dist-tag `develop` を付ける。公開したバージョンが registry の照会に反映された後、`docs/_config.yml` の `mdmark.version` をそのバージョンに書き換えた commit を別に push する。失敗したときは失敗の Issue を起票するか、open の失敗の Issue へコメントする
+exclusivity: |-
+  同じ ref の実行は、先に起動した実行を止める（`concurrency` の `group: develop-dist-${{ inputs.ref || 'develop' }}`・
+  `cancel-in-progress: true`）
+side_effects: |-
+  - 配布物に差分があれば、対象の ref へ生成物の commit を push する
+  - commit で変わった `dist/` の配布ファイルごとに jsDelivr のキャッシュの削除を要求する（一時的な失敗は、1 ファイルにつき 2 回まで再要求する）
+  - develop の先頭の `dist/` のバージョンが公開先の registry に無ければ、公開して dist-tag `develop` を付ける
+  - 公開したバージョンが registry の照会に反映された後、`docs/_config.yml` の `mdmark.version` をそのバージョンに書き換えた commit を別に push する
+  - 失敗したときは失敗の Issue を起票するか、open の失敗の Issue へコメントする
 request:
   - name: ref
     type: 文字列
@@ -17,28 +24,32 @@ request:
     location: argument
     default: '`develop`'
     description: ビルドして commit を push するブランチと、キャッシュを削除する `@{ref}`
-    notes: '`on.workflow_dispatch.inputs.ref` の `type: string`。`push` での起動は `develop`。テストは develop から分けたテスト用のブランチを指定する'
+    constraints: '`on.workflow_dispatch.inputs.ref` の `type: string`。`push` での起動は `develop`。テストは develop から分けたテスト用のブランチを指定する'
   - name: failure_label
     type: 文字列
     required: false
     location: argument
     default: '`確認:task-planner`'
     description: 失敗の Issue に付けるラベル。同じ失敗の open の Issue もこのラベルで探す
-    notes: '`on.workflow_dispatch.inputs.failure_label` の `type: string`。テストはテスト用のラベルを指定し、task-planner のラベルを付けない'
+    constraints: '`on.workflow_dispatch.inputs.failure_label` の `type: string`。テストはテスト用のラベルを指定し、task-planner のラベルを付けない'
   - name: test_purge
     type: '`none` / `flaky` / `reject`'
     required: false
     location: argument
     default: '`none`'
-    description: キャッシュの削除の要求先。`none` は本物の jsDelivr、`flaky`・`reject` は job の中で起動する代役の応答（ファイルごとに 1 回目のみ 503 を返却して 2 回目から削除を受け付ける・全て 503 を返却する）
-    notes: '`on.workflow_dispatch.inputs.test_purge` の `type: choice`。代役の応答は本物の jsDelivr と同じ書式の JSON を返却する'
+    description: キャッシュの削除の要求先
+    constraints: |-
+      - `none` は本物の jsDelivr、`flaky`・`reject` は job の中で起動する代役の応答（ファイルごとに 1 回目のみ 503 を返却して 2 回目から削除を受け付ける・全て 503 を返却する）
+      - `on.workflow_dispatch.inputs.test_purge` の `type: choice`。代役の応答は本物の jsDelivr と同じ書式の JSON を返却する
   - name: test_registry
     type: '`none` / `accept` / `reject`'
     required: false
     location: argument
     default: '`none`'
-    description: npm の公開先。`none` は本物の npm、`accept`・`reject` は job の中で起動するテスト用の registry（公開を受け付ける・全て拒否する）
-    notes: '`on.workflow_dispatch.inputs.test_registry` の `type: choice`。テスト用の registry はインターフェース定義『配布物をnpmへ公開する』と同じスクリプトで起動する'
+    description: npm の公開先
+    constraints: |-
+      - `none` は本物の npm、`accept`・`reject` は job の中で起動するテスト用の registry（公開を受け付ける・全て拒否する）
+      - `on.workflow_dispatch.inputs.test_registry` の `type: choice`。テスト用の registry はインターフェース定義『配布物をnpmへ公開する』と同じスクリプトで起動する
 constraints:
   - item: ランナー
     constraint: '`ubuntu-latest`'
@@ -48,11 +59,16 @@ constraints:
     constraint: '`ref` を `fetch-depth: 0` で取得し、`npm ci` の後に `npm run build -- --develop` を実行する。ビルドが失敗したら commit せずに失敗の通知へ進む'
     decided_by: IF-472-41#constraints[配布ファイル 1 つのサイズ]
   - item: commit と push
-    constraint: '`dist`・`plugin`・`mdmark-style`・`migrations` に差分があるときだけ、`github-actions[bot]` で `develop の配布物を再作成する（{元の commit の短縮 SHA}）` を commit し、`HEAD:{ref}` へ push する。差分が無ければ commit もキャッシュの削除もせずに npm への公開へ進む'
-    notes: '`GITHUB_TOKEN` の push は別の workflow を起動しないため、この commit で再び動かない'
+    constraint: |-
+      - `dist`・`plugin`・`mdmark-style`・`migrations` に差分があるときだけ、
+        `github-actions[bot]` で `develop の配布物を再作成する（{元の commit の短縮 SHA}）` を commit し、`HEAD:{ref}` へ push する。
+        差分が無ければ commit もキャッシュの削除もせずに npm への公開へ進む
+      - `GITHUB_TOKEN` の push は別の workflow を起動しないため、この commit で再び動かない
   - item: キャッシュの削除
     constraint: |-
-      push した commit で変わった `dist/` のファイル（`git diff --name-only HEAD~1 HEAD -- dist`）ごとに `https://purge.jsdelivr.net/gh/shuhei1101/mdmark@{ref}/{ファイル}`（`test_purge` が `none` でない場合は代役の応答の同じパス）を GET し、応答ごとに次のとおり扱う。
+      push した commit で変わった `dist/` のファイル（`git diff --name-only HEAD~1 HEAD -- dist`）
+      ごとに `https://purge.jsdelivr.net/gh/shuhei1101/mdmark@{ref}/{ファイル}`（`test_purge` が `none` でない場合は代役の応答の同じパス）を GET し、
+      応答ごとに次のとおり扱う。
 
       | 応答 | 扱い |
       | --- | --- |
@@ -63,43 +79,90 @@ constraints:
       要求ごとに、ファイル・何回目か・HTTP の状態・`throttled` の値を 1 行でログに出す。JSON として読み取れない場合の `throttled` の値は `unknown` にする。
 
       削除できなかったファイルが 1 つでもあれば、step を失敗にし、ファイルの一覧を失敗の通知へ引き継ぐ。後続の npm への公開とサイトの読み込み先の書き換えは続ける
+
+      - 1 回の要求のタイムアウトは 60 秒（外部の応答の下限値）。`throttled` のファイルは削除されておらず、274 秒の間に解消しなかったため、再試行しない（外部 API『jsDelivr』の動作確認）。
+        npm への公開はキャッシュの削除に依存せず、削除できなかったファイルのキャッシュも 12 時間で失効する
     decided_by: API-472-2#endpoints[GET /gh/{user}/{repo}@{version}/{file}（キャッシュの削除）]
-    notes: 1 回の要求のタイムアウトは 60 秒（外部の応答の下限値）。`throttled` のファイルは削除されておらず、274 秒の間に解消しなかったため、再試行しない（外部 API『jsDelivr』の動作確認）。npm への公開はキャッシュの削除に依存せず、削除できなかったファイルのキャッシュも 12 時間で失効する
   - item: 失敗の通知
-    constraint: 'ビルド・push・キャッシュの削除・npm への公開のどれかが失敗したら（`if: failure()`）、後続の npm への公開とサイトの読み込み先の書き換えを終えた後に、`gh issue list --state open --label {failure_label}` でタイトルが `develop の配布物の再作成が失敗した（{ref}）` と一致する Issue を探す。無ければそのタイトルと `failure_label` で起票し、あればその Issue へコメントする。本文は失敗した実行の URL・元の commit の短縮 SHA（生成物を commit する前に記録した値。ref を取得できない場合は「不明」）・失敗した step の名前と、キャッシュの削除が失敗したときは削除できなかったファイルを持つ'
-    notes: 同じ失敗の見分け方は、ラベルと固定のタイトルで open の Issue を 1 件にまとめる方法（要件の未確定の推奨案 A）。失敗の種類で分けず、対応する人は open の Issue のコメントで履歴を確認する
+    constraint: |-
+      - ビルド・push・キャッシュの削除・npm への公開のどれかが失敗したら（`if: failure()`）、後続の npm への公開とサイトの読み込み先の書き換えを終えた後に、
+        `gh issue list --state open --label {failure_label}` でタイトルが `develop の配布物の再作成が失敗した（{ref}）` と一致する Issue を探す。
+        無ければそのタイトルと `failure_label` で起票し、あればその Issue へコメントする。
+        本文は失敗した実行の URL・元の commit の短縮 SHA（生成物を commit する前に記録した値。ref を取得できない場合は「不明」）・失敗した step の名前と、
+        キャッシュの削除が失敗したときは削除できなかったファイルを持つ
+      - 同じ失敗の見分け方は、ラベルと固定のタイトルで open の Issue を 1 件にまとめる方法（要件の未確定の推奨案 A）。失敗の種類で分けず、対応する人は open の Issue のコメントで履歴を確認する
   - item: 入力の受け取り方
-    constraint: '`inputs.ref`・`inputs.failure_label`・`inputs.test_purge`・`inputs.test_registry` は step の `env` で環境変数にしてから `run` のスクリプトで参照し、`${{ inputs.* }}` を `run` に直接記載しない'
-    notes: GitHub の Security hardening のスクリプトの差し込みを防ぐ
+    constraint: |-
+      - `inputs.ref`・`inputs.failure_label`・`inputs.test_purge`・
+        `inputs.test_registry` は step の `env` で環境変数にしてから `run` のスクリプトで参照し、`${{ inputs.* }}` を `run` に直接記載しない
+      - GitHub の Security hardening のスクリプトの差し込みを防ぐ
   - item: lint
     constraint: actionlint で検査し、指摘が 0 件
   - item: npm への公開
-    constraint: '`test_registry` が `none` で `ref` が `develop` でない実行は、この step を `skipped` にして公開しない（結論は他の step のまま）。それ以外は、キャッシュの削除の後（差分が無い実行は commit と push の後）、キャッシュの削除の結果によらず、commit と push の step が成功した場合に、`ref` の先頭の `dist/index.css` の `--mdmark-version`（`v{X.Y.Z}+develop.{短縮 SHA}`）から先頭の `v` を除き `+develop.` を `-develop.g` にしたバージョンを作る。公開先の `GET /@shuhei_nishikawa/mdmark` にそのバージョンがあれば公開せずに成功で終え、応答が `404`（パッケージが無い）ならバージョンが無いとして公開へ進む。`200`・`404` 以外の応答は失敗にする。公開で registry が同じバージョンの公開を 403（`You cannot publish over the previously published versions`）で拒否したら、公開が照会に反映される前の公開済みとして成功で終える（インターフェース定義『配布物をnpmへ公開する』の「公開済みの判定」と同じ）。バージョンが無ければインターフェース定義『配布物をnpmへ公開する』と同じ公開用のパッケージを、タグの代わりに `ref` の先頭の作業ツリーの `dist/`・CLI が実行時に読み込むファイル・`package.json` の依存のバージョンから作り（CLI が実行時に読み込むファイルか依存のバージョンが無い場合は、公開せずに失敗にする）、`npm publish --tag develop` で公開する。変換したバージョンが semver として不正なら失敗にする'
+    constraint: |-
+      - `test_registry` が `none` で `ref` が `develop` でない実行は、この step を `skipped` にして公開しない（結論は他の step のまま）。
+        それ以外は、キャッシュの削除の後（差分が無い実行は commit と push の後）、キャッシュの削除の結果によらず、commit と push の step が成功した場合に、
+        `ref` の先頭の `dist/index.css` の `--mdmark-version`（`v{X.Y.Z}+develop.{短縮 SHA}`）
+        から先頭の `v` を除き `+develop.` を `-develop.g` にしたバージョンを作る。
+        公開先の `GET /@shuhei_nishikawa/mdmark` にそのバージョンがあれば公開せずに成功で終え、応答が `404`（パッケージが無い）ならバージョンが無いとして公開へ進む。
+        `200`・`404` 以外の応答は失敗にする。
+        公開で registry が同じバージョンの公開を 403（`You cannot publish over the previously published versions`）で拒否したら、
+        公開が照会に反映される前の公開済みとして成功で終える（インターフェース定義『配布物をnpmへ公開する』の「公開済みの判定」と同じ）。
+        バージョンが無ければインターフェース定義『配布物をnpmへ公開する』と同じ公開用のパッケージを、
+        タグの代わりに `ref` の先頭の作業ツリーの `dist/`・CLI が実行時に読み込むファイル・`package.json` の依存のバージョンから作り（CLI が実行時に読み込むファイルか依存のバージョンが無い場合は、
+        公開せずに失敗にする）、`npm publish --tag develop` で公開する。変換したバージョンが semver として不正なら失敗にする
+      - `g` は、数字のみで先頭が `0` の短縮 SHA でも semver のプレリリースとして有効にするために付ける。
+        配布物のバージョンはビルドした commit の短縮 SHA を持ち、生成物の commit の上で手動で起動しても差分が出るため、前回の公開が失敗した後は手動の起動で新しいバージョンを公開して回復する。
+        テスト用のブランチのビルドを、`test_registry` の指定漏れで本物の npm へ公開しないため、本物の npm への公開は `develop` に限る
     decided_by: API-950-1#endpoints[PUT /{package}]
-    notes: '`g` は、数字のみで先頭が `0` の短縮 SHA でも semver のプレリリースとして有効にするために付ける。配布物のバージョンはビルドした commit の短縮 SHA を持ち、生成物の commit の上で手動で起動しても差分が出るため、前回の公開が失敗した後は手動の起動で新しいバージョンを公開して回復する。テスト用のブランチのビルドを、`test_registry` の指定漏れで本物の npm へ公開しないため、本物の npm への公開は `develop` に限る'
   - item: 認証
     constraint: インターフェース定義『配布物をnpmへ公開する』の「認証」と同じ（trusted publishing を使用し、secret `NPM_TOKEN` があれば `NODE_AUTH_TOKEN` に指定する）
     decided_by: IF-950-1#constraints[認証]
   - item: テスト用の registry の成果物
-    constraint: '`test_registry` が `none` でない実行は、成功・失敗によらず（`if: always()`）、テスト用の registry の `GET /@shuhei_nishikawa/mdmark` の応答と公開されたパッケージのファイルの一覧を成果物 `npm-registry-state` に上げる'
+    constraint: |-
+      `test_registry` が `none` でない実行は、成功・失敗によらず（`if: always()`）、
+      テスト用の registry の `GET /@shuhei_nishikawa/mdmark` の応答と公開されたパッケージのファイルの一覧を成果物 `npm-registry-state` に上げる
     decided_by: IF-950-1#constraints[テスト用の registry の成果物]
   - item: サイトの読み込み先
-    constraint: キャッシュの削除の結果によらず、npm への公開が成功した場合（公開済みで公開しなかった場合・同じバージョンの 403 を公開済みとした場合を含む）のみ、公開先の `GET /@shuhei_nishikawa/mdmark` の `versions` にそのバージョンが現れるまで 30 秒おきに照会し（上限 15 分。照会 1 回の上限は 60 秒で、残り時間を超えない。外部 API『npm registry』の `GET /{package}`）、現れたら `docs/_config.yml` の `mdmark.version` をそのバージョンに書き換える（キーが無ければ追加し、他の行は変えない）。差分があれば `github-actions[bot]` で `公開ドキュメントのサイトの読み込み先を {バージョン} にする` を生成物の commit とは別に commit し、`HEAD:{ref}` へ push する。npm への公開が失敗した場合と `skipped` の場合は書き換えない。上限まで反映されなければ書き換えずに失敗にする（失敗の通知へ進む）
+    constraint: |-
+      - キャッシュの削除の結果によらず、npm への公開が成功した場合（公開済みで公開しなかった場合・同じバージョンの 403 を公開済みとした場合を含む）のみ、
+        公開先の `GET /@shuhei_nishikawa/mdmark` の `versions` にそのバージョンが現れるまで 30 秒おきに照会し（上限 15 分。照会 1 回の上限は 60 秒で、残り時間を超えない。
+        外部 API『npm registry』の `GET /{package}`）、
+        現れたら `docs/_config.yml` の `mdmark.version` をそのバージョンに書き換える（キーが無ければ追加し、他の行は変えない）。
+        差分があれば `github-actions[bot]` で `公開ドキュメントのサイトの読み込み先を {バージョン} にする` を生成物の commit とは別に commit し、`HEAD:{ref}` へ push する。
+        npm への公開が失敗した場合と `skipped` の場合は書き換えない。上限まで反映されなければ書き換えずに失敗にする（失敗の通知へ進む）
+      - 公開ドキュメントのサイト（GitHub Pages、`build_type: legacy`、
+        develop の `docs/` からビルド）は `site.mdmark.version` の npm の完全なバージョンで配布物を読み込む。
+        公開して照会に反映されたバージョンのみを書くため、公開の失敗と反映の遅れのどちらでもサイトは前回の公開済みのバージョンを読み込む。
+        `GITHUB_TOKEN` で push した commit が Pages のビルドを起動するかは未確認で、テスト用のブランチでは確かめられない（Pages のビルドは develop のみ）ため、
+        マージの後の反映作業で `gh api repos/shuhei1101/mdmark/pages/builds/latest` の `commit` がこの commit になるかを確かめる。
+        起動しない場合、サイトは次の push まで前回の公開済みのバージョンを読み込む
     decided_by: API-950-1#endpoints[GET /{package}]
-    notes: '公開ドキュメントのサイト（GitHub Pages、`build_type: legacy`、develop の `docs/` からビルド）は `site.mdmark.version` の npm の完全なバージョンで配布物を読み込む。公開して照会に反映されたバージョンのみを書くため、公開の失敗と反映の遅れのどちらでもサイトは前回の公開済みのバージョンを読み込む。`GITHUB_TOKEN` で push した commit が Pages のビルドを起動するかは未確認で、テスト用のブランチでは確かめられない（Pages のビルドは develop のみ）ため、マージの後の反映作業で `gh api repos/shuhei1101/mdmark/pages/builds/latest` の `commit` がこの commit になるかを確かめる。起動しない場合、サイトは次の push まで前回の公開済みのバージョンを読み込む'
   - item: 公開の反映を待つ上限の根拠
-    constraint: 公開から照会に現れるまでの時間の実測の最大（2026-12-28 までの直近 57 回で 454 秒、中央値 212 秒）に余裕 50% を加えた約 11.4 分を、15 分に切り上げた値
-    notes: 実測の 10 倍（約 76 分）では、反映の障害に気づくまでが長いため、規約『資源値の決め方』の「値の妥当性」に従い処理全体の実測から導く
+    constraint: |-
+      - 公開から照会に現れるまでの時間の実測の最大（2026-12-28 までの直近 57 回で 454 秒、中央値 212 秒）に余裕 50% を加えた約 11.4 分を、15 分に切り上げた値
+      - 実測の 10 倍（約 76 分）では、反映の障害に気づくまでが長いため、規約『資源値の決め方』の「値の妥当性」に従い処理全体の実測から導く
   - item: タイムアウト
-    constraint: 'ジョブの `timeout-minutes: 90`。配布物のビルドと `npm publish` の子プロセスは、それぞれ 10 分。テスト用の registry の起動は、`curl --max-time 10` の照会を 1 秒おきに繰り返し、全体を 30 秒で打ち切る。待ち受けなかった場合は、上限の秒数を出して失敗にする'
-    notes: ジョブの実測の最大（直近 100 回で 503 秒）の 10 倍の約 84 分を切り上げた値。GitHub Actions の既定値（360 分）に頼らず明示する
+    constraint: |-
+      - ジョブの `timeout-minutes: 90`。配布物のビルドと `npm publish` の子プロセスは、それぞれ 10 分。
+        テスト用の registry の起動は、`curl --max-time 10` の照会を 1 秒おきに繰り返し、全体を 30 秒で打ち切る。待ち受けなかった場合は、上限の秒数を出して失敗にする
+      - ジョブの実測の最大（直近 100 回で 503 秒）の 10 倍の約 84 分を切り上げた値。GitHub Actions の既定値（360 分）に頼らず明示する
   - item: キャッシュの削除の再試行
-    constraint: 変わった全てのファイルを要求した後に、通信の失敗か 5xx になったファイルのみを再要求する。再要求は 1 ファイルにつき 2 回までで、間隔は 1 回目の前に 10 秒、2 回目の前に 20 秒とし、それぞれに 0〜5 秒の無作為の待ちを加える。step の開始から 10 分を超えたら、残りの要求をせずに、削除できていないファイルを全て削除できなかったファイルにし、上限の秒数を出す
+    constraint: |-
+      - 変わった全てのファイルを要求した後に、通信の失敗か 5xx になったファイルのみを再要求する。
+        再要求は 1 ファイルにつき 2 回までで、間隔は 1 回目の前に 10 秒、2 回目の前に 20 秒とし、それぞれに 0〜5 秒の無作為の待ちを加える。
+        step の開始から 10 分を超えたら、残りの要求をせずに、削除できていないファイルを全て削除できなかったファイルにし、上限の秒数を出す
+      - 間隔は、同じファイルを 0・10・30 秒の時点で 3 回要求しても `throttled` にならなかった実測から決めた。失敗のたびに続けて再要求すると、数秒の間の 3 回目が `throttled` になる。
+        10 分は、変わるファイル数が最大の実行の step の実測 121 秒（2026-11-17〜12-29 の生成物の commit 177 件の最大 224 件。1 件あたり約 0.54 秒）に、
+        全てのファイルの再要求 2 回分と間隔の最大 40 秒を加えた 403 秒（約 6.7 分）の約 1.5 倍。
+        実測の 10 倍（約 67 分）では、要求が全て時間切れになる障害でジョブの上限 90 分の大半を消費し、後続の公開に残らないため、規約『資源値の決め方』の「値の妥当性」に従い処理全体の実測から導く
     decided_by: API-472-2#endpoints[GET /gh/{user}/{repo}@{version}/{file}（キャッシュの削除）]
-    notes: 間隔は、同じファイルを 0・10・30 秒の時点で 3 回要求しても `throttled` にならなかった実測から決めた。失敗のたびに続けて再要求すると、数秒の間の 3 回目が `throttled` になる。10 分は、変わるファイル数が最大の実行の step の実測 121 秒（2026-11-17〜12-29 の生成物の commit 177 件の最大 224 件。1 件あたり約 0.54 秒）に、全てのファイルの再要求 2 回分と間隔の最大 40 秒を加えた 403 秒（約 6.7 分）の約 1.5 倍。実測の 10 倍（約 67 分）では、要求が全て時間切れになる障害でジョブの上限 90 分の大半を消費し、後続の公開に残らないため、規約『資源値の決め方』の「値の妥当性」に従い処理全体の実測から導く
   - item: キャッシュの削除の代役の応答
-    constraint: '`test_purge` が `none` でない実行は、配布物のビルドの前に、代役の応答を返却するサーバーを job の中で起動する。起動の待ち方と上限は、制約「タイムアウト」のテスト用の registry と同じにする'
-    notes: 5xx の後の成功は、外部のサービスでは決定的に再現できないため、job の中で返却する
+    constraint: |-
+      - `test_purge` が `none` でない実行は、配布物のビルドの前に、代役の応答を返却するサーバーを job の中で起動する。起動の待ち方と上限は、制約「タイムアウト」のテスト用の registry と同じにする
+      - 5xx の後の成功は、外部のサービスでは決定的に再現できないため、job の中で返却する
+  - item: 確認の方法
+    constraint: フローは、単一ユースケース『developの配布物を再作成する』の E2E と、規約『Git フックと CI で動かすもの』の手順でテスト用のブランチのランナーを動かして確認する。テスト用のブランチとラベルは確認の後に削除する
 overall_flow: |-
   <!-- map -->
 
@@ -160,7 +223,9 @@ flows:
       - 失敗の Issue が起票されない
       - registry の `dist-tags.develop` が、再作成した配布物の `--mdmark-version` から先頭の `v` を除き `+develop.` を `-develop.g` にしたバージョン
       - develop の先頭の `docs/_config.yml` の `mdmark.version` が `dist-tags.develop` と同じバージョンで、他の行は起動の前と同じ
-      - registry のそのバージョンの `package.json` の `bin.mdmark` が `dist/cli.js` で、`dependencies` が develop の `package.json` と同じバージョンの `yaml`・`esbuild` のみ
+      - |-
+        registry のそのバージョンの `package.json` の `bin.mdmark` が `dist/cli.js` で、
+        `dependencies` が develop の `package.json` と同じバージョンの `yaml`・`esbuild` のみ
   - name: 正常系（手動で起動する）
     summary: '`workflow_dispatch` を入力を省いて起動し、develop の配布物を再作成する'
     setup:
@@ -230,10 +295,10 @@ flows:
       - その Issue に、今回の失敗した実行の URL と元の commit の短縮 SHA のコメントがある
       - step「npm へ公開する」の結論が `skipped`
   - name: 異常系（キャッシュを削除できない・failure）
-    summary: push した後にキャッシュの削除が再試行しても失敗し、npm への公開とサイトの読み込み先の書き換えを続けた後に、削除できなかったファイルを持つ失敗の Issue を起票して失敗で終わる
+    summary: キャッシュの削除に失敗しても公開を続け、最後に失敗の Issue を起票して、失敗で終わる
     setup:
       - name: Mock
-        description: '入力を `ref: {テスト用のブランチ}`・`failure_label: {テスト用のラベル}`・`test_purge: reject`・`test_registry: accept` にして手動で起動する'
+        description: 'テスト用のブランチとラベル、`test_purge: reject`・`test_registry: accept` で手動で起動する'
       - name: ブランチ
         description: develop から分け、`src/` を変えたテスト用のブランチ
     flow: |-
@@ -256,10 +321,10 @@ flows:
       - 成果物 `npm-registry-state` の `dist-tags.develop` が、再作成した配布物のバージョン
       - テスト用のラベルの失敗の Issue の本文に、削除できなかった `dist/` のファイル・失敗した実行の URL・「キャッシュを削除する」と、起動の前の先頭の commit の短縮 SHA がある
   - name: 正常系（公開が失敗した後に手動で起動する）
-    summary: 前回の npm への公開が失敗した後に手動で起動すると、生成物の commit の上で配布物を再作成して commit し、新しいバージョンを npm へ公開して成功で終わる
+    summary: npm への公開が失敗した後の手動の起動で、再作成と公開をやり直し、成功で終わる
     setup:
       - name: Mock
-        description: '入力を `ref: {テスト用のブランチ}`・`failure_label: {テスト用のラベル}`・`test_registry: accept` にして手動で起動する'
+        description: 'テスト用のブランチとラベル、`test_registry: accept` で手動で起動する'
       - name: ブランチ
         description: 異常系（npm へ公開できない）の後、先頭が再作成した生成物の commit のテスト用のブランチ
         notes: テスト用の registry は空で始める
@@ -279,13 +344,18 @@ flows:
       - 実行の結論が `success`
       - テスト用のブランチの先頭が、起動の前の先頭の commit からビルドした生成物の commit
       - テスト用のラベルの失敗の Issue が起票されない
-      - 成果物 `npm-registry-state` の `dist-tags.develop` が、起動の前の先頭の commit の短縮 SHA を持つ `{X.Y.Z}-develop.g{短縮 SHA}` で、そのバージョンのファイルの一覧が `dist/`・`templates/`・`content/prompts/`・`migrations/` のファイルと `docs/guide/変更履歴.mark.md`・`LICENSE`・`package.json` のみ
-      - 成果物 `npm-registry-state` のそのバージョンの `package.json` の `type` が `module`、`bin.mdmark` が `dist/cli.js` で、`dependencies` が起動したブランチの `package.json` と同じバージョンの `yaml`・`esbuild` のみ
+      - |-
+        成果物 `npm-registry-state` の `dist-tags.develop` が、起動の前の先頭の commit の短縮 SHA を持つ `{X.Y.Z}-develop.g{短縮 SHA}` で、
+        そのバージョンのファイルの一覧が `dist/`・`templates/`・`content/prompts/`・`migrations/` のファイルと `docs/guide/変更履歴.mark.md`・`LICENSE`・
+        `package.json` のみ
+      - |-
+        成果物 `npm-registry-state` のそのバージョンの `package.json` の `type` が `module`、`bin.mdmark` が `dist/cli.js` で、
+        `dependencies` が起動したブランチの `package.json` と同じバージョンの `yaml`・`esbuild` のみ
   - name: 異常系（npm へ公開できない・failure）
     summary: push した後に npm への公開が拒否され、公開できなかったバージョンを持つ失敗の Issue を起票して失敗で終わる
     setup:
       - name: Mock
-        description: '入力を `ref: {テスト用のブランチ}`・`failure_label: {テスト用のラベル}`・`test_registry: reject` にして手動で起動する'
+        description: 'テスト用のブランチとラベル、`test_registry: reject` で手動で起動する'
       - name: ブランチ
         description: develop から分け、`src/` を変えたテスト用のブランチ
     flow: |-
@@ -311,7 +381,7 @@ flows:
     summary: 1 回目の要求が 5xx でも、間隔を空けた再試行で削除し、npm へ公開して成功で終わる
     setup:
       - name: Mock
-        description: '入力を `ref: {テスト用のブランチ}`・`failure_label: {テスト用のラベル}`・`test_purge: flaky`・`test_registry: accept` にして手動で起動する'
+        description: 'テスト用のブランチとラベル、`test_purge: flaky`・`test_registry: accept` で手動で起動する'
       - name: ブランチ
         description: develop から分け、`src/` を変えたテスト用のブランチ
         notes: テスト用のラベルの open の Issue が無い
@@ -332,8 +402,6 @@ flows:
       - step「キャッシュを削除する」のログに、ファイルごとに 1 回目の 503 と、2 回目の 200・`throttled=false` がある
       - 成果物 `npm-registry-state` の `dist-tags.develop` が、再作成した配布物のバージョン
       - テスト用のラベルの失敗の Issue が起票されない
-notes:
-  確認の方法: フローは、単一ユースケース『developの配布物を再作成する』の E2E と、規約『Git フックと CI で動かすもの』の手順でテスト用のブランチのランナーを動かして確認する。テスト用のブランチとラベルは確認の後に削除する
 callers:
   - SC-805-2#scenarios[正常シナリオ]
   - SC-805-2#scenarios[正常シナリオ（手動で起動する）]

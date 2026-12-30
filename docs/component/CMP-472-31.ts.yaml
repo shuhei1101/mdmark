@@ -69,7 +69,7 @@ states:
       - name: zoom
         value: '2.5'
   - name: Max
-    description: 上限（全体が収まる倍率の 5 倍）。拡大を押せない
+    description: '上限（全体が収まる倍率の 5 倍）。拡大を押せない。画像がダイアログに等倍で収まる（全体が収まる倍率が 1）ときの上限 `zoom: 5`'
     args:
       - name: src
         value: step-2.svg
@@ -81,8 +81,6 @@ states:
         value: '15'
       - name: zoom
         value: '5'
-    notes:
-      定義: '画像がダイアログに等倍で収まる（全体が収まる倍率が 1）ときの上限 `zoom: 5`'
   - name: LongCaption
     description: キャプションが長く、画面の幅を超える。キャプションを折り返す
     args:
@@ -97,7 +95,7 @@ states:
       - name: total
         value: '4'
   - name: Narrow
-    description: 幅の狭い画面。帯を折り返し、切り替えと閉じるのボタンを両端に残す
+    description: 幅の狭い画面。帯を折り返し、切り替えと閉じるのボタンを両端に残す。ストーリーの画面の幅を 390px にする
     args:
       - name: src
         value: step-2.svg
@@ -107,8 +105,6 @@ states:
         value: '3'
       - name: total
         value: '15'
-    notes:
-      定義: ストーリーの画面の幅を 390px にする
 lead: 画像を押したときに全画面のダイアログで拡大する。上の帯に前後の切り替え・枚数・拡大と縮小・拡大中の移動・閉じるのボタン、中央に画像、下にキャプションを配置する。操作は図の全画面と統一する。
 args:
   - name: src
@@ -145,7 +141,7 @@ events:
   - name: 拡大・縮小する
     when: 拡大・縮小・倍率のボタンを押すか、`+`・`-`・`0` を押すか、画像の上で 2 本の指の間隔を変える
     value: 倍率のボタンの文字とスクリーンリーダー向けの名前
-    description: '`mount` が部品設計『図の枠』と同じ刻み・下限・上限で倍率を変える（ピンチは 2 本の指の中点を保ち、ページの拡大を止める）（倍率のボタンと `0` は全体が収まる倍率に戻す）'
+    description: '図の枠と同じ刻み・下限・上限で倍率を変える。ピンチは、2 本の指の中点を保つ'
   - name: 動かす
     when: 拡大中に画像をドラッグする（指を含む）、矢印キーを押す
     value: 画像の場所の `scrollLeft`・`scrollTop`
@@ -180,7 +176,14 @@ refs:
     type: references
     when: インターフェース定義『文書を描く』の制約「ライトボックスの拡大・縮小・移動」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`<dialog class="mdmark-lightbox" aria-label="画像の拡大"><div class="mdmark-lightbox-head"><span class="mdmark-lightbox-nav" role="group" aria-label="画像の切り替え"><button class="mdmark-lightbox-tool" data-tool="prev">…</button><span class="mdmark-lightbox-count">{index} / {total}</span><button class="mdmark-lightbox-tool" data-tool="next">…</button></span><span class="mdmark-lightbox-tools" role="toolbar" aria-label="画像の拡大の操作"><span class="mdmark-lightbox-group" data-group="pan" hidden>{左・上・下・右}</span><span class="mdmark-lightbox-group" data-group="zoom">{縮小・倍率（mdmark-lightbox-zoom）・拡大}</span><span class="mdmark-lightbox-group" data-group="screen">{閉じる}</span></span></div><div class="mdmark-lightbox-stage"><img src alt></div><p class="mdmark-lightbox-caption">{caption}</p></dialog>`。拡大中は `mdmark-lightbox-stage` に `is-zoomed` を付ける。帯の並びは確認ログのモックへの合意。モックは `docs/mock/components/figure/` のライトボックスの場面'
+  HTML: |-
+    次の HTML。拡大中は `mdmark-lightbox-stage` に `is-zoomed` を付ける。帯の並びは確認ログのモックへの合意。
+    モックは `docs/mock/components/figure/` のライトボックスの場面
+  HTML（2）: |-
+    ```html
+    <dialog class="mdmark-lightbox" aria-label="画像の拡大"><div class="mdmark-lightbox-head"><span class="mdmark-lightbox-nav" role="group" aria-label="画像の切り替え"><button class="mdmark-lightbox-tool" data-tool="prev">…</button><span class="mdmark-lightbox-count">{index} / {total}</span><button class="mdmark-lightbox-tool" data-tool="next">…</button></span><span class="mdmark-lightbox-tools" role="toolbar" aria-label="画像の拡大の操作"><span class="mdmark-lightbox-group" data-group="pan" hidden>{左・上・下・右}</span><span class="mdmark-lightbox-group" data-group="zoom">{縮小・倍率（mdmark-lightbox-zoom）・拡大}</span><span class="mdmark-lightbox-group" data-group="screen">{閉じる}</span></span></div><div class="mdmark-lightbox-stage"><img src alt></div><p class="mdmark-lightbox-caption">{caption}</p></dialog>
+    ```
+  イベントの詳細: '- `拡大・縮小する`: `mount` が部品設計『図の枠』と同じ刻み・下限・上限で倍率を変える（ピンチは 2 本の指の中点を保ち、ページの拡大を止める）（倍率のボタンと `0` は全体が収まる倍率に戻す）'
 tags:
   - name: topic:ライトボックス
     main: true

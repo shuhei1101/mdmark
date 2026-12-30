@@ -64,7 +64,7 @@ fields:
   - key: --mdmark-sticky-top
     title: 留める位置の上端
     type: string
-    description: 表の見出し行と、右側の目次・狭い幅の目次を出すボタンを留める位置と、hover で開く右側の目次の枠の上端の、スクロールする場所の上端からのずれ。スクロールする場所は、文書を縦にスクロールする要素の中に描いたときはその要素、そうでなければ画面。ページの上端に固定したヘッダーを持つ利用側は、その高さを指定する。`<mdmark-table>` と `<mdmark-view>` の `fill` で要素の高さに収め、表の中で縦にスクロールする表では、見出し行を留める位置には適用せず、移った行とセルを隠さない余白にのみ適用する。`px` のほか `rem`・`em`・`vh`・`calc()` などの長さも指定でき、どのブラウザでも同じ位置に留まる
+    description: 表の見出し行と、右側の目次・狭い幅の目次を出すボタンを留める位置と、hover で開く右側の目次の枠の上端の、スクロールする場所の上端からのずれ
   - key: --mdmark-icon-inline-size
     title: 行内のアイコンの大きさ
     type: string
@@ -100,11 +100,11 @@ fields:
   - key: --mdmark-diagram-max-height
     title: 図の枠の高さの上限
     type: string
-    description: 文書の中の図の表示する枠の最初の高さの上限。開いたときと全体が収まる倍率に戻したときは、図の高さ × 全体が収まる倍率とこの値の小さいほうにする（全体が収まる倍率は枠の幅で決める）。利用側が高さを変えたときはこの値で止めず、図の高さ × 今の倍率まで広げられる。`<mdmark-map>` の `options.fill` が `true` のときもこの値で止めず、表示する枠は要素の残りの高さを全て使用する
+    description: 文書の中の図の表示する枠の最初の高さの上限
   - key: --mdmark-diagram-box-shadow
     title: 図の枠の線
     type: string
-    description: 図の表示するノード（右上に重ねたボタンのパネルと表示する枠をまとめたノード）の線（`box-shadow` の値）。枠を持つ面に文書を描く利用側は、面で `none` を指定して線を削除する。操作できる部品の中の図は線を描かず、全画面のモーダルの中の図はこの値を受け継がず既定の線で描く
+    description: 図の表示するノード（右上に重ねたボタンのパネルと表示する枠をまとめたノード）の線（`box-shadow` の値）
     example: none
   - key: --mdmark-map-packet-1
     title: データの印の 1 番目の色
@@ -141,7 +141,7 @@ fields:
   - key: --mdmark-code-fold-width
     title: コードの開閉の列の幅
     type: string
-    description: 畳める行を持つコードブロックで、行番号の右に取る開閉のボタンの列の幅。`pre.mdmark-code-foldable code` で宣言するため、上書きは `.mdmark` ではなくこの要素に記載する
+    description: 畳める行を持つコードブロックで、行番号の右に取る開閉のボタンの列の幅
   - key: --mdmark-tab-strong-weight
     title: タブ名の強調の太さ
     type: string
@@ -169,7 +169,7 @@ fields:
   - key: --mdmark-table-code-wrap-start
     title: 表のコードの折り返しの開始の文字数
     type: string
-    description: 表のセルの中の行内のコードで、折り返す位置の区切りの記号を探し始める文字数（単位を付けない数）。この文字数目から最大の文字数目までで最も後ろの記号の後ろで折り返し、記号が無ければ最大の文字数目の後ろで折り返す
+    description: 表のセルの中の行内のコードで、折り返す位置の区切りの記号を探し始める文字数（単位を付けない数）
   - key: --mdmark-h1-marker
     title: 見出し 1 の記号
     type: string
@@ -190,7 +190,7 @@ fields:
   - key: --mdmark-color-bg-opaque
     title: 不透明な背景の色
     type: string
-    description: ツールチップ・メニュー・全画面の図などの浮く部品、表の本文の行・留める見出し・選んだタブの背景、注意書き・図・バッジで色を混ぜる先の色、「コメントを保存」のボタンの文字。`--mdmark-color-bg` を不透明な色にすればその色、透明にすれば既定の背景色、半透明にすれば既定の背景色に重ねた色になる（相対色の構文を使用できないブラウザでは既定の背景色）。直接指定するとその色になる
+    description: 浮く部品・表の行・図・バッジなどの、後ろを透かさない面の背景色
   - key: --mdmark-color-text
     title: 本文の色
     type: string
@@ -214,7 +214,7 @@ fields:
   - key: --mdmark-color-border-muted
     title: 見出しの下線の色
     type: string
-    description: 見出し 1・見出し 2 の下の線。テーマの `--mdmark-color-border` と `--mdmark-color-bg` から作るため、テーマごとの値を持たない。`.mdmark` で宣言するため、上書きは `:root` ではなく `.mdmark` に記載する
+    description: 見出し 1・見出し 2 の下の線
   - key: --mdmark-color-surface
     title: 面の色
     type: string
@@ -445,27 +445,17 @@ fields:
     description: 色の名前 `gray` の文字の色。バッジと本文の文字の色
 notes:
   既定の値: |-
-    既定の値とテーマごとの値の原本は `src/index.css` で、この設計書と部品設計の `css_properties` には記載しない。リファレンスのページは、変数ごとに次の場所から値を読み込む。
+    既定の値とテーマごとの値の原本は `src/index.css` で、この設計書には記載しない。
+    リファレンスのページは、`@layer mdmark` の直下の `:root` の宣言から読み込む。次の変数のみ、読み込む場所が異なる。
 
-    <!-- table: {"kind": "data"} -->
+    - `.mdmark` の宣言: `--mdmark-back-to-top-*`・`--mdmark-comment-margin-width`・`--mdmark-color-border-muted`
+    - `pre.mdmark-code-foldable code` の宣言: `--mdmark-code-fold-width`
+    - `var()` の 2 つ目の引数: アイコン・蛍光ペン・図の線・見出しのマーカーの変数と、`src/map/packet.ts` の `--mdmark-map-packet-gray`
+    - `[data-packet-palette="accent"]` の宣言: `--mdmark-map-packet-1`〜`--mdmark-map-packet-5`
 
-    | 読み込む値 | 読み込む場所 | 該当する変数 |
-    | --- | --- | --- |
-    | 既定（明るい配色） | `@layer mdmark` の直下の `:root` の宣言 | 下の「既定」の 5 行に無い全ての変数 |
-    | 既定 | `@layer mdmark` の直下の `.mdmark` の宣言 | `--mdmark-back-to-top-size`・`--mdmark-back-to-top-gap`・`--mdmark-comment-margin-width`・`--mdmark-color-border-muted` |
-    | 既定 | `@layer mdmark` の直下の `.mdmark` の中の、`pre.mdmark-code-foldable code` の宣言 | `--mdmark-code-fold-width` |
-    | 既定 | `var()` の 2 つ目の引数 | `--mdmark-icon-inline-size`・`--mdmark-highlight-bg`・`--mdmark-diagram-box-shadow`・`--mdmark-h1-marker`・`--mdmark-h2-marker`・`--mdmark-h3-marker` |
-    | 既定 | `src/map/packet.ts` の `var()` の 2 つ目の引数 | `--mdmark-map-packet-gray` |
-    | 既定 | `@layer mdmark` の直下の `[data-packet-palette="accent"]` の `--mdmark-map-packet-palette-{n}` の宣言 | `--mdmark-map-packet-1`〜`--mdmark-map-packet-5` |
-    | 既定（ダークの配色） | `@layer mdmark` の直下の `@media screen and (prefers-color-scheme: dark)` の中の、`:root` の宣言 | この規則で宣言する変数 |
-    | テーマ（明るい配色） | `@layer mdmark` の直下の `:root:has(.mdmark[data-mdmark-color-theme="{テーマ名}"])` の宣言 | この規則で宣言する変数 |
-    | テーマ（ダークの配色） | `@layer mdmark` の直下の `@media screen and (prefers-color-scheme: dark)` の中の、`:root:has(.mdmark[data-mdmark-color-theme="{テーマ名}"])` の宣言 | この規則で宣言する変数 |
-
-    <!-- /table -->
-
-    - 選択子は全体が一致する規則のみを読み込む。`@media screen` の中の、`mdmark-theme-dark` などの class を選択子に持つ規則は、同じ値を重ねて宣言しているため読み込まない
-    - `--mdmark-color-bg-opaque` は計算式で宣言するため、その配色の `--mdmark-color-bg` と同じ値を既定の値にする
-    - この一覧に無い変数は読み込まない
+    ダークの配色とテーマの値は、`prefers-color-scheme` と `:root:has()` の規則から読み込む。
+    `--mdmark-color-bg-opaque` の既定は、その配色の `--mdmark-color-bg` と同じ値にする。
+    `src/index.css` にあってこの一覧に無い変数は、リファレンスのページに掲載しない。
   テーマ: |-
     テーマが替えるのは `--mdmark-color-*` の変数と `color-scheme` だけで、書体・余白・角丸と配置の変数は全テーマで共通。
     値は `:root` に該当するため、`document.body` の直下の部品にも同じ配色が届く。
@@ -476,7 +466,6 @@ notes:
     | `theme-paper` | 紙。生成りの背景に墨色の文字と臙脂のリンク。ダークの配色は焦げ茶の背景に生成りの文字 |
     | `theme-slate` | 青灰。青みの灰の背景と面に青のリンク。ダークの配色は紺の背景に青みの白の文字 |
     | `theme-contrast` | 高コントラスト。白と黒の背景に濃い文字・濃い罫線・濃い青のリンク |
-  公開しない変数: '`src/index.css` にあってこの一覧に無い `--mdmark-` の変数（`--mdmark-color-bg-base-r`・`--mdmark-map-packet-palette-1` など）は、リファレンスのページに掲載しない。`--mdmark-version` は、インターフェース定義『バージョンを返却する』が持つ'
   記載例: |-
     ```css
     .mdmark {
@@ -486,10 +475,25 @@ notes:
     ```
   補足: |-
     - 記載しなかった変数は既定の値になる
-    - `--mdmark-back-to-top-size`・`--mdmark-back-to-top-gap`・`--mdmark-comment-margin-width`・`--mdmark-color-border-muted` は `.mdmark` で宣言するため、上書きは `:root` ではなく `.mdmark` に記載する
-    - `--mdmark-map-packet-1`〜`--mdmark-map-packet-5` の既定は、設定の `map.packets.palette` の色合いの 5 色。既定の `accent` は、色の名前 `blue`・`green`・`orange`・`purple`・`red` の文字の色
+    - `--mdmark-back-to-top-size`・`--mdmark-back-to-top-gap`・`--mdmark-comment-margin-width`・
+      `--mdmark-color-border-muted` は `.mdmark` で宣言するため、上書きは `:root` ではなく `.mdmark` に記載する
+    - `--mdmark-map-packet-1`〜`--mdmark-map-packet-5` の既定は、設定の `map.packets.palette` の色合いの 5 色。
+      既定の `accent` は、色の名前 `blue`・`green`・`orange`・`purple`・`red` の文字の色
     - 注意書きの面は種類の色を背景色に 7%、枠の線は 40% 混ぜた色で、混ぜる割合の変数は持たない
     - 色のプリセット（`--mdmark-color-accent-*`）は、どの組も文字と面のコントラストを 4.5:1 以上にする
+  項目の詳細: |-
+    - `--mdmark-sticky-top`: スクロールする場所の上端からのずれ。固定のヘッダーを持つ利用側は、その高さを指定する。
+      `rem`・`calc()` なども指定できる。`fill` で高さに収めた表では、移った行を隠さない余白にのみ適用する
+    - `--mdmark-diagram-max-height`: 開いたときと、全体が収まる倍率に戻したときの上限。利用側が高さを変えたときと、
+      `<mdmark-map>` の `options.fill` では、この値で止めない
+    - `--mdmark-diagram-box-shadow`: `none` を指定すると線を削除する。操作できる部品の中の図は線を描かず、
+      全画面のモーダルの中の図は既定の線で描く
+    - `--mdmark-code-fold-width`: 上書きは、`.mdmark` ではなく `pre.mdmark-code-foldable code` に記載する
+    - `--mdmark-table-code-wrap-start`: この文字数目から最大の文字数目までの、最も後ろの記号の後ろで折り返し、
+      記号が無ければ最大の文字数目の後ろで折り返す
+    - `--mdmark-color-bg-opaque`: `--mdmark-color-bg` を透明か半透明にすると、既定の背景色か、それに重ねた色になる
+      （相対色の構文を使用できないブラウザでは既定の背景色）。直接指定すると、その色になる
+    - `--mdmark-color-border-muted`: `--mdmark-color-border` と `--mdmark-color-bg` から作る。上書きは `.mdmark` に記載する
 refs:
   - to: IF-472-35
     item: constraints[テーマ]

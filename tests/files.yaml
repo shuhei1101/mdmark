@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v14.4.0/schemas/knowledge-files.schema.yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v17.0.0/schemas/knowledge-files.schema.yaml
 files:
   - path: integration/ClaudeCodeプラグイン/build-site.test.ts
     description: インターフェース定義『複数の文書を1枚のHTML にまとめる』の正常系と異常系のフローを確認する結合テストで、この操作の入出力を変えた際に参照する。
@@ -475,8 +475,6 @@ files:
     related:
       - to: scripts/storybook-render.ts
         type: tests
-      - to: MOD-472-47
-        type: see_also
   - path: integration/lib/hint.story.test.ts
     description: 部品設計『ヒント』のストーリーを実際のブラウザで開き、状態ごとの描画を確認する結合テストで、部品の引数や状態を変えた際に参照する。
     tags: [topic:結合テスト, topic:ストーリー, tool:playwright, tool:vitest]
@@ -937,6 +935,12 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:リファレンス, topic:css]
     related:
       - to: scripts/css-values.ts
+        type: tests
+  - path: unit/scripts/setting-defaults.test.ts
+    description: 「リファレンスに出す設定の既定値を原本から読み込む」を確認する単体テストで、setting-defaults.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:設定, topic:既定値, topic:リファレンス]
+    related:
+      - to: scripts/setting-defaults.ts
         type: tests
   - path: unit/scripts/reference-pages.test.ts
     description: 「リファレンスのページを設計書から組み立てて書き出す」を確認する単体テストで、reference-pages.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
@@ -2607,11 +2611,8 @@ files:
       - to: vscode/src/webview/shared/lib/media-error.ts
         type: tests
   - path: git-env.ts
-    description: モジュール構成『ライブラリ本体 / 検査』のうち「clearGitLocalEnv（Git のリポジトリの場所を指す環境変数を削除する）」を受け持ち、テストの起動で削除する環境変数を変える際に参照する。
+    description: 「clearGitLocalEnv（Git のリポジトリの場所を指す環境変数を削除する）」を受け持ち、テストの起動で削除する環境変数を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:git]
-    related:
-      - to: MOD-472-253
-        type: implements
   - path: unit/wait-setup.test.ts
     description: 「条件の成立を待つ関数の既定の上限の置き換え」を確認する単体テストで、wait-setup.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:タイムアウト]
@@ -2630,9 +2631,6 @@ files:
   - path: migrations-dir.ts
     description: テストが参照する、移行の手順のスクリプトを持つリポジトリの移行の手順のフォルダ（`migrations/next/` か `migrations/v{バージョン}/`）を探す処理を受け持ち、テストが移行の手順を参照する場所を変える際に読む。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行]
-    related:
-      - to: MOD-1051-3
-        type: implements
   - path: unit/migrations-dir.test.ts
     description: 「移行の手順のスクリプトを持つフォルダを探す」を確認する単体テストで、migrations-dir.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行]
@@ -3297,11 +3295,8 @@ files:
       - to: src/map/mindmap-view.ts
         type: tests
   - path: unit/src/map/mermaid-style.test.ts
-    description: モジュール構成『mermaid-style.ts』の Mermaid の色の指定の読み取りと文字の色の決め方を確認する単体テストで、map の図に適用する色の読み取りを変えた際に参照する。
+    description: Mermaid の色の指定の読み取りと文字の色の決め方を確認する単体テストで、map の図に適用する色の読み取りを変えた際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:map, tool:mermaid]
-    related:
-      - to: MOD-747-1
-        type: see_also
   - path: unit/src/map/mindmap.test.ts
     description: 「Mermaid の mindmap の読み取りと、補足とマーカーの引数の focus のキーが指す項目の解決」を確認する単体テストで、mindmap.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
@@ -3602,15 +3597,9 @@ files:
   - path: timeouts.ts
     description: テスト 1 件・準備と片付け・条件の成立を待つ上限の値を受け持ち、テストの待ちの上限を変える際に参照する。
     tags: [topic:タイムアウト, topic:テスト, tool:vitest]
-    related:
-      - to: MOD-1142-6
-        type: implements
   - path: wait-setup.ts
     description: 条件の成立を待つ関数の既定の上限の置き換えを受け持ち、テストの待ちの既定を変える際に参照する。
     tags: [topic:タイムアウト, topic:テスト, tool:vitest]
-    related:
-      - to: MOD-1142-7
-        type: implements
   - path: unchecked.ts
     description: テストで型に合わない値や一部のみの偽物を、受ける側の型として渡す処理を受け持ち、テストで不正な値を渡す方法を変える際に参照する。
     tags: [tool:vitest, tool:typescript, topic:モック]

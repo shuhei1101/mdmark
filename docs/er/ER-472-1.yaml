@@ -2,13 +2,19 @@ id: ER-472-1
 visibility: internal
 title: "ER 図: CSSのテンプレート"
 lead: 端末の設定のフォルダに配置する CSS のテンプレートの索引。行ごとに名前・CSS のファイル名・説明・タグを持つ。
-overview: 原本は、端末の設定のファイルと同じフォルダの `templates/css/templates.yaml`（YAML の 1 ファイル）。最上位は `schema`（索引のバージョン。整数で今は `1`、必須）と `templates`（行の並び、必須）の 2 つのキーを持ち、ほかのキーを拒む。CSS は同じフォルダの、行の `file` のファイル名で配置する。スキーマの正は `schemas/mdmark.templates.schema.json`。MCP の `add_template` が記載し、`list_templates`・`apply_template` が読み込む
+overview: |-
+  - 原本は、端末の設定のファイルと同じフォルダの `templates/css/templates.yaml`（YAML の 1 ファイル）
+  - 最上位は `schema`（索引のバージョン。整数で今は `1`、必須）と `templates`（行の並び、必須）の 2 つのキーを持ち、ほかのキーを拒む
+  - CSS は同じフォルダの、行の `file` のファイル名で配置する
+  - スキーマの正は `schemas/mdmark.templates.schema.json`
+  - MCP の `add_template` が記載し、`list_templates`・`apply_template` が読み込む
 tables:
   - name: templates
     title: テンプレートの行
     source: DATA-472-1#
     datastore: YAML
     summary: CSS のテンプレート 1 つの名前・ファイル・説明・タグ
+    description: '- `file`: `add_template` は `{name}.css` を記載する（名前と違うファイル名は、手で索引を書き込んだときだけ）'
     primary_key: name
     scale: ~100
     access: 全件
@@ -30,7 +36,6 @@ tables:
         not_null: true
         check: '`.css` で終わるファイル名。`/` と `..` を含まない'
         description: テンプレートのフォルダの直下の CSS のファイル名。`list_templates`・`apply_template` はこの値で CSS を読み込む
-        notes: '`add_template` は `{name}.css` を記載する（名前と違うファイル名は、手で索引を書き込んだときだけ）'
         example: brand.css
       - name: description
         title: 説明

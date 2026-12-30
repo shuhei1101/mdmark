@@ -5,16 +5,16 @@ implementation: src/section/side-toc.part.ts#renderSideToc
 story: Parts/SideToc
 states:
   - name: HoverRail
-    description: hover の出し方で目次を隠し、右端に見出しの数の線だけを出す。本文をスクロールした後は、文書の末尾まで、線を見えている枠の上端（スクロールする場所の上端に `--mdmark-sticky-top` を加算した位置）から `--mdmark-space` 下に留め、線の並びの高さを見えている枠に収める。線の右端は、描く先の要素の幅によらず、見えている枠の右端（スクロールバーを除く）から 1rem に配置し、ページの差分のミニマップの帯と横の範囲が重なる間はその左端から 8px 左へずらす
+    description: hover の出し方で目次を隠し、右端に見出しの数の線のみを出した。スクロールしても枠の上端に留まる
   - name: HoverShown
-    description: hover の出し方で目次を出している（指したかフォーカスで出た状態）。枠は画面に固定し、右端を右端の線の右端と同じ位置に統一し、文書のどこを表示していても、見えている枠の上端（スクロールする場所の上端に `--mdmark-sticky-top` を加算した位置）から `--mdmark-space` 下に出す。枠は、右端の線の上端から線 3 本分の位置まで届く高さを下限に持ち、線から枠へポインターを動かしても hover が切れない。枠は、表の見出し行・集計の行・ピン止めした列のセルを含む本文の全ての要素より手前に出す
+    description: hover の出し方で目次を出した。枠を画面に固定し、本文の全ての要素より手前に出す
     args:
       - name: open
         value: 'true'
       - name: current
         value: 使用方法
   - name: HoverPinned
-    description: hover の出し方でピン止めし、目次を出したままにしている。枠の右端は、描く先の要素の幅と右の余白によらず、ピン止めの前（HoverShown）と同じ見えている枠の右端から 1rem の位置のままで、本文の列の右端を枠の左端より左にする
+    description: hover の出し方でピン止めした。枠の位置は変わらず、本文の列の右端が枠の左端より左になる
     args:
       - name: pinned
         value: 'true'
@@ -53,7 +53,7 @@ states:
       - name: headings
         value: '[{"level":2,"id":"long","text":"読み込みに失敗したときに通知ブロックが出る箇所と、ほかの本文の扱い"},{"level":3,"id":"long-2","text":"社内のネットワークから jsDelivr へ出られないときに書き出した 1 枚の HTML を使用する手順"}]'
   - name: HoverChanged
-    description: hover の出し方で目次を出し、比較元から変わったセクションの項目の右端に変更のマーカー（橙の塗った円）を出している。変わったセクションの右端の線も橙にし、変わったセクションでもある今いるセクション（手順）の線は今いるセクションの色を優先する
+    description: 比較元から変わったセクションに変更のマーカーを出し、右端の線も橙にした目次
     args:
       - name: open
         value: 'true'
@@ -80,7 +80,7 @@ states:
       - name: headings
         value: '[{"level":2,"id":"long","text":"読み込みに失敗したときに通知ブロックが出る箇所と、ほかの本文の扱い","changed":true}]'
   - name: MarkdownButtons
-    description: fixed の出し方で目次を開き、頭にすべて展開・すべて折りたたむ・Markdown でコピー・Markdown でエクスポート・ピン止めを並べている（ピン止めは fixed では隠す）
+    description: fixed の出し方で、頭に全ての開閉と、Markdown のコピー・エクスポートのボタンを並べた
     args:
       - name: mode
         value: fixed
@@ -118,13 +118,13 @@ states:
       - name: markdownButtons
         value: 'false'
 lead: |-
-  描いた文書の右側に配置し、h1〜h3 を入れ子にした目次・右端の線・目次を出すボタン・ピン止め・すべて展開とすべて折りたたむを持つ。
-  出し方（hover・fixed）と、描く先の要素の幅 48rem 未満の狭い幅の帯を CSS で切り替える。
+  描いた文書の右側に配置する、h1〜h3 の目次。右端の線・ピン止め・全ての開閉を持つ。
+  出し方（hover・fixed）と狭い幅の帯は、CSS で切り替える
 args:
   - name: headings
     type: array
     required: true
-    description: 文書の頭からの h1・h2・h3（`{ level, id, text, changed }`）。閉じたセクションと選ばれていないタブの中の見出しも含める。深い階層は直前の浅い階層の入れ子にする。`changed` が `true` の見出しは比較元から変わったセクションで、項目のリンクに `data-changed`・`aria-label="{text}（変更）"` と末尾の変更のマーカー、右端の線に `data-changed` を付ける（省くと付けない）（要素はオブジェクト）
+    description: 文書の頭からの h1・h2・h3（`{ level, id, text, changed }`）。閉じたセクションと選ばれていないタブの中の見出しも含める
   - name: mode
     type: enum
     required: false
@@ -140,17 +140,17 @@ args:
     type: boolean
     required: false
     default: 'false'
-    description: 目次を出しているか。目次を出すボタンの `aria-expanded` と aside の `data-open` に写す。`mount` は出していない状態で描く
+    description: 目次を出しているか。目次を出すボタンの `aria-expanded` と aside の `data-open` に写す
   - name: pinned
     type: boolean
     required: false
     default: 'false'
     enabled_when: '`mode` が `hover` のとき'
-    description: ピン止めしているか。ピン止めのボタンの `aria-pressed` と aside の `data-pinned` に写す。`mount` は解除した状態で描く
+    description: ピン止めしているか。ピン止めのボタンの `aria-pressed` と aside の `data-pinned` に写す
   - name: current
     type: string
     required: false
-    description: 今いるセクションの見出しの ID。その項目に `aria-current="location"`、右端の線の対応する線に `data-current` を付ける。省くと付けない
+    description: 今いるセクションの見出しの ID。項目と、右端の線の対応する線を示す
   - name: markdownButtons
     type: boolean
     required: false
@@ -162,7 +162,7 @@ args:
     default: idle
     choices: idle / copied / failed
     enabled_when: '`markdownButtons` が `true` のとき'
-    description: Markdown でコピーのボタンの状態。copied はアイコンを check、failed は circle-alert にし、failed のときは頭の下にコピーできなかったときのパネルを配置する。`mount` は idle で描き、押した結果で書き換える
+    description: Markdown でコピーのボタンの状態
   - name: markdownCopyReason
     type: string
     required: false
@@ -181,7 +181,7 @@ events:
   - name: ピン止めする
     when: ピン止めのボタンを押す
     value: ボタンの `aria-pressed`
-    description: '`mount` が aside の `data-pinned` を付与・解除し、目次を出したままにする。枠の右端は押す前と同じ位置に留め、本文の列を枠の左へ空ける'
+    description: '`mount` が aside の `data-pinned` を付与・解除し、目次を出したままにする'
   - name: 項目へ移る
     when: 目次の項目のリンクを押す
     value: リンクの `data-heading-id`（見出しの ID）。`href` は `#{id}` だが、利用側が書き換えてもよい
@@ -193,7 +193,7 @@ events:
   - name: Markdown でコピーする
     when: Markdown でコピーのボタンを押す
     value: ボタンの `data-markdown="copy"`
-    description: '`mount` が描いている Markdown を `toPureMarkdown` で変換してクリップボードへ書き込み、`markdownCopy` を copied（2 秒で idle）か failed にする'
+    description: '`toPureMarkdown` で変換した Markdown をコピーし、copied（2 秒で idle）か failed にする'
   - name: Markdown でエクスポートする
     when: Markdown でエクスポートのボタンを押す
     value: ボタンの `data-markdown="export"`
@@ -234,11 +234,15 @@ accessibility:
     - ピン止めのボタンは `aria-label`・`title` を「目次をピン止め」にし、`aria-pressed` で状態を示す。押した後はアイコンの形状（点線の右の列から実線の右の列）と選択中の背景でも示し、色だけで示さない
     - すべて展開・すべて折りたたむのボタンは文字を持たず、`aria-label`・`title` を「すべて展開」「すべて折りたたむ」にする
     - 今いるセクションの項目は `aria-current="location"` を持ち、背景と文字の色で示す（太さは変えない）
-    - 右端の線は `aria-hidden="true"` でスクリーンリーダーに伝えない。hover の出し方でも、キーボードのフォーカス（`:focus-visible` の要素）が目次の中に入れば目次を出す。ポインターで押したボタンに残るフォーカスでは出し続けない
+    - 右端の線は `aria-hidden="true"` でスクリーンリーダーに伝えない。hover の出し方でも、キーボードのフォーカス（`:focus-visible` の要素）が目次の中に入れば目次を出す
+    - ポインターで押したボタンに残るフォーカスでは出し続けない
     - 出している目次の中で Esc を押すと目次を隠し、目次を出すボタンへフォーカスを戻す
-    - 変更のマーカーの付いた項目は、リンクの `aria-label` を `{見出しの文字}（変更）` にして読み上げで伝え、マーカーの円は `aria-hidden="true"` にする。リンクの文字には追加しない（目次を出すボタンの今いる見出しの文字に写さないため）。マーカーは色のほかに円の有無で示す
-    - Markdown のボタンは文字を持たず、`aria-label`・`title` を「Markdown でコピー」「Markdown でエクスポート」にする。2 つは `role="group"`・`aria-label="Markdown"` の並びに入れる
-    - コピーした後は見える通知を出さず、頭の中の見えない `role="status"` の要素（`mdmark-visually-hidden`）に「Markdown をコピーしました」を入れて読み上げで伝え、2 秒で空に戻す。アイコンの形状（copy から check）でも示し、色だけで示さない
+    - 変更のマーカーの付いた項目は、リンクの `aria-label` を `{見出しの文字}（変更）` にして読み上げで伝え、マーカーの円は `aria-hidden="true"` にする
+    - リンクの文字には追加しない（目次を出すボタンの今いる見出しの文字に写さないため）。マーカーは色のほかに円の有無で示す
+    - Markdown のボタンは文字を持たず、`aria-label`・`title` を「Markdown でコピー」「Markdown でエクスポート」にする
+    - 2 つは `role="group"`・`aria-label="Markdown"` の並びに入れる
+    - コピーした後は見える通知を出さず、頭の中の見えない `role="status"` の要素（`mdmark-visually-hidden`）に「Markdown をコピーしました」を入れて読み上げで伝え、2 秒で空に戻す
+    - アイコンの形状（copy から check）でも示し、色だけで示さない
     - コピーできなかったときのパネルは表のコピーのパネルと同じ構造（`role="group"`・見出しと説明で名前を付ける）で、出したときに入力欄へフォーカスを移して全文を選択する
 refs:
   - to: IF-472-35
@@ -277,23 +281,36 @@ aliases:
   - サイドの目次
   - side-toc
 notes:
-  補足: '`<aside class="mdmark-side-toc" data-mode="{mode}"><button class="mdmark-side-toc-toggle" type="button" aria-expanded="{open}" aria-controls="{パネルの ID}" aria-label="目次を表示" title="目次を表示"><span class="mdmark-side-toc-current">{今いるセクションの見出し}</span>{三点リーダーのアイコン}</button><div class="mdmark-side-toc-rail" aria-hidden="true"><span class="mdmark-side-toc-bar" data-level="{level}"></span>…</div><nav class="mdmark-side-toc-panel" id="{パネルの ID}" aria-label="右側の目次"><div class="mdmark-side-toc-head"><div class="mdmark-side-toc-actions"><button class="mdmark-fold-all" type="button" data-fold-all="open" aria-label="すべて展開" title="すべて展開">…</button><button class="mdmark-fold-all" type="button" data-fold-all="close" aria-label="すべて折りたたむ" title="すべて折りたたむ">…</button></div><div class="mdmark-side-toc-markdown" role="group" aria-label="Markdown"><button class="mdmark-markdown-button" type="button" data-markdown="copy" aria-label="Markdown でコピー" title="Markdown でコピー">{copy・check・circle-alert のアイコン}</button><button class="mdmark-markdown-button" type="button" data-markdown="export" aria-label="Markdown でエクスポート" title="Markdown でエクスポート">{download のアイコン}</button><span class="mdmark-visually-hidden" role="status"></span></div><button class="mdmark-side-toc-pin" type="button" aria-pressed="{pinned}" aria-label="目次をピン止め" title="目次をピン止め">{ピン止めのアイコン}</button></div><ul class="mdmark-side-toc-list"><li><a href="#{id}" data-heading-id="{id}">{text}</a><ul>…</ul></li>（`changed` の項目は `<a href="#{id}" data-heading-id="{id}" data-changed aria-label="{text}（変更）">{text}<span class="mdmark-side-toc-changed" aria-hidden="true"></span></a>`）</ul></nav></aside>`。
-
+  補足: |-
+    要素の構造は、実装が持つ。変わったセクションの項目の `a` は、属性 `data-changed` と、名前に `（変更）` を続けた `aria-label` を持つ。
     描く先の要素は、右側の目次がある間、属性 `data-mdmark-side-toc`（値は `mode`）を持つ。本文の列と右側の目次を並べる CSS は、この属性で右側の目次の有無を判定する。
-
     アイコンは lucide の ellipsis・panel-right-dashed（ピン止めを押す前）・panel-right（ピン止めを押した後）・chevrons-up-down・chevrons-down-up。
-
-    Markdown のボタンの並びは `markdownButtons` が `false` のとき配置せず、`markdownCopy` が failed のときは頭の下に表のコピーと同じ `div.mdmark-copy-panel`（見出し・説明・選択した `textarea`・閉じるボタン）を配置する。ボタンの大きさ・枠・色はピン止めのボタンと同じ。印刷では配置しない。モックは `docs/mock/components/markdown-export/`・`docs/mock/refs/700/assets/`。
-
+    Markdown のボタンの並びは `markdownButtons` が `false` のとき配置せず、
+    `markdownCopy` が failed のときは頭の下に表のコピーと同じ `div.mdmark-copy-panel`（見出し・説明・選択した `textarea`・閉じるボタン）を配置する。
+    ボタンの大きさ・枠・色はピン止めのボタンと同じ。印刷では配置しない。モックは `docs/mock/components/markdown-export/`・`docs/mock/refs/700/assets/`。
     まとめて開閉するボタンの並びは `sections` がオフのとき配置せず、ピン止めのボタンは fixed の出し方では CSS で隠す。
-
-    描く先の要素の幅が 48rem 未満のときは、右端の線と今いるセクションの見出しの文字（`mdmark-side-toc-current`）を配置せず、目次を出すボタンだけを本文の右上の端に `--mdmark-sticky-top` の位置で留める。そのボタンは lucide の panel-right（16px）で、押せる範囲は 44px 四方の透明なボタン、見た目はその中央の 32px 四方の枠線と面と影にする（モック `docs/mock/components/side-toc-narrow-band/` の案 C・大きさの案 A。確認ログ）。
-
+    描く先の要素の幅が 48rem 未満のときは、右端の線と今いるセクションの見出しの文字（`mdmark-side-toc-current`）を配置せず、
+    目次を出すボタンだけを本文の右上の端に `--mdmark-sticky-top` の位置で留める。
+  補足（2）: |-
+    そのボタンは lucide の panel-right（16px）で、押せる範囲は 44px 四方の透明なボタン、
+    見た目はその中央の 32px 四方の枠線と面と影にする（モック `docs/mock/components/side-toc-narrow-band/` の案 C・大きさの案 A。確認ログ）。
     狭い幅の見せ方は描く先の要素の幅で切り替えるため、ストーリーではなく `mount` の結合テスト（`test_normal_when_side_toc_in_narrow_width`）で確認する。
-
     ストーリーの結合テストは `tests/integration/lib/side-toc.story.test.ts`。
-
-    モックは `docs/mock/components/toc/`・`docs/mock/refs/166/assets/side-toc.js` と、上端の並び・ピン止めのアイコン・hover で開く位置の `docs/mock/components/side-toc-head/`・`docs/mock/refs/320/assets/proposal.js`、変更のマーカーの `docs/mock/pages/document/550/a-dot-end/`・`docs/mock/refs/550/assets/toc-marker.css`'
+    モックは `docs/mock/components/toc/`・`docs/mock/refs/166/assets/side-toc.js` と、
+    上端の並び・ピン止めのアイコン・hover で開く位置の `docs/mock/components/side-toc-head/`・`docs/mock/refs/320/assets/proposal.js`、
+    変更のマーカーの `docs/mock/pages/document/550/a-dot-end/`・`docs/mock/refs/550/assets/toc-marker.css`
+  引数の詳細: |-
+    - `headings`: 深い階層は直前の浅い階層の入れ子にする。`changed` が `true` の見出しは比較元から変わったセクションで、
+      項目のリンクに `data-changed`・`aria-label="{text}（変更）"` と末尾の変更のマーカー、右端の線に `data-changed` を付ける（省くと付けない）（要素はオブジェクト）
+    - `open`: `mount` は出していない状態で描く
+    - `pinned`: `mount` は解除した状態で描く
+    - `current`: 省くと付けない
+    - `markdownCopy`: copied はアイコンを check、failed は circle-alert にし、failed のときは頭の下にコピーできなかったときのパネルを配置する。`mount` は idle で描き、
+      押した結果で書き換える
+  イベントの詳細: |-
+    - `ピン止めする`: 枠の右端は押す前と同じ位置に留め、本文の列を枠の左へ空ける
+    - `Markdown でコピーする`: `mount` が描いている Markdown を `toPureMarkdown` で変換してクリップボードへ書き込み、
+      `markdownCopy` を copied（2 秒で idle）か failed にする
 test_file: tests/integration/lib/side-toc.story.test.ts
 tags:
   - name: topic:目次

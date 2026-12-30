@@ -55,7 +55,8 @@ catalogs:
           - name: mcpServers.{名前}.url
             type: string
             required: true
-            description: つなぐ URL。`${変数}` と `${変数:-既定}` が Claude Code の環境変数（`~/.claude/settings.json` の `env` を含む）で展開される
+            description: つなぐ URL
+            constraints: '`${変数}` と `${変数:-既定}` が Claude Code の環境変数（`~/.claude/settings.json` の `env` を含む）で展開される'
           - name: mcpServers.{名前}.timeout
             type: number
             required: false
@@ -87,7 +88,8 @@ catalogs:
           - name: hooks.PreCompact[].hooks[].command
             type: string
             required: false
-            description: 会話を圧縮する前に実行するコマンド。`matcher` を省くと手動（`/compact`）と自動の両方で実行する。圧縮の後も `session_id` は変わらない
+            description: 会話を圧縮する前に実行するコマンド。`matcher` を省くと手動（`/compact`）と自動の両方で実行する
+            constraints: 圧縮の後も `session_id` は変わらない
       - name: package.json・package-lock.json
         kind: ファイル
         purpose: プラグインの実行時の依存。導入時に Claude Code が入れる
@@ -136,7 +138,8 @@ catalogs:
     entries:
       - name: hookSpecificOutput.additionalContext
         kind: JSON のキー
-        purpose: PreToolUse・UserPromptSubmit・SessionStart のフックが標準出力に書き込む JSON で、文を Claude Code の文脈に加える。呼び出しと発言は止めない
+        purpose: フックの出力で、文を Claude Code の文脈に加える。呼び出しと発言は止めない
+        description: PreToolUse・UserPromptSubmit・SessionStart のフックが標準出力に書き込む JSON で、文を Claude Code の文脈に加える。呼び出しと発言は止めない
         params:
           - name: hookSpecificOutput.hookEventName
             type: "'PreToolUse' | 'UserPromptSubmit' | 'SessionStart'"
@@ -148,7 +151,10 @@ catalogs:
             description: 文脈に加える文
       - name: hookSpecificOutput.updatedInput
         kind: JSON のキー
-        purpose: PreToolUse のフックが標準出力に書き込む JSON で、ツールに指定する引数を置き換える。auto モードは書き換える前の入力を確認しているため、`permissionDecision` を記載しないと書き換えた呼び出しを拒否しうる
+        purpose: フックの出力で、ツールの引数を置き換える。`permissionDecision` が無いと拒否される場合がある
+        description: |-
+          - PreToolUse のフックが標準出力に書き込む JSON で、ツールに指定する引数を置き換える
+          - auto モードは書き換える前の入力を確認しているため、`permissionDecision` を記載しないと書き換えた呼び出しを拒否しうる
         params:
           - name: hookSpecificOutput.hookEventName
             type: "'PreToolUse'"
@@ -157,7 +163,8 @@ catalogs:
           - name: hookSpecificOutput.permissionDecision
             type: "'allow' | 'deny' | 'ask' | 'defer'"
             required: false
-            description: '`allow` は権限の確認を省く（plan mode の読み取りだけでない呼び出しと、どのモードでも自動で許可しない操作を除く）。設定の deny・ask のルールはフックの返却に関係なく評価される'
+            description: '`allow` は権限の確認を省く（plan mode の読み取りだけでない呼び出しと、どのモードでも自動で許可しない操作を除く）'
+            constraints: 設定の deny・ask のルールはフックの返却に関係なく評価される
           - name: hookSpecificOutput.permissionDecisionReason
             type: string
             required: false
@@ -179,33 +186,31 @@ upstream: anthropics/claude-code
 verification:
   state: 済
   date: '2026-11-12'
-  detail: '2.1.309 で次を確認した。
-
-    [PoC: プラグインの SessionStart の索引と、npx で起動する MCP サーバー](https://github.com/shuhei1101/mdmark/pull/73)でマーケットプレイスの追加と導入が終了コード 0、導入時に `plugin/package.json` から `node_modules` が作られた。
-
-    ユーザーの手元の対話のセッションで、SessionStart の `additionalContext`（8,982 文字）の末尾まで届き、MCP の `instructions` と `read_guide`・`check` の呼び出しが起動の直後の依頼に間に合った（[返信](https://github.com/shuhei1101/mdmark/pull/72#discussion_r4357235963)）。
-
-    プラグインの MCP サーバーのプロセスの環境に `CLAUDE_PROJECT_DIR` がセッションのフォルダで渡った（[レビュー](https://github.com/shuhei1101/mdmark/pull/72#discussion_r4358172495)）。
-
+  detail: |-
+    2.1.309 で次を確認した。
+    [PoC: プラグインの SessionStart の索引と、
+    npx で起動する MCP サーバー](https://github.com/shuhei1101/mdmark/pull/73)でマーケットプレイスの追加と導入が終了コード 0、
+    導入時に `plugin/package.json` から `node_modules` が作られた。
+    ユーザーの手元の対話のセッションで、SessionStart の `additionalContext`（8,982 文字）の末尾まで届き、
+    MCP の `instructions` と `read_guide`・
+    `check` の呼び出しが起動の直後の依頼に間に合った（[返信](https://github.com/shuhei1101/mdmark/pull/72#discussion_r4357235963)）。
+    プラグインの MCP サーバーのプロセスの環境に `CLAUDE_PROJECT_DIR`
+    がセッションのフォルダで渡った（[レビュー](https://github.com/shuhei1101/mdmark/pull/72#discussion_r4358172495)）。
     MCP-SDK v2 のサーバーに新方式で接続した。
-
-    2.1.310 で次を確認した（[MCP サーバーを stdio から HTTP の常駐サーバーに移す（既定のポート 8782・MDMARK_PORT）の PoC 結果](https://github.com/shuhei1101/mdmark/blob/feat/claude-code-plugin/mcp-http-server/dev/pr/141/ClaudeCodeプラグイン.md#poc-結果)）。
-
+    2.1.310 で次を確認した（[MCP サーバーを stdio から HTTP の常駐サーバーに移す（既定のポート 8782・MDMARK_PORT）
+    の PoC 結果](https://github.com/shuhei1101/mdmark/blob/feat/claude-code-plugin/mcp-http-server/dev/pr/141/ClaudeCodeプラグイン
+    .md#poc-結果)）。
     `.mcp.json` の `type: http` と `url` の `${MDMARK_PORT:-8782}` の展開でつながり、並行する 2 つのセッションが同じプロセスのツールを呼んだ。
-
     PreToolUse のフックの `updatedInput` で入れた引数がツールに届き、許可の判定は変わらなかった。
-
     サーバーが起動していないと MCP サーバーだけが `failed`（`ECONNREFUSED`）になり、サーバーを起動してから `/mcp` の Reconnect でもう一度つなぐと、セッションをもう一度開かずにツールを呼べた。
-
     採用した構造（まとめた MCP-SDK v2 のサーバー・ガイドの `index.json`・`plugin.json` の `version` の記載方法）での導入と呼び出しは E2E で確認する。
-
-    2.1.322 で、`plugin.json` に `version` が無いプラグインは導入の記録の `version` が commit の短縮 SHA、`gitCommitSha` が commit の SHA になり、commit を追加して `claude plugin marketplace update` → `claude plugin update` で最新の commit に更新された。
-
-    `version` を持つプラグインは、`version` を変えずに commit を追加しても更新されなかった（[PoC: plugin.json に version が無いプラグインが commit で更新されるか](https://github.com/shuhei1101/mdmark/pull/493)。マーケットプレイスは手元の smart HTTP の git URL で追加した）。
-
+    2.1.322 で、`plugin.json` に `version` が無いプラグインは導入の記録の `version` が commit の短縮 SHA、`gitCommitSha` が commit の SHA になり、
+    commit を追加して `claude plugin marketplace update` → `claude plugin update` で最新の commit に更新された。
+    `version` を持つプラグインは、`version` を変えずに commit を追加しても更新されなかった（[PoC: plugin.json に version が無いプラグインが commit
+    で更新されるか](https://github.com/shuhei1101/mdmark/pull/493)。マーケットプレイスは手元の smart HTTP の git URL で追加した）。
     2.1.323 で、同じ仕組みで動く rule-inject の PreToolUse のフックの `additionalContext`（ルールの案内）が、ツールの呼び出しを止めずに対話のセッションの文脈に届いた。
-
-    UserPromptSubmit の `additionalContext` と PreCompact の後の再案内は、[mdmark の記法で記載する文書の拡張子を .mark.md にし、純粋な .md への記法の使用を警告して、記法のルールの参照を 1 セッションに 1 回案内する](https://github.com/shuhei1101/mdmark/pull/541) の実装の後に手元の対話のセッションで確認する'
+    UserPromptSubmit の `additionalContext` と PreCompact の後の再案内は、[mdmark の記法で記載する文書の拡張子を .mark.md にし、純粋な .md への記法の使用を警告して、
+    記法のルールの参照を 1 セッションに 1 回案内する](https://github.com/shuhei1101/mdmark/pull/541) の実装の後に手元の対話のセッションで確認する
 license: 商用の利用規約（Anthropic の Commercial Terms）。mdmark は同梱も再配布もしない
 official_url: https://code.claude.com/
 docs_url: https://code.claude.com/docs/en/plugins-reference
@@ -218,52 +223,85 @@ install: |-
   ```
 limitations:
   - item: MCP の instructions の文字数
-    content: '4,096 文字を超えた分は切られる。v2.1.296 より前は 2,048 文字。`CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH` で変えられる'
-    notes: '[MCP](https://code.claude.com/docs/en/mcp) の「For MCP server authors」'
+    content: |-
+      - 4,096 文字を超えた分は切られる。v2.1.296 より前は 2,048 文字。`CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH` で変えられる
+      - [MCP](https://code.claude.com/docs/en/mcp) の「For MCP server authors」
   - item: ツールの結果の大きさ
     content: 50,000 文字を超えた結果はファイルに逃がし、本文の代わりにパスを指定する
   - item: プラグインの依存の導入
-    content: '`package.json` と lockfile が一致するときだけ、`--ignore-scripts` で入れ、60 秒で打ち切る。ローカルのパスで追加したマーケットプレイスでは入らない'
-    notes: esbuild は postinstall に頼らず `@esbuild/{プラットフォーム}` の optional dependency で動く
+    content: |-
+      - `package.json` と lockfile が一致するときだけ、`--ignore-scripts` で入れ、60 秒で打ち切る。ローカルのパスで追加したマーケットプレイスでは入らない
+      - esbuild は postinstall に頼らず `@esbuild/{プラットフォーム}` の optional dependency で動く
   - item: プラグインの更新
-    content: '`plugin.json` が `version` を持つときは `version` が変わったときだけ、持たないときは commit が変わったときに、`claude plugin update` で更新する。`version` を持たないときのバージョンは commit の短縮 SHA（12 桁）。`claude plugin marketplace update` だけでは更新せず、更新は Claude Code の再起動で反映する'
+    content: |-
+      - `plugin.json` が `version` を持つときは `version` が変わったときだけ、持たないときは commit が変わったときに、`claude plugin update` で更新する
+      - `version` を持たないときのバージョンは commit の短縮 SHA（12 桁）
+      - `claude plugin marketplace update` だけでは更新せず、更新は Claude Code の再起動で反映する
   - item: MCP のプロトコル
     content: 先に `server/discover`（2026-07-28）を送信し、エラーなら `initialize`（2025-11-25）へ落ちる
   - item: HTTP の MCP サーバーが起動していない
     content: その MCP サーバーだけが `failed`（`ECONNREFUSED`）になる。サーバーを起動してから `/mcp` の Reconnect でつなぎ修正できる
   - item: 返答の HTML コメントの表示
-    content: Claude Code の画面は返答の Markdown の HTML コメントを隠さず文字で出すため、mdmark のマーカーは mod で描き換えなければそのまま画面に出る。`ui.render` の `e.props.text` にはマーカーが元の文字のまま入る
-    notes: 2.1.328 で [PoC](https://github.com/shuhei1101/mdmark/commit/52e97244) で確認した
+    content: |-
+      - Claude Code の画面は返答の Markdown の HTML コメントを隠さず文字で出すため、mdmark のマーカーは mod で描き換えなければそのまま画面に出る。
+        `ui.render` の `e.props.text` にはマーカーが元の文字のまま入る
+      - 2.1.328 で [PoC](https://github.com/shuhei1101/mdmark/commit/52e97244) で確認した
   - item: mod の返答と発言の描き換え
-    content: '`ui.render` の `component` が `AssistantMessage`（`props.text`・`surface`・`viewport.columns`・`requestId`）と `UserMessage`（`props.text`・`props.origin.kind`）のとき、mod が返却した部品の木で描く。`next(e)` の戻り値は中を読み取れない参照（`{ type: "engine" }`）で、標準の描画の一部だけを書き換えられない'
-    notes: 2.1.328 の `plugin-authoring/types/claude-code.d.ts`
+    content: |-
+      - `ui.render` の `component` が `AssistantMessage`（`props.text`・`surface`・`viewport.columns`・`requestId`）
+        と `UserMessage`（`props.text`・`props.origin.kind`）のとき、mod が返却した部品の木で描く。
+        `next(e)` の戻り値は中を読み取れない参照（`{ type: "engine" }`）で、標準の描画の一部だけを書き換えられない
+      - 2.1.328 の `plugin-authoring/types/claude-code.d.ts`
   - item: mod の部品の木の上限
-    content: ノードの数 20,000・深さ 32・文字数 100,000 を超える木は描かれない
-    notes: 2.1.328 の型定義
+    content: ノードの数 20,000・深さ 32・文字数 100,000 を超える木は描かれない。2.1.328 の型定義
   - item: mod の横スクロール
-    content: 'Box の `overflowX: "scroll"` で横にスクロールするのはデスクトップ版だけで、ターミナル版・VS Code は端で文字を切る'
-    notes: 2.1.328 の型定義
+    content: 'Box の `overflowX: "scroll"` で横にスクロールするのはデスクトップ版だけで、ターミナル版・VS Code は端で文字を切る。2.1.328 の型定義'
   - item: mod の実行環境
-    content: mod は Node・DOM の無い環境で動き、プラグインの外部のファイルと `import()` を読み込めない。ファイル・環境変数・設定は `$.fs`・`$.env`・`$.settings` で扱い、`$.env.get` は変数の名前を文字列リテラルで受け取る
-    notes: 2.1.328 の `plugin-authoring/reference.md`・型定義
+    content: |-
+      - mod は Node・DOM の無い環境で動き、プラグインの外部のファイルと `import()` を読み込めない。
+        ファイル・環境変数・設定は `$.fs`・`$.env`・`$.settings` で扱い、`$.env.get` は変数の名前を文字列リテラルで受け取る
+      - 2.1.328 の `plugin-authoring/reference.md`・型定義
   - item: mod のテスト
-    content: '`claude plugin test {フォルダ}` はフォルダの中の `*.test.ts(x)` だけを実行し、テストは `claude-code/testing` の `$.ui.mount` でエンジンが読み込んだ mod 経由で描く。テストとテストが import するファイルがプラグインのフォルダの外部を import すると、そのテストのファイルを読み込まず失敗にする'
-    notes: 2.1.328 の `plugin-authoring/reference.md`。フォルダの外部の import は 2.1.352 で確認した（`docs/pr/949/テスト結果/20261218132132_574624e1_外部のimport.log`。esbuild でまとめたテストは `docs/pr/949/テスト結果/20261218132132_574624e1_まとめたテスト.log` で読み込まれた）
+    content: |-
+      - `claude plugin test {フォルダ}` はフォルダの中の `*.test.ts(x)` だけを実行し、
+        テストは `claude-code/testing` の `$.ui.mount` でエンジンが読み込んだ mod 経由で描く。
+        テストとテストが import するファイルがプラグインのフォルダの外部を import すると、そのテストのファイルを読み込まず失敗にする
+      - 2.1.328 の `plugin-authoring/reference.md`。
+        フォルダの外部の import は 2.1.352 で確認した（`docs/pr/949/テスト結果/20261218132132_574624e1_外部のimport.log`。
+        esbuild でまとめたテストは `docs/pr/949/テスト結果/20261218132132_574624e1_まとめたテスト.log` で読み込まれた）
   - item: mod の `$` の渡り先
-    content: '`claude plugin validate` は hooks module の中で `$` を指定した関数をたどり、渡り先が最上位の `function` 宣言か `const` にまとめた関数でないとき（`var` を含む）と、`$` をオブジェクトに入れたときに失敗する。`register` と `on` に指定するフックも同じく最上位の `function` 宣言か `const` にまとめた関数でないと失敗し、フックが第 1 引数の `$` を分割代入・残余引数・既定値で受けると失敗する。esbuild はまとめるときに最上位の `const` を `var` にするため、まとめる mod では `register`・フック・`$` を受け取る関数を `function` 宣言にし、フックは `$`・`e`・`next` をそれぞれの引数で受ける'
-    notes: 2.1.328 で `const`・`var`・`$` をオブジェクトに入れた形状・`function` 宣言を確認した（`docs/pr/699/テスト結果/20261119215435_73687ecc_validate.log`）。`register`・フックのアロー関数と、フックの `$` の分割代入・残余引数は 2.1.352 で確認した（`docs/pr/949/テスト結果/20261218132132_574624e1_validate.log`）。型定義と `plugin-authoring/reference.md` には記載が無い
+    content: |-
+      - `claude plugin validate` は hooks module の中で `$` を指定した関数をたどり、
+        渡り先が最上位の `function` 宣言か `const` にまとめた関数でないとき（`var` を含む）と、`$` をオブジェクトに入れたときに失敗する。
+        `register` と `on` に指定するフックも同じく最上位の `function` 宣言か `const` にまとめた関数でないと失敗し、フックが第 1 引数の `$` を分割代入・残余引数・既定値で受けると失敗する。
+        esbuild はまとめるときに最上位の `const` を `var` にするため、まとめる mod では `register`・フック・`$` を受け取る関数を `function` 宣言にし、
+        フックは `$`・`e`・`next` をそれぞれの引数で受ける
+      - 2.1.328 で `const`・`var`・`$` をオブジェクトに入れた形状・
+        `function` 宣言を確認した（`docs/pr/699/テスト結果/20261119215435_73687ecc_validate.log`）。
+        `register`・フックのアロー関数と、フックの `$` の分割代入・残余引数は 2.1.352 で確認した（`docs/pr/949/テスト結果/20261218132132_574624e1_validate.log`）。
+        型定義と `plugin-authoring/reference.md` には記載が無い
   - item: 標準の発言の背景の色
-    content: テーマの `userMessageBackground` は、明るいテーマが `rgb(240, 240, 240)`、暗いテーマが `rgb(55, 55, 55)`（ターミナルでは 256 色の 237。`#3a3a3a`）。mod からは参照できない
-    notes: 2.1.328 の配布物から取った（`docs/pr/699/テスト結果/20261119215519_73687ecc_発言の背景の色.log`）
+    content: |-
+      - テーマの `userMessageBackground` は、明るいテーマが `rgb(240, 240, 240)`、暗いテーマが `rgb(55, 55, 55)`（ターミナルでは 256 色の 237。`#3a3a3a`）。
+        mod からは参照できない
+      - 2.1.328 の配布物から取った（`docs/pr/699/テスト結果/20261119215519_73687ecc_発言の背景の色.log`）
   - item: mod のフックの例外
-    content: フックが例外を投げると、Claude Code はそのフックを飛ばして元の描画で描くが、`claude plugin test` はテストを失敗にする。例外を投げる振る舞いを結合テストで確認できないため、読み取れない入力はフックの中で `$.ui.log` に理由を記載して `next(e)` を返却する
-    notes: 2.1.328 で確認した（`docs/pr/699/テスト結果/20261119224246_2956a6bf_フックの例外.log`）
+    content: |-
+      - フックが例外を投げると、Claude Code はそのフックを飛ばして元の描画で描くが、`claude plugin test` はテストを失敗にする。
+        例外を投げる振る舞いを結合テストで確認できないため、読み取れない入力はフックの中で `$.ui.log` に理由を記載して `next(e)` を返却する
+      - 2.1.328 で確認した（`docs/pr/699/テスト結果/20261119224246_2956a6bf_フックの例外.log`）
   - item: MCP のツールの応答の待ち
-    content: HTTP の MCP サーバーへの要求は既定の 60 秒で、応答も進捗の通知も無いツールの呼び出しは既定の 5 分で打ち切る。呼び出し全体の上限は `MCP_TOOL_TIMEOUT` で、既定は約 28 時間。`.mcp.json` のサーバーごとの `timeout`（ミリ秒）を 60000 より大きくすると、要求と無応答の上限はその値まで延長される。同じ値が呼び出し全体の上限にもなり、進捗の通知があっても打ち切り、`MCP_TOOL_TIMEOUT` より優先される
-    notes: '[MCP](https://code.claude.com/docs/en/mcp) の「Time limits on MCP tool calls」と [環境変数](https://code.claude.com/docs/en/env-vars) の `MCP_TOOL_TIMEOUT`・`CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT`（2026-12-28 に参照）。動作は未確認で、確認にはモデルを呼ぶ対話のセッションが要る'
+    content: |-
+      - HTTP の MCP サーバーへの要求は既定の 60 秒で、応答も進捗の通知も無いツールの呼び出しは既定の 5 分で打ち切る。呼び出し全体の上限は `MCP_TOOL_TIMEOUT` で、既定は約 28 時間。
+        `.mcp.json` のサーバーごとの `timeout`（ミリ秒）を 60000 より大きくすると、要求と無応答の上限はその値まで延長される。
+        同じ値が呼び出し全体の上限にもなり、進捗の通知があっても打ち切り、`MCP_TOOL_TIMEOUT` より優先される
+      - [MCP](https://code.claude.com/docs/en/mcp) の「Time limits on MCP tool calls」
+        と [環境変数](https://code.claude.com/docs/en/env-vars) の `MCP_TOOL_TIMEOUT`・
+        `CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT`（2026-12-28 に参照）。動作は未確認で、確認にはモデルを呼ぶ対話のセッションが要る
   - item: Bash のコマンドの待ち
-    content: 前面で実行するコマンドの待ちの上限は既定 2 分で、モデルが `timeout` で指定できる最大は 10 分。最大は環境変数 `BASH_MAX_TIMEOUT_MS` で変更できる
-    notes: '[環境変数](https://code.claude.com/docs/en/env-vars) の `BASH_DEFAULT_TIMEOUT_MS`・`BASH_MAX_TIMEOUT_MS`（2026-12-28 に参照）'
+    content: |-
+      - 前面で実行するコマンドの待ちの上限は既定 2 分で、モデルが `timeout` で指定できる最大は 10 分。最大は環境変数 `BASH_MAX_TIMEOUT_MS` で変更できる
+      - [環境変数](https://code.claude.com/docs/en/env-vars) の `BASH_DEFAULT_TIMEOUT_MS`・`BASH_MAX_TIMEOUT_MS`（2026-12-28 に参照）
 tags:
   - name: tool:claude-code
     main: true

@@ -1,0 +1,460 @@
+$ npx vitest run --project unit tests/unit/scripts/setting-defaults.test.ts tests/unit/scripts/reference-pages.test.ts tests/unit/src/syntax-definitions.test.ts --reporter=verbose
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-docs-remove-file-unit-module-docs
+
+ × |unit| tests/unit/scripts/setting-defaults.test.ts > test_schema_default_of 52ms
+   → 未実装
+ × |unit| tests/unit/scripts/setting-defaults.test.ts > test_schema_default_of_when_parent 1ms
+   → 未実装
+ × |unit| tests/unit/scripts/setting-defaults.test.ts > test_schema_default_of_when_ref 7ms
+   → 未実装
+ × |unit| tests/unit/scripts/setting-defaults.test.ts > test_schema_default_of_when_missing 0ms
+   → 未実装
+ × |unit| tests/unit/scripts/setting-defaults.test.ts > test_format_default 0ms
+   → 未実装
+ × |unit| tests/unit/scripts/setting-defaults.test.ts > test_load_setting_defaults 42ms
+   → 未実装
+ × |unit| tests/unit/scripts/setting-defaults.test.ts > test_load_setting_defaults_when_no_documents 2ms
+   → 未実装
+ × |unit| tests/unit/scripts/setting-defaults.test.ts > test_load_setting_defaults_when_source_missing 10ms
+   → expected [Function] to throw error including 'mdmark.settings.schema.json' but got '未実装'
+ × |unit| tests/unit/scripts/setting-defaults.test.ts > test_schema_defaults_match_constants 137ms
+   → expected '今の値を写す' to be '今の値をコピーする' // Object.is equality
+ ✓ |unit| tests/unit/src/syntax-definitions.test.ts > test_feature_names_match_config_design 144ms
+ ✓ |unit| tests/unit/src/syntax-definitions.test.ts > test_feature_defaults_match_config_schema 12ms
+ ✓ |unit| tests/unit/src/syntax-definitions.test.ts > test_syntax_mark_features_known 1ms
+ ✓ |unit| tests/unit/src/syntax-definitions.test.ts > test_syntax_mark_features_match_schemas 53ms
+ ✓ |unit| tests/unit/src/syntax-definitions.test.ts > test_syntax_mark_features_match_style_handlers 487ms
+ ✓ |unit| tests/unit/src/syntax-definitions.test.ts > test_syntax_mark_features_match_guide 2ms
+ ✓ |unit| tests/unit/src/syntax-definitions.test.ts > test_legacy_examples_valid 10ms
+ ✓ |unit| tests/unit/src/syntax-definitions.test.ts > test_reserved_directives 0ms
+ ✓ |unit| tests/unit/src/syntax-definitions.test.ts > test_mark_defaults_keys_in_schema 1ms
+ ✓ |unit| tests/unit/src/syntax-definitions.test.ts > test_mark_defaults_match_data_design 64ms
+ ✓ |unit| tests/unit/src/syntax-definitions.test.ts > test_overridable_marks 0ms
+ ✓ |unit| tests/unit/src/syntax-definitions.test.ts > test_overridable_marks_disjoint_reserved 0ms
+ × |unit| tests/unit/scripts/reference-pages.test.ts > test_load_design_documents 478ms
+   → ENOENT: no such file or directory, scandir '/tmp/mdmark-cli-rxB2gl/docs/module'
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_reference_pages 11ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_reference_pages_when_guides 1ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_reference_pages_when_internal_text 0ms
+ × |unit| tests/unit/scripts/reference-pages.test.ts > test_reference_pages_up_to_date 850ms
+   → ENOENT: no such file or directory, scandir '/home/shuhei2441/repo/mdmark/.claude/worktrees/chore-docs-remove-file-unit-module-docs/docs/module'
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_reference_pages_when_same_as_missing 4ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section 2ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section_when_cli 1ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section_omits_internal 2ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section_when_effects 1ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section_omits_effects 1ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section_when_unknown_effect 0ms
+ × |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section_when_limits 1ms
+   → undefined の undefined がありません
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section_when_unknown_constraint 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section_when_same_as 0ms
+ × |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section_when_data 3ms
+   → expected false to be true // Object.is equality
+ × |unit| tests/unit/scripts/reference-pages.test.ts > test_render_settings_section 4ms
+   → expected '## 見出し\n\n適用する CSS のパス。\n\n| 項目 | 内容 …' to contain '| 既定 | `base.css` |'
+ × |unit| tests/unit/scripts/reference-pages.test.ts > test_render_settings_section_when_section_defaults 1ms
+   → expected '## 見出し\n\n適用する CSS のパス。\n\n| 項目 | 内容 …' to contain '| 既定 | 全ての CSS |'
+ × |unit| tests/unit/scripts/reference-pages.test.ts > test_render_settings_section_when_unknown_default 1ms
+   → expected [Function] to throw an error
+ × |unit| tests/unit/scripts/reference-pages.test.ts > test_render_settings_section_when_table 1ms
+   → expected [ '| キー | 型 | 説明 |', …(3) ] to deeply equal [ Array(4) ]
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_settings_section_when_unknown_key 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_settings_section_when_constraints 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_settings_section_reload 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_settings_section_when_unknown_reload 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_settings_section_when_unknown_note 0ms
+ × |unit| tests/unit/scripts/reference-pages.test.ts > test_render_css_variable_section 3ms
+   → expected '## CSS 変数\n\n### 変数\n\n| 変数 | 既定 | ダー…' to contain '上書きできる。\n\n- `--mdmark-space`: 記載場所'
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_css_variable_section_when_value_missing 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_constraint_section 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_constraint_section_when_unknown_item 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_link_design_references 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_link_design_references_when_internal 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_link_design_references_ignores_code 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_link_design_references_when_constraint 1ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_link_design_references_when_same_name 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_link_design_references_when_same_name_constraint 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_link_design_references_when_ambiguous 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_find_uncovered_sources 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_find_uncovered_sources_when_covered 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_find_uncovered_sources_when_stale 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_read_limit_when_missing 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_table 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_table_when_many_rows 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_table_drops_empty_column 0ms
+ ✓ |unit| tests/unit/scripts/reference-pages.test.ts > test_render_table_when_block_in_cell 0ms
+ × |unit| tests/unit/scripts/reference-pages.test.ts > test_main 5ms
+   → ENOENT: no such file or directory, scandir '/tmp/mdmark-cli-l5TKF2/docs/module'
+ × |unit| tests/unit/scripts/reference-pages.test.ts > test_main_when_problems 7ms
+   → ENOENT: no such file or directory, scandir '/tmp/mdmark-cli-d4Qkfb/docs/module'
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 20 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/scripts/reference-pages.test.ts > test_load_design_documents
+Error: ENOENT: no such file or directory, scandir '/tmp/mdmark-cli-rxB2gl/docs/module'
+ ❯ loadDesignDocuments scripts/reference-pages.ts:75:20
+     73|   const documents = new Map<string, Record<string, unknown>>();
+     74|   for (const folder of DESIGN_FOLDERS) {
+     75|     const names = (await readdir(join(root, folder)))
+       |                    ^
+     76|       .filter((name) => name.endsWith(".yaml"))
+     77|       .sort();
+ ❯ tests/unit/scripts/reference-pages.test.ts:162:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -2, code: 'ENOENT', syscall: 'scandir', path: '/tmp/mdmark-cli-rxB2gl/docs/module' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/20]⎯
+
+ FAIL  |unit| tests/unit/scripts/reference-pages.test.ts > test_reference_pages_up_to_date
+Error: ENOENT: no such file or directory, scandir '/home/shuhei2441/repo/mdmark/.claude/worktrees/chore-docs-remove-file-unit-module-docs/docs/module'
+ ❯ loadDesignDocuments scripts/reference-pages.ts:75:20
+     73|   const documents = new Map<string, Record<string, unknown>>();
+     74|   for (const folder of DESIGN_FOLDERS) {
+     75|     const names = (await readdir(join(root, folder)))
+       |                    ^
+     76|       .filter((name) => name.endsWith(".yaml"))
+     77|       .sort();
+ ❯ tests/unit/scripts/reference-pages.test.ts:281:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -2, code: 'ENOENT', syscall: 'scandir', path: '/home/shuhei2441/repo/mdmark/.claude/worktrees/chore-docs-remove-file-unit-module-docs/docs/module' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/20]⎯
+
+ FAIL  |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section_when_limits
+Error: undefined の undefined がありません
+ ❯ readLimit scripts/reference-pages.ts:213:11
+    211|     );
+    212|   if (found === undefined) {
+    213|     throw new Error(`${limit.source} の ${limit.key} がありません`);
+       |           ^
+    214|   }
+    215|   return `${textOf(found["value"])} ${textOf(found["unit"])}`.trim();
+ ❯ scripts/reference-pages.ts:465:5
+ ❯ renderInterfaceSection scripts/reference-pages.ts:463:41
+ ❯ tests/unit/scripts/reference-pages.test.ts:541:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/20]⎯
+
+ FAIL  |unit| tests/unit/scripts/reference-pages.test.ts > test_render_interface_section_when_data
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/scripts/reference-pages.test.ts:641:5
+    639|   expect(
+    640|     table.endsWith("- `columns`: 列の決まり\n\n- `rows`: 行の決まり"),
+    641|   ).toBe(true);
+       |     ^
+    642|   expect(table).not.toContain("内部の検査");
+    643| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/20]⎯
+
+ FAIL  |unit| tests/unit/scripts/reference-pages.test.ts > test_render_settings_section
+AssertionError: expected '## 見出し\n\n適用する CSS のパス。\n\n| 項目 | 内容 …' to contain '| 既定 | `base.css` |'
+
+- Expected
++ Received
+
+- | 既定 | `base.css` |
++ ## 見出し
++
++ 適用する CSS のパス。
++
++ | 項目 | 内容 |
++ | --- | --- |
++ | 型 | `string` |
++ | 許可する値 | 相対パスは設定のフォルダから。 |
++ | 省いた場合 | 既定の CSS のみで描く |
+
+ ❯ tests/unit/scripts/reference-pages.test.ts:676:20
+    674|   expect(markdown).toContain("適用する CSS のパス。");
+    675|   expect(markdown).toContain("| 型 | `string` |");
+    676|   expect(markdown).toContain("| 既定 | `base.css` |");
+       |                    ^
+    677|   expect(markdown).toContain("| 許可する値 | 相対パスは設定のフォルダから。 |");
+    678|   expect(markdown).toContain("| 省いた場合 | 既定の CSS のみで描く |");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/20]⎯
+
+ FAIL  |unit| tests/unit/scripts/reference-pages.test.ts > test_render_settings_section_when_section_defaults
+AssertionError: expected '## 見出し\n\n適用する CSS のパス。\n\n| 項目 | 内容 …' to contain '| 既定 | 全ての CSS |'
+
+- Expected
++ Received
+
+- | 既定 | 全ての CSS |
++ ## 見出し
++
++ 適用する CSS のパス。
++
++ | 項目 | 内容 |
++ | --- | --- |
++ | 型 | `string` |
+
+ ❯ tests/unit/scripts/reference-pages.test.ts:699:20
+    697|   });
+    698|   // 検証
+    699|   expect(markdown).toContain("| 既定 | 全ての CSS |");
+       |                    ^
+    700|   expect(markdown).not.toContain("base.css");
+    701| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/20]⎯
+
+ FAIL  |unit| tests/unit/scripts/reference-pages.test.ts > test_render_settings_section_when_unknown_default
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ tests/unit/scripts/reference-pages.test.ts:716:5
+    714|       defaults: NO_DEFAULTS,
+    715|     }),
+    716|   ).toThrow("見出し: 既定値を指定した index が掲載するキーにありません");
+       |     ^
+    717| });
+    718|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/20]⎯
+
+ FAIL  |unit| tests/unit/scripts/reference-pages.test.ts > test_render_settings_section_when_table
+AssertionError: expected [ '| キー | 型 | 説明 |', …(3) ] to deeply equal [ Array(4) ]
+
+- Expected
++ Received
+
+  [
+-   "| キー | 型 | 既定 | 省いた場合 | 説明 |",
+-   "| --- | --- | --- | --- | --- |",
+-   "| `theme` | `string` |  | 適用しない | 適用する CSS のパス。 |",
+-   "| `index` | `string` | `b` |  | 索引。 |",
++   "| キー | 型 | 説明 |",
++   "| --- | --- | --- |",
++   "| `theme` | `string` | 適用する CSS のパス。 |",
++   "| `index` | `string` | 索引。 |",
+  ]
+
+ ❯ tests/unit/scripts/reference-pages.test.ts:744:16
+    742|   // 検証
+    743|   const rows = markdown.split("\n").filter((line) => line.startsWith("…
+    744|   expect(rows).toEqual([
+       |                ^
+    745|     "| キー | 型 | 既定 | 省いた場合 | 説明 |",
+    746|     "| --- | --- | --- | --- | --- |",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/20]⎯
+
+ FAIL  |unit| tests/unit/scripts/reference-pages.test.ts > test_render_css_variable_section
+AssertionError: expected '## CSS 変数\n\n### 変数\n\n| 変数 | 既定 | ダー…' to contain '上書きできる。\n\n- `--mdmark-space`: 記載場所'
+
+- Expected
++ Received
+
++ ## CSS 変数
++
++ ### 変数
++
++ | 変数 | 既定 | ダークの配色 | 使用する場所 |
++ | --- | --- | --- | --- |
++ | `--mdmark-space` | `1rem` |  | ブロックの間隔 |
++ | `--mdmark-color-link` | `#00f` | `#99f` | リンクの色 |
++
+  上書きできる。
+
+- - `--mdmark-space`: 記載場所
++ ### 選べるテーマ
++
++ #### theme-paper
++
++ | 変数 | 明るい配色 | ダークの配色 |
++ | --- | --- | --- |
++ | `--mdmark-color-link` | `#800` | `#f88` |
+
+ ❯ tests/unit/scripts/reference-pages.test.ts:903:20
+    901|   });
+    902|   // 検証
+    903|   expect(markdown).toContain("上書きできる。\n\n- `--mdmark-space`: 記載場所");
+       |                    ^
+    904|   expect(markdown).not.toContain("内部の変数");
+    905|   const [defaults = "", theme = ""] = markdown.split("#### theme-paper…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/20]⎯
+
+ FAIL  |unit| tests/unit/scripts/reference-pages.test.ts > test_main
+Error: ENOENT: no such file or directory, scandir '/tmp/mdmark-cli-l5TKF2/docs/module'
+ ❯ loadDesignDocuments scripts/reference-pages.ts:75:20
+     73|   const documents = new Map<string, Record<string, unknown>>();
+     74|   for (const folder of DESIGN_FOLDERS) {
+     75|     const names = (await readdir(join(root, folder)))
+       |                    ^
+     76|       .filter((name) => name.endsWith(".yaml"))
+     77|       .sort();
+ ❯ main scripts/reference-pages.ts:1191:21
+ ❯ tests/unit/scripts/reference-pages.test.ts:1303:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -2, code: 'ENOENT', syscall: 'scandir', path: '/tmp/mdmark-cli-l5TKF2/docs/module' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/20]⎯
+
+ FAIL  |unit| tests/unit/scripts/reference-pages.test.ts > test_main_when_problems
+Error: ENOENT: no such file or directory, scandir '/tmp/mdmark-cli-d4Qkfb/docs/module'
+ ❯ loadDesignDocuments scripts/reference-pages.ts:75:20
+     73|   const documents = new Map<string, Record<string, unknown>>();
+     74|   for (const folder of DESIGN_FOLDERS) {
+     75|     const names = (await readdir(join(root, folder)))
+       |                    ^
+     76|       .filter((name) => name.endsWith(".yaml"))
+     77|       .sort();
+ ❯ main scripts/reference-pages.ts:1191:21
+ ❯ tests/unit/scripts/reference-pages.test.ts:1327:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -2, code: 'ENOENT', syscall: 'scandir', path: '/tmp/mdmark-cli-d4Qkfb/docs/module' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/20]⎯
+
+ FAIL  |unit| tests/unit/scripts/setting-defaults.test.ts > test_schema_default_of
+Error: 未実装
+ ❯ schemaDefaultOf scripts/setting-defaults.ts:19:9
+     17|   key: string;
+     18| }): unknown => {
+     19|   throw new Error("未実装");
+       |         ^
+     20| };
+     21|
+ ❯ tests/unit/scripts/setting-defaults.test.ts:37:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/20]⎯
+
+ FAIL  |unit| tests/unit/scripts/setting-defaults.test.ts > test_schema_default_of_when_parent
+Error: 未実装
+ ❯ schemaDefaultOf scripts/setting-defaults.ts:19:9
+     17|   key: string;
+     18| }): unknown => {
+     19|   throw new Error("未実装");
+       |         ^
+     20| };
+     21|
+ ❯ tests/unit/scripts/setting-defaults.test.ts:69:5
+ ❯ tests/unit/scripts/setting-defaults.test.ts:68:55
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/20]⎯
+
+ FAIL  |unit| tests/unit/scripts/setting-defaults.test.ts > test_schema_default_of_when_ref
+Error: 未実装
+ ❯ schemaDefaultOf scripts/setting-defaults.ts:19:9
+     17|   key: string;
+     18| }): unknown => {
+     19|   throw new Error("未実装");
+       |         ^
+     20| };
+     21|
+ ❯ tests/unit/scripts/setting-defaults.test.ts:80:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/20]⎯
+
+ FAIL  |unit| tests/unit/scripts/setting-defaults.test.ts > test_schema_default_of_when_missing
+Error: 未実装
+ ❯ schemaDefaultOf scripts/setting-defaults.ts:19:9
+     17|   key: string;
+     18| }): unknown => {
+     19|   throw new Error("未実装");
+       |         ^
+     20| };
+     21|
+ ❯ tests/unit/scripts/setting-defaults.test.ts:104:5
+ ❯ tests/unit/scripts/setting-defaults.test.ts:103:56
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/20]⎯
+
+ FAIL  |unit| tests/unit/scripts/setting-defaults.test.ts > test_format_default
+Error: 未実装
+ ❯ formatDefault scripts/setting-defaults.ts:24:9
+     22| /** 既定値を、ページに出す文字にする。空のオブジェクトと配列・空の文字列も JSON の記載のまま出す */
+     23| export const formatDefault = (_value: unknown): string => {
+     24|   throw new Error("未実装");
+       |         ^
+     25| };
+     26|
+ ❯ tests/unit/scripts/setting-defaults.test.ts:115:73
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/20]⎯
+
+ FAIL  |unit| tests/unit/scripts/setting-defaults.test.ts > test_load_setting_defaults
+Error: 未実装
+ ❯ loadSettingDefaults scripts/setting-defaults.ts:32:9
+     30|   documents: DesignDocuments;
+     31| }): Promise<SettingDefaults> => {
+     32|   throw new Error("未実装");
+       |         ^
+     33| };
+     34|
+ ❯ tests/unit/scripts/setting-defaults.test.ts:161:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/20]⎯
+
+ FAIL  |unit| tests/unit/scripts/setting-defaults.test.ts > test_load_setting_defaults_when_no_documents
+Error: 未実装
+ ❯ loadSettingDefaults scripts/setting-defaults.ts:32:9
+     30|   documents: DesignDocuments;
+     31| }): Promise<SettingDefaults> => {
+     32|   throw new Error("未実装");
+       |         ^
+     33| };
+     34|
+ ❯ tests/unit/scripts/setting-defaults.test.ts:193:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/20]⎯
+
+ FAIL  |unit| tests/unit/scripts/setting-defaults.test.ts > test_load_setting_defaults_when_source_missing
+AssertionError: expected [Function] to throw error including 'mdmark.settings.schema.json' but got '未実装'
+
+Expected: "mdmark.settings.schema.json"
+Received: "未実装"
+
+ ❯ tests/unit/scripts/setting-defaults.test.ts:211:4
+    209|       ]),
+    210|     }),
+    211|   ).rejects.toThrow("mdmark.settings.schema.json");
+       |    ^
+    212| });
+    213|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/20]⎯
+
+ FAIL  |unit| tests/unit/scripts/setting-defaults.test.ts > test_schema_defaults_match_constants
+AssertionError: expected '今の値を写す' to be '今の値をコピーする' // Object.is equality
+
+Expected: "今の値をコピーする"
+Received: "今の値を写す"
+
+ ❯ tests/unit/scripts/setting-defaults.test.ts:232:46
+    230|     });
+    231|   // 検証
+    232|   expect(defaultAt(["labels", "paramCopy"])).toBe(DEFAULT_LABELS.param…
+       |                                              ^
+    233|   expect(defaultAt(["map", "packets"])).toEqual(DEFAULT_PACKET_STYLE);
+    234|   expect(defaultAt(["aliases"])).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/20]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  20 failed | 47 passed (67)
+   Start at  18:10:06
+   Duration  1.77s (tests 77%, transform 10%, import 8%, setup 5%, worker 1%)
+
+
+実装の前から pass した 47 件は、作業ブランチに既にある振る舞いを確認する。
+- 追加・変更したもののうち、test_render_interface_section・test_render_interface_section_omits_internal・test_read_limit_when_missing は scripts/reference-pages.ts の descriptionOf・renderTable・renderRules・readLimit、test_feature_names_match_config_design は src/syntax-definitions.ts の featureDefaults による
+- ほかの 43 件は、準備の引数（defaults）の追加のみか、変更なし
+- 上記の振る舞いは、base の 84c1c80f に入っている

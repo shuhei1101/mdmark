@@ -21,6 +21,9 @@ catalogs:
       - name: css.parser.tailwindDirectives
         kind: 設定
         purpose: Tailwind の `@theme`・`@utility` を CSS として読み込む
+      - name: linter.rules.complexity.useLiteralKeys
+        kind: 設定
+        purpose: '`off` にする。`noPropertyAccessFromIndexSignature` が求める記法を、反対へ戻す修正を案内するため'
       - name: linter.domains.react
         kind: 設定
         purpose: '`none` にし、React の規則は ESLint が受け持つ（直下に `react` を入れると既定で有効になる）'
@@ -32,7 +35,11 @@ upstream: biomejs/biome
 verification:
   state: 済
   date: '2026-11-06'
-  detail: '[PoC: TypeScript 7 上で esbuild・Vitest・Playwright・Biome が揃って動くか](https://github.com/shuhei1101/mdmark/pull/14) で `biome check .` が整形の違反を出し、`biome check --write .` の後に 0 件になった。`css.parser.tailwindDirectives: true` で `panel.css` の `@theme inline`・`@utility` の parse の違反が 0 件になった'
+  detail: |-
+    - [PoC: TypeScript 7 上で esbuild・Vitest・Playwright・
+      Biome が揃って動くか](https://github.com/shuhei1101/mdmark/pull/14) で `biome check .` が整形の違反を出し、
+      `biome check --write .` の後に 0 件になった
+    - `css.parser.tailwindDirectives: true` で `panel.css` の `@theme inline`・`@utility` の parse の違反が 0 件になった
 license: MIT または Apache-2.0（商用利用可）
 docs_url: https://biomejs.dev/reference/cli/
 install: '```bash
@@ -40,9 +47,10 @@ install: '```bash
   npm i -D -E @biomejs/biome@2.5.15
 
   ```'
-notes:
-  ESLint との受け持ち: 整形とリポジトリ全体の lint は Biome が受け持つ。Webview の React・アクセシビリティ・import の向き・Tailwind・複雑さの規則は ESLint が受け持つ（`.tsx` も整形は Biome）
 tags:
   - name: tool:biome
     main: true
   - name: topic:lint
+limitations:
+  - item: ESLint との受け持ち
+    content: 整形とリポジトリ全体の lint は Biome が受け持つ。Webview の React・アクセシビリティ・import の向き・Tailwind・複雑さの規則は ESLint が受け持つ（`.tsx` も整形は Biome）

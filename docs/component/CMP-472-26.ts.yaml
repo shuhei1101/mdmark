@@ -136,7 +136,7 @@ states:
       - name: interactive
         value: 'true'
   - name: LongName
-    description: 名前と注釈が長く幅を超える。名前と注釈は折り返さずにツリーの中で横にスクロールし、ページは横にスクロールしない（合意したモック `docs/mock/refs/225/assets/tree.css`）
+    description: 幅を超える長い名前と注釈。折り返さず、ページではなくツリーの中で横にスクロールする
     args:
       - name: nodes
         value: '[{"name":"src/","children":[{"name":"a-very-long-file-name-that-does-not-fit-in-the-width-of-the-document.ts","note":"とても長い注釈で、文書の幅を超えて何行かに折り返すときに、名前と注釈の列がずれないことを確認する"}]}]'
@@ -175,7 +175,7 @@ states:
       - name: copyFallback
         value: 'true'
   - name: Wrap
-    description: '`wrap` を持ち、名前と注釈が長く幅を超える。名前は名前の列の中で折り返し、注釈は名前の下の行に名前の頭から出す。ツリーに横スクロールが出ない（合意したモック `docs/mock/refs/328/assets/wrap.css`）。帯の折り返しのボタンは押した状態'
+    description: '`wrap` を持つ長い名前と注釈。名前は列の中で折り返し、注釈は名前の下の行に出る'
     args:
       - name: nodes
         value: '[{"name":"very-long-folder-name-for-the-generated-design-documents/","children":[{"name":"a-file-name-that-is-much-longer-than-the-box-width-on-phones.config.ts","note":"狭い幅では注釈も項目の中で折り返す"}]}]'
@@ -204,8 +204,6 @@ states:
         value: 'true'
       - name: language
         value: text
-    notes:
-      定義: モック `docs/mock/components/file-tree-plain-lines/` の「言語 text の罫線」
   - name: PlainNoLanguage
     description: 言語の無いコードブロックの ASCII の罫線から描いた。帯にラベルが無く、右端にコピーボタンだけを持つ
     args:
@@ -220,8 +218,6 @@ states:
         value: 'true'
       - name: language
         value: '""'
-    notes:
-      定義: モック `docs/mock/components/file-tree-plain-lines/` の「言語なしの ASCII の罫線」
   - name: WrapNotes
     args:
       - name: nodes
@@ -237,13 +233,13 @@ states:
         value: 'true'
       - name: wrap
         value: 'true'
-    description: '`wrap` を持ち、注釈を持つフォルダが続く。狭い幅（390px）でも、フォルダの名前（`docs/`・`使い方/`）は 1 文字ずつに折れず、名前の要素の幅は名前の最も長い 1 単語の幅以上。長い注釈は名前の下の行に名前の頭から出し、名前と重ならない（今の不具合 #822 の修正の確認）'
-lead: 言語 `tree` のコードブロックと、罫線の行を 2 行以上持つ言語なしか言語 `text`・`plaintext`・`txt` のコードブロックに罫線で記載したフォルダ構成を、フォルダとファイルの入れ子のツリーにする。`render` は全ての項目を開いて出し、`mount` がコードブロックと同じ部品の帯（記載した言語のラベルと、折り返しのボタンとコピーボタン）とフォルダの開閉を付ける。
+    description: '`wrap` と注釈を持つフォルダを幅 390px で描いた。名前は 1 文字ずつに折れず、注釈と重ならない'
+lead: 罫線で記載したフォルダ構成のコードブロックを、フォルダとファイルの入れ子のツリーにする。`render` は全て開いて出し、帯と開閉は `mount` が付ける
 args:
   - name: nodes
     type: array
     required: true
-    description: 罫線を読み込んだ項目（`{ name, note, children }`。`note` は注釈のインラインを描いた HTML）。名前が `...` の項目を「ほかにもある」の項目、名前が `/` で終わるか `children` を持つ項目をフォルダ、それ以外をファイルにする。ファイルは名前からアイコンの種類を決め、`data-file-icon` に入れる（要素はオブジェクト）
+    description: 罫線を読み込んだ項目（`{ name, note, children }`。`note` は注釈のインラインを描いた HTML）
   - name: source
     type: string
     required: true
@@ -253,12 +249,12 @@ args:
     required: false
     default: なし（全て開く）
     choices: '`all`・1 以上の整数の文字列'
-    description: 既定で開く階層（マーカーの `depth` の値）。`data-open` に入れる。`all` と指定の無いときは全て、数はルートの深さを 0 として深さがその数より浅いフォルダを開く
+    description: 既定で開く階層（マーカーの `depth` の値）。`data-open` に入れる
   - name: interactive
     type: boolean
     required: false
     default: 'false'
-    description: '`mount` が付けた状態にするか。`true` のとき、ツリーの上に部品設計『コードブロック』の帯と同じ部品の帯（`language` のラベルとコピーボタン）を配置し、子を持つフォルダの名前とアイコンを開閉のボタンにし、`open` で開かないフォルダの入れ子の `ul` を `hidden="until-found"` にする'
+    description: '`mount` が付けた状態にするか'
   - name: copyState
     type: enum
     required: false
@@ -271,17 +267,17 @@ args:
     required: false
     default: 'false'
     enabled_when: '`interactive` が `true` のとき'
-    description: クリップボードに書き込めなかったときのパネルを出すか。`true` のとき、ツリーの下に、タイトル `クリップボードにコピーできませんでした`・案内 `ツリーのテキストを選択しています。Ctrl+C（Mac は ⌘C）でコピーしてください。`・`source` を入れた読み取り専用の `textarea`・閉じるボタンを持つ表のコピーと同じパネルを出す
+    description: クリップボードに書き込めなかったときのパネルを出すか
   - name: wrap
     type: boolean
     required: false
     default: 'false'
-    description: '`<!-- tree: {"wrap": true} -->` を持つか。`true` のとき `div.mdmark-tree` に class `mdmark-tree-wrap` を付け、長い名前をアイコンの右の名前の列の中で折り返し、注釈を名前の下の行に名前の頭から出す。罫線と入れ子の位置は `false` と同じ'
+    description: '`<!-- tree: {"wrap": true} -->` を持つか'
   - name: language
     type: string
     required: false
     default: '`tree`'
-    description: 帯の左端のラベルにする言語。言語 `tree` のコードブロックは `tree`、言語なしか `text`・`plaintext`・`txt` の罫線のコードブロックは記載した言語（`data-tree-language`）にする。空のとき（言語なしの罫線）はラベルを出さない
+    description: 帯の左端のラベルにする言語
 css_properties:
   - name: --mdmark-color-muted
     syntax: <color>
@@ -316,7 +312,8 @@ accessibility:
     - フォルダとファイルは名前（フォルダは末尾の `/`）でも見分けられ、アイコンとその色だけに頼らない
     - 開閉のボタンは `type="button"` で、`aria-expanded` と入れ子の `ul` を指す `aria-controls` を持ち、Tab で移って Enter・Space で開閉する
     - 「ほかにもある」の項目はアイコンにスクリーンリーダーの文 `ほかにもあります` を添える
-    - コピーのボタンと折り返しのボタンは、部品設計『コードブロック』と同じ文言を画面に出さないアイコンだけのボタンで、コピーの結果はアイコンとスクリーンリーダー向けの名前と `role="status"` の要素で通知する。折り返しのボタンの名前・`aria-pressed`・押した状態の外観・キー操作はコードブロックと同じ
+    - コピーのボタンと折り返しのボタンは、部品設計『コードブロック』と同じ文言を画面に出さないアイコンだけのボタンで、コピーの結果はアイコンとスクリーンリーダー向けの名前と `role="status"` の要素で通知する
+    - 折り返しのボタンの名前・`aria-pressed`・押した状態の外観・キー操作はコードブロックと同じ
 refs:
   - to: IF-472-34
     item: constraints[ステップ・ファイルツリー・バッジ]
@@ -327,25 +324,51 @@ refs:
     type: references
     when: インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`<div class="mdmark-tree" data-open="{open}" data-source="{source}"><ul class="mdmark-tree-list" aria-label="ファイルツリー"><li class="mdmark-tree-folder"><span class="mdmark-tree-row"><span class="mdmark-tree-name">{name}</span><span class="mdmark-tree-note">{note}</span></span><ul>…</ul></li><li class="mdmark-tree-file" data-file-icon="{アイコン}">…</li><li class="mdmark-tree-more">…<span class="mdmark-visually-hidden">ほかにもあります</span></li></ul></div>`。
+  HTML: |-
+    次の HTML。
 
-    `interactive` のときは `ul` の前に `<div class="mdmark-tree-bar"><span class="mdmark-tree-kind" aria-hidden="true">tree</span><button class="mdmark-tree-copy" type="button" data-state>…</button><span class="mdmark-visually-hidden mdmark-tree-status" role="status"></span></div>` を配置し、子を持つフォルダの名前を `<button class="mdmark-tree-toggle" type="button" aria-expanded aria-controls>` で包む。
+    ```html
+    <div class="mdmark-tree" data-open="{open}" data-source="{source}"><ul class="mdmark-tree-list" aria-label="ファイルツリー"><li class="mdmark-tree-folder"><span class="mdmark-tree-row"><span class="mdmark-tree-name">{name}</span><span class="mdmark-tree-note">{note}</span></span><ul>…</ul></li><li class="mdmark-tree-file" data-file-icon="{アイコン}">…</li><li class="mdmark-tree-more">…<span class="mdmark-visually-hidden">ほかにもあります</span></li></ul></div>
+    ```
+
+    `interactive` のときは `ul` の前に次の HTML を配置し、
+    子を持つフォルダの名前を `<button class="mdmark-tree-toggle" type="button" aria-expanded aria-controls>` で包む。
+  HTML（2）: |-
+    ```html
+    <div class="mdmark-tree-bar"><span class="mdmark-tree-kind" aria-hidden="true">tree</span><button class="mdmark-tree-copy" type="button" data-state>…</button><span class="mdmark-visually-hidden mdmark-tree-status" role="status"></span></div>
+    ```
 
     アイコンは CSS で付ける（フォルダは `aria-expanded` で開いた形状・閉じた形状、ファイルは `data-file-icon`。`render` だけのフォルダは開いた形状）。
-
-    アイコンの種類は lucide の `file-text`（md・mdx・txt・rst、名前 LICENSE）・`file-code`（ts・tsx・mts・cts・js・jsx・mjs・cjs・py・rb・go・rs・java・kt・swift・c・h・cpp・cs・php・css・scss・html・vue・svelte）・`file-json`（json・jsonc・yaml・yml・toml・xml・ini・env・lock）・`file-image`（png・jpg・jpeg・gif・svg・webp・avif・ico）・`file-spreadsheet`（csv・tsv・xlsx）・`file-archive`（zip・gz・tgz・tar・vsix）・`file-terminal`（sh・bash・zsh・ps1・bat、名前 Dockerfile・Makefile）、それ以外は `file`。
-
+    アイコンの種類は lucide の `file-text`（md・mdx・txt・rst、
+    名前 LICENSE）・`file-code`（ts・tsx・mts・cts・js・jsx・mjs・cjs・py・rb・go・rs・java・kt・swift・c・h・cpp・cs・php・css・scss・html・vue・
+    svelte）・`file-json`（json・jsonc・yaml・yml・toml・xml・ini・env・lock）・`file-image`（png・jpg・jpeg・gif・svg・webp・avif・ico）・
+    `file-spreadsheet`（csv・tsv・xlsx）・`file-archive`（zip・gz・tgz・tar・vsix）・`file-terminal`（sh・bash・zsh・ps1・bat、
+    名前 Dockerfile・Makefile）、それ以外は `file`。
     拡張子は最後の `.` の後ろを小文字にして参照する。
-
+  HTML（3）: |-
     注釈の列は `mount` が名前の幅を測って `--mdmark-tree-note-start` で統一する。
-
     印刷では帯とパネルを出さない。
-
     読み込めない行があるときはこの部品を使用せず、記載の警告と元のコードブロックを出す。
-
     外観は確認ログの注釈・開閉の示し方・コピーボタン・アイコンの色の決定。
-
-    モックは `docs/mock/components/file-tree/`'
+    モックは `docs/mock/components/file-tree/`
+  各項目の詳細: |-
+    - `nodes`: 名前が `...` の項目を「ほかにもある」の項目、名前が `/` で終わるか `children` を持つ項目をフォルダ、それ以外をファイルにする。ファイルは名前からアイコンの種類を決め、
+      `data-file-icon` に入れる（要素はオブジェクト）
+    - `open`: `all` と指定の無いときは全て、数はルートの深さを 0 として深さがその数より浅いフォルダを開く
+    - `interactive`: `true` のとき、ツリーの上に部品設計『コードブロック』の帯と同じ部品の帯（`language` のラベルとコピーボタン）を配置し、子を持つフォルダの名前とアイコンを開閉のボタンにし、
+      `open` で開かないフォルダの入れ子の `ul` を `hidden="until-found"` にする
+    - `copyFallback`: `true` のとき、ツリーの下に、
+      タイトル `クリップボードにコピーできませんでした`・案内 `ツリーのテキストを選択しています。Ctrl+C（Mac は ⌘C）でコピーしてください。`・`source` を入れた読み取り専用の `textarea`・
+      閉じるボタンを持つ表のコピーと同じパネルを出す
+    - `wrap`: `true` のとき `div.mdmark-tree` に class `mdmark-tree-wrap` を付け、長い名前をアイコンの右の名前の列の中で折り返し、
+      注釈を名前の下の行に名前の頭から出す。罫線と入れ子の位置は `false` と同じ
+  各項目の詳細（2）: |-
+    - `language`: 言語 `tree` のコードブロックは `tree`、
+      言語なしか `text`・`plaintext`・`txt` の罫線のコードブロックは記載した言語（`data-tree-language`）にする。空のとき（言語なしの罫線）はラベルを出さない
+    - `フォルダを開閉する`: `documentKey` を指定した `mount` では、フォルダのパスごとの開閉を sessionStorage に記載し、
+      同じ文書のキーで描いたときに戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）
+    - `PlainLanguage`: モック `docs/mock/components/file-tree-plain-lines/` の「言語 text の罫線」
+    - `PlainNoLanguage`: モック `docs/mock/components/file-tree-plain-lines/` の「言語なしの ASCII の罫線」
 tags:
   - name: topic:ファイルツリー
     main: true
@@ -354,4 +377,4 @@ events:
   - name: フォルダを開閉する
     when: 子を持つフォルダの開閉のボタンを押す（Enter・Space を含む）
     value: ボタンの `aria-expanded`
-    description: '`mount` が入れ子の `ul` の `hidden` を付与・解除する。`documentKey` を指定した `mount` では、フォルダのパスごとの開閉を sessionStorage に記載し、同じ文書のキーで描いたときに戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）'
+    description: '`mount` が入れ子の `ul` の `hidden` を付与・解除する'

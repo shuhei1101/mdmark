@@ -5,9 +5,7 @@ implementation: src/map/map.part.ts#renderMapC4Diagram
 story: Parts/MapC4
 states:
   - name: Default
-    description: 要素 7 つ（人・外部の人・システム・外部のシステム・データベース・待ち行列）・入れ子の境界 2 つ・関係 6 本（`Rel_D`・`Rel_R`・`BiRel`・技術の引数）
-    notes:
-      定義: モックの `C4`・`C4_DATA`（`docs/mock/refs/596/assets/samples.js`）
+    description: 要素 7 つ・入れ子の境界 2 つ・関係 6 本（`Rel_D`・`Rel_R`・`BiRel`・技術の引数）
   - name: BoundaryCollapsed
     description: 境界「通販」を閉じた。名前の行の下に「要素 3 件」の行を持つ 1 つのノードになり、中への関係が相手ごとに 1 本にまとまる
     args:
@@ -26,30 +24,20 @@ states:
   - name: Narrow
     description: 幅 390px の置き場所
   - name: Container
-    description: '`C4Container`。種類と技術の行（`[Container: Node.js]`）を持つ要素・`ContainerDb`・`ContainerQueue`・外部のコンテナ・`Container_Boundary` の破線のグループ'
-    notes:
-      定義: モックの `CONTAINER`・`CONTAINER_DATA`（`docs/mock/refs/660/assets/samples.js`）
+    description: '`C4Container`。種類と技術の行を持つ要素と、`Container_Boundary` の破線のグループ'
   - name: Component
-    description: '`C4Component`。`Component`・`ComponentDb`・`ComponentQueue`・`Component_Ext` と `Container_Boundary`'
-    notes:
-      定義: モックの `COMPONENT`・`COMPONENT_DATA`
+    description: '`C4Component`。データベース・待ち行列・外部を含む 4 種類の要素と、`Container_Boundary`'
   - name: Dynamic
     description: '`C4Dynamic`。関係のラベルの前に記載の順の番号「{番号}: 」を持ち、`RelIndex` の第 1 引数を番号にしない'
-    notes:
-      定義: モックの `DYNAMIC`・`DYNAMIC_DATA`
   - name: Deployment
     description: '`C4Deployment`。3 レイヤーの入れ子の配置先のノードを実線のグループで描き、`Node_L` を `Node_R` の左に配置する'
-    notes:
-      定義: モックの `DEPLOYMENT`・`DEPLOYMENT_DATA`
   - name: DeploymentCollapsed
     description: 配置先のノード「東京のリージョン」を閉じた。名前の行の下に「要素 2 件」の行を持つ 1 つのノードになる
     args:
       - name: collapsed
         value: '["region"]'
-    notes:
-      定義: モックの `DEPLOYMENT`・`DEPLOYMENT_DATA`
   - name: DynamicPlaying
-    description: '`C4Dynamic` の 2 本目の関係を再生している。その線と「注文の画面」「注文の API」のほかが薄く、3 本目の逆向きの線も薄く、2 本目の線だけにデータの印を流す'
+    description: '2 本目の関係を再生している。その線と両端の要素のほかが薄く、データの印は 2 本目のみに流れる'
     args:
       - name: collapsed
         value: '["store"]'
@@ -57,10 +45,8 @@ states:
         value: '{"nodes": ["web", "api"], "wires": ["r2"]}'
       - name: packets
         value: '[{"wire": "r2", "direction": "forward"}]'
-    notes:
-      定義: モックの `DYNAMIC`・`DYNAMIC_DATA`（`docs/mock/refs/677/assets/c4-dynamic-play.js`）
   - name: DynamicPlayingBoundary
-    description: '`C4Dynamic` の 4 本目の関係を再生している。先の「注文のデータベース」は閉じた境界「注文の保存」の中にあるため、境界を強調する。閉じた境界へまとめた線はラベルを描かないため、関係のラベル「4: 注文を保存する [SQL]」を線の中ほどに出す'
+    description: '閉じた境界の中の要素への関係を再生している。境界を強調し、関係のラベルを線の中ほどに出す。モックの `DYNAMIC`・`DYNAMIC_DATA`'
     args:
       - name: collapsed
         value: '["store"]'
@@ -68,8 +54,6 @@ states:
         value: '{"nodes": ["api", "store"], "wires": ["r4"]}'
       - name: packets
         value: '[{"wire": "r4", "direction": "forward"}]'
-    notes:
-      定義: モックの `DYNAMIC`・`DYNAMIC_DATA`
   - name: DynamicPlayingBiRel
     description: '`C4Dynamic` の 5 本目の `BiRel` を再生している。データの印を線の両方へ流し、ラベル「5: 結果を確かめる」が見える'
     args:
@@ -79,20 +63,12 @@ states:
         value: '{"nodes": ["web", "customer"], "wires": ["r5"]}'
       - name: packets
         value: '[{"wire": "r5", "direction": "both"}]'
-    notes:
-      定義: モックの `DYNAMIC`・`DYNAMIC_DATA`
   - name: LineBreaks
-    description: '`C4Container` の要素の名前・説明・技術、関係のラベルと技術、境界のタイトルに改行を持つ。名前と説明はどちらも 2 行、関係のラベルは 3 行で、要素は全ての行が入る高さになる。種類の行は、技術の改行の位置を空白にした 1 行で出す'
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map の構成図の部品で描く図の文字を改行する）の `C4Container`
+    description: '要素・関係・境界の改行。名前と説明は 2 行、ラベルは 3 行で、種類の行のみ 1 行で出す'
   - name: DeploymentLineBreaks
     description: '`C4Deployment` の配置先の名前と技術に改行を持つ。タイトルが 3 行（技術の名前を囲む括弧を含む）で、その下に中の要素が重ならずに並ぶ'
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map の構成図の部品で描く図の文字を改行する）の `C4Deployment`
   - name: WireLabelsClear
     description: 要素 4 つと関係 5 本の `C4Context` で、関係が日本語 10〜20 文字のラベルを持つ。全てのラベルが、要素にもほかのラベルにも重ならずに見える
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map の線のラベルをノードとほかのラベルに重ねない）の `C4Context`
   - name: DynamicPlayingUnplacedLabel
     description: '`C4Dynamic` で、置き場所が無くラベルを描かない関係を再生している。その関係のラベルが線の中ほどに見え、重なる薄くしたラベルが隠れる'
     args:
@@ -100,19 +76,17 @@ states:
         value: '{"nodes": ["web", "api"], "wires": ["r1"]}'
       - name: packets
         value: '[{"wire": "r1", "direction": "forward"}]'
-    notes:
-      定義: ストーリーの中で記載する Mermaid と補足。`C4Dynamic` の要素「注文の画面」（`web`）と「注文の API」（`api`）を、補足の `layout` の座標で 16px の間隔に固定し、1 本目の関係に日本語 20 文字のラベルを付ける
-lead: map の `C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment` を、要素を種類の行・名前・説明を持つノード、境界を破線のグループ、配置先のノードを実線のグループにして構成図の部品の上に描き、外部の要素を灰色の面と種類の行で描き分ける。
+lead: map の C4 の 5 種類の図を、種類・名前・説明を持つ要素のノードと、境界のグループにして描く。外部の要素は灰色の面で分ける
 args:
   - name: layout
     type: object
     required: true
-    description: '自動配置の結果（`MapLayout`）。要素はノード、境界と配置先のノードはグループ。関係のラベルは「{ラベル} [{技術}]」で、`C4Dynamic` は前に「{番号}: 」を付ける'
+    description: '自動配置の結果（`MapLayout`）。要素はノード、境界と配置先のノードはグループ'
   - name: layout.nodes[].c4Kind
     type: enum
     required: true
     choices: person・system・system_db・system_queue・container・container_db・container_queue・component・component_db・component_queue
-    description: 要素の種類。`person` は人のアイコン、`*_db` はデータベースのアイコン、`*_queue` は角の丸い横長の形状。種類の行は `[Person]`・`[Software System]`・`[Container]`・`[Component]`
+    description: 要素の種類。`person` は人のアイコン、`*_db` はデータベースのアイコン、`*_queue` は角の丸い横長の形状
   - name: layout.nodes[].technology
     type: string
     required: false
@@ -122,7 +96,7 @@ args:
     type: boolean
     required: false
     default: 'false'
-    description: '`_Ext` の要素。灰色の面で描き、種類の行を `[External Person]`・`[External Container: {技術}]` のように `External` を付ける'
+    description: '`_Ext` の要素'
   - name: layout.nodes[].description
     type: string
     required: false
@@ -132,7 +106,7 @@ args:
     type: enum
     required: true
     choices: enterprise・system・container・boundary・deployment
-    description: 境界の種類。`deployment`（`Deployment_Node`・`Node`・`Node_L`・`Node_R`）は実線、ほかは破線の枠で描き、タイトルの後ろに `enterprise` は `［Enterprise］`、`system` は `［Software System］`、`container` は `［Container］`、`deployment` は種類の引数を「［{種類}］」で付ける（種類の引数が無ければ付けない）。`boundary` は種類を付けない
+    description: 境界の種類
   - name: collapsed
     type: array
     required: false
@@ -152,7 +126,7 @@ args:
     type: object
     required: false
     default: なし（薄くしない）
-    description: 案内・再生・線のホバーで強調する要素と関係。構成図の部品と同じ。C4Dynamic の関係の再生では、再生している関係の線と両端の要素（閉じた境界の中の要素はその境界）を強調し、同じ 2 つの要素の間のほかの線も薄くする。その関係のラベルを、置き場所が無いか、閉じた境界へまとめた線のために描いていない場合は、再生している間のみ線の中ほどに出し、重なる薄くしたラベルを隠す
+    description: 案内・再生・線のホバーで強調する要素と関係。構成図の部品と同じ
   - name: packets
     type: array
     required: false
@@ -162,12 +136,12 @@ args:
     type: boolean
     required: false
     default: 'true'
-    description: '`false` のとき、要素・境界の説明のマーカーを配置せず、関係の押せる帯に `aria-describedby` を付けない（置き場所が無いラベルのツールチップを除く。要素の説明の引数は描く）'
+    description: '`false` のとき、要素・境界の説明のマーカーを配置せず、関係の帯に説明を付けない'
   - name: terms
     type: object
     required: false
     default: なし（下線を付けない）
-    description: 用語から、部品『Markdownの値』で描いた意味の HTML への対応（`data-map-terms`）。要素の名前・説明の中の用語を `span.mdmark-term` にする（境界のタイトルは押せる要素のため付けない）
+    description: 用語から、部品『Markdownの値』で描いた意味の HTML への対応（`data-map-terms`）
 events:
   - name: 開閉する・中へ入る
     when: 境界の山形・タイトルのボタンを押す
@@ -207,8 +181,30 @@ tags:
   - name: topic:c4
   - name: topic:図
 notes:
-  再利用と新規作成の判定: |-
-    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
-    | --- | --- | --- | --- |
-    | 状態 WireLabelsClear | 関係のラベル・重なり | 部品設計『mapの構成図』の同じ名前の状態・状態 LineBreaks | 役割が似るが、種類の行と説明を持つ要素の間の配置は C4 の図のみが持つため、別に新規作成する |
-    | 状態 DynamicPlayingUnplacedLabel | 再生・ラベル・線の中ほど | 状態 DynamicPlayingBiRel・DynamicPlayingBoundary | 役割が似るが、置き場所が無いラベルを再生中のみ出す状態が無いため、別に新規作成する |
+  引数の詳細: |-
+    - `layout`: 関係のラベルは「{ラベル} [{技術}]」で、`C4Dynamic` は前に「{番号}: 」を付ける
+    - `layout.nodes[].c4Kind`: 種類の行は `[Person]`・`[Software System]`・`[Container]`・`[Component]`
+    - `layout.nodes[].external`: 灰色の面で描き、種類の行を `[External Person]`・`[External Container: {技術}]` のように `External` を付ける
+    - `layout.groups[].c4Boundary`: `deployment`（`Deployment_Node`・`Node`・`Node_L`・`Node_R`）は実線、ほかは破線の枠で描き、
+      タイトルの後ろに `enterprise` は `［Enterprise］`、`system` は `［Software System］`、`container` は `［Container］`、
+      `deployment` は種類の引数を「［{種類}］」で付ける（種類の引数が無ければ付けない）。`boundary` は種類を付けない
+    - `focus`: C4Dynamic の関係の再生では、再生している関係の線と両端の要素（閉じた境界の中の要素はその境界）を強調し、同じ 2 つの要素の間のほかの線も薄くする。その関係のラベルを、置き場所が無いか、
+      閉じた境界へまとめた線のために描いていない場合は、再生している間のみ線の中ほどに出し、重なる薄くしたラベルを隠す
+  引数の詳細（2）: |-
+    - `hints`: `false` のとき、要素・境界の説明のマーカーを配置せず、関係の押せる帯に `aria-describedby` を付けない（置き場所が無いラベルのツールチップを除く。要素の説明の引数は描く）
+    - `terms`: 要素の名前・説明の中の用語を `span.mdmark-term` にする（境界のタイトルは押せる要素のため付けない）
+  状態の補足: |-
+    - `Default`: モックの `C4`・`C4_DATA`（`docs/mock/refs/596/assets/samples.js`）
+    - `Container`: モックの `CONTAINER`・`CONTAINER_DATA`（`docs/mock/refs/660/assets/samples.js`）
+    - `Component`: モックの `COMPONENT`・`COMPONENT_DATA`
+    - `Dynamic`: モックの `DYNAMIC`・`DYNAMIC_DATA`
+    - `Deployment`: モックの `DEPLOYMENT`・`DEPLOYMENT_DATA`
+    - `DeploymentCollapsed`: モックの `DEPLOYMENT`・`DEPLOYMENT_DATA`
+    - `DynamicPlaying`: モックの `DYNAMIC`・`DYNAMIC_DATA`（`docs/mock/refs/677/assets/c4-dynamic-play.js`）
+    - `DynamicPlayingBiRel`: モックの `DYNAMIC`・`DYNAMIC_DATA`
+    - `LineBreaks`: インターフェース定義『文書を描く』の正常系（map の構成図の部品で描く図の文字を改行する）の `C4Container`
+    - `DeploymentLineBreaks`: インターフェース定義『文書を描く』の正常系（map の構成図の部品で描く図の文字を改行する）の `C4Deployment`
+    - `WireLabelsClear`: インターフェース定義『文書を描く』の正常系（map の線のラベルをノードとほかのラベルに重ねない）の `C4Context`
+  状態の補足（2）: |-
+    - `DynamicPlayingUnplacedLabel`: ストーリーの中で記載する Mermaid と補足。`C4Dynamic` の要素「注文の画面」（`web`）と「注文の API」（`api`）を、
+      補足の `layout` の座標で 16px の間隔に固定し、1 本目の関係に日本語 20 文字のラベルを付ける

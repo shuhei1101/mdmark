@@ -571,6 +571,7 @@ const foldOf = ({
     : undefined;
 };
 
+// まず表のメニューのボタンの場所を取らずに計算し、はみ出す場合のみ、場所を取った幅で 1 回計算し直す。場所の有無と幅は、同じ書き込みの工程で書き込む
 /** 列の中身の幅を測って列の幅を決め、見出しのセルと表の CSS 変数に入れる */
 export const attachAutoColumnWidths = function* ({
   table,
@@ -638,6 +639,7 @@ export const attachAutoColumnWidths = function* ({
       return;
     }
     yield "read";
+    // スクロールバーが無いものとして幅を決めてから、出る場合のみ、その幅を引いて決め直す。前の結果に依存させず、境目の幅で 2 つの幅を往復させない
     scrollbar = fillScrollbarWidth(scroller);
     fillHeights = {
       scroller: scroller.offsetHeight,

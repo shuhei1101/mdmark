@@ -3,13 +3,19 @@ visibility: internal
 title: "設定と索引を点検する"
 entry:
   kind: operation
-  value: '`mdmark check [--config {設定ファイル}] [--base {git の ref} | --text {Markdown} | --file {ファイル} --key {YAML のキー}]`（CLI。`npx github:shuhei1101/mdmark#v{バージョン} check` で呼ぶ）'
+  value: |-
+    次の値（CLI。`npx github:shuhei1101/mdmark#v{バージョン} check` で呼ぶ）
+
+    ```text
+    mdmark check [--config {設定ファイル}] [--base {git の ref} | --text {Markdown} | --file {ファイル} --key {YAML のキー}]
+    ```
 flows:
   - name: 正常系
     summary: ずれの無いフォルダで 0 件を返却する
     setup:
       - name: ずれの無いフォルダ
-        description: '`mdmark init` の雛形に拡張子が `.mark.md` の文書 2 つを追加し、索引に 2 つとも記載し、`build.include` が 2 つに該当するフォルダ'
+        description: '`mdmark init` の雛形に、`.mark.md` の文書 2 つを加えたフォルダ'
+        notes: 索引と `build.include` は、どちらも 2 つを含む
       - name: Mock
         description: 差し替える依存は無い（CLI をそのフォルダで子プロセスとして実行する）
     flow: |-
@@ -139,7 +145,8 @@ flows:
     summary: 文書の本文の知らないマーカーを、文書と行を指す `unknown_mark` の行にして終了コード 1 で終わる
     setup:
       - name: 知らないマーカーを持つフォルダ
-        description: 正常系のフォルダの文書 `a.mark.md` の 3 行目に `<!-- tabz -->` を記載し、同じ文書の `markdown` のコードブロックの中にも `<!-- tabz -->` を記載したフォルダ
+        description: 正常系の文書の本文とコードブロックの中に、知らないマーカー `tabz` を記載したもの
+        notes: 本文は `a.mark.md` の 3 行目
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -170,7 +177,8 @@ flows:
     summary: 文書の今の書き方のマーカーを、文書と行を指す `legacy_mark` の行にして終了コード 1 で終わる
     setup:
       - name: 今の書き方のマーカーを持つフォルダ
-        description: 'シナリオ『設定と索引を点検する』の「正常シナリオ（今の書き方のマーカーがある）」と同じ。`a.mark.md` の 3 行目に `<!-- table: data filter=名前 -->`、`b.mark.md` の 1 行目に `<!-- section: closed -->`、5 行目に拡張の `<!-- greet: 太郎 -->` を記載する'
+        description: '『設定と索引を点検する』の、今の書き方のマーカーがある正常シナリオと同じフォルダ'
+        notes: 2 つの文書に、表・セクションと拡張 `greet` の以前の書き方の引数を持つ
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -191,7 +199,9 @@ flows:
       <!-- /map -->
     expected:
       - 終了コードが 1
-      - '`a.mark.md:3: legacy_mark:`・`b.mark.md:1: legacy_mark:`・`b.mark.md:5: legacy_mark:` で始まる行が 1 つずつあり、どれも `mdmark upgrade` を含む'
+      - |-
+        `a.mark.md:3: legacy_mark:`・`b.mark.md:1: legacy_mark:`・`b.mark.md:5: legacy_mark:` で始まる行が 1 つずつあり、
+        どれも `mdmark upgrade` を含む
       - '`b.mark.md:5:` の行が、拡張のマーカーを描くときに描かないことを含み、`a.mark.md:3:`・`b.mark.md:1:` の行が、描くときに引数を適用しないことを含む'
       - 最後の行が `ずれ 3 件`
       - 設定・索引・文書が変わっていない
@@ -205,7 +215,8 @@ flows:
     summary: 文書の廃止した `flow`・`sequence`・`er` の範囲を、文書と行を指す `retired_diagram` の行にして終了コード 1 で終わる
     setup:
       - name: 廃止した図の範囲を持つフォルダ
-        description: 'シナリオ『設定と索引を点検する』の「正常シナリオ（座標で記載した図がある）」と同じ。`a.mark.md` の 3 行目に `<!-- flow -->`、`a.mark.md` の 20 行目に `<!-- er -->`、`b.mark.md` の 5 行目に `<!-- sequence -->` の範囲を記載し、どれも廃止の前のバージョンで描けた部品の定義を持つ'
+        description: '『設定と索引を点検する』の、座標で記載した図がある正常シナリオと同じフォルダ'
+        notes: 2 つの文書に、`flow`・`er`・`sequence` の範囲と以前の定義を持つ
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |-
@@ -226,7 +237,9 @@ flows:
       <!-- /map -->
     expected:
       - 終了コードが 1
-      - '`a.mark.md:3: retired_diagram:`・`a.mark.md:20: retired_diagram:`・`b.mark.md:5: retired_diagram:` で始まる行が 1 つずつあり、どれも map の範囲で記載することと `mdmark upgrade` を含む'
+      - |-
+        `a.mark.md:3: retired_diagram:`・`a.mark.md:20: retired_diagram:`・`b.mark.md:5: retired_diagram:` で始まる行が 1 つずつあり、
+        どれも map の範囲で記載することと `mdmark upgrade` を含む
       - '`diagram_invalid` の行が無い（範囲の中の定義は点検しない）'
       - 最後の行が `ずれ 3 件`
       - 設定・索引・文書が変わっていない
@@ -240,7 +253,8 @@ flows:
     summary: 文書のマーカーの知らないキー・型の誤り・削除した機能の列の設定・map の印の廃止したキーを、文書と行を指す行にして終了コード 1 で終わる
     setup:
       - name: マーカーの設定のずれを持つフォルダ
-        description: 'シナリオ『設定と索引を点検する』の「正常シナリオ（マーカーの設定にずれがある）」と同じ。`a.mark.md` の 1 行目に `<!-- code: {"title": "app.ts", "color": "red"} -->`、5 行目に `<!-- section: {"open": "no"} -->`、9 行目に `<!-- table: {"features": {"total": {"enabled": false}}, "columns": {"数量": {"total": [{"calc": "sum"}]}}} -->`、17 行目から `<!-- map: {"title": "全体の構成", "play": "autoplay", "interval": 3} -->` 〜 `<!-- /map -->` の範囲（`flowchart LR` の mermaid のブロックだけを持つ）を記載する'
+        description: '『設定と索引を点検する』の、マーカーの設定にずれがある正常シナリオと同じフォルダ'
+        notes: 知らない引数・型の誤り・オフの機能の列・シーケンス図でない範囲の再生の指定
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -258,7 +272,10 @@ flows:
       <!-- /map -->
     expected:
       - 終了コードが 1
-      - '`a.mark.md:1: unknown_mark_arg:` で始まり `color` を含む行、`a.mark.md:5: mark_option_invalid:` で始まり `open` を含む行、`a.mark.md:9: mark_option_unapplied:` で始まり `columns.数量.total` を含む行、`a.mark.md:17: map_retired_key:` で始まり `play`・`interval` と `mdmark upgrade` を含む行が 1 つずつある'
+      - |-
+        `a.mark.md:1: unknown_mark_arg:` で始まり `color` を含む行、`a.mark.md:5: mark_option_invalid:` で始まり `open` を含む行、
+        `a.mark.md:9: mark_option_unapplied:` で始まり `columns.数量.total` を含む行、
+        `a.mark.md:17: map_retired_key:` で始まり `play`・`interval` と `mdmark upgrade` を含む行が 1 つずつある
       - 最後の行が `ずれ 4 件`
     test: test_normal_when_mark_options_drift
     refs:
@@ -270,7 +287,8 @@ flows:
     summary: 拡張が登録したマーカーと `check.ignore` に記載した名前のマーカーは、ずれにしない
     setup:
       - name: 拡張と除外する名前を記載したフォルダ
-        description: '`mdmark init` の雛形の拡張 `extensions/example.js`（`directive` が `greet`）を設定の `extensions` に記載し、設定の `check.ignore` に `prettier-ignore` を記載したフォルダ。文書 `a.mark.md` に `<!-- greet: {"name": "太郎"} -->` と `<!-- prettier-ignore -->` を記載する'
+        description: '拡張 `greet` と、`check.ignore` の `prettier-ignore` を設定に記載したフォルダ'
+        notes: '`a.mark.md` は、その 2 つのマーカーを持つ'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -298,7 +316,8 @@ flows:
     summary: 読み込めない拡張を `schema` のずれにし、その拡張のマーカーを知らないマーカーとして出す
     setup:
       - name: 読み込めない拡張を記載したフォルダ
-        description: 設定の `extensions` に、読み込みの時点で `HTMLElement` を継いだ custom element を定義するモジュール `extensions/broken.js`（既定の書き出しの `directive` は `broken`）を記載し、文書 `a.mark.md` の 3 行目に `<!-- broken -->` を記載したフォルダ
+        description: 読み込みの時点で `HTMLElement` を使用する拡張 `broken` を、設定に記載したフォルダ
+        notes: '`a.mark.md` の 3 行目に、そのマーカーを持つ'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -327,7 +346,8 @@ flows:
     summary: --base との merge-base から片方だけが変わった change_together の組を出し、終了コード 1 で終わる
     setup:
       - name: 組で修正する文書を持つ git のフォルダ
-        description: 正常系のフォルダで、索引の文書 `a`（`a.mark.md`）と `b`（`b.mark.md`）が互いを `change_together` で記載し、全てをコミットした git のリポジトリ。コミットにタグ `base` を付ける
+        description: 索引の `a` と `b` が互いを `change_together` で指し、全てコミットした git のリポジトリ
+        notes: コミットにタグ `base` を付ける
       - name: 片方だけの変更
         description: タグの後に `a.mark.md` の本文だけを書き換えてコミットする
         notes: merge-base からの比較で、コミット済みの変更も数えることを発生させる
@@ -391,7 +411,8 @@ flows:
     summary: エイリアスの行とレコードのずれを出し、終了コード 1 で終わる
     setup:
       - name: エイリアスにずれを持つフォルダ
-        description: '正常系のフォルダの設定に `aliases` の 3 行を加えたフォルダ。1 行目は `alias_type: term`・`paths: aliases/terms.yaml` で、`id`・`name` を持ち `description` が空のレコードを持つ YAML を配置する。2 行目は `alias_type: env`・`paths: aliases/servers.yaml` で、`id`・`name`・`url` を持つレコードを持つ YAML を配置する。3 行目は `alias_type: term`・`paths: missing/*.yaml` で、該当するファイルが無い'
+        description: '`description` が空の用語・正しい環境・該当するファイルの無い行の、3 行の `aliases`'
+        notes: 正常系のフォルダの設定に加える
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -444,7 +465,9 @@ flows:
       <!-- /map -->
     expected:
       - 知らない名前のフォルダで、終了コードが 1
-      - '`mdmark.config.yaml:colorTheme: unknown_color_theme:` で始まる行が 1 つだけあり、内容に `sepia` と `dev-swiss`・`theme-paper`・`theme-slate`・`theme-contrast` を含む'
+      - |-
+        `mdmark.config.yaml:colorTheme: unknown_color_theme:` で始まる行が 1 つだけあり、
+        内容に `sepia` と `dev-swiss`・`theme-paper`・`theme-slate`・`theme-contrast` を含む
       - 最後の行が `ずれ 1 件`
       - 選べる名前のフォルダでは、終了コードが 0 で `unknown_color_theme` の行が無い
       - 設定・索引・文書が変わっていない
@@ -485,7 +508,8 @@ flows:
     summary: 文書からの相対パスにもアセットのルートにも無い画像・動画・音声・添付のファイルを `missing_file` のずれにする
     setup:
       - name: 見つからないファイルを持つフォルダ
-        description: '`assets.root` が `assets` の設定と、`build.include` が該当する `docs/guide.mark.md`。`guide.mark.md` は、無い `images/missing.png`（3 行目）・`media/missing.mp4`（5 行目）・`media/missing.mp3`（7 行目）、リンクだけの段落 `[仕様書](files/missing.pdf)`（9 行目）、`assets/images/logo.png` にだけある `images/logo.png`、`https://example.com/a.png` を持つ'
+        description: '無い画像・動画・音声・PDF と、`assets/` にある画像、外部の画像を指す文書のフォルダ'
+        notes: '`assets.root` は `assets`。無いファイルは、`guide.mark.md` の 3・5・7・9 行目'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -503,7 +527,10 @@ flows:
       <!-- /map -->
     expected:
       - 終了コードが 1
-      - '`docs/guide.mark.md:3: missing_file:`・`docs/guide.mark.md:5: missing_file:`・`docs/guide.mark.md:7: missing_file:`・`docs/guide.mark.md:9: missing_file:` で始まる行があり、内容にそれぞれ `images/missing.png`・`media/missing.mp4`・`media/missing.mp3`・`files/missing.pdf` を含む'
+      - |-
+        `docs/guide.mark.md:3: missing_file:`・`docs/guide.mark.md:5: missing_file:`・`docs/guide.mark.md:7: missing_file:`・
+        `docs/guide.mark.md:9: missing_file:` で始まる行があり、
+        内容にそれぞれ `images/missing.png`・`media/missing.mp4`・`media/missing.mp3`・`files/missing.pdf` を含む
       - '`images/logo.png` と `https://example.com/a.png` を指す行が無い'
       - 最後の行が `ずれ 4 件`
       - 設定・文書が変わらず、書き出しのファイルが無い
@@ -517,7 +544,8 @@ flows:
     summary: 文書の図の部品の定義を読み込み、定義の誤りをずれにする
     setup:
       - name: 図の定義にずれを持つフォルダ
-        description: '`build.include` が該当する `docs/a.mark.md` と `docs/b.mark.md`。`a.mark.md` は 20 行目の `<!-- chart -->` の範囲に横の目盛り 4 つ・点 3 つの系列を持つグラフの定義を持つ。`b.mark.md` はずれの無いグラフの定義を持つ'
+        description: '横の目盛りと点の数が合わないグラフの文書と、ずれの無いグラフの文書のフォルダ'
+        notes: ずれは `a.mark.md` の 20 行目の範囲で、目盛り 4 つに対して点が 3 つ
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |-
@@ -551,7 +579,8 @@ flows:
     summary: include のマーカーが指すファイル・見出し・行の範囲が無いものを `include_target_missing` のずれにする
     setup:
       - name: 取り込み先の無いマーカーを持つフォルダ
-        description: '`build.include` が該当する `docs/a.mark.md` と `docs/b.mark.md` と、5 行の `src/app.ts`、`## 実行` と `## 片付け {#cleanup}` を持つ `docs/共通/手順.md`。`a.mark.md` は 3 行目に `<!-- include: {"path": "missing.md"} -->`、5 行目に `<!-- include: {"path": "共通/手順.md", "heading": "実行"} -->`、7 行目に見出しの名前を指す `<!-- include: {"path": "共通/手順.md", "heading": "cleanup"} -->` を持つ。`b.mark.md` は 2 行目に `<!-- include: {"path": "共通/手順.md", "heading": "無い見出し"} -->`、4 行目に `<!-- include: {"path": "../src/app.ts", "lines": {"from": 8, "to": 10}} -->` を持つ'
+        description: '無いファイル・無い見出し・範囲外の行を指す取り込みと、正しい取り込みを持つフォルダ'
+        notes: 正しいものは、見出しの文字と、見出しの名前 `cleanup` を指す 2 つ
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -569,7 +598,9 @@ flows:
       <!-- /map -->
     expected:
       - 終了コードが 1
-      - '`docs/a.mark.md:3: include_target_missing:`・`docs/b.mark.md:2: include_target_missing:`・`docs/b.mark.md:4: include_target_missing:` で始まる行があり、内容にそれぞれ `missing.md`、`無い見出し`、`L8-L10` と `5 行` と、修正方法を含む'
+      - |-
+        `docs/a.mark.md:3: include_target_missing:`・`docs/b.mark.md:2: include_target_missing:`・
+        `docs/b.mark.md:4: include_target_missing:` で始まる行があり、内容にそれぞれ `missing.md`、`無い見出し`、`L8-L10` と `5 行` と、修正方法を含む
       - '`docs/a.mark.md:5` と `docs/a.mark.md:7` を指す行が無い'
       - 最後の行が `ずれ 3 件`
       - 設定・索引・文書が変わらない
@@ -580,10 +611,11 @@ flows:
         type: references
         when: フロー「正常系（取り込み先が無い）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（取り込み先が無い）」の手順と期待値に一致するかを確認する。
   - name: 正常系（取り込みが循環する・フォルダの外を指す）
-    summary: 循環する取り込みを `include_circular`、設定ファイルのフォルダの外を指す取り込みを `include_target_missing` のずれにする
+    summary: 循環する取り込みと、設定ファイルのフォルダの外を指す取り込みを、ずれにする
     setup:
       - name: 循環とフォルダの外を指すマーカーを持つフォルダ
-        description: '`build.include` が該当する `docs/a.mark.md`（3 行目に `<!-- include: {"path": "b.mark.md"} -->`、5 行目に `<!-- include: {"path": "../../outside.md"} -->`）と、`build.include` に該当しない `docs/b.mark.md`（2 行目に `<!-- include: {"path": "a.mark.md"} -->`）。`outside.md` は設定ファイルのフォルダの 1 つ上にある'
+        description: '互いを取り込む文書と、設定ファイルのフォルダの外を指す取り込みを持つフォルダ'
+        notes: 循環の相手の `b.mark.md` は、`build.include` に該当しない
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -644,7 +676,8 @@ flows:
       - name: 作業のフォルダ
         description: 正常系（文字列の記法を点検する）と同じ
       - name: 記載の警告を持つ文字列
-        description: '1 行目に廃止した `<!-- flow -->` の範囲、20 行目に `<!-- tabz -->`、22 行目に `<!-- code: {"highlight": [9]} -->` とその直後の 3 行のコードブロックを持つ Markdown'
+        description: '廃止した `flow` の範囲・知らないマーカー・範囲外の強調を持つ Markdown'
+        notes: 順に、1 行目・20 行目・22 行目
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -672,7 +705,8 @@ flows:
       - name: 作業のフォルダ
         description: 正常系（文字列の記法を点検する）と同じ
       - name: Markdown をキーに持つ YAML のファイル
-        description: '`items[0].body` が 5 行目の `|` で始まるブロックスカラーで、値の 3 行目（ファイルの 8 行目）に `<!-- tabz -->` を持ち、`items[1].body` に正しい Markdown を持つ `records.yaml`'
+        description: 'ブロックスカラーの値に知らないマーカーを持つ項目と、正しい項目の `records.yaml`'
+        notes: マーカーは、値の 3 行目（ファイルの 8 行目）
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -788,8 +822,8 @@ flows:
       - name: 作業のフォルダ
         description: 正常系（文字列の記法を点検する）と同じ
       - name: 知らない引数を持つ文字列
-        description: '1 行目に `<!-- table: {"kind": "data", "features": {"unknown": {}}, "widht": {"説明": {}}} -->` と 2 列の表と `<!-- /table -->`、8 行目に `<!-- tabs: {"grop": "os"} -->` と `### macOS`・`### Windows` と `<!-- /tabs -->` を持つ Markdown'
-        notes: 同じ文字列を `render` で描いたときに、記載の警告は出ない
+        description: '知らない機能・知らない引数・綴りを誤った引数を、表とタブのマーカーに持つ Markdown'
+        notes: 同じ文字列を `render` で描いたときは、記載の警告が出ない
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -807,7 +841,9 @@ flows:
       <!-- /map -->
     expected:
       - 終了コードが 1
-      - '`-:1: unknown_mark_arg:` で始まる行が 2 つ（`features.unknown` と使用できる機能、`widht` と使用できるキーを含む）、`-:8: unknown_mark_arg:` で始まり `grop` を含む行が 1 つある'
+      - |-
+        `-:1: unknown_mark_arg:` で始まる行が 2 つ（`features.unknown` と使用できる機能、`widht` と使用できるキーを含む）、
+        `-:8: unknown_mark_arg:` で始まり `grop` を含む行が 1 つある
       - '`syntax_warning` の行が無い'
       - 最後の行が `ずれ 3 件`
     test: test_normal_when_text_unknown_mark_args
@@ -822,7 +858,8 @@ flows:
       - name: 作業のフォルダ
         description: 正常系（文字列の記法を点検する）と同じ
       - name: 今の書き方のマーカーを持つ文字列
-        description: '1 行目に `<!-- table: data +total total=数量:sum -->` と 2 列の表と `<!-- /table -->`、7 行目に `<!-- details: 補足 open -->` と段落と `<!-- /details -->` を持つ Markdown'
+        description: '以前の書き方の引数を持つ、表と details のマーカーの Markdown'
+        notes: 1 行目と 7 行目
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -854,7 +891,8 @@ flows:
       - name: 作業のフォルダ
         description: 正常系（文字列の記法を点検する）と同じ
       - name: 読み取れない引数を持つ文字列
-        description: '1 行目に `<!-- code: {"title": "app.ts",} -->` と 3 行のコードブロック、7 行目に `<!-- details: {"title": "a --\u003e b"} -->` と段落と `<!-- /details -->`、11 行目に `<!-- details: {"title": "a --> b"} -->` と段落と `<!-- /details -->` を持つ Markdown'
+        description: '余分なカンマ・`-->` を含む値と、エスケープした正しい値の引数を持つ Markdown'
+        notes: 1 行目が `code`、7 行目と 11 行目が `details`
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -886,10 +924,11 @@ flows:
         type: references
         when: フロー「正常系（文字列に JSON として読み取れない引数がある）」を変えるときに、シナリオ『文字列とYAMLのキーの記法を点検する』の「正常シナリオ（値に --> を記載した引数）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map の補足にずれがある）
-    summary: 文書の map の範囲の Mermaid と補足を読み込み、補足が指す無い ID・知らないキー・HTML コメントの中にそのまま記載した `--` を含む値を補足の行を、印の知らないキーを印の行を指すずれにする
+    summary: 補足とマーカーの、無い ID・知らないキー・値の中の `--` を、行を指すずれにする
     setup:
       - name: map の補足にずれを持つフォルダ
-        description: '`build.include` が該当する `docs/a.mark.md` だけを持ち、3 行目の `<!-- map -->` の範囲に、10 行目の 1 行の補足の `notes` のキー `ghost`（Mermaid に無いノード）・トップレベルの知らないキー `layuot`・`walkthroughs[0].text` の値 `a -- b` と、印の `{"title": "全体", "mdoe": 1}` を持つ範囲と、20 行目にずれの無い map の範囲（補足の `notes` の説明に、2 つ目の `-` を JSON の Unicode エスケープで記載した `--` を持つ）を持つフォルダ'
+        description: '補足とマーカーにずれを持つ map の範囲と、ずれの無い map の範囲の文書のフォルダ'
+        notes: 無いノードの説明・知らないキー 2 つ・値の中の `--`。後者は `--` をエスケープする
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |-
@@ -908,7 +947,10 @@ flows:
       <!-- /map -->
     expected:
       - 終了コードが 1
-      - '`docs/a.mark.md:10:` で始まる行が `map_unknown_ref`（内容に `notes.ghost` と、ID を Mermaid のノード・線の ID にする修正方法）・`map_unknown_key`（内容に `layuot` と使用できるキーの一覧）・`map_invalid_value`（内容に `walkthroughs[0].text` と、`--` をそのまま記載せずに 2 つ目の `-` を JSON の Unicode エスケープで記載する修正方法）で 1 つずつある'
+      - |-
+        `docs/a.mark.md:10:` で始まる行が `map_unknown_ref`（内容に `notes.ghost` と、
+        ID を Mermaid のノード・線の ID にする修正方法）・`map_unknown_key`（内容に `layuot` と使用できるキーの一覧）・
+        `map_invalid_value`（内容に `walkthroughs[0].text` と、`--` をそのまま記載せずに 2 つ目の `-` を JSON の Unicode エスケープで記載する修正方法）で 1 つずつある
       - '`docs/a.mark.md:3:` で始まる行が `map_unknown_key` の 1 つ（内容に印のキー `mdoe` と、使用できるキー `title`・`focus`・`collapse`）だけある'
       - '`docs/a.mark.md:20:` で始まる行が無い'
       - 最後の行が `ずれ 4 件`
@@ -920,10 +962,11 @@ flows:
         type: references
         when: フロー「正常系（map の補足にずれがある）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（map の補足にずれがある）」の手順と期待値に一致するかを確認する。
   - name: 正常系（ER 図・状態遷移図の map の補足にずれがある）
-    summary: '`erDiagram`・`stateDiagram-v2` の map の補足が指す無いテーブル・列・関連・状態・遷移の ID と、`groups` の誤りと、ID の衝突をずれにする'
+    summary: 'ER 図と状態遷移図の補足の、無い項目・分類の誤り・ID の衝突を、ずれにする'
     setup:
       - name: ER 図・状態遷移図の補足にずれを持つフォルダ
-        description: '`build.include` が該当する `docs/a.mark.md` だけを持ち、3 行目の `<!-- map -->` の範囲に、テーブル「注文」「明細」・関連 2 本の `erDiagram` と、10 行目の 1 行の補足（`notes` のキー `注文.幽霊`・`r3`、`groups` の分類 `記録` の `tables` に無いテーブル「支払い」、分類 `明細`）を持ち、20 行目の `<!-- map -->` の範囲に、状態「下書き」・遷移 1 本の `stateDiagram-v2` と、27 行目の 1 行の補足（`notes` のキー `t2`）を持つフォルダ'
+        description: 'ER 図と状態遷移図の補足が、無い列・関連・テーブル・遷移を指す文書のフォルダ'
+        notes: 分類の名前がテーブル名と重なる指定も持つ
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |-
@@ -942,7 +985,9 @@ flows:
       <!-- /map -->
     expected:
       - 終了コードが 1
-      - '`docs/a.mark.md:10:` で始まる行に、`map_unknown_ref` が 3 つ（内容に `notes.注文.幽霊`・`notes.r3`・`groups.記録.tables` の「支払い」）と、`map_invalid_value` が 1 つ（内容に、分類の ID `明細` がテーブル名と同じで、分類の ID を再付与する修正方法）ある'
+      - |-
+        `docs/a.mark.md:10:` で始まる行に、`map_unknown_ref` が 3 つ（内容に `notes.注文.幽霊`・`notes.r3`・`groups.記録.tables` の「支払い」）と、
+        `map_invalid_value` が 1 つ（内容に、分類の ID `明細` がテーブル名と同じで、分類の ID を再付与する修正方法）ある
       - '`docs/a.mark.md:27:` で始まる行に、`map_unknown_ref` が 1 つ（内容に `notes.t2` と、遷移の ID を記載順の `t{番号}` にする修正方法）ある'
       - 最後の行が `ずれ 5 件`
       - 設定・索引・文書が変わっていない
@@ -953,7 +998,8 @@ flows:
       - name: 作業のフォルダ
         description: 正常系（文字列の記法を点検する）と同じ
       - name: map の書き方を誤った文字列
-        description: 1 行目に `<!-- map -->`、2〜5 行目に 4 行目が `A -> B` の `flowchart` の mermaid のブロック、6〜9 行目にトップレベルの知らないキー `layuot` を持つ補足、10 行目に `<!-- /map -->` を持つ Markdown
+        description: 矢印の文法の誤りと、補足の知らないキー `layuot` を持つ map の範囲の Markdown
+        notes: 矢印は 4 行目の `A -> B`
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -981,10 +1027,11 @@ flows:
         type: references
         when: フロー「正常系（文字列の map の書き方の警告）」を変えるときに、シナリオ『文字列とYAMLのキーの記法を点検する』の「正常シナリオ（map の書き方の警告がある）」の手順と期待値に一致するかを確認する。
   - name: 正常系（map の設定にずれがある）
-    summary: 設定の `map` の Schema に合わない値と Lucide に無いアイコンの名前、文書の map の範囲の `map.kinds` に無いクラスと `map.lines` に無い線の名前をずれにする
+    summary: 設定の `map` の誤りと、文書が使用する設定に無い種類と線を、ずれにする
     setup:
       - name: map の設定と文書にずれを持つフォルダ
-        description: '設定の `map` に `node_fit: tall`・`kinds.store.shape: hexagon`・`kinds.store.icon: no-such-icon`・`kinds.store.color: bleu`・`kinds.api.color: blue`・`lines.async.color: pink`・`packets.fill: stripe`・`packets.palette: neon` を持ち、`build.include` が該当する `docs/a.mark.md` の 3 行目の `<!-- map -->` の範囲に、`:::queue` のノード（`map.kinds` に `queue` が無い）と、補足の `layout` の `line: back` の線（`map.lines` に `back` が無い）を持つフォルダ'
+        description: '`map` の設定の値の誤りと、設定に無い種類と線を使用する文書を持つフォルダ'
+        notes: 誤りは、幅・形・アイコン・色・データの印の塗りと色合い
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |-
@@ -1003,18 +1050,23 @@ flows:
       <!-- /map -->
     expected:
       - 終了コードが 1
-      - '`mdmark.config.yaml` を指す `schema` の行が `map.node_fit`・`map.kinds.store.shape`・`map.kinds.store.color`・`map.lines.async.color`・`map.packets.fill`・`map.packets.palette` で 1 つずつあり、内容に記載できる値の一覧がある'
+      - |-
+        `mdmark.config.yaml` を指す `schema` の行が `map.node_fit`・`map.kinds.store.shape`・`map.kinds.store.color`・
+        `map.lines.async.color`・`map.packets.fill`・`map.packets.palette` で 1 つずつあり、内容に記載できる値の一覧がある
       - '`mdmark.config.yaml` を指す `map_unknown_icon` の行が 1 つあり、内容に `no-such-icon` と Lucide のアイコンの名前にする修正方法がある'
-      - '`docs/a.mark.md` を指す `map_unknown_class`（内容に `queue` と、`map.kinds` に記載するかクラスを修正する修正方法）と `map_unknown_line`（内容に `back` と、`map.lines` に記載するか名前を修正する修正方法）の行が 1 つずつある'
+      - |-
+        `docs/a.mark.md` を指す `map_unknown_class`（内容に `queue` と、
+        `map.kinds` に記載するかクラスを修正する修正方法）と `map_unknown_line`（内容に `back` と、`map.lines` に記載するか名前を修正する修正方法）の行が 1 つずつある
       - 最後の行が `ずれ 9 件`
       - 設定・索引・文書が変わっていない
       - 正しい色の名前の `map.kinds.api.color` を指す行が無い
     test: test_normal_when_map_config_drift
   - name: 正常系（記法を含む純粋な .md がある）
-    summary: 拡張子が純粋な `.md` で mdmark の記法を含む文書を、最初の記法の行を指す `plain_md_with_marks` の行にして終了コード 1 で終わる
+    summary: 純粋な `.md` にある記法を、最初の行を指すずれにして、終了コード 1 で終わる
     setup:
       - name: 記法を含む純粋な .md を持つフォルダ
-        description: '正常系のフォルダの文書を、5 行目と 9 行目に `<!-- table: {"kind": "data"} -->` を記載した `a.md`、同じマーカーを記載した `b.mark.md`、GFM の表と `mermaid` のコードブロックと `<!-- prettier-ignore -->` だけを記載した `c.md` にし、設定の `check.ignore` に `prettier-ignore` を記載したフォルダ。索引に 3 つとも記載する'
+        description: '記法を含む純粋な `.md`・同じ記法の `.mark.md`・GFM のみの `.md` を持つフォルダ'
+        notes: '`c.md` は、`check.ignore` に記載した `prettier-ignore` のみを持つ。索引に 3 つとも記載する'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -1069,10 +1121,11 @@ flows:
       - 標準出力が `ずれ 0 件` の 1 行
     test: test_normal_when_extension_hint_disabled
   - name: 正常系（クラス図・アーキテクチャ図・C4 図の map の補足にずれがある）
-    summary: '`classDiagram`・`architecture-beta`・`C4Context` の map の補足が指す無いメンバー・線・要素の ID をずれにし、ずれの無い範囲はずれにしない'
+    summary: 'クラス図・アーキテクチャ図・C4 図の補足の、無い項目を指すキーをずれにする'
     setup:
       - name: 3 種類の補足にずれを持つフォルダ
-        description: '`build.include` が該当する `docs/a.mark.md` だけを持つフォルダ。`docs/a.mark.md` は 3 行目からクラス「図面」（メンバー `名前`）・「図形」・関係 1 本の `classDiagram` と、10 行目の 1 行の補足（`notes` のキー `図面.幽霊`）を持ち、20 行目から service `api`・`db` と線 1 本の `architecture-beta` と、27 行目の 1 行の補足（`notes` のキー `r2`）を持ち、35 行目から要素 `store`・`pay` と関係 1 本の `C4Context` と、42 行目の 1 行の補足（`layout` のキー `ghost`）を持ち、50 行目からクラス「紙」・「印刷」・関係 1 本の `classDiagram` と、57 行目の 1 行のずれの無い補足（`notes` のキー `紙`・`r1`）を持つ'
+        description: 'クラス図・アーキテクチャ図・C4 図の補足が、無い項目を指す文書のフォルダ'
+        notes: 順に、無いメンバー・無い線・無い要素。4 つ目に、ずれの無いクラス図を持つ
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |-
@@ -1107,7 +1160,8 @@ flows:
     summary: '`mindmap` の map の補足が指す無い項目と、同じ文字を持つ ID の無い項目を指すキーをずれにし、ずれの無い範囲はずれにしない'
     setup:
       - name: マインドマップの補足にずれを持つフォルダ
-        description: '`build.include` が該当する `docs/a.mark.md` だけを持つフォルダ。`docs/a.mark.md` は 2 行目に map のマーカー `<!-- map: {"arrange": "tree"} -->`、3 行目から根「企画」・枝「体制」「予算」・それぞれの子に ID を持たない項目「課題」を 1 つずつ持つ `mindmap` と、12 行目の 1 行の補足（`notes` のキー `幽霊` と `課題`、`enter: 体制` を持つ `walkthroughs` の手順 1 つ）を持ち、20 行目から根「旅行」・枝「行き先」「予算」を持つ `mindmap` と、26 行目の 1 行のずれの無い補足（`notes` のキー `行き先`）を持ち、30 行目に map のマーカー `<!-- map: {"arrange": "radial"} -->` を持つ flowchart の map の範囲を持つ'
+        description: '補足と配置の指定にずれを持つマインドマップと、`arrange` を持つ flowchart の文書のフォルダ'
+        notes: 無い項目・同じ名前の項目・`enter`・知らない `arrange`。ずれの無いマインドマップも持つ
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |-
@@ -1120,7 +1174,13 @@ flows:
         C-->>W: map のずれの 5 行・終了コード 1
     expected:
       - 終了コードが 1
-      - '`docs/a.mark.md:12:` で始まる行に、`map_unknown_ref` が 1 つ（内容に `notes.幽霊`）と、`map_ambiguous_ref` が 1 つ（内容に `notes.課題` と、その項目に ID を記載して ID で指す修正の方法）と、`map_invalid_value` が 1 つ（内容に `walkthroughs` の `enter` と手順から削除する修正の方法）ある。`docs/a.mark.md:2:` で始まる行に `map_invalid_value` が 1 つ（内容に `tree` と選べる値 `tidy`・`radial`）、`docs/a.mark.md:30:` で始まる行に `map_invalid_value` が 1 つ（内容に `arrange` はマインドマップだけに適用する旨とマーカーから削除する修正の方法）ある'
+      - |-
+        `docs/a.mark.md:12:` で始まる行に、`map_unknown_ref` が 1 つ（内容に `notes.幽霊`）と、
+        `map_ambiguous_ref` が 1 つ（内容に `notes.課題` と、その項目に ID を記載して ID で指す修正の方法）と、
+        `map_invalid_value` が 1 つ（内容に `walkthroughs` の `enter` と手順から削除する修正の方法）ある
+      - |-
+        `docs/a.mark.md:2:` で始まる行に `map_invalid_value` が 1 つ（内容に `tree` と選べる値 `tidy`・`radial`）、
+        `docs/a.mark.md:30:` で始まる行に `map_invalid_value` が 1 つ（内容に `arrange` はマインドマップだけに適用する旨とマーカーから削除する修正の方法）ある
       - ずれの無いマインドマップの範囲（20〜26 行目）を指す行が無い
       - 最後の行が `ずれ 5 件`
       - 設定・索引・文書が変わっていない
@@ -1131,10 +1191,11 @@ flows:
         type: references
         when: フロー「正常系（マインドマップの map の補足にずれがある）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（マインドマップの map の補足にずれがある）」の手順と期待値に一致するかを確認する。
   - name: 正常系（軸と格子の配置の図の map の補足にずれがある）
-    summary: ガントチャート・Git グラフ・ブロック図の補足が指す無い項目と、同じ名前の section・同じ文字の commit を指すキーをずれにし、ずれの無い範囲はずれにしない
+    summary: 軸と格子の図の補足の、無い項目と、重複した名前を指すキーをずれにする
     setup:
       - name: 軸と格子の配置の図の補足にずれを持つフォルダ
-        description: '`build.include` が該当する `docs/a.mark.md` だけを持つフォルダ。`docs/a.mark.md` は 3 行目から同じ名前「準備」の section 2 つを持つ `gantt` と 14 行目の 1 行の補足（`notes` のキー `幽霊`、`layout` の `準備: { collapsed: true }`）、20 行目から `id:` を持たず同じ `msg: "直す"` を持つ commit 2 つの `gitGraph` と 27 行目の 1 行の補足（`notes` のキー `直す`）、32 行目から `block-beta` と 38 行目の 1 行の補足（`layout` のキー `ghost`）、44 行目から `timeline` と 50 行目の 1 行のずれの無い補足（`notes` のキーが期間の文字）を持つ'
+        description: '軸と格子の配置の図の補足が、無い項目か、重複した名前を指す文書のフォルダ'
+        notes: ガントチャート・Git グラフ・ブロック図。ずれの無いタイムラインも持つ
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |-
@@ -1147,7 +1208,9 @@ flows:
         C-->>W: map のずれの 4 行・終了コード 1
     expected:
       - 終了コードが 1
-      - '`docs/a.mark.md:14:` で始まる行に、`map_unknown_ref` が 1 つ（内容に `notes.幽霊`）と、`map_ambiguous_ref` が 1 つ（内容に `layout.準備` と、section の名前を分ける修正の方法）ある'
+      - |-
+        `docs/a.mark.md:14:` で始まる行に、`map_unknown_ref` が 1 つ（内容に `notes.幽霊`）と、
+        `map_ambiguous_ref` が 1 つ（内容に `layout.準備` と、section の名前を分ける修正の方法）ある
       - '`docs/a.mark.md:27:` で始まる行に、`map_ambiguous_ref` が 1 つ（内容に `notes.直す` と、commit に `id:` を記載して ID で指す修正の方法）ある'
       - '`docs/a.mark.md:38:` で始まる行に、`map_unknown_ref` が 1 つ（内容に `layout.ghost`）ある'
       - ずれの無いタイムラインの範囲（44〜50 行目）を指す行が無く、最後の行が `ずれ 4 件`
@@ -1159,10 +1222,11 @@ flows:
         type: references
         when: フロー「正常系（軸と格子の配置の図の map の補足にずれがある）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（軸と格子の配置の図の map の補足にずれがある）」の手順と期待値に一致するかを確認する。
   - name: '正常系（map の flowchart のノードが id: のリンク先を持つ）'
-    summary: map の flowchart の `click` の `id:` のリンク先はずれにせず、許可しないリンク先だけを `map_invalid_value` にする
+    summary: flowchart の `id:` のリンク先はずれにせず、許可しないリンク先のみをずれにする
     setup:
       - name: 'id: のリンク先を持つフォルダ'
-        description: '`build.include` が該当する `docs/a.mark.md` だけを持つフォルダ。`docs/a.mark.md` は 3 行目からノード `A`・`B`・`C` の `flowchart` を持ち、8 行目に `click A "id:SC-1#scenarios[正常シナリオ]"`、9 行目に `click B href "id:SC-2"`、10 行目に `click C "javascript:alert(1)"` の行を持つ'
+        description: 'ノードの `click` に、`id:` のリンク先 2 つと `javascript:` を持つ文書のフォルダ'
+        notes: 順に、8・9・10 行目
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |-
@@ -1174,7 +1238,9 @@ flows:
         C-->>W: map のずれの 1 行・終了コード 1
     expected:
       - 終了コードが 1
-      - '`docs/a.mark.md:10:` で始まる行が `map_invalid_value` で、内容に `C` と `javascript:alert(1)` と、使用できるリンク先（http・https・mailto・相対パス・`id:`）がある'
+      - |-
+        `docs/a.mark.md:10:` で始まる行が `map_invalid_value` で、内容に `C` と `javascript:alert(1)` と、
+        使用できるリンク先（http・https・mailto・相対パス・`id:`）がある
       - 8 行目・9 行目を指す行が無く、最後の行が `ずれ 1 件`
       - 設定・索引・文書が変わっていない
     test: test_normal_when_map_node_id_link_checked
@@ -1187,7 +1253,8 @@ flows:
     summary: glossary のマーカーの alias_row が設定の term の行に無いとき、glossary_alias_row_missing のずれを返却する
     setup:
       - name: エイリアスの行を持つ設定と文書
-        description: '`aliases` に `alias_type` が `term` の行 `terms` を持つ設定と、`<!-- glossary: {"alias_row": "terms"} -->` を持つ文書と、`<!-- glossary: {"alias_row": "glossary-terms"} -->` を 3 行目に持つ文書 `guide.mark.md`'
+        description: '行 `terms` を持つ設定と、その行を指す用語集のマーカーの文書、無い行を指す文書'
+        notes: 無い行は `glossary-terms` で、`guide.mark.md` の 3 行目
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -1212,7 +1279,8 @@ flows:
     summary: 補足の `changes` が指す無い ID・知らない値・使用できない図の種類をずれにする
     setup:
       - name: 計画した変更の補足にずれを持つフォルダ
-        description: '`build.include` が該当する `docs/a.mark.md` だけを持ち、3 行目の `<!-- map -->` の範囲に、`flowchart` と 10 行目の 1 行の補足（`changes` のキー `ghost`（Mermaid に無いノード）と、`mount` の `type` の知らない値 `moved`）を持ち、20 行目の `<!-- map -->` の範囲に、`sequenceDiagram` と 27 行目の 1 行の補足（`changes` のキー `1`）を持ち、40 行目にずれの無い `changes`（`added`・`changed`・`removed`）を持つ `flowchart` の範囲を持つフォルダ'
+        description: '補足の `changes` が、無いノード・知らない値・シーケンス図の番号を指す文書のフォルダ'
+        notes: 知らない値は `moved`。ずれの無い `changes` の範囲も持つ
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |-
@@ -1231,8 +1299,12 @@ flows:
       <!-- /map -->
     expected:
       - 終了コードが 1
-      - '`docs/a.mark.md:10:` で始まる行に、`map_unknown_ref` が 1 つ（内容に `changes.ghost`）と、`map_invalid_value` が 1 つ（内容に `changes.mount.type` の `moved` と使用できる値 `added`・`changed`・`removed`）ある'
-      - '`docs/a.mark.md:27:` で始まる行に、`map_invalid_value` が 1 つ（内容に、`changes` はシーケンス図では使用できず、使用できるのは flowchart・ER 図・状態遷移図・クラス図・アーキテクチャ図・C4 図である旨）ある'
+      - |-
+        `docs/a.mark.md:10:` で始まる行に、`map_unknown_ref` が 1 つ（内容に `changes.ghost`）と、
+        `map_invalid_value` が 1 つ（内容に `changes.mount.type` の `moved` と使用できる値 `added`・`changed`・`removed`）ある
+      - |-
+        `docs/a.mark.md:27:` で始まる行に、`map_invalid_value` が 1 つ（内容に、`changes` はシーケンス図では使用できず、
+        使用できるのは flowchart・ER 図・状態遷移図・クラス図・アーキテクチャ図・C4 図である旨）ある
       - 40 行目からの範囲を指す行が無い
       - 最後の行が `ずれ 3 件`
       - 設定・索引・文書が変わっていない
@@ -1243,10 +1315,11 @@ flows:
         type: references
         when: フロー「正常系（map の計画した変更の補足にずれがある）」を変えるときに、シナリオ『Mermaidと補足で書いた図を辿って読む』の「正常シナリオ（計画した変更を一覧で辿る）」の手順と期待値に一致するかを確認する。
   - name: 正常系（2 つの文を比べる範囲に記載の誤りがある）
-    summary: 文が 2 つでない compare の範囲を `compare_text_count`、知らない `mode` を `mark_option_invalid` のずれにして終了コード 1 で終わる
+    summary: 文が 2 つでない比較の範囲と、知らない `mode` をずれにして、終了コード 1 で終わる
     setup:
       - name: compare の記載の誤りを持つフォルダ
-        description: 'シナリオ『設定と索引を点検する』の「正常シナリオ（2 つの文を比べる範囲に記載の誤りがある）」と同じ。`a.mark.md` の 1 行目から `### 現状`・`### 今後`・`### 案` の 3 つの見出しを囲んだ `<!-- compare -->` 〜 `<!-- /compare -->` の範囲、10 行目から `<!-- compare: {"mode": "split"} -->` で `### 現状`・`### 今後` を囲んだ範囲を記載する'
+        description: '『設定と索引を点検する』の、比較の範囲に誤りがある正常シナリオと同じフォルダ'
+        notes: 見出しが 3 つの範囲と、知らない `mode` の範囲
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -1278,8 +1351,8 @@ flows:
     summary: Git グラフで適用しない指定と、図のどの項目にも一致しない `focus` をずれにし、ブランチ名を指す適用する指定はずれにしない
     setup:
       - name: map の指定にずれを持つフォルダ
-        description: '`build.include` が該当する `docs/a.mark.md` だけを持つフォルダ。`docs/a.mark.md` は、次の map の範囲をこの順に持つ。(1) ブランチ `dev` を持ち、マーカーの引数の `focus`・補足の `layout` の `collapsed: true`・補足の `walkthroughs` の手順の `enter` に `dev` を指定した `gitGraph`。(2) マーカーの引数の `focus` に `幽霊` を指定した `gitGraph`。(3) `focus` に `幽霊` を指定した `mindmap`。(4) `focus` に `幽霊` を指定した `gantt`。(5) commit を持たないブランチ `empty` を持ち、補足の `notes` のキーに `empty` を指定した `gitGraph`。(6) 補足の `notes`・`layout` の `color`・`walkthroughs` の `nodes` に `dev` を指定した `gitGraph`'
-        notes: (6) はずれを持たない
+        description: '適用しない指定・図に無い `focus`・空のブランチへの説明を持つ、6 つの図の文書のフォルダ'
+        notes: Git グラフ 4 つ・マインドマップ・ガントチャート。最後の Git グラフはずれを持たない
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |
@@ -1292,7 +1365,9 @@ flows:
         C-->>W: map のずれの 7 行・終了コード 1
     expected:
       - 終了コードが 1 で、最後の行が `ずれ 7 件`
-      - (1) の範囲を指す行が `map_invalid_value` の 3 つで、内容に `focus`・`layout.dev.collapsed`・`walkthroughs[0].enter` のそれぞれと、Git グラフでは適用しない旨と、その指定を削除する修正の方法がある
+      - |-
+        (1) の範囲を指す行が `map_invalid_value` の 3 つで、内容に `focus`・`layout.dev.collapsed`・`walkthroughs[0].enter` のそれぞれと、
+        Git グラフでは適用しない旨と、その指定を削除する修正の方法がある
       - (2) の範囲を指す行が `map_invalid_value` の 1 つのみで、`map_unknown_ref` が無い
       - (3) と (4) の範囲を指す行が `map_unknown_ref` の 1 つずつで、内容に `focus` と `幽霊` と、名前を修正するか `focus` を削除する修正の方法がある
       - (5) の範囲を指す行が `map_invalid_value` の 1 つで、内容に `notes.empty` と、commit を記載するかキーを削除する修正の方法がある
@@ -1306,11 +1381,11 @@ flows:
         type: references
         when: フロー「正常系（Git グラフの適用しない指定と図に無い項目を指す focus がある）」を変えるときに、シナリオ『設定と索引を点検する』の「正常シナリオ（Git グラフの適用しない指定と図に無い項目を指す focus がある）」の手順と期待値に一致するかを確認する。
   - name: '正常系（map の id: のリンク先を警告にする）'
-    summary: 設定の `check.map.idLinks.mode` が `warn` の場合、map の `id:` のリンク先を `map_invalid_value` のずれにする
+    summary: 設定が `warn` の場合に、map の `id:` のリンク先をずれにする
     setup:
       - name: 'id: のリンク先を警告にするフォルダ'
-        description: '設定に `check.map.idLinks.mode: warn` を記載し、`build.include` が該当する `docs/a.mark.md` だけを持つフォルダ'
-        notes: '`docs/a.mark.md` は、`click A "id:SC-1"`・`click B "https://example.com/"`・`click C "javascript:alert(1)"` の行を持つ `flowchart` と、`link D "id:SC-2"` の行を持つ `classDiagram` の map の範囲、本文の `[手順](id:SC-3)`、map の範囲に入れない `flowchart` の `click E "id:SC-4"` の行を持つ'
+        description: '`idLinks.mode: warn` の設定と、`id:` のリンクを、図・本文・範囲の外の図に持つ文書のフォルダ'
+        notes: 'flowchart は外部の URL と `javascript:` も持ち、クラス図は `link` の行を持つ'
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |-
@@ -1346,7 +1421,7 @@ flows:
       - name: 作業のフォルダ
         description: '正常系（文字列の記法を点検する）と同じフォルダの設定に `check.map.idLinks.mode: warn` を記載したもの'
       - name: 'id: のリンク先を持つ Markdown'
-        description: '`click A "id:SC-1"` の行を持つ `flowchart` の map の範囲 1 つの文字列と、同じ文字列を `items[0].body` に持つ `records.yaml`'
+        description: '`id:` のリンクを持つ map の範囲の文字列と、それを値に持つ `records.yaml`'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -1374,10 +1449,11 @@ flows:
         type: references
         when: 'フロー「正常系（文字列と YAML のキーの map の id: のリンク先を警告にする）」を変えるときに、シナリオ『文字列とYAMLのキーの記法を点検する』の「正常シナリオ（map の id: のリンク先を警告にする）」の手順と期待値に一致するかを確認する。'
   - name: '正常系（map の id: のリンク先の点検の設定に誤りがある）'
-    summary: '`check.map.idLinks.mode` の知らない値と、オブジェクトでない `check.map`・`check.map.idLinks` を `schema` のずれにする'
+    summary: '`check.map.idLinks` の値と型の誤りを、`schema` のずれにする'
     setup:
       - name: 設定の誤りを持つフォルダ
-        description: '正常系（map の id: のリンク先を警告にする）のフォルダの設定を、`mode: error`・`map: warn`・`idLinks: warn` に変えた 3 通り'
+        description: '正常系（map の id: のリンク先を警告にする）の設定の値を、3 通りに誤ったもの'
+        notes: '`mode: error`・`map: warn`・`idLinks: warn`'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -1435,7 +1511,8 @@ flows:
     summary: '`timeouts` の範囲外の値と、オブジェクトでない `timeouts` を `schema` のずれにする'
     setup:
       - name: 待ちの上限に誤りがあるフォルダ
-        description: '正常系のフォルダの設定に、`timeouts.moduleSec: 0`・`timeouts.commandSec: 3601`・`timeouts: 60` を記載した 3 通り'
+        description: '正常系の設定に、範囲外の秒数か、型の合わない `timeouts` を記載した 3 通り'
+        notes: '`moduleSec: 0`・`commandSec: 3601`・`timeouts: 60`'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -1461,7 +1538,7 @@ flows:
         item: scenarios[正常シナリオ（待ちの上限に誤った値がある）]
         type: references
         when: フロー「正常系（待ちの上限の設定に誤りがある）」を変える際に、シナリオ『設定と索引を点検する』の「正常シナリオ（待ちの上限に誤った値がある）」の手順と期待値に一致するかを確認する。
-lead: 文書の作成者が、設定ファイルの構造・索引と文書のずれ（`checkIndex`）・`build` の対象の有無・文書の本文にある知らないマーカー・文書が指す見つからないファイル・文書の図の部品の定義を点検し、ファイル・場所・種類・内容の一覧を受け取る。`--text` か `--file` と `--key` を指定したときは、設定と索引の点検の代わりに、指定した Markdown を描いたときの記載の警告と図の定義のずれを同じ一覧で受け取る。点検は設定・索引・文書を書き換えない。
+lead: 設定・索引・文書を点検し、ずれの一覧を受け取る。`--text` か `--file` と `--key` を指定したときは、その Markdown の記載の警告を受け取る。ファイルは書き換えない
 idempotent: true
 side_effects: なし（設定・索引・文書を書き換えない）
 callers:
@@ -1470,17 +1547,20 @@ request:
   - name: --config
     type: string
     required: false
-    default: 'なし（端末の設定と、今のフォルダから上のフォルダの `mdmark.config.yaml` を重ねる。インターフェース定義『設定を重ねて読み込む』を `purpose: export` で呼び、重ねた設定ファイルのそれぞれの構造を検めて、ずれの `file` にそのファイルを出す）'
+    default: |-
+      なし（端末の設定と、今のフォルダから上のフォルダの `mdmark.config.yaml` を重ねる。
+      インターフェース定義『設定を重ねて読み込む』を `purpose: export` で呼び、重ねた設定ファイルのそれぞれの構造を検めて、ずれの `file` にそのファイルを出す）
     location: argument
     description: 使用する設定ファイルのパス
+    constraints: 指定した場合は上のフォルダを探さず、このファイルと端末の設定のみを重ねる
     example: docs/mdmark.config.yaml
-    notes: 指定した場合は上のフォルダを探さず、このファイルと端末の設定のみを重ねる
   - name: --base
     type: string
     required: false
     default: なし（`change_together` の修正漏れを確認しない）
     location: argument
-    description: 修正漏れの検査に比べる基準の git の ref。指定したときだけ、基準から変わった文書を `checkIndex` の `changedPaths` に指定する
+    description: 修正漏れの検査に比べる基準の git の ref
+    constraints: 指定したときだけ、基準から変わった文書を `checkIndex` の `changedPaths` に指定する
     example: origin/develop
   - name: --text
     type: string
@@ -1509,11 +1589,50 @@ request:
 response:
   - name: 標準出力
     type: string
-    description: 'ずれ 1 つを 1 行（`{ファイル}:{場所}: {種類}: {内容}`。場所が空のときは `{ファイル}: {種類}: {内容}`）で並べ、最後に `ずれ {件数} 件` の行を出す'
-    notes: ファイルは設定ファイルのあるフォルダからの相対パス（`--text` のときは `-`、設定ファイルが無いときは今のフォルダからの相対パス）。`--text`・`--file` のときの並びは、場所の行の順（同じ行は描いたときの警告の順で、`unknown_mark`・`legacy_mark`・`unknown_mark_arg`・`mark_option_unapplied` は警告の後ろ）。並びは設定の `schema` → `unknown_color_theme` → `unknown_color_scheme` → `no_documents` → `checkIndex` が返却した並び → エイリアスのずれ（`buildAliases` が返却した並び。`alias_no_files`・`alias_unreadable` は読み込んだ行の順にその場所へ配置する） → `missing_file` → `unknown_mark` → `legacy_mark`・`unknown_mark_arg`・`mark_option_unapplied`・`mark_option_invalid` → `include_target_missing`・`include_circular` → `diagram_invalid`・`retired_diagram` → `map_` で始まる種類と `annotation_undefined` → `compare_text_count` → `plain_md_with_marks` → `glossary_alias_row_missing`（`missing_file` からは、どれも文書のパスの順、同じ文書の中は行の順）。設定の `map.kinds` のアイコンの `map_unknown_icon` は、設定の `schema` と同じ位置に出す
+    description: 'ずれを 1 行に 1 件ずつ並べ、最後に件数の行を出す'
+    constraints: |-
+      - ずれ 1 つを 1 行（`{ファイル}:{場所}: {種類}: {内容}`。場所が空のときは `{ファイル}: {種類}: {内容}`）で並べ、最後に `ずれ {件数} 件` の行を出す
+      - ファイルは設定ファイルのあるフォルダからの相対パス（`--text` のときは `-`、設定ファイルが無いときは今のフォルダからの相対パス）。
+        `--text`・`--file` のときの並びは、場所の行の順（同じ行は描いたときの警告の順で、
+        `unknown_mark`・`legacy_mark`・`unknown_mark_arg`・`mark_option_unapplied` は警告の後ろ）。
+        並びは設定の `schema` → `unknown_color_theme` → `unknown_color_scheme` → `no_documents` → `checkIndex` が返却した並び →
+        エイリアスのずれ（`buildAliases` が返却した並び。
+        `alias_no_files`・`alias_unreadable` は読み込んだ行の順にその場所へ配置する）
+        → `missing_file` → `unknown_mark` → `legacy_mark`・`unknown_mark_arg`・`mark_option_unapplied`・
+        `mark_option_invalid` → `include_target_missing`・`include_circular` → `diagram_invalid`・
+        `retired_diagram` → `map_` で始まる種類と `annotation_undefined` → `compare_text_count` → `plain_md_with_marks` →
+        `glossary_alias_row_missing`（`missing_file` からは、どれも文書のパスの順、同じ文書の中は行の順）。
+        設定の `map.kinds` のアイコンの `map_unknown_icon` は、設定の `schema` と同じ位置に出す
   - name: 種類
     type: '''schema'' | ''unknown_color_theme'' | ''unknown_color_scheme'' | ''no_documents'' | ''missing_doc'' | ''orphan_doc'' | ''broken_ref'' | ''untyped_related'' | ''one_sided_change_together'' | ''related_link_overlap'' | ''missed_change_together'' | ''frontmatter_mismatch'' | ''duplicate_term'' | ''avoided_term'' | ''alias_no_files'' | ''alias_unreadable'' | ''duplicate_alias_row_id'' | ''alias_records_missing'' | ''alias_field_missing'' | ''alias_unknown_type'' | ''alias_required_empty'' | ''duplicate_alias_id'' | ''unknown_mark'' | ''missing_file'' | ''include_target_missing'' | ''include_circular'' | ''diagram_invalid'' | ''retired_diagram'' | ''syntax_warning'' | ''unknown_mark_arg'' | ''legacy_mark'' | ''mark_option_unapplied'' | ''mark_option_invalid'' | ''compare_text_count'' | ''plain_md_with_marks'' | ''glossary_alias_row_missing'' | ''annotation_undefined'' | ''annotation_unused'' | ''annotation_duplicate'' | ''map_invalid'' | ''map_unknown_ref'' | ''map_ambiguous_ref'' | ''map_unknown_key'' | ''map_retired_key'' | ''map_invalid_value'' | ''map_unknown_icon'' | ''map_unknown_class'' | ''map_unknown_line'''
-    description: '`schema` は設定か索引が Schema に合わない（`build.glossary`・`build.entry` が `include` に該当しないもの・`aliases` の行の Schema のずれを含む）、`unknown_color_theme` は設定の `colorTheme` が mdmark に入っているテーマの名前のどれでもない、`unknown_color_scheme` は設定の `colorScheme` が `light`・`dark`・`auto` のどれでもない、`no_documents` は `build.include` に該当する文書が 0 件、`alias_no_files` は `aliases` の行の `paths` に該当するファイルが 0 件、`alias_unreadable` は `paths` に該当したファイルを YAML として読み込めない、`unknown_mark` は文書の本文に知っているマーカーのどれにも該当しないマーカーがある、`missing_file` は文書が指す画像・動画・音声・添付のファイルが文書からの相対パスにもアセットのルートにも無い、`include_target_missing` は include のマーカーが指すファイル・見出し・行の範囲が無いか、設定ファイルのフォルダの外を指す、`include_circular` は include の取り込みが循環する、`diagram_invalid` は図の部品の定義を読み込めないか構造が合わない、`retired_diagram` は文書に廃止した `flow`・`sequence`・`er` の範囲がある、`syntax_warning` は `--text`・`--file` で指定した Markdown を描いたときに出る記載の警告のうち `unknown_mark`・`diagram_invalid`・`retired_diagram`・`legacy_mark`・`annotation_undefined`・`annotation_unused`・`annotation_duplicate`・`map_` で始まる種類に該当しないもの（include の取り込み先が無い警告を除く）、`unknown_mark_arg` はマーカーの JSON のオブジェクトに、描くときに警告を配置せずに無視する知らないキーがある、`legacy_mark` はマーカーの引数が今の書き方（JSON のオブジェクトでない）、`mark_option_unapplied` は `enabled` を `false` にした機能の列の設定がある、`mark_option_invalid` は点検する文書のマーカーの引数が JSON として読み取れないか、型・選べる値・必須に合わない、`compare_text_count` は compare の範囲を見出しで区切った文が 2 つでない（`--text`・`--file` のときは `syntax_warning`）、`plain_md_with_marks` は拡張子が純粋な `.md` の文書が mdmark の記法を含む、`glossary_alias_row_missing` は `glossary` のマーカーの `alias_row` が設定の `term` の行に無い。`annotation_undefined` は定義の無い注記の ID を参照している（設定の文書の点検では map の補足からの参照のみ）、`annotation_unused` は注記の定義がどこからも参照されていない、`annotation_duplicate` は同じ ID の注記の定義が 2 つ以上ある（`annotation_unused`・`annotation_duplicate` は `--text`・`--file` の場合のみ）。`map_invalid` は map の範囲の Mermaid を読み取れないか、ブロック・補足の数か図の種類が誤っている、`map_unknown_ref` は補足かマーカーの引数の `focus` が Mermaid に無い ID を指す、`map_ambiguous_ref` は補足のキーか `focus` が同じ文字・名前を持つ 2 つ以上の項目を指す、`map_unknown_key` は補足かマーカーに知らないキーがある、`map_retired_key` はマーカーに廃止した `play`・`interval` がある、`map_invalid_value` は補足かマーカーの値が合わない、`map_unknown_icon` は Lucide のアイコンに対応しない名前がある、`map_unknown_class` はノードのクラスが設定の `map.kinds` に無い、`map_unknown_line` は `layout` の `line` の名前が設定の `map.lines` に無い。`duplicate_alias_row_id`〜`duplicate_alias_id` はインターフェース定義『エイリアスを作る』の `kind`、ほかはインターフェース定義『索引を点検する』の `kind`'
+    description: 'ずれの種類。種類ごとの条件は制約に記載する'
+    constraints: |-
+      - `schema` は設定か索引が Schema に合わない（`build.glossary`・`build.entry` が `include` に該当しないもの・`aliases` の行の Schema のずれを含む）、
+        `unknown_color_theme` は設定の `colorTheme` が mdmark に入っているテーマの名前のどれでもない、
+        `unknown_color_scheme` は設定の `colorScheme` が `light`・`dark`・`auto` のどれでもない、
+        `no_documents` は `build.include` に該当する文書が 0 件、`alias_no_files` は `aliases` の行の `paths` に該当するファイルが 0 件、
+        `alias_unreadable` は `paths` に該当したファイルを YAML として読み込めない、`unknown_mark` は文書の本文に知っているマーカーのどれにも該当しないマーカーがある、
+        `missing_file` は文書が指す画像・動画・音声・添付のファイルが文書からの相対パスにもアセットのルートにも無い、
+        `include_target_missing` は include のマーカーが指すファイル・見出し・行の範囲が無いか、設定ファイルのフォルダの外を指す、
+        `include_circular` は include の取り込みが循環する、`diagram_invalid` は図の部品の定義を読み込めないか構造が合わない、
+        `retired_diagram` は文書に廃止した `flow`・`sequence`・`er` の範囲がある、
+        `syntax_warning` は `--text`・`--file` で指定した Markdown を描いたときに出る記載の警告のうち `unknown_mark`・`diagram_invalid`・
+        `retired_diagram`・`legacy_mark`・`annotation_undefined`・`annotation_unused`・`annotation_duplicate`・
+        `map_` で始まる種類に該当しないもの（include の取り込み先が無い警告を除く）、`unknown_mark_arg` はマーカーの JSON のオブジェクトに、描くときに警告を配置せずに無視する知らないキーがある、
+        `legacy_mark` はマーカーの引数が今の書き方（JSON のオブジェクトでない）、`mark_option_unapplied` は `enabled` を `false` にした機能の列の設定がある、
+        `mark_option_invalid` は点検する文書のマーカーの引数が JSON として読み取れないか、型・選べる値・必須に合わない、
+        `compare_text_count` は compare の範囲を見出しで区切った文が 2 つでない（`--text`・`--file` のときは `syntax_warning`）、
+        `plain_md_with_marks` は拡張子が純粋な `.md` の文書が mdmark の記法を含む、
+        `glossary_alias_row_missing` は `glossary` のマーカーの `alias_row` が設定の `term` の行に無い
+      - `annotation_undefined` は定義の無い注記の ID を参照している（設定の文書の点検では map の補足からの参照のみ）、`annotation_unused` は注記の定義がどこからも参照されていない、
+        `annotation_duplicate` は同じ ID の注記の定義が 2 つ以上ある（`annotation_unused`・`annotation_duplicate` は `--text`・`--file` の場合のみ）
+      - `map_invalid` は map の範囲の Mermaid を読み取れないか、ブロック・補足の数か図の種類が誤っている、
+        `map_unknown_ref` は補足かマーカーの引数の `focus` が Mermaid に無い ID を指す、
+        `map_ambiguous_ref` は補足のキーか `focus` が同じ文字・名前を持つ 2 つ以上の項目を指す、`map_unknown_key` は補足かマーカーに知らないキーがある、
+        `map_retired_key` はマーカーに廃止した `play`・`interval` がある、`map_invalid_value` は補足かマーカーの値が合わない、
+        `map_unknown_icon` は Lucide のアイコンに対応しない名前がある、`map_unknown_class` はノードのクラスが設定の `map.kinds` に無い、
+        `map_unknown_line` は `layout` の `line` の名前が設定の `map.lines` に無い
+      - `duplicate_alias_row_id`〜`duplicate_alias_id` はインターフェース定義『エイリアスを作る』の `kind`、ほかはインターフェース定義『索引を点検する』の `kind`
   - name: 終了コード
     type: 0 | 1
     description: ずれが 0 件なら 0、ずれがあるか点検できないときは 1
@@ -1527,34 +1646,41 @@ exceptions:
   - name: なし（正常終了）
     condition: ずれが 0 件。終了コード 0
   - name: なし（ずれがある・終了コード 1）
-    condition: ずれが 1 件以上ある
-    notes: 全てのずれを出してから終わる
+    condition: ずれが 1 件以上ある。全てのずれを出してから終わる
   - name: 設定ファイルが無い（終了コード 1）
-    condition: '`--config` のファイルが無い、または今のフォルダと上のフォルダに `mdmark.config.yaml` が無い（`--text`・`--file` を指定し、`--config` を指定しないときを除く）'
-    notes: 標準エラーに、探した場所と `mdmark init` で配置できることを出す
+    condition: |-
+      - `--config` のファイルが無い、または今のフォルダと上のフォルダに `mdmark.config.yaml` が無い（`--text`・`--file` を指定し、`--config` を指定しないときを除く）
+      - 標準エラーに、探した場所と `mdmark init` で配置できることを出す
   - name: 設定ファイルを読み込めない（終了コード 1）
-    condition: 設定ファイル（重ねた設定ファイルのどれか。端末の設定を含む）を YAML として読み込めない
-    notes: 標準エラーに、ファイルと読み込めない行と修正方法を出す
+    condition: 設定ファイル（重ねた設定ファイルのどれか。端末の設定を含む）を YAML として読み込めない。標準エラーに、ファイルと読み込めない行と修正方法を出す
   - name: 比べる基準を参照できない（終了コード 1）
-    condition: '`--base` を指定し、git が無い・設定ファイルのフォルダが git のリポジトリの中に無い・その ref と HEAD の merge-base を参照できない'
-    notes: 標準エラーに、指定した ref と参照できない理由と、ref を修正するか履歴を取得する（CI の checkout の `fetch-depth`）修正方法を出す。ずれの点検はしない
+    condition: |-
+      - `--base` を指定し、git が無い・設定ファイルのフォルダが git のリポジトリの中に無い・その ref と HEAD の merge-base を参照できない
+      - 標準エラーに、指定した ref と参照できない理由と、ref を修正するか履歴を取得する（CI の checkout の `fetch-depth`）修正方法を出す。ずれの点検はしない
   - name: 引数の組が誤り（終了コード 1）
-    condition: '`--text` と `--file`・`--base` を一緒に指定した、`--file` と `--key` の片方だけを指定した、または `--file` と `--base` を一緒に指定した'
-    notes: 標準エラーに、一緒に指定できない引数か足りない引数と、正しい指定方法を出す。点検はしない
+    condition: |-
+      - `--text` と `--file`・`--base` を一緒に指定した、`--file` と `--key` の片方だけを指定した、または `--file` と `--base` を一緒に指定した
+      - 標準エラーに、一緒に指定できない引数か足りない引数と、正しい指定方法を出す。点検はしない
   - name: 点検するファイルを読み込めない（終了コード 1）
-    condition: '`--file` のファイルが無いか、YAML として読み込めない'
-    notes: 標準エラーに、ファイルと、無いことか読み込めない行と修正方法を出す
+    condition: '`--file` のファイルが無いか、YAML として読み込めない。標準エラーに、ファイルと、無いことか読み込めない行と修正方法を出す'
   - name: キーが無い（終了コード 1）
-    condition: '`--key` のキーが `--file` の YAML に無いか、その値が文字列でない'
-    notes: 標準エラーに、ファイルと指定したキーと、たどれたところまでのキーか値の型と、キーを修正する修正方法を出す
+    condition: '`--key` のキーが `--file` の YAML に無いか、その値が文字列でない。標準エラーに、ファイルと指定したキーと、たどれたところまでのキーか値の型と、キーを修正する修正方法を出す'
   - name: git が上限まで終わらない（終了コード 1）
-    condition: '`--base` を指定し、git の 1 回の実行が制約「git の完了を待つ上限」を超えた'
-    notes: git を強制終了し、標準エラーに、指定した ref・上限の秒数・`timeouts.commandSec` で上限を変更できることを出す。ずれの点検はしない
+    condition: |-
+      - `--base` を指定し、git の 1 回の実行が制約「git の完了を待つ上限」を超えた
+      - git を強制終了し、標準エラーに、指定した ref・上限の秒数・`timeouts.commandSec` で上限を変更できることを出す。ずれの点検はしない
 constraints:
   - item: 設定の点検
-    constraint: '`schemas/mdmark.config.schema.json` に合わないところごとに `schema` のずれにする。空の設定ファイル（読み込んだ値がオブジェクトでない）も `schema` のずれにする。`build.glossary`・`build.entry` がまとめる文書に該当しないものも `schema` のずれにする。`theme`・`extensions` のファイルが無いものも `schema` のずれにする'
+    constraint: |-
+      - `schemas/mdmark.config.schema.json` に合わないところごとに `schema` のずれにする
+      - 空の設定ファイル（読み込んだ値がオブジェクトでない）も `schema` のずれにする
+      - `build.glossary`・`build.entry` がまとめる文書に該当しないものも `schema` のずれにする
+      - `theme`・`extensions` のファイルが無いものも `schema` のずれにする
   - item: 索引の点検
-    constraint: 設定に `index` があるときだけ行う。索引のフォルダの下の拡張子 `.md` のファイルのうち `build.exclude` に該当しないものを文書として `checkIndex` に指定し、返ったずれをそのまま出す。索引のファイルを読み込めないときは、索引を指す `schema` のずれにする
+    constraint: |-
+      - 設定に `index` があるときだけ行う
+      - 索引のフォルダの下の拡張子 `.md` のファイルのうち `build.exclude` に該当しないものを文書として `checkIndex` に指定し、返ったずれをそのまま出す
+      - 索引のファイルを読み込めないときは、索引を指す `schema` のずれにする
     decided_by: IF-472-37#
   - item: build の対象
     constraint: 設定に `build` があるときだけ行う。`include` に該当し `exclude` に該当しない文書が 0 件なら `no_documents` のずれにする
@@ -1564,103 +1690,206 @@ constraints:
     constraint: Node 24 以降
     decided_by: NFR-472-1#requirements[CLI が動く Node のバージョン]
   - item: 知らないマーカーの点検
-    constraint: '点検する文書ごとに、描く処理と同じ記載方法のマーカー（`<!-- 名前 -->`・`<!-- 名前: {JSON のオブジェクト} -->`・`<!-- /名前 -->`。今の書き方の引数を含む）を、描く処理と同じく生の HTML のブロックと行内の HTML からだけ取得する（コードブロックとインラインコードの中は取得しない）。名前が知っているマーカーに該当しないマーカーを、1 つにつき 1 件の `unknown_mark` のずれにする。ファイルは設定ファイルのフォルダからの文書の相対パス、場所はマーカーのある行の番号（1 から）、内容はマーカーの名前と、名前を修正するか、拡張・対応表・`check.ignore` に追加するかの修正方法の 1 文'
+    constraint: |-
+      - 点検する文書ごとに、描く処理と同じ記載方法のマーカー（`<!-- 名前 -->`・`<!-- 名前: {JSON のオブジェクト} -->`・`<!-- /名前 -->`。今の書き方の引数を含む）を、
+        描く処理と同じく生の HTML のブロックと行内の HTML からだけ取得する（コードブロックとインラインコードの中は取得しない）
+      - 名前が知っているマーカーに該当しないマーカーを、1 つにつき 1 件の `unknown_mark` のずれにする
+      - ファイルは設定ファイルのフォルダからの文書の相対パス、場所はマーカーのある行の番号（1 から）、内容はマーカーの名前と、名前を修正するか、拡張・対応表・`check.ignore` に追加するかの修正方法の 1 文
   - item: 知っているマーカー
-    constraint: '`features`・記法のマーカー・設定の `libraries` に既定を適用した対応表の名前・設定の `extensions` の拡張が既定の書き出しで持つ `directive`・設定の `check.ignore` の名前。拡張は `mdmark export` と同じくまとめ、Node で読み込んで既定の書き出しの `directive` を取る（設定の `extensions` のモジュールは、読み込みの時点でブラウザの API を使用せず、使用するのは `load` の中だけにする）。まとめられない・読み込めない・既定の書き出しが `directive` を持たない拡張は、その `extensions[{位置}]` を指す `schema` のずれにし（読み込めないときは、元のエラーと、ブラウザの API を使用する処理を `load` の中へ移す修正方法を内容に記載する）、その拡張のマーカーは知っているマーカーに入れない'
+    constraint: |-
+      - `features`・記法のマーカー・設定の `libraries` に既定を適用した対応表の名前・設定の `extensions` の拡張が既定の書き出しで持つ `directive`・設定の `check.ignore` の名前
+      - 拡張は `mdmark export` と同じくまとめ、Node で読み込んで既定の書き出しの `directive` を取る（設定の `extensions` のモジュールは、読み込みの時点でブラウザの API を使用せず、
+        使用するのは `load` の中だけにする）
+      - まとめられない・読み込めない・既定の書き出しが `directive` を持たない拡張は、
+        その `extensions[{位置}]` を指す `schema` のずれにし（読み込めないときは、元のエラーと、ブラウザの API を使用する処理を `load` の中へ移す修正方法を内容に記載する）、
+        その拡張のマーカーは知っているマーカーに入れない
   - item: 拡張子の提案
-    constraint: '制約「点検する文書」の文書のうち、ファイル名が `.md` で終わり `.mark.md` で終わらない文書（純粋な `.md`）ごとに、制約「知らないマーカーの点検」と同じ取得の仕方でマーカーを取得し、名前が知っているマーカー（`check.ignore` の名前を除く）に該当するマーカーが 1 つ以上あれば、1 文書につき 1 件の `plain_md_with_marks` のずれにする。場所は最初のマーカーの行の番号（1 から）、内容は拡張子を `.mark.md` に変える改名先のファイル名と、提案を止める設定 `check.suggestMarkExtension: false` の 1 文。設定の `check.suggestMarkExtension` が `false` のときと、`--text`・`--file` のときは点検しない'
+    constraint: |-
+      - 制約「点検する文書」の文書のうち、ファイル名が `.md` で終わり `.mark.md` で終わらない文書（純粋な `.md`）ごとに、制約「知らないマーカーの点検」と同じ取得の仕方でマーカーを取得し、
+        名前が知っているマーカー（`check.ignore` の名前を除く）に該当するマーカーが 1 つ以上あれば、1 文書につき 1 件の `plain_md_with_marks` のずれにする。
+        場所は最初のマーカーの行の番号（1 から）、内容は拡張子を `.mark.md` に変える改名先のファイル名と、提案を止める設定 `check.suggestMarkExtension: false` の 1 文。
+        設定の `check.suggestMarkExtension` が `false` のときと、`--text`・`--file` のときは点検しない
+
+      <!-- 公開しない補足 -->
+
+      - GFM の記法と `mermaid` のコードブロックは mdmark の記法に数えない
     decided_by: CFG-472-3#settings[check.suggestMarkExtension]
-    notes: GFM の記法と `mermaid` のコードブロックは mdmark の記法に数えない
   - item: 点検する文書
     constraint: 索引の点検に指定する文書（設定に `index` があるとき）と、`build` の対象の文書（設定に `build` があるとき）を合わせ、同じファイルは 1 回だけ点検する。どちらも無い設定では知らないマーカーを点検しない
   - item: 変わった文書
-    constraint: '`--base` を指定したときだけ、設定ファイルのフォルダで `--base` と HEAD の merge-base を引き、merge-base から作業ツリーまでに変わったファイルと、git が管理していない新規のファイル（無視するファイルを除く）を、索引のファイルからの相対パスにして `checkIndex` の `changedPaths` に指定する。設定に `index` が無いときは `--base` を使用しない'
+    constraint: |-
+      - `--base` を指定したときだけ、設定ファイルのフォルダで `--base` と HEAD の merge-base を引き、merge-base から作業ツリーまでに変わったファイルと、
+        git が管理していない新規のファイル（無視するファイルを除く）を、索引のファイルからの相対パスにして `checkIndex` の `changedPaths` に指定する
+      - 設定に `index` が無いときは `--base` を使用しない
     decided_by: IF-472-37#constraints[修正漏れ]
   - item: エイリアスの点検
-    constraint: 設定に `aliases` があるときだけ行う。Schema に合う行だけを使用し、行の `paths` を設定ファイルのフォルダから参照して YAML として読み込み、`buildAliases` に指定して返った `problems` をそのまま出す。`enabled` が `false` の行は読み込まない。`paths` に該当するファイルが 0 件の行は `alias_no_files`、YAML として読み込めないファイルは `alias_unreadable` のずれにする
+    constraint: |-
+      - 設定に `aliases` があるときだけ行う
+      - Schema に合う行だけを使用し、行の `paths` を設定ファイルのフォルダから参照して YAML として読み込み、`buildAliases` に指定して返った `problems` をそのまま出す
+      - `enabled` が `false` の行は読み込まない
+      - `paths` に該当するファイルが 0 件の行は `alias_no_files`、YAML として読み込めないファイルは `alias_unreadable` のずれにする
     decided_by: IF-472-26#
   - item: テーマの名前の点検
-    constraint: 設定に `colorTheme` があり、その値が `dev-swiss`・`theme-paper`・`theme-slate`・`theme-contrast` のどれでもないとき、`unknown_color_theme` のずれを 1 つ出す。場所は `colorTheme`、内容には記載した名前と選べるテーマの名前の一覧を入れる。文字列でない値は `schema` のずれにする
+    constraint: |-
+      - 設定に `colorTheme` があり、その値が `dev-swiss`・`theme-paper`・`theme-slate`・`theme-contrast` のどれでもないとき、
+        `unknown_color_theme` のずれを 1 つ出す
+      - 場所は `colorTheme`、内容には記載した名前と選べるテーマの名前の一覧を入れる
+      - 文字列でない値は `schema` のずれにする
     decided_by: CFG-472-3#settings[colorTheme]
   - item: 明暗の値の点検
-    constraint: 設定に `colorScheme` があり、その値が `light`・`dark`・`auto` のどれでもないとき、`unknown_color_scheme` のずれを 1 つ出す。場所は `colorScheme`、内容には記載した値と記載できる値の一覧を入れる。文字列でない値は `schema` のずれにする
+    constraint: |-
+      - 設定に `colorScheme` があり、その値が `light`・`dark`・`auto` のどれでもないとき、`unknown_color_scheme` のずれを 1 つ出す
+      - 場所は `colorScheme`、内容には記載した値と記載できる値の一覧を入れる
+      - 文字列でない値は `schema` のずれにする
     decided_by: CFG-472-3#settings[colorScheme]
   - item: 見つからないファイルの点検
-    constraint: '制約「点検する文書」の文書ごとに、相対パスで指す画像（動画の `poster` を含む）・動画・音声と、添付のカードにするリンク（インターフェース定義『文書をHTML文字列にする』の制約「リンクと添付のカード」の添付の拡張子）のファイルを、インターフェース定義『文書をHTMLに書き出す』の制約「アセットのルート」と同じ順に探し、どちらにも無いものを 1 つにつき 1 件の `missing_file` のずれにする。ファイルは文書の相対パス、場所は記載した行の番号（1 から）、内容は記載したパスと種類（画像・動画・音声・添付）と、パスを修正するかファイルを配置するか `assets.root` を確認する修正方法の 1 文。コードブロックとインラインコードの中、絶対 URL、`#` で始まるリンクは点検しない。設定の `assets.root` のフォルダが無いときは `assets.root` を指す `schema` のずれにする'
+    constraint: |-
+      - 制約「点検する文書」の文書ごとに、相対パスで指す画像（動画の `poster` を含む）・動画・音声と、
+        添付のカードにするリンク（インターフェース定義『文書をHTML文字列にする』の制約「リンクと添付のカード」の添付の拡張子）のファイルを、インターフェース定義『文書をHTMLに書き出す』の制約「アセットのルート」と同じ順に探し、
+        どちらにも無いものを 1 つにつき 1 件の `missing_file` のずれにする
+      - ファイルは文書の相対パス、場所は記載した行の番号（1 から）、内容は記載したパスと種類（画像・動画・音声・添付）と、パスを修正するかファイルを配置するか `assets.root` を確認する修正方法の 1 文
+      - コードブロックとインラインコードの中、絶対 URL、`#` で始まるリンクは点検しない
+      - 設定の `assets.root` のフォルダが無いときは `assets.root` を指す `schema` のずれにする
     decided_by: CFG-472-3#settings[assets.root]
   - item: 図の定義の点検
-    constraint: '制約「点検する文書」の文書ごとに、`<!-- chart -->`・`<!-- param -->` の範囲の `json` のコードブロック（インターフェース定義『文書をHTML文字列にする』の制約「図の部品」と同じ読み込み方。埋め込んだ HTML の中の custom element は点検しない）を読み込む。描く処理と同じ確認で読み込めない定義は、1 つの定義につき 1 件の `diagram_invalid` のずれにし、内容は記載の警告と同じ文にする。図の配置は点検しない。ファイルは文書の相対パス、場所は図の部品の開きのマーカーの行の番号（1 から）。点検はブラウザを使用しない'
+    constraint: |-
+      - 制約「点検する文書」の文書ごとに、`<!-- chart -->`・`<!-- param -->` の範囲の `json` のコードブロック（インターフェース定義『文書をHTML文字列にする』の制約「図の部品」と同じ読み込み方。
+        埋め込んだ HTML の中の custom element は点検しない）を読み込む
+      - 描く処理と同じ確認で読み込めない定義は、1 つの定義につき 1 件の `diagram_invalid` のずれにし、内容は記載の警告と同じ文にする
+      - 図の配置は点検しない
+      - ファイルは文書の相対パス、場所は図の部品の開きのマーカーの行の番号（1 から）
+      - 点検はブラウザを使用しない
   - item: 廃止した図の範囲の点検
-    constraint: '制約「点検する文書」の文書ごとに、`<!-- flow -->`・`<!-- sequence -->`・`<!-- er -->` の範囲（コードブロックとインラインコードの中を除く）を 1 つにつき 1 件の `retired_diagram` のずれにする。範囲の中の定義は読み込まず、点検しない。制約「知っているマーカー」の設定の `extensions` の拡張の `directive` が `flow`・`sequence`・`er` のときは、その名前の範囲を `retired_diagram` にせず、拡張のマーカーとして点検する。ファイルは文書の相対パス、場所は開きのマーカーの行の番号（1 から）、内容は廃止した記載方法であることと、map の範囲で記載することと、`mdmark upgrade` で map の範囲へ変換できる修正方法の 1 文。`--text`・`--file` のときも同じ種類にする'
+    constraint: |-
+      - 制約「点検する文書」の文書ごとに、`<!-- flow -->`・`<!-- sequence -->`・`<!-- er -->` の範囲（コードブロックとインラインコードの中を除く）
+        を 1 つにつき 1 件の `retired_diagram` のずれにする
+      - 範囲の中の定義は読み込まず、点検しない
+      - 制約「知っているマーカー」の設定の `extensions` の拡張の `directive` が `flow`・`sequence`・`er` のときは、その名前の範囲を `retired_diagram` にせず、
+        拡張のマーカーとして点検する
+      - ファイルは文書の相対パス、場所は開きのマーカーの行の番号（1 から）、内容は廃止した記載方法であることと、map の範囲で記載することと、`mdmark upgrade` で map の範囲へ変換できる修正方法の 1 文
+      - `--text`・`--file` のときも同じ種類にする
     decided_by: SC-472-78#scenarios[正常シナリオ（座標で記載した図がある）]
   - item: 取り込み先の点検
-    constraint: '制約「点検する文書」の文書ごとに、include のマーカー（コードブロックとインラインコードの中を除く）の取り込み先を、インターフェース定義『文書をHTML文字列にする』の制約「取り込み」と同じパスの解き方でファイルから読み込み、無いファイル・設定ファイルのフォルダの外を指すパス・どの見出しの名前（`{#名前}`）にも文字の ID にも一致しない見出しの指定・ファイルの行の数を越える行の範囲を 1 つにつき 1 件の `include_target_missing`、循環する取り込みを 1 つにつき 1 件の `include_circular` のずれにする（取り込んだ文書の中のマーカーもたどる）。ファイルはマーカーを記載した文書の相対パス、場所はマーカーの行の番号（1 から）、内容は、`include_target_missing` は記載した取り込み先と、無いもの（ファイル・フォルダの外・見出し・行。行はファイルの行の数も）と、パス・見出し・行の範囲を修正するかファイルを配置する修正方法の 1 文、`include_circular` は循環の順（`a.mark.md → b.mark.md → a.mark.md`）と、循環するマーカーのどれかを取り除く修正方法の 1 文。文書の `<!-- features: {"include": false} -->` の文書は点検しない'
-    notes: 種類の名前は単一ユースケース『設定と索引を点検する』でインターフェース定義に任せたもの
+    constraint: |-
+      - 制約「点検する文書」の文書ごとに、include のマーカー（コードブロックとインラインコードの中を除く）の取り込み先を、インターフェース定義『文書をHTML文字列にする』の制約「取り込み」と同じパスの解き方でファイルから読み込み、
+        無いファイル・設定ファイルのフォルダの外を指すパス・どの見出しの名前（`{#名前}`）
+        にも文字の ID にも一致しない見出しの指定・ファイルの行の数を越える行の範囲を 1 つにつき 1 件の `include_target_missing`、
+        循環する取り込みを 1 つにつき 1 件の `include_circular` のずれにする（取り込んだ文書の中のマーカーもたどる）。
+        ファイルはマーカーを記載した文書の相対パス、場所はマーカーの行の番号（1 から）、内容は、`include_target_missing` は記載した取り込み先と、
+        無いもの（ファイル・フォルダの外・見出し・行。行はファイルの行の数も）と、パス・見出し・行の範囲を修正するかファイルを配置する修正方法の 1 文、
+        `include_circular` は循環の順（`a.mark.md → b.mark.md → a.mark.md`）と、循環するマーカーのどれかを取り除く修正方法の 1 文。
+        文書の `<!-- features: {"include": false} -->` の文書は点検しない
+
+      <!-- 公開しない補足 -->
+
+      - 種類の名前は単一ユースケース『設定と索引を点検する』でインターフェース定義に任せたもの
   - item: 記法の点検
-    constraint: '`--text` か `--file` と `--key` を指定したときは、設定・索引・`build` の対象・エイリアス・テーマの名前・見つからないファイルの点検をしない。
-
+    constraint: |-
+      `--text` か `--file` と `--key` を指定したときは、設定・索引・`build` の対象・エイリアス・テーマの名前・見つからないファイルの点検をしない。
       指定した Markdown を `render` と同じ読み取りで読み込み、描いたときに出る記載の警告を 1 つにつき 1 件のずれにする。
-
       内容は警告の本文と同じ文。
-
-      知らないマーカーの警告は `unknown_mark`、図の部品の定義の警告は `diagram_invalid`、廃止した図の範囲の警告は `retired_diagram`、注記の定義の無い参照は `annotation_undefined`、参照されていない注記の定義は `annotation_unused`、同じ ID の 2 つ目以降の注記の定義は `annotation_duplicate`、そのほかは `syntax_warning` にする。
-
+      知らないマーカーの警告は `unknown_mark`、図の部品の定義の警告は `diagram_invalid`、廃止した図の範囲の警告は `retired_diagram`、
+      注記の定義の無い参照は `annotation_undefined`、参照されていない注記の定義は `annotation_unused`、同じ ID の 2 つ目以降の注記の定義は `annotation_duplicate`、
+      そのほかは `syntax_warning` にする。
       マーカーの引数は制約「マーカーの設定の点検」のとおり点検し、JSON として読み取れない引数と型・選べる値・必須に合わない値は、描いたときの記載の警告として `syntax_warning` のずれにする。
-
-      include のマーカーの取り込み先が無い警告（ファイル・見出し・行の範囲）は、取り込み先を読み込まないため出さない（取り込み先は設定の文書の点検の `include_target_missing`・`include_circular` が確認する）。
-
-      設定ファイルが見つかれば、`features`・`libraries`・`extensions`（制約「知っているマーカー」と同じ読み込み方）・`check.ignore` を適用して描くときと同じ警告にし、見つからなければ既定の設定で点検する（設定ファイルが無いことをエラーにしない）。
-
-      点検はブラウザを使用しない'
+      include のマーカーの取り込み先が無い警告（ファイル・見出し・行の範囲）は、
+      取り込み先を読み込まないため出さない（取り込み先は設定の文書の点検の `include_target_missing`・`include_circular` が確認する）。
+      設定ファイルが見つかれば、`features`・`libraries`・`extensions`（制約「知っているマーカー」と同じ読み込み方）・`check.ignore` を適用して描くときと同じ警告にし、
+      見つからなければ既定の設定で点検する（設定ファイルが無いことをエラーにしない）。
+      点検はブラウザを使用しない
   - item: マーカーの設定の点検
-    constraint: '点検する文書ごと（`--text`・`--file` のときは指定した Markdown）に、記法のマーカー（`map`・`map-data` を除く。map のマーカーは制約「map の点検」の種類で点検する）の引数を、描く処理と同じ読み取り（インターフェース定義『文書をHTML文字列にする』の制約「マーカーの書式」）で読み取り、マーカーごとの JSON Schema（ER 図『マーカーの設定の共通の決まり』から辿るマーカーごとの ER 図と同じ内容）で検証する。
-
+    constraint: |-
+      点検する文書ごと（`--text`・`--file` のときは指定した Markdown）に、記法のマーカー（`map`・`map-data` を除く。map のマーカーは制約「map の点検」の種類で点検する）の引数を、
+      描く処理と同じ読み取り（インターフェース定義『文書をHTML文字列にする』の制約「マーカーの書式」）で読み取り、
+      マーカーごとの JSON Schema（ER 図『マーカーの設定の共通の決まり』から辿るマーカーごとの ER 図と同じ内容）で検証する。
       拡張のマーカーと設定の `libraries` のマーカーは、今の書き方の `legacy_mark` だけを点検し、キーと値は検証しない（拡張の検査は `registerExtension` の `schema` で、描くときだけ行う）。
-
-      名前の後ろが `{` で始まらない引数のマーカーは、1 つにつき 1 件の `legacy_mark` のずれにし、内容に引数を JSON のオブジェクトで記載することと `mdmark upgrade` で書き換えられること（記法・機能・ページのマーカーは、描くときに引数を適用しないこと。拡張と `libraries` のマーカーは、描くときに描かないことと、`mdmark upgrade` が書き換えずに移行の報告に挙げること）を記載する。描く処理がそのマーカーに配置する記載の警告は、`legacy_mark` と別のずれ（`--text`・`--file` のときの `syntax_warning` を含む）に数えない。
-
-      知らないキー（`features` のマーカーと表の `features` の知らない機能名を含む）は 1 つにつき 1 件の `unknown_mark_arg` のずれにし、内容に無視したキーのパス（`features.unknown` など）と、その場所で使用できるキー、誤記なら修正し新しいバージョンのキーなら mdmark のバージョンを上げる修正方法を記載する。
-
+      名前の後ろが `{` で始まらない引数のマーカーは、1 つにつき 1 件の `legacy_mark` のずれにし、
+      内容に引数を JSON のオブジェクトで記載することと `mdmark upgrade` で書き換えられること（記法・機能・ページのマーカーは、描くときに引数を適用しないこと。
+      拡張と `libraries` のマーカーは、描くときに描かないことと、`mdmark upgrade` が書き換えずに移行の報告に挙げること）を記載する。
+      描く処理がそのマーカーに配置する記載の警告は、`legacy_mark` と別のずれ（`--text`・`--file` のときの `syntax_warning` を含む）に数えない。
+      知らないキー（`features` のマーカーと表の `features` の知らない機能名を含む）は 1 つにつき 1 件の `unknown_mark_arg` のずれにし、
+      内容に無視したキーのパス（`features.unknown` など）と、その場所で使用できるキー、誤記なら修正し新しいバージョンのキーなら mdmark のバージョンを上げる修正方法を記載する。
       `enabled` を `false` にした機能の列の設定は 1 つにつき 1 件の `mark_option_unapplied` のずれにし、内容に適用しない列の設定のパスと、機能を削除するか列の設定を削除する修正方法を記載する。
-
-      点検する文書の、JSON として読み取れない引数と型・選べる値・必須に合わない値は 1 つにつき 1 件の `mark_option_invalid` のずれにし、内容は描いたときの記載の警告の本文と同じ文にする（`--text`・`--file` のときは `syntax_warning`）。
-
+      点検する文書の、JSON として読み取れない引数と型・選べる値・必須に合わない値は 1 つにつき 1 件の `mark_option_invalid` のずれにし、
+      内容は描いたときの記載の警告の本文と同じ文にする（`--text`・`--file` のときは `syntax_warning`）。
       ファイル・場所は制約「知らないマーカーの点検」と同じ（`--text`・`--file` のときは制約「記法の点検の場所」）。
-
-      点検はブラウザを使用しない'
+      点検はブラウザを使用しない
   - item: 記法の点検の場所
-    constraint: '`--text` のずれの場所は、文字列の中の行の番号（1 から）。`--file` のずれのファイルは YAML のファイル、場所は YAML のファイルの行の番号（1 から）。キーの値がブロックスカラー（`|`・`>`）なら、値の中の行を YAML のファイルの行へ置き換え、それ以外の記載方法の値はキーの行にする。警告の場所は、警告の元になったマーカー（範囲なら開きのマーカー）の行。マーカーを持たない警告（読み込めないファイルツリーなど）は、警告を配置した場所の後ろのブロックの開始の行'
+    constraint: |-
+      - `--text` のずれの場所は、文字列の中の行の番号（1 から）
+      - `--file` のずれのファイルは YAML のファイル、場所は YAML のファイルの行の番号（1 から）
+      - キーの値がブロックスカラー（`|`・`>`）なら、値の中の行を YAML のファイルの行へ置き換え、それ以外の記載方法の値はキーの行にする
+      - 警告の場所は、警告の元になったマーカー（範囲なら開きのマーカー）の行
+      - マーカーを持たない警告（読み込めないファイルツリーなど）は、警告を配置した場所の後ろのブロックの開始の行
   - item: 重ねた設定ファイルの点検
-    constraint: '索引と文書のずれは、インターフェース定義『設定を重ねて読み込む』を `purpose: export` で呼んで重ねた設定で点検する。設定の構造は、重ねた設定ファイルのそれぞれと、`config.applyToExport` によらず端末の設定のファイルがあればその構造も検める。ずれの `file` は今のフォルダからの相対パスか `~` のパスにする'
+    constraint: |-
+      - 索引と文書のずれは、インターフェース定義『設定を重ねて読み込む』を `purpose: export` で呼んで重ねた設定で点検する
+      - 設定の構造は、重ねた設定ファイルのそれぞれと、`config.applyToExport` によらず端末の設定のファイルがあればその構造も検める
+      - ずれの `file` は今のフォルダからの相対パスか `~` のパスにする
   - item: map の点検
-    constraint: '制約「点検する文書」の文書ごとに、map の範囲を文書をHTML文字列にする.ts の制約「map の範囲」と同じ読み込み方で読み込み、インターフェース定義『文書をHTML文字列にする』の制約「map の書き方の誤り」の項目を 1 つにつき 1 件のずれにする。
-
-      Mermaid の読み取れない行・閉じの無いブロック・範囲の中の mermaid のブロックと補足の数の誤り・描けない図の種類は `map_invalid`、補足が指す Mermaid に無いノード・線・グループの ID（軸と格子の配置の図は、どの項目の ID・表示する文字・commit の記載順の `c{番号}`・section の名前・ブランチ名にも一致しないキー）と、マインドマップと Git グラフを除く軸と格子の配置の図で、図のどの項目にも一致しないマーカーの引数の `focus`（内容に、名前を修正するか `focus` を削除する修正の方法）は `map_unknown_ref`、マインドマップと軸と格子の配置の図で ID を持たない 2 つ以上の項目が同じ文字を持つか 2 つ以上の section が同じ名前を持ち、補足のキーと印の `focus` がその文字・名前のものは `map_ambiguous_ref`（内容に、その項目に ID を記載して ID で指すか、section の名前を分ける修正の方法）、補足の `notes.{ID}.annotations` が指す定義の無い注記の ID は `annotation_undefined`、補足の知らないキーと印の JSON のオブジェクトの知らないキーは `map_unknown_key`、印の廃止したキー `play`・`interval` は `map_retired_key`（内容に廃止したキーと `mdmark upgrade` で削除できる旨）、補足のスキーマに合わない値・シーケンス図とマインドマップと軸と格子の配置の図の補足の `changes`（内容に使用できる図の種類）・ER 図の列とクラス図のメンバーを指す `changes` のキー・マインドマップと軸と格子の配置の図に適用しない `layout` のキー（`color`・`collapsed` のほか）・マインドマップの `walkthroughs` の `enter`（内容に、マインドマップでは中へ入る手順を適用しない旨と手順から `enter` を削除する修正の方法）・Git グラフの `layout` の `collapsed` と `walkthroughs` の `enter` とマーカーの引数の `focus`（内容に、Git グラフでは適用しない旨とその指定を削除する修正の方法。`enter` と `focus` は、一致する項目の有無によらずこの 1 件のみにする）・Git グラフで commit を 1 つも持たないブランチを指す補足のキー（内容に、図に描かれない旨と、commit を記載するかキーを削除する修正の方法）・印の `arrange` の知らない値（内容に選べる値 `tidy`・`radial`）とマインドマップでない図の印の `arrange`（内容に、マインドマップだけに適用する旨とマーカーから削除する修正の方法）・許可しないノードのリンク先・HTML コメントの中にそのまま記載した `--` を含む値（JSON の Unicode エスケープで記載した `--` は含めない）・JSON として読み取れない印の引数・型の合わない印の値は `map_invalid_value`、Mermaid のクラスが設定の `map.kinds` に無いノードは `map_unknown_class`、補足の `layout` の `line` の名前が設定の `map.lines` に無い線は `map_unknown_line`、flowchart の `@{ icon }` と architecture-beta の service・group のアイコンに記載した外部のアイコン集の名前のうち、Lucide のアイコンに対応付けられないものは `map_unknown_icon`（内容に、対応表にある名前を記載する修正方法）にする（設定に `map` が無いときも同じ）。
-
+    constraint: |-
+      制約「点検する文書」の文書ごとに、map の範囲を文書をHTML文字列にする.ts の制約「map の範囲」と同じ読み込み方で読み込み、
+      インターフェース定義『文書をHTML文字列にする』の制約「map の書き方の誤り」の項目を 1 つにつき 1 件のずれにする。
+      Mermaid の読み取れない行・閉じの無いブロック・範囲の中の mermaid のブロックと補足の数の誤り・描けない図の種類は `map_invalid`、
+      補足が指す Mermaid に無いノード・線・グループの ID（軸と格子の配置の図は、どの項目の ID・表示する文字・commit の記載順の `c{番号}`・section の名前・ブランチ名にも一致しないキー）と、
+      マインドマップと Git グラフを除く軸と格子の配置の図で、図のどの項目にも一致しないマーカーの引数の `focus`（内容に、名前を修正するか `focus` を削除する修正の方法）は `map_unknown_ref`、
+      マインドマップと軸と格子の配置の図で ID を持たない 2 つ以上の項目が同じ文字を持つか 2 つ以上の section が同じ名前を持ち、
+      補足のキーと印の `focus` がその文字・名前のものは `map_ambiguous_ref`（内容に、その項目に ID を記載して ID で指すか、section の名前を分ける修正の方法）、
+      補足の `notes.{ID}.annotations` が指す定義の無い注記の ID は `annotation_undefined`、
+      補足の知らないキーと印の JSON のオブジェクトの知らないキーは `map_unknown_key`、
+      印の廃止したキー `play`・`interval` は `map_retired_key`（内容に廃止したキーと `mdmark upgrade` で削除できる旨）、
+      補足のスキーマに合わない値・シーケンス図とマインドマップと軸と格子の配置の図の補足の `changes`（内容に使用できる図の種類）・ER 図の列とクラス図のメンバーを指す `changes` のキー・
+      マインドマップと軸と格子の配置の図に適用しない `layout` のキー（`color`・`collapsed` のほか）・マインドマップの `walkthroughs` の `enter`（内容に、
+      マインドマップでは中へ入る手順を適用しない旨と手順から `enter` を削除する修正の方法）・
+      Git グラフの `layout` の `collapsed` と `walkthroughs` の `enter` とマーカーの引数の `focus`（内容に、Git グラフでは適用しない旨とその指定を削除する修正の方法。
+      `enter` と `focus` は、一致する項目の有無によらずこの 1 件のみにする）・Git グラフで commit を 1 つも持たないブランチを指す補足のキー（内容に、図に描かれない旨と、
+      commit を記載するかキーを削除する修正の方法）・印の `arrange` の知らない値（内容に選べる値 `tidy`・`radial`）とマインドマップでない図の印の `arrange`（内容に、
+      マインドマップだけに適用する旨とマーカーから削除する修正の方法）・許可しないノードのリンク先・HTML コメントの中にそのまま記載した `--` を含む値（JSON の Unicode エスケープで記載した `--` は含めない）・
+      JSON として読み取れない印の引数・型の合わない印の値は `map_invalid_value`、Mermaid のクラスが設定の `map.kinds` に無いノードは `map_unknown_class`、
+      補足の `layout` の `line` の名前が設定の `map.lines` に無い線は `map_unknown_line`、
+      flowchart の `@{ icon }` と architecture-beta の service・group のアイコンに記載した外部のアイコン集の名前のうち、
+      Lucide のアイコンに対応付けられないものは `map_unknown_icon`（内容に、対応表にある名前を記載する修正方法）にする（設定に `map` が無いときも同じ）。
       ファイルは文書の相対パス、場所は Mermaid の行は文書の行、補足の箇所は補足の中の行を文書の行へ置き換えた行、そのほかは map の開きのマーカーの行の番号（1 から）。
-
       内容は書き方の警告の項目と同じ文。
-
-      flowchart の `click` と classDiagram の `click`・`link` の `id:` で始まるリンク先は、`resolveIdLink` が利用側にあるため、既定（設定の `check.map.idLinks.mode` が `skip`）ではずれにしない。`warn` の場合は、`resolveIdLink` を指定しない `mount` が出す記載の警告と同じ文の `map_invalid_value` のずれにする。`--text`・`--file` の点検にも同じ設定を適用する。
-
+      flowchart の `click` と classDiagram の `click`・`link` の `id:` で始まるリンク先は、`resolveIdLink` が利用側にあるため、
+      既定（設定の `check.map.idLinks.mode` が `skip`）ではずれにしない。
+      `warn` の場合は、`resolveIdLink` を指定しない `mount` が出す記載の警告と同じ文の `map_invalid_value` のずれにする。`--text`・`--file` の点検にも同じ設定を適用する。
 
       配置は点検しない。
-
       文書の `<!-- features: {"map": false} -->` の文書は点検しない。
+      点検はブラウザを使用しない
 
-      点検はブラウザを使用しない'
-    notes: '`--text`・`--file` の点検でも同じ種類にする（制約「記法の点検」の `syntax_warning` にしない）'
+      <!-- 公開しない補足 -->
+
+      - `--text`・`--file` の点検でも同じ種類にする（制約「記法の点検」の `syntax_warning` にしない）
   - item: map の設定の点検
-    constraint: 設定の `map.node_fit`・`map.url_state`・`map.kinds`・`map.lines`・`map.packets` は、`node_fit` の知らない値・`url_state` が真偽値でない値・知らない形・模様・太さ・矢じり・色の名前・`packets` の知らない塗り方（`fill`）と色合い（`palette`）を、1 つにつき 1 件の `schema` のずれにし、内容に記載できる値を並べる。`color` は Schema では文字列のままとし、色の名前の一覧との照合はこの点検のみで行う。`map.kinds` の `icon` が Lucide に無い名前のものは、1 つにつき 1 件の `map_unknown_icon` のずれにする。ファイルは設定ファイル、場所はキーのパス（`map.kinds.store.icon`）、内容は記載した名前と、Lucide のアイコンの名前にする修正方法の 1 文
+    constraint: |-
+      - 設定の `map.node_fit`・`map.url_state`・`map.kinds`・`map.lines`・`map.packets` は、
+        `node_fit` の知らない値・`url_state` が真偽値でない値・知らない形・模様・太さ・矢じり・色の名前・`packets` の知らない塗り方（`fill`）と色合い（`palette`）を、
+        1 つにつき 1 件の `schema` のずれにし、内容に記載できる値を並べる。`color` は Schema では文字列のままとし、色の名前の一覧との照合はこの点検のみで行う。
+        `map.kinds` の `icon` が Lucide に無い名前のものは、1 つにつき 1 件の `map_unknown_icon` のずれにする。
+        ファイルは設定ファイル、場所はキーのパス（`map.kinds.store.icon`）、内容は記載した名前と、Lucide のアイコンの名前にする修正方法の 1 文
+
+      <!-- 公開しない補足 -->
+
+      - Lucide の名前の一覧は、外部ライブラリ『lucide』の採用バージョンのパッケージのアイコンの名前を使用する
     decided_by: IF-472-35#request[config.map.kinds]
-    notes: Lucide の名前の一覧は、外部ライブラリ『lucide』の採用バージョンのパッケージのアイコンの名前を使用する
   - item: フロントマターのメタデータ
     constraint: '`checkIndex` には、索引のフォルダの各文書の先頭のフロントマターの中身を YAML として解析した値を `frontmatter` に指定する。解析できない文書は指定せず、ずれにもしない'
   - item: 用語集の表のエイリアスの行の点検
-    constraint: 点検する文書ごと（`--text`・`--file` のときを除く）に、`glossary` のマーカーの `alias_row` が、設定の `aliases` の `alias_type` が `term` で `enabled` が `false` でない行の `id` のどれでもないとき、1 つのマーカーにつき 1 件の `glossary_alias_row_missing` のずれにする。ファイルは文書の相対パス、場所はマーカーの行の番号（1 から）、内容は指した行の id と、設定の `aliases` に `term` の行を記載するか `alias_row` を修正する修正方法
+    constraint: |-
+      - 点検する文書ごと（`--text`・`--file` のときを除く）に、`glossary` のマーカーの `alias_row` が、
+        設定の `aliases` の `alias_type` が `term` で `enabled` が `false` でない行の `id` のどれでもないとき、
+        1 つのマーカーにつき 1 件の `glossary_alias_row_missing` のずれにする
+      - ファイルは文書の相対パス、場所はマーカーの行の番号（1 から）、内容は指した行の id と、設定の `aliases` に `term` の行を記載するか `alias_row` を修正する修正方法
   - item: git の完了を待つ上限
-    constraint: git の実行 1 回ごとに、重ねた設定の `timeouts.commandSec`（既定 600 秒）を上限にし、超えたら git のプロセスを強制終了して例外「git が上限まで終わらない」にする。`timeouts.commandSec` が `schema` のずれになる値の場合は既定を使用する
-    notes: 規約『資源値の決め方』の長い処理の下限値。実測が無く、ハングの検知のみを役目にする
+    constraint: |-
+      - git の実行 1 回ごとに、重ねた設定の `timeouts.commandSec`（既定 600 秒）を上限にし、超えたら git のプロセスを強制終了して例外「git が上限まで終わらない」にする。
+        `timeouts.commandSec` が `schema` のずれになる値の場合は既定を使用する
+
+      <!-- 公開しない補足 -->
+
+      - 規約『資源値の決め方』の長い処理の下限値。実測が無く、ハングの検知のみを役目にする
 test_file: tests/integration/lib/check-config.test.ts
 tags:
   - name: action:点検

@@ -4,13 +4,14 @@ title: 操作できる部品をカスタム要素で描く
 entry:
   kind: operation
   value: '`<mdmark-param-graph>`（配布物 `dist/index.js` を読み込むと登録するカスタム要素）'
-lead: アプリの画面が、`<mdmark-param-graph>` に操作できる部品の定義を JavaScript のプロパティで指定し、`param` のマーカーで描いたときと同じスライダーとグラフを描く。スライダーの値の変更を要素のイベントで受け取る。
+lead: アプリが `<mdmark-param-graph>` に部品の定義を指定し、`param` のマーカーと同じスライダーとグラフを描く。値の変更は、イベントで受け取る
 flows:
   - name: 正常系
     summary: 定義からスライダーとグラフを描き、スライダーを動かすとグラフを描き直して値の変更のイベントを送信する
     setup:
       - name: 配布物を読み込んだページ
-        description: ビルドした `dist/index.js` と `dist/index.css` を読み込み、`<mdmark-param-graph>` を 1 つ持つページ。`mdmark-param-change` を受け、`detail` を配列に記録する
+        description: ビルドした `dist/index.js` と `dist/index.css` を読み込み、`<mdmark-param-graph>` を 1 つ持つページ
+        notes: '`mdmark-param-change` を受け、`detail` を配列に記録する'
       - name: 操作できる部品の定義
         description: 'スライダー 1 つ（`key`: `rate`、0〜10、`step` 1、初期値 5）と、値ごとの点を持つ折れ線のグラフ'
       - name: Mock
@@ -64,7 +65,8 @@ flows:
     summary: '`mdmark-param-change` を受けて `definition` を代入し直しても、スライダーのフォーカスを保ち、矢印キーの操作を続けられる'
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じページに、`<mdmark-param-graph>` を 1 つと、その後ろに `button` を 1 つ持つ。`mdmark-param-change` を受けて `detail` を配列に記録し、`knob.value` を `detail.value` にした `definition` を代入する。`html` の `overflow-anchor` を `none` にし、要素の高さの変化に合わせてブラウザがスクロールの位置を調整しないようにする
+        description: 正常系と同じページに、`<mdmark-param-graph>` と、その後ろの `button` を 1 つずつ持つ
+        notes: 変更のイベントを受けて `definition` を代入する。`html` の `overflow-anchor` は `none` にする
       - name: 操作できる部品の定義
         description: 正常系と同じ
       - name: Mock
@@ -96,8 +98,8 @@ flows:
     summary: 画面より上にある要素へ `definition` を代入しても、読んでいる段落の画面上の位置を保つ
     setup:
       - name: 配布物を読み込んだページ
-        description: インターフェース定義『グラフをカスタム要素で描く』の正常系（定義を代入し直しても読んでいる位置を保つ）と同じ。要素は `<mdmark-param-graph>`
-        notes: WebKit と Chromium で開く。`overflow-anchor` はどの要素にも指定しない
+        description: インターフェース定義『グラフをカスタム要素で描く』の正常系（定義を代入し直しても読んでいる位置を保つ）と同じ
+        notes: 要素は `<mdmark-param-graph>`。WebKit と Chromium で開く。`overflow-anchor` はどの要素にも指定しない
       - name: 操作できる部品の定義
         description: 同じ内容の定義と、折り返す長さの `title` に変えて高さが変わる定義
       - name: Mock
@@ -142,13 +144,14 @@ response:
   - name: mdmark-param-change.detail.value
     type: number
     description: スライダーの今の値
-response_notes: '`mdmark-param-change` は `<mdmark-param-graph>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ。スライダーの `input` ごとに送信し、`definition` を代入したときは送信しない'
+response_notes: |-
+  - `mdmark-param-change` は `<mdmark-param-graph>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ
+  - スライダーの `input` ごとに送信し、`definition` を代入したときは送信しない
 exceptions:
   - name: なし（正常終了）
     condition: 定義を確認して部品を描く
   - name: なし（通知ブロック・定義の誤り）
-    condition: 定義がオブジェクトでないか、構造の確認で読み込めない箇所がある
-    notes: プロパティの代入は例外を投げない。通知ブロックのタイトルは `この図を表示できません`
+    condition: 定義がオブジェクトでないか、構造の確認で読み込めない箇所がある。プロパティの代入は例外を投げない。通知ブロックのタイトルは `この図を表示できません`
 constraints:
   - item: 要素の名前
     constraint: '`mdmark-param-graph`。埋め込んだ HTML に記載する `<mdmark-param>` とは別の名前にし、埋め込んだ HTML の描き方を変えない'
@@ -162,17 +165,23 @@ constraints:
     constraint: Chrome 99・Firefox 98・Safari 16.4 以上
     decided_by: NFR-472-1#
   - item: 型の配布
-    constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkParamGraphElement`・`MdmarkParamChangeDetail`。`HTMLElementTagNameMap` は `mdmark-param-graph` を、`HTMLElementEventMap` は `mdmark-param-change` を持つ'
+    constraint: |-
+      - 次の型を `dist/index.d.ts` から import できる: `MdmarkParamGraphElement`・`MdmarkParamChangeDetail`
+      - `HTMLElementTagNameMap` は `mdmark-param-graph` を、`HTMLElementEventMap` は `mdmark-param-change` を持つ
   - item: 描き直しの後のフォーカス
     constraint: |-
-      `definition` の代入による描き直しの前に、要素の中の要素がフォーカスを持つ場合は、次の要素へフォーカスを戻す。戻す際に、スクロールの位置を変えず、`mdmark-param-change` を送信しない。要素の中の要素がフォーカスを持たない場合は、フォーカスを移さない。
+      `definition` の代入による描き直しの前に、要素の中の要素がフォーカスを持つ場合は、次の要素へフォーカスを戻す。戻す際に、スクロールの位置を変えず、`mdmark-param-change` を送信しない。
+      要素の中の要素がフォーカスを持たない場合は、フォーカスを移さない。
 
       | 前にフォーカスを持つ要素 | 後にフォーカスを持つ要素 |
       | --- | --- |
       | スライダー（`knob.key` が変わった場合を含む） | スライダー。値は制約「描き直し」のとおり `knob.value` にする |
       | 値のコピーのボタン・コピーできない場合に出す JSON | 値のコピーのボタン |
       | グラフの図の枠の中の要素 | インターフェース定義『グラフをカスタム要素で描く』の制約「描き直しの後のフォーカス」と同じ |
-    notes: '`mdmark-param-change` を受けて `definition` を代入し直すアプリでも、矢印キーでの操作を続けられる。定義の誤りで通知ブロックを描く場合は、フォーカスを戻さない'
+
+      <!-- 公開しない補足 -->
+
+      - `mdmark-param-change` を受けて `definition` を代入し直すアプリでも、矢印キーでの操作を続けられる。定義の誤りで通知ブロックを描く場合は、フォーカスを戻さない
   - item: 描き直しの間の表示位置
     constraint: インターフェース定義『グラフをカスタム要素で描く』の制約「描き直しの間の表示位置」と同じ
     decided_by: SC-797-2#scenarios[正常シナリオ（図を指定し直しても読んでいる位置を保つ）]

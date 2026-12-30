@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v14.4.0/schemas/knowledge-files.schema.yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v17.0.0/schemas/knowledge-files.schema.yaml
 files:
   - path: .gitignore
     visibility: internal
@@ -108,9 +108,6 @@ files:
     visibility: internal
     description: docs/pr/ の Python のスクリプトを検査する ruff・basedpyright の設定と開発の依存を受け持ち、Python の lint・型検査の規則や既存の違反の除外を変える際に参照する。
     tags: [topic:lint, topic:型検査, tool:ruff, tool:basedpyright, tool:uv]
-    related:
-      - to: MOD-472-374
-        type: see_also
   - path: uv.lock
     visibility: internal
     description: pyproject.toml の開発の依存（ruff・basedpyright）のバージョンを固定するロックを受け持ち、Python の検査の依存を追加・更新する際に参照する。
@@ -185,16 +182,10 @@ files:
     visibility: internal
     description: Claude Code の返答を描く mod のプラグイン mdmark-style の名前・説明・バージョンを受け持ち、プラグインの定義を変える際に参照する。
     tags: [topic:プラグイン, tool:claude-code]
-    related:
-      - to: MOD-472-14
-        type: see_also
   - path: mdmark-style/hooks/hooks.json
     visibility: internal
     description: プラグイン mdmark-style が読み込む mod のモジュールの登録を受け持ち、mod のエントリーポイントの場所を変える際に参照する。
     tags: [topic:プラグイン, topic:フック, tool:claude-code]
-    related:
-      - to: MOD-472-14
-        type: see_also
   - path: mdmark-style/settings.sample.yaml
     visibility: internal
     description: プラグイン mdmark-style の設定の全てのキーと既定値の見本を受け持ち、設定のキーや既定値を追加・変更する際に参照する。

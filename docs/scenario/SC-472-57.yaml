@@ -7,7 +7,7 @@ scenarios:
       - name: 配布物を読み込む Node の処理
         description: ビルドした `dist/index.js` を読み込む Node のスクリプト。DOM を持たない
       - name: 見本の Markdown
-        description: '見出し・段落・リスト・表・コードブロック・リンク・折り畳み（`details`）・`<!-- features: {"a": true, "b": false} -->`・`script` 要素を持つ文書'
+        description: '見出し・表・コードブロックなどの基本の記法と、`features`・`script` を持つ文書'
       - name: Mock
         description: 差し替える依存は無い（手元の `dist/` を読み込む）
     flow: |-
@@ -57,7 +57,7 @@ scenarios:
       - name: 配布物を読み込む Node の処理
         description: 正常シナリオと同じ
       - name: 記法を持つ Markdown
-        description: '表のマーカーで囲んだ表、2 つの中身を持つタブの範囲、`> [!WARNING]` の注意書き、`<!-- section: {"open": false} -->` のセクション、`<!-- fig: {"id": "arch"} -->` の図と `[図](#fig-arch)` のリンク、`script` 要素を持つ文書'
+        description: '表・タブ・注意書き・閉じたセクション・番号の図と参照・`script` を持つ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -85,7 +85,7 @@ scenarios:
       - name: 配布物を読み込む Node の処理
         description: ビルドした `dist/index.js` を読み込み、索引・描く文書の `id`・ほかの文書から算出した参照を指定して HTML 文字列にする
       - name: 用語と被参照を持つ索引
-        description: 用語 `ワークスペース`（意味 `話し合いの記録を配置するフォルダ`）を持ち、文書 `api`（タイトル `API`）の `related` が描く文書を指す索引
+        description: 用語 `ワークスペース` と、描く文書を `related` で指す文書 `api` を持つ索引
       - name: 用語が出る Markdown
         description: 段落に `ワークスペース` が出る文書
       - name: Mock
@@ -112,7 +112,7 @@ scenarios:
       - name: 配布物を読み込む Node の処理
         description: ビルドした `dist/index.js` を読み込み、読み込んだエイリアスを指定して HTML 文字列にする
       - name: エイリアス
-        description: '`term` の `ワークスペース`（説明 `話し合いの記録を配置するフォルダ`）と、`command` の `単体テスト`（コマンド `npm run test:unit`）'
+        description: '`term` の `ワークスペース` と、`command` の `単体テスト`（`npm run test:unit`）'
       - name: エイリアスが出る Markdown
         description: 段落に `ワークスペース` と `単体テスト` が出る文書
       - name: Mock
@@ -194,8 +194,8 @@ scenarios:
   - name: 正常シナリオ（フロントマターを持つ文書）
     setup:
       - name: フロントマターを持つ Markdown
-        description: '1〜4 行目に `---`・`title: テスト`・`tags: [a, b]`・`---` のフロントマター、6 行目に `# 見出し`、8 行目に段落を配置した文書'
-        notes: 設定は指定しない（`features.frontmatter` は既定の `false`）
+        description: '4 行のフロントマターの後に、見出しと段落を配置した文書'
+        notes: 設定は省く（`frontmatter` は既定でオフ）
       - name: Mock
         description: 差し替える依存は無い（画面を持たない）
     flow: |-

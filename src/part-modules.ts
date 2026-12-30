@@ -37,6 +37,8 @@ export type LoadedPart<Name extends PartName> = {
 /** モジュールを読み込む関数 */
 export type ImportModule = (url: string) => Promise<Record<string, unknown>>;
 
+// 配布ファイル 1 つの大きさの上限を守るため、部品を `dist/index.js` と分け、文書に部品がある場合のみ読み込む
+// 部品のエントリーポイントは `dist/index.js` を import せず、使用する関数をそれぞれにまとめる。部品の CSS は `src/index.css` に入れる
 /** 部品の名前から、`dist/index.js` の隣に配置する配布ファイルの名前を参照する */
 export const PART_MODULE_FILES: Readonly<Record<PartName, string>> = {
   view: "view.js",

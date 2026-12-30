@@ -10,6 +10,7 @@ tables:
     access: 全件
     scale: ~1
     summary: 用語集の表のマーカー 1 つの設定
+    description: '- `alias_row`: 記載したマーカーは閉じのマーカーを持たない'
     columns:
       - name: term
         title: 用語の列
@@ -70,7 +71,7 @@ tables:
         source: DATA-472-22#fields[alias_row]
         type: string
         check: 空でない
-        description: 表を囲まず、この行から作った `term` のエイリアスで用語集の表を描くときの、設定の `aliases` の行の `id`。記載したマーカーは閉じのマーカーを持たない
+        description: 表を囲まず、この行から作った `term` のエイリアスで用語集の表を描くときの、設定の `aliases` の行の `id`
         example: '"terms"'
 notes:
   見本: |-

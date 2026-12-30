@@ -8,7 +8,7 @@ fields:
     title: 部品の定義
     type: object
     required: true
-    description: 描く図の部品の定義。キーと意味は、グラフは `chart`、操作できる部品は `param` のマーカーの範囲に記載する JSON と同じで、同じ構造の確認を実行する
+    description: 描く図の部品の定義
     example: '{"type": "line", "title": "見積もりの推移", "scope": "Sprint 1〜3", "updated": "2026-11-24", "x": {"label": "Sprint", "ticks": ["1", "2", "3"]}, "y": {"label": "pt"}, "series": [{"name": "pt", "points": [3, 5, 8]}]}'
 lifecycle:
   - key: （全体）
@@ -20,3 +20,5 @@ usage:
     access: read
     fields:
       - definition
+notes:
+  項目の詳細: '- `definition`: キーと意味は、グラフは `chart`、操作できる部品は `param` のマーカーの範囲に記載する JSON と同じで、同じ構造の確認を実行する'

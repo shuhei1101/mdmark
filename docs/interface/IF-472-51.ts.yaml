@@ -67,7 +67,8 @@ request:
 response:
   - name: rendered
     type: MdmarkRendered
-    description: '`mount` の `rendered` にそのまま指定する描いた結果。`html`（本文の HTML）・`features`（文書のマーカーを重ねた機能のオン・オフ）・`page`（ページの設定）・`paramDefinitions`・`extensionDefinitions` を持つ'
+    description: '`mount` の `rendered` にそのまま指定する描いた結果'
+    constraints: '`html`（本文の HTML）・`features`（文書のマーカーを重ねた機能のオン・オフ）・`page`（ページの設定）・`paramDefinitions`・`extensionDefinitions` を持つ'
   - name: pureMarkdown
     type: string
     description: '`toPureMarkdown` の `markdown` と同じ純粋な Markdown。`mount` の `pureMarkdown` に指定する'
@@ -81,7 +82,9 @@ exceptions:
     condition: '`markdown` が文字列でない'
 constraints:
   - item: 描いた結果の項目
-    constraint: '`mount` が `markdown` を描くときと同じ処理（既定を適用した設定で `renderDocument`）で描き、`mount` の `rendered` が使用する 5 つの項目だけを返却する。CLI の書き出しの中身（`ExportPayload` の文書ごとの `rendered`・`pureMarkdown`）と同じ値にする'
+    constraint: |-
+      - `mount` が `markdown` を描くときと同じ処理（既定を適用した設定で `renderDocument`）で描き、`mount` の `rendered` が使用する 5 つの項目だけを返却する
+      - CLI の書き出しの中身（`ExportPayload` の文書ごとの `rendered`・`pureMarkdown`）と同じ値にする
   - item: 動く環境
     constraint: ブラウザと Node の両方で動き、DOM を使用しない
   - item: 対応の判定
@@ -91,7 +94,7 @@ flows:
     summary: 描いた結果と純粋な Markdown を返却し、元の Markdown のマーカーをどちらにも残さない
     setup:
       - name: 文書
-        description: '`<!-- 原本だけの目印 -->`・`<!-- features: {"print": false} -->`・表のマーカー・`param` の範囲を持つ Markdown'
+        description: '原本のみの目印のコメント・`features`・表のマーカー・`param` の範囲を持つ Markdown'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-

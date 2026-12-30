@@ -7,7 +7,8 @@ scenarios:
       - name: 配布物を読み込む Node の処理
         description: ビルドした `dist/index.js` を読み込み、点検の処理を呼ぶ
       - name: ずれの無い索引と文書
-        description: '文書 `arch`（タグ `設計`）・`api`（`related` に `{to: arch, type: references, when: API の前提の構成を確認するとき}`、タグ `{name: 設計, main: true}`）と用語 1 つを持つ索引と、その 2 つのパスの文書だけの一覧・本文'
+        description: 'タグと `references` の関連を持つ 2 つの文書と、用語 1 つの索引。本文は 2 つのみ'
+        notes: '`api` のタグは `main: true`'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -31,7 +32,8 @@ scenarios:
       - name: 配布物を読み込む Node の処理
         description: 正常シナリオと同じ
       - name: ずれを持つ索引と文書
-        description: 索引が、一覧に無いパスの文書 `old`・`related` に索引に無い `id` の `gone` を `to` に持つ関連（`type` は `references`）を持つ文書 `api`・文書 `guide`・同じ単語 `ワークスペース` の用語 2 つを持ち、文書の一覧が索引に無い `new.md` を持つ。`api` の本文は用語集の表で索引と同じ単語 `ワークスペース` と単語 `マーカー` を入れ、`guide` の本文も用語集の表で単語 `マーカー` を入れる
+        description: 無い関連・重複した用語・本文の無い文書・索引に無い文書を持つ索引と本文
+        notes: '`ワークスペース` は索引と表で、`マーカー` は 2 つの文書の表で重複する'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -85,8 +87,8 @@ scenarios:
       - name: 配布物を読み込む Node の処理
         description: 正常シナリオと同じ
       - name: やめた言い方を持つ索引と文書
-        description: 索引が、文書 `guide` と、`avoid` に `作業場` を持つ用語 `ワークスペース` を持つ。`guide` の本文は、1 つの行に `作業場` を 2 回、別の行に `作業場` を 1 回書き、`ワークスペース` だけを記載した行も持つ
-        notes: 同じ行に 2 回出るやめた言い方が 1 件にまとまることを、2 回書いた行で決定的に発生させる
+        description: 使用しない言い方 `作業場` を持つ用語の索引と、それを 2 行に持つ `guide` の本文
+        notes: 1 行に 2 回記載し、同じ行の出現が 1 件にまとまることを確認する
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -114,8 +116,8 @@ scenarios:
       - name: 配布物を読み込む Node の処理
         description: 正常シナリオと同じ
       - name: 用語集の表にやめた言い方を持つ索引と文書
-        description: '索引が文書 `glossary` と `guide` を持ち、`terms` を持たない。`glossary` の本文は、`<!-- glossary: {"term": {"column": "用語"}, "meaning": {"column": "意味"}, "avoid": {"column": "やめた言い方"}} -->` で用語 `ワークスペース`（やめた言い方 `作業場`）の行を持つ表だけを持つ。`guide` の本文は、1 つの行に `作業場` を記載する'
-        notes: 表を持たない文書 `guide` にずれが出ることと、表の中の `作業場` を数えないことを、文書を分けて決定的に発生させる
+        description: '使用しない言い方を用語集の表のみに持つ文書と、それを本文に持つ文書'
+        notes: 索引は `terms` を持たない。表の中の `作業場` を数えないことを確認する
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -143,8 +145,8 @@ scenarios:
       - name: 配布物を読み込む Node の処理
         description: 正常シナリオと同じ
       - name: 表記の揺れを持つ索引と文書
-        description: 索引が、文書 `guide` と、用語 `MCP`・別名に全角の `ｍｃｐ` を持つ用語 `エムシーピー`・`avoid` に `workplace` を持つ用語 `ワークスペース` を持つ。`guide` の本文は、`WorkPlace` を記載した行を持つ
-        notes: 記載した表記は違うが正規化すると同じになる単語を、索引の単語と別名、やめた言い方と本文のそれぞれに配置して決定的に発生させる
+        description: 全角と半角・大文字と小文字のみが異なる単語を、索引と本文に持つもの
+        notes: 索引の単語と別名の `MCP`・`ｍｃｐ` と、使用しない言い方と本文の `workplace`・`WorkPlace`
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -170,8 +172,8 @@ scenarios:
       - name: 配布物を読み込む Node の処理
         description: 正常シナリオと同じ
       - name: 関連がずれる索引と文書
-        description: '索引が文書 `a`・`b`・`c` を持つ。`a` の `related` は `{to: b, type: change_together, when: 索引の Schema を変えるとき}` と `{to: c, type: references, when: 使用方法を確認するとき}`、`b` は `related` を持たず、`c` の `related` は文字列の `a`。`a` の本文は `c.md` へのリンクを持つ。文書の一覧・本文は 3 つ'
-        notes: 片側だけの `change_together`・本文のリンクとの重なり・文字列の関連を、関連 1 つずつに配置して決定的に発生させる
+        description: '片側のみの `change_together`・リンクと重なる関連・文字列の関連を 1 つずつ持つ索引'
+        notes: 文書は 3 つで、`a` の本文が `c.md` へリンクする
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -200,10 +202,11 @@ scenarios:
       - name: 配布物を読み込む Node の処理
         description: 正常シナリオと同じ
       - name: 組で修正する文書を持つ索引と文書
-        description: 索引が文書 `a`・`b`・`c` を持ち、`a` と `b` は互いを `change_together` で記載し、`c` は `a` を `references` で記載する。文書の一覧・本文は 3 つ
+        description: '`a` と `b` が互いを `change_together` で指し、`c` が `a` を `references` で指す索引'
+        notes: 文書は 3 つ
       - name: 変わった文書のパス
-        description: 2 回目の点検は `a.md` だけ、3 回目の点検は `a.md` と `b.md`
-        notes: 組の片方だけが変わったことを `a.md` で、組の両方が変わったときに通知しないことを `a.md` と `b.md` で、`change_together` でない関連の相手を修正漏れに数えないことを `c` の `references` で決定的に発生させる
+        description: 2 回目の点検に `a.md`、3 回目の点検に `a.md` と `b.md` を指定する
+        notes: 組の片方のみと両方の変更を試し、`change_together` 以外の関連を数えないことも確認する
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -235,7 +238,8 @@ scenarios:
       - name: 配布物を読み込む Node の処理
         description: 正常シナリオと同じ
       - name: フロントマターを持つ索引と文書
-        description: 索引が文書 `arch`（`title` を持たない）と `api`（`title` に `API`）を持つ。`arch` の本文の先頭のフロントマターが `title` に `アーキテクチャ`、`tags` に `設計` を持ち、`api` の本文の先頭のフロントマターが索引と同じ `title` の `API` を持つ
+        description: '`title` の無い `arch` と、`title` のある `api` の索引と、フロントマターを持つ本文'
+        notes: '`arch` は `title` と `tags`、`api` は索引と同じ `title` を持つ'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -259,8 +263,8 @@ scenarios:
       - name: 配布物を読み込む Node の処理
         description: 正常シナリオと同じ
       - name: 値が違う索引と文書
-        description: 索引が文書 `guide`（`title` に `使用方法`、`tags` に `手順`）と `faq`（`title` に `よくある質問`）を持つ。`guide` の本文の先頭のフロントマターが `title` に `使い方`、`tags` に `手順` を持つ。`faq` の本文の先頭は YAML として解析できないフロントマター
-        notes: 値が違うキーと値が同じキーを 1 つの文書に、解析できないフロントマターを別の文書に配置して決定的に発生させる
+        description: 索引とフロントマターの `title` が異なる文書と、フロントマターを解析できない文書
+        notes: '`guide` の `tags` は索引と同じ'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -288,8 +292,8 @@ scenarios:
       - name: 配布物を読み込む Node の処理
         description: 正常シナリオと同じ
       - name: 索引に無い文書を含む索引と文書
-        description: 索引が文書 `arch` だけを持ち、文書の一覧が `arch.md`・`note.md`・`draft.md` を持つ。`note.md` の本文の先頭のフロントマターが `title` に `メモ` を持ち、`draft.md` はフロントマターを持たない
-        notes: 索引に無い文書のうちフロントマターに `title` を持つものと持たないものを並べて、ずれの有無を決定的に発生させる
+        description: 索引に無い、`title` のフロントマターを持つ文書と、持たない文書を含む一覧
+        notes: 索引は `arch` のみを持つ
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -321,7 +325,12 @@ trigger: 利用側の処理が、読み込んだ索引と、索引のフォル�
 preconditions:
   - 利用側の処理が mdmark の配布物の JavaScript を読み込んでいる
   - 利用側の処理が索引の YAML と文書のファイルを読み込んでいる（mdmark はファイルを読み込まない）
-success_guarantee: 索引に無く、先頭のフロントマターに `title` も持たない文書・索引にあって消えた文書・`related` の切れた相手・片側にしか記載していない `change_together`・本文でリンクしている文書と重なる関連・`type` と `when` を持たない文字列の関連・変わった文書のパスを指定したときの `change_together` の修正漏れ・用語の重複・本文に出た用語のやめた言い方・Schema に合わない索引・索引と文書の先頭のフロントマターの両方にあって値の違うキーが、ファイル・場所・種類・内容の一覧で返る。ずれが無ければ空の一覧が返る。用語の重複とやめた言い方は、全角と半角・英字の大文字と小文字・前後の空白の違いを区別せずに確認する。
+success_guarantee: |-
+  - 索引に無く、先頭のフロントマターに `title` も持たない文書・索引にあって消えた文書・`related` の切れた相手・片側にしか記載していない `change_together`・本文でリンクしている文書と重なる関連・
+    `type` と `when` を持たない文字列の関連・変わった文書のパスを指定したときの `change_together` の修正漏れ・用語の重複・本文に出た用語のやめた言い方・Schema に合わない索引・
+    索引と文書の先頭のフロントマターの両方にあって値の違うキーが、ファイル・場所・種類・内容の一覧で返る
+  - ずれが無ければ空の一覧が返る
+  - 用語の重複とやめた言い方は、全角と半角・英字の大文字と小文字・前後の空白の違いを区別せずに確認する
 minimal_guarantee: Schema に合わない索引でも例外で止まらず、読み込めた範囲のずれと Schema のずれを返却する。点検は索引と文書を書き換えない。
 refs:
   - to: SC-472-57

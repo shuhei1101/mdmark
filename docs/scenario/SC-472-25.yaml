@@ -5,8 +5,8 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: 上書きの CSS を読み込むページ
-        description: mdmark の CSS の後に、利用側の CSS を読み込み、文書を描く HTML
-        notes: '利用側の CSS は `--mdmark-color-link` を赤（`rgb(255, 0, 0)`）にし、詳細度の低い `a { text-decoration: none }` を持つ。mdmark の CSS はリンクに詳細度の高いセレクタで下線を適用している'
+        description: mdmark の CSS の後に、利用側の CSS を読み込んで描く HTML
+        notes: 'リンクの色を赤にし、詳細度の低い指定で下線を除く。mdmark は詳細度の高い指定で下線を付けている'
       - name: 見本の Markdown
         description: 段落とリンクを持つ文書
       - name: Mock
@@ -120,7 +120,7 @@ scenarios:
       - name: 見本の Markdown
         description: 正常シナリオと同じ
       - name: ダークの class
-        description: 描く先の要素の祖先（`body`）に、ダークを表す class（VS Code の `vscode-dark` など。class の名前はインターフェース定義で決める）を付ける
+        description: 描く先の祖先の `body` に、VS Code の `vscode-dark` などのダークの class を付ける
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -149,7 +149,7 @@ scenarios:
       - name: 見本の Markdown
         description: 正常シナリオと同じ
       - name: ライトの class
-        description: 描く先の要素の祖先（`body`）に、ライトを表す class（VS Code の `vscode-light` など。class の名前はインターフェース定義で決める）を付ける
+        description: 描く先の祖先の `body` に、VS Code の `vscode-light` などのライトの class を付ける
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -173,8 +173,8 @@ scenarios:
   - name: 正常シナリオ（見出し行の位置と本文の幅を変える）
     setup:
       - name: 上書きの CSS を読み込むページ
-        description: 画面の上端に高さ 48px の固定のヘッダーを配置し、mdmark の CSS の後に利用側の CSS を読み込み、文書を描く HTML
-        notes: 利用側の CSS は、見出し行を留める位置のずれの CSS カスタムプロパティ（名前はインターフェース定義で決める）を `48px`、`--mdmark-content-width` を `40rem` にする。画面の幅は 1280px
+        description: 高さ 48px の固定のヘッダーを配置し、利用側の CSS を読み込んで描く HTML
+        notes: 留める位置のずれを `48px`、本文の幅を `40rem` にする。画面の幅は 1280px
       - name: 大きい表を持つ Markdown
         description: 長い段落の後に 3 列 60 行の表を持ち、表の後に長い段落を持つ文書
         notes: '-'
@@ -205,8 +205,8 @@ scenarios:
   - name: 正常シナリオ（スクロールする区画の中で見出し行の位置を変える）
     setup:
       - name: スクロールする区画を持つページ
-        description: '画面の上端に高さ 48px の固定のヘッダーを配置し、その下に縦にスクロールする区画（`overflow: auto`）を配置して、区画の中に区画の上端に固定した高さ 40px のバーと、文書を描く要素を配置する HTML'
-        notes: 利用側の CSS は、見出し行を留める位置のずれの CSS カスタムプロパティを `40px` にする。ページ全体はスクロールしない
+        description: '固定のヘッダーの下のスクロールする区画に、高さ 40px のバーと文書を配置する HTML'
+        notes: 留める位置のずれは `40px` にする。ページ全体はスクロールしない
       - name: 大きい表を持つ Markdown
         description: 正常シナリオ（見出し行の位置と本文の幅を変える）と同じ
         notes: '-'
@@ -266,8 +266,8 @@ scenarios:
   - name: 正常シナリオ（選んだテーマの上から上書きする）
     setup:
       - name: 上書きの CSS を読み込むページ
-        description: 正常シナリオと同じ利用側の CSS を読み込み、テーマを選ぶキーに theme-slate を記載した設定を `config` に指定して文書を描く HTML
-        notes: 利用側の CSS は `--mdmark-color-link` だけを赤（`rgb(255, 0, 0)`）にし、`--mdmark-color-bg` は記載しない。OS の配色はライト
+        description: リンクの色のみを変える利用側の CSS と、`theme-slate` を指定した設定で描く HTML
+        notes: 背景の色は指定しない。OS の配色はライト
       - name: 見本の Markdown
         description: 正常シナリオと同じ
       - name: Mock
@@ -299,8 +299,8 @@ scenarios:
   - name: 正常シナリオ（色のプリセットを上書きする）
     setup:
       - name: 上書きの CSS を読み込むページ
-        description: 正常シナリオと同じページで、利用側の CSS が blue の文字の色の CSS 変数を `rgb(0, 0, 128)`、blue の面の色の CSS 変数を `rgb(230, 240, 255)` にする
-        notes: 変数名は `--mdmark-color-accent-blue-text`・`--mdmark-color-accent-blue-bg`（インターフェース定義『文書を描く』の制約「色のプリセット」）
+        description: 正常シナリオと同じページで、青のアクセントの文字色と面の色を上書きする
+        notes: '`rgb(0, 0, 128)` と `rgb(230, 240, 255)`'
       - name: 色の名前を記載した Markdown
         description: 行内のコード `` `badge:blue:参考` `` と、本文の `[決め手の 1 文]{color=blue}` を持つ文書
       - name: Mock
@@ -328,8 +328,8 @@ scenarios:
   - name: 正常シナリオ（背景を透明にして周りの面の色を指定する）
     setup:
       - name: 周りの面になじませるページ
-        description: body の背景を `rgb(240, 240, 240)` にし、mdmark の CSS の後に利用側の CSS を読み込み、文書を描く HTML
-        notes: 利用側の CSS は `.mdmark` の `--mdmark-color-bg` を `transparent`、`--mdmark-color-bg-opaque` を `rgb(240, 240, 240)` にする。OS の配色はライト、画面の幅は 1280px
+        description: ページの背景を灰色にし、文書の背景を透明にする利用側の CSS で描く HTML
+        notes: 不透明の背景の変数は、ページと同じ灰色にする。OS の配色はライト、画面の幅は 1280px
       - name: 表と map の図を持つ Markdown
         description: 本文の幅に収まる 3 列 3 行の表と、『Mermaidと補足で図を描く』の正常シナリオと同じ map の構成図を持つ文書
       - name: Mock
@@ -363,10 +363,11 @@ scenarios:
   - name: 正常シナリオ（利用側の pre への汎用の CSS）
     setup:
       - name: 上書きの CSS を読み込むページ
-        description: mdmark の CSS の後に、利用側の CSS を読み込み、文書を描く HTML
-        notes: '利用側の CSS は層の外に `pre { white-space: pre-wrap; overflow-wrap: anywhere; }` を持つ。画面の幅は 390px'
+        description: 層の外で `pre` を折り返す、利用側の CSS を読み込んで描く HTML
+        notes: '画面の幅は 390px'
       - name: コードブロックとファイルツリーを持つ Markdown
-        description: '表示の幅より長い行とインデントを持つマーカーの無い言語 `json` のコードブロック、表示の幅より長い名前を持つマーカーの無い言語 `tree` のコードブロック、`<!-- code: {"wrap": true} -->` の直後の長い行を持つ言語 `ts` のコードブロックの文書'
+        description: '長い行の `json`・長い名前のツリー・`wrap` を付けた `ts` のコードブロックの文書'
+        notes: '`json` はインデントを持つ'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -393,7 +394,7 @@ scenarios:
   - name: 正常シナリオ（VS Code のプレビューで上書きする）
     setup:
       - name: theme を指すワークスペース
-        description: '`mdmark.config.yaml` の `theme` に、`--mdmark-color-link` を上書きする CSS を書き込んだワークスペースと、リンクを持つ Markdown'
+        description: 'リンクの色を上書きする CSS を `theme` に指定したワークスペースと、リンクを持つ文書'
       - name: Mock
         description: VSCodeでプレビューを開くの正常シナリオと同じ
     flow: |-
@@ -422,8 +423,8 @@ scenarios:
       - name: 上書きしないページ
         description: mdmark の CSS だけを読み込み、色の変数を上書きしない HTML（dev-docs と同じ条件）。同じ文書を描く
       - name: 浮く部品と留まる部品を持つ Markdown
-        description: 描いた文書の浮く部品（`[popover]`・`dialog`・ドロワー・メニュー・ツールチップ）を全て開ける記法を持つ文書。表（テーブル設定・表のメニュー・列の絞り込み・ピン止め・集計の行を持つ横にはみ出す表）、ピン止めした列を持つキーの階層の表、ビュー（絞り込みのドロワー）、コメント（吹き出し）、再生のダイアログで再生する動画、map の図（ノードのメニュー・説明を持つ線のツールチップ・書き出しのメニュー）、用語のツールチップを持つ
-        notes: 表の本文のセルに、`position` を持つ要素（バッジ・チェックボックス）を含む。キーの階層の表は、ピン止めした列の右に横にはみ出す列を持つ
+        description: 浮く部品と留まる部品を全て開ける、表・ビュー・コメント・動画・図・用語を持つ文書
+        notes: 表は、位置を持つ要素のセルと、ピン止めした列の右にはみ出す列を含む
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -446,15 +447,17 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - 描いた文書の浮く部品（`[popover]`・`dialog`・ドロワー・メニュー・ツールチップ）を全て開いたとき、どれも背景色の計算値が透明でなく、上書きの CSS のページのライトでは `rgb(240, 240, 240)`、ダークでは `rgb(30, 30, 30)` の不透明な色
+      - |-
+        描いた文書の浮く部品（`[popover]`・`dialog`・ドロワー・メニュー・ツールチップ）を全て開いたとき、どれも背景色の計算値が透明でなく、上書きの CSS のページのライトでは `rgb(240, 240, 240)`、
+        ダークでは `rgb(30, 30, 30)` の不透明な色
       - 上書きの CSS のページと上書きしないページの両方で、表を横にスクロールすると、ピン止めした列・見出し行・集計の行の位置で、後ろへ回ったセルの文字と `position` を持つ要素が描かれない
       - 上書きしないページで、キーの階層の表の行を選んだ状態で横にスクロールしても、選んだ行のピン止めした列の位置に後ろのセルの文字が描かれない
     test: test_normal_when_bg_transparent_floating_parts
   - name: 正常シナリオ（背景だけを不透明な色で上書きする）
     setup:
       - name: 上書きの CSS を読み込むページ
-        description: mdmark の CSS の後に利用側の CSS を読み込み、文書を描く HTML。OS の配色はライトとダークの 2 通り
-        notes: 利用側の CSS は `.mdmark` の `--mdmark-color-bg` だけを不透明な `rgb(250, 245, 230)` にし、`--mdmark-color-bg-opaque` は記載しない
+        description: 文書の背景のみを不透明な色にする、利用側の CSS を読み込んで描く HTML
+        notes: '`--mdmark-color-bg-opaque` は省く。OS の配色は、ライトとダークの 2 通り'
       - name: 浮く部品と留まる部品を持つ Markdown
         description: 正常シナリオ（背景を透明にして浮く部品と留まる部品を出す）と同じ文書
       - name: Mock
@@ -489,7 +492,9 @@ stakeholders:
 trigger: 利用側のページが、mdmark の CSS と自分の CSS を読み込んで文書を描く
 preconditions:
   - ページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込んでいる
-success_guarantee: 利用側が mdmark の層の外に記載した CSS は、詳細度によらず mdmark の CSS に勝つ。ただし、コードブロックとファイルツリーの折り返しは記法の `wrap` で決定し、利用側の要素名だけの `pre` への汎用の CSS で変わらない。
+success_guarantee: |-
+  - 利用側が mdmark の層の外に記載した CSS は、詳細度によらず mdmark の CSS に勝つ
+  - ただし、コードブロックとファイルツリーの折り返しは記法の `wrap` で決定し、利用側の要素名だけの `pre` への汎用の CSS で変わらない
 minimal_guarantee: 利用側が CSS を書き込まなくても、既定の外観で文書が描かれる。
 test_file: tests/e2e/単一ユースケース/テーマを上書きする.spec.ts
 tags:

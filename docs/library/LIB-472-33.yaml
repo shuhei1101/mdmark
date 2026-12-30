@@ -41,11 +41,17 @@ upstream: vitest-dev/vitest
 verification:
   state: 済
   date: '2026-10-13'
-  detail: "`projects` で `unit`（environment: node）と `integration`（browser: Chromium）を分け、`vitest run --project unit` と `--project 'integration*'` でそれぞれ流れた。結合では祖先から継承した CSS 変数の計算値を `getComputedStyle` で読み込めた。2026-12-29 に、`setupFiles` での `vi.waitFor`・`vi.waitUntil` の置き換えと `expect.poll.timeout` が、Node とブラウザの両方で有効なことを確認した"
+  detail: |-
+    - `projects` で `unit`（environment: node）と `integration`（browser: Chromium）を分け、
+      `vitest run --project unit` と `--project 'integration*'` でそれぞれ流れた
+    - 結合では祖先から継承した CSS 変数の計算値を `getComputedStyle` で読み込めた
+    - 2026-12-29 に、`setupFiles` での `vi.waitFor`・`vi.waitUntil` の置き換えと `expect.poll.timeout` が、Node とブラウザの両方で有効なことを確認した
 license: MIT（商用利用可）
 docs_url: https://vitest.dev/guide/browser
 selection:
-  candidates: Vitest（単体は Node、結合はブラウザモード）・Web Test Runner 1.0.0 を比べた。Node 組み込み（DOM が無い）と Jest（TypeScript 7 に ts-jest が未対応、jsdom は計算値が空）は削除した。
+  candidates: |-
+    - Vitest（単体は Node、結合はブラウザモード）・Web Test Runner 1.0.0 を比べた
+    - Node 組み込み（DOM が無い）と Jest（TypeScript 7 に ts-jest が未対応、jsdom は計算値が空）は削除した
   decision: 単体と結合を 1 つのランナーで種別ごとに実行でき、実ブラウザで CSS 変数の計算値を確認できる。happy-dom は継承した変数と `calc()` を読み込めず使用しない。
   consequences: 結合テストのブラウザは Chromium にし、Firefox は E2E で確認する。
 install: |-

@@ -7,8 +7,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、設定を指定して文書を描く HTML
       - name: ビューのマーカーを持つ Markdown
-        description: '`<!-- view: {"board": {"group": {"column": "状態"}}} -->` 〜 `<!-- /view -->` で、タイトル・状態・担当の列と 5 行を持つ表を囲んだ文書'
-        notes: 状態の列の値は上から `未着手`・`進行中`・`未着手`・`完了`・`進行中`
+        description: '状態でグループに分けた、タイトル・状態・担当の 5 行のビューの文書'
+        notes: 状態は `未着手`・`進行中`・`未着手`・`完了`・`進行中`
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える
     flow: |-
@@ -40,7 +40,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 表形式で開く Markdown
-        description: '`<!-- view: {"board": {"group": {"column": "状態"}}, "initial": "table"} -->` 〜 `<!-- /view -->` で、正常シナリオと同じ表を囲んだ文書'
+        description: '正常シナリオと同じ表を、表形式で始まるビューのマーカーで囲んだ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -67,7 +67,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 値ごとのアイコンを指定した Markdown
-        description: '`<!-- view: {"board": {"group": {"column": "状態"}, "values": {"未着手": {"icon": "inbox"}}}} -->` 〜 `<!-- /view -->` で、正常シナリオと同じ表を囲んだ文書'
+        description: '正常シナリオと同じ表を、`未着手` にアイコンを指定したビューのマーカーで囲んだ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -93,7 +93,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 列に無い値を指定した Markdown
-        description: '`<!-- view: {"board": {"group": {"column": "状態"}, "values": {"保留": {"icon": "inbox"}}}} -->` 〜 `<!-- /view -->` で、正常シナリオと同じ表（状態の列に `保留` を持たない）を囲んだ文書'
+        description: '正常シナリオと同じ表を、表に無い値 `保留` にアイコンを指定したマーカーで囲んだ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -145,7 +145,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 表に無い列を指す Markdown
-        description: '`<!-- view: {"board": {"group": {"column": "優先度"}}} -->` 〜 `<!-- /view -->` で、正常シナリオと同じ表（優先度の列を持たない）を囲んだ文書'
+        description: '正常シナリオと同じ表を、表に無い列 `優先度` のグループを指定したマーカーで囲んだ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -173,7 +173,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 表の無い範囲の Markdown
-        description: '`<!-- view: {"board": {"group": {"column": "状態"}}} -->` 〜 `<!-- /view -->` で、段落だけを囲んだ文書'
+        description: '段落のみを、ビューのマーカーで囲んだ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -197,8 +197,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 長文の列を持つ Markdown
-        description: '`<!-- view: {"board": {"group": {"column": "状態"}}, "initial": "table"} -->` 〜 `<!-- /view -->` で、タイトル・状態・説明の列と 5 行を持つ表を囲んだ文書'
-        notes: 説明の列のセルは、どれも 20 文字以上の文。タイトルと状態の列は 10 文字未満の値
+        description: '表形式で始まる、タイトル・状態・説明の 5 行のビューの文書'
+        notes: 説明は 20 文字以上の文、ほかの列は 10 文字未満
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -226,7 +226,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 列ごとに並べ替えを指定した Markdown
-        description: '`<!-- view: {"board": {"group": {"column": "状態"}}, "initial": "table", "columns": {"説明": {"sort": true}, "タイトル": {"sort": false}}} -->` 〜 `<!-- /view -->` で、正常シナリオ（長文の列に並べ替えを付けない）と同じ表を囲んだ文書'
+        description: '正常シナリオ（長文の列に並べ替えを付けない）の表に、列ごとの並べ替えの有無を指定した文書'
+        notes: '`説明` はオン、`タイトル` はオフ'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -251,8 +252,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 値ごとの並べ替えの順を記載した Markdown
-        description: '`<!-- view: {"board": {"group": {"column": "状態"}}, "initial": "table", "columns": {"状態": {"sort_order": {"未着手": 1, "停止中": 2, "進行中": 3, "完了": 4}}}} -->` 〜 `<!-- /view -->` で、タイトル・状態・担当の列と 6 行を持つ表を囲んだ文書'
-        notes: 状態の列の値は上から `完了`・`保留`・`未着手`・`進行中`・`停止中`・`未着手`。`保留` には番号を記載しない
+        description: '状態に並べ替えの順を指定し、表形式で始まる 6 行のビューの文書'
+        notes: 順に無い値 `保留` と、同じ値 2 つを含む
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -289,7 +290,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 読み込めない並べ替えの順を記載した Markdown
-        description: '正常シナリオ（値ごとの並べ替えの順を指定する）と同じ表を、`columns.状態.sort_order` の値を `{"未着手": "1"}`（番号が文字列）にしたマーカーで囲んだ文書と、`["未着手", "完了"]`（オブジェクトでない）にしたマーカーで囲んだ文書の 2 通り'
+        description: '正常シナリオ（値ごとの並べ替えの順を指定する）の `sort_order` を、2 通りに誤った文書'
+        notes: 番号が文字列のものと、配列のもの
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -312,7 +314,7 @@ scenarios:
       - 表形式のビューは描かれ、状態の列の見出しに並べ替えのボタンがある
       - 状態の列の並べ替えを押すと、番号を使用せず、状態の文字の辞書の降順に並ぶ
     test: test_error_when_sort_order_invalid
-lead: '文書の作成者が `<!-- view: {"board": {"group": {"column": "列名"}}} -->` 〜 `<!-- /view -->` で項目の表を囲み、読者が描かれた項目をボード表示と表形式のビューで切り替えて確認する。'
+lead: '文書の作成者が項目の表をビューのマーカーで囲み、読者が、ボード表示と表形式を切り替えて確認する'
 primary_actor: 読者
 stakeholders:
   - name: 文書の作成者

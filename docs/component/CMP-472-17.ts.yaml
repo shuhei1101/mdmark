@@ -223,7 +223,7 @@ args:
   - name: quote
     type: string
     required: true
-    description: コメントの選んだ文字（まとまりが 2 つ以上の場合は最初のまとまりのもの）。`groups` を省いた場合に、タイトル `「{quote}」へのコメント` に文字として出す。2 行を超える分は省略し、全文を `title` に入れる
+    description: コメントの選んだ文字（まとまりが 2 つ以上の場合は最初のまとまりのもの）
   - name: bodies
     type: array
     required: true
@@ -246,7 +246,7 @@ args:
     required: false
     default: なし
     enabled_when: '`canEdit` が `true` のとき'
-    description: 入力欄に替えるコメントの位置（0 から。まとまりを通して数える）。そのコメントの本文とボタンの場所に、本文の欄（`textarea`）と「キャンセル」「保存」を配置する
+    description: 入力欄に替えるコメントの位置（0 から。まとまりを通して数える）
   - name: draft
     type: string
     required: false
@@ -258,23 +258,23 @@ args:
     default: idle
     enabled_when: '`editIndex` を指定したとき'
     choices: '`idle`（記載している）・`saving`（保存を待っている）・`empty`（本文が空のまま保存した）・`failed`（保存できなかった）'
-    description: '入力欄の状態。`saving` は保存のボタンを `disabled` にして `保存しています…` にする。`empty` は `コメントを記載してから保存してください。`、`failed` は `コメントを保存できませんでした。記載したコメントは残っています。もう一度「保存」を押してください。` を `role="alert"` で本文の欄の下に出し、本文の欄に `aria-invalid="true"` を付ける'
+    description: '入力欄の状態。`saving` は保存のボタンを `disabled` にして `保存しています…` にする'
   - name: confirmIndex
     type: integer
     required: false
     default: なし
     enabled_when: '`canRemove` が `true` のとき'
-    description: 削除の確認を出すコメントの位置（0 から。まとまりを通して数える）。そのコメントの本文の下に、`このコメントを削除しますか? 削除すると元に戻せません。` と「キャンセル」「削除」を配置し、本文の右上のボタンは配置しない
+    description: 削除の確認を出すコメントの位置（0 から。まとまりを通して数える）
   - name: removeState
     type: enum
     default: idle
     enabled_when: '`confirmIndex` を指定したとき'
     choices: '`idle`（確認している）・`removing`（削除を待っている）・`failed`（削除できなかった）'
-    description: '削除の確認の状態。`removing` は確認の「削除」を `disabled` にして `削除しています…` にする。`failed` は `コメントを削除できませんでした。もう一度「削除」を押してください。` を `role="alert"` で確認の上に出す'
+    description: '削除の確認の状態。`removing` は確認の「削除」を `disabled` にして `削除しています…` にする'
   - name: drawBody
     type: function
     required: true
-    description: 本文の文字から、部品『Markdownの値』の HTML を返却する関数。`dist/comments.js` は Markdown の処理を持たないため、呼ぶ側が指定する。ストーリーは、部品の描画のサーバーが指定する
+    description: 本文の文字から、部品『Markdownの値』の HTML を返却する関数
   - name: groups
     type: array
     required: false
@@ -283,7 +283,7 @@ args:
   - name: groups[].quote
     type: string
     required: true
-    description: まとまりのコメントの選んだ文字。まとまりの先頭の `「{quote}」へのコメント` に文字として出す。2 行を超える分は省略し、全文を `title` に入れる
+    description: まとまりのコメントの選んだ文字。まとまりの先頭の `「{quote}」へのコメント` に文字として出す
   - name: groups[].count
     type: integer
     required: true
@@ -293,18 +293,18 @@ events:
   - name: 編集を始める
     when: 「編集」を押す
     value: コメントの位置
-    description: '`mount`・`mountComments` がそのコメントを入力欄に替え、本文の欄へフォーカスを移し、本文の欄と「キャンセル」「保存」が並びの表示範囲に入るまで、並びの中をスクロールする'
+    description: 'そのコメントを入力欄に替え、本文の欄へフォーカスを移し、入力欄が見える位置へスクロールする'
   - name: 編集を保存する
     when: 入力欄の「保存」を押す
     value: コメントの位置と本文の欄の文字
     description: '`mount`・`mountComments` が `update` を呼ぶ'
   - name: 編集をやめる
     when: 入力欄の「キャンセル」を押すか、本文の欄で Esc を押す
-    description: '`mount`・`mountComments` が書き換える前の本文に戻し、そのコメントの「編集」へフォーカスを移す。吹き出しは閉じない。本文を書き換えているときは `window.confirm` の `記載したコメントを捨てて閉じますか？` で確認し、捨てないときは入力欄を残して本文の欄へフォーカスを移す'
+    description: '`mount`・`mountComments` が書き換える前の本文に戻し、そのコメントの「編集」へフォーカスを移す。吹き出しは閉じない'
   - name: 削除を確認する
     when: 「削除」を押す
     value: コメントの位置
-    description: '`mount`・`mountComments` がそのコメントの下に削除の確認を出し、確認の「キャンセル」へフォーカスを移し、確認の文と「キャンセル」「削除」が並びの表示範囲に入るまで、並びの中をスクロールする'
+    description: 'そのコメントの下に削除の確認を出し、「キャンセル」へフォーカスを移して、見える位置へスクロールする'
   - name: 削除する
     when: 削除の確認の「削除」を押す
     value: コメントの位置
@@ -314,7 +314,7 @@ events:
     description: '`mount`・`mountComments` が確認を閉じ、そのコメントの「削除」へフォーカスを移す。吹き出しは閉じない'
   - name: 閉じる
     when: 閉じるボタンを押す・外側を押す・Esc を押す（入力欄・削除の確認を開いている間の Esc を除く）
-    description: '`mount`・`mountComments` が吹き出しを閉じる。閉じるボタンと Esc ではフォーカスをマーカーへ戻す。入力欄の本文を書き換えているときは「編集をやめる」と同じ確認を出し、ほかのコメントの「編集」「削除」と、コメントのマーカー・余白のマーカーを押したときも同じ確認を出す。捨てないときは、押した先を実行しない。`saving`・`removing` の間は、どの操作でも閉じず、確認も出さない'
+    description: '`mount`・`mountComments` が吹き出しを閉じる。閉じるボタンと Esc ではフォーカスをマーカーへ戻す'
 accessibility:
   rules:
     - 枠は `role="dialog"`・`aria-label="コメント"`・`tabindex="-1"` で、開いたら枠へフォーカスを移す
@@ -324,7 +324,10 @@ accessibility:
     - 本文の欄は `label` の `コメント` で名前を付け、通知を `aria-describedby` で指す
     - 削除の確認の「削除」は誤りの色で塗り、文字でも削除と分かるようにする
     - 本文のリンクとコードブロックへは、同じコメントの「編集」「削除」より先に Tab で移れる
-    - 高さの上限を超えて並びがスクロールし、並びの中にフォーカスを受ける要素が無い場合は、`mount`・`mountComments`・`<mdmark-comments>` が並びに `tabindex="0"`・`role="group"`・`aria-label="コメントの一覧"` を付け、キーボードでスクロールできるようにする
+    - |-
+      高さの上限を超えて並びがスクロールし、並びの中にフォーカスを受ける要素が無い場合は、
+      `mount`・`mountComments`・`<mdmark-comments>` が並びに `tabindex="0"`・`role="group"`・`aria-label="コメントの一覧"` を付け、
+      キーボードでスクロールできるようにする
 refs:
   - to: IF-472-35
     item: constraints[コメントの操作]
@@ -351,10 +354,30 @@ refs:
     type: references
     when: インターフェース定義『文書を描く』の制約「重なる範囲とマーカーの構造」を変える際に、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`<div class="mdmark-comment-popover mdmark-comment-bubble" role="dialog" aria-label="コメント" tabindex="-1"><div class="mdmark-comment-head"><p class="mdmark-comment-quote" title="{quote}">「{quote}」へのコメント</p><button class="mdmark-comment-close" type="button" aria-label="閉じる" title="閉じる">{x のアイコン}</button></div><div class="mdmark-comment-groups"><section class="mdmark-comment-group"><p class="mdmark-comment-quote" id="{id}" title="{quote}" hidden>「{quote}」へのコメント</p><ul class="mdmark-comment-list"><li><div class="mdmark-comment-body">{本文}</div></li></ul></section></div></div>`。まとまりが 1 つの場合も `section` を配置し、先頭の文字を `hidden` にする（編集中に再読み込みしてまとまりの数が変わっても、入力欄を動かさないため）。`groups` を 2 つ以上指定した場合は、タイトルを `コメント {件数} 件` にし、`div.mdmark-comment-groups` の中に、まとまりごとの `<section class="mdmark-comment-group" aria-labelledby="{id}"><p class="mdmark-comment-quote" id="{id}" title="{quote}">「{quote}」へのコメント</p><ul class="mdmark-comment-list">…</ul></section>` を並べる。`canEdit`・`canRemove` のときの `li` は `<li class="mdmark-comment-item is-icon-actions" data-comment-id="{id}"><div class="mdmark-comment-body">{本文}</div><div class="mdmark-comment-icon-actions"><button class="mdmark-comment-icon-button" type="button" data-action="edit" aria-label="編集" title="編集">{pencil のアイコン}</button><button class="mdmark-comment-icon-button" type="button" data-action="remove" aria-label="削除" title="削除">{trash-2 のアイコン}</button></div></li>`。削除の確認は `div.mdmark-comment-confirm` に `p` と「キャンセル」（`mdmark-comment-button`）・「削除」（`mdmark-comment-button is-danger`）。`{本文}` は部品『Markdownの値』の出力。モックは `docs/mock/components/comment/`（`docs/mock/refs/280/assets/comment-edit.css`）と `docs/mock/components/comment-markdown/`、まとまりとスクロールの `docs/mock/components/comment-overlap/`（吹き出しは案 B）'
+  HTML: |-
+    次の 1 番目の HTML。まとまりが 1 つの場合も `section` を配置し、先頭の文字を `hidden` にする（編集中に再読み込みしてまとまりの数が変わっても、入力欄を動かさないため）。
+    `groups` を 2 つ以上指定した場合は、タイトルを `コメント {件数} 件` にし、`div.mdmark-comment-groups` の中に、まとまりごとの次の 2 番目の HTML を並べる。
+    `canEdit`・`canRemove` のときの `li` は次の 3 番目の HTML。
+    削除の確認は `div.mdmark-comment-confirm` に `p` と「キャンセル」（`mdmark-comment-button`）・「削除」（`mdmark-comment-button is-danger`）。
+    `{本文}` は部品『Markdownの値』の出力。
+    モックは `docs/mock/components/comment/`（`docs/mock/refs/280/assets/comment-edit.css`）
+    と `docs/mock/components/comment-markdown/`、まとまりとスクロールの `docs/mock/components/comment-overlap/`（吹き出しは案 B）
+  HTML（2）: |-
+    ```html
+    <div class="mdmark-comment-popover mdmark-comment-bubble" role="dialog" aria-label="コメント" tabindex="-1"><div class="mdmark-comment-head"><p class="mdmark-comment-quote" title="{quote}">「{quote}」へのコメント</p><button class="mdmark-comment-close" type="button" aria-label="閉じる" title="閉じる">{x のアイコン}</button></div><div class="mdmark-comment-groups"><section class="mdmark-comment-group"><p class="mdmark-comment-quote" id="{id}" title="{quote}" hidden>「{quote}」へのコメント</p><ul class="mdmark-comment-list"><li><div class="mdmark-comment-body">{本文}</div></li></ul></section></div></div>
+    ```
+
+    ```html
+    <section class="mdmark-comment-group" aria-labelledby="{id}"><p class="mdmark-comment-quote" id="{id}" title="{quote}">「{quote}」へのコメント</p><ul class="mdmark-comment-list">…</ul></section>
+    ```
+  HTML（3）: |-
+    ```html
+    <li class="mdmark-comment-item is-icon-actions" data-comment-id="{id}"><div class="mdmark-comment-body">{本文}</div><div class="mdmark-comment-icon-actions"><button class="mdmark-comment-icon-button" type="button" data-action="edit" aria-label="編集" title="編集">{pencil のアイコン}</button><button class="mdmark-comment-icon-button" type="button" data-action="remove" aria-label="削除" title="削除">{trash-2 のアイコン}</button></div></li>
+    ```
   印刷: 出さない
   高さ: |-
-    枠の高さは 28rem と画面の高さ（上下 8px を除く）の小さい方を上限にし、`div.mdmark-comment-groups` のみを縦にスクロールさせて、タイトルと閉じるボタンを残す。並びの端までスクロールしても、ページはスクロールさせない。
+    枠の高さは 28rem と画面の高さ（上下 8px を除く）の小さい方を上限にし、`div.mdmark-comment-groups` のみを縦にスクロールさせて、タイトルと閉じるボタンを残す。
+    並びの端までスクロールしても、ページはスクロールさせない。
     まとまりの間は、線と、同じまとまりのコメントの間より広い間隔で区切る
 test_file: tests/integration/lib/comment-bubble.story.test.ts
 tags:

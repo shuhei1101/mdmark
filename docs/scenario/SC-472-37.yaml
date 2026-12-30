@@ -7,7 +7,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、設定を指定して文書を描く HTML
       - name: 図表のマーカーを持つ Markdown
-        description: '`<!-- fig: {"id": "arch"} -->` の後に画像 1 つの段落、`<!-- fig: {"id": "flow"} -->` の後に画像 1 つの段落、`<!-- fig: {"id": "list"} -->` の後に表を持ち、本文に `[図](#fig-flow)` と `[表](#fig-list)` のリンクを持つ文書'
+        description: '`fig` を付けた画像 2 つと表 1 つを持ち、本文から番号で参照する文書'
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える。画像は手元の応答で返却する
     flow: |-
@@ -93,7 +93,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: ギャラリーとキャプションを持つ Markdown
-        description: '`<!-- fig: {"id": "shots"} -->` の後ろに `<!-- gallery: {"columns": 2} -->` 〜 `<!-- /gallery -->` で 2 つの画像を囲んだ範囲、`<!-- fig: {"id": "arch"} -->` の後ろに title `構成` を持つ画像だけの段落、マーカーの無い title `写真` を持つ画像だけの段落を並べ、本文に `[図](#fig-shots)` のリンクを持つ文書'
+        description: '`fig` を付けた 2 列のギャラリーと画像、`fig` の無い画像と、番号の参照を持つ文書'
+        notes: ギャラリーの外の画像は title を持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-

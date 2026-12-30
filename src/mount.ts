@@ -150,7 +150,7 @@ export type MountHandle = {
 /** 描く先の要素に付ける class。本文の CSS はこの class の下に該当する */
 const ROOT_CLASS = "mdmark";
 
-/** 描く先の要素に、既定を適用した設定の `colorTheme` を値にして付ける属性。`src/index.css` は `:root:has()` でこの属性を確認して、テーマの配色の値を `:root` に適用する */
+/** 描く先の要素に、既定を適用した設定の `colorTheme` を値にして付ける属性。`src/index.css` は `:root:has()` でこの属性を確認して、テーマの配色の値を `:root` に適用し、`document.body` の直下の部品にも届ける */
 const COLOR_THEME_ATTRIBUTE = "data-mdmark-color-theme";
 
 /** 描く先の要素に付ける明暗の class。`src/index.css` の `mdmark-theme-light`・`mdmark-theme-dark` と同じ名前 */

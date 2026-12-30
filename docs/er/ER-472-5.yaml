@@ -1,7 +1,7 @@
 id: ER-472-5
 visibility: internal
 title: "ER 図: 移行の手順"
-lead: mdmark の開発者がバージョンごとに記載し、`mdmark upgrade` が利用側の設定・索引・文書へ適用する移行の手順と、配布物のビルドが読み込む手順なしの一覧。どちらもリポジトリの `migrations/` に配置し、バージョンのタグのパッケージに入る。`steps.yaml` の構造は `schemas/mdmark.steps.schema.json`（JSON Schema draft 2020-12）で縛る。
+lead: '`mdmark upgrade` が適用する移行の手順と、配布物のビルドが読み込む手順なしの一覧。リポジトリの `migrations/` に配置する'
 tables:
   - name: migrations/{バージョン}/steps.yaml
     title: 移行の手順
@@ -12,7 +12,19 @@ tables:
     growth: 設定・索引の構造か文書のマーカーを変えるバージョンごとに 1 ファイル
     retention: 削除しない（旧バージョンの利用者が適用する）
     access: 全件
-    description: '`{バージョン}` は `v{MAJOR}.{MINOR}.{PATCH}`。出していないバージョンの手順は `migrations/next/steps.yaml` に配置し、release で `version.ini` を上げる commit で `migrations/v{バージョン}/` へ移す。バージョンのフォルダが無いバージョンは手順なしとして飛ばす。どの手順も、既に該当した後の状態に適用しても結果が変わらない。'
+    description: |-
+      `{バージョン}` は `v{MAJOR}.{MINOR}.{PATCH}`。
+      出していないバージョンの手順は `migrations/next/steps.yaml` に配置し、release で `version.ini` を上げる commit で `migrations/v{バージョン}/` へ移す。
+      バージョンのフォルダが無いバージョンは手順なしとして飛ばす。どの手順も、既に該当した後の状態に適用しても結果が変わらない。
+
+      - `file`: - `config` は設定ファイル、`index` は設定の `index` が指す索引 `rename_key`・`set_default`・`map_values` で必須。
+        `index` を指したのに設定に `index` が無ければ、その手順は何もしない
+      - `from`: `rename_key`・`replace_mark` で必須
+      - `to`: `rename_key`・`replace_mark` で必須
+      - `value`: `set_default` で `value` か `ask` のどちらか 1 つを持つ
+      - `mapping`: `map_values` で必須。変更後の値に元の値を配置しない（もう一度適用しても変わらないようにする）
+      - `script`: `call` で必須。
+        Node は `node_modules` の下の `.ts` の型を落とさず、`npx` が入れたパッケージの `.ts` は流れないため、TypeScript で記載するときは JavaScript にしたものを配置する
     columns:
       - name: op
         title: 種類
@@ -20,7 +32,9 @@ tables:
         type: string
         not_null: true
         description: 手順の種類
-        enum_values: "'rename_key'（キーの名前を変える） / 'set_default'（無いキーを追加する） / 'map_values'（値を解釈する） / 'replace_mark'（文書のマーカーを書き換える） / 'call'（スクリプトで適用する）"
+        enum_values: |-
+          'rename_key'（キーの名前を変える） / 'set_default'（無いキーを追加する） / 'map_values'（値を解釈する） / 'replace_mark'（文書のマーカーを書き換える）
+          / 'call'（スクリプトで適用する）
         example: rename_key
       - name: description
         title: 説明
@@ -41,10 +55,9 @@ tables:
         title: 対象のファイル
         source: DATA-472-9#fields[file]
         type: string
-        description: '`rename_key`・`set_default`・`map_values` が書き換える YAML。`config` は設定ファイル、`index` は設定の `index` が指す索引'
+        description: '`rename_key`・`set_default`・`map_values` が書き換える YAML'
         enum_values: "'config' / 'index'"
         example: config
-        notes: '`rename_key`・`set_default`・`map_values` で必須。`index` を指したのに設定に `index` が無ければ、その手順は何もしない'
       - name: from
         title: 元のキー・マーカー
         source: DATA-472-9#fields[from]
@@ -52,7 +65,6 @@ tables:
         check: 空でない
         description: '`rename_key` は元のキーのパス（`.` でつなぐ）、`replace_mark` は書き換える前のマーカーの文字列'
         example: build.out
-        notes: '`rename_key`・`replace_mark` で必須'
       - name: to
         title: 変更後のキー・マーカー
         source: DATA-472-9#fields[to]
@@ -60,64 +72,61 @@ tables:
         check: 空でない。`replace_mark` は `from` を含まない
         description: '`rename_key` は変更後のキーのパス、`replace_mark` は書き換えた後のマーカーの文字列'
         example: build.output
-        notes: '`rename_key`・`replace_mark` で必須'
       - name: key
         title: キー
         source: DATA-472-9#fields[key]
         type: string
         check: 空でない
-        description: '`set_default`・`map_values` が扱うキーのパス（`.` でつなぐ）'
+        description: '`set_default`・`map_values` が扱うキーのパス（`.` でつなぐ）。`set_default`・`map_values` で必須'
         example: features.diff
-        notes: '`set_default`・`map_values` で必須'
       - name: value
         title: 追加する値
         source: DATA-472-9#fields[value]
         type: string
         description: '`set_default` が追加する値。YAML の値としてそのまま記載する'
         example: 'true'
-        notes: '`set_default` で `value` か `ask` のどちらか 1 つを持つ'
       - name: ask
         title: 聞く質問
         source: DATA-472-9#fields[ask]
         type: string
         check: 空でない
-        description: '`set_default` が利用者に値を聞くときの質問の文。回答した 1 行を YAML の値として追加する'
+        description: '`set_default` が利用者に値を聞くときの質問の文。回答した 1 行を YAML の値として追加する。キーが既にあれば聞かない'
         example: 書き出す HTML のタイトルを入れてください
-        notes: キーが既にあれば聞かない
       - name: mapping
         title: 解釈しの表
         source: DATA-472-9#fields[mapping]
         type: object
         description: '`map_values` の元の値から変更後の値への表。表に無い値は変えない'
         example: '{ "dist/docs.html": "dist/index.html" }'
-        notes: '`map_values` で必須。変更後の値に元の値を配置しない（もう一度適用しても変わらないようにする）'
       - name: script
         title: スクリプト
         source: DATA-472-9#fields[script]
         type: string
         description: '`call` が実行するスクリプトのパス。`steps.yaml` のあるフォルダからの相対パス'
         example: move-terms.mjs
-        notes: '`call` で必須。Node は `node_modules` の下の `.ts` の型を落とさず、`npx` が入れたパッケージの `.ts` は流れないため、TypeScript で記載するときは JavaScript にしたものを配置する'
         check: 拡張子が `.js` か `.mjs`（`schemas/mdmark.steps.schema.json` の pattern で縛る）
       - name: files
         title: 書き換えるもの
         source: DATA-472-9#fields[files]
         type: array
-        description: '`call` のスクリプトが書き換えうるもの。適用する前にコピーを取る対象になる'
+        description: '`call` のスクリプトが書き換えうるもの。適用する前にコピーを取る対象になる。`call` で必須'
         enum_values: "'config' / 'index' / 'documents'（設定の `build` の対象と索引の文書）"
         example: '[index]'
-        notes: '`call` で必須'
   - name: migrations/no-steps.yaml
     title: 手順なしの一覧
     source: DATA-472-10#
     datastore: YAML
-    summary: 設定・索引の JSON Schema を広げるだけで移行の手順が要らない変更の並び。最上位は `entries`（必須）だけを持ち、この表の行は `entries` の要素 1 つ
+    summary: 移行の手順が不要な、設定・索引の JSON Schema の変更の一覧。`entries` の要素 1 つが 1 行
     primary_key: (version, schema)
     scale: ~100
     growth: 広げるだけのスキーマの変更ごとに 1 行
     retention: 削除しない
     access: 全件
-    description: 配布物のビルドだけが読み込む。`mdmark upgrade` は読み込まない。
+    description: |-
+      配布物のビルドだけが読み込む。`mdmark upgrade` は読み込まない。
+
+      - `version`: 出していないバージョンは `next` と記載し、release で `migrations/next/` を移す commit で `v{バージョン}` に書き換える
+      - `sha256`: ビルドの時点の Schema と合わなければ、その行は無いものとして扱う（記載した後に Schema を又変えた変更を経由しない）
     columns:
       - name: version
         title: バージョン
@@ -125,7 +134,7 @@ tables:
         type: string
         not_null: true
         check: '`next` か `^v\d+\.\d+\.\d+$`'
-        description: その変更を出すバージョン。出していないバージョンは `next` と記載し、release で `migrations/next/` を移す commit で `v{バージョン}` に書き換える
+        description: その変更を出すバージョン
         example: next
       - name: schema
         title: Schema
@@ -141,7 +150,7 @@ tables:
         type: string
         not_null: true
         check: 64 桁の小文字の 16 進数
-        description: 変えた後の Schema のファイルの SHA-256。ビルドの時点の Schema と合わなければ、その行は無いものとして扱う（記載した後に Schema を又変えた変更を経由しない）
+        description: 変えた後の Schema のファイルの SHA-256
         example: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
       - name: reason
         title: 理由

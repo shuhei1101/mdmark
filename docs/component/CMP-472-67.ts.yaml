@@ -1,7 +1,7 @@
 id: CMP-472-67
 visibility: internal
 title: 左右に並べる差分
-lead: 差分の場所に、前のリビジョンを左、後のリビジョンを右に描いた本文を並べ、変えていないブロックと変更したブロックの対を同じ高さで向かい合わせる。描く先の要素の幅が 48rem 未満のときは、変えたブロックだけ前の下に後を縦に並べる。HTML 文字列を返却する。
+lead: 前のリビジョンを左、後のリビジョンを右に描き、同じブロックを同じ高さで向かい合わせる。狭い幅では、変えたブロックのみ縦に並べる
 implementation: src/diff/diff-side-by-side.part.ts#renderDiffSideBySide
 story: Parts/DiffSideBySide
 test_file: tests/integration/lib/diff-side-by-side.story.test.ts
@@ -22,7 +22,7 @@ args:
     type: enum
     required: true
     choices: '`same`・`change`・`add`・`del`'
-    description: '`same` は変えていないブロック、`change` は変更したブロックの対（左を削除、右を追加の差分のブロック）、`add` は右だけの追加したブロック、`del` は左だけの削除したブロック'
+    description: '変えていない `same`・変更の対 `change`・右のみの `add`・左のみの `del`'
   - name: rows[].before
     type: string
     required: false
@@ -47,7 +47,7 @@ args:
     type: boolean
     required: false
     default: 'false'
-    description: '`true` のとき、印刷の媒体では描く先の幅が 48rem 未満でも狭い幅の並びに切り替えず、2 列で描く。`false` は画面と同じく 48rem 未満で狭い幅の並びにする'
+    description: '`true` のとき、印刷の媒体では描く先の幅が 48rem 未満でも狭い幅の並びに切り替えず、2 列で描く'
 states:
   - name: Wide
     description: 幅 1280px。見出し・段落・表を変えず、段落の単語を書き換え、1 つ追加し、1 つ削除した。対の無い向かいは斜線の空き
@@ -58,26 +58,25 @@ states:
   - name: Dark
     description: ダークの配色で Wide と同じ差分
   - name: Headings
-    description: 幅 1280px。`before.heading`・`after.heading` を指定し、左の列の見出しが `変更前`、右が `変更後`。中身は Wide と同じ
+    description: 左右の見出しを `変更前`・`変更後` にした。幅は 1280px で、中身は Wide と同じ
     args:
       - name: before.heading
         value: 変更前
       - name: after.heading
         value: 変更後
   - name: PrintPairNarrow
-    description: 描く先の幅 390px で `printPair` を `true` にし、印刷の媒体で出した。狭い幅の並びに切り替わらず、2 列のまま。中身は Wide と同じ
+    description: '`printPair` を指定し、幅 390px で印刷した。縦の並びに切り替わらず、2 列のまま出す'
     viewport: mobile
     args:
       - name: printPair
         value: 'true'
-    notes:
-      媒体: '印刷の媒体（Storybook で `page.emulateMedia({ media: "print" })`）で出す'
 accessibility:
   rules:
     - 広い幅の左右の列はそれぞれ `section` で、列の見出しを `aria-labelledby` で指す。DOM の順は前の列の全てのブロックの後に後の列のブロックで、読み上げは前の本文を最後まで読み上げた後に後の本文を読み上げる
     - 変更・追加・削除したブロックは差分のブロックの `追加:`・`削除:` と記号を使用し、色だけで伝えない
     - 向かいの斜線の空きは `aria-hidden` にする
-    - '狭い幅は広い幅と別の 1 列の DOM（変えた行ごとに `前:` の小さい見出しと前のブロック、`後:` の小さい見出しと後のブロックを続けた並び）で描き、読み上げとフォーカスの順を見た目の順と同じにする。使用しない幅の DOM は `display: none` で隠し、読み上げとフォーカスから除外する（WCAG 1.3.2・2.4.3）'
+    - 狭い幅は広い幅と別の 1 列の DOM（変えた行ごとに `前:` の小さい見出しと前のブロック、`後:` の小さい見出しと後のブロックを続けた並び）で描き、読み上げとフォーカスの順を見た目の順と同じにする
+    - '使用しない幅の DOM は `display: none` で隠し、読み上げとフォーカスから除外する（WCAG 1.3.2・2.4.3）'
 uses:
   - component: CMP-472-43#
     how: 変更・追加・削除したブロックの面の色と左の余白の + / −
@@ -88,10 +87,19 @@ refs:
     when: インターフェース定義『文書を描く』の制約「左右に並べる差分」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
   補足: |-
-    左右の列は `div.mdmark-diff-pair` の grid の 2 列で、列ごとの `section.mdmark-diff-pair-col` が親の行を subgrid で受け継ぎ、同じ行のセルの上端を合わせる。列の中のブロックの上下の余白はなくし、セルの余白で行を分ける。
+    左右の列は `div.mdmark-diff-pair` の grid の 2 列で、列ごとの `section.mdmark-diff-pair-col` が親の行を subgrid で受け継ぎ、同じ行のセルの上端を合わせる。
+    列の中のブロックの上下の余白はなくし、セルの余白で行を分ける。
     列の見出しはスクロールする場所の上端から `--mdmark-sticky-top` だけ下に留める。
-    狭い幅の並びは、同じ `rows` から別の `div.mdmark-diff-pair-stacked`（`same` の行はブロックを 1 回、変えた行は `前:` の小さい見出しと前のブロック、`後:` の小さい見出しと後のブロックの順）を描き、名前が `mdmark` のコンテナーのコンテナクエリ（48rem。余白を除いた幅）で広い幅の `div.mdmark-diff-pair` とどちらかを `display: none` にする。コンテナーは、右側の目次を持つ文書では描く先の要素、持たない文書では差分の場所（`.mdmark-diff`）にする。どちらにも入らない並び（右側の目次を持たない文書の、2 つの文を比べる範囲）は、幅によらず広い幅の並びにする。両方の中の要素の `id` は重ならないように振り分ける。
+    狭い幅の並びは、同じ `rows` から別の `div.mdmark-diff-pair-stacked`（`same` の行はブロックを 1 回、変えた行は `前:` の小さい見出しと前のブロック、
+    `後:` の小さい見出しと後のブロックの順）を描き、名前が `mdmark` のコンテナーのコンテナクエリ（48rem。
+    余白を除いた幅）で広い幅の `div.mdmark-diff-pair` とどちらかを `display: none` にする。
+    コンテナーは、右側の目次を持つ文書では描く先の要素、持たない文書では差分の場所（`.mdmark-diff`）にする。どちらにも入らない並び（右側の目次を持たない文書の、2 つの文を比べる範囲）は、幅によらず広い幅の並びにする。
+    両方の中の要素の `id` は重ならないように振り分ける。
     モックは `docs/mock/components/diff-side-by-side/`（狭い幅は案 A。確認ログ）
+  引数の詳細: |-
+    - `rows[].kind`: `same` は変えていないブロック、`change` は変更したブロックの対（左を削除、右を追加の差分のブロック）、`add` は右だけの追加したブロック、`del` は左だけの削除したブロック
+    - `printPair`: `false` は画面と同じく 48rem 未満で狭い幅の並びにする
+  状態の補足: '- `PrintPairNarrow`: 媒体: 印刷の媒体（Storybook で `page.emulateMedia({ media: "print" })`）で出す'
 tags:
   - name: topic:差分
     main: true

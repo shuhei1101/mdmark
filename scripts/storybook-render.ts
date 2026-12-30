@@ -708,6 +708,7 @@ const decodeValue = (value: string): unknown => {
 /** 部品の関数に指定する引数 */
 type PartArgs = Record<string, unknown>;
 
+// `is` は型の全てのキーを確認し、`isRecord` のみで型を断定しない。`src/` に同じ型の判定の関数があれば、それを使用する
 /** ストーリーの args の値を、`is` で確認してから部品の引数の型 `T` として受ける */
 const storyValue = <T>({
   value,

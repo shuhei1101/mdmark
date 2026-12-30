@@ -9,7 +9,8 @@ flows:
     summary: 端末の設定のキーごとに、今の値・既定・説明を返却する
     setup:
       - name: 一時の端末
-        description: '`MDMARK_CONFIG`・`MDMARK_STATE_DIR`・`CLAUDE_CONFIG_DIR`・`TMUX_TMPDIR` を、それぞれ空の一時フォルダの下にし、`TMUX`・`TMUX_PANE` を除外する'
+        description: '設定・状態・Claude Code・tmux のフォルダを、空の一時フォルダに向けた環境'
+        notes: '`MDMARK_CONFIG` など 4 つの環境変数を指定し、`TMUX`・`TMUX_PANE` を除外する'
       - name: 端末の設定
         description: '`features.table: false` を持つ端末の設定'
       - name: Mock
@@ -29,13 +30,16 @@ flows:
       <!-- /map -->
     expected:
       - 終了コードが 0
-      - '`keys[]` に `features.table`（`current` が `false`）・`config.cascade`・`serve.tmuxSession`・`serve.launcher`・`serve.systemdUnit` があり、それぞれ `default` と `description` を持つ'
+      - |-
+        `keys[]` に `features.table`（`current` が `false`）・`config.cascade`・`serve.tmuxSession`・`serve.launcher`・
+        `serve.systemdUnit` があり、それぞれ `default` と `description` を持つ
     test: test_normal
   - name: 正常系（文書のフォルダの設定）
     summary: '`mdmark.config.yaml` のキーを、端末の設定で重なる値つきで返却し、端末の設定だけのキーを含めない'
     setup:
       - name: 一時の端末
-        description: '`MDMARK_CONFIG`・`MDMARK_STATE_DIR`・`CLAUDE_CONFIG_DIR`・`TMUX_TMPDIR` を、それぞれ空の一時フォルダの下にし、`TMUX`・`TMUX_PANE` を除外する'
+        description: '設定・状態・Claude Code・tmux のフォルダを、空の一時フォルダに向けた環境'
+        notes: '`MDMARK_CONFIG` など 4 つの環境変数を指定し、`TMUX`・`TMUX_PANE` を除外する'
       - name: 端末の設定と文書のフォルダ
         description: '`features.table: false` を持つ端末の設定と、`mdmark.config.yaml` の無い文書のフォルダ'
       - name: Mock

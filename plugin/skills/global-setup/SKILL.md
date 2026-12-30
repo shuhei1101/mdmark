@@ -29,5 +29,6 @@ allowed-tools: Bash(node ${CLAUDE_PLUGIN_ROOT}/bin/setup.js *), Bash(node ${CLAU
 6. 標準出力が空で終了コード 0 なら、フックが動き常駐サーバーが待ち受けていると示す。1 行が出たら、その文を利用者に示す。
    コマンド: `node ${CLAUDE_PLUGIN_ROOT}/scripts/session-start.js`
 7. 常駐サーバーが待ち受けているとき: `/mcp` で `plugin:mdmark:mdmark` をもう一度接続するよう利用者に示す。
-8. 作った・書き込んだファイル、`settings.json` に書き込んだキー、常駐サーバーが動いている方法（`launcher`）と unit の名前かセッション名、行った変更（`changes`）、ログの確認方法（`log`）、止める操作（`stop`）を示す。
+8. 作った・書き込んだファイル、`settings.json` に書き込んだキー、常駐サーバーが動いている方法（`launcher`）と unit の名前かセッション名、行った変更（`changes`）、ログの確認方法（`log`）、
+   止める操作（`stop`）を示す。
    `settings.json` の `env` を書き込んだときは、セッションをもう一度開くと次のセッションから有効になると示す。

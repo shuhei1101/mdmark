@@ -39,7 +39,10 @@ used_in:
 verification:
   state: 済
   date: '2026-11-06'
-  detail: '`npm run build`（vscode/）の `media/preview.css` に、使用した class と `@theme inline` のトークンだけが入り、Preflight の要素の既定（`*, ::before, ::after` の `border` など）が入らないことを確認した。Biome は `css.parser.tailwindDirectives` を有効にすると `@theme`・`@utility` を読み込める'
+  detail: |-
+    - `npm run build`（vscode/）の `media/preview.css` に、使用した class と `@theme inline` のトークンだけが入り、
+      Preflight の要素の既定（`*, ::before, ::after` の `border` など）が入らないことを確認した
+    - Biome は `css.parser.tailwindDirectives` を有効にすると `@theme`・`@utility` を読み込める
 license: MIT（商用利用可）
 official_url: https://tailwindcss.com/
 docs_url: https://tailwindcss.com/docs/theme

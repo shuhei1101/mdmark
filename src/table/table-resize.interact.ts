@@ -109,6 +109,8 @@ export const writeColumnWidth = ({
   cell.style.setProperty(MIN_WIDTH_VARIABLE, value);
 };
 
+// 保持するのは読者が変えた幅で、`widths` は描かれている幅ではなく保持した幅を返却する
+// 見えない列は最小幅と上限を測れないため、描ける状態になるまで描画を待つ。復元と片付けでは、変更を通知しない
 /** 付けた列の幅のつまみの操作。`detach` は受け取りを削除して幅の指定を全て戻し、`refreshValues` は全ての列のつまみの値を書き換える処理、`restoreWidth` は指定された幅を保持して描く処理（描けない列は保持のみする）、`drawPending` は保持したまま描いていない列のうち描けるようになった列を描く処理、`widths` は保持している幅（外側の幅。px）を返却する */
 export type ColumnResize = {
   detach: () => void;

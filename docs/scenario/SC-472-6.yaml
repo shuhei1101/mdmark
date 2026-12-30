@@ -5,7 +5,8 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: 見本のワークスペース
-        description: VSCodeでプレビューを開くの正常シナリオと同じ。`mdmark.export.outputDir` は既定の空。開いている Markdown は、原本だけの目印の HTML コメント `<!-- 原本だけの目印 6 -->` を 1 つ持つ
+        description: VSCodeでプレビューを開くの正常シナリオと同じ。`mdmark.export.outputDir` は既定の空。
+        notes: 開いている Markdown は、原本だけの目印の HTML コメント `<!-- 原本だけの目印 6 -->` を 1 つ持つ
       - name: Mock
         description: VSCodeでプレビューを開くの正常シナリオと同じ。既定のブラウザで開く操作は、開いた URL を記録する代役
     flow: |-
@@ -33,7 +34,8 @@ scenarios:
       - 通知に書き出したパスと「ブラウザで開く」が出る
       - ブラウザで開く代役に、書き出した HTML の URL が渡る
       - 書き出した HTML をブラウザで開くと、プレビューと同じ見出し・表・注意書き・map の構成図が描かれる
-      - 書き出した HTML のソースに、目印の文字列（`原本だけの目印 6`）とマーカーの文字（`<!-- map`）が 0 件で、開いたときは埋めた描いた HTML から描かれる。右側の目次の「Markdown でコピー」は埋めた純粋な Markdown をコピーする
+      - 書き出した HTML のソースに、目印の文字列（`原本だけの目印 6`）とマーカーの文字（`<!-- map`）が 0 件で、開いたときは埋めた描いた HTML から描かれる
+      - 右側の目次の「Markdown でコピー」は埋めた純粋な Markdown をコピーする
     test: test_normal
   - name: 正常シナリオ（ブラウザで開く）
     setup:
@@ -87,8 +89,8 @@ scenarios:
   - name: 正常シナリオ（選んだテーマで書き出す）
     setup:
       - name: テーマを選んだ VS Code
-        description: 正常シナリオと同じ Markdown を開き、`mdmark.config.yaml` のテーマを選ぶキーは theme-paper、VS Code の設定のテーマは theme-slate
-        notes: 書き出した HTML を開くブラウザの配色はライト
+        description: 正常シナリオと同じ文書で、設定ファイルと VS Code の設定に異なるテーマを指定した状態
+        notes: 順に `theme-paper` と `theme-slate`。HTML を開くブラウザの配色はライト
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -142,8 +144,8 @@ scenarios:
   - name: 正常シナリオ（相対パスの外部ライブラリを Chromium で読み込む）
     setup:
       - name: 手元のライブラリを指すワークスペース
-        description: '`mdmark.config.yaml` の `libraries` に、同じフォルダの別のファイルを import する手元のモジュールを相対パスで記載し、`html-scripts.url` に変換のライブラリの手元のコピーを相対パスで記載する。Markdown はその外部ライブラリのマーカーと、`features.html-scripts` をオンにした `ts` の範囲を持つ'
-        notes: '`libraries` には文書にマーカーの無いライブラリの行も 1 つ記載する。そのモジュールは、他のファイルに出ない目印の文字列を持つ'
+        description: '`libraries` と `html-scripts.url` に、手元のモジュールの相対パスを記載したワークスペース'
+        notes: '1 つは別のファイルを import し、文書で使用する。使用しないモジュールは、目印の文字列を持つ'
       - name: Mock
         description: 正常シナリオと同じ。書き出した HTML は Chromium で file:// で開く
     flow: |-
@@ -170,7 +172,8 @@ scenarios:
   - name: 正常シナリオ（相対パスの mermaid を読み込む）
     setup:
       - name: 手元の mermaid を指すワークスペース
-        description: '`mdmark.config.yaml` の `mermaid` の読み込み先に、mermaid の本体と chunk の手元のコピーを相対パスで記載し、Markdown は言語 `mermaid` の pie（map が描けない種類）のコードブロックを 1 つ持つ'
+        description: '`mermaid` の読み込み先に手元のコピーの相対パスを記載し、pie を 1 つ持つ文書'
+        notes: pie は map が描けない種類
       - name: Mock
         description: 正常シナリオと同じ。書き出した HTML は Chromium で file:// で開く
     flow: |-
@@ -195,8 +198,8 @@ scenarios:
   - name: 正常シナリオ（ツールチップの位置と相対パスの色分けのライブラリ）
     setup:
       - name: 手元の色分けのライブラリを指すワークスペース
-        description: '`ts` のコードブロックと脚注の参照を 1 つずつ持つ Markdown と、`tooltips.placement: bottom` と、`syntax.url` に同じフォルダの `@highlightjs/cdn-assets` の `es/` フォルダの手元のコピーを相対パスで記載した `mdmark.config.yaml` を配置したフォルダ'
-        notes: 手元のコピーの、Markdown が使用しない言語のモジュールの 1 つは、他のファイルに出ない目印の文字列を持つ
+        description: '`ts` のコードブロックと脚注を持つ文書と、色分けのライブラリの手元のコピーを指す設定のフォルダ'
+        notes: '`tooltips.placement: bottom` も指定する。使用しない言語のモジュールは、目印の文字列を持つ'
       - name: Mock
         description: 正常シナリオと同じ。書き出した HTML は Chromium で file:// で開く
     flow: |-
@@ -225,7 +228,7 @@ scenarios:
   - name: 正常シナリオ（設定の aliases のエイリアス）
     setup:
       - name: エイリアスを持つワークスペース
-        description: 『VSCodeでプレビューを開く』の正常シナリオ（設定の aliases のエイリアス）と同じ `mdmark.config.yaml`・`glossary.yaml`・Markdown を配置したフォルダ
+        description: 『VSCodeでプレビューを開く』の、設定の aliases の正常シナリオと同じフォルダ
       - name: Mock
         description: 正常シナリオと同じ。書き出した HTML は Chromium で file:// で開く
     flow: |-
@@ -323,7 +326,7 @@ scenarios:
   - name: 正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）
     setup:
       - name: 折り返しと動画の大きさを記載したワークスペース
-        description: 『VSCodeでプレビューを開く』の正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）と同じ `mdmark.config.yaml` と Markdown を配置したフォルダ
+        description: 『VSCodeでプレビューを開く』の、コードの折り返しと動画の大きさの正常シナリオと同じフォルダ
       - name: Mock
         description: 正常シナリオと同じ。書き出した HTML は Chromium で file:// で開く
     flow: |-

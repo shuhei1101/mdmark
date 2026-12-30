@@ -1955,7 +1955,7 @@
       }
     }
 
-    /* 高さに収めた表のカスタム要素（fill）: 要素から表の囲みまでを縦の flex にし、表を包む要素だけを縮める。それでも収まらない場合だけ中身全体をスクロールさせる */
+    /* 高さに収めた表のカスタム要素（fill）: 要素から表の囲みまでを縦の flex にし、表を包む要素だけを縮める。それでも収まらない場合だけ中身全体をスクロールさせる。`--mdmark-sticky-top` は、移った行とセルを隠さない余白にアプリの値を使用するため、上書きしない */
     mdmark-table[data-fill],
     mdmark-table[data-fill] > .mdmark {
       display: flex;
@@ -1996,7 +1996,7 @@
       }
     }
 
-    /* 端に達した後のスクロールを外側へ伝えない要素（縦にはみ出す要素にのみ付く） */
+    /* 端に達した後のスクロールを外側へ伝えない要素（縦にはみ出す要素にのみ付く。はみ出さない要素に指定すると、要素の上からページをスクロールできなくなる） */
     [data-mdmark-overscroll="contain"] {
       overscroll-behavior-y: contain;
     }
@@ -2568,7 +2568,7 @@
       overflow-wrap: anywhere;
     }
 
-    /* 選択中の行（表のカスタム要素の state の selectedRow）: 行の面と左端の線で示す */
+    /* 選択中の行（表のカスタム要素の state の selectedRow）: 行の面と左端の線で示す。フォーカスの枠線と重なっても、面で選択中と分かる */
     .mdmark-table tbody tr[aria-selected="true"] > td {
       background: var(--mdmark-color-current-bg);
     }
@@ -2994,7 +2994,7 @@
       z-index: 4;
     }
 
-    /* 開いた用語・脚注のツールチップを持つセル: 留めたセルの重なりのまとまりの中のツールチップを、見出し行・ピン止めした列・右側の目次より手前に描く（詳細度を上の 2 つの規則と同じにして後ろで勝つ） */
+    /* 開いた用語・脚注のツールチップを持つセル: 留めたセルの重なりのまとまりの中のツールチップを、見出し行・ピン止めした列・右側の目次より手前に描く（詳細度を上の 2 つの規則と同じにして後ろで勝つ）。対応ブラウザの下限が Popover API に対応しないため、トップレイヤーには出さない */
     :is(.mdmark-table, [data-mdmark-sticky])
       :is(thead th, tbody :is(th, td), tfoot td).is-tip-open {
       z-index: 10;
@@ -4912,7 +4912,7 @@
         overflow-wrap: anywhere;
       }
 
-      /* 表のセルと、その中のコード: 列の最小幅を削除し、単語の切れ目で折り返す（印刷に必要な幅を測る間の表は、画面と同じ幅で測るため除く。以下の `is-print-measuring` の条件も同じ） */
+      /* 表のセルと、その中のコード: 列の最小幅を削除し、単語の切れ目で折り返す（印刷に必要な幅を測る間の表は、画面と同じ幅で測るため除く。以下の `is-print-measuring` の条件も同じ。幅か折り返しを変える規則を加える場合も、同じ条件を付ける） */
       :is(th, td):where(:not(.is-print-measuring *)),
       :is(th, td):where(:not(.is-print-measuring *)) code {
         min-width: 0;
@@ -9727,7 +9727,7 @@
         content: none;
       }
 
-      /* 強調した行: 黄の地と左の線。マーカーの文字は持たず、スクリーンリーダーだけ `強調した行` */
+      /* 強調した行: 黄の地と左の線。マーカーの文字は持たず、スクリーンリーダーだけ `強調した行`。追加・削除した行も同じく、枠の横スクロールの影が透けて見えるよう地を半透明にする */
       &[data-kind="highlight"] {
         border-inline-start-color: var(--mdmark-color-code-highlight-line);
         background: var(--mdmark-color-code-highlight-bg);
@@ -10322,7 +10322,7 @@
     scroll-margin-block-start: var(--mdmark-sticky-top, 0px);
   }
 
-  /* 行の詳細の中の見出しと、番号を付けた図と表: 留めた見出し行と、目次を出すボタンの低い方の下に出す */
+  /* 行の詳細の中の見出しと、番号を付けた図と表: 留めた見出し行と、目次を出すボタンの低い方の下に出す。画面の中ほどに出す移動先（表の行・脚注など）の位置を変えないように、見出しと図表のみを対象にする */
   .mdmark-content
     .mdmark-row-detail
     :is(h1, h2, h3, h4, h5, h6, .mdmark-figure)[id] {
@@ -12911,7 +12911,7 @@
     pointer-events: none;
   }
 
-  /* データの印の色合いの値: 色合いごとの 5 色。明るい配色を既定にし、ダークの配色（OS の設定と、描く先かその祖先の class）では暗い配色の値にする */
+  /* データの印の色合いの値: 色合いごとの 5 色。明るい配色を既定にし、ダークの配色（OS の設定と、描く先かその祖先の class）では暗い配色の値にする。どの値も、選べるテーマの背景とのコントラスト比を 3:1 以上にする */
   :root {
     --mdmark-map-packet-vivid-1: #3b82f6;
     --mdmark-map-packet-vivid-2: #1ca34d;

@@ -80,12 +80,12 @@ fields:
     title: 元の行
     type: ref
     ref: DATA-472-6#fields[id]
-    description: このエイリアスを作った設定の `aliases` の行の `id`。`buildAliases` が入れる。用語集の表のマーカーの `alias_row` がこの値でエイリアスを絞り、この値を持たないエイリアスは表に入らない
+    description: このエイリアスを作った設定の `aliases` の行の `id`。`buildAliases` が入れる
     example: terms
   - key: details[]
     title: 詳細のページ
     type: array
-    description: '`term` の種類の、用語を説明するページ。行の `metadata` で列を指して取り込む。用語集の表の `詳細` の列にリンクで出し、ツールチップには出さない。knowledge の用語集のスキーマ（`design-schemas/v9.7.0` 以降）では用語の `details` に記載する'
+    description: '`term` の種類の、用語を説明するページ。行の `metadata` で列を指して取り込む'
   - key: details[].title
     title: 表示名
     type: string
@@ -95,7 +95,7 @@ fields:
   - key: details[].href
     title: リンク先
     type: string
-    description: 設定ファイルのフォルダからの相対パス（区切りは `/`）か URL。見出しのアンカーを付けられる。用語の YAML には YAML のあるフォルダからの相対パスで記載し、`buildAliases` が設定ファイルのフォルダからの相対パスに書き換える（URL は書き換えない）。表を描く側は、描く文書のパスからの相対パスに解いてリンクにする
+    description: 設定ファイルのフォルダからの相対パス（区切りは `/`）か URL。見出しのアンカーを付けられる
     required: true
     example: docs/guide/コアコンセプト/文書を描く仕組み.md
 refs:
@@ -103,3 +103,9 @@ refs:
     item: tables[MdmarkAlias]
     type: references
     when: この設計書を変えるときに、ER 図『エイリアス』のテーブル「MdmarkAlias」と、同じ意味のキーの名前・型が一致するかを確認する。
+notes:
+  項目の詳細: |-
+    - `row`: 用語集の表のマーカーの `alias_row` がこの値でエイリアスを絞り、この値を持たないエイリアスは表に入らない
+    - `details[]`: 用語集の表の `詳細` の列にリンクで出し、ツールチップには出さない。knowledge の用語集のスキーマ（`design-schemas/v9.7.0` 以降）では用語の `details` に記載する
+    - `details[].href`: 用語の YAML には YAML のあるフォルダからの相対パスで記載し、`buildAliases` が設定ファイルのフォルダからの相対パスに書き換える（URL は書き換えない）。表を描く側は、
+      描く文書のパスからの相対パスに解いてリンクにする

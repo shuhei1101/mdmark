@@ -47,6 +47,8 @@ import {
 export { attachMapFlow } from "./flow-view.ts";
 export { attachMapSequence } from "./sequence-view.ts";
 
+// 構成図と同じ配置で描ける図（ER 図・状態遷移図・クラス図・アーキテクチャ図・C4 図）は、構成図の入力へ読み替えて描く
+// マインドマップと、軸と格子の配置の図は、それぞれの配置と描画を持つ
 /** 範囲の要素から、点検に渡す範囲の中身を取り出す */
 const sourceOf = (range: HTMLElement): MapRangeSource => {
   const data =

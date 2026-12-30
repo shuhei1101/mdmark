@@ -49,7 +49,7 @@ states:
       - name: source
         value: diff-content
   - name: DiffBlocks
-    description: 描いた文書のブロックの色分けに使用するリビジョンを取り出せない。タイトル `変更を表示できません`・本文 `比べるリビジョンの本文を取り出せませんでした。色分けせずに表示しています。`
+    description: 色分けに使用するリビジョンを取り出せない。色分けせずに表示している旨を出す
     args:
       - name: name
         value: guide
@@ -63,7 +63,7 @@ states:
       - name: source
         value: icons
   - name: SelectionActions
-    description: '`<mdmark-comments>` の `selectionActions` の指定の誤り。タイトルが `選んだ箇所のボタンを表示できません` で、本文が誤りの名前を `code` で持つ'
+    description: '`selectionActions` の指定の誤り。選んだ箇所のボタンを表示できない旨と、誤りの名前を出す'
     args:
       - name: name
         value: selectionActions[0].id
@@ -84,8 +84,16 @@ args:
     type: enum
     required: false
     default: library
-    choices: '`library`（本文 `表示に使用するライブラリ（{name}）を…`）・`extension`（本文 `表示に使用する拡張（{name}）を…`）・`diff-revisions`（タイトル `変更の履歴を表示できません`・本文 `リビジョンの一覧を取り出せませんでした。時間をおいて、変更をもう一度開いてください。`）・`diff-content`（タイトル `このリビジョンの本文を表示できません`・本文 `「{name}」の本文を取り出せませんでした。別のリビジョンを選んでください。`）・`diff-blocks`（タイトル `変更を表示できません`・本文 `比べるリビジョンの本文を取り出せませんでした。色分けせずに表示しています。`）・`icons`（タイトル `アイコンを表示できません`・本文 `Lucide のアイコンを読み込めませんでした。アイコンの場所は記載した文字で表示しています。通信を確認してもう一度開いてください。`。`name` と `figure` を使用しない）・`selection-actions`（タイトル `選んだ箇所のボタンを表示できません`・本文 `{name} の指定が正しくありません。selectionActions は、id・label・icon を空でない文字列で持つ要素の配列にし、id を重ねないでください。`。`{name}` は `code` に入れ、`figure` を使用しない）'
-    description: 読み込めなかったものが外部ライブラリか、`registerExtension` で登録した拡張か、差分の取り出し元のリビジョンの一覧か本文か、描いた文書のブロックの色分けに使用するリビジョンか、`<mdmark-comments>` の `selectionActions` の指定か。`selection-actions` は `name` に最初の誤りの名前（`selectionActions`・`selectionActions[0].id` など）を指定する。`diff-blocks` は `name` と `figure` を使用しない。`diff-revisions` は `name` と `figure` を使用せず、`diff-content` は `name` に取り出せなかったリビジョンの説明（複数なら `「…」と「…」` の中身）を指定し `figure` を使用しない
+    choices: |-
+      `library`（本文 `表示に使用するライブラリ（{name}）を…`）・`extension`（本文 `表示に使用する拡張（{name}）を…`）・`diff-revisions`（タイトル `変更の履歴を表示できません`・
+      本文 `リビジョンの一覧を取り出せませんでした。時間をおいて、変更をもう一度開いてください。`）・`diff-content`（タイトル `このリビジョンの本文を表示できません`・
+      本文 `「{name}」の本文を取り出せませんでした。別のリビジョンを選んでください。`）・`diff-blocks`（タイトル `変更を表示できません`・
+      本文 `比べるリビジョンの本文を取り出せませんでした。色分けせずに表示しています。`）・`icons`（タイトル `アイコンを表示できません`・
+      本文 `Lucide のアイコンを読み込めませんでした。アイコンの場所は記載した文字で表示しています。通信を確認してもう一度開いてください。`。
+      `name` と `figure` を使用しない）・`selection-actions`（タイトル `選んだ箇所のボタンを表示できません`・
+      本文 `{name} の指定が正しくありません。selectionActions は、id・label・icon を空でない文字列で持つ要素の配列にし、id を重ねないでください。`。`{name}` は `code` に入れ、
+      `figure` を使用しない）
+    description: 読み込めなかったものの種類（ライブラリ・拡張・リビジョン・`selectionActions` など）
 css_properties:
   - name: --mdmark-color-notice-bg
     syntax: <color>
@@ -118,7 +126,18 @@ refs:
     type: references
     when: インターフェース定義の例外「選んだ箇所のボタンの指定の誤り」を変えるときに、`selection-actions` のタイトルと本文を突き合わせる。
 notes:
-  出力: '`<div class="mdmark-notice" role="status"><strong class="mdmark-notice-title">{タイトル}</strong><p>表示に使用するライブラリ（<code>{name}</code>）を読み込めませんでした。ネットワークにつながっているかを確認して、ページを再読み込みしてください。</p></div>`。文言は確認ログの決定（通知ブロックの文言）。モックは `docs/mock/components/notice/`'
+  出力: |-
+    次の HTML。文言は確認ログの決定（通知ブロックの文言）。モックは `docs/mock/components/notice/`
+
+    ```html
+    <div class="mdmark-notice" role="status"><strong class="mdmark-notice-title">{タイトル}</strong><p>表示に使用するライブラリ（<code>{name}</code>）を読み込めませんでした。ネットワークにつながっているかを確認して、ページを再読み込みしてください。</p></div>
+    ```
+  引数の詳細: |-
+    - `source`: 読み込めなかったものが外部ライブラリか、`registerExtension` で登録した拡張か、差分の取り出し元のリビジョンの一覧か本文か、描いた文書のブロックの色分けに使用するリビジョンか、
+      `<mdmark-comments>` の `selectionActions` の指定か。
+      `selection-actions` は `name` に最初の誤りの名前（`selectionActions`・`selectionActions[0].id` など）を指定する。
+      `diff-blocks` は `name` と `figure` を使用しない。`diff-revisions` は `name` と `figure` を使用せず、
+      `diff-content` は `name` に取り出せなかったリビジョンの説明（複数なら `「…」と「…」` の中身）を指定し `figure` を使用しない
 test_file: tests/integration/lib/notice.story.test.ts
 tags:
   - name: topic:通知

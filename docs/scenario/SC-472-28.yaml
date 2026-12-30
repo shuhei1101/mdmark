@@ -5,7 +5,7 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: 配布物を読み込むページ
-        description: '`dist/index.js` を `<script type="module">` で読み込み、`dist/index.css` を `<link>` で読み込む HTML'
+        description: '`dist/index.js` と `dist/index.css` を読み込む HTML'
         notes: ビルドで埋めるバージョンは `v0.0.1`
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の配信に差し替える
@@ -62,8 +62,7 @@ scenarios:
         description: 正常シナリオと同じ HTML で、URL のバージョンの位置に `develop` を記載したもの
         notes: ビルドで埋めるバージョンは、develop のビルドの `v0.0.1+develop.abc1234`
       - name: Mock
-        description: jsDelivr を、develop のビルドの `dist/` を同じパスで返却する手元の配信に差し替える
-        notes: '`/gh/shuhei1101/mdmark@develop/dist/{ファイル}` への要求に、develop のビルドの `dist/{ファイル}` を返却する'
+        description: jsDelivr の `@develop` への要求に、develop のビルドの `dist/` を返却する手元の配信
     flow: |-
       <!-- map -->
 
@@ -87,8 +86,8 @@ scenarios:
   - name: 正常シナリオ（埋めた配布物から読み込む）
     setup:
       - name: 配布物を埋めたページ
-        description: '`dist/index.css` は `<style>` に持つ。`dist/index.js` と部品の配布ファイル（`dist/map.js`・`dist/view.js`・`dist/comments.js`）と、利用側が 1 つのモジュールにまとめた mermaid は `text/plain` の `<script>` に持ち、それぞれを Blob の URL にして `import()` し、部品と mermaid のモジュールを mdmark に指定してから `mount` を呼ぶ HTML'
-        notes: '`mount` に指定する Markdown は map の範囲・ビューのマーカー・map が描けない種類（`pie`）の mermaid のコードブロックを 1 つずつ持ち、設定でコメントの機能をオンにする。`mount` に `commentStore`（読み込みは空の一覧を返却し、保存は受け取った値を返却する関数）と `docId` を指定する'
+        description: '配布物・部品・mermaid を埋め、Blob の URL から読み込んで `mount` を呼ぶ HTML'
+        notes: '文書は map・ビュー・pie を持ち、コメントをオンにして `commentStore` と `docId` を指定する'
       - name: Mock
         description: ページの外部への要求を全て拒否し、要求した URL を記録する
     flow: |-
@@ -145,8 +144,8 @@ scenarios:
   - name: 異常シナリオ（mermaid のモジュールを指定していない）
     setup:
       - name: 配布物を埋めたページ
-        description: 正常シナリオ（埋めた配布物から読み込む）と同じ HTML で、mermaid のモジュールだけを埋めず指定しないもの
-        notes: '`mount` に指定する Markdown は map が描けない種類（`pie`）の mermaid のコードブロックと段落を 1 つずつ持つ。設定の `mermaid.url` は既定のまま'
+        description: 正常シナリオ（埋めた配布物から読み込む）と同じ HTML で、mermaid のみを埋めないもの
+        notes: '文書は pie と段落を持つ。`mermaid.url` は既定のまま'
       - name: Mock
         description: ページの外部への要求を全て拒否し、要求した URL を記録する
     flow: |-
@@ -177,8 +176,8 @@ scenarios:
         description: 正常シナリオと同じ HTML で、URL のバージョンの位置に `0` を記載したもの
         notes: ビルドで埋めるバージョンは `v0.0.2`
       - name: Mock
-        description: jsDelivr を、`@0` の要求に `v0.0.2` のビルドの `dist/` を返却する手元の配信に差し替える（`v0.0.1` と `v0.0.2` のタグがある状態の代役）
-        notes: '`/gh/shuhei1101/mdmark@0/dist/{ファイル}` への要求に、`v0.0.2` のビルドの `dist/{ファイル}` を返却する'
+        description: jsDelivr の `@0` への要求に、`v0.0.2` のビルドの `dist/` を返却する手元の配信
+        notes: '`v0.0.1` と `v0.0.2` のタグがある状態の代役'
     flow: |-
       <!-- map -->
 
@@ -202,11 +201,10 @@ scenarios:
   - name: 正常シナリオ（npm の完全なバージョンを指定する）
     setup:
       - name: npm から読み込むページ
-        description: 正常シナリオと同じ HTML で、URL を `https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@0.0.1/dist/{ファイル}` にしたもの
+        description: 正常シナリオと同じ HTML で、npm のパッケージの jsDelivr の URL から読み込むもの
         notes: ビルドで埋めるバージョンは `v0.0.1`
       - name: Mock
-        description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の配信に差し替える
-        notes: '`/npm/@shuhei_nishikawa/mdmark@0.0.1/dist/{ファイル}` への要求に、作業ツリーの `dist/{ファイル}` を返却する'
+        description: jsDelivr の npm の `@0.0.1` への要求に、作業ツリーの `dist/` を返却する手元の配信
     flow: |-
       <!-- map -->
 
@@ -230,10 +228,11 @@ scenarios:
   - name: 正常シナリオ（dist-tags で最新のバージョンを決める）
     setup:
       - name: dist-tags を参照するページ
-        description: '`https://registry.npmjs.org/@shuhei_nishikawa/mdmark` を `Accept: application/vnd.npm.install-v1+json`（短いメタデータ）で取得して `dist-tags.develop` を参照し、そのバージョンで `https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{バージョン}/dist/{ファイル}` を読み込む HTML'
-        notes: ビルドで埋めるバージョンは develop のビルドの `v0.0.1+develop.abc1234`
+        description: 'registry の `dist-tags.develop` を参照し、そのバージョンを jsDelivr から読み込む HTML'
+        notes: registry の短いメタデータを取得する。埋めるバージョンは `v0.0.1+develop.abc1234`
       - name: Mock
-        description: 'registry を、`dist-tags.develop` に `0.0.1-develop.gabc1234` を返却し、本物の registry と同じく `access-control-allow-origin: *` を付ける手元の配信に差し替える。jsDelivr を、そのバージョンのパスへの要求に develop のビルドの `dist/{ファイル}` を返却する手元の配信に差し替える'
+        description: 'develop のバージョンを返却する registry と、そのビルドを返却する jsDelivr の手元の配信'
+        notes: バージョンは `0.0.1-develop.gabc1234`。registry は、本物と同じく全ての origin を許可する
     flow: |-
       <!-- map -->
 
@@ -262,9 +261,16 @@ primary_actor: mdmark を使用するアプリのページ
 trigger: 利用者が、mdmark を読み込むページをブラウザで開く
 preconditions:
   - 読み込むバージョンのタグ・メジャーバージョンの範囲の最新のタグか develop が指す commit に `dist/` が入っている
-  - ページが `https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{完全なバージョン}/dist/index.js` か `https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ・メジャーバージョンの範囲か develop}/dist/index.js` と `index.css` を読み込む記述を持つか、`dist/` の配布ファイルを埋めて持つ
+  - |-
+    ページが `https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{完全なバージョン}/dist/index.js` か
+    `https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@{タグ・メジャーバージョンの範囲か develop}/dist/index.js` と `index.css` を読み込む記述を持つか、
+    `dist/` の配布ファイルを埋めて持つ
   - npm の完全なバージョンを読み込む場合は、registry の `@shuhei_nishikawa/mdmark` にそのバージョンが公開されている
-success_guarantee: ページに CSS が該当し、JavaScript の公開関数が、タグを指定したときはそのタグ、develop を指定したときは develop のビルドのバージョン、メジャーバージョンの範囲（`@0`）を指定したときはその範囲の最新のタグのバージョンを返却する。npm の完全なバージョンを指定した場合は、そのバージョン（develop のビルドは `+` を含む表記）を返却する。配布ファイルを埋めたページは、埋めた部品と mermaid のモジュールを外部へ要求せずに読み込み、map・ビュー・コメント・mermaid の図を描く。
+success_guarantee: |-
+  - ページに CSS が該当し、JavaScript の公開関数が、タグを指定したときはそのタグ、develop を指定したときは develop のビルドのバージョン、
+    メジャーバージョンの範囲（`@0`）を指定したときはその範囲の最新のタグのバージョンを返却する
+  - npm の完全なバージョンを指定した場合は、そのバージョン（develop のビルドは `+` を含む表記）を返却する
+  - 配布ファイルを埋めたページは、埋めた部品と mermaid のモジュールを外部へ要求せずに読み込み、map・ビュー・コメント・mermaid の図を描く
 minimal_guarantee: 配布物を読み込めなかったときも、ページの本文はそのまま表示され、読み込めなかったことがブラウザのコンソールに出る。
 test_file: tests/e2e/単一ユースケース/配布物を読み込む.spec.ts
 tags:

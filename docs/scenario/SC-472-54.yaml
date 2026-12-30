@@ -62,8 +62,6 @@ scenarios:
       - 文書を開いた直後、先頭へ戻るボタンが表示されておらず、Tab でも届かない
       - 出し始める量より少なくスクロールした後も、先頭へ戻るボタンが表示されていない
     test: test_normal_when_near_top
-    notes:
-      出し始める量: スクロールする場所の高さ 1 つ分
   - name: 正常シナリオ（キーボードで押す）
     setup:
       - name: 文書を描いたページ
@@ -128,8 +126,6 @@ scenarios:
       - スクロールする要素の中で末尾までスクロールした後、先頭へ戻るボタンが表示されている
       - ボタンを押した後、スクロールする要素の `scrollTop` が描いた文書の先頭の位置になっている
     test: test_normal_when_scroll_container
-    notes:
-      スクロールする場所: 描く先の要素に最も近いスクロールする祖先の要素。無ければ画面全体
   - name: 正常シナリオ（右側の目次と重ならない）
     setup:
       - name: 文書を描いたページ
@@ -161,8 +157,8 @@ scenarios:
   - name: 正常シナリオ（差分のミニマップと重ならない）
     setup:
       - name: 差分の取り出し元を指定して文書を描いたページ
-        description: バージョンを固定した URL で mdmark を読み込み、`diffSource` を指定して文書を描いた HTML。描いた後に「変更表示」を押して差分を開いておく
-        notes: 画面の大きさは 1280×800px
+        description: バージョンを固定した URL で mdmark を読み込み、`diffSource` を指定して文書を描いた HTML
+        notes: 描いた後に「変更表示」を押して差分を開いておく。画面の大きさは 1280×800px
       - name: 長い 2 つのリビジョン
         description: 『文書の差分を確認する』の正常シナリオと同じ取り出し元で、画面の高さの 3 倍を超える段落と、末尾の近くに変えた行を持つ 2 つのリビジョン
       - name: Mock
@@ -194,8 +190,8 @@ scenarios:
   - name: 正常シナリオ（余白のマーカーと重ならない）
     setup:
       - name: コメントの機能をオンにして文書を描いたページ
-        description: バージョンを固定した URL で mdmark を読み込み、設定の `features.comments` を `true` にし、コメントの読み込みと保存の関数を指定して文書を描いた HTML
-        notes: 画面の大きさは 1280×800px
+        description: '`features.comments` をオンにし、コメントの読み込みと保存の関数を指定して描いた HTML'
+        notes: 画面は 1280×800px
       - name: 長い Markdown
         description: 正常シナリオと同じ
       - name: 末尾の近くの箇所に付いたコメント
@@ -309,3 +305,6 @@ tags:
     main: true
   - name: topic:ボタン
   - name: topic:先頭
+notes:
+  出し始める量: スクロールする場所の高さ 1 つ分
+  スクロールする場所: 描く先の要素に最も近いスクロールする祖先の要素。無ければ画面全体

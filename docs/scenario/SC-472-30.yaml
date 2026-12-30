@@ -5,8 +5,8 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: 開いたプレビュー
-        description: Markdown のプレビューを横に開いた状態（VSCodeでプレビューを開くの正常シナリオ）
-        notes: 歯車のボタンはエディタのタイトルの帯（`editor/title`）に配置し、押すとコマンド `mdmark.openSettings` を呼ぶ（インターフェース定義『設定を開く』）
+        description: 正常シナリオ（VSCodeでプレビューを開く）で、プレビューを横に開いた状態
+        notes: 歯車のボタンはタイトルの帯に配置し、押すと `mdmark.openSettings` を呼ぶ
       - name: Mock
         description: VSCodeでプレビューを開くの正常シナリオと同じ
     flow: |-

@@ -8,7 +8,7 @@ fields:
     title: コメント
     type: array
     required: true
-    description: 要素の中に付いたコメントの並び。空の配列はコメントの無い状態。同じ文字と、一部が重なる文字に、複数のコメントを付けられる。要素の中の本文はアプリが子の要素として配置し、このデータには含めない
+    description: 要素の中に付いたコメントの並び。空の配列はコメントの無い状態。同じ文字と、一部が重なる文字に、複数のコメントを付けられる
   - key: comments[].id
     title: コメントの ID
     type: string
@@ -20,7 +20,7 @@ fields:
     title: 選んだ文字
     type: string
     required: true
-    description: コメントを付けた本文の文字。コメントの読み込みと保存の関数で扱うコメントの `quote` と同じ。文中のコードとコードブロックの文字も持つ。段落・表のセルなど複数のブロックにまたがる場合は、ブロックの間の空白と改行も本文のまま持つ
+    description: コメントを付けた本文の文字。コメントの読み込みと保存の関数で扱うコメントの `quote` と同じ。文中のコードとコードブロックの文字も持つ
     example: 導入の手順
   - key: comments[].prefix
     title: 前の文字
@@ -38,12 +38,12 @@ fields:
     title: コメントの本文
     type: string
     required: true
-    description: 利用者が記載した本文。入力した文字のまま持ち、編集欄にも同じ文字を入れる。表示では、索引の用語の意味（`terms[].meaning`）と同じ記法を Markdown として表示する。改行は保ち、記載した HTML は文字のまま出す
+    description: 利用者が記載した本文。入力した文字のまま持ち、編集欄にも同じ文字を入れる
     example: 手順の数を 3 にする
   - key: editable
     title: 編集できる
     type: bool
-    description: '`true` のとき、吹き出しに「編集」を出し、確定した本文を編集のイベントで通知する。省くと `false`（`mountComments` のコメントの読み込みと保存の関数が `update` を持たないときと同じ）'
+    description: '`true` のとき、吹き出しに「編集」を出し、確定した本文を編集のイベントで通知する'
     example: 'true'
   - key: removable
     title: 削除できる
@@ -53,17 +53,17 @@ fields:
   - key: externalForm
     title: アプリの入力欄
     type: bool
-    description: '`true` のとき、本文を選んでコメントのボタンを押しても要素の入力欄を開かず、選んだ文字・前の文字・後ろの文字（`comments[].quote`・`prefix`・`suffix` と同じ値）を選んだ箇所のイベントで通知する。コメントの本文はアプリが自分の入力欄で受け、保存した後に `comments` を指定し直す。マーカーと吹き出しは `false` のときと同じ。省くと `false`'
+    description: '`true` のとき、要素の入力欄を開かず、選んだ箇所をイベントで通知する'
     example: 'true'
   - key: matchIgnore
     title: 比べる前に除外する文字
     type: string
-    description: 指定すると、空白と、この文字列に含む文字を、本文の文字と `comments[].quote`・`prefix`・`suffix` の両方から除外してから箇所を探し、見つけた範囲を除外する前の本文の文字の位置に戻してマーカーを付ける。除外した結果 `quote` が空になるコメントは見つからないコメントにする。省くと除外せずに比べる
+    description: 箇所を探すときに、本文とコメントの両方から除外する文字。空白も除外する
     example: '*_~`#>'
   - key: selectionActions[]
     title: 選んだ箇所のボタン
     type: array
-    description: 本文を選んだときにコメントのボタンの直後へ並べる、アプリのアイコンだけのボタンの並び。並べた順に左から並ぶ。押すと選んだ箇所のイベントで、押したボタンの `id` と選んだ文字・前の文字・後ろの文字（`comments[].quote`・`prefix`・`suffix` と同じ値）を通知する。省くか空の配列なら並べない
+    description: 本文を選んだときにコメントのボタンの直後へ並べる、アプリのアイコンだけのボタンの並び。並べた順に左から並ぶ
   - key: selectionActions[].id
     title: ボタンの ID
     type: string
@@ -108,3 +108,17 @@ tags:
   - name: topic:ボタン
   - name: topic:コード
   - name: topic:ブロック
+notes:
+  項目の詳細: |-
+    - `comments[]`: 要素の中の本文はアプリが子の要素として配置し、このデータには含めない
+    - `comments[].quote`: 段落・表のセルなど複数のブロックにまたがる場合は、ブロックの間の空白と改行も本文のまま持つ
+    - `comments[].body`: 表示では、索引の用語の意味（`terms[].meaning`）と同じ記法を Markdown として表示する。改行は保ち、記載した HTML は文字のまま出す
+    - `editable`: 省くと `false`（`mountComments` のコメントの読み込みと保存の関数が `update` を持たないときと同じ）
+    - `externalForm`: `true` のとき、本文を選んでコメントのボタンを押しても要素の入力欄を開かず、
+      選んだ文字・前の文字・後ろの文字（`comments[].quote`・`prefix`・`suffix` と同じ値）を選んだ箇所のイベントで通知する。コメントの本文はアプリが自分の入力欄で受け、
+      保存した後に `comments` を指定し直す。マーカーと吹き出しは `false` のときと同じ。省くと `false`
+    - `matchIgnore`: 指定すると、空白と、この文字列に含む文字を、本文の文字と `comments[].quote`・`prefix`・`suffix` の両方から除外してから箇所を探し、
+      見つけた範囲を除外する前の本文の文字の位置に戻してマーカーを付ける。除外した結果 `quote` が空になるコメントは見つからないコメントにする。省くと除外せずに比べる
+  項目の詳細（2）: |-
+    - `selectionActions[]`: 押すと選んだ箇所のイベントで、
+      押したボタンの `id` と選んだ文字・前の文字・後ろの文字（`comments[].quote`・`prefix`・`suffix` と同じ値）を通知する。省くか空の配列なら並べない

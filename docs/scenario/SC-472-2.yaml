@@ -5,11 +5,13 @@ scenarios:
   - name: 正常シナリオ（一覧から選んで配置する）
     setup:
       - name: 端末の設定
-        description: 一時フォルダの `settings.yaml` と、テンプレートを 1 つ登録したテンプレートのフォルダ。常駐サーバーを `MDMARK_CONFIG` でこのファイルを指して起動する
+        description: 一時フォルダの `settings.yaml` と、テンプレートを 1 つ登録したテンプレートのフォルダ
+        notes: 常駐サーバーを `MDMARK_CONFIG` でこのファイルを指して起動する
       - name: 配置先の作業のフォルダ
         description: '`theme` を持たない `mdmark.config.yaml` を直下に持ち、作業のフォルダはその下の `docs/`'
       - name: Mock
-        description: Claude Code の代わりに、起動した常駐サーバーへ HTTP でつなぐ MCP のクライアントを使用する。ツールの引数には、プラグインの PreToolUse のフックを経由して作業のフォルダの絶対パスを入れる
+        description: Claude Code の代わりに、起動した常駐サーバーへ HTTP でつなぐ MCP のクライアントを使用する
+        notes: ツールの引数には、プラグインの PreToolUse のフックを経由して作業のフォルダの絶対パスを入れる
     flow: |-
       <!-- map -->
 
@@ -65,7 +67,7 @@ scenarios:
       - name: 端末の設定
         description: 正常シナリオ（一覧から選んで配置する）と同じ
       - name: 同じ名前の CSS を持つ作業のフォルダ
-        description: 正常シナリオ（一覧から選んで配置する）のフォルダの `mdmark.config.yaml` の隣に、テンプレートと同じファイル名で中身の違う CSS を配置したもの
+        description: 正常シナリオ（一覧から選んで配置する）のフォルダに、同じ名前で中身の異なる CSS を配置したもの
       - name: Mock
         description: 正常シナリオ（一覧から選んで配置する）と同じ
     flow: |-

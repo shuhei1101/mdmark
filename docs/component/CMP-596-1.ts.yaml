@@ -5,9 +5,7 @@ implementation: src/map/map.part.ts#renderMapClassDiagram
 story: Parts/MapClass
 states:
   - name: Default
-    description: クラス 6 つ（`«interface»` と型の引数を含む）・関係 7 本（7 種類の記号と多重度とラベル）・namespace「形状」・`note for` のノート。クラス名の行は種類の行を持たない 1 行（高さ 36px）で、種類の文字と枠線の無い下向きの山形の開閉のボタンを同じ行の右端に置く
-    notes:
-      定義: モックの `CLASS`・`CLASS_DATA`（`docs/mock/refs/596/assets/samples.js`）
+    description: クラス 6 つ・関係 7 本・namespace・ノート。種類の文字と開閉のボタンは、クラス名の行に置く
   - name: MembersCollapsed
     description: 「基本図形」のメンバーを閉じた。名前と右向きの山形の開閉のボタンの 1 行（高さ 36px。メンバーの数の文字は出さない）になる
     args:
@@ -36,59 +34,49 @@ states:
   - name: Narrow
     description: 幅 390px の置き場所
   - name: LinkedClass
-    description: Mermaid の `click`・`link` の行でリンク先を持つクラス。名前が本文のリンクと同じ色と下線で、クラスの全体がリンクになる。リンク先を持たないクラスは今のまま
+    description: リンク先を持つクラス。名前がリンクの外観になり、クラスの全体がリンクになる
     args:
       - name: links
         value: '{"図面": "https://example.com/drawing"}'
   - name: LongMembers
-    description: クラスの幅に収まらないメンバー（`+検索(絞り込み条件, 期間, 件数, 詳細度, 件数のみ) dict`）・型の引数（`tuple<int, int>`）・補足の `width` を持つクラスと、長いラベル「ASGI アプリの生成」の関係と、ノードの幅で折り返すノート。メンバーの行は折り返して次の行と重ならず、ラベルはクラス・ノート・namespace「変換」のタイトルと重ならない。ノートは折り返した文の行が全て入る高さで、最後の行がノードの下の余白（`padding-bottom`）より上にある
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map のクラス図で長いメンバーとラベルを重ねずに描く）のクラス図
+    description: 長いメンバー・ラベル・ノート。折り返して全文を描き、次の行・クラス・タイトルと重ならない
   - name: LineBreaks
-    description: クラスの名前・メンバー・関係のラベル・ノート・`namespace` のタイトルと、多重度に改行を持つ。クラス名の行が 2 行の高さになり、属性とメソッドの区画がその下から始まる。メンバーの行は折り返した行と同じ間隔の 2 行になる。多重度は、改行の位置を空白にした 1 行で出す
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map の構成図の部品で描く図の文字を改行する）の `classDiagram`
+    description: 名前・メンバー・ラベル・ノートの改行。どれも 2 行になり、多重度のみ 1 行で出す
   - name: LongNames
-    description: 改行を持たない長い名前（日本語・切れ目の無い英数字）と 2 文字の名前のクラスを、種類の記載なし・`«interface»`・`«enumeration»`・長い種類で並べた。長い名前は種類のラベルの左の幅で折り返して全文を描き、区画がその下から始まる。長い種類のラベルのみが 1 行で省略される。2 文字の名前の行は 1 行（高さ 36px）のまま
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map のクラス図と ER 図の長い名前を折り返す）の `classDiagram`
+    description: 長い名前と長い種類のクラス。名前は折り返して全文を描き、種類のラベルのみ 1 行で省略する
   - name: LongNamesCollapsed
-    description: LongNames の長い名前のクラスのメンバーを閉じた。名前の全文を描いたまま、名前の行のみの高さになる
+    description: LongNames の長い名前のクラスのメンバーを閉じた。名前の全文を描いたまま、名前の行のみの高さになる。LongNames と同じ
     args:
       - name: collapsed
         value: 長い名前のクラスの ID
-    notes:
-      定義: LongNames と同じ
   - name: AnnotationTip
     description: LongNames の省略した種類のラベルにフォーカスした。ラベルの上に全文のツールチップが出ている
-    notes:
-      定義: モック `docs/mock/components/map-wrapped-text/` の案 A の、種類のラベルにポインターを重ねた状態
 lead: map の `classDiagram` を、クラスを属性とメソッドの区画を持つノード、namespace をグループにして構成図の部品の上に描き、関係の端の形状・多重度・ラベルとメンバーの開閉を持つ。
 args:
   - name: layout
     type: object
     required: true
-    description: 自動配置の結果（`MapLayout`）。クラスとノートはノード、namespace はグループ。ノートのノードは、描くフォントで測った文の幅に左右の余白（左 10px・右 28px）と枠線を加えた幅で、ノードの幅で折り返した文の行が全て入る高さにする。`map.node_fit` が `width` のとき、クラスの幅は描くフォントで測った名前の幅に同じ余白と枠線を加えた幅（下限 220px・上限 360px）とメンバーの行の幅の大きい方にする。関係は矢じりの無い線（`..` は破線）で描く
+    description: 自動配置の結果（`MapLayout`）。クラスとノートはノード、namespace はグループ
   - name: layout.nodes[].classMembers
     type: array
     required: false
     default: '[]'
-    description: クラスのメンバー（`{ visibility, text, method, isStatic, isAbstract, note }`）。属性とメソッドを区切り線で分けた 2 つの区画に並べ、クラスの幅に収まらない行は折り返して、その行を折り返した行の数の高さにする。`text` の型の `~` は読み取りで `<`・`>` にした文字。静的は下線、抽象は斜体。`note` を持つ行に説明のボタンを配置する（要素はオブジェクト）
+    description: クラスのメンバー（`{ visibility, text, method, isStatic, isAbstract, note }`）
   - name: layout.nodes[].annotation
     type: string
     required: false
     default: なし（出さない）
-    description: '`<<…>>` の中身。名前の右上に `«…»` で出し、種類の文字「クラス」に代える。幅の上限は 88px で、収まらない分を 1 行で省略する。名前は、この文字を除いた残りの幅（間は 8px）に収める'
+    description: '`<<…>>` の中身。名前の右上に `«…»` で出し、種類の文字「クラス」に代える。幅の上限は 88px で、収まらない分を 1 行で省略する'
   - name: layout.ends
     type: array
     required: false
     default: '[]'
-    description: 関係の端（`{ wire, at, shape, card }`。`at` は `from`・`to`、`shape` は `triangle`・`diamond-filled`・`diamond-open`・`arrow`）。線の端に形状を、端の近くに多重度を描く。同じ点から出る・入る端は辺に沿って 16px ずつずらす（要素はオブジェクト）
+    description: 関係の端（`{ wire, at, shape, card }`）。形状と多重度を描く
   - name: collapsed
     type: array
     required: false
     default: '[]'
-    description: 閉じた namespace とメンバーを閉じたクラスの ID。閉じた namespace は名前の行の下の行に「クラス {数} 件」、閉じたクラスは名前と右向きの山形の開閉のボタンの 1 行（メンバーの数はボタンのスクリーンリーダー向けの名前に持つ。クラス名の行は種類の行を持たない 1 行で、種類の文字と開閉のボタンを同じ行の右端に置く）
+    description: 閉じた namespace とメンバーを閉じたクラスの ID
   - name: entered
     type: string
     required: false
@@ -113,12 +101,12 @@ args:
     type: boolean
     required: false
     default: 'true'
-    description: '`false` のとき、クラス・namespace の説明のマーカーとメンバーの説明のボタンを配置せず、関係の押せる帯に `aria-describedby` を付けない'
+    description: '`false` のとき、クラス・namespace・メンバーの説明のマーカーを配置しない'
   - name: terms
     type: object
     required: false
     default: なし（下線を付けない）
-    description: 用語から、部品『Markdownの値』で描いた意味の HTML への対応（`data-map-terms`）。クラスの名前とノートの文の中の用語を `span.mdmark-term` にする
+    description: 用語から、部品『Markdownの値』で描いた意味の HTML への対応（`data-map-terms`）
   - name: links
     type: object
     required: false
@@ -128,17 +116,17 @@ args:
     type: object
     required: false
     default: なし（map の配色）
-    description: Mermaid の `style` と、`cssClass` で当てた `classDef` から読み取った色（`{ fill, stroke, color }`）。部品設計『mapの構成図』の `layout.nodes[].style` と同じく、クラスのノードの面・枠線・文字の色にする
+    description: Mermaid の `style` と `classDef` から読み取った色（`{ fill, stroke, color }`）
   - name: nameLines
     type: object
     required: false
     default: なし（文字の幅の見積もりで決める）
-    description: 描いて測った、`<br>` を持たない長いクラスの名前の行数（クラスの ID から行数への対応）。名前の行の高さ・属性とメソッドの区画の位置・関係の線の端の位置に使用する。`mount` が、描いた後と `document.fonts.ready` の後に測って決める
+    description: 描いて測った、`<br>` を持たない長いクラスの名前の行数（クラスの ID から行数への対応）
   - name: truncated
     type: array
     required: false
     default: '[]（全ての種類のラベルが収まる）'
-    description: 種類のラベルを省略したクラスの ID。ラベルをフォーカスできる 24px 以上の高さの要素にし、全文を部品設計『図のツールチップ』の `hint` で隣に配置する。`mount` が、描いたラベルの幅を測って決める
+    description: 種類のラベルを省略したクラスの ID
 events:
   - name: 開閉する・中へ入る
     when: namespace の山形・タイトルのボタン、クラスの開閉のボタンを押す
@@ -147,7 +135,7 @@ events:
   - name: 選ぶ
     when: クラスの名前の行の文字の外を押す。クラスにフォーカスして Enter か Space を押す
     value: クラスの ID
-    description: '`mount` が `selected` を切り替える。メンバーの行とノートは選ばない。省略した種類のラベルを押した場合は、全文のツールチップのみを出し、クラスを選ばず、リンク先も開かない'
+    description: '`mount` が `selected` を切り替える。メンバーの行とノートは選ばない'
   - name: 線を指す
     when: 関係の線にポインターを乗せるかフォーカスする。離す
     value: 線の ID
@@ -164,7 +152,8 @@ accessibility:
     - クラスの開閉のボタンは `aria-expanded` と、「{クラス名}のメンバーを開く」「…を閉じる」の名前を持つ
     - 関係の端の形状と多重度は飾りとして `aria-hidden`、関係の押せる帯は `aria-label="{元}から{先}への{関係の種類}"`（継承・実現・合成・集約・関連・依存・リンク）を持つ
     - メンバーの説明のボタン（`.map-class-note`）の上のポインターの形状は、ほかのボタンと同じ `pointer` にし、`help` にしない
-    - 省略した種類のラベル（`truncated`）は、`tabindex="0"` を持つ 24px 以上の高さの要素にし、`aria-describedby` で全文のツールチップを指す。クラスの全体を覆う押せる要素の兄弟にして前面に配置し、入れ子にしない。省略しないラベルはフォーカスを受けない
+    - 省略した種類のラベル（`truncated`）は、`tabindex="0"` を持つ 24px 以上の高さの要素にし、`aria-describedby` で全文のツールチップを指す
+    - クラスの全体を覆う押せる要素の兄弟にして前面に配置し、入れ子にしない。省略しないラベルはフォーカスを受けない
 refs:
   - to: IF-472-35
     item: constraints[map のクラス図]
@@ -181,10 +170,30 @@ tags:
   - name: topic:クラス図
   - name: topic:図
 notes:
-  再利用と新規作成の判定: |-
-    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
-    | --- | --- | --- | --- |
-    | 引数 `nameLines`（描いて測った名前の行数） | 行数・折り返し・lines・計測 | 部品設計『mapのER図』の `nameLines` | 既存を使用する。同じ名前と意味にする |
-    | 引数 `truncated`（種類のラベルを省略したクラスの並び） | 省略・全文・truncat・ellipsis | 部品設計『mapの軸と格子の配置の図』の `truncated` | 既存を広げる。描いた文字を測って決める省略という同じ知識で、対象が種類のラベルのみのため、クラスの ID の並びにする |
-    | 省略した種類のラベルの全文のツールチップ | 全文・ツールチップ・tooltip | 部品設計『図のツールチップ』の `hint` | 既存を使用する |
-    | 状態 `LongNames`・`LongNamesCollapsed`・`AnnotationTip` | 長い・LongText・ツールチップ | 状態 `LineBreaks`・`LongMembers`、部品設計『mapの軸と格子の配置の図』の `TruncatedTip` | 役割が似るが、改行を持たない長い名前と種類のラベルを見せる点が違うため、別に新規作成する |
+  引数の詳細: |-
+    - `layout`: ノートのノードは、描くフォントで測った文の幅に左右の余白（左 10px・右 28px）と枠線を加えた幅で、
+      ノードの幅で折り返した文の行が全て入る高さにする。`map.node_fit` が `width` のとき、
+      クラスの幅は描くフォントで測った名前の幅に同じ余白と枠線を加えた幅（下限 220px・上限 360px）とメンバーの行の幅の大きい方にする。関係は矢じりの無い線（`..` は破線）で描く
+    - `layout.nodes[].classMembers`: 属性とメソッドを区切り線で分けた 2 つの区画に並べ、クラスの幅に収まらない行は折り返して、
+      その行を折り返した行の数の高さにする。`text` の型の `~` は読み取りで `<`・`>` にした文字。静的は下線、抽象は斜体。`note` を持つ行に説明のボタンを配置する（要素はオブジェクト）
+    - `layout.nodes[].annotation`: 名前は、この文字を除いた残りの幅（間は 8px）に収める
+    - `layout.ends`: 関係の端（`{ wire, at, shape, card }`。
+      `at` は `from`・`to`、`shape` は `triangle`・`diamond-filled`・`diamond-open`・`arrow`）。線の端に形状を、
+      端の近くに多重度を描く。同じ点から出る・入る端は辺に沿って 16px ずつずらす（要素はオブジェクト）
+  引数の詳細（2）: |-
+    - `collapsed`: 閉じた namespace は名前の行の下の行に「クラス {数} 件」、
+      閉じたクラスは名前と右向きの山形の開閉のボタンの 1 行（メンバーの数はボタンのスクリーンリーダー向けの名前に持つ。クラス名の行は種類の行を持たない 1 行で、種類の文字と開閉のボタンを同じ行の右端に置く）
+    - `hints`: `false` のとき、クラス・namespace の説明のマーカーとメンバーの説明のボタンを配置せず、関係の押せる帯に `aria-describedby` を付けない
+    - `terms`: クラスの名前とノートの文の中の用語を `span.mdmark-term` にする
+    - `layout.nodes[].style`: Mermaid の `style` と、
+      `cssClass` で当てた `classDef` から読み取った色（`{ fill, stroke, color }`）。部品設計『mapの構成図』の `layout.nodes[].style` と同じく、
+      クラスのノードの面・枠線・文字の色にする
+    - `nameLines`: 名前の行の高さ・属性とメソッドの区画の位置・関係の線の端の位置に使用する。`mount` が、描いた後と `document.fonts.ready` の後に測って決める
+    - `truncated`: ラベルをフォーカスできる 24px 以上の高さの要素にし、全文を部品設計『図のツールチップ』の `hint` で隣に配置する。`mount` が、描いたラベルの幅を測って決める
+  イベントの詳細: '- `選ぶ`: 省略した種類のラベルを押した場合は、全文のツールチップのみを出し、クラスを選ばず、リンク先も開かない'
+  状態の補足: |-
+    - `Default`: モックの `CLASS`・`CLASS_DATA`（`docs/mock/refs/596/assets/samples.js`）
+    - `LongMembers`: インターフェース定義『文書を描く』の正常系（map のクラス図で長いメンバーとラベルを重ねずに描く）のクラス図
+    - `LineBreaks`: インターフェース定義『文書を描く』の正常系（map の構成図の部品で描く図の文字を改行する）の `classDiagram`
+    - `LongNames`: インターフェース定義『文書を描く』の正常系（map のクラス図と ER 図の長い名前を折り返す）の `classDiagram`
+    - `AnnotationTip`: モック `docs/mock/components/map-wrapped-text/` の案 A の、種類のラベルにポインターを重ねた状態

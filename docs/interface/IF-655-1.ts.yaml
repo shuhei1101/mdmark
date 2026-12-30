@@ -1,7 +1,7 @@
 id: IF-655-1
 visibility: internal
 title: 部品のモジュールを指定する
-lead: 利用側のページが、map・ビュー・コメントの部品と mermaid のモジュールを返却する関数を mdmark に指定する。指定した部品は配布物の隣へ、指定した mermaid は設定の `mermaid.url` へ要求せず、その関数で読み込む。配布物を 1 枚の HTML に埋めて、アドレスを持たない場所から読み込むページで使用する。
+lead: 利用側が、map・ビュー・コメントの部品と mermaid を読み込む関数を指定する。配布物を 1 枚の HTML に埋めて、URL を持たない場所から読み込むページで使用する
 entry:
   kind: operation
   value: '`setPartModuleLoader({ name, loader })`（配布物 `dist/index.js` の公開関数）'
@@ -20,9 +20,13 @@ request:
     location: argument
     type: () => Promise<Record<string, unknown>>
     required: true
-    description: 部品のモジュールを返却する関数。利用側が埋めた部品の配布ファイル（`dist/map.js`・`dist/view.js`・`dist/comments.js`）を `import()` した結果を返却する。`mermaid` は、利用側が 1 つのモジュールにまとめて埋めた mermaid を `import()` した結果を返却する
-    constraints: 関数
-    notes: 部品を初めて使用するときに 1 回だけ呼ぶ。指定しない部品は今と同じく `dist/index.js` の隣から読み込む。`mermaid` は mermaid で描くコードブロックがある文書を初めて描くときに 1 回だけ呼ぶ。指定しない `mermaid` は、書き出した HTML の起動の処理がまとめた mermaid か、設定の `mermaid.url` から読み込む
+    description: 部品のモジュールを返却する関数
+    constraints: |-
+      - 関数
+      - 利用側が埋めた部品の配布ファイル（`dist/map.js`・`dist/view.js`・`dist/comments.js`）を `import()` した結果を返却する。
+        `mermaid` は、利用側が 1 つのモジュールにまとめて埋めた mermaid を `import()` した結果を返却する
+      - 部品を初めて使用するときに 1 回だけ呼ぶ。指定しない部品は今と同じく `dist/index.js` の隣から読み込む。`mermaid` は mermaid で描くコードブロックがある文書を初めて描くときに 1 回だけ呼ぶ。
+        指定しない `mermaid` は、書き出した HTML の起動の処理がまとめた mermaid か、設定の `mermaid.url` から読み込む
 request_example: |-
   ```js
   const map = await import(URL.createObjectURL(new Blob([mapSource], { type: "text/javascript" })));
@@ -39,25 +43,41 @@ exceptions:
   - name: なし（正常終了）
     condition: 名前と関数が正しい
   - name: TypeError
-    condition: '`name` が 4 つの名前のどれでもないか、`loader` が関数でない'
-    notes: 記録を変えずに同期で投げる
+    condition: '`name` が 4 つの名前のどれでもないか、`loader` が関数でない。記録を変えずに同期で投げる'
   - name: なし（読み込みの失敗）
-    condition: '`loader` が拒否するか、インターフェース定義『文書を描く』の制約「モジュールの読み込みを待つ上限」までに解決しないか、返却したモジュールが部品の関数を export していないか（`mermaid` は既定の export が `initialize`・`render` を持たないか）、指定しなかった部品の隣の URL を作れない'
-    notes: '`setPartModuleLoader` は投げない。部品を使用する `mount` は `console.error` に部品の名前と元のエラーを出して描画を続け、`mountView`・`mountComments` は戻り値の Promise を拒否する。`mermaid` を読み込めないときは、インターフェース定義『文書を描く』の mermaid を読み込めないときと同じく描き、`mermaid.url` へ再要求しない'
+    condition: |-
+      - `loader` が拒否するか、インターフェース定義『文書を描く』の制約「モジュールの読み込みを待つ上限」までに解決しないか、
+        返却したモジュールが部品の関数を export していないか（`mermaid` は既定の export が `initialize`・`render` を持たないか）、指定しなかった部品の隣の URL を作れない
+      - `setPartModuleLoader` は投げない。
+        部品を使用する `mount` は `console.error` に部品の名前と元のエラーを出して描画を続け、`mountView`・`mountComments` は戻り値の Promise を拒否する。
+        `mermaid` を読み込めないときは、インターフェース定義『文書を描く』の mermaid を読み込めないときと同じく描き、`mermaid.url` へ再要求しない
 constraints:
   - item: 呼ぶ時期
     constraint: 部品を使用する `mount`・`mountView`・`mountComments` を呼ぶ前に呼ぶ
   - item: モジュールの構造
-    constraint: 返却したモジュールは、`map` は `attachMap`、`view` は `drawView`・`attachView`、`comments` は `attachComments` を関数として export する。`mermaid` は既定の export が `initialize`・`render` を関数として持つ
-    notes: 隣から読み込むときと同じ確認。`mermaid` は `mermaid.url` から読み込むときと同じ確認
+    constraint: |-
+      - 返却したモジュールは、`map` は `attachMap`、`view` は `drawView`・`attachView`、`comments` は `attachComments` を関数として export する。
+        `mermaid` は既定の export が `initialize`・`render` を関数として持つ
+
+      <!-- 公開しない補足 -->
+
+      - 隣から読み込むときと同じ確認。`mermaid` は `mermaid.url` から読み込むときと同じ確認
   - item: 配布ファイルのサイズ
-    constraint: '`dist/index.js` に部品と mermaid のモジュールを含めない'
-    notes: 非機能要件『配布ファイル 1 つのサイズ』
+    constraint: |-
+      `dist/index.js` に部品と mermaid のモジュールを含めない。
+
+      <!-- 公開しない補足 -->
+
+      非機能要件『配布ファイル 1 つのサイズ』
   - item: 型の配布
     constraint: '`setPartModuleLoader` の型は `dist/index.d.ts` が持つ'
   - item: mermaid の読み込み先の優先
-    constraint: '`mermaid` は、この関数で指定した `loader`、書き出した HTML の起動の処理が指定したまとめた mermaid、設定の `mermaid.url` の順に、最初にあるものから読み込む'
-    notes: 書き出した HTML の起動の処理はこの関数で `mermaid` を指定しないため、書き出した HTML の描き方は変わらない
+    constraint: |-
+      - `mermaid` は、この関数で指定した `loader`、書き出した HTML の起動の処理が指定したまとめた mermaid、設定の `mermaid.url` の順に、最初にあるものから読み込む
+
+      <!-- 公開しない補足 -->
+
+      - 書き出した HTML の起動の処理はこの関数で `mermaid` を指定しないため、書き出した HTML の描き方は変わらない
   - item: 配布物を埋めたページ
     constraint: 配布物を 1 枚の HTML に埋めて、アドレスを持たない場所から読み込むページでは、使用する部品を全て指定する。指定しない部品は `dist/index.js` の隣の URL を作れず、読み込めない
 flows:
@@ -65,10 +85,11 @@ flows:
     summary: 指定した関数で部品を読み込み、配布物の隣へ要求せずに map・ビュー・コメントを描く
     setup:
       - name: 配布物を埋めたページ
-        description: '`dist/index.css` を `<style>` に持ち、`dist/index.js` と `dist/map.js`・`dist/view.js`・`dist/comments.js` を Blob の URL から `import()` するページ。描く先の `div` を 1 つ持つ'
+        description: '配布物の CSS を埋め、本体と 3 つの部品を Blob の URL から `import()` するページ'
+        notes: 描く先の `div` を 1 つ持つ
       - name: 部品のマーカーを持つ Markdown
         description: map の範囲・ビューのマーカー・段落を 1 つずつ持つ文書
-        notes: '`mount` に `commentStore`（読み込みは空の一覧を返却し、保存は受け取った値を返却する関数）と `docId` を指定し、設定でコメントの機能をオンにする'
+        notes: 'コメントをオンにし、空の一覧を返却する `commentStore` と `docId` を指定する'
       - name: Mock
         description: ページの外部への要求を全て拒否して記録する。3 つの `loader` は呼ばれた回数を数える関数で包む
     flow: |-
@@ -273,14 +294,15 @@ flows:
         type: references
         when: フロー「正常系（mermaid のモジュールを指定する）」を変えるときに、シナリオ『配布物を読み込む』の「正常シナリオ（埋めた配布物から読み込む）」の手順と期待値に一致するかを確認する。
   - name: 異常系（mermaid のモジュールを読み込めない・console.error）
-    summary: '`mermaid` の `loader` が拒否するか構造が合わないときは、mermaid を読み込めないときと同じく描き、`mermaid.url` へ要求しない'
+    summary: '`mermaid` の `loader` が失敗しても、`mermaid.url` へ要求せずに、失敗の表示を出す'
     setup:
       - name: 配布物を埋めたページ
         description: 正常系と同じ
       - name: mermaid のコードブロックを持つ Markdown
         description: 正常系（mermaid のモジュールを指定する）と同じ
       - name: Mock
-        description: 'ページの外部への要求を全て拒否して記録する。`mermaid` の `loader` は 1 つ目のページで `Error("missing")` で拒否し、2 つ目のページで `{ default: {} }` を返却する。`console.error` を、呼ばれた引数を記録する関数で包む'
+        description: '外部への要求を全て拒否して記録し、`mermaid` の `loader` をページごとに変える'
+        notes: 1 つ目は `Error("missing")` で拒否し、2 つ目は空のモジュールを返却する。`console.error` を記録する
     flow: |-
       <!-- map -->
 

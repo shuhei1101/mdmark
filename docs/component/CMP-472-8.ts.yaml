@@ -1,7 +1,7 @@
 id: CMP-472-8
 visibility: internal
 title: アイコン
-lead: 頭に `icon:` を付けた行内のコードを、文字の高さにそろえた Lucide のアイコンにする。配布物にまとめていない名前は中を空にし、`mount` が読み込んで svg を入れる。HTML 文字列を返却し、ブラウザと Node で同じ出力になる。
+lead: 頭に `icon:` を付けた行内のコードを、Lucide のアイコンにする。まとめていない名前は中を空にし、`mount` が読み込んで入れる
 implementation: src/inline/inline-icon.part.ts#renderInlineIcon
 story: Parts/InlineIcon
 test_file: tests/integration/lib/inline-icon.story.test.ts
@@ -24,14 +24,12 @@ states:
       - name: node
         value: '[["path",{"d":"M20 6 9 17l-5-5"}]]'
   - name: InHeading
-    description: 見出しの文字の前に配置した。見出しの文字の大きさにそろう
+    description: 見出しの文字の前に配置した。見出しの文字の大きさにそろう。ストーリーは h2 の中に描く
     args:
       - name: name
         value: flag
       - name: node
         value: '[["path",{"d":"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"}]]'
-    notes:
-      定義: ストーリーは h2 の中に描く
   - name: Pending
     description: まとめていない名前で、`mount` が読み込む前。幅だけを取った空の要素
     args:
@@ -54,7 +52,12 @@ refs:
     type: references
     when: インターフェース定義『文書を描く』の制約「まとめていないアイコンの読み込み」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`<span class="mdmark-inline-icon" data-icon="{name}" aria-hidden="true"><svg class="mdmark-icon" viewBox="0 0 24 24">…</svg></span>`（`node` が無いときは中を空にする）。モックは `docs/mock/components/icon/`'
+  HTML: |-
+    次の HTML（`node` が無いときは中を空にする）。モックは `docs/mock/components/icon/`
+
+    ```html
+    <span class="mdmark-inline-icon" data-icon="{name}" aria-hidden="true"><svg class="mdmark-icon" viewBox="0 0 24 24">…</svg></span>
+    ```
 tags:
   - name: topic:アイコン
     main: true
