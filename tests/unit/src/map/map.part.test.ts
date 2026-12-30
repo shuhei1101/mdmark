@@ -4475,6 +4475,41 @@ test("test_place_wire_labels_when_round_trip_near_wire", async () => {
   expect(single.at).toEqual([300, 60]);
 });
 
+// 線の右に別の線がある往復の線のラベルを、線の左に配置する（正常系）
+test("test_place_wire_labels_when_round_trip_beside_wire", async () => {
+  // 準備（縦の往復の線の右 30px に、別の縦の線がある）
+  const { placeWireLabels } = await loadParts();
+  const labelRows = [{ direction: "down" as const, text: "依頼する" }];
+  const lineAt = ({ id, x }: { id: string; x: number }) =>
+    plainWire({
+      id,
+      points: [
+        [x, 0],
+        [x, 200],
+      ],
+      label: undefined,
+    });
+  // 実行
+  const placed = placeWireLabels({
+    layout: {
+      width: 400,
+      height: 200,
+      nodes: [],
+      groups: [],
+      wires: [
+        {
+          ...lineAt({ id: "a->b", x: 200 }),
+          roundTrip: { members: [], labelRows, truncated: false },
+        },
+        lineAt({ id: "c->d", x: 230 }),
+      ],
+    },
+  });
+  // 検証
+  const { rect } = defined(placed.get("a->b"));
+  expect(rect.x + rect.w).toBeLessThan(200);
+});
+
 // 線の上に配置できない往復の線のラベルを、線の反対側に配置する（正常系）
 test("test_place_wire_labels_when_opposite_side", async () => {
   // 準備（ラベルの幅とほぼ同じ長さの、16px の間隔の往復の線）
