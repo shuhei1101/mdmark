@@ -4423,6 +4423,58 @@ test("test_place_wire_labels_when_same_segment", async () => {
   expect(second.at[1]).toBe(116);
 });
 
+// 往復の線のラベルを、ほかの線と矢じりにも重ならない位置へ優先して配置する（正常系）
+test("test_place_wire_labels_when_round_trip_near_wire", async () => {
+  // 準備（往復の線の中ほどを、別の縦の線が横切る。`narrow` は、避けられる長さが無い）
+  const { placeWireLabels } = await loadParts();
+  const labelRows = [
+    { direction: "right" as const, text: "依頼する" },
+    { direction: "left" as const, text: "回答する" },
+  ];
+  const placeOn = ({ width, trip }: { width: number; trip: boolean }) => {
+    const base = plainWire({
+      id: "a->b",
+      points: [
+        [0, 60],
+        [width, 60],
+      ],
+      label: "依頼する",
+    });
+    const crossing = plainWire({
+      id: "c->d",
+      points: [
+        [width / 2, 0],
+        [width / 2, 120],
+      ],
+      label: undefined,
+    });
+    const wire = trip
+      ? { ...base, roundTrip: { members: [], labelRows, truncated: false } }
+      : base;
+    return defined(
+      placeWireLabels({
+        layout: {
+          width,
+          height: 120,
+          nodes: [],
+          groups: [],
+          wires: [wire, crossing],
+        },
+      }).get("a->b"),
+    );
+  };
+  // 実行
+  const merged = placeOn({ width: 600, trip: true });
+  const narrow = placeOn({ width: 120, trip: true });
+  const single = placeOn({ width: 600, trip: false });
+  // 検証（1 行のラベルは今の位置のまま。避けられない場合は、線に重ねて配置する）
+  const crossingLine = { x: 298, y: 0, w: 4, h: 120 };
+  expect(areasOverlap({ a: merged.rect, b: crossingLine })).toBe(false);
+  expect(merged.at[1]).toBe(60);
+  expect(narrow.at[0]).toBe(60);
+  expect(single.at).toEqual([300, 60]);
+});
+
 // 線の上に配置できない往復の線のラベルを、線の反対側に配置する（正常系）
 test("test_place_wire_labels_when_opposite_side", async () => {
   // 準備（ラベルの幅とほぼ同じ長さの、16px の間隔の往復の線）
