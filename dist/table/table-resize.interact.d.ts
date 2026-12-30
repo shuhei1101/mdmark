@@ -13,19 +13,33 @@ export type ColumnResizeOptions = {
     maxWidth: (column: number) => number;
     /** 幅を変えた後と戻した後に呼ぶ */
     onResize: (column: number) => LayoutSteps<void>;
-    /** 見出しのセルに幅を入れた後、外側の幅を測る前に呼ぶ（表の幅を列の幅の合計に合わせる） */
+    /** 読者の操作で幅を変えた後と戻した後に、`onResize` に続けて呼ぶ */
+    onChange: () => void;
+    /** 列の幅を今描けるか（列の幅を決めて見えている表の、表示している列か） */
+    isDrawable: (column: number) => boolean;
+    /** 見出しのセルに幅を入れた後に呼ぶ（表の幅を列の幅の合計に合わせる） */
     onWidthWritten?: () => LayoutSteps<void>;
     /** 工程に区切った処理を実行する（状態を戻す間は、ためて後でまとめる） */
     schedule: (steps: LayoutSteps<void>) => void;
 };
-/** 付けた列の幅のつまみの操作。`detach` は受け取りを削除して幅の指定を全て戻し、`refreshValues` は全ての列のつまみの値を書き換える処理、`setWidth` はつまみのドラッグと同じく列の幅を変える処理を返却する */
+/** 見出しのセルの外側の幅（余白と罫線を含む。px）を、利用側の `box-sizing` によらず `width` にする */
+export declare const writeColumnWidth: ({ cell, width, }: {
+    cell: HTMLElement;
+    width: number;
+}) => void;
+/** 付けた列の幅のつまみの操作。`detach` は受け取りを削除して幅の指定を全て戻し、`refreshValues` は全ての列のつまみの値を書き換える処理、`restoreWidth` は指定された幅を保持して描く処理（描けない列は保持のみする）、`drawPending` は保持したまま描いていない列のうち描けるようになった列を描く処理、`widths` は保持している幅（外側の幅。px）を返却する */
 export type ColumnResize = {
     detach: () => void;
     refreshValues: () => LayoutSteps<void>;
-    setWidth: (args: {
+    restoreWidth: (args: {
         column: number;
         width: number;
     }) => LayoutSteps<void>;
+    drawPending: () => LayoutSteps<void>;
+    widths: () => Array<{
+        column: number;
+        width: number;
+    }>;
 };
 /** 表の最下段の見出しのつまみに、ドラッグ・←→ キーで列の幅を変え、ダブルクリック・ダブルタップ・Enter で戻す操作を付ける */
 export declare const attachColumnResize: ({ table, options, }: {

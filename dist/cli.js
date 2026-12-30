@@ -67077,7 +67077,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.17.2+develop.8cd8f6b";
+  return "v0.17.2+develop.d7b1023";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -81838,6 +81838,7 @@ var headWidthStyle = ({
   const autoWidth = context.autoWidthOf.get(index);
   const declarations = [
     ...width === void 0 ? [] : [
+      "box-sizing:border-box",
       `width:${String(width)}px`,
       `min-width:${String(width)}px`,
       `--mdmark-column-min-width:${String(width)}px`
