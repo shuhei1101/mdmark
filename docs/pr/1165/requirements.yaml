@@ -108,10 +108,16 @@ docs:
   - page: docs/mock/components/index.md
     new: false
     change: 追加するモックの行を記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T17:46:12.927337+00:00'
   - page: docs/guide/設定.mark.md
     new: false
     change: '`map.kinds` の `shape` より Mermaid の記法の形状を優先することを、設計書から再度生成する'
+    status: todo
+  - page: docs/guide/CLI.mark.md
+    new: false
+    change: 分岐のアイコンの記載を、設計書から再度生成してひし形に修正する
     status: todo
 scope_out:
   - item: フローチャートを Mermaid のライブラリで描く方式・図ごとの切り替え・種類ごとの既定の設定（#1162）
