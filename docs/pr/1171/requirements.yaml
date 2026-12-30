@@ -69,6 +69,11 @@ use_cases:
     impact: run_only
     detail: アプリの画面の図の表示を確認する
     depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-40.yaml
+    impact: run_only
+    detail: 図の表示の範囲を変えるため、線のラベルとノードのツールチップの表示と位置を確認する
+    depends_on: []
 docs:
   - page: docs/guide/図を描く/Mermaidと補足で図を描く.md
     new: false
