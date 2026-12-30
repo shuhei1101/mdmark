@@ -11,7 +11,7 @@ flows:
       - name: 待ち受けるポート
         description: '`MDMARK_PORT` のポートで、テストが TCP の接続を受けるサーバーを起動する'
       - name: Mock
-        description: ビルドした `plugin/scripts/session-start.js` を子プロセスで実行し、標準入力に SessionStart の入力の JSON を指定する
+        description: ビルドした `session-start.js` を子プロセスで実行し、標準入力に SessionStart の JSON を指定する
     flow: |-
       <!-- map -->
 
@@ -87,8 +87,10 @@ exceptions:
     condition: どの場合も終了コード 0
 constraints:
   - item: 待ち
-    constraint: '`127.0.0.1:{ポート}` への TCP の接続の待ちは、端末の設定の `serve.timeouts.connectSec`（既定 10 秒。端末の設定を読み込めない場合と、値が範囲外の場合も既定）。超えたら待ち受けていないとする'
-    notes: 待ち受けの無いポートは接続を直ちに拒否するため、上限まで待つのは応答が無い場合のみ
+    constraint: |-
+      - `127.0.0.1:{ポート}` への TCP の接続の待ちは、端末の設定の `serve.timeouts.connectSec`（既定 10 秒。端末の設定を読み込めない場合と、値が範囲外の場合も既定）。
+        超えたら待ち受けていないとする
+      - 待ち受けの無いポートは接続を直ちに拒否するため、上限まで待つのは応答が無い場合のみ
   - item: 出す文
     constraint: 待ち受けているときは何も出さない
     decided_by: SC-472-22#

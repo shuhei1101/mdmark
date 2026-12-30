@@ -5,7 +5,8 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: ずれの無いフォルダ
-        description: '`mdmark init` の後に拡張子が `.mark.md` の文書 2 つを記載し、索引に 2 つとも記載し、設定の `build.include` が 2 つに該当するフォルダ'
+        description: '`mdmark init` の雛形に、`.mark.md` の文書 2 つを加えたフォルダ'
+        notes: 索引と `build.include` は、どちらも 2 つを含む
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -83,7 +84,7 @@ scenarios:
   - name: 正常シナリオ（知らないマーカーがある）
     setup:
       - name: 知らないマーカーを持つフォルダ
-        description: 正常シナリオのフォルダの文書 1 つの段落の間に、記法のマーカーにも拡張にも対応表にも無い `<!-- tabz -->` を記載し、同じ文書の `markdown` のコードブロックの中にも `<!-- tabz -->` を記載したもの
+        description: 正常シナリオの文書の本文とコードブロックの中に、知らないマーカー `tabz` を記載したもの
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -112,7 +113,8 @@ scenarios:
   - name: 正常シナリオ（今の書き方のマーカーがある）
     setup:
       - name: 今の書き方のマーカーを持つフォルダ
-        description: '正常シナリオのフォルダの 1 つ目の文書に `<!-- table: data filter=名前 -->` 〜 `<!-- /table -->` で囲んだ表、2 つ目の文書に `<!-- section: closed -->` と、拡張のマーカーの今の書き方の記載を持つもの。設定の `extensions` に、そのマーカーの拡張のモジュールを記載する'
+        description: '正常シナリオの 2 つの文書に、以前の書き方の表・セクション・拡張のマーカーを記載したもの'
+        notes: 設定の `extensions` に、その拡張のモジュールを記載する
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -141,7 +143,8 @@ scenarios:
   - name: 正常シナリオ（座標で記載した図がある）
     setup:
       - name: 座標で記載した図を持つフォルダ
-        description: 正常シナリオのフォルダの 1 つ目の文書に `<!-- flow -->` の範囲 1 つと `<!-- er -->` の範囲 1 つ、2 つ目の文書に `<!-- sequence -->` の範囲 1 つを記載したもの。どれも廃止の前のバージョンで描けた部品の定義を持つ
+        description: 正常シナリオの 2 つの文書に、`flow`・`er`・`sequence` の範囲を記載したもの
+        notes: どれも、以前のバージョンで描けた定義を持つ
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |-
@@ -170,7 +173,8 @@ scenarios:
   - name: 正常シナリオ（マーカーの設定にずれがある）
     setup:
       - name: マーカーの設定のずれを持つフォルダ
-        description: '正常シナリオのフォルダの 1 つ目の文書に、知らないキーを持つ `<!-- code: {"title": "app.ts", "color": "red"} -->`、型の合わない `<!-- section: {"open": "no"} -->`、機能を削除した表の列の設定 `<!-- table: {"features": {"total": {"enabled": false}}, "columns": {"数量": {"total": [{"calc": "sum"}]}}} -->`、廃止した引数を持つ map の印 `<!-- map: {"title": "全体の構成", "play": "autoplay", "interval": 3} -->` を記載したもの'
+        description: '正常シナリオの文書に、引数にずれを持つ 4 つのマーカーを記載したもの'
+        notes: 知らないキー・型の誤り・オフの機能の列・廃止した map の引数
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -191,7 +195,9 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - '`color` を知らないキーとして指す行、`open` の型の誤りを指す行、`enabled` を `false` にした `total` の機能の列の設定 `columns.数量.total` を適用しないことを指す行、map の印の `play`・`interval` を廃止した引数として指す行の 4 つがある'
+      - |-
+        `color` を知らないキーとして指す行、`open` の型の誤りを指す行、`enabled` を `false` にした `total` の機能の列の設定 `columns.数量.total` を適用しないことを指す行、
+        map の印の `play`・`interval` を廃止した引数として指す行の 4 つがある
       - 各行が文書のファイルとマーカーの行を指し、内容にそのマーカーで記載できるキーか値を挙げる
       - '`play`・`interval` を指す行の内容に、`mdmark upgrade` で削除できることが記載されている'
       - 終了コードが 0 以外
@@ -263,7 +269,8 @@ scenarios:
       - name: エイリアスを読み込むフォルダ
         description: 正常シナリオのフォルダに、設定の `aliases` とエイリアスの元の YAML を配置したもの。正しい行 1 つと、誤った行を混ぜる
       - name: 誤った行
-        description: 'エイリアスのスキーマに合わない行（`alias_type` が 9 つの種類に無い `memo` の行と、`metadata.name` の値を `{type: ref, field: term}` で記載した行）・`paths` に該当するファイルが無い行・YAML として読み込めないファイルを指す行・`records` の配列が無い行・`metadata` に記載した列がレコードに無い行・種類の必須のキーが空の行（`command` の `command` が空）・ほかの行と ID が重なる行・別のレコードとエイリアスの `id` が重なるレコードを持つ行'
+        description: 'スキーマ・ファイル・レコード・必須のキー・ID の重複の、誤った `aliases` の行'
+        notes: 知らない種類・`ref` の誤り・無いパス・YAML でないファイル・`records` と列の欠けを含む
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -323,8 +330,7 @@ scenarios:
   - name: 正常シナリオ（見つからないファイルがある）
     setup:
       - name: 点検する文書
-        description: '`docs/guide.md` が、実在しない `images/missing.png`・`media/missing.mp4`・`media/missing.mp3` と、リンクだけの段落 `[仕様書](files/missing.pdf)` を持ち、`images/logo.png` を相対パスで指す'
-        notes: '`images/logo.png` は `docs/` の下には無く、`assets/images/logo.png` にだけある'
+        description: '無い画像・動画・音声・PDF と、`assets/` にある画像を指す `docs/guide.md`'
       - name: 設定
         description: '`mdmark.config.yaml` のアセットのルートが `assets` を指す'
       - name: Mock
@@ -383,8 +389,8 @@ scenarios:
   - name: 正常シナリオ（取り込み先が無い）
     setup:
       - name: 取り込み先の無いマーカーを持つフォルダ
-        description: '正常シナリオのフォルダの 1 つ目の文書に、無いファイルを指す `<!-- include: {"path": "missing.md"} -->`、2 つ目の文書に無い見出しを指す include のマーカー、無い行の範囲を指す include のマーカーを記載し、正しい取り込み先を指す include のマーカーと、取り込む文書の見出しに付けた名前を `heading` で指す include のマーカーも 1 つずつ記載したもの'
-        notes: 行の範囲は 5 行のファイルの 8〜10 行目を指す。ずれの種類の名前はインターフェース定義で決める
+        description: '正常シナリオの 2 つの文書に、取り込み先の無いマーカーと、正しいマーカーを記載したもの'
+        notes: 無いファイル・無い見出し・範囲外の行。正しいものは、見出しの名前での指定を含む
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -439,9 +445,10 @@ scenarios:
   - name: 正常シナリオ（重ねた設定ファイルにずれがある）
     setup:
       - name: 端末の設定
-        description: '`MDMARK_CONFIG` で指す `settings.yaml`。`config.cascade: true` と、真偽値でない `features.callout: maybe` を記載する'
+        description: '`MDMARK_CONFIG` で指す `settings.yaml`'
+        notes: '`config.cascade: true` と、真偽値でない `features.callout: maybe` を記載する'
       - name: 重ねる設定を持つフォルダ
-        description: '上のフォルダの `mdmark.config.yaml` に `side-toc.mode: wide` を記載し、その下の `docs/` の `mdmark.config.yaml` と索引と文書はずれが無い'
+        description: '上のフォルダの設定に `side-toc.mode: wide` を記載し、`docs/` にずれが無いフォルダ'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -495,8 +502,8 @@ scenarios:
   - name: 正常シナリオ（map の補足にずれがある）
     setup:
       - name: map の補足にずれを持つフォルダ
-        description: 正常シナリオのフォルダの文書 1 つに、補足にずれを持つ map の範囲 1 つと、ずれの無い map の範囲 1 つを記載したもの。ずれの無い範囲の補足は、`--` の 2 つ目の `-` を JSON の Unicode エスケープで記載した `notes` の説明を持つ
-        notes: ずれは、Mermaid に無いノード・線の ID を指す `notes` のキー・知らないトップレベルのキー・HTML コメントの中にそのまま記載した `--` を含む `walkthroughs` の `text` の値・印の JSON のオブジェクトの知らないキーの 4 つ
+        description: 正常シナリオの文書に、補足にずれを持つ map の範囲と、ずれの無い範囲を記載したもの
+        notes: 無い ID の説明・補足とマーカーの知らないキー・値の中の `--`。後者は `--` をエスケープする
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |-
@@ -517,7 +524,9 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - ずれを持つ map の範囲の場所を指す行が 4 つあり、無いノード・線への参照・補足の知らないキー・HTML コメントの中にそのまま記載した `--` を含む値・印の知らないキーの種類で 1 つずつ、内容に対象のキーと修正の方法が記載されている
+      - |-
+        ずれを持つ map の範囲の場所を指す行が 4 つあり、無いノード・線への参照・補足の知らないキー・HTML コメントの中にそのまま記載した `--` を含む値・印の知らないキーの種類で 1 つずつ、
+        内容に対象のキーと修正の方法が記載されている
       - ずれの無い map の範囲を指す行が無い
       - 終了コードが 0 以外
       - 設定・索引・文書が変わっていない
@@ -525,7 +534,8 @@ scenarios:
   - name: 正常シナリオ（記法を含む純粋な .md がある）
     setup:
       - name: 記法を含む純粋な .md を持つフォルダ
-        description: '正常シナリオのフォルダの文書を、5 行目に表のマーカー `<!-- table: {"kind": "data"} -->` を記載した `a.md` と、同じマーカーを記載した `b.mark.md` にし、`c.md` に GFM の表と `mermaid` のコードブロックだけを記載したもの。索引に 3 つとも記載する'
+        description: '記法を含む純粋な `.md`・同じ記法の `.mark.md`・GFM のみの `.md` を持つフォルダ'
+        notes: 索引に 3 つとも記載する
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -581,8 +591,8 @@ scenarios:
   - name: 正常シナリオ（クラス図・アーキテクチャ図・C4 図の map の補足にずれがある）
     setup:
       - name: map の補足にずれを持つフォルダ
-        description: 正常シナリオのフォルダの文書 1 つに、補足にずれを持つクラス図・アーキテクチャ図・C4 図の map の範囲を 1 つずつと、ずれの無いクラス図の map の範囲 1 つを記載したもの
-        notes: ずれは、クラス図で無いメンバーを指す `notes` のキー `{クラス名}.{無いメンバー名}`、アーキテクチャ図で線の本数を超える `r{番号}` のキー、C4 図で無い別名を指す `layout` のキーの 3 つ
+        description: 補足にずれを持つクラス図・アーキテクチャ図・C4 図と、ずれの無いクラス図を記載したもの
+        notes: 順に、無いメンバー・線の本数を超える番号・無い別名。正常シナリオのフォルダの文書に加える
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |-
@@ -611,8 +621,8 @@ scenarios:
   - name: 正常シナリオ（マインドマップの map の補足にずれがある）
     setup:
       - name: map の補足にずれを持つフォルダ
-        description: 正常シナリオのフォルダの文書 1 つに、補足にずれを持つマインドマップの map の範囲 1 つと、ずれの無いマインドマップの map の範囲 1 つを記載したもの
-        notes: ずれは、どの項目の ID にも表示する文字にも一致しない `notes` のキーと、ID を持たない 2 つの項目が同じ文字を持ち、その文字を指す `notes` のキーと、案内の手順の `enter` と、配置の指定（`arrange`）の知らない値の 4 つ。ほかに、フロー図の map の範囲のマーカーに `arrange` を記載したものを 1 つ記載する
+        description: 補足にずれを持つマインドマップと、ずれの無いもの、`arrange` を持つフロー図を記載したもの
+        notes: 無い項目・同じ文字の項目・`enter`・知らない `arrange`。正常シナリオの文書に加える
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |-
@@ -633,7 +643,10 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - マインドマップのずれを持つ map の範囲の場所を指す行が 4 つある。一致しないキーの行は種類が `map_unknown_ref`、同じ文字の項目を指すキーの行は種類が `map_ambiguous_ref` で、内容に対象のキーと修正の方法（同じ文字の項目は ID を記載して ID で指す）が記載されている
+      - マインドマップのずれを持つ map の範囲の場所を指す行が 4 つある
+      - |-
+        一致しないキーの行は種類が `map_unknown_ref`、同じ文字の項目を指すキーの行は種類が `map_ambiguous_ref` で、
+        内容に対象のキーと修正の方法（同じ文字の項目は ID を記載して ID で指す）が記載されている
       - ずれの無いマインドマップの map の範囲を指す行が無い
       - 終了コードが 0 以外
       - 設定・索引・文書が変わっていない
@@ -643,8 +656,8 @@ scenarios:
   - name: 正常シナリオ（軸と格子の配置の図の map の補足にずれがある）
     setup:
       - name: map の補足にずれを持つフォルダ
-        description: 正常シナリオのフォルダの文書 1 つに、補足にずれを持つガントチャート・Git グラフ・ブロック図の map の範囲を 1 つずつと、ずれの無いタイムラインの map の範囲 1 つを記載したもの
-        notes: ずれは、ガントチャートのどのタスクの ID にもタスク名にも一致しない `notes` のキー、ガントチャートの同じ名前の 2 つの section を指す `layout` の `collapsed` のキー、Git グラフの `id:` を持たず同じ `msg:` を持つ 2 つの commit を指す `notes` のキー、ブロック図のどのブロックの ID にも一致しない `layout` のキーの 4 つ
+        description: 補足にずれを持つ軸と格子の配置の図 3 つと、ずれの無いタイムラインを記載したもの
+        notes: 無いタスク・同じ名前の section・同じ文の commit・無いブロック。正常シナリオの文書に加える
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |-
@@ -665,7 +678,10 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - ずれを持つ map の範囲の場所を指す行が 4 つある。一致しないキーの 2 行は種類が `map_unknown_ref`、同じ名前の section を指すキーと同じ `msg:` の commit を指すキーの 2 行は種類が `map_ambiguous_ref` で、内容に対象のキーと修正の方法（同じ名前の section は名前を分ける。同じ文字の commit は `id:` を記載して ID で指す）が記載されている
+      - ずれを持つ map の範囲の場所を指す行が 4 つある
+      - |-
+        一致しないキーの 2 行は種類が `map_unknown_ref`、同じ名前の section を指すキーと同じ `msg:` の commit を指すキーの 2 行は種類が `map_ambiguous_ref` で、
+        内容に対象のキーと修正の方法（同じ名前の section は名前を分ける。同じ文字の commit は `id:` を記載して ID で指す）が記載されている
       - ずれの無いタイムラインの map の範囲を指す行が無い
       - 終了コードが 0 以外
       - 設定・索引・文書が変わっていない
@@ -673,8 +689,7 @@ scenarios:
   - name: '正常シナリオ（map の flowchart のノードが id: のリンク先を持つ）'
     setup:
       - name: 'id: のリンク先を持つフォルダ'
-        description: 正常シナリオのフォルダの文書 1 つに、ノード 3 つの flowchart の map の範囲 1 つを記載したもの
-        notes: ノードは `click A "id:SC-1#scenarios[正常シナリオ]"`・`click B href "id:SC-2"`・`click C "javascript:alert(1)"` の行を持つ
+        description: 正常シナリオの文書に、`id:` のリンク 2 つと `javascript:` を持つ flowchart を加えたもの
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |-
@@ -691,7 +706,9 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - '`javascript:alert(1)` のノード C を指す行が 1 つあり、種類が `map_invalid_value` で、内容にノードの ID とリンク先と、使用できるリンク先（http・https・mailto・相対パス・`id:`）が記載されている'
+      - |-
+        `javascript:alert(1)` のノード C を指す行が 1 つあり、種類が `map_invalid_value` で、内容にノードの ID とリンク先と、
+        使用できるリンク先（http・https・mailto・相対パス・`id:`）が記載されている
       - '`id:` のリンク先を持つノード A・B を指す行が無い'
       - 終了コードが 0 以外
       - 設定・索引・文書が変わっていない
@@ -699,7 +716,8 @@ scenarios:
   - name: 正常シナリオ（フロントマターのメタデータ）
     setup:
       - name: フロントマターを持つフォルダ
-        description: 正常シナリオのフォルダの 1 つ目の文書の先頭に `title`・`description`・`aliases`・`tags` を記載したフロントマターを配置し、索引のその文書の行を `id`・`path` だけにしたもの
+        description: 正常シナリオの文書 1 つの情報を、索引ではなくフロントマターに記載したもの
+        notes: '`title`・`description`・`aliases`・`tags`'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -755,7 +773,7 @@ scenarios:
   - name: 正常シナリオ（2 つの文を比べる範囲に記載の誤りがある）
     setup:
       - name: compare の記載の誤りを持つフォルダ
-        description: '正常シナリオのフォルダの 1 つ目の文書に、`### 現状`・`### 今後`・`### 案` の 3 つの見出しを囲んだ `<!-- compare -->` の範囲と、`<!-- compare: {"mode": "split"} -->` で 2 つの見出しを囲んだ範囲を記載したもの'
+        description: '正常シナリオの文書に、見出しが 3 つの比較の範囲と、知らない `mode` の範囲を加えたもの'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -788,8 +806,8 @@ scenarios:
   - name: 正常シナリオ（map の設定に誤った値がある）
     setup:
       - name: map の設定に誤った値を持つフォルダ
-        description: 正常シナリオのフォルダの `mdmark.config.yaml` に、知らない色の名前を指定した図の種類・線と、知らない値を指定した `map.packets` の `fill`・`palette` を記載し、正しい色の名前を指定した図の種類・線も並べたもの
-        notes: '誤った値は `map.kinds.store.color: bleu`・`map.lines.async.color: pink`・`map.packets.fill: stripe`・`map.packets.palette: neon`。正しい値は `map.kinds.api.color: blue`・`map.lines.sync.color: gray`'
+        description: 正常シナリオの設定の `map` に、知らない色・塗り・色合いと、正しい色を記載したもの
+        notes: '誤りは `bleu`・`pink`・`stripe`・`neon`'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -814,8 +832,8 @@ scenarios:
   - name: 正常シナリオ（Git グラフの適用しない指定と図に無い項目を指す focus がある）
     setup:
       - name: map の指定にずれを持つフォルダ
-        description: 正常シナリオのフォルダの文書 1 つに、ずれを持つ Git グラフ・マインドマップ・ガントチャートの map の範囲を 1 つずつと、ずれの無い Git グラフの map の範囲 1 つを記載したもの
-        notes: ずれは、Git グラフのマーカーの引数の `focus`・補足の `layout` の `collapsed`・補足の `walkthroughs` の手順の `enter` にブランチ名を指定した 3 つと、マインドマップとガントチャートのマーカーの引数の `focus` に、図のどの項目にも一致しない名前を指定した 1 つずつの、合わせて 5 つ。ずれの無い Git グラフは、補足の `notes`・`layout` の `color`・`walkthroughs` の `nodes` にブランチ名を指定する
+        description: 適用しない指定か、無い項目の `focus` を持つ図 3 つと、ずれの無い Git グラフを記載したもの
+        notes: Git グラフのブランチに 3 つ、マインドマップとガントチャートに 1 つずつの、合計 5 つ
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |
@@ -836,7 +854,9 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - ずれを持つ map の範囲の場所を指す行が 5 つある。Git グラフの 3 行は種類が `map_invalid_value` で、内容に `focus`・`collapsed`・`enter` のそれぞれを Git グラフでは適用しない旨と修正の方法が記載されている。マインドマップとガントチャートの 2 行は種類が `map_unknown_ref` で、内容に `focus` に指定した名前と修正の方法が記載されている
+      - ずれを持つ map の範囲の場所を指す行が 5 つある
+      - Git グラフの 3 行は種類が `map_invalid_value` で、内容に `focus`・`collapsed`・`enter` のそれぞれを Git グラフでは適用しない旨と修正の方法が記載されている
+      - マインドマップとガントチャートの 2 行は種類が `map_unknown_ref` で、内容に `focus` に指定した名前と修正の方法が記載されている
       - ずれの無い Git グラフの map の範囲を指す行が無い
       - 終了コードが 0 以外
       - 設定・索引・文書が変わっていない
@@ -844,8 +864,8 @@ scenarios:
   - name: '正常シナリオ（map の id: のリンク先を警告にする）'
     setup:
       - name: 'id: のリンク先を警告にするフォルダ'
-        description: 正常シナリオのフォルダの `mdmark.config.yaml` に、map の `id:` のリンク先を警告にする設定を記載し、文書 1 つに flowchart と classDiagram の map の範囲を 1 つずつ記載したもの
-        notes: flowchart は `click A "id:SC-1"`・`click B "https://example.com/"`・`click C "javascript:alert(1)"`、classDiagram は `link D "id:SC-2"` の行を持つ。同じ文書の本文に `[手順](id:SC-3)` のリンクと、map の範囲に入れない flowchart の `click E "id:SC-4"` の行を記載する
+        description: '`id:` のリンク先を警告にする設定と、`id:` のリンクを図と本文に持つ文書のフォルダ'
+        notes: flowchart は外部の URL と `javascript:` も持つ。範囲の外の flowchart にも `id:` を記載する
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |-
@@ -920,12 +940,18 @@ scenarios:
       - 終了コードが 0 以外
       - 設定・索引・文書が変わっていない
     test: test_normal_when_timeouts_invalid
-lead: 文書の作成者が `mdmark check` を実行し、設定ファイルと索引の構造・索引と文書のずれ・書き出す対象の有無・文書の本文にある知らないマーカー・図の部品の定義のずれ・廃止した `flow`・`sequence`・`er` の範囲を、ファイル・場所・種類・内容の一覧で受け取る。
+lead: '`mdmark check` で、設定・索引・文書のずれを点検し、ファイル・場所・種類・内容の一覧を受け取る'
 primary_actor: 文書の作成者
 trigger: 文書や索引を書き換えた後、書き出す前にずれを確認する
 preconditions:
   - 文書の作成者の手元に Node 24 以降がある
-success_guarantee: 設定の Schema に合わないところ・索引と文書のずれ（`checkIndex` が返却するもの）・`build` の対象が 0 件であること・文書の本文にある知らないマーカー・今の書き方のマーカー・マーカーの設定の JSON Schema に合わないところ・図の部品の定義の誤り・廃止した `flow`・`sequence`・`er` の範囲・include のマーカーの取り込み先が無いこと・拡張子が純粋な `.md` の文書が mdmark の記法を含むこと（設定で止めたときを除く）が、ファイル・場所・種類・内容の一覧で出る。map の `id:` のリンク先は、設定で警告にすると選んだ場合のみ同じ一覧に出る。比べる基準の git の ref を指定したときは、基準から片方の文書だけが変わった `change_together` の組も、修正漏れとして同じ一覧に出る。ずれが無ければ終了コード 0、あれば 0 以外で終わる。
+success_guarantee: |-
+  - 設定の Schema に合わないところ・索引と文書のずれ（`checkIndex` が返却するもの）・`build` の対象が 0 件であること・文書の本文にある知らないマーカー・今の書き方のマーカー・
+    マーカーの設定の JSON Schema に合わないところ・図の部品の定義の誤り・廃止した `flow`・`sequence`・`er` の範囲・include のマーカーの取り込み先が無いこと・
+    拡張子が純粋な `.md` の文書が mdmark の記法を含むこと（設定で止めたときを除く）が、ファイル・場所・種類・内容の一覧で出る
+  - map の `id:` のリンク先は、設定で警告にすると選んだ場合のみ同じ一覧に出る
+  - 比べる基準の git の ref を指定したときは、基準から片方の文書だけが変わった `change_together` の組も、修正漏れとして同じ一覧に出る
+  - ずれが無ければ終了コード 0、あれば 0 以外で終わる
 minimal_guarantee: 点検は設定・索引・文書を書き換えない。設定ファイルを読み込めないとき・git が上限まで終わらないときは、原因と修正方法の 1 文を出して 0 以外で終わる。
 refs:
   - to: SC-472-70

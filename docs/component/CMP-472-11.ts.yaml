@@ -27,12 +27,10 @@ states:
       - name: keys
         value: '["Ctrl","+"]'
   - name: Dark
-    description: 暗い配色
+    description: 暗い配色。ストーリーは暗い配色で描く
     args:
       - name: keys
         value: '["Ctrl","C"]'
-    notes:
-      定義: ストーリーは暗い配色で描く
 css_properties:
   - name: --mdmark-color-surface
     syntax: <color>
@@ -49,7 +47,12 @@ refs:
     type: references
     when: インターフェース定義『文書をHTML文字列にする』の制約「キー」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`<span class="mdmark-kbd-group"><kbd class="mdmark-kbd">{key}</kbd><span class="mdmark-kbd-join">+</span>…</span>`。モックは `docs/mock/components/kbd/`'
+  HTML: |-
+    次の HTML。モックは `docs/mock/components/kbd/`
+
+    ```html
+    <span class="mdmark-kbd-group"><kbd class="mdmark-kbd">{key}</kbd><span class="mdmark-kbd-join">+</span>…</span>
+    ```
 tags:
   - name: topic:キー
     main: true

@@ -7,9 +7,11 @@ scenarios:
       - name: 差分を開いたページ
         description: 取り出し元を指定して文書を描き、差分を開いた後のページ
       - name: 見本の文書の 2 つのリビジョン
-        description: 'どちらも `<!-- html -->` の範囲に `<table>` を 1 つ持ち、`r1` から `r2` で表のセルの値を 1 つ変える（例: `120` を `150` に）。範囲の外の段落は変えない'
+        description: '`html` の範囲の表の、1 つのセルの値のみが異なる 2 つのリビジョン'
+        notes: 範囲の外の段落は変えない
       - name: Mock
-        description: 取り出し元は、見本の 2 つのリビジョンをメモリーから返却するページの中の `DiffSource`。jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える
+        description: 取り出し元は、見本の 2 つのリビジョンをメモリーから返却するページの中の `DiffSource`
+        notes: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える
     flow: |-
       <!-- map -->
 

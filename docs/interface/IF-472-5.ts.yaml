@@ -9,11 +9,12 @@ flows:
     summary: エージェントの引数に作業のフォルダを入れて返却する
     setup:
       - name: Mock
-        description: Claude Code の代わりに、`hooks/hooks.json` の PreToolUse のコマンドを `CLAUDE_PLUGIN_ROOT` を `plugin/` にして子プロセスで実行し、標準入力に呼び出しの JSON を指定する
+        description: '`hooks.json` の PreToolUse のコマンドを子プロセスで実行し、標準入力に JSON を指定する'
+        notes: '`CLAUDE_PLUGIN_ROOT` は `plugin/` にする'
       - name: 作業のフォルダ
         description: '`CLAUDE_PROJECT_DIR` に指定する絶対パス'
       - name: エージェントの引数
-        description: '`check` の呼び出しで、`tool_input` が `{"config": "docs/mdmark.config.yaml", "project_dir": "/tmp/other"}`'
+        description: '`check` の呼び出しで、`config` と、別のフォルダの `project_dir` を記載した `tool_input`'
         notes: エージェントが記載した `project_dir` を置き換えることを確認する
     flow: |-
       <!-- map -->
@@ -56,7 +57,7 @@ flows:
       - 標準出力が空
       - 終了コードが 0
     test: test_normal_when_project_dir_unknown
-lead: 作業のフォルダを使用する mdmark のツールの呼び出しの前に、引数へ `project_dir` として `CLAUDE_PROJECT_DIR` の値を入れて Claude Code へ返却する。auto モードで書き換えた呼び出しが拒否されないよう、許可を添える。
+lead: 作業のフォルダを使用するツールの呼び出しの前に、`project_dir` へ `CLAUDE_PROJECT_DIR` を指定し、許可を添えて返却する
 side_effects: なし（標準出力へ書き込むだけ）
 request:
   - name: tool_name
@@ -90,7 +91,8 @@ response:
     description: 許可した理由。Claude Code はデバッグのログにだけ記載する
   - name: hookSpecificOutput.updatedInput
     type: Record<string, unknown>
-    description: '`tool_input` に `project_dir` を入れた引数。エージェントが `project_dir` を記載していても `CLAUDE_PROJECT_DIR` の値で置き換える。ほかの引数はそのまま'
+    description: '`tool_input` に `project_dir` を入れた引数'
+    constraints: エージェントが `project_dir` を記載していても `CLAUDE_PROJECT_DIR` の値で置き換える。ほかの引数はそのまま
 response_example: |-
   ```json
   {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow", "permissionDecisionReason": "mdmark のプラグインが作業のフォルダを project_dir に入れた", "updatedInput": {"project_dir": "/home/w/docs"}}}
@@ -99,13 +101,17 @@ exceptions:
   - name: なし（正常終了）
     condition: '`CLAUDE_PROJECT_DIR` がある。終了コード 0'
   - name: なし（作業のフォルダが分からない・終了コード 0）
-    condition: '`CLAUDE_PROJECT_DIR` が無いか空'
-    notes: 標準出力に何も出さず、呼び出しを止めない。サーバーが `project_dir` の無い呼び出しをツールのエラーにする
+    condition: '`CLAUDE_PROJECT_DIR` が無いか空。標準出力に何も出さず、呼び出しを止めない。サーバーが `project_dir` の無い呼び出しをツールのエラーにする'
 constraints:
   - item: 対象のツール
-    constraint: '`hooks.json` の PreToolUse の `matcher` を、作業のフォルダを使用するツール（`check`・`export_html`・`build_site`・`list_templates`・`add_template`・`apply_template`）の完全名に絞る'
+    constraint: |-
+      `hooks.json` の PreToolUse の `matcher` を、
+      作業のフォルダを使用するツール（`check`・`export_html`・`build_site`・`list_templates`・`add_template`・`apply_template`）の完全名に絞る
   - item: 許可
-    constraint: '`updatedInput` と一緒に `permissionDecision` を `allow` で返却する。`permissionDecision` が無いと、auto モードはフックが書き換える前の入力を確認しているため、書き換えた呼び出しを拒否しうる。権限の確認を省くのは `matcher` のツールだけで、設定の deny・ask のルールはフックの返却に関係なく評価される'
+    constraint: |-
+      - `updatedInput` と一緒に `permissionDecision` を `allow` で返却する
+      - `permissionDecision` が無いと、auto モードはフックが書き換える前の入力を確認しているため、書き換えた呼び出しを拒否しうる
+      - 権限の確認を省くのは `matcher` のツールだけで、設定の deny・ask のルールはフックの返却に関係なく評価される
   - item: 公開の Schema
     constraint: Claude Code は `updatedInput` を `tools/list` の `inputSchema` でもう一度検査しない。`project_dir` は `inputSchema` に出さない
 refs:

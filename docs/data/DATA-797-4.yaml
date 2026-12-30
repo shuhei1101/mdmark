@@ -20,19 +20,19 @@ fields:
   - key: options
     title: map の設定
     type: object
-    description: '`title`・`focus` は map のマーカーの設定と同じキーと意味。ほかに、この要素だけの `before`・`raw`・`wheelZoom`・`fill`・`unsupported` を受け付ける。`collapse` は受け付けず、要素の場所に誤りの通知を出す'
+    description: '`title`・`focus` は map のマーカーの設定と同じキーと意味'
     example: '{"title": "全体の構成"}'
   - key: options.before
     title: 変更前の Mermaid
     type: string
-    description: 指定すると、`source` と比べて追加・削除したノード・線を、補足の計画した変更と同じ外観で描き、図の枠の中の図の下に追加・削除の凡例を出す。削除したノード・線も配置に残す。補足の計画した変更と同じノードを指すときは、補足の指定を優先する。Mermaid として読み込めないときと、`source` と図の種類が違うときは、差分を出さずに `source` だけを描き、要素の場所の上に差分を出せない理由の警告を出す。省くと差分を出さない
+    description: 指定すると、`source` と比べて追加・削除したノード・線を、補足の計画した変更と同じ外観で描き、図の枠の中の図の下に追加・削除の凡例を出す
     example: |-
       flowchart LR
         api[API] --> db[(DB)]
   - key: options.raw
     title: Raw の切り替え
     type: bool
-    description: '`true` のとき、図の右上のボタンのパネルに Raw の切り替えのボタンを出す。押すと図の枠の中で図の代わりに `source` を出し、もう一度押すと図に戻す。省くと `false`'
+    description: '`true` のとき、図の右上のボタンのパネルに Raw の切り替えのボタンを出す'
     example: 'true'
   - key: options.wheelZoom
     title: ホイールでの拡大・縮小
@@ -42,12 +42,12 @@ fields:
   - key: options.unsupported
     title: 描かない種類の図の代わりの表示
     type: enum
-    description: map が描かない種類の `source` を受けたときの表示。`notice`（描ける図の種類を並べた通知）/ `mermaid`（Mermaid で描いた図）。省くと `notice`
+    description: map が描かない種類の `source` を受けたときの表示
     example: mermaid
   - key: options.fill
     title: 要素の高さいっぱいの表示
     type: bool
-    description: '`true` のとき、図の枠を要素の高さいっぱいに広げ、表示する枠にタイトルと凡例を除いた残りの高さを全て使用させる。全体が収まる倍率を表示する枠の幅と高さの両方で決め、リサイズハンドルを出さない。要素はブロックレベルの縦の flex（`display: flex`・`flex-direction: column`）にする。要素に高さが無く、表示する枠に割り当てる高さが 0 のときは、省いたときと同じ高さと幅で決める倍率で描く。`unsupported: "mermaid"` で描く mermaid の図にも適用する。省くと `false`（表示する枠の高さは、幅で全体が収まる倍率の図の高さと `--mdmark-diagram-max-height` の小さいほう）'
+    description: '`true` のとき、図の枠を要素の高さいっぱいに広げ、表示する枠にタイトルと凡例を除いた残りの高さを全て使用させる'
     example: 'true'
 lifecycle:
   - key: （全体）
@@ -68,3 +68,14 @@ refs:
   - to: DATA-472-24
     type: references
     when: この設計書を変えるときに、データの設計書『map』と、同じ意味のキーの名前・型が一致するかを確認する。
+notes:
+  項目の詳細: |-
+    - `options`: ほかに、この要素だけの `before`・`raw`・`wheelZoom`・`fill`・`unsupported` を受け付ける。`collapse` は受け付けず、要素の場所に誤りの通知を出す
+    - `options.before`: 削除したノード・線も配置に残す。補足の計画した変更と同じノードを指すときは、補足の指定を優先する。Mermaid として読み込めないときと、`source` と図の種類が違うときは、
+      差分を出さずに `source` だけを描き、要素の場所の上に差分を出せない理由の警告を出す。省くと差分を出さない
+    - `options.raw`: 押すと図の枠の中で図の代わりに `source` を出し、もう一度押すと図に戻す。省くと `false`
+    - `options.unsupported`: `notice`（描ける図の種類を並べた通知）/ `mermaid`（Mermaid で描いた図）。省くと `notice`
+    - `options.fill`: 全体が収まる倍率を表示する枠の幅と高さの両方で決め、
+      リサイズハンドルを出さない。要素はブロックレベルの縦の flex（`display: flex`・`flex-direction: column`）にする。要素に高さが無く、表示する枠に割り当てる高さが 0 のときは、
+      省いたときと同じ高さと幅で決める倍率で描く。`unsupported: "mermaid"` で描く mermaid の図にも適用する。
+      省くと `false`（表示する枠の高さは、幅で全体が収まる倍率の図の高さと `--mdmark-diagram-max-height` の小さいほう）

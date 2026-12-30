@@ -27,14 +27,12 @@ states:
       - name: text
         value: 詳しくは [配布物を読み込む](#) を確認してください。
   - name: Dark
-    description: 暗い配色の文字の色
+    description: 暗い配色の文字の色。ストーリーは暗い配色で描く
     args:
       - name: color
         value: orange
       - name: text
         value: 気をつける点
-    notes:
-      定義: ストーリーは暗い配色で描く
 lead: 本文の `[文字]{color=色}` を、色のプリセットの文字の色と太字で強調する。色だけで意味を伝えない。
 args:
   - name: color
@@ -64,7 +62,10 @@ refs:
     type: references
     when: インターフェース定義『文書を描く』の制約「色のプリセット」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`<span class="mdmark-color" data-color="{color}">{text}</span>`。色と太字は確認ログの決定（案 A）。モックは `docs/mock/components/color-preset/`'
+  HTML: |-
+    - `<span class="mdmark-color" data-color="{color}">{text}</span>`
+    - 色と太字は確認ログの決定（案 A）
+    - モックは `docs/mock/components/color-preset/`
 tags:
   - name: topic:色
     main: true

@@ -135,7 +135,7 @@ states:
       - name: filterValues
         value: '[{"column":1,"text":"存在しない"}]'
   - name: DefaultOverflow
-    description: 既定の種類で幅からはみ出す表。各列に並べ替えとピン止めのボタンが出て、先頭の列を留め（設定の `table.pin_default` が `true` のときの描いた直後の状態）、見出し行が上端に留まる。押した先頭の列のピンは枠線と背景色を持たず、リンクの色で塗ったピンになる
+    description: 幅からはみ出す既定の表。先頭の列と見出し行が留まり、押したピンはリンクの色になる
     args:
       - name: features
         value: '["sort","pin"]'
@@ -295,7 +295,7 @@ states:
       - name: hide
         value: '[1]'
   - name: ColumnsMenuOpen
-    description: テーブル設定のパネル（タイトル `表示と並び順`）を開いた。各行に目のアイコンがあり、名前の目のアイコンは `disabled` で、案内に `先頭の列は隠せません` を出す
+    description: テーブル設定のパネルを開いた。各行に目のアイコンがあり、先頭の列のものは押せない
     args:
       - name: kind
         value: data
@@ -434,7 +434,7 @@ states:
       - name: totals
         value: '[{"column":1,"calc":"sum"},{"column":2,"calc":"avg"}]'
   - name: TotalsMenuOpen
-    description: 表のメニューの中の集計のメニュー（`表示する集計`）を開いた。`合計`・`平均`・`件数` のチェックボックスに全てチェックが入っている。計算は、`label` と `input` のどちらの上でもカーソルが `pointer` になる
+    description: 表のメニューの中の、集計のメニューを開いた。3 つの計算に、全てチェックが入っている
     args:
       - name: kind
         value: data
@@ -595,7 +595,7 @@ states:
       - name: highlight
         value: '[{"column":2,"color":"blue"}]'
   - name: RowColors
-    description: '`rows.colors` の `状態` が `完了` の行に `green`、`保留` の行に `yellow`。色を付けた行を面の薄い色にし、行の上下に線を付ける'
+    description: '`rows.colors` で、`完了` を `green`、`保留` を `yellow` にした行。面と上下の線に色を付ける'
     args:
       - name: kind
         value: data
@@ -638,7 +638,7 @@ states:
       - name: rowColors
         value: '[null,"red",null,null]'
   - name: RowColorsDark
-    description: 列の強調と行の色の暗い配色
+    description: 列の強調と行の色の暗い配色。ストーリーは暗い配色で描く
     args:
       - name: kind
         value: data
@@ -652,10 +652,8 @@ states:
         value: '[{"column":2,"color":"blue"}]'
       - name: rowColors
         value: '["green","yellow",null,"green"]'
-    notes:
-      定義: ストーリーは暗い配色で描く
   - name: Merged
-    description: 多段の見出しと行見出し（`header-rows=2 row-header=1`）。上期・下期は 2 列をまたいで中央に配置し、地域は東日本と西日本をそれぞれ縦に結合して上に配置する
+    description: 2 行の見出しと行見出しの結合。上期・下期は 2 列、地域は縦に結合して配置する
     args:
       - name: kind
         value: data
@@ -798,7 +796,7 @@ states:
       - name: hiddenColumns
         value: '[3]'
   - name: ReorderGroups
-    description: '`pinMode: through` で、2 行の見出しで名前をピン止めした表のパネル。一覧をピン止めの列・`設定` の範囲・範囲の外の列に分け、名前と備考のつまみを `disabled` にする'
+    description: '2 行の見出しで名前をピン止めした、設定のパネル。一覧を、動かせる範囲ごとに分ける'
     args:
       - name: kind
         value: data
@@ -972,7 +970,7 @@ states:
       - name: autoWidths
         value: '[{"column":0,"width":80},{"column":1,"width":72}]'
   - name: AutoWidth
-    description: 長文の説明の列だけを折り返し、ほかの列は最も長い行の幅にした。説明の列が残りの幅を使用し、表が本文の幅いっぱいに広がる。手順の列は `<br>` で区切った行のうち最も長い行の幅
+    description: 長文の説明の列のみを折り返し、残りの幅に使用した。ほかの列は、最も長い行の幅になる
     args:
       - name: kind
         value: data
@@ -1002,7 +1000,7 @@ states:
       - name: autoWidths
         value: '[{"column":0,"width":82},{"column":1,"width":740},{"column":2,"width":323}]'
   - name: NarrowScroll
-    description: 画面の幅が狭く、全ての列の最小の幅の合計が見える幅を超える。長文の列の最小の幅（45em）は 1 列の幅の上限に収まり、長文の列を最小の幅で折り返し、表の中で横にスクロールする
+    description: 狭い画面で、最小の幅の合計が収まらない表。長文の列を最小の幅で折り返し、横にスクロールする
     args:
       - name: kind
         value: data
@@ -1055,7 +1053,7 @@ states:
       - name: autoWidths
         value: '[{"column":0,"width":82},{"column":1,"width":1063}]'
   - name: PinnedEach
-    description: '`pinMode: each` で、1 列目と 3 列目だけを留めた。1・3 列目のボタンが押され、1・3 列目のセルが留まる。各列の `left`・`right` と、左端に留まった最も右の列の右・右端に留まった最も左の列の左の境の線は、列の幅と横のスクロールから `mount` が入れる'
+    description: '`each` で、1 列目と 3 列目のみを留めた。留まった列の境に、線を出す'
     args:
       - name: features
         value: '["pin"]'
@@ -1070,7 +1068,7 @@ states:
       - name: pinMode
         value: each
   - name: PinnedUnderMergedHeader
-    description: '`pinMode: each` で、2 行の見出しの `設定` の下の `既定` だけを名前と一緒に留めた。1 行目の `設定` のセルは、またぐ列が全て留まっていないので留めない'
+    description: '2 行の見出しの下の `既定` と名前を留めた。またぐ列が全て留まらない `設定` は留めない'
     args:
       - name: kind
         value: data
@@ -1089,7 +1087,7 @@ states:
       - name: pinMode
         value: each
   - name: PinnedOverflowEach
-    description: '`pinMode: each` で 1・3・9 列目を選び、`unpinned` で 9 列目を留まっていない状態にした表。1・3 列目が留まり、9 列目はボタンを押したまま留まらず、ボタンが破線のピンになる'
+    description: '`each` で 1・3・9 列目を選び、9 列目が収まらない。9 列目は、破線のピンになる'
     args:
       - name: features
         value: '["pin"]'
@@ -1106,7 +1104,7 @@ states:
       - name: pinMode
         value: each
   - name: PinnedOverflowThrough
-    description: '`pinMode: through` で 3 列目までを留め、`unpinned` で 3 列目を留まっていない状態にした表。1・2 列目が留まり、押した 3 列目のボタンが破線のピンになる'
+    description: '`through` で 3 列目までを選び、3 列目が収まらない。3 列目は、破線のピンになる'
     args:
       - name: features
         value: '["pin"]'
@@ -1123,7 +1121,7 @@ states:
       - name: pinMode
         value: through
   - name: Resizable
-    description: '`resize` の表。最下段の各列の見出しのセルの右端に、列の幅を変えるつまみ（`role="separator"`）がある。つまみの線は、ポインターを乗せたとき・フォーカスしたとき・ドラッグ中に出し、ポインターが粗い画面では常に薄く出す。どの画面でも、つまみの押せる範囲は幅 24px・高さが見出しのセルの高さ。操作を付けていないこのストーリーでも、つまみが `aria-valuenow`・`aria-valuetext`・`aria-valuemin`・`aria-valuemax` を持ち、axe-core の `aria-required-attr` が出ない'
+    description: '列の幅のつまみを持つ表。線はホバー・フォーカス・ドラッグ中に出し、押せる幅は 24px'
     args:
       - name: kind
         value: data
@@ -1160,7 +1158,7 @@ states:
       - name: widths
         value: '[{"column":0,"width":200}]'
   - name: WideResized
-    description: '`width.mode` が `nowrap` の説明の列に、一番長い行の幅より狭い幅（110px）を指定した。説明の列は一番長い行の幅より狭くならず、折り返さず 1 行で出て、隣の更新日の列に重ならない'
+    description: '改行しない列に、最も長い行より狭い幅を指定した。その行の幅を保ち、隣の列に重ならない'
     args:
       - name: kind
         value: data
@@ -1175,7 +1173,7 @@ states:
       - name: widths
         value: '[{"column":1,"width":110}]'
   - name: OverflowUnpinned
-    description: 既定の種類で幅からはみ出す表の、設定の `table.pin_default` が既定の `false` のときの描いた直後の状態。各列に並べ替えとピン止めのボタンが出て、どの列も留めず、全てのピン止めのボタンが押していない状態（`aria-pressed` が `false`）。ポインターを乗せられる端末では、押していないボタンを見出しにポインターかフォーカスがある間だけ見せる
+    description: '`table.pin_default` が `false` の、はみ出す表の描いた直後。どの列も留まっていない'
     args:
       - name: features
         value: '["sort","pin"]'
@@ -1254,7 +1252,7 @@ states:
       - name: addRow
         value: 'true'
   - name: TableMenuOpen
-    description: 件数・テーブル設定・集計・コピーを持つ表で、見出し行の右上の表のメニューを開いた。先頭に `3 / 3 件を表示`、続けて「テーブル設定」「集計」「表をコピー」の項目。ボタンは最後の列の列の幅のつまみの左にあり、見出しのボタンとつまみに重ならない
+    description: 表のメニューを開いた。先頭に件数、続けて 3 つの項目を出し、ボタンはつまみに重ならない
     args:
       - name: kind
         value: data
@@ -1284,7 +1282,7 @@ states:
       - name: openMenu
         value: 'true'
   - name: TableMenuOverflow
-    description: 幅からはみ出す件数の表。表の右に、全ての行の高さで幅 32px の場所を取り、表のメニューのボタンを見出し行の高さで配置する。ストーリーの表を横にスクロールしても、ボタンは同じ場所に残り、見出しの文字・見出しのボタン・列の幅のつまみに重ならない
+    description: はみ出す件数の表。メニューのボタンを表の右の場所に出し、横にスクロールしても残る。ストーリーは幅 560px の置き場所で描く
     args:
       - name: kind
         value: data
@@ -1296,10 +1294,8 @@ states:
         value: '[["りんごの産地","青森","長野","岩手","山形","福島","秋田","宮城"]]'
       - name: overflow
         value: 'true'
-    notes:
-      定義: ストーリーは幅 560px の置き場所で描く
   - name: LongCodeCells
-    description: 空白を持たない 40 文字の行内のコードの列と、区切りの無い 40 文字の英数字の列を持つ表。どちらの列も一番長い行の幅以上で、セルの中身が隣の列に重ならず、表の中で横にスクロールする
+    description: 40 文字のコードと英数字の列。最も長い行の幅以上で、隣の列に重ならず、横にスクロールする
     args:
       - name: kind
         value: data
@@ -1312,7 +1308,7 @@ states:
       - name: wide
         value: '[1,2]'
   - name: SettingsOpenPhone
-    description: 12 列の `reorder`・`columns` の表でテーブル設定のパネルを開いた。画面の幅が 48rem 未満（390x844）では、パネルの高さが画面の高さの 25% 以下で、列の一覧がパネルの中で縦にスクロールする
+    description: 12 列の表のテーブル設定を、390x844 で開いた。高さは画面の 25% 以下で、中でスクロールする
     viewport: mobile
     args:
       - name: kind
@@ -1326,7 +1322,7 @@ states:
       - name: openColumns
         value: 'true'
   - name: RowOptions
-    description: 行ごとの指定。2 行目が編集できない行で担当のセルに下線が無く、3 行目の `tr` に class `is-withdrawn`、4 行目の担当の `td` に class `is-dirty` が付いている
+    description: 行ごとの指定。編集できない行・行の class・セルの class を、1 つずつ持つ
     args:
       - name: kind
         value: data
@@ -1348,8 +1344,6 @@ states:
         value: '["","","is-withdrawn",""]'
       - name: cellClasses
         value: '[{"row":3,"column":2,"className":"is-dirty"}]'
-    notes:
-      定義: '`is-withdrawn`・`is-dirty` の外観は、ストーリーが持つ利用側の見本の CSS（モック `docs/mock/refs/839/assets/mock.css` と同じ規則）'
   - name: RowSelected
     description: 2 行目が選択中。`aria-selected="true"` で、面の色と内側の枠線が出ている
     args:
@@ -1385,7 +1379,7 @@ states:
       - name: addInput
         value: '{"id":"story-add","keyTitle":"行のキー","key":"t-6","fields":[{"label":"タイトル","value":"列の幅を見積もる"},{"label":"状態","value":"未着手"},{"label":"担当","value":"田中"},{"label":"更新日","value":""}],"error":""}'
   - name: AddInputDuplicateKey
-    description: 既にある行のキー `t-2` で「追加」を押した。行のキーの入力欄が `aria-invalid="true"` で、その下に `行のキー t-2 は既にあるため追加できませんでした。別のキーを入力してください。` が出て、入力した値が残っている
+    description: 既にある行のキーで「追加」を押した。キーの入力欄の下に誤りの文言が出て、値が残る
     args:
       - name: kind
         value: data
@@ -1419,7 +1413,7 @@ states:
       - name: addInput
         value: '{"id":"story-add","keyTitle":"行のキー","key":"","fields":[{"label":"タイトル","value":""},{"label":"状態","value":""},{"label":"担当","value":""},{"label":"更新日","value":""}],"error":"行のキーが空のため追加できませんでした。行のキーを入力してください。"}'
   - name: ArrayValues
-    description: 値の配列のタグの列。セルが値ごとのチップ（`span.mdmark-cell-chip`）を並べ、4 行目のセルは空。タグの絞り込みのドロワーを開き、候補が `設計`・`表`・`図` の 3 つで、「全てを含む」が押された状態で `設計`・`表` を選び、1 行目と 5 行目だけが残っている
+    description: 値の配列の列。セルにチップを並べ、「全てを含む」で 2 つの候補を選んで絞り込んだ
     args:
       - name: kind
         value: data
@@ -1438,7 +1432,7 @@ states:
       - name: arrayColumns
         value: '[4]'
   - name: InputCells
-    description: 列の幅を指定せず、セルが入力欄・選択欄の列。`mount` が見積もった幅で、見出しの列は値 `表示`、品詞の列は最も長い選択肢 `固有名詞（人名）` が収まり、入力欄はセルの幅いっぱいに描かれている
+    description: 入力欄・選択欄の列。見積もった幅に、値と最も長い選択肢が収まる
     args:
       - name: kind
         value: data
@@ -1450,10 +1444,8 @@ states:
         value: '[["<input type=\"text\" value=\"表示\" aria-label=\"見出し\">","<input type=\"text\" value=\"ひょうじ\" aria-label=\"読み\">","<select aria-label=\"品詞\"><option>名詞</option><option>動詞</option><option>固有名詞（人名）</option></select>","<input type=\"text\" value=\"5\" aria-label=\"優先度\">"]]'
       - name: autoWidths
         value: '[{"column":0,"width":120},{"column":1,"width":120},{"column":2,"width":190},{"column":3,"width":96}]'
-    notes:
-      定義: '`autoWidths` は `mount` が注記「列の幅」の入力欄の見積もりで決めた幅の見本の値'
   - name: NarrowHidden
-    description: 担当と更新日の列にしきい値 767px を指定した表を幅 390px で描いた。担当と更新日の見出しとセルを出さず、タイトルと状態の 2 列が幅に収まる。表のメニューのボタンに隠した列の数のバッジを出さない
+    description: しきい値 767px の 2 列を、幅 390px で隠した。残りの 2 列が収まり、バッジは出ない
     args:
       - name: kind
         value: data
@@ -1468,7 +1460,7 @@ states:
       - name: narrowHidden
         value: '[2,3]'
   - name: NarrowHiddenSettingsOpen
-    description: NarrowHidden の表でテーブル設定のパネルを開いた。担当と更新日の行は今の位置に並び、目のアイコンが `eye-off` で `disabled`。案内に `先頭の列は隠せません` と `幅が狭いため隠れている列は、表示を切り替えられません` を出す
+    description: NarrowHidden の表のテーブル設定。隠れた列の目のアイコンは押せず、案内に理由を出す
     args:
       - name: kind
         value: data
@@ -1498,7 +1490,7 @@ states:
       - name: valignTop
         value: '[0,1,2,3]'
   - name: AddInputSkippedColumn
-    description: 操作の列に入力欄を出さない行の追加の入力行を開いた。表は操作の列を含む 5 列で、入力行には行のキーとタイトル・状態・担当・更新日の入力欄だけが並び、操作の欄は無い
+    description: 操作の列の入力欄を出さない、行の追加の入力行。ほかの 4 列とキーの入力欄のみが並ぶ
     args:
       - name: kind
         value: data
@@ -1515,7 +1507,7 @@ states:
       - name: addInput
         value: '{"id":"story-add","keyTitle":"行のキー","key":"t-6","fields":[{"label":"タイトル","value":"列の幅を見積もる"},{"label":"状態","value":"未着手"},{"label":"担当","value":"田中"},{"label":"更新日","value":""}],"error":""}'
   - name: TransparentPageBg
-    description: 利用側が `--mdmark-color-bg` を透明にした表で、テーブル設定のパネルを開いた。本文の行・ピン止めした列・開いたパネルは `--mdmark-color-bg-opaque` で塗り、後ろの縞模様が透けない
+    description: 背景を透明にしたページで、テーブル設定のパネルを開いた。行・留めた列・パネルの後ろが透けない
     args:
       - name: kind
         value: data
@@ -1531,10 +1523,8 @@ states:
         value: '[0]'
       - name: openColumns
         value: 'true'
-    notes:
-      定義: 'ストーリーの `.mdmark` に `--mdmark-color-bg: transparent` を指定し、ページの背景を縞模様にする。明るいテーマと暗いテーマの両方で描く'
   - name: PinnedOverTerms
-    description: ピン止めした先頭の列を持つはみ出す表を横にスクロールし、後ろの列の用語の下線（位置を持つ要素）がピン止めした列の後ろへ回った。ピン止めした列の位置に後ろのセルの文字と下線が描かれない
+    description: 横にスクロールした表で、後ろの列の用語の下線が、ピン止めした列の後ろへ隠れる
     args:
       - name: features
         value: '["pin"]'
@@ -1546,10 +1536,8 @@ states:
         value: 'true'
       - name: pinned
         value: '[0]'
-    notes:
-      定義: '`説明` の列の `マーカー` と `テーマ` を用語の下線（`.mdmark-term-wrap`）にし、表を横に 160px スクロールした状態にする。ページの `--mdmark-color-bg` を透明にした場合も描く'
   - name: TransparentPageBgMenu
-    description: TransparentPageBg と同じ表で、表のメニューを開いた。本文の行・ピン止めした列・表のメニューは `--mdmark-color-bg-opaque` で塗り、後ろの縞模様が透けない
+    description: 背景を透明にしたページで、表のメニューを開いた。行・留めた列・メニューの後ろが透けない
     args:
       - name: kind
         value: data
@@ -1565,10 +1553,8 @@ states:
         value: '[0]'
       - name: openMenu
         value: 'true'
-    notes:
-      定義: 'ストーリーの `.mdmark` に `--mdmark-color-bg: transparent` を指定し、ページの背景を縞模様にする。明るいテーマと暗いテーマの両方で描く'
   - name: TransparentPageBgFilter
-    description: TransparentPageBg と同じ表で、`Chrome` の列の値を選ぶ絞り込みのドロワーを開いた。本文の行・ピン止めした列・ドロワーは `--mdmark-color-bg-opaque` で塗り、後ろの縞模様が透けない
+    description: 背景を透明にしたページで、絞り込みのドロワーを開いた。行・留めた列・ドロワーの後ろが透けない
     args:
       - name: kind
         value: data
@@ -1586,10 +1572,8 @@ states:
         value: '[{"column":4,"kind":"select"}]'
       - name: openFilter
         value: '4'
-    notes:
-      定義: 'ストーリーの `.mdmark` に `--mdmark-color-bg: transparent` を指定し、ページの背景を縞模様にする。明るいテーマと暗いテーマの両方で描く'
   - name: SettingsClosedPhone
-    description: 12 列の `reorder`・`columns` の表で、テーブル設定のパネルを閉じた。画面の幅が 48rem 未満（390x844）でもパネルを出さず（高さ 0）、見出しと先頭の行がパネルに隠れない
+    description: テーブル設定のパネルを閉じた 12 列の表を、390x844 で描いた。見出しと先頭の行が隠れない
     viewport: mobile
     args:
       - name: kind
@@ -1601,7 +1585,7 @@ states:
       - name: rows
         value: '[["table.pin","string","each","","押した列を留める方法","through","0.9.0","","端末","✓","",""]]'
   - name: FilterSelectOpenPhone
-    description: 候補が 12 件の値を選ぶドロワーを開いた。画面の幅が 48rem 未満（390x844）では、ドロワーの高さが画面の高さの 25% 以下で、候補の一覧がドロワーの中で縦にスクロールし、ドロワーが画面の外にはみ出さない
+    description: 候補 12 件のドロワーを、390x844 で開いた。高さは画面の 25% 以下で、中でスクロールする
     viewport: mobile
     args:
       - name: kind
@@ -1617,7 +1601,7 @@ states:
       - name: openFilter
         value: '0'
   - name: TableMenuOpenPhone
-    description: TableMenuOpen の表で表のメニューを開いた。画面の幅が 48rem 未満（390x844）では、メニューのパネルの高さが画面の高さの 25% 以下で、項目がパネルの中で縦にスクロールし、パネルが画面の外にはみ出さない
+    description: 表のメニューを、390x844 で開いた。高さは画面の 25% 以下で、中でスクロールする
     viewport: mobile
     args:
       - name: kind
@@ -1635,7 +1619,7 @@ states:
       - name: openMenu
         value: 'true'
   - name: ArrayValuesRendered
-    description: 値の配列のタグの列のセルを、チップの代わりに使用する側の中身（`span.app-tags`）に差し替えた表。セルは `data-values` を持ち、タグの絞り込みのドロワーを開くと候補が `設計`・`表`・`図` の 3 つで、「全てを含む」で `設計`・`表` を選び、1 行目と 5 行目だけが残っている
+    description: 値の配列の列を、チップの代わりに独自の中身で描いた。候補と絞り込みは、ArrayValues と同じ
     args:
       - name: kind
         value: data
@@ -1656,7 +1640,7 @@ states:
       - name: arrayValues
         value: '[{"4":["設計","表"]},{"4":["表"]},{"4":["設計"]},{"4":[]},{"4":["設計","表","図"]}]'
   - name: FilterOptionsOrder
-    description: 状態の列に `options`（`未着手`・`停止中`・`進行中`・`完了`）を持つ表で、状態の絞り込みのドロワーを開いた。候補が上から `未着手`・`進行中`・`完了`・`archived`・`blocked` の順で、どの行にも出ない `停止中` は無い
+    description: '`options` を持つ列のドロワー。指定した順の後に残りの値を並べ、行の無い値は出さない'
     args:
       - name: kind
         value: data
@@ -1701,7 +1685,7 @@ states:
       - name: sort
         value: '{"column":1,"direction":"ascending"}'
   - name: LongCodeWrapped
-    description: 32 文字を超える行内のコードに `mdmark-code-wrap` を付け、区切った部分の間に `<wbr>` を配置したセル。`<wbr>` の位置だけで折り返し、部分の中では折り返さない
+    description: 32 文字を超える行内のコード。区切った部分の間の `<wbr>` でのみ折り返す
     args:
       - name: kind
         value: data
@@ -1710,7 +1694,7 @@ states:
       - name: rows
         value: '[["列の幅","<code class=\"mdmark-code-wrap\"><span class=\"mdmark-code-wrap-part\">table.long_column_min_width_em_</span><wbr><span class=\"mdmark-code-wrap-part\">value</span></code>"]]'
   - name: Paged
-    description: 5 行を 1 ページ 2 行で区切った 1 ページ目。表の下の左に `5 件中 1〜2 件`、右に前へ・`1 / 3`・次へを 1 行に並べ、前へは `aria-disabled="true"` の破線の枠線
+    description: 5 行を 2 行ずつ区切った 1 ページ目。表の下に件数とページの操作を出し、前へは押せない
     args:
       - name: kind
         value: data
@@ -1749,7 +1733,7 @@ states:
       - name: pager
         value: '{"page":1,"pageSize":2,"total":0}'
   - name: PagedPhone
-    description: 画面の幅 390px（表の幅が 30rem 未満）で 500 行を 50 行ずつに区切った 1 ページ目。表は横にスクロールし、ページの操作は要素の幅に収まる。前へ・次へはアイコンだけで、`500 件中 1〜50 件`・`1 / 10` のどの文字も折り返さない。ページの操作の最も長い文字を確認する状態のため、`rows` は今のページの 50 行のうち先頭の 2 行だけを指定する
+    description: 幅 390px で、500 行を 50 行ずつ区切った。ページの操作はアイコンのみで、文字は折り返さない
     viewport: mobile
     args:
       - name: kind
@@ -1766,7 +1750,7 @@ states:
         value: '{"page":1,"pageSize":50,"total":500}'
   - name: CappedColumns
     viewport: mobile
-    description: 画面の幅 390px で、説明・参照先・補足の 3 列を 1 列の幅の上限（表の見える幅の 0.8 倍）まで狭めた。3 列のセルは折り返し、参照先の URL は列の右端で途中から折り返して隣の列に重ならない。名前・状態の列は折り返さず、表は横にスクロールする
+    description: 幅 390px で、長い 3 列を 1 列の幅の上限まで狭めた。列の中で折り返し、隣の列に重ならない
     args:
       - name: kind
         value: data
@@ -1807,7 +1791,7 @@ states:
         value: '[{"column":0,"width":96},{"column":1,"width":584}]'
   - name: CappedWidened
     viewport: mobile
-    description: CappedColumns の表で、説明の列をつまみで表の見える幅より広い 480px に指定した。説明の列は指定した幅で折り返し、幅の指定を解除すると狭める列のため `is-capped` を持ち続ける。参照先・補足の列は上限の幅のまま
+    description: CappedColumns の説明の列を、つまみで 480px に広げた。ほかの列は、上限の幅のまま
     args:
       - name: kind
         value: data
@@ -1830,7 +1814,7 @@ states:
       - name: autoWidths
         value: '[{"column":0,"width":96},{"column":2,"width":96},{"column":3,"width":280},{"column":4,"width":280}]'
   - name: PrintStacked
-    description: '印刷の媒体で、必要な幅 900px の 8 列の表。画面の幅 718px では行ごとの「列名: 値」を段に並べ、960px では行と列の表の組みのまま出す。画面の媒体では、表の外観が `printWidth` の無い表と同じ'
+    description: '印刷の媒体の、必要な幅 900px の表。幅 718px では「列名: 値」の段、960px では表のまま出す'
     args:
       - name: kind
         value: data
@@ -1843,7 +1827,7 @@ states:
       - name: printWidth
         value: '900'
   - name: PrintFits
-    description: 印刷の媒体・画面の幅 718px で、必要な幅 420px の 4 列の表。行と列の表の組みのまま出し、折り返す列（識別子・資料）のみを最小の幅 10em で折り返す。つまみで 1 列目に指定した 900px は適用しない
+    description: 印刷の媒体の、幅に収まる 4 列の表。表のまま出し、つまみで指定した幅は適用しない
     args:
       - name: kind
         value: data
@@ -1860,7 +1844,7 @@ states:
       - name: printBreak
         value: '[2,3]'
   - name: PrintStackedMixed
-    description: 印刷の媒体・画面の幅 718px で、行見出し・縦の結合・長文の列・隠した列・集計の行を持ち、支店を札幌と仙台で絞り込んだ表を段に並べる。絞り込みで隠した東京の行と、一致する行が無いときの通知の行は出さない。行見出しに列名が出て、結合した 2 行目にも地域が出て、説明は行の幅いっぱいに広がる。隠した備考の列は出さず、集計の行は計算の名前と件数のみを並べる
+    description: 印刷で段に並べた、結合・隠した列・集計・絞り込みを持つ表。隠した行と列は出さない
     args:
       - name: kind
         value: data
@@ -1933,7 +1917,7 @@ states:
       - name: wide
         value: '[1]'
   - name: MergedHeaderHidden
-    description: Merged の表で、上期の件数と下期の売上を隠した。`上期` が上期の売上、`下期` が下期の件数の 1 列の上にあり、見出しの 1 行目・2 行目と本文の列数が等しい
+    description: Merged の表で、2 列を隠した。結合した見出しの幅が残る列に合い、各行の列の数が等しい
     args:
       - name: kind
         value: data
@@ -1952,7 +1936,7 @@ states:
       - name: hiddenColumns
         value: '[3,4]'
   - name: PrintControlsHidden
-    description: 印刷の媒体で、件数・テーブル設定・集計・コピー・絞り込みを持つ表。表のメニューのボタン・絞り込みとピン止めのボタン・列の幅のつまみを出さず、件数と集計の行を出す。画面の幅 718px と 600px のどちらでも同じ
+    description: 印刷の媒体の、メニューの機能を持つ表。操作の部品を出さず、件数と集計の行を出す
     args:
       - name: kind
         value: data
@@ -1967,7 +1951,7 @@ states:
       - name: totals
         value: '[{"column":2,"calc":"count"}]'
   - name: PrintTreeFiltered
-    description: 印刷の媒体で、キーの列を `id` で絞り込み、見本を隠した階層の表。`aliases[]` と `aliases[].id` の行だけを出し、`hidden` の行と隠した見本を出さない（畳んだ行と見本を開くのは `mount` の印刷の前の処理で、CSS では開かない）。画面の幅 718px と 600px のどちらでも同じ
+    description: 印刷の媒体の、絞り込んだ階層の表。残る行のみを出し、隠した行と見本を出さない
     args:
       - name: kind
         value: data
@@ -1986,7 +1970,7 @@ states:
       - name: example
         value: '{"heading":"設定の見本","tabs":[{"name":"最小"},{"name":"エイリアス"}],"active":0,"hidden":true}'
   - name: TreeTypes
-    description: '`bool`・`string`・`array`・`object` の型を 1 行ずつ持ち、`features.html`（`string`）の行を選んだ。4 つのバッジの色が互いに違い、選んだ行でも、どのテーマの明るい配色と暗い配色でも、文字と面のコントラストが 4.5:1 以上'
+    description: '4 つの型のバッジと選んだ行。色は互いに異なり、どの配色でもコントラストが 4.5:1 以上'
     args:
       - name: kind
         value: data
@@ -2004,10 +1988,8 @@ states:
         value: '3'
       - name: selectedPath
         value: features.html
-    notes:
-      確認: '`Tree`・`TreeFiltered`・`PrintTreeFiltered` も、同じく axe の `color-contrast` の違反が無いことを確認する'
   - name: TableMenuSpaceFits
-    description: 表のメニューのボタンの場所を取ると、2 列が残りの幅に収まる表。場所を取ったまま、余った幅を説明の列へ戻してスクロールする要素の幅に合わせ、横にスクロールせず、ピン止めのボタンを出さない
+    description: メニューの場所を取っても収まる 2 列の表。余った幅を説明の列へ戻し、横にスクロールしない
     args:
       - name: kind
         value: data
@@ -2027,10 +2009,8 @@ states:
         value: '[0]'
       - name: autoWidths
         value: '[{"column":0,"width":428},{"column":1,"width":98}]'
-    notes:
-      定義: ストーリーは幅 560px の置き場所で描く。`autoWidths` の合計は、場所の 32px と表の左右の枠線 2px を除いた 526px
   - name: CellFocusable
-    description: 行を押せない表で、状態と担当の列を編集できる。2 行目の担当のセルがフォーカスの対象で、フォーカスすると内側に枠線が出る。編集できない 3 行目のセルと、行には、押せる見た目もフォーカスも無い
+    description: 行を押せない表の、編集できるセル。フォーカスで枠線を出し、編集できないセルは対象にしない
     args:
       - name: kind
         value: data
@@ -2049,7 +2029,7 @@ states:
       - name: focusCell
         value: '{"row":1,"column":2}'
   - name: Fill
-    description: 置き場所の高さに収めた表。横スクロールバーが表の下端に出て、表の中で縦と横にスクロールする。見出し行は表の上端に、ピン止めした先頭の列は左端に留まる。「行追加」のボタンとページの操作は表の下に残り、下端が置き場所の下端を越えない
+    description: 置き場所の高さに収めた表。中で縦と横にスクロールし、見出しと留めた列、下の操作が残る
     args:
       - name: kind
         value: data
@@ -2069,10 +2049,8 @@ states:
         value: '{"page":1,"pageSize":8,"total":20}'
       - name: fill
         value: 'true'
-    notes:
-      定義: ストーリーの画面の幅を 800px にし、表を、`data-fill` を持つ高さ 320px の `mdmark-table` の要素（カスタム要素は登録しない）で包む
   - name: FillFewRows
-    description: 置き場所の高さに収める指定で、行が少ない表。表の高さが見出し行と行の高さに合い、縦にスクロールしない。横スクロールバー・「行追加」のボタンが最後の行のすぐ下に並ぶ
+    description: 高さに収める指定で、行が少ない表。表の高さは行に合い、操作が最後の行のすぐ下に並ぶ。Fill と同じ画面の幅と高さ 320px の要素で包む
     args:
       - name: kind
         value: data
@@ -2090,11 +2068,9 @@ states:
         value: 'true'
       - name: fill
         value: 'true'
-    notes:
-      定義: Fill と同じ画面の幅と高さ 320px の要素で包む
   - name: FillAddInputPhone
     viewport: mobile
-    description: 画面の幅 390px で、置き場所の高さに収めた表の行の追加の入力行を開いた。入力行が置き場所の高さに収まらないため、表には見出し行と本文の 1 行が見える高さが残り、表と入力行の全体が置き場所の中で縦にスクロールする
+    description: 幅 390px で、高さに収めた表の入力行を開いた。表と入力行の全体が、置き場所の中でスクロールする。Fill と同じ高さ 320px の要素で包む
     args:
       - name: kind
         value: data
@@ -2114,10 +2090,8 @@ states:
         value: '{"id":"story-add","keyTitle":"行のキー","key":"t-6","fields":[{"label":"タイトル","value":"列の幅を決める"},{"label":"状態","value":"未着手"},{"label":"担当","value":"田中"},{"label":"更新日","value":""}],"error":""}'
       - name: fill
         value: 'true'
-    notes:
-      定義: Fill と同じ高さ 320px の要素で包む
   - name: InlineMarkup
-    description: コメントのマーカーを途中に持つ列名と、太字・行内のコード・リンク・コメントのマーカーを途中に持つ長い先頭のセル。列名のマーカーは並べ替えのボタンの外にあり、前後に間隔が空かず、先頭のセルは装飾の無いセルと同じ位置で折り返す
+    description: 途中に装飾・リンク・コメントのマーカーを持つ列名とセル。装飾の無い場合と同じ位置で折り返す
     args:
       - name: kind
         value: data
@@ -2129,7 +2103,7 @@ states:
         value: '[["表の<strong>列の並べ替え</strong>と<code>絞り込み</code>を<a href=\"https://example.com/\">付ける</a><mark class=\"mdmark-comment-mark\">機能</mark>","2026-10-01"],["表の列の並べ替えと絞り込みを付ける機能","2026-10-10"]]'
       - name: rowIds
         value: '["inline","plain"]'
-lead: Markdown の表を囲み、多段の見出し・行見出し・縦に結合したセルを描き、種類と `+機能`・`-機能` で決定した並べ替え・ピン止め・絞り込みのボタンと、絞り込みのドロワーを付ける。見出し行は面の色で分け、どの種類の表も、表がスクロールする場所（ページか、表を囲む縦にスクロールする区画）に残っている間はスクロールしてもその上端に留め、集計の行をその下端に留める。列ごとに中身の量から折り返すかと列の幅を決め、全ての列の最小の幅が収まらない表は表の中で横にスクロールさせる。
+lead: Markdown の表を囲み、結合した見出しとセルを描き、並べ替え・ピン止め・絞り込みを付ける。見出しと集計の行を留め、中身の量から列の幅を決める
 args:
   - name: kind
     type: enum
@@ -2140,7 +2114,7 @@ args:
   - name: features
     type: array
     required: true
-    description: 付ける機能（`sort`・`pin`・`filter`・`resize`・`count`・`columns`・`total`・`copy`・`rowlink` のうち）。種類の機能に `+機能`・`-機能` を適用したもの。`data-features` に空白で結んで入れる
+    description: 付ける機能。種類の機能に、マーカーの指定を適用したもの
   - name: columns
     type: array
     required: true
@@ -2154,7 +2128,7 @@ args:
     required: false
     default: '[]'
     enabled_when: '`features` に `filter` を含むとき'
-    description: 絞り込みを付ける列（`{ column, kind }`。`kind` は `select`・`text`・`date`）。この列の見出しにだけ絞り込みのボタンとドロワーを配置する。`filter.type` を省いた列の `kind` は、`long` の列なら `text`、ほかは `select`（要素はオブジェクト）
+    description: 絞り込みを付ける列（`{ column, kind }`。`kind` は `select`・`text`・`date`）
   - name: collapse
     type: enum
     required: false
@@ -2178,18 +2152,18 @@ args:
     required: false
     default: '`[]`'
     enabled_when: '`overflow` が `true` のとき'
-    description: 留める列の位置（小さい順。空は留めない）。`pinMode` が `each` なら列ごとに、その列より左で留めた列の幅の合計を `left`、右で留めた列の幅の合計を `right` に入れて留め、`through` なら先頭から最も右の列までを左端に留める。`rowHeader` を持つ表で省いたときは行見出しの全ての列。`mount` は描いた直後に `data-pin` の列（無ければ、設定の `table.pin_default` が `true` のときだけ行見出しの列、行見出しも無ければ先頭の列。`false`（既定）は空。`through` はその最も右の列まで）にする（要素は整数）
+    description: 留める列の位置（小さい順。空は留めない）
   - name: unpinned
     type: array
     required: false
     default: '`[]`'
     enabled_when: '`overflow` が `true` のとき'
-    description: '`pinned` のうち、左から順に幅を加算して表の見えている幅を超え、留めない列の位置。加算する幅は、`widths` を指定した列は指定した幅、`capped` の列は狭める前の幅、ほかの列は描いた幅にする（見える幅の大半を占める列を留めないため）。その列は `left`・`right` を入れずにスクロールに任せる。押した列（`each` はその列、`through` は最も右の列）のボタンは `aria-pressed` を `true` のまま `is-unpinned` を付けて、枠線と背景色を付けず、ピンを塗らない破線にしてアイコンの色を薄く（`--mdmark-color-muted`）し、名前と `title` に `（表の幅に収まらないため留まっていません）` を付ける。`mount` が表の幅・列の幅・ピン止め・列の表示と並びが変わるたびに再設定する（要素は整数）'
+    description: '`pinned` のうち、左から順に幅を加算して表の見えている幅を超え、留めない列の位置'
   - name: headRows
     type: array
     required: false
     default: '[]'
-    description: 見出しが 2 段以上のときの行ごとのセル（`{ html, column, rowspan, colspan }`）の配列。`columns` は列ごとの名前（その列を最も下で覆う見出しの文字）にする。並べ替え・ピン止め・絞り込みのボタンは、最下段まで届き 1 列だけを覆うセルにだけ配置する。`colspan` を持つセルは `scope="colgroup"` で、またぐ列の中央に配置する。`hiddenColumns` の列をまたぐセルは、表示している列の数を `colspan` にし、またぐ列を全て隠した場合のみ `hidden` にする
+    description: 見出しが 2 段以上のときの行ごとのセル（`{ html, column, rowspan, colspan }`）の配列
   - name: rowHeader
     type: integer
     required: false
@@ -2199,7 +2173,7 @@ args:
     type: array
     required: false
     default: '[]'
-    description: '`^^` で縦に結合する列の位置（`data-merge-columns`）。表示している行の隣り合う同じ値のセルを結合し（左の結合する列の切れ目でも切る）、始まりのセルに `rowspan` と `is-merged`（上寄せ）、続くセルに `hidden` を付ける。並べ替え・絞り込みのたびにもう一度結合する。`<<` で横に結合する範囲のセルは、縦の結合の対象にしない（補足『本文の横の結合』）'
+    description: '`^^` で縦に結合する列の位置（`data-merge-columns`）'
   - name: pin
     type: array
     required: false
@@ -2210,12 +2184,12 @@ args:
     type: array
     required: false
     default: '[]'
-    description: 広く取る列の位置（`width.mode` が `nowrap` の列）。列の `th`・`td` に class `mdmark-wide` を付け、セルを折り返さずに値の長さの幅を取る
+    description: 広く取る列の位置（`width.mode` が `nowrap` の列）
   - name: check
     type: array
     required: false
     default: '[]'
-    description: 真偽値を ✓ と空欄で出す列の位置（`check=`）。列の `th`・`td` に class `mdmark-align-center` を付け、文字が `true` のセルを ✓（lucide の `check`）、`false` のセルを空欄にし、どちらも `data-value` に元の文字を持つ。ほかの文字のセルは文字のまま
+    description: 真偽値を ✓ と空欄で出す列の位置（`check=`）
   - name: openFilter
     type: integer
     required: false
@@ -2225,7 +2199,7 @@ args:
     type: array
     required: false
     default: '[]'
-    description: 適用している絞り込み（`{ column, values }`・`{ column, text }`・`{ column, from, to }`）。適用した列のボタンを絞り込み中の外観にし、合わない行に `hidden` を付ける。全ての行が合わないときは `一致する行がありません` の行を出す（要素はオブジェクト）
+    description: 適用している絞り込み（`{ column, values }`・`{ column, text }`・`{ column, from, to }`）
   - name: hide
     type: array
     required: false
@@ -2237,7 +2211,7 @@ args:
     required: false
     default: '`hide` と同じ'
     enabled_when: '`features` に `columns` を含むとき'
-    description: 今隠している列の位置。この列の見出し・セル・集計のセルに `hidden` を付け、テーブル設定のその列の目のアイコンを `aria-pressed="true"`・`aria-label="「{列名}」を表示"` にし、表のメニューのボタンに隠した列の数のバッジを出し、`aria-label` の `表のメニュー` の直後、括弧の外に `・{隠した列の数} 列を非表示` を加える
+    description: 今隠している列の位置
   - name: openColumns
     type: boolean
     required: false
@@ -2249,7 +2223,7 @@ args:
     required: false
     default: '[]'
     enabled_when: '`features` に `total` を含むとき'
-    description: 集計する列（`{ column, calc }`。`calc` は `sum`・`avg`・`count`）。空でなければ `tfoot` に計算ごとに 1 行（`合計`・`平均`・`件数` の順。行は `data-total-kind="{計算}"`）を配置し、行の先頭のセルに計算の名前を、その計算を持つ列のセルに `filterValues` に合う行で集計した値を出す（先頭の列を集計する行は、名前を左、値をセルの末尾に配置する）。`sum`・`avg` は空のセルを除き、桁区切りを付けて小数を 2 桁までに丸める（平均する値が無いときは `—`）。`sum`・`avg` の列に空でなく数として読み込めないセルが 1 つでもあれば、その計算のセルを空にする（要素はオブジェクト）
+    description: 集計する列（`{ column, calc }`。`calc` は `sum`・`avg`・`count`）
   - name: copyState
     type: enum
     required: false
@@ -2273,7 +2247,7 @@ args:
     type: array
     default: '`totals` の全ての計算'
     enabled_when: '`features` に `total` を含むとき'
-    description: 出している集計の行の計算（`sum`・`avg`・`count` のうち）。含まない計算の行に `hidden` を付けて集計のメニューのチェックを解除し、表のメニューの「集計」の項目を隠している外観（`is-active`）にして、スクリーンリーダー向けの名前に `（{隠している数} 件を非表示にしています）` を加える
+    description: 出している集計の行の計算（`sum`・`avg`・`count` のうち）
   - name: openTotals
     type: boolean
     default: 'false'
@@ -2288,30 +2262,30 @@ args:
     type: object
     default: なし（パネルを出さない）
     enabled_when: '`features` に `copy` を含むとき'
-    description: クリップボードに書き込めなかったときに手動でコピーさせるパネルの中身（`{ format, text }`。`format` は `markdown`・`tsv`、`text` はコピーする文字）。指定すると表を囲む要素の中の表の前に、タイトル `クリップボードにコピーできませんでした`・案内 `「{形式の名前}」の中身を選択しています。Ctrl+C（Mac は ⌘C）でコピーしてください。`・`text` を入れた読み取り専用の `textarea`・閉じるボタンを持つパネルを出す
+    description: コピーできなかったときに、手動でコピーさせるパネルの中身（`{ format, text }`）
   - name: rowLinkNotice
     type: enum
     default: なし（通知を出さない）
     choices: '`copied`（`リンクをコピーしました`）・`failed`（`リンクをコピーできませんでした`）'
     enabled_when: '`targetRow` を指定したとき'
-    description: '`targetRow` の行の URL をコピーした結果。その行の行へのリンクのマーカーの横の `role="status"` の要素に、文言とアイコン（`check`・`circle-alert`）を出す'
+    description: '`targetRow` の行の URL をコピーした結果'
   - name: long
     type: array
     default: '[]'
-    description: 長文の列の位置（`data-long`）。`render` が、見出しとセルを改行で分けた 1 行の文字数から決めて写す（決め方は注記の「列の幅」）。`mount` はこの列を折り返す列にし、`filters` の `kind` を省いた列の既定にも使用する
+    description: 長文の列の位置（`data-long`）
   - name: noSort
     type: array
     default: '[]'
     enabled_when: '`features` に `sort` を含むとき'
-    description: 並べ替えを付けない列の位置（`data-no-sort`）。`render` が、長文の列（`columns.{列名}.sort` が `true` の列を除く）と `columns.{列名}.sort` が `false` の列から決めて写す（`<mdmark-table>` は `columns[].sortable` が `false` の列も加える）。この列の見出しは並べ替えのボタンにせず、`span.mdmark-th-label` の文字のままにする（ピン止め・絞り込み・列の幅のつまみは付ける）
+    description: 並べ替えを付けない列の位置（`data-no-sort`）
   - name: widthRanges
     type: array
     default: '[]'
-    description: '`width.min`・`width.max` を記載した列（`{ column, min, max }`。`min`・`max` は em の数で、記載しない側は持たない）。`data-width` に `{位置}:{min}-{max}` を空白で区切って写す。`mount` はこの列を折り返す列にし、最小の幅と最大の幅にする（要素はオブジェクト）'
+    description: '`width.min`・`width.max` を記載した列（`{ column, min, max }`。単位は em）'
   - name: autoWidths
     type: array
     default: '[]'
-    description: '`mount` が自動で決めた列の幅（`{ column, width }`。`width` は見出しのセルの外側の幅の px）。最下段の各 `th` のインラインの `width` に入れ、`table` の幅を幅の合計にする。決め方は注記の「列の幅」。`widths` を指定した列は `widths` を優先する（要素はオブジェクト）'
+    description: '`mount` が自動で決めた列の幅（`{ column, width }`。`width` は見出しのセルの外側の幅の px）'
   - name: title
     type: string
     required: false
@@ -2322,12 +2296,12 @@ args:
     type: array
     required: false
     default: '[]'
-    description: 強調する列（`{ column, color }`。`color` は色の名前）。列の `th` と `td` に class `mdmark-col-highlight` と `data-color` を付け、セルを `--mdmark-color-accent-{色}-bg`、見出しのセルの下端の線を `--mdmark-color-accent-{色}-text` にする（要素はオブジェクト）
+    description: 強調する列（`{ column, color }`。`color` は色の名前）
   - name: rowColors
     type: array
     required: false
     default: '[]'
-    description: 本文の行ごとの色の名前（色を付けない行は `null`）。行の `tr` に `data-color` を付け、セルを `--mdmark-color-accent-{色}-bg` にし、行の上下に `--mdmark-color-accent-{色}-text` の線を付ける。強調した列と重なるセルは行の色にする。`tr` に付くので、並べ替え・絞り込みの後も行に付いたまま動く
+    description: 本文の行ごとの色の名前（色を付けない行は `null`）
   - name: order
     type: array
     required: false
@@ -2339,7 +2313,7 @@ args:
     required: false
     default: なし（ドラッグしていない）
     enabled_when: '`openColumns` が `true` で `features` に `reorder` を含むとき'
-    description: ドラッグしている列とドロップできる位置（`{ column, target, side }`。`side` は `before`・`after`）。動かす行を薄くし（`is-dragging`）、`target` の行の `side` の境に線を出す（`is-drop-before`・`is-drop-after`）。結合した見出しの範囲の外とピン止めの境の向こうの `target` には線を出さない
+    description: ドラッグしている列とドロップできる位置（`{ column, target, side }`。`side` は `before`・`after`）
   - name: tree
     type: integer
     required: false
@@ -2374,7 +2348,7 @@ args:
     required: false
     default: なし（選ばない）
     enabled_when: '`tree` を指定したとき'
-    description: 選んだ行のパス。その行を `aria-selected="true"` にし、同じ親を持つ行とその子孫の、その行の階層の縦線を濃くする。見本の開いているタブに同じパスの行があれば色を付ける
+    description: 選んだ行のパス。その行を `aria-selected="true"` にし、同じ親を持つ行とその子孫の、その行の階層の縦線を濃くする
   - name: treeFilter
     type: string
     required: false
@@ -2386,18 +2360,18 @@ args:
     required: false
     default: なし（見本を配置しない）
     enabled_when: '`tree` を指定したとき'
-    description: '表の下に配置する YAML の見本（`{ heading, tabs: [{ name, lines: [{ text, path? }] }], active, hidden }`）。`active` は開いているタブの位置、`hidden` が `true` のとき見本を隠してボタンを `見本を表示` にする'
+    description: '表の下に配置する YAML の見本（`{ heading, tabs, active, hidden }`）'
   - name: rawCsv
     type: string
     required: false
     default: なし（CSV の表ではない）
-    description: 言語 `csv` のコードブロックから作った表の、記載したとおりの CSV。指定すると `data-source="csv"` を付け、表の後ろに `<pre class="mdmark-raw" hidden><code class="language-csv">` を配置し、表のメニューの最後に「元の CSV を表示」の項目を配置する
+    description: 言語 `csv` のコードブロックから作った表の、記載したとおりの CSV
   - name: rawShown
     type: boolean
     required: false
     default: 'false'
     enabled_when: '`rawCsv` を指定したとき'
-    description: 元の CSV を出しているか。`true` なら表と表のメニューのボタンを隠して `pre.mdmark-raw` を出し、その右上に「表で表示」のボタン（`button.mdmark-raw-toggle`）を重ねる
+    description: 元の CSV を出しているか
   - name: pinMode
     type: 'enum'
     required: false
@@ -2410,7 +2384,7 @@ args:
     required: false
     default: '`[]`'
     enabled_when: '`features` に `resize` を含むとき'
-    description: 読者がつまみで指定した列の幅（`{ column, width }`。`width` は見出しのセルの外側の幅の px）。指定した列の見出しのセルに幅を入れ、`wide` の列でも折り返す。`mount` が入れる。`documentKey` を指定した `mount` では文書のキーの状態に記載した幅を戻し、省いた場合は描くたびに空に戻る（要素はオブジェクト）
+    description: 読者がつまみで指定した列の幅（`{ column, width }`。`width` は見出しのセルの外側の幅の px）
   - name: resizing
     type: integer
     required: false
@@ -2421,31 +2395,31 @@ args:
     type: array
     required: false
     default: '`[]`（行のキーを持たない）'
-    description: 本文の行ごとの行のキー（`<mdmark-table>` の `rows[].key`）。行の `tr` に `data-key` を付ける。並べ替え・絞り込みの後も行に付いたまま動く
+    description: 本文の行ごとの行のキー（`<mdmark-table>` の `rows[].key`）。行の `tr` に `data-key` を付ける
   - name: pressable
     type: boolean
     required: false
     default: 'false'
     enabled_when: '`rowKeys` を指定したとき'
-    description: 行を押せる表か。本文の行に `mdmark-row-pressable` を付けて、編集できない列のセルの上でポインターを指の形状にし、ポインターを乗せた行の面を `--mdmark-color-surface` にする。表示している行の 1 つだけを `tabindex="0"`、ほかを `tabindex="-1"` にする
+    description: 行を押せる表か
   - name: focusRow
     type: integer
     required: false
     default: なし（表示している最初の行）
     enabled_when: '`pressable` が `true` のとき'
-    description: '`tabindex="0"` にする本文の行の位置。その行にフォーカスがある間は、行に `--mdmark-color-link` の 2px の内側の枠線を出す'
+    description: '`tabindex="0"` にする本文の行の位置'
   - name: editable
     type: array
     required: false
     default: '`[]`'
     enabled_when: '`rowKeys` を指定したとき'
-    description: 編集できる列の位置。その列の `td` に `mdmark-cell-editable` を付けて、文字に `--mdmark-color-muted` の破線の下線を引き、ポインターを乗せたセルの面を `--mdmark-color-surface`・ポインターを文字の形状にする（要素は整数）。`pressable` が `true` でない表では、`table` を `role="grid"` にし、編集できるセルに `tabindex`、本文のほかのセルに `aria-readonly="true"` を付ける
+    description: 編集できる列の位置
   - name: editing
     type: object
     required: false
     default: なし（編集していない）
     enabled_when: '`editable` を指定したとき'
-    description: 編集しているセル（`{ row, column, value }`。`row` は本文の行の位置、`column` は `editable` の列の位置、`value` は入力欄の文字）。そのセルに `mdmark-cell-editing` を付けて下線を解除し、中身を `input type="text"`（`--mdmark-color-link` の 2px の枠線、高さ 32px 以上）と、その下に案内 `Enter で確定・Esc で取り消す`（12px、`--mdmark-color-muted`）に置き換える
+    description: 編集しているセル（`{ row, column, value }`）。中身を入力欄と案内に置き換える
   - name: addRow
     type: boolean
     required: false
@@ -2456,92 +2430,92 @@ args:
     required: false
     default: 'false'
     enabled_when: '`features` に `count`・`columns`・`reorder`・`total`・`copy` のどれかを含むか、`rawCsv` を指定したとき'
-    description: 表のメニューを開いているか。`true` なら表のメニューのボタンを `aria-expanded="true"` にし、メニューの `hidden` を解除する
+    description: 表のメニューを開いているか
   - name: rowClasses
     type: array
     required: false
     default: '`[]`（class を付けない）'
-    description: 本文の行ごとに `tr` へ付ける class（`<mdmark-table>` の `rows[].className`。`rows` と同じ並びで、空の文字は付けない）。並べ替え・絞り込み・列の並べ替えの後も同じ行に付いたまま動く。外観は利用側の CSS が決める
+    description: 本文の行ごとに `tr` へ付ける class。並べ替えと絞り込みの後も、同じ行に付く
   - name: cellClasses
     type: array
     required: false
     default: '`[]`（class を付けない）'
-    description: セルの `td` へ付ける class（`{ row, column, className }`。`row` は本文の行の位置、`column` は列の位置。`<mdmark-table>` の `rows[].cellClassNames`）。列の並べ替えの後も同じ列のセルに付いたまま動く。外観は利用側の CSS が決める（要素はオブジェクト）
+    description: セルの `td` へ付ける class（`{ row, column, className }`）
   - name: lockedRows
     type: array
     required: false
     default: '`[]`'
     enabled_when: '`editable` を指定したとき'
-    description: 編集できない本文の行の位置（`<mdmark-table>` の `rows[].editable` が `false` の行）。その行の `editable` の列の `td` に `mdmark-cell-editable` を付けず、下線もポインターの文字の形状も出さない（要素は整数）
+    description: 編集できない本文の行の位置（`<mdmark-table>` の `rows[].editable` が `false` の行）
   - name: selectedRow
     type: integer
     required: false
     default: なし（選択中の行を出さない）
     enabled_when: '`pressable` が `true` のとき'
-    description: 選択中の本文の行の位置（ビューのカスタム要素の `selected` の表形式）。その行の `tr` に `aria-selected="true"` を付け、面を `--mdmark-color-current-bg`、先頭のセルの左端の内側に `--mdmark-color-link` の 3px の線を出す。フォーカスの枠線と重なったときもこの面で選択中が分かる
+    description: 選択中の本文の行の位置（ビューのカスタム要素の `selected` の表形式）
   - name: addInput
     type: object
     required: false
     default: なし（入力行を閉じる）
     enabled_when: '`addRow` が `true` のとき'
-    description: 開いている行の追加の入力行（`{ id, keyTitle, key, fields, error }`。`fields` は表示している列のうち入力欄を出す列（`<mdmark-table>` の `columns[].addInput` が `false` でない列）ごとの `{ label, value }`、`error` は誤りの文言で空なら出さない）。表の下に `role="group"`・`aria-label="行を追加する"` の入力行を配置し、先頭に `keyTitle` をラベルにした行のキーの入力欄、続けて `fields` のラベルの入力欄、右端に「キャンセル」「追加」のボタンを並べる。`error` があるときは行のキーの入力欄の下に `id` が `{id}-error` の文言を `--mdmark-color-error` の 12px で出し、入力欄を `aria-invalid="true"`・`aria-describedby="{id}-error"` にする。入力欄は高さ 32px 以上・文字の大きさ 16px。入力行を開いている間は「行追加」のボタンを出さない
+    description: 開いている行の追加の入力行（`{ id, keyTitle, key, fields, error }`）
   - name: filters[].match
     type: enum
     required: false
     choices: '`any`・`all`'
     default: なし（配列の値の列でない）
     enabled_when: '`kind` が `select` で、`arrayColumns` に含む列のとき'
-    description: 配列の値の列の、描いた直後の絞り込みの方法（`<mdmark-table>` の `columns[].filter.match`。省いた配列の値の列は `any`）。指定した列の絞り込みのドロワーの候補の上に、`role="group"`・`aria-label="{列名}の絞り込みの方法"` の「どれかを含む」「全てを含む」のボタンの組を出す
+    description: 配列の値の列の、描いた直後の絞り込みの方法。省いた列は `any`
   - name: filterValues[].match
     type: enum
     required: false
     choices: '`any`・`all`'
     default: '`filters[].match` の値'
     enabled_when: '`filters[].match` を持つ列のとき'
-    description: 適用している配列の値の列の絞り込みの方法。押したボタンを `aria-pressed="true"` にする。`any` は選んだ値のどれかを値に持つ行、`all` は選んだ値の全てを値に持つ行を残す（セルの値は `arrayColumns` の決め方）
+    description: 適用している配列の値の列の絞り込みの方法。押したボタンを `aria-pressed="true"` にする
   - name: arrayColumns
     type: array
     required: false
     default: '`[]`（配列の値の列を持たない）'
-    description: 本文のセルが値の配列の列の位置（`<mdmark-table>` が `rows[].values` に文字列の配列を持つ列）。その列のセルは値ごとの `span.mdmark-cell-chip` を並べた HTML で受ける。`mount` は、`data-values` を持つセルはその配列の要素を、持たないセルはチップ 1 つの文字を 1 つの値として、`select` の絞り込みの候補（重なりを除き、先に出た順。並びは `filters[].options` が変える）と照合に使用する。空の配列のセルはチップを持たない空のセルで、値を持たない行として照合する。チップの外観は注記「配列の値のチップ」（要素は整数）
+    description: 本文のセルが値の配列の列の位置（`<mdmark-table>` が `rows[].values` に文字列の配列を持つ列）
   - name: narrowHide
     type: array
     required: false
     default: '[]'
-    description: '狭い幅で隠す列（`{ column, maxWidth }`。`maxWidth` は px の整数）。`data-narrow-hide` に `{位置}:{maxWidth}` を空白で区切って写す。`mount` は描く先の要素（`<mdmark-table>` はその要素自身）の `ResizeObserver` の `contentRect.width` が `maxWidth` 以下の列を `narrowHidden` にする。表の中身で幅が変わる表を囲む `div` は測らない。測れるように `<mdmark-table>` は `display: block` にする（`src/index.css`）。先頭の列（0）は含まない'
+    description: '狭い幅で隠す列（`{ column, maxWidth }`。`maxWidth` は px の整数）'
   - name: narrowHidden
     type: array
     required: false
     default: '[]'
     enabled_when: '`narrowHide` が空でないとき'
-    description: 今、狭い幅で隠している列の位置。この列の見出し・セル・集計のセルに class `is-narrow-hidden` を付けて出さず、列の幅の計算で数えない。`hiddenColumns` と表のメニューのボタンの隠した列の数には含めない。テーブル設定のその列の目のアイコンを `eye-off`・`disabled`・`aria-label="「{列名}」は幅が狭いため隠れています"` にし、パネルの案内に `幅が狭いため隠れている列は、表示を切り替えられません` を出す
+    description: 今、狭い幅で隠している列の位置。この列の見出し・セル・集計のセルに class `is-narrow-hidden` を付けて出さず、列の幅の計算で数えない
   - name: valignTop
     type: array
     required: false
     default: '[]'
-    description: '本文の行のセルの中身を行の上端に配置する列の位置（`data-valign-top`）。この列の本文の `td` に class `mdmark-cell-top`（`vertical-align: top`）を付ける。見出しのセル・集計の行・行の追加の入力行には付けない。列を並べ替えても同じ列のセルに付けたままにする'
+    description: '本文の行のセルの中身を行の上端に配置する列の位置（`data-valign-top`）'
   - name: filters[].options
     type: array
     required: false
     default: なし（候補を行に先に出た順に並べる）
     enabled_when: '`kind` が `select` の列のとき'
-    description: select の絞り込みのドロワーの候補の並び（文字列の配列。`<mdmark-table>` の `columns[].filter.options`）。行に出る値のうちこの配列にある値をその順で先に並べ、無い値をその後ろに値の昇順（列の並べ替えと同じ比べ方）で並べる。値とこの配列の要素は文字で照合し、どの行にも出ない要素は候補に出さない。候補の検索欄の絞り込みは、この並びを保ったまま行う
+    description: select の絞り込みのドロワーの候補の並び（文字列の配列。`<mdmark-table>` の `columns[].filter.options`）
   - name: arrayValues
     type: array
     required: false
     default: '`[]`（セルに `data-values` を付けない）'
     enabled_when: '`arrayColumns` を指定したとき'
-    description: 本文の行ごとの、`arrayColumns` の列の値の配列（列の位置をキーにした文字列の配列の組の、行の順の配列）。そのセルの `td` に JSON の文字列にした `data-values` を付ける。`<mdmark-table>` が `rows[].values` から指定し、`render` でセルの中身を差し替えても `td` に残るため、チップが無いセルでも絞り込みの候補と照合が同じ値で動く
+    description: 本文の行ごとの、`arrayColumns` の列の値の配列（列の位置をキーにした文字列の配列の組の、行の順の配列）
   - name: sortOrder
     type: object
     default: '{}'
     enabled_when: '`features` に `sort` を含むとき'
-    description: 値ごとの並べ替えの順を持つ列（`data-sort-order`）。列の位置をキー、値と整数の番号の組を値にする。`render` が `columns.{列名}.sort_order` から、`<mdmark-table>` が `columns[].sortOrder` から決めて写す（`noSort` の列は持たない）。`mount` はこの列を、昇順は番号の小さい順、降順は番号の大きい順に並べ、番号の無い値を向きによらず後ろに並べる（インターフェース定義『文書を描く』の制約「値ごとの並べ替えの順」）。見出しの外観と絞り込みの候補の並びは変えない
+    description: 値ごとの並べ替えの順を持つ列（`data-sort-order`）。列の位置をキー、値と整数の番号の組を値にする
   - name: pager
     type: object
     required: false
     default: なし（ページの操作を配置しない）
-    description: 表の下に配置するページの操作（`<mdmark-table>` が `pageSize` を持つときに指定する）。`rows` には区切る前の行を指定し、今のページの外の行は表の操作が class `is-page-hidden` で隠す。構造と外観は注記「ページの操作」
+    description: 表の下に配置するページの操作（`<mdmark-table>` が `pageSize` を持つときに指定する）
   - name: pager.page
     type: integer
     required: true
@@ -2561,49 +2535,49 @@ args:
     type: array
     required: false
     default: '`[]`'
-    description: '1 列の幅の上限まで狭めた列の位置（`mount` が注記の「列の幅」の ※6 で決める）。列の `th`・`td` に class `is-capped` を付け、長文でない列もセルの中で折り返し、列の幅に収まらない半角の単語と行内のコード（`mdmark-code-wrap` を含む）を列の右端で途中から折り返す（`overflow-wrap: anywhere`）。`widths` を指定した列も、幅の指定が無ければ上限まで狭める列なら入れ、折り返しと列の最小幅を狭めた列と同じにする（幅の値は `widths` を優先する）。`mount` が描くたびと表の見える幅が変わるたびに再設定する（要素は整数）'
+    description: '1 列の幅の上限まで狭めた列の位置（`mount` がインターフェース定義『文書を描く』の制約「列の幅の計算」の ※6 で決める）'
   - name: printWidth
     type: integer
     required: false
     default: なし（印刷で全てのセルを折り返す）
     choices: 1 以上
-    description: 印刷の表の組みに必要な幅（px）。`mount` が印刷の前に測って入れ、印刷の後に取り除く。測り方と、幅ごとの表示は注記の「印刷の表の幅」
+    description: 印刷の表の組みに必要な幅（px）。`mount` が印刷の前に測って入れ、印刷の後に取り除く
   - name: printBreak
     type: array
     required: false
     default: '`[]`'
     enabled_when: '`printWidth` を指定したとき'
-    description: 印刷の表の組みで折り返す列の位置。列の `th`・`td` に class `is-print-break` を付け、最小の幅を 10em にする。`mount` が注記の「印刷の表の幅」の判定で決める（要素は整数）
+    description: 印刷の表の組みで折り返す列の位置。列の `th`・`td` に class `is-print-break` を付け、最小の幅を 10em にする
   - name: menuSpace
     type: boolean
     required: false
     default: '`overflow` と同じ値'
     enabled_when: '`features` に `count`・`columns`・`reorder`・`total`・`copy` のどれかを含むか、`rawCsv` を指定したとき'
-    description: 表のメニューのボタンの場所を、スクロールする要素の右に取っているか。`true` なら場所を取ってボタンを配置し、最も右の見えている列の見出しのセルにボタンの余白を付けない。`false` なら余白を付け、ボタンを見出し行に重ねる。`mount` が、場所を取る前の幅で決める（補足「表のメニューのボタンの場所」）
+    description: 表のメニューのボタンの場所を、スクロールする要素の右に取っているか
   - name: focusCell
     type: object
     required: false
     default: なし（表示している最初の編集できるセル）
     enabled_when: '`pressable` が `true` でなく、`editable` を指定したとき'
-    description: '`tabindex="0"` にする編集できるセル（`{ row, column }`。`row` は本文の行の位置、`column` は `editable` の列の位置）。ほかの編集できるセルは `tabindex="-1"` にする。フォーカスがある間は、セルに `--mdmark-color-link` の 2px の内側の枠線を出す'
+    description: '`tabindex="0"` にする編集できるセル（`{ row, column }`）。ほかのセルは `-1` にする'
   - name: fill
     type: boolean
     required: false
     default: 'false'
-    description: 表を置き場所の高さに収め、表の中で縦と横にスクロールさせるか。`true` の場合、表のカスタム要素が要素に `data-fill` を付け、要素から `.mdmark-table-scroll` までを縦の flex にして、行追加のボタン・入力行・ページの操作を除いた残りの高さを使用させる。`renderTable` には指定せず、返却する HTML は変わらない。ストーリーは、表を包む要素の `data-fill` に使用する。置き場所に高さが無い場合は `false` と同じ高さで描く。文書の表は指定しない
+    description: 表を置き場所の高さに収め、表の中で縦と横にスクロールさせるか
 events:
   - name: 並べ替える
     when: 並べ替えのボタンか列名の文字（コメントのマーカーを除く）を押す
     value: 列の `th` の `aria-sort`
-    description: '`mount` が降順 → 昇順 → 元の並びの順に行を並べ替える。`documentKey` を指定した `mount` では、並べた列と向きを sessionStorage に記載し、同じ文書のキーで描いたときに戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）'
+    description: '`mount` が降順 → 昇順 → 元の並びの順に行を並べ替える'
   - name: ピン止めする
     when: 列のピン止めのボタンを押す
     value: ボタンの `aria-pressed`
-    description: '`mount` が、`pinMode` が `each` なら押した列だけを留め（もう一度押すとその列だけを解除する）、`through` なら押した列までを左端に留める（もう一度押すと解除する）。表の見えている幅に収まらない列は留めず、`unpinned` に入れる'
+    description: '`each` は押した列のみ、`through` は押した列までを留める。収まらない列は `unpinned` に入れる'
   - name: 絞り込む
     when: 絞り込みのボタンでドロワーを開き、値を選ぶか入れる。「絞り込みを解除」で戻す
     value: ボタンの `aria-expanded` と、ドロワーの入力欄の値
-    description: '`mount` が列ごとの絞り込みを重ねて行に適用する。`documentKey` を指定した `mount` では、列の見出しの文字ごとの絞り込みを sessionStorage に記載し、同じ文書のキーで描いたときに戻す。ドロワーの開閉は記載しない（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）'
+    description: '`mount` が列ごとの絞り込みを重ねて行に適用する'
   - name: 列の表示を切り替える
     when: テーブル設定の目のアイコンを押す
     value: 一覧の行の `data-column`（列の位置）と目のアイコンの `aria-pressed`
@@ -2611,7 +2585,7 @@ events:
   - name: 表をコピーする
     when: '表のメニューの「表をコピー」でコピーの形式のメニューを開き、`Markdown の表`・`TSV` のどちらかを押す'
     value: 形式のボタンの `data-format`（`markdown`・`tsv`）と、表のメニューのボタンの `data-state`
-    description: '`mount` が形式のメニューと表のメニューを閉じてフォーカスを表のメニューのボタンに戻し、見出しの行と表示している行の表示している列を選んだ形式でクリップボードへコピーし、結果を `data-state` とスクリーンリーダーで通知する。写せないときはコピーできないときのパネルを出す'
+    description: '表示している行と列を選んだ形式でコピーし、結果を通知する。失敗すると手動のパネルを出す'
   - name: 行へ移る
     when: URL の `#ID` が行の `id` を指す（描いたときと `hashchange`）
     value: 行の `id`
@@ -2627,19 +2601,19 @@ events:
   - name: 行の URL をコピーする
     when: 行へのリンクのマーカーを押す
     value: マーカーの解決済みの `href`
-    description: '`mount` が行へ移る動きはそのままに、行を指す絶対 URL をクリップボードへコピーし、マーカーの横の `role="status"` の要素に結果を 2 秒出す'
+    description: '行へ移る動きは変えずに、行を指す URL をコピーし、結果を 2 秒出す'
   - name: 列を動かす
     when: テーブル設定の一覧のつまみをドラッグしてドロップするか、つまみにフォーカスして ↑・↓ キーを押す
     value: 一覧の行の `data-column` の並び
-    description: '`mount` が同じ範囲の中で列を動かし、見出しと全ての行のセルをもう一度並べる。`pinMode` が `through` のときは同じピン止めの側の中だけで動かし、`each` のときは留めているかを列が持ったまま動かす'
+    description: '`mount` が同じ範囲の中で列を動かし、見出しと全ての行のセルをもう一度並べる'
   - name: 列の幅を変える
     when: 列の見出しの右端のつまみをドラッグするか、つまみにフォーカスして ←・→ キーを押す
     value: 列の位置と、つまみの `aria-valuenow`（幅の px）
-    description: '`mount` がつまみの左の列の幅だけを、列の最小幅から上限までの範囲で変え、留めた列の位置を再計算する。上限は、留まっている列では表の見えている幅からほかに留めた列の幅の合計を引いた幅、留まっていない列では表の見えている幅と最も長い行が折り返さずに収まる幅の大きい方。`documentKey` を指定した `mount` では、変えた幅を sessionStorage に記載し、同じ文書のキーで描いたときに戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）'
+    description: '`mount` がつまみの左の列の幅だけを、列の最小幅から上限までの範囲で変え、留めた列の位置を再計算する'
   - name: 列の幅を戻す
     when: つまみをダブルクリック・ダブルタップするか、つまみにフォーカスして Enter を押す
     value: 列の位置
-    description: '`mount` がその列の幅の指定を解除し、幅を変えていないときの幅（今の表の見える幅で決める幅。`nowrap` の列は折り返さない幅）に戻し、文書のキーの状態からその列の幅を削除する'
+    description: '列の幅の指定を解除し、今の表の見える幅で決める幅へ戻す。保存した幅も削除する'
   - name: 階層を開閉する
     when: 階層の行の開閉のボタンを押す（Shift を押しながら押す、Enter・Space を含む）
     value: ボタンの `aria-expanded`
@@ -2667,31 +2641,31 @@ events:
   - name: セルの編集を始める
     when: '`editable` の列のセルを押すか、`pressable` の表の行で F2 を押す（行の中の最初の `editable` の列のセル）。`pressable` でない表では、フォーカスを持つ編集できるセルで Enter・F2 を押す'
     value: 行の `data-key` と列の位置
-    description: '`<mdmark-table>` が `editing` を入れて入力欄にフォーカスを移す。行を押すイベントは発火しない。ほかのセルを編集しているときは、そのセルを確定してから始める'
+    description: '`<mdmark-table>` が `editing` を入れて入力欄にフォーカスを移す。行を押すイベントは発火しない'
   - name: セルの編集を確定する
     when: 入力欄で Enter を押すか、入力欄の外へフォーカスが移る。入力欄の外をマウスの主ボタンかタップで押してフォーカスが移る場合は、移った時点ではなく、押した要素の `click` の処理の前か、`click` が発生せずに押下が終わった後
     value: 行の `data-key`・列の位置・入力欄の文字
-    description: '`<mdmark-table>` が `editing` を解除し、値が変わったときだけ `mdmark-cell-edit` を送信する。Enter で確定した場合は、`pressable` の表では行へ、`pressable` でない表では編集したセルへフォーカスを戻す。入力欄の外へフォーカスが移って確定した場合は戻さない。押している間は `editing` の入力欄を残し、行の高さを変えない（インターフェース定義『表をカスタム要素で描く』の制約「セルの編集中の押下」）'
+    description: '`<mdmark-table>` が `editing` を解除し、値が変わったときだけ `mdmark-cell-edit` を送信する'
   - name: セルの編集を取り消す
     when: 入力欄で Esc を押す
     value: なし
-    description: '`<mdmark-table>` が `editing` を解除してセルを前の値に戻し、`pressable` の表では行へ、`pressable` でない表では編集したセルへフォーカスを戻す'
+    description: 'セルを前の値に戻し、`pressable` の表では行へ、ほかでは編集したセルへフォーカスを戻す'
   - name: 行を追加する
     when: '`行追加` のボタンを押す'
     value: なし
-    description: '`<mdmark-table>` が `mdmark-row-add` を送信する。`features.add.keyTitle` を持つ `<mdmark-table>` は送信せず、`addInput` を入れて入力行を開き、行のキーの入力欄へフォーカスを移す'
+    description: '`<mdmark-table>` が `mdmark-row-add` を送信する'
   - name: 表のメニューを開閉する
     when: 表のメニューのボタンを押す。開いている間に Esc を押すか、メニューの外を押す
     value: ボタンの `aria-expanded`
-    description: '`mount` がメニューの `hidden` を切り替え、開いたら最初の項目（項目が無ければメニューそのもの）へフォーカスを移し、Esc で閉じたらボタンへ戻す。中に開いた集計・コピーの形式のメニューも一緒に閉じる'
+    description: 'メニューを切り替え、開いたら最初の項目へ、Esc で閉じたらボタンへフォーカスを移す'
   - name: 元の CSV と表を切り替える
     when: 表のメニューの「元の CSV を表示」か、元の CSV の右上の「表で表示」を押す
     value: なし
-    description: '`mount` が表と表のメニューのボタンを隠して `pre.mdmark-raw` と「表で表示」を出し（「表で表示」へフォーカス）、「表で表示」では表に戻して表のメニューのボタンへフォーカスを移す。並べ替え・絞り込み・ピン止めの状態は変えない'
+    description: '表と元の CSV を切り替え、フォーカスを移す。並べ替え・絞り込み・ピン止めは変えない'
   - name: 行の追加を確定する
     when: '`addInput` を開いた表で「追加」を押すか、入力欄で Enter を押す'
     value: 行のキーの入力欄と列ごとの入力欄の値
-    description: '`<mdmark-table>` が空のキー・`rows` にあるキー・`validateKey` の順に検査し、誤りは `addInput.error` に入れて描き直す。誤りが無ければ `mdmark-row-add` を送信し、`preventDefault()` されなければ `addInput` を除いて入力行を閉じる'
+    description: 'キーを検査し、誤りがあれば文言を出す。無ければ `mdmark-row-add` を送信して閉じる'
   - name: 行の追加を取り消す
     when: '`addInput` を開いた表で「キャンセル」を押すか、入力行の中で Esc を押す'
     value: なし
@@ -2703,7 +2677,7 @@ events:
   - name: ページを移る
     when: '`aria-disabled="true"` でない前へ・次へを押すか、フォーカスして Enter・Space を押す。`aria-disabled="true"` のボタンでは発火しない'
     value: 押したボタンの `data-action`（`prev`・`next`）
-    description: '`<mdmark-table>` が今のページを 1 つ前・後ろへ変えて今のページの行で描き直し、`mdmark-table-state` を送信する。フォーカスは押したボタンに残す'
+    description: '`<mdmark-table>` が今のページを 1 つ前・後ろへ変えて今のページの行で描き直し、`mdmark-table-state` を送信する'
   - name: セルのフォーカスを移す
     when: '`pressable` でない表の編集できるセルで、↑・↓・←・→・Home・End・Ctrl+Home・Ctrl+End を押す'
     value: 移った先のセルの行と列の位置
@@ -2711,22 +2685,22 @@ events:
 css_properties:
   - name: --mdmark-color-bg-opaque
     syntax: <color>
-    description: 本文の行の背景、ページのスクロールで留める見出し行とピン止めした列の背景、列のメニュー・表のメニュー・コピーの形式のパネル・行の URL の通知・絞り込みの引き出し・テーブル設定のパネル・階層の表のツールチップの背景色。利用側が `--mdmark-color-bg` を透明にしても、これらは透けない
+    description: 本文の行・留める見出しと列・メニューとパネルの背景色。透明にしない面に使用する
   - name: --mdmark-color-table-head
     syntax: <color>
     description: 見出し行の背景色
   - name: --mdmark-color-surface
     syntax: <color>
-    description: 見出し行で `--mdmark-color-table-head` を上書きしないときの面の色。本文の行は面で塗らず `--mdmark-color-bg-opaque` のままにする
+    description: 見出し行で `--mdmark-color-table-head` を上書きしないときの面の色
   - name: --mdmark-table-rule-inline
     syntax: <length>
     description: 縦の罫線の太さ（`plain` は 0）
   - name: --mdmark-radius
     syntax: <length>
-    description: 表の外枠の角丸は、この値の 2 倍にする。外枠・見出しの下・行の間・集計の上の線はどれも 1px の `--mdmark-color-border`。文書全体の角丸を変えると表の角丸も変わる
+    description: 表の外枠の角丸は、この値の 2 倍にする。外枠・見出しの下・行の間・集計の上の線はどれも 1px の `--mdmark-color-border`
   - name: --mdmark-sticky-top
     syntax: <length>
-    description: 見出し行を留める位置の、スクロールする場所（表の横のスクロールの要素の外側で最も近い、縦にはみ出していて縦にスクロールする祖先。無ければ画面）の上端からのずれ。スクロールする場所の上端に固定したヘッダーを持つ利用側は、その高さを指定する。表の中の移動先を見出し行に隠さない位置にも、このずれを含める。`fill` が `true` で表が中で縦にスクロールする場合は、見出し行を留める位置には適用せず、移動先を隠さない位置にのみ含める
+    description: 見出し行を留める位置の、スクロールする場所（表の横のスクロールの要素の外側で最も近い、縦にはみ出していて縦にスクロールする祖先。無ければ画面）の上端からのずれ
   - name: --mdmark-color-accent-blue-bg
     syntax: <color>
     description: 強調した列のセルと色を付けた行の面の薄い色。ほかの色の名前も `--mdmark-color-accent-{色}-bg` で同じ
@@ -2742,23 +2716,51 @@ css_properties:
 accessibility:
   rules:
     - 列の強調と行の色は、見出しの下端の線と行の上下の線でも示し、色だけに頼らない。セルの文字と面の色のコントラストを 4.5:1 以上にする
-    - 並べ替えのボタンは `aria-label` で列名をスクリーンリーダー向けの名前にし、列名の中のコメントのマーカーはボタンの外に配置する。並べた列の `th` は `aria-sort` で向きを示す。`noSort` の列の見出しはボタンにせず、`aria-sort` を持たない
-    - 絞り込みのボタンは `「{列名}」で絞り込む` をスクリーンリーダー向けの名前に持ち、`aria-expanded`・`aria-controls` でドロワーの開閉を示す。絞り込み中は枠線と背景色を付けず、リンクの色（`--mdmark-color-link`）で塗った漏斗で示し、色と塗りの形状の両方で示す（色だけに頼らない）
+    - 並べ替えのボタンは `aria-label` で列名をスクリーンリーダー向けの名前にし、列名の中のコメントのマーカーはボタンの外に配置する。並べた列の `th` は `aria-sort` で向きを示す
+    - '`noSort` の列の見出しはボタンにせず、`aria-sort` を持たない'
+    - 絞り込みのボタンは `「{列名}」で絞り込む` をスクリーンリーダー向けの名前に持ち、`aria-expanded`・`aria-controls` でドロワーの開閉を示す
+    - 絞り込み中は枠線と背景色を付けず、リンクの色（`--mdmark-color-link`）で塗った漏斗で示し、色と塗りの形状の両方で示す（色だけに頼らない）
     - ドロワーは開いたら最初の入力欄へフォーカスを移し、Esc で閉じてボタンへフォーカスを戻す
-    - 'ピン止めのボタンは、`pinMode` が `each` なら `「{列名}」の列をピン止め`、`through` なら `「{列名}」の列までピン止め` をスクリーンリーダー向けの名前に持ち、`aria-pressed` で状態を示す（`each` は選んだ列のボタン、`through` は押した最も右の列のボタンを `true`）。表の見えている幅に収まらず留まっていない列のボタンは、名前と `title` に `（表の幅に収まらないため留まっていません）` を付け、破線のピンの形状でも示し、色だけに頼らない。押したボタンは枠線と背景色を付けず、リンクの色で塗ったピン（押す前は線のピン）で示す。ポインターを乗せられる端末（`(hover: hover)`）では、押していないボタンを見出しのセルにポインターかフォーカスがある間だけ `opacity` で見せ、それ以外の間もタブの順に残す。タッチの端末では常に見せる'
-    - 列の幅のつまみは `role="separator"`・`aria-orientation="vertical"`・`tabindex="0"` で、`「{列名}」の列の幅` をスクリーンリーダー向けの名前に持ち、`aria-valuenow`・`aria-valuetext`（`{幅}px`）・`aria-valuemin`・`aria-valuemax` で今の幅と範囲を示す（最小幅が今の幅より大きいときは `aria-valuemin` を、上限が今の幅より小さいときは `aria-valuemax` を今の幅にし、`aria-valuemin` ≤ `aria-valuenow` ≤ `aria-valuemax` を保つ）。つまみは描いた時点（操作を付ける前）から 4 つの属性を持ち、必須の属性を欠かさない。描く先の要素を document に取り付ける前に描いたときも 4 つの属性に `NaN` を入れず、取り付けた後と表の見える幅が変わった後に全ての列の値を更新する。←・→ キーで幅を変え、Enter で戻す。どの画面でも押せる幅を 24px にする
-    - 多段の見出しは、複数の列をまたぐセルを `scope="colgroup"`、1 列のセルを `scope="col"` にし、行見出しは `scope="row"` にする。結合で隠したセルも値を持ち、並べ替え・絞り込み・コピー・集計はその値で扱う
+    - |-
+      ピン止めのボタンは、`pinMode` が `each` なら `「{列名}」の列をピン止め`、`through` なら `「{列名}」の列までピン止め` をスクリーンリーダー向けの名前に持ち、
+      `aria-pressed` で状態を示す（`each` は選んだ列のボタン、`through` は押した最も右の列のボタンを `true`）
+    - 表の見えている幅に収まらず留まっていない列のボタンは、名前と `title` に `（表の幅に収まらないため留まっていません）` を付け、破線のピンの形状でも示し、色だけに頼らない
+    - 押したボタンは枠線と背景色を付けず、リンクの色で塗ったピン（押す前は線のピン）で示す
+    - 'ポインターを乗せられる端末（`(hover: hover)`）では、押していないボタンを見出しのセルにポインターかフォーカスがある間だけ `opacity` で見せ、それ以外の間もタブの順に残す。タッチの端末では常に見せる'
+    - |-
+      列の幅のつまみは `role="separator"`・`aria-orientation="vertical"`・`tabindex="0"` で、`「{列名}」の列の幅` をスクリーンリーダー向けの名前に持ち、
+      `aria-valuenow`・`aria-valuetext`（`{幅}px`）・`aria-valuemin`・
+      `aria-valuemax` で今の幅と範囲を示す（最小幅が今の幅より大きいときは `aria-valuemin` を、上限が今の幅より小さいときは `aria-valuemax` を今の幅にし、
+      `aria-valuemin` ≤ `aria-valuenow` ≤ `aria-valuemax` を保つ）
+    - つまみは描いた時点（操作を付ける前）から 4 つの属性を持ち、必須の属性を欠かさない
+    - 描く先の要素を document に取り付ける前に描いたときも 4 つの属性に `NaN` を入れず、取り付けた後と表の見える幅が変わった後に全ての列の値を更新する。←・→ キーで幅を変え、Enter で戻す
+    - どの画面でも押せる幅を 24px にする
+    - 多段の見出しは、複数の列をまたぐセルを `scope="colgroup"`、1 列のセルを `scope="col"` にし、行見出しは `scope="row"` にする
+    - 結合で隠したセルも値を持ち、並べ替え・絞り込み・コピー・集計はその値で扱う
     - 真偽値の ✓ は `role="img"` と `aria-label="はい"`、空欄のセルはスクリーンリーダー向けの `いいえ` を持ち、外観の空欄とスクリーンリーダーを対応させる
     - 表は `tabindex="0"` で、キーボードで横にスクロールできる。留めた見出し行と集計の行は元のセルをずらしたもので複製を作らず、スクリーンリーダーとフォーカスの順は 1 組のまま
-    - 件数は表のメニューのボタンの `aria-label` とメニューの先頭に出し、表を囲む要素の中の `aria-live="polite"` の要素で書き換えを通知し、スクリーンリーダーには `{全ての行の数} 件中 {表示している行の数} 件を表示` を指定する
-    - テーブル設定のパネルは絞り込みのドロワーと同じ開閉の作法（`aria-expanded`・`aria-controls`、開いたら最初の押せるつまみか目のアイコンへフォーカス、Esc で閉じて表のメニューのボタンへ戻す）。押せない先頭の列の目のアイコンは、理由をパネルの案内に出す
-    - 表のメニューのボタンは `ellipsis` のアイコンだけで、`title` を `表のメニュー`、`aria-label` を件数と隠した列の数を含む名前にし、`aria-expanded`・`aria-controls` を持ち `aria-haspopup` を持たない。24px 四方以上。表のメニューは `role="group"`・`aria-label="表のメニュー"` で、開いたら最初の項目（項目が無ければ `tabindex="-1"` のメニューそのもの）へフォーカスを移し、Esc で閉じてボタンへ戻す
-    - 集計のメニュー（`role="dialog"`・`aria-label="表示する集計"`）とコピーの形式のメニュー（`aria-label="コピーの形式"`）もテーブル設定のパネルと同じ開閉の作法。集計の行を隠しているときは、表のメニューの「集計」の項目の外観に加えてスクリーンリーダー向けの名前に `（{隠している数} 件を非表示にしています）` を含める
+    - |-
+      件数は表のメニューのボタンの `aria-label` とメニューの先頭に出し、表を囲む要素の中の `aria-live="polite"` の要素で書き換えを通知し、
+      スクリーンリーダーには `{全ての行の数} 件中 {表示している行の数} 件を表示` を指定する
+    - テーブル設定のパネルは絞り込みのドロワーと同じ開閉の作法（`aria-expanded`・`aria-controls`、開いたら最初の押せるつまみか目のアイコンへフォーカス、Esc で閉じて表のメニューのボタンへ戻す）
+    - 押せない先頭の列の目のアイコンは、理由をパネルの案内に出す
+    - |-
+      表のメニューのボタンは `ellipsis` のアイコンだけで、`title` を `表のメニュー`、`aria-label` を件数と隠した列の数を含む名前にし、
+      `aria-expanded`・`aria-controls` を持ち `aria-haspopup` を持たない
+    - 24px 四方以上
+    - 表のメニューは `role="group"`・`aria-label="表のメニュー"` で、開いたら最初の項目（項目が無ければ `tabindex="-1"` のメニューそのもの）へフォーカスを移し、Esc で閉じてボタンへ戻す
+    - 集計のメニュー（`role="dialog"`・`aria-label="表示する集計"`）とコピーの形式のメニュー（`aria-label="コピーの形式"`）もテーブル設定のパネルと同じ開閉の作法
+    - 集計の行を隠しているときは、表のメニューの「集計」の項目の外観に加えてスクリーンリーダー向けの名前に `（{隠している数} 件を非表示にしています）` を含める
     - 集計の行の出し入れ、表のコピーの結果（コピーした形式・書き込めなかったことと手動でコピーできること）は、表を囲む要素の中の `role="status"` の要素でスクリーンリーダーに伝える
-    - コピーできないときのパネルは `role="group"` でタイトルを名前に持ち、出したら `textarea` へフォーカスを移して中身を全て選択する。閉じるボタンは `閉じる` をスクリーンリーダー向けの名前に持ち、閉じるとフォーカスを表のメニューのボタンに戻す
-    - 行へのリンクは `「{先頭のセルの文字}」の行へのリンク` をスクリーンリーダー向けの名前に持ち、マーカーは、行のホバー・フォーカス・`data-target` と、通知を出している間のみ出す。指せない端末ではマーカーを常に薄く出す。URL をコピーした結果は、描くときにマーカーの横へ配置した `role="status"` の要素でスクリーンリーダーに伝える
-    - 表のメニューの「テーブル設定」の項目はアイコンと文字を持つ。列を隠しているときは、表のメニューのボタンのバッジに加えて `aria-label` の `表のメニュー` の直後、括弧の外に `・{隠した列の数} 列を非表示` を含め、色と数だけに頼らない。パネルは絞り込みのドロワーと同じ開閉の作法。つまみはキーボードの ↑・↓ で動かせ、動かせないつまみは `disabled`。案内はつまみの `aria-describedby` でスクリーンリーダーに伝える
-    - 階層の開閉のボタンは `aria-expanded` と `{パス} を畳む`・`{パス} を開く` のスクリーンリーダー向けの名前を持つ。キーの名前は `tabindex="0"` で、フォーカスでも全体のパスのツールチップを出す。選んだ行は `aria-selected` で示し、縦線の濃さだけに頼らない
+    - コピーできないときのパネルは `role="group"` でタイトルを名前に持ち、出したら `textarea` へフォーカスを移して中身を全て選択する
+    - 閉じるボタンは `閉じる` をスクリーンリーダー向けの名前に持ち、閉じるとフォーカスを表のメニューのボタンに戻す
+    - 行へのリンクは `「{先頭のセルの文字}」の行へのリンク` をスクリーンリーダー向けの名前に持ち、マーカーは、行のホバー・フォーカス・`data-target` と、通知を出している間のみ出す
+    - 指せない端末ではマーカーを常に薄く出す。URL をコピーした結果は、描くときにマーカーの横へ配置した `role="status"` の要素でスクリーンリーダーに伝える
+    - 表のメニューの「テーブル設定」の項目はアイコンと文字を持つ
+    - 列を隠しているときは、表のメニューのボタンのバッジに加えて `aria-label` の `表のメニュー` の直後、括弧の外に `・{隠した列の数} 列を非表示` を含め、色と数だけに頼らない
+    - パネルは絞り込みのドロワーと同じ開閉の作法。つまみはキーボードの ↑・↓ で動かせ、動かせないつまみは `disabled`。案内はつまみの `aria-describedby` でスクリーンリーダーに伝える
+    - 階層の開閉のボタンは `aria-expanded` と `{パス} を畳む`・`{パス} を開く` のスクリーンリーダー向けの名前を持つ
+    - キーの名前は `tabindex="0"` で、フォーカスでも全体のパスのツールチップを出す。選んだ行は `aria-selected` で示し、縦線の濃さだけに頼らない
     - 見本の表示の切り替えのボタンは `aria-expanded`・`aria-controls` で見本の開閉を示す
     - 元の CSV の表示の「表で表示」のボタンは `aria-label="表で表示"` を持ち、24px 四方以上。表と元の CSV が入れ替わるため、どちらを出しているかは出ている中身で分かる
     - 行を押せる表の行は、タブの順に 1 行だけ入り（roving tabindex）、↑・↓ で行を移す。フォーカスした行は 2px の枠線で示し、面の色だけに頼らない
@@ -2767,12 +2769,18 @@ accessibility:
     - 行の追加の入力行の入力欄は全て見えるラベル（`label` 要素）を持つ。誤りの文言は行のキーの入力欄の `aria-describedby` で指し、読み上げは入力欄の説明として読む
     - 選択中の行は `aria-selected="true"` と面の色・枠線で示し、色だけに頼らない
     - 配列の値の列の絞り込みの方法のボタンは、押した状態を `aria-pressed` で伝える
-    - 狭い幅で隠した列のテーブル設定の目のアイコンは `disabled` で、`「{列名}」は幅が狭いため隠れています` をスクリーンリーダー向けの名前に持ち、理由をパネルの案内に出す。利用者が隠した列の目のアイコン（押せる `eye-off`）とは、`disabled` と名前で見分けられる
-    - ページの操作は `role="group"`・`aria-label="表のページ"` で、前へ・次へは表の幅が狭くアイコンだけのときも画面に出さない文字で `前へ`・`次へ` を名前に持つ。移れないボタンは `disabled` にせず `aria-disabled="true"` にしてタブの順に残し、破線の枠線でも示して色だけに頼らない。`{今} / {全}` は `aria-hidden` にして、画面に出さない `{全} ページ中 {今} ページ目` で伝え、件数と範囲は `aria-live="polite"` でページを移ったことを伝える。押せる幅は 32px 四方以上
+    - 狭い幅で隠した列のテーブル設定の目のアイコンは `disabled` で、`「{列名}」は幅が狭いため隠れています` をスクリーンリーダー向けの名前に持ち、理由をパネルの案内に出す
+    - 利用者が隠した列の目のアイコン（押せる `eye-off`）とは、`disabled` と名前で見分けられる
+    - ページの操作は `role="group"`・`aria-label="表のページ"` で、前へ・次へは表の幅が狭くアイコンだけのときも画面に出さない文字で `前へ`・`次へ` を名前に持つ
+    - 移れないボタンは `disabled` にせず `aria-disabled="true"` にしてタブの順に残し、破線の枠線でも示して色だけに頼らない
+    - '`{今} / {全}` は `aria-hidden` にして、画面に出さない `{全} ページ中 {今} ページ目` で伝え、件数と範囲は `aria-live="polite"` でページを移ったことを伝える'
+    - 押せる幅は 32px 四方以上
     - はみ出す表の表のメニューのボタンは、フォーカスの枠線をボタンの内側に出し、スクロールする要素に隠れないようにする
-    - 行を押せない表の編集できるセルは、`role="grid"` の表の中でタブの順に 1 つのみ入り（roving tabindex）、矢印キー・Home・End で編集できるセルの間を移る。フォーカスしたセルは 2px の枠線で示し、面の色のみに頼らない。編集できないセルは `aria-readonly="true"` で伝える
+    - 行を押せない表の編集できるセルは、`role="grid"` の表の中でタブの順に 1 つのみ入り（roving tabindex）、矢印キー・Home・End で編集できるセルの間を移る
+    - フォーカスしたセルは 2px の枠線で示し、面の色のみに頼らない。編集できないセルは `aria-readonly="true"` で伝える
     - 表の中のリンク・ボタン・入力欄・コメントのマーカーと、押せる行がキーボードの操作か公開関数でフォーカスを受けた場合は、その全体を、留めた見出し行と集計の行に隠さずに見せる。行の詳細の中の表では、外側と内側のどちらの表の行にも隠さない
-    - '`fill` が `true` の表は、表（`tabindex="0"`）か列の見出しのボタンにフォーカスして矢印キーで縦と横にスクロールできる。押せる行と編集できるセルは、フォーカスの移動に合わせて表がスクロールし、留めた見出し行に隠れない。入力行を開いて全体がスクロールする場合は、入力欄とボタンへのフォーカスの移動に合わせて全体がスクロールする'
+    - '`fill` が `true` の表は、表（`tabindex="0"`）か列の見出しのボタンにフォーカスして矢印キーで縦と横にスクロールできる'
+    - 押せる行と編集できるセルは、フォーカスの移動に合わせて表がスクロールし、留めた見出し行に隠れない。入力行を開いて全体がスクロールする場合は、入力欄とボタンへのフォーカスの移動に合わせて全体がスクロールする
 refs:
   - to: IF-472-34
     type: references
@@ -2804,239 +2812,41 @@ refs:
     type: references
     when: インターフェース定義『文書を描く』の制約「はみ出す表のメニューのボタンの場所」を変えるときに、場所の取り方とボタンの外観を突き合わせる。
 notes:
-  HTML: "`<div class=\"mdmark-table\" data-kind=\"{kind}\" data-features=\"{features}\"><table tabindex=\"0\" aria-label=\"…\"><thead><tr><th><span class=\"mdmark-th\"><span class=\"mdmark-th-label is-sortable\">{列名}</span><button class=\"mdmark-sort\" type=\"button\" aria-label=\"{列名}\"></button><span class=\"mdmark-th-tools\"><button class=\"mdmark-filter\" type=\"button\" aria-expanded=\"false\" aria-controls=\"…\"></button><button class=\"mdmark-pin\" type=\"button\" aria-pressed=\"false\"></button></span></span></th></tr></thead><tbody>…<tr class=\"mdmark-table-empty\" hidden><td colspan=\"…\">一致する行がありません</td></tr></tbody></table><div class=\"mdmark-filter-drawer\" role=\"dialog\" hidden>…</div></div>`。`mdmark-sort` を持たない列の `mdmark-th-label` は `is-sortable` を持たない。\n`collapse` が `closed`・`open` のときは表を部品『details の範囲』の折り畳み（`details` の class は `mdmark-table-details`）に入れる。\nドロワーは `select` が「候補を検索」の欄・チェックボックス・`一致する候補がありません`、`text` が「キーワード」の欄、`date` が「開始日」「終了日」の欄で、どれもタイトル `「{列名}」で絞り込む` と「絞り込みを解除」を持つ。\n表の外観は確認ログの決定（拡張記法のモック・修正した表のモック）。\nモックは `docs/mock/components/table/`。\n`count`・`columns`・`reorder`・`total`・`copy` の表と `rawCsv` の表は、表の上にバーを配置せず、表を囲む要素の直下（横にスクロールする要素の外）に `<button class=\"mdmark-table-menu\" type=\"button\" data-state=\"idle\" aria-expanded=\"false\" aria-controls title=\"表のメニュー\" aria-label=\"表のメニュー・{隠した列の数} 列を非表示（{表示している行の数} / {全ての行の数} 件）\">{アイコン}<span class=\"mdmark-table-tool-badge\" aria-hidden=\"true\">{隠した列の数}</span></button>`（件数と隠した列が無い表の `aria-label` は `表のメニュー`）と、`<div class=\"mdmark-table-menu-panel\" role=\"group\" aria-label=\"表のメニュー\" hidden>`（`count` のとき先頭に `<p class=\"mdmark-table-count\">{表示している行の数} / {全ての行の数} 件を表示</p>`、続けて機能を持つ表だけに `<button class=\"mdmark-table-menu-item\" type=\"button\" data-action=\"{settings|totals|copy|raw}\">{アイコン}<span>{テーブル設定|集計|表をコピー|元の CSV を表示}</span></button>` をこの順に並べ、`totals`・`copy` の項目は `aria-expanded`・`aria-controls` を持つ。項目が無いときはパネルに `tabindex=\"-1\"` を付ける）を配置する。`menuSpace` が `false` の場合、ボタンは見出し行の右上（最も右の見えている列の列の幅のつまみの左）に重ね、最も右の見えている列の最下段の `th` は class `mdmark-th-menu-space` を持ち、ボタンの幅の分の右の余白を取る。`menuSpace` が `true` の場合、表を囲む要素（`div.mdmark-table`）に `data-menu-space` 属性（値は空）を付け、どの `th` にも `mdmark-th-menu-space` を付けない（ボタンの配置は補足「表のメニューのボタンの場所」）。どちらの場合も、ボタンは横にスクロールしても表の右端に残し、縦は見出し行と一緒に留める。表を囲む要素は、画面に出さない `<span class=\"mdmark-visually-hidden mdmark-table-count-live\" aria-live=\"polite\"></span>`（`count` のとき）と `<span class=\"mdmark-visually-hidden mdmark-table-status\" role=\"status\"></span>` を持ち、`<table>` の後ろに `<div class=\"mdmark-table-settings\" role=\"dialog\" aria-label=\"テーブル設定\" hidden>`（`mdmark-table-settings-title`・`<ul class=\"mdmark-table-settings-list\">` の列ごとの `<li class=\"mdmark-table-settings-item\" data-column=\"{元の列の位置}\" data-name=\"{列名}\">`（`reorder` のとき `<button class=\"mdmark-table-settings-grip\" aria-label=\"「{列名}」の列を並べ替える\" aria-describedby>`、`mdmark-table-settings-name`、`columns` のとき `<button class=\"mdmark-table-settings-eye\" aria-pressed aria-label>`）・ピン止めと結合した見出しの範囲ごとの `<li class=\"mdmark-table-settings-group\">` の見出し・`mdmark-table-settings-note`）、表のメニューの中の `<div class=\"mdmark-totals-menu mdmark-table-submenu\" role=\"dialog\" aria-label=\"表示する集計\" hidden>`（タイトルと、`value` が計算のチェックボックス）、表のメニューの中の `<div class=\"mdmark-copy-menu mdmark-table-submenu\" role=\"dialog\" aria-label=\"コピーの形式\" hidden>`（`<button class=\"mdmark-copy-format\" data-format=\"{markdown|tsv}\">` が `mdmark-copy-format-name` と `mdmark-copy-format-note` を持つ）を配置する。\n`rawCsv` の表は `<pre class=\"mdmark-raw\" hidden>` の右上に `<button class=\"mdmark-raw-toggle\" type=\"button\" aria-label=\"表で表示\" title=\"表で表示\" hidden>` を重ね、元の CSV を出している間だけ出す。\nコピーできないときのパネルは表を囲む要素の中の表の前の `<div class=\"mdmark-copy-panel\" role=\"group\" aria-labelledby>`（`mdmark-copy-panel-title`・`mdmark-copy-panel-close`・`mdmark-copy-panel-note`・`<textarea class=\"mdmark-copy-panel-text\" readonly rows=\"6\">`）。\n集計の行は計算ごとの `<tfoot><tr class=\"mdmark-table-total\" data-total-kind=\"{計算}\">` で、先頭のセルに `mdmark-total-name`、集計する列のセルが `data-total=\"{計算}\"` と `mdmark-total-value` を持つ。\n行へのリンクは `<tr id>` の先頭のセルの `<span class=\"\
-    mdmark-row-link-cell\"><span class=\"mdmark-label-text\">{中身}</span><a class=\"mdmark-row-anchor\" href=\"#{ID}\"><span class=\"mdmark-row-link-notice\" role=\"status\"></span>` で、強調する行は `data-target` を持ち、通知の要素はコピーの結果を出している間のみ `data-state` を持つ。`data-state` を持たない通知の要素には、枠線・余白・背景を適用しない。\n真偽値のセルは `<td class=\"mdmark-align-center\" data-value=\"true\"><span class=\"mdmark-check\" role=\"img\" aria-label=\"はい\"><svg class=\"mdmark-icon\">…</svg></span></td>` と `<td class=\"mdmark-align-center\" data-value=\"false\"><span class=\"mdmark-visually-hidden\">いいえ</span></td>`。\nアイコンは全て lucide（表のメニューの `ellipsis`・元の CSV を表示の `code-xml`・表で表示の `table`・テーブル設定の `settings-2`・つまみの `grip-vertical`・目の `eye`・`eye-off`・開閉の `chevron-down`・`columns-3`・`sigma`・`copy`・`check`・`circle-alert`・`chevron-down`・`x`・`link`）。\n印刷では表のメニューのボタン・メニュー・パネル・行へのリンクのマーカーを出さず、件数（メニューの先頭の `{表示している行の数} / {全ての行の数} 件を表示`）を表の上に出し、`autoWidths`・`widths` の幅を適用しない（印刷での列の幅と並びは注記の「印刷の表の幅」）。\n画面の幅が 768px 以下のときは、集計の行のセルの上下の余白を 0.2em に詰め、下端に留めた集計の行が本文の行を覆う高さを減らす。\n`resize` の表の最下段の各 `th` は、末尾に `<span class=\"mdmark-col-resize\" role=\"separator\" aria-orientation=\"vertical\" tabindex=\"0\" aria-label=\"「{列名}」の列の幅\" aria-valuenow aria-valuetext aria-valuemin aria-valuemax>` を持つ。部品が描く時点の値は、`widths`・`autoWidths` にその列の幅があればその幅（px の整数）を `aria-valuenow`・`aria-valuemin`・`aria-valuemax` に、`{幅}px` を `aria-valuetext` に入れ、無ければ 3 つとも `0`、`aria-valuetext` を `自動` にする。操作を付けた後と、描く先の要素を document に取り付けた後・表の見える幅が変わった後は、全ての列を今の幅・列の最小幅・上限で更新する。\n`width.mode` が `nowrap` の列（`mdmark-wide`）の `th`・`td` は `min-inline-size: max-content` を持ち、`widths` に一番長い行の幅より狭い幅を指定しても、一番長い行の幅より狭く描かない。\n画面の幅が 48rem 未満のときは、`.mdmark-table-settings` を `max-block-size: 25dvh` の縦の flex にし、`.mdmark-table-settings-list` を `overflow-y: auto`・`overscroll-behavior: contain` でパネルの中でスクロールさせる（タイトルと案内はスクロールしない）。フォーカスを移した項目は、ブラウザの既定のフォーカスのスクロール（`focus()` に `preventScroll` を付けない）で一覧の見えている範囲に入れる"
-  列の幅: |-
-    どの列も、見出しのセルの中身（列名・並べ替えのアイコン・ピン止めと絞り込みのボタン）を折り返さずに並べた幅を、最小の幅の下限にする（自動で決める幅も、読者がつまみで狭める幅も、この幅より狭くしない）。
-    読者がつまみで狭める幅は、さらに 1 つ目の図の最小の幅（折り返さない列は最も長い行の幅、折り返す列は最も長い半角の単語の幅を含む幅）より狭くしない。ただし、上限まで狭めた列（`capped`）は、見出しの中身の幅とセルの `min-width` まで狭められる（※6）。
-    列ごとに、折り返すか・最小の幅・望む幅を決め（1 つ目の図）、全ての列の値から表の列の幅を決める（2 つ目の図）。表を描いた直後と、表の見える幅が変わったとき（`ResizeObserver`）だけ再計算し、並べ替え・絞り込み・列の表示の切り替えでは再計算しない。隠した列は数えない。表のメニューのボタンの場所を取る表の「表の見える幅」は、補足「表のメニューのボタンの場所」に従う。列の表示を切り替えたときは、表示している列の幅を変えず、表の幅を表示している列の幅の合計にする。後から表示した列は、前に決めた幅があればその幅、無ければ測って 1 つ目の図の最小の幅にする。行の詳細の行のように列と 1 対 1 でない行は測らない。
-    `widths` を指定した列がある表でも、2 つの図は、どの列にも `widths` の指定が無いものとして適用する。見出しの中身の幅にピン止めのボタンを含めるかも、同じく指定が無いものとして決定する（ボタンを含むと見える幅を超え、除くと収まる場合は含めない）。`widths` を指定した列のみ、決定した幅の代わりに指定した幅で描き、指定を解除すると決定した幅に戻す。
-
-    <!-- map: {"title": "列ごとの最小の幅と望む幅"} -->
-
-    ```mermaid
-    flowchart TB
-      start(("列の幅を決める"))
-      q2{"width.mode が nowrap か"}
-      r2(["折り返さない列。最小の幅も望む幅も最も長い行の幅"])
-      q3{"width.min・width.max を記載した列か"}
-      r3(["折り返す列。最小の幅は width.min（無ければ長文の列と同じ値）と最も長い半角の単語の幅の広い方、最大の幅は width.max ※5"])
-      q4{"長文の列か ※1"}
-      r4(["折り返さない列。最小の幅も望む幅も最も長い行の幅"])
-      rf(["折り返す列。最小の幅は long_column_min の em（既定 45）と最も長い半角の単語の幅の広い方で、最も長い行の幅を超えない ※2"])
-      start --> q2
-      q2 -->|YES| r2
-      q2 -->|NO| q3
-      q3 -->|YES| r3
-      q3 -->|NO| q4
-      q4 -->|NO| r4
-      q4 -->|YES| rf
-    ```
-
-    <!-- /map -->
-
-    <!-- map: {"title": "表の列の幅"} -->
-
-    ```mermaid
-    flowchart TB
-      start(("全ての列の最小の幅と望む幅が決まった"))
-      q1{"全ての列の最小の幅の合計が、表の見える幅を超えるか"}
-      q3{"上限を超える列を上限まで狭めると、最小の幅の合計が表の見える幅に収まるか ※6"}
-      r3(["上限を超える列を上限まで狭め、余った幅を狭めた列へ分けて本文の幅に合わせる ※6"])
-      r1(["上限を超える列を上限の幅、ほかの折り返す列を最小の幅で描き、表の中で横にスクロールする"])
-      q2{"全ての列の望む幅の合計が、表の見える幅に収まるか ※3"}
-      r2(["望む幅で描き、本文の幅まで広げない"])
-      rf(["残りの幅を折り返す列へ望む幅の比で分け、本文の幅まで広げる ※4"])
-      start --> q1
-      q1 -->|YES| q3
-      q3 -->|YES| r3
-      q3 -->|NO| r1
-      q1 -->|NO| q2
-      q2 -->|YES| r2
-      q2 -->|NO| rf
-    ```
-
-    <!-- /map -->
-
-    - ※1 長文の列: 本文のセルが数値・日付・✓・バッジ・行内のコードだけの列でなく、見出しか本文のセルを改行（`<br>`・リストの項目・段落）で分けた 1 行が、20 文字（`LONG_CHARS`）以上の列。`render` が判定して `data-long` に写す。20 文字は、モックの表で名前・短い説明の列を折り返さず、文の列だけを折り返す数
-    - ※2 最も長い半角の単語: 空白で区切った半角の英数字・記号の連なりで、途中で折り返せない幅。全角の文字はどこでも折り返せるので数えない。望む幅は最も長い行の幅を `width.max` で抑えた幅
-    - ※3 望む幅: 折り返さない列は最も長い行の幅、折り返す列は最も長い行の幅（`width.max` で抑え、最小の幅を下回らない）。最小の幅は `width.max` を超えない
-    - ※4 分け方: 表の見える幅から折り返さない列の幅を引いた残りを、折り返す列へ望む幅の比で分ける。最小の幅を下回る列は最小の幅で止め、止めた列を除いた残りの幅をほかの列へ再配分し、止める列が出なくなるまで繰り返す
-    - ※5 `width.max` との関係: 最小の幅（`width.min`、無ければ長文の列と同じ値）が `width.max` より広いときは、最小の幅を `width.max` にする。ただし最も長い半角の単語の幅は `width.max` より優先し、最小の幅も最大の幅もその幅より狭くしない。`width.min` と `width.max` の両方を記載して `min` が `max` より大きいときも同じく `width.max` を優先し、記載の警告にしない
-    - ※6 1 列の幅の上限: 表の見える幅に設定の `table.column_max_ratio`（既定 0.8）を掛けた幅。全ての列の最小の幅の合計が見える幅を超える表で、最小の幅が上限を超える列（`nowrap` の列・セルの中身が入力欄の列を除く）を `capped` に入れ、その列の最小の幅を上限にする（`capped` に入る列のうち `widths` を指定した列は、指定した幅で描き、折り返しと列の最小幅は狭めた列と同じにする）。上限は `width.min`・`long_column_min`・最も長い行・最も長い半角の単語の幅より優先し、見出しの中身の幅とセルの `min-width` より狭くしない。狭めた後の最小の幅の合計が見える幅に収まる場合は、余った幅を狭めた列へ狭める前の最小の幅の比で分ける。狭める前の最小の幅を超える列はその幅で止め、止めた列を除いた残りの幅をほかの狭めた列へ再配分し、止める列が出なくなるまで繰り返す（※4 と同じ。狭める前の合計は見える幅を超えるため、余りは分け切れる）。表の見える幅が変わるたびに上限と `capped` を決め直し、上限を適用する前と後の 2 つの境目の幅でも計算を 1 回で止める
-    - 幅の測り方: 最も長い行の幅は、セルの中に `white-space: nowrap` の見えない要素を配置して行の中身（行内のコード・バッジ・リンクなどの要素を複製し、セルと同じ書体・余白で描く。文字だけにしない）を入れ、`getBoundingClientRect().width` に、セルの左右の余白と枠線の幅と端数の 2px を加算して切り上げる。列ごとに切り上げる分（1 列 1px）を表の見える幅から引いてから分ける
-    - 測る文字: 行はセルに見えている文字だけで作る。用語・脚注・注記のツールチップ（開いているかに関わらない）と画面に出さないスクリーンリーダー用の文字は、セルの中で幅を取らないため含めない
-    - 行の数が多い表は、先頭から 200 行（`MEASURE_ROWS`）までを測る
-    - 入力欄の列: `width` を指定しない列で、セルの中身が `input`・`select`・`textarea` のときは、入力欄の値（`select` は選択肢の最も長い文字）を見えない要素に入れて最も長い行の幅として測り、入力欄の左右の余白と枠線の幅を加算した幅を最小の幅にする。入力欄は `width: 100%`・`min-width: 0` でセルの幅に合わせて縮み、入力欄の今の幅は列の幅の計算に数えない
-    - 決め直しを 1 回で止める: 列の幅を入れた後の表の幅の変化と、ピン止めのボタンの出し入れ（`overflow`）による見出しの幅の変化では再計算しない。再計算するのは表を囲む要素の幅が前回の計算と違うときだけにし、表が要素の幅からはみ出すかどうかの境目の幅でも計算を繰り返さない
-    - モックは `docs/mock/pages/document/505/a-auto-width/` と `docs/mock/refs/505/assets/table-width.js`
-  階層の表: '`tree` の表は `<div class="mdmark-table" data-tree>` で、本文の行が `<tr class="mdmark-tree-row" data-path data-parent data-depth aria-selected>`（補った行は `is-virtual`、子を持つ行は `has-children`）。
-
-    キーのセルは `<td class="mdmark-tree-key"><span class="mdmark-tree-cell">` に、深さの数の `mdmark-tree-guide`（選んだ範囲は `is-active`）・子を持つ行は `<button class="mdmark-tree-toggle" aria-expanded aria-label>`、持たない行は `mdmark-tree-spacer`・`<span class="mdmark-tree-name" tabindex="0">`・`mdmark-tree-array`・`mdmark-tree-required`・`<button class="mdmark-tree-copy" aria-label="全体のパスをコピー">` を並べる。
-
-    型は `mdmark-type-badge`（`data-type`）か `mdmark-type-chip`（バッジの色は補足『型のバッジの色』）、既定は `mdmark-tree-default`、絞り込みで該当した単語は `mark.mdmark-tree-hit`。
-
-    見本を結んだ表は `<div class="mdmark-tree-bar"><button class="mdmark-tree-example-toggle" aria-expanded aria-controls>`と、`<div class="mdmark-tree-layout">`（隠したとき `is-example-hidden`）の中に表と `<aside class="mdmark-tree-example">` を配置し、見本の行は `<span class="mdmark-yaml-line" data-path>`（表で選んだ行と同じパスは `is-linked`）。
-
-    モックは `docs/mock/components/table/` の `#state-303-*`。
-
-    印刷では開閉・コピー・見本の表示の切り替えのボタンを出さない'
-  再利用と新規作成の判定: |-
-    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
-    | --- | --- | --- | --- |
-    | 高さに収める指定（`fill`） | 高さ・収める・置き場所・fill | ビューの `fill`（`mdmark-view` の `data-fill`）・図の枠の `fill`（`mdmark-map` の `data-fill`） | 既存を広げる。ビューの表形式と同じ意味で、引数の名前・属性 `data-fill`・表の中のスクロールの外観を同じにする |
-    | 配列の値のチップ（`span.mdmark-cell-chip`） | チップ・chip・札・バッジ | 階層の表の型の札（`mdmark-type-chip`）・バッジ（部品『バッジ』） | 別に新規作成する。型の札は階層の表の型名、バッジは文書の記法の札で、どちらも行のデータの値を表す意味ではない |
-    | 選択中の行（`selectedRow`） | 選択・selected・aria-selected | 階層の表の行の選択（`selectedPath`） | 別に新規作成する。`selectedPath` は階層の表のパスを選ぶ読者の操作で、`selectedRow` は利用側が指定する行のキーの選択で、意味が違う |
-    | 行の追加の入力行（`addInput`） | 入力行・入力欄・編集・add | セルの編集の入力欄（`editing`）・行追加のボタン（`addRow`） | 別に新規作成する。`editing` はセル 1 つの入力欄で、行のキーと複数の列の入力欄・誤りの文言を持たない。`addRow` のボタンは使用し、開いている間は出さない |
-    | 行とセルの class（`rowClasses`・`cellClasses`） | class・className・行の色 | 行の色（`rowColors`） | 別に新規作成する。`rowColors` は色のプリセットの名前を適用する記法の指定で、利用側の CSS の class を付ける意味ではない |
-    | 編集できない行（`lockedRows`） | 編集・editable・readonly | 編集できる列（`editable`） | 既存を広げる。`editable` の列の中で行ごとに除く指定で、編集できるセルという同じ知識 |
-    | フォーカスの対象のセル（`focusCell`）と状態 `CellFocusable` | フォーカス・focus・tabindex・roving・grid | フォーカスの対象の行（`focusRow`）・編集しているセル（`editing`）・状態 `RowPressable`・`CellEditable` | 別に新規作成する。`focusRow` は行を押せる表の行の位置で、編集できるセルの行と列の位置を表さない。`editing` は入力欄を出しているセルで、フォーカスのみを持つセルを表さない。枠線の外観は `RowPressable` の行と同じ値を使用する |
-    | 配列の値の絞り込みの方法（`filters[].match`） | 絞り込み・match・filter | 絞り込み（`filters`・`filterValues`） | 既存を広げる。`select` の絞り込みの値の合わせ方で、同じ知識 |
-    | 狭い幅で隠す列（`narrowHide`・`narrowHidden`） | 隠す・hide・hidden・幅・narrow | 既定で隠す列（`hide`）・今隠している列（`hiddenColumns`） | 別に新規作成する。`hide`・`hiddenColumns` は読者がテーブル設定で切り替え、表の状態に入る列の表示で、幅で決まり表の状態に入らない狭い幅の隠し方とは意味が違う |
-    | 値ごとの並べ替えの順（`sortOrder`・`data-sort-order`） | 並べ替え・順・order・sort | 並べた列と向き（`sort`）・候補の並び（`filters[].options`） | 別に新規作成する。`sort` は今並べている列と向きで、`filters[].options` は絞り込みの候補の並び。列の値どうしの比べ方を決める知識は別 |
-    | 並べ替えない列（`<mdmark-table>` の `columns[].sortable`） | 並べ替え・sort・sortable | 並べ替えを付けない列（`noSort`） | 既存を使用する。同じ役割で、`render` が `noSort` に加える |
-    | 上揃えの列（`valignTop`・`td.mdmark-cell-top`） | 縦・上揃え・vertical-align・top | 縦に結合したセルの上揃え（`is-merged`） | 別に新規作成する。`is-merged` は結合したセルの中身の配置で、列ごとに利用側が選ぶ縦の位置とは意味が違う。同じ見た目の CSS は 2 か所目 |
-    | 候補の並び（`filters[].options`） | 並び・順・options・候補 | 絞り込み（`filters`）・列の順（`order`） | 既存を広げる。`select` の絞り込みの候補の作り方で、`filters` と同じ知識。`order` は列の並びで意味が違う |
-    | 配列の値（`arrayValues`・`td[data-values]`） | 値・value・data-value・配列 | セルの値（`td[data-value]`）・チップ（`span.mdmark-cell-chip`） | 別に新規作成する。`data-value` は並べ替えと編集の 1 つの文字で、値を `, ` でつないだ文字を持つため要素を区切れない。チップはセルの中身で、`render` で差し替わる |
-    | ページの操作（`pager`・`div.mdmark-table-pager`） | ページ・page・pager・前へ・次へ・件数 | 行追加のボタン（`addRow`）・件数（`count`） | 別に新規作成する。前へ・次への外観は行追加のボタンと同じ値にする。`count` は表のメニューに出す絞り込みの件数で、今のページの範囲とは意味が違う |
-    | 上限まで狭めた列（`capped`・`is-capped`） | 上限・狭める・cap・折り返し・wrap・幅 | 長文の列（`long`）・広く取る列（`wide`・`mdmark-wide`）・列の幅の範囲（`widthRanges`）・自動の幅（`autoWidths`）・行内のコードの折り返し（`mdmark-code-wrap`） | 別に新規作成する。`long`・`widthRanges` は Markdown から決まる列の性質で、`capped` は表の見える幅で決め直す。`autoWidths` は幅の値で、途中から折り返す指定を持たない。`mdmark-code-wrap` は区切りの位置のみで折り返す指定で、列の右端で折り返す `is-capped` と併用する |
-    | 表のメニューのボタンの場所（`menuSpace`）と状態 `TableMenuSpaceFits` | 場所・余白・はみ出す・menu・space・overflow | 引数 `overflow`、見出しのボタンの余白（`mdmark-th-menu-space`）、状態 `TableMenuOverflow`・`CappedFits` | 別に新規作成する。`overflow` は表が今の幅で横にスクロールするかで、場所を取った後に収まる表では `menuSpace` と値が異なる。見出しの余白ははみ出さない表の配置で、スクロールする要素の幅を変えない。`CappedFits` は表のメニューのボタンを持たない |
-    | 印刷の必要な幅（`printWidth`・`data-print-width`） | 印刷・print・幅・width・必要・測る | 自動の幅（`autoWidths`）・最小の幅の合計（注記の「列の幅」）・差分の印刷の対（`data-print-pair`） | 別に新規作成する。`autoWidths` と最小の幅の合計は、画面の操作のボタンと 45em の最小の幅を含む画面の列の幅で、印刷の表の組みの幅とは意味が違う。`data-print-pair` は差分の横並びのマーカーで、幅を持たない |
-    | 印刷で折り返す列（`printBreak`・`is-print-break`） | 折り返し・wrap・break・長い単語・リンク | 長文の列（`long`）・上限まで狭めた列（`capped`・`is-capped`） | 別に新規作成する。`long` は `printBreak` の判定に使用する。`is-capped` は表の見える幅で変わる画面の列で、印刷で URL を併記する列を含まない |
-    | 行ごとの「列名: 値」の段の並び | 列名・値・縦・並び・段・grid | 40rem 以下の紙の並び（印刷の CSS の `td::before` と `data-label`） | 既存を広げる。列名を前に出す・集計の行を値のある列のみにする知識は同じで、段の数と適用の条件のみが違う |
-  配列の値のチップ: '`span.mdmark-cell-chip` は `--mdmark-color-border` の 1px の枠線・角丸 999px・左右の余白 8px・文字の大きさ 12px・行の高さ 22px で、面はセルと同じ色にする。セルの中で `display: flex`・`flex-wrap: wrap`・間隔 4px で並べ、セルの幅に収まらないチップは次の行へ折り返す。チップの中の文字は折り返さず、列の幅の見積もりは最も長いチップ 1 つの幅を最小の幅にする。並べ替えは値を `, ` でつないだ文字で比べる。モックは `docs/mock/components/mdmark-table/` の「複数の値を持つ列」'
   留まる部品の重なり: |-
-    本文の行のピン止めした列のセル（`tbody :is(th, td).is-pinned-col`）は `z-index: 1` を持ち、横にスクロールして後ろへ回った列のセルと、その中の位置を持つ要素（用語の下線 `.mdmark-term-wrap` など）より手前に描く。
+    本文の行のピン止めした列のセル（`tbody :is(th, td).is-pinned-col`）は `z-index: 1` を持ち、横にスクロールして後ろへ回った列のセルと、
+    その中の位置を持つ要素（用語の下線 `.mdmark-term-wrap` など）より手前に描く。
     見出し行・集計の行のピン止めした列のセル（`z-index: 2`）、ページのスクロールで留めた見出し行・集計の行（`z-index: 3`・`4`）、ツールチップを開いたセル（`z-index: 10`）より奥にする。
     行の詳細の中の表の見出し行・集計の行・表のメニューのボタンは、外側の表の見出し行・集計の行・表のメニューのボタンより手前、外側の表のツールチップを開いたセルより奥に描く。
-  行内のコードの折り返し: '`mount` が表を描いたときに、最大の文字数を超える行内のコードを折り返す位置で区切り、区切った部分をそれぞれ `span.mdmark-code-wrap-part`（`white-space: nowrap`）で包んで、部分の間に `<wbr>` を配置する（`<code class="mdmark-code-wrap"><span class="mdmark-code-wrap-part">…</span><wbr><span class="mdmark-code-wrap-part">…</span></code>`）。`code.mdmark-code-wrap` は `white-space: normal` にし、`overflow-wrap`・`word-break` は既定のままにする。列の幅の最も長い半角の単語の幅は、最も長い部分の幅で測る。`render` は区切らない'
-  ページの操作: |-
-    `pager` の表は、表を囲む要素の直下で、横にスクロールする要素と行追加のボタン・行の追加の入力行の後ろに `<div class="mdmark-table-pager" role="group" aria-label="表のページ" data-page="{今}" data-page-size="{1 ページの行数}"><p class="mdmark-table-pager-range" aria-live="polite">{全} 件中 {先頭}〜{末尾} 件</p><div class="mdmark-table-pager-nav"><button class="mdmark-table-pager-button" type="button" data-action="prev" aria-disabled="{1 ページ目なら true}">{chevron-left}<span class="mdmark-table-pager-label">前へ</span><span class="mdmark-table-pager-tip" aria-hidden="true">前へ</span></button><span class="mdmark-table-pager-page"><span aria-hidden="true">{今} / {全}</span><span class="mdmark-visually-hidden">{全} ページ中 {今} ページ目</span></span><button class="mdmark-table-pager-button" type="button" data-action="next" aria-disabled="{最後のページなら true}"><span class="mdmark-table-pager-label">次へ</span><span class="mdmark-table-pager-tip" aria-hidden="true">次へ</span>{chevron-right}</button></div></div>` を配置する（0 行のときは範囲を `0 件`）。数は 3 桁ごとに `,` で区切る。ランドマーク（`nav`）にはしない（1 つのページに表が複数並ぶため）。
+  行内のコードの折り返し: |-
+    `mount` が表を描いたときに、最大の文字数を超える行内のコードを折り返す位置で区切り、区切った部分をそれぞれ `span.mdmark-code-wrap-part`（`white-space: nowrap`）で包んで、
+    部分の間に `<wbr>` を配置する（次の HTML）。
+    `code.mdmark-code-wrap` は `white-space: normal` にし、`overflow-wrap`・`word-break` は既定のままにする。
+    列の幅の最も長い半角の単語の幅は、最も長い部分の幅で測る。`render` は区切らない
 
-    外観は確認ログの決定の案 A（モックは `docs/mock/components/mdmark-table/` の「ページの操作」）。
-
-    | 箇所 | 外観 |
-    | --- | --- |
-    | 並び | `.mdmark-table-pager` は `container-type: inline-size` で上の余白 8px、文字 0.8125rem・`tabular-nums`。中は `flex`・`flex-wrap: wrap`・間隔 8px 16px・`justify-content: space-between` で、左に件数と範囲、右に `.mdmark-table-pager-nav`（`flex-wrap: nowrap`・間隔 8px・`margin-left: auto`） |
-    | 件数と範囲 | `--mdmark-color-muted`・`white-space: nowrap` |
-    | `{今} / {全}` | 最小の幅 4ch・中央揃え・`white-space: nowrap` |
-    | 前へ・次へ | 行追加のボタンと同じ外観（高さ・幅 32px 以上、左右の余白 12px、`--mdmark-color-border` の 1px の枠線、角丸 6px、面 `--mdmark-color-bg`、アイコン 16px と文字の間隔 4px、`white-space: nowrap`）。ポインターを乗せると面を `--mdmark-color-current-bg`。フォーカスは 2px の `--mdmark-color-link` の外側の枠線（`outline-offset: 2px`） |
-    | 押せない前へ・次へ | `aria-disabled="true"` で、枠線を破線・面を透明・文字を `--mdmark-color-muted`・`cursor: not-allowed`。フォーカスの枠線は薄めない |
-    | 表の幅が 30rem 未満（`@container (width < 30rem)`） | 前へ・次へは左右の余白を 4px にしてアイコンだけにし、`.mdmark-table-pager-label` を画面に出さない文字にする。ポインターを乗せるかフォーカスしたときだけ、ボタンの上に `.mdmark-table-pager-tip`（面 `--mdmark-color-text`・文字 `--mdmark-color-bg`・0.75rem・角丸 4px）を出す |
-
-    幅は描く先の要素（`<mdmark-table>`）の幅に従い、表が横にスクロールしてもページの操作は動かない。どの項目も文字を折り返さず、収まらない幅ではページの移動を件数と範囲の下の行に配置する。印刷ではページの操作を出さない
-  印刷の表の幅: |-
-    `mount` は、印刷の前のイベントで表ごとの必要な幅（`printWidth`）と折り返す列（`printBreak`）を決め、印刷の後に取り除く。`printWidth` の無い表は、印刷で全てのセルを任意の位置で折り返す（長い半角の単語を持つ表も紙の幅に収めるため）。
-
-    <!-- map: {"title": "印刷の表の表示"} -->
-
-    ```mermaid
-    flowchart TB
-      start(("表を印刷する"))
-      q1{"紙の幅が 40rem 以下か"}
-      r1(["行ごとの「列名: 値」を縦 1 列に並べる"])
-      q2{"printWidth があるか"}
-      r2(["表の組みのまま、全てのセルを折り返す"])
-      q3{"printWidth が、表を包む要素の幅を超えるか"}
-      r3(["行ごとの「列名: 値」を段に並べる"])
-      r4(["表の組みのまま、printBreak の列のみを折り返す"])
-      start --> q1
-      q1 -->|YES| r1
-      q1 -->|NO| q2
-      q2 -->|NO| r2
-      q2 -->|YES| q3
-      q3 -->|YES| r3
-      q3 -->|NO| r4
+    ```html
+    <code class="mdmark-code-wrap"><span class="mdmark-code-wrap-part">…</span><wbr><span class="mdmark-code-wrap-part">…</span></code>
     ```
+  列名と先頭のセルの文字の要素: |-
+    列名は `span.mdmark-th-label`、行へのリンクを持つセル（`mdmark-row-link-cell`。
+    `display: inline-flex`）の文字と装飾は `span.mdmark-label-text` の 1 つの項目にまとめる。
+    項目の間隔（`gap`）は、並べ替えの向きのアイコン・行へのリンクのマーカーと、文字の間のみに適用する。列の幅の計測・並べ替え・コピー・列名の取得は、包む前と同じ文字を使用する。
 
-    <!-- /map -->
+    並べ替えのボタン（`mdmark-sort`）は、列名の後ろに配置し、列名と向きのアイコンを合わせた範囲に重ねる。列名は `pointer-events: none` にし、下のボタンが押下を受ける。
+    中のコメントのマーカーは、`pointer-events: auto` と `z-index: 1` でボタンより手前に出す
+  チップとバッジ: |-
+    `span.mdmark-cell-chip` は `--mdmark-color-border` の 1px の枠線・角丸 999px・左右の余白 8px・文字の大きさ 12px・行の高さ 22px で、面はセルと同じ色にする。
+    セルの中で `display: flex`・`flex-wrap: wrap`・間隔 4px で並べ、セルの幅に収まらないチップは次の行へ折り返す。
+    チップの中の文字は折り返さず、列の幅の見積もりは最も長いチップ 1 つの幅を最小の幅にする。並べ替えは値を `, ` でつないだ文字で比べる。
+    モックは `docs/mock/components/mdmark-table/` の「複数の値を持つ列」
 
-    必要な幅は、表を印刷と同じ次の条件にして `width: min-content` で描いた幅（px。端数は切り上げる）にする。
-
-    - 印刷で出さない操作（ピン止め・絞り込み・列の幅のつまみ・行へのリンクのマーカー・表のメニュー）と、並べ替えの向きのアイコンと、列名と操作の間隔を除く
-    - `table-layout` を `auto` に戻し、`autoWidths`・`widths`・列の最小の幅・`wide` の指定を適用しない
-    - セルの余白を、印刷と同じ上下 0.35em・左右 0.5em にする
-    - `printBreak` の列は幅を 10em にし、ほかの列は折り返さない
-    - 印刷の媒体で測る場合も、印刷の表の折り返しと「列名: 値」の並びを適用せず、画面の媒体で測る場合と同じ幅にする
-    - 列と 1 対 1 でない行（行の詳細・一致する行が無いときの通知）は除く。折り返さない指定が詳細の本文に及ぶと、列の少ない表まで収まらない判定になるため
-
-    `printBreak` に入れる列は、`long` の列と、本文のどれかのセルが、空白で区切った 32 文字より長い半角の英数字・記号の連なり（行内のコードの中を含む）か `http` で始まるリンクを持つ列。1 対 1 でない行のセルは判定に使用しない。
-
-    | 表示 | 箇所 | 外観 |
-    | --- | --- | --- |
-    | 表の組み | 表 | 表を包む要素の幅いっぱい（`width: 100%`）。残りの幅は `table-layout: auto` の配分に従う |
-    | 表の組み | `printBreak` の列 | 最小の幅 10em。`overflow-wrap: anywhere` で、行内のコードとリンクの後ろの URL も任意の位置で折り返す |
-    | 表の組み | ほかの列 | `white-space: nowrap` |
-    | 段の並び | 表と見出し行 | `table`・`tbody`・`tfoot` をブロックにし、`thead` を出さない。表の中の行の間で改ページできる（`break-inside: auto`） |
-    | 段の並び | 行 | `display: grid`・`repeat(auto-fill, minmax(10em, 1fr))`・間隔 0.4em 1em・余白 0.6em 0.75em、下に `--mdmark-color-border` の 1px の線。行の途中で改ページしない |
-    | 段の並び | 画面で隠している行（絞り込みで一致しない行・ほかのページの行・出していない通知と集計の行） | 出さない。`grid`・`flex` の指定が `hidden` 属性の既定の `display: none` より優先されるため、隠している行を指定の対象から除く |
-    | 段の並び | セル（行見出しの `th` を含む） | 上下の余白 0.15em、枠線なし、左寄せ。中身は任意の位置で折り返す |
-    | 段の並び | 列名 | 値の上に `data-label` を `--mdmark-color-muted`・0.85em・太さ 600 で出す |
-    | 段の並び | `long` の列・列と 1 対 1 でない行のセル | 行の幅いっぱいの 1 段 |
-    | 段の並び | 結合で隠したセル | 値と列名を出す。隠した列（`hiddenColumns`・`narrowHidden`）のセルは出さない |
-    | 段の並び | 集計の行 | `flex` で折り返し、計算の名前と値のある列のみを間隔 1.5em で並べる。計算の名前のセルに列名を出さない |
-    | 段の並び | 本文の行が無い表 | `thead` の最下段の見出しのみを、間隔 0.25em 1em・余白 0.6em 0.75em で折り返して並べる。面の色と枠線を付けない |
-    | 縦 1 列の並び | 行見出し・結合で隠したセル | 段の並びと同じく列名と値を出す。ほかは今の外観のまま |
-
-    `printWidth` の表は、`table` に `data-print-width="{printWidth}"`、`printBreak` の列の `th`・`td` に class `is-print-break`、`long` の列の `th`・`td` に class `is-print-long`、結合で隠したセルに class `is-print-merged` を持ち、表を包む要素に class `is-print-container` と `--mdmark-print-width: {printWidth}px` を持つ。
-    段の並びは、表を包む要素をコンテナ（`mdmark-print-table`）にし、`@media print and (min-width: 40.01rem)` の `@container mdmark-print-table (width < {printWidth}px)` の規則で適用する。条件に CSS 変数を使用できないため、`printWidth` の値ごとに規則を作る。
-
-    - 規則は `CSSStyleSheet` に入れ、表の属するルート（document か shadow root）の `adoptedStyleSheets` に加え、印刷の後に取り除く。`<style>` 要素は、ページの CSP が拒否する場合があるため使用しない
-    - 規則は `@layer mdmark` の中に入れ、利用側がレイヤーの外に記載した印刷の CSS を優先させる
-    - `container-type: inline-size` は、印刷の媒体で `printWidth` を持つ表を包む要素のみに指定する。中身の幅が親へ伝わらず、中身で幅が決まる親（flex の項目など）の中で幅が 0 になるため、同じ要素に `contain-intrinsic-inline-size: {printWidth}px` と `min-inline-size: 0` を指定する
-
-    コンテナクエリ・`contain-intrinsic-inline-size`・`adoptedStyleSheets` のどれかに対応しないブラウザ（非機能要件の動作環境に含まれる Chrome 99〜104・Firefox 98〜109・Safari 16.4〜16.6）では、`printWidth` を付けず、全てのセルを折り返す表の組みにする。
-
-    モックは `docs/mock/pages/document/1016/c-grid/` と `docs/mock/refs/1016/assets/print-table.css`。
-  本文の横の結合: |-
+    型のバッジは、`data-type` の `bool` を `green`、`string` を `yellow`、`array` を `purple`、`object` を `blue` の色のプリセットで描き、ほかの型には色を付けない。
+    面を不透明にするため、選択中の行の上でもコントラストは変わらない。系列の色（`--mdmark-color-series-*`）は使用しない。
+  セルの結合とチェックボックス: |-
     `<<` で横に結合した本文のセルは、`render` が `body` の HTML に入れる。結合元のセルが `colspan`、続くセルが `data-merge="left"`・`hidden` と結合元と同じ値を持つ。
     `mount` は、`hiddenColumns` か `order` が変わるたびに、横に結合する範囲を表示している列の並びで結合し直す。決まりはインターフェース定義『文書を描く』の制約「横に結合したセルと列の表示・並び」に従う。
     引数の `rows` は横の結合を表さないため、状態は持たない
-  型のバッジの色: |-
-    `data-type` ごとに、色のプリセットの文字の色（`--mdmark-color-accent-{色}-text`）と不透明な面の色（`--mdmark-color-accent-{色}-bg`）を組で使用する。
 
-    | `data-type` | 色の名前 |
-    | --- | --- |
-    | `bool` | `green` |
-    | `string` | `yellow` |
-    | `array` | `purple` |
-    | `object` | `blue` |
-
-    ほかの型のバッジは、今のまま色を付けない。
-    面が不透明のため、選択中の行などの下に重なる色で、文字と面のコントラストは変わらない。
-    グラフの系列の色（`--mdmark-color-series-*`）は使用しない
-  表のメニューのボタンの場所: |-
-    表のメニューのボタンを持つ表は、`menuSpace` で次の 2 つの配置に分かれる。
-
-    | 項目 | `false`（はみ出さない表） | `true`（はみ出す表） |
-    | --- | --- | --- |
-    | スクロールする要素の幅 | 表を囲む要素と同じ | 表を囲む要素から 32px を引いた幅 |
-    | ボタンの配置場所 | 最も右の見えている列の見出しに重ね、列の幅のつまみの左 | スクロールする要素の右の 32px の場所 |
-    | ボタンの大きさ | 24px 四方 | 幅 32px、高さは見出し行と同じ |
-    | ボタンの外観 | 枠線と面を持たない | 見出し行と同じ面の色と枠線を持ち、右上の角のみを丸める。見出し行との境に枠線を重ねない |
-    | 最も右の見えている列の見出しの右の余白 | つまみとボタンの幅 | つまみの幅のみ |
-
-    - 場所は、本文の行の右では空のままにし、面も枠線も描かない
-    - 隠した列の数のバッジは、場所の中に収める
-    - ボタンは見出し行と一緒に留め、留める動きは `false` の場合と同じにする
-    - 元の CSV を出している間（`rawShown`）と印刷の媒体では、場所を取らない
-    - 外観はモック `docs/mock/components/table-menu-overflow/` の案 A
-
-    `mount` は、次の順に決める。
-
-    1. 表を囲む要素の幅（`collapse` の表では、折りたたみの左右の枠線と余白を除いた幅）を「表の見える幅」とし、見出しにボタンの余白を付けた幅で、補足「列の幅」の 2 つの図を適用する
-    2. 表がはみ出さなければ `menuSpace` を `false` にし、1 の幅で描く
-    3. はみ出せば `menuSpace` を `true` にし、32px を引いた幅を「表の見える幅」とし、ボタンの余白を除いた見出しの幅で、2 つの図をもう一度適用する。上限（※6）もこの幅で決め直す
-    4. 3 で表が収まっても `menuSpace` は `true` のままにする。`overflow` は 3 の結果で決めるため、収まる表ではピン止めのボタンを出さない
-
-    `widths` を指定した列がある場合、列の幅は指定が無いものとして上の順で決め、`menuSpace` は指定した幅で描いた表がはみ出すかで決める。
-    つまみのドラッグ中は `menuSpace` を変えず、離した後に決める。
-    描画と表を囲む要素の幅の変更を除く契機で `menuSpace` が `false` になった場合は、最も右の見えている列が見出しの中身とボタンの余白より狭ければ、その列のみを収まる幅まで広げる。
-  チェックボックスのカーソル: 絞り込みの候補と集計の計算には、`disabled` になる状態が無いため、押せない場合のカーソルは指定しない
-  列名と先頭のセルの文字の要素: '列名は `span.mdmark-th-label`、行へのリンクを持つセル（`mdmark-row-link-cell`。`display: inline-flex`）の文字と装飾は `span.mdmark-label-text` の 1 つの項目にまとめる。項目の間隔（`gap`）は、並べ替えの向きのアイコン・行へのリンクのマーカーと、文字の間のみに適用する。列の幅の計測・並べ替え・コピー・列名の取得は、包む前と同じ文字を使用する。
-
-
-    並べ替えのボタン（`mdmark-sort`）は、列名の後ろに配置し、列名と向きのアイコンを合わせた範囲に重ねる。列名は `pointer-events: none` にし、下のボタンが押下を受ける。中のコメントのマーカーは、`pointer-events: auto` と `z-index: 1` でボタンより手前に出す'
+    絞り込みの候補と集計の計算には、`disabled` になる状態が無いため、押せない場合のカーソルは指定しない
 tags:
   - name: topic:テーブル
     main: true

@@ -8,7 +8,8 @@ scenarios:
         description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、設定を指定して文書を描く HTML
         notes: 画面と描く先の要素の幅は 1280px
       - name: cards の範囲を持つ Markdown
-        description: '`<!-- cards -->` 〜 `<!-- /cards -->` で、4 つの項目のリストを囲んだ文書。1 つ目は `` `icon:book` [使用方法](使い方/README.md) `` の次の行に説明 `導入と使用方法の手順`、2 つ目は `[リファレンス](リファレンス/README.md) 名前から参照する一覧`、3 つ目は `https://example.com/docs` だけ、4 つ目は `` `icon:rocket` [始める](はじめに/README.md) ``'
+        description: 'アイコンと説明の組み合わせが異なる 4 項目を、`cards` で囲んだ文書'
+        notes: アイコンと次の行の説明・同じ行の説明・URL のみ・アイコンのみ
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える。`example.com` への要求を数える
     flow: |-
@@ -73,7 +74,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: リンクを持たない項目を囲んだ Markdown
-        description: cards の範囲のリストに、`` `icon:clock` 準備中 `` の次の行に説明 `次のバージョンで追加する` を記載した項目と、リンクを持つ項目を 1 つずつ持つ文書
+        description: アイコンと説明を持つリンクの無い項目と、リンクを持つ項目を `cards` で囲んだ文書
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-

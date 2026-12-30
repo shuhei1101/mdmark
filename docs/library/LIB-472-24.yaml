@@ -41,7 +41,10 @@ used_in:
 verification:
   state: 済
   date: '2026-11-06'
-  detail: '`npx shadcn@4.23.0 info`（vscode/）が `components.json` を読み込み、style `new-york`・Tailwind v4・CSS `src/webview/shared/styles/panel.css`・別名 `@` を返却した（tsconfig の `paths` に `@/*` が無いと別名は `-` になる）'
+  detail: |-
+    `npx shadcn@4.23.0 info`（vscode/）が `components.json` を読み込み、
+    style `new-york`・Tailwind v4・CSS `src/webview/shared/styles/panel.css`・
+    別名 `@` を返却した（tsconfig の `paths` に `@/*` が無いと別名は `-` になる）
 license: MIT（商用利用可）
 official_url: https://ui.shadcn.com/
 docs_url: https://ui.shadcn.com/docs/cli

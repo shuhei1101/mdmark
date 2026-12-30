@@ -207,7 +207,8 @@ scenarios:
       - name: 図を描くページ
         description: 正常シナリオと同じ
       - name: 座標で記載した図を持つ Markdown
-        description: '`<!-- flow -->`・`<!-- sequence -->`・`<!-- er -->` の範囲 1 つずつに、廃止の前のバージョンで描けた部品の定義を記載し、その間と後に段落とグラフの定義 1 つを持つ文書'
+        description: '廃止した `flow`・`sequence`・`er` の範囲の間と後に、段落とグラフを持つ文書'
+        notes: 範囲は、以前のバージョンで描けた定義を持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-

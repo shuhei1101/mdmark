@@ -22,12 +22,10 @@ states:
       - name: columns
         value: '["<p>1 列目</p>","<p>2 列目</p>","<p>3 列目</p>"]'
   - name: Narrow
-    description: 描く先の要素の幅が 390px。縦に並べる
+    description: 描く先の要素の幅が 390px。縦に並べる。ストーリーは幅 390px の枠に描く
     args:
       - name: columns
         value: '["<p>左の列の段落</p>","<p>右の列の段落</p>"]'
-    notes:
-      定義: ストーリーは幅 390px の枠に描く
 css_properties:
   - name: --mdmark-space
     syntax: <length>
@@ -41,7 +39,12 @@ refs:
     type: references
     when: インターフェース定義『文書をHTML文字列にする』の制約「段組み」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`<div class="mdmark-layout-columns" data-count="{列の数}"><div class="mdmark-layout-column">{中身}</div>…</div>`。縦に並べる幅はコンテナクエリで決める。モックは `docs/mock/components/columns/`'
+  HTML: |-
+    次の HTML。縦に並べる幅はコンテナクエリで決める。モックは `docs/mock/components/columns/`
+
+    ```html
+    <div class="mdmark-layout-columns" data-count="{列の数}"><div class="mdmark-layout-column">{中身}</div>…</div>
+    ```
 tags:
   - name: topic:段組み
     main: true

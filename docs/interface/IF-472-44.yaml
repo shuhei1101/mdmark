@@ -5,10 +5,15 @@ aliases:
   - .github/workflows/test.yml
 entry:
   kind: trigger
-  value: '`.github/workflows/test.yml`（ジョブ `test` は手動の起動 `workflow_dispatch` だけで動く。ジョブ `cache` は develop への push（`branches: [develop]`・`paths`: `package-lock.json`・`vscode/package-lock.json`・`.github/workflows/test.yml`）・定期の起動（`schedule` の `cron: ''0 18 */3 * *''`）・手動の起動で、develop の ref のときだけ動く）'
+  value: |-
+    `.github/workflows/test.yml`（ジョブ `test` は手動の起動 `workflow_dispatch` だけで動く。
+    ジョブ `cache` は develop への push（`branches: [develop]`・`paths`: `package-lock.json`・`vscode/package-lock.json`・
+    `.github/workflows/test.yml`）・定期の起動（`schedule` の `cron: '0 18 */3 * *'`）・手動の起動で、develop の ref のときだけ動く）
 lead: 指定された層のテストの全件か、指定した結合テストを GitHub Actions のランナーで実行し、ログを成果物に上げる。
 permissions: '`contents: read`'
-exclusivity: '同じブランチ・同じ層の実行は、先に起動した実行を止める（`concurrency` の `group: test-${{ github.ref }}-${{ inputs.layer }}`・`cancel-in-progress: true`）'
+exclusivity: |-
+  同じブランチ・同じ層の実行は、先に起動した実行を止める（`concurrency` の `group: test-${{ github.ref }}-${{ inputs.layer }}`・
+  `cancel-in-progress: true`）
 side_effects: 成果物 `test-log`（実行したテストの出力 `test.log`）を上げる
 request:
   - name: layer
@@ -16,57 +21,107 @@ request:
     required: true
     location: argument
     description: 回す層（`unit` は単体テスト（フロント）、`integration` は結合テスト（フロント））
-    notes: '`on.workflow_dispatch.inputs.layer` の `type: choice`'
+    constraints: '`on.workflow_dispatch.inputs.layer` の `type: choice`'
   - name: paths
     type: 文字列
     required: false
     location: argument
     default: なし（層の全件を回す）
-    description: '`integration` で回す結合テストのファイルかフォルダを空白で区切った並び。`vscode/` で始まる要素は VS Code 拡張機能の結合テストを回す指定で、それ以外の要素を Vitest の結合テストに渡す'
-    notes: '`on.workflow_dispatch.inputs.paths` の `type: string`。`vscode/` で始まる要素が無ければ VS Code 拡張機能の結合テストを回さず、`vscode/` で始まる要素だけなら Vitest の結合テストを回さない。VS Code 拡張機能の結合テストはファイルで絞らず全件を回す。`unit` では使用しない'
+    description: '`integration` で回す結合テストのファイルかフォルダを空白で区切った並び'
+    constraints: |-
+      - `vscode/` で始まる要素は VS Code 拡張機能の結合テストを回す指定で、それ以外の要素を Vitest の結合テストに渡す
+      - `on.workflow_dispatch.inputs.paths` の `type: string`。
+        `vscode/` で始まる要素が無ければ VS Code 拡張機能の結合テストを回さず、`vscode/` で始まる要素だけなら Vitest の結合テストを回さない。
+        VS Code 拡張機能の結合テストはファイルで絞らず全件を回す。`unit` では使用しない
     example: tests/integration/lib/mount.browser.test.ts vscode/tests/integration
 constraints:
   - item: ランナー
     constraint: '`ubuntu-latest`'
   - item: Node
-    constraint: 24（`actions/setup-node`）
-    notes: '`package.json` の `engines`'
+    constraint: 24（`actions/setup-node`）。`package.json` の `engines`
   - item: 層ごとのコマンド
-    constraint: "`unit`: `npm run test:unit` / `integration`: `paths` が無ければ `npm run test:integration` の後に `xvfb-run -a npm --prefix vscode run test:integration`、あれば `vscode/` で始まらない要素を `npx vitest run --project 'integration*' {要素}` に渡し（無ければこの step を回さない）、`vscode/` で始まる要素があれば `xvfb-run -a npm --prefix vscode run test:integration` を回す"
-    notes: テスト実行方法の層の `run_all`・`run_one` と同じコマンド
+    constraint: |-
+      - `unit`: `npm run test:unit` / `integration`: `paths` が無ければ `npm run test:integration` の後に
+        `xvfb-run -a npm --prefix vscode run test:integration`、
+        あれば `vscode/` で始まらない要素を `npx vitest run --project 'integration*' {要素}` に渡し（無ければこの step を回さない）、
+        `vscode/` で始まる要素があれば `xvfb-run -a npm --prefix vscode run test:integration` を回す
+      - テスト実行方法の層の `run_all`・`run_one` と同じコマンド
   - item: 結合テストの道具
-    constraint: '`integration` のときだけ、apt で `tmux`・`xvfb` を入れ、`loginctl enable-linger` で systemd のユーザーのマネージャーを起動して、`XDG_RUNTIME_DIR` を後の step の環境変数に指定する'
-    notes: '`tmux`・`systemctl --user` が無いと、Claude Code プラグインの結合テストが skip になる。bus のソケットを 1 秒ごとに確認し、10 秒でできなければ失敗で終える（ランナーの実測は待たずにソケットがあり、1 秒の刻みで 1 回未満。その 10 倍）'
+    constraint: |-
+      - `integration` のときだけ、apt で `tmux`・`xvfb` を入れ、`loginctl enable-linger` で systemd のユーザーのマネージャーを起動して、
+        `XDG_RUNTIME_DIR` を後の step の環境変数に指定する
+      - `tmux`・`systemctl --user` が無いと、Claude Code プラグインの結合テストが skip になる。
+        bus のソケットを 1 秒ごとに確認し、10 秒でできなければ失敗で終える（ランナーの実測は待たずにソケットがあり、1 秒の刻みで 1 回未満。その 10 倍）
   - item: 同時に実行するファイルの数
-    constraint: Vitest の設定のまま（CPU 数の半分）
-    notes: ランナーの 4 コアで 2
+    constraint: Vitest の設定のまま（CPU 数の半分）。ランナーの 4 コアで 2
   - item: タイムアウト（単体テスト）
-    constraint: 'step「単体テストを回す」の `timeout-minutes: 75`'
-    notes: 判定フローチャート『タイムアウトの決め方』の「実測の 10 倍」。実測は過去の作業 PR の単体テストのログの最長（443 秒）。GitHub Actions は無出力の時間で止める設定を持たない
+    constraint: |-
+      - step「単体テストを回す」の `timeout-minutes: 75`
+      - 判定フローチャート『タイムアウトの決め方』の「実測の 10 倍」。実測は過去の作業 PR の単体テストのログの最長（443 秒）。GitHub Actions は無出力の時間で止める設定を持たない
   - item: タイムアウト（結合テスト）
-    constraint: 'step「結合テストを回す」の `timeout-minutes: 240`、step「VS Code 拡張機能の結合テストを回す」の `timeout-minutes: 50`'
-    notes: 実測は過去の作業 PR のログの最長（Vitest 1,816 秒・VS Code 拡張機能 5 分）。VS Code 拡張機能は実測の 10 倍。Vitest の実測の 10 倍（約 303 分）は、VS Code 拡張機能の 50 分とその他の step を加えると、延長できない 1 ジョブの上限（360 分）に収まらないため、残り時間に収まる値（実測の約 8 倍）にする。その他の step に 70 分が残る
+    constraint: |-
+      - step「結合テストを回す」の `timeout-minutes: 240`、step「VS Code 拡張機能の結合テストを回す」の `timeout-minutes: 50`
+      - 実測は過去の作業 PR のログの最長（Vitest 1,816 秒・VS Code 拡張機能 5 分）。VS Code 拡張機能は実測の 10 倍。
+        Vitest の実測の 10 倍（約 303 分）は、VS Code 拡張機能の 50 分とその他の step を加えると、延長できない 1 ジョブの上限（360 分）に収まらないため、残り時間に収まる値（実測の約 8 倍）にする。
+        その他の step に 70 分が残る
   - item: タイムアウト（その他の step）
-    constraint: 'ジョブの `timeout-minutes: 360`（1 ジョブの上限を明示する）。依存のキャッシュを作るジョブは `timeout-minutes: 60`'
-    notes: 実測の無いインストールの step は、外側のジョブの上限で打ち切る。キャッシュを作るジョブは、取得と導入の step の数 6 に、長い処理の下限値 10 分を乗じた値
+    constraint: |-
+      - ジョブの `timeout-minutes: 360`（1 ジョブの上限を明示する）。依存のキャッシュを作るジョブは `timeout-minutes: 60`
+      - 実測の無いインストールの step は、外側のジョブの上限で打ち切る。キャッシュを作るジョブは、取得と導入の step の数 6 に、長い処理の下限値 10 分を乗じた値
   - item: 依存
-    constraint: 両方の層で、step「依存とブラウザを復元する」が制約「依存とブラウザのキャッシュ」のキーで復元し、復元できなかったときだけ step「依存をインストールする」が `npm ci` と `npm --prefix vscode ci` を実行する
-    notes: 単体テストの `tests/unit/vscode/` は `vscode/src/` を読み込み、VS Code 拡張機能の結合テストは `vscode/` の依存でビルドする
+    constraint: |-
+      - 両方の層で、step「依存とブラウザを復元する」が制約「依存とブラウザのキャッシュ」のキーで復元し、
+        復元できなかったときだけ step「依存をインストールする」が `npm ci` と `npm --prefix vscode ci` を実行する
+      - 単体テストの `tests/unit/vscode/` は `vscode/src/` を読み込み、VS Code 拡張機能の結合テストは `vscode/` の依存でビルドする
   - item: 入力の受け取り方
-    constraint: '`inputs.paths` は step の `env` で環境変数にしてから `run` のスクリプトで参照し、`${{ inputs.paths }}` を `run` に直接記載しない'
-    notes: GitHub の Security hardening のスクリプトの差し込みを防ぐ
+    constraint: |-
+      - `inputs.paths` は step の `env` で環境変数にしてから `run` のスクリプトで参照し、`${{ inputs.paths }}` を `run` に直接記載しない
+      - GitHub の Security hardening のスクリプトの差し込みを防ぐ
   - item: 環境変数
-    constraint: step「結合テストを回す」は `XDG_CONFIG_HOME` を空にする
-    notes: ランナーは `XDG_CONFIG_HOME` を設定する。結合テストの端末は `HOME` だけを差し替えるため、残ると unit のファイルのパスがランナーの `~/.config` を指し、手元（未設定）と結果が変わる
+    constraint: |-
+      - step「結合テストを回す」は `XDG_CONFIG_HOME` を空にする
+      - ランナーは `XDG_CONFIG_HOME` を設定する。結合テストの端末は `HOME` だけを差し替えるため、残ると unit のファイルのパスがランナーの `~/.config` を指し、手元（未設定）と結果が変わる
   - item: 依存とブラウザのキャッシュ
-    constraint: "`actions/cache` で `node_modules`・`vscode/node_modules`・`~/.cache/ms-playwright` を 1 つのキャッシュに保存・復元する。キーは `test-deps-chromium-webkit-${{ runner.os }}-${{ hashFiles('package-lock.json', 'vscode/package-lock.json') }}` で、`restore-keys` を指定しない。復元できたとき（`cache-hit` が `true`）は、step「依存をインストールする」と「ブラウザをインストールする」を飛ばし、step「ブラウザの OS のライブラリを入れる」が `npx playwright install-deps chromium webkit` を実行する。復元できなかったときは step「ブラウザをインストールする」が `npx playwright install --with-deps chromium webkit` を実行する。結合テストの道具（apt の `tmux`・`xvfb`）はキャッシュしない"
-    notes: 規約『Git フックと CI で動かすもの』の「依存とブラウザのキャッシュ」。OS のライブラリと apt のパッケージはランナーのシステムのフォルダに入り、規約の対象（依存とブラウザ）に含まれない。作業ブランチの実行は develop のキャッシュを復元する。キーに入れるブラウザの名前は、`playwright install` に指定する並びと一致させる（lockfile が同じままブラウザを増やしても、増やす前のキャッシュを復元して導入を飛ばさないため）。キーは `.github/workflows/test.yml` に記載するため、このファイルを変えた develop への push でもジョブ `cache` を起動し、変えたキーのキャッシュを作る
+    constraint: |-
+      - `actions/cache` で `node_modules`・`vscode/node_modules`・`~/.cache/ms-playwright` を 1 つのキャッシュに保存・復元する。
+        キーは次の値で、`restore-keys` を指定しない。
+        復元できたとき（`cache-hit` が `true`）は、step「依存をインストールする」と「ブラウザをインストールする」を飛ばし、
+        step「ブラウザの OS のライブラリを入れる」が `npx playwright install-deps chromium webkit` を実行する。
+        復元できなかったときは step「ブラウザをインストールする」が `npx playwright install --with-deps chromium webkit` を実行する。
+        結合テストの道具（apt の `tmux`・`xvfb`）はキャッシュしない
+
+        ```text
+        test-deps-chromium-webkit-${{ runner.os }}-${{ hashFiles('package-lock.json', 'vscode/package-lock.json') }}
+        ```
+
+      - 規約『Git フックと CI で動かすもの』の「依存とブラウザのキャッシュ」。OS のライブラリと apt のパッケージはランナーのシステムのフォルダに入り、規約の対象（依存とブラウザ）に含まれない。
+        作業ブランチの実行は develop のキャッシュを復元する。
+        キーに入れるブラウザの名前は、`playwright install` に指定する並びと一致させる（lockfile が同じままブラウザを増やしても、増やす前のキャッシュを復元して導入を飛ばさないため）。
+        キーは `.github/workflows/test.yml` に記載するため、このファイルを変えた develop への push でもジョブ `cache` を起動し、変えたキーのキャッシュを作る
   - item: develop のキャッシュ
-    constraint: ジョブ `cache` は、ジョブ `test` と同じパス・キーで復元し、復元できなかったときだけ `npm ci`・`npm --prefix vscode ci`・`npx playwright install --with-deps chromium webkit` を実行して保存する。テストは回さない。ジョブ `test` は `workflow_dispatch` のときだけ、ジョブ `cache` は develop の ref のときだけ動かす（develop の `workflow_dispatch` では両方が動く）
-    notes: 定期の起動の周期は「7 日アクセスの無いキャッシュを GitHub が削除する」上限から導いた。規約『資源の値の決め方』の周期の導き方と安全率 20% で 7 日 × 0.8 = 5.6 日を上限にし、定期の起動の失敗を 1 回許すためその半分以下の 3 日にした
+    constraint: |-
+      - ジョブ `cache` は、ジョブ `test` と同じパス・キーで復元し、
+        復元できなかったときだけ `npm ci`・`npm --prefix vscode ci`・`npx playwright install --with-deps chromium webkit` を実行して保存する。
+        テストは回さない。
+        ジョブ `test` は `workflow_dispatch` のときだけ、ジョブ `cache` は develop の ref のときだけ動かす（develop の `workflow_dispatch` では両方が動く）
+      - 定期の起動の周期は「7 日アクセスの無いキャッシュを GitHub が削除する」上限から導いた。
+        規約『資源の値の決め方』の周期の導き方と安全率 20% で 7 日 × 0.8 = 5.6 日を上限にし、定期の起動の失敗を 1 回許すためその半分以下の 3 日にした
   - item: Ubuntu の apt のリポジトリ
-    constraint: 'step「Ubuntu の apt のリポジトリを有効にする」は、`apt-cache policy` の出力に `ubuntu.com` を含む行が無いときだけ、`/etc/apt/sources.list.d/ubuntu.sources` に deb822 の形式で `archive.ubuntu.com` の `{codename}`・`{codename}-updates`・`{codename}-backports` と `security.ubuntu.com` の `{codename}-security`（どれも `main`・`restricted`・`universe`・`multiverse`、`Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg`）を記載して `apt-get update` を実行する。`{codename}` は `/etc/os-release` の `VERSION_CODENAME`。ジョブ `test` は step「依存とブラウザを復元する」の前、ジョブ `cache` は step「依存とブラウザを入れる」の前に回す'
-    notes: ランナーのイメージ 20261207 の Ubuntu 26.04 は apt の参照先が `packages.microsoft.com` だけで、`playwright install-deps` が入れるフォントのパッケージが見つからない。`ubuntu-latest` のまま、イメージによらず同じ参照先から入れる
+    constraint: |-
+      - step「Ubuntu の apt のリポジトリを有効にする」は、`apt-cache policy` の出力に `ubuntu.com` を含む行が無いときだけ、
+        `/etc/apt/sources.list.d/ubuntu.sources` に deb822 の形式で `archive.ubuntu.com` の `{codename}`・`{codename}-updates`・
+        `{codename}-backports` と `security.ubuntu.com` の `{codename}-security`（どれも `main`・`restricted`・`universe`・
+        `multiverse`、`Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg`）を記載して `apt-get update` を実行する。
+        `{codename}` は `/etc/os-release` の `VERSION_CODENAME`。
+        ジョブ `test` は step「依存とブラウザを復元する」の前、ジョブ `cache` は step「依存とブラウザを入れる」の前に回す
+      - ランナーのイメージ 20261207 の Ubuntu 26.04 は apt の参照先が `packages.microsoft.com` だけで、
+        `playwright install-deps` が入れるフォントのパッケージが見つからない。`ubuntu-latest` のまま、イメージによらず同じ参照先から入れる
+  - item: 確認の方法
+    constraint: フローは、テストのファイルを持たず、規約『Git フックと CI で動かすもの』の手順で作業ブランチのランナーを動かして確認する。
+  - item: 止めた実行の結論
+    constraint: |-
+      - 排他（`cancel-in-progress: true`）で止めた実行の結論は `cancelled` になる
+      - テスト実行方法の `run_runner` は、実行の結論（`conclusion`）が `success` の場合のみ成功とし、`cancelled` も失敗として終える
 overall_flow: |-
   <!-- map -->
 
@@ -204,7 +259,7 @@ flows:
         description: なし（本物の GitHub Actions で回す）
       - name: ブランチ
         description: 全件が pass するブランチ
-        notes: '`layer: integration`・`paths: tests/integration/ClaudeCodeプラグイン/ vscode/tests/integration`'
+        notes: '`layer` は `integration`。`paths` はプラグインと VS Code 拡張機能の結合テスト'
     flow: |-
       <!-- map -->
 
@@ -300,7 +355,7 @@ flows:
       - step「依存とブラウザを復元する」の出力 `cache-hit` が `true` で、step「依存をインストールする」と「ブラウザをインストールする」の結論が `skipped`
       - キャッシュを使用しない前の実行より、テストを回す前までの step の所要時間の合計が短い
   - name: 正常系（develop でキャッシュを作る）
-    summary: develop で lockfile が変わると、ジョブ `cache` が依存とブラウザを入れてその lockfile のキーのキャッシュを保存し、テストを回さずに成功で終わる
+    summary: lockfile が変わると、ジョブ `cache` がキャッシュを保存し、テストを実行せずに成功する
     setup:
       - name: Mock
         description: なし（本物の GitHub Actions で回す）
@@ -321,7 +376,7 @@ flows:
       - 実行の結論が `success` で、ジョブ `test` が動いていない
       - '`gh cache list --ref refs/heads/develop` に、その lockfile のハッシュの `test-deps-chromium-webkit-Linux-` で始まるキーがある'
   - name: 正常系（Ubuntu のアーカイブを参照しないイメージ）
-    summary: apt の参照先に Ubuntu のアーカイブが無いイメージのランナーでも、Ubuntu のアーカイブを追加してからブラウザの OS のライブラリと結合テストの道具を入れ、成功で終わる
+    summary: apt の参照先に Ubuntu のアーカイブが無いランナーでも、追加してからライブラリを入れる
     setup:
       - name: Mock
         description: なし（本物の GitHub Actions で回す）
@@ -350,9 +405,6 @@ flows:
       - step「Ubuntu の apt のリポジトリを有効にする」のログに `archive.ubuntu.com` の `Get` か `Hit` の行がある
       - step「ブラウザの OS のライブラリを入れる」のログに `Unable to locate package` と `has no installation candidate` の行が無い
       - Ubuntu のアーカイブを参照するイメージのランナーでは、step「Ubuntu の apt のリポジトリを有効にする」が参照先を追加せずに成功する
-notes:
-  確認の方法: フローは、テストのファイルを持たず、規約『Git フックと CI で動かすもの』の手順で作業ブランチのランナーを動かして確認する。
-  止めた実行の結論: '排他（`cancel-in-progress: true`）で止めた実行の結論は `cancelled` になる。テスト実行方法の `run_runner` は、実行の結論（`conclusion`）が `success` の場合のみ成功とし、`cancelled` も失敗として終える。'
 refs:
   - to: TP-472-1
     item: layers[単体テスト（フロント）]

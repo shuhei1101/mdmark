@@ -57,7 +57,8 @@ scenarios:
   - name: 正常シナリオ（同期を切る）
     setup:
       - name: 長い文書のプレビュー
-        description: 正常シナリオと同じ。`mdmark.preview.scrollPreviewWithEditor` と `mdmark.preview.scrollEditorWithPreview` を `false` にする
+        description: 正常シナリオと同じ。スクロールを合わせる 2 つの設定を `false` にする
+        notes: '`mdmark.preview` の `scrollPreviewWithEditor` と `scrollEditorWithPreview`'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -82,7 +83,8 @@ scenarios:
   - name: 正常シナリオ（差分で描いたプレビュー）
     setup:
       - name: 長い文書の差分のプレビュー
-        description: 正常シナリオの長い文書をコミットし、作業ツリーで 3 番目のセクションの段落を 1 つ削除した差分ビューから、差分で描いたプレビューを開いた状態（単一ユースケース『差分ビューの変更をプレビューで確認する』）
+        description: 正常シナリオの長い文書の 3 番目の段落を削除し、差分ビューからプレビューを開いた状態
+        notes: ユースケース『差分ビューの変更をプレビューで確認する』の手順で開く
       - name: Mock
         description: 単一ユースケース『差分ビューの変更をプレビューで確認する』の正常シナリオと同じ
     flow: |-
@@ -114,7 +116,8 @@ scenarios:
   - name: 正常シナリオ（折りたたんだセクションの中を編集する）
     setup:
       - name: 閉じたセクションを持つ長い文書のプレビュー
-        description: '正常シナリオの長い文書の 8 番目のセクションの見出しの直後に `<!-- section: {"open": false} -->` を配置し、そのセクションに 3 つの段落を持たせた Markdown のプレビューを開いた状態（単一ユースケース『セクションと行の詳細を開閉する』）'
+        description: '正常シナリオの長い文書の 8 番目のセクションを閉じ、プレビューを開いた状態'
+        notes: セクションは段落を 3 つ持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-

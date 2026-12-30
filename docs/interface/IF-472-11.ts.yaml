@@ -9,7 +9,8 @@ flows:
     summary: 空の端末で、端末の設定が無いこと・既定のセッション名・待ち受けていないことを返却する
     setup:
       - name: 一時の端末
-        description: '`MDMARK_CONFIG`・`MDMARK_STATE_DIR`・`CLAUDE_CONFIG_DIR`・`TMUX_TMPDIR` を、それぞれ空の一時フォルダの下にし、`TMUX`・`TMUX_PANE` を除外する'
+        description: '設定・状態・Claude Code・tmux のフォルダを、空の一時フォルダに向けた環境'
+        notes: '`MDMARK_CONFIG` など 4 つの環境変数を指定し、`TMUX`・`TMUX_PANE` を除外する'
       - name: 空いたポート
         description: '`MDMARK_PORT` に待ち受けるプロセスの無いポート'
       - name: Mock
@@ -31,17 +32,22 @@ flows:
       - 終了コードが 0
       - '`settings.path` が `MDMARK_CONFIG`、`settings.exists` が `false`、`settings.default_path` が `false`'
       - '`server.session` が `mdmark-mcp`、`server.listening` が `false`、`tmux.available` が `true`'
-      - '`launcher.setting` が `auto`、`server.unit` が `mdmark-mcp`、`server.unit_path` が `~/.config/systemd/user/mdmark-mcp.service`'
-      - '`systemd.available` が、`systemctl --user is-system-running` の標準出力が `running`・`degraded`・`starting` のどれかのときに `true`。`launcher.resolved` は `systemd.available` が `true` なら `systemd`、ほかは `tmux`'
+      - |-
+        `launcher.setting` が `auto`、`server.unit` が `mdmark-mcp`、
+        `server.unit_path` が `~/.config/systemd/user/mdmark-mcp.service`
+      - '`systemd.available` が、`systemctl --user is-system-running` の標準出力が `running`・`degraded`・`starting` のどれかのときに `true`'
+      - '`launcher.resolved` は `systemd.available` が `true` なら `systemd`、ほかは `tmux`'
       - '`state.log` が `MDMARK_STATE_DIR` の下の `serve.log`'
     test: test_normal
   - name: 正常系（セットアップ済み）
     summary: 端末の設定のバージョン・セッション名・待ち受けていることを返却する
     setup:
       - name: 一時の端末
-        description: '`MDMARK_CONFIG`・`MDMARK_STATE_DIR`・`CLAUDE_CONFIG_DIR`・`TMUX_TMPDIR` を、それぞれ空の一時フォルダの下にし、`TMUX`・`TMUX_PANE` を除外する'
+        description: '設定・状態・Claude Code・tmux のフォルダを、空の一時フォルダに向けた環境'
+        notes: '`MDMARK_CONFIG` など 4 つの環境変数を指定し、`TMUX`・`TMUX_PANE` を除外する'
       - name: セットアップ済みの端末
-        description: '`version` と `serve.tmuxSession: mdmark-test` を持つ端末の設定と、そのセッション名の tmux のセッションで待ち受けている常駐サーバー'
+        description: '端末の設定と、その設定のセッション名の tmux で待ち受ける常駐サーバー'
+        notes: '設定は `version` と `serve.tmuxSession: mdmark-test` を持つ'
       - name: Mock
         description: ビルドした `plugin/bin/setup.js` を子プロセスで実行する。差し替える依存は無い
     flow: |-
@@ -64,7 +70,8 @@ flows:
     summary: '`PATH` に `systemctl` が無いことと、`auto` が tmux になることを返却する'
     setup:
       - name: 一時の端末
-        description: '`MDMARK_CONFIG`・`MDMARK_STATE_DIR`・`CLAUDE_CONFIG_DIR`・`TMUX_TMPDIR` を、それぞれ空の一時フォルダの下にし、`TMUX`・`TMUX_PANE` を除外する'
+        description: '設定・状態・Claude Code・tmux のフォルダを、空の一時フォルダに向けた環境'
+        notes: '`MDMARK_CONFIG` など 4 つの環境変数を指定し、`TMUX`・`TMUX_PANE` を除外する'
       - name: systemctl の無い PATH
         description: '`PATH` から `systemctl` を削除する'
       - name: Mock
@@ -89,7 +96,8 @@ flows:
     summary: '`PATH` に tmux が無いことを返却する'
     setup:
       - name: 一時の端末
-        description: '`MDMARK_CONFIG`・`MDMARK_STATE_DIR`・`CLAUDE_CONFIG_DIR`・`TMUX_TMPDIR` を、それぞれ空の一時フォルダの下にし、`TMUX`・`TMUX_PANE` を除外する'
+        description: '設定・状態・Claude Code・tmux のフォルダを、空の一時フォルダに向けた環境'
+        notes: '`MDMARK_CONFIG` など 4 つの環境変数を指定し、`TMUX`・`TMUX_PANE` を除外する'
       - name: tmux の無い PATH
         description: '`PATH` から tmux を削除する'
       - name: Mock
@@ -114,7 +122,8 @@ flows:
     summary: 端末の設定が YAML として読み込めないとき、パスと行を出して終わる
     setup:
       - name: 一時の端末
-        description: '`MDMARK_CONFIG`・`MDMARK_STATE_DIR`・`CLAUDE_CONFIG_DIR`・`TMUX_TMPDIR` を、それぞれ空の一時フォルダの下にし、`TMUX`・`TMUX_PANE` を除外する'
+        description: '設定・状態・Claude Code・tmux のフォルダを、空の一時フォルダに向けた環境'
+        notes: '`MDMARK_CONFIG` など 4 つの環境変数を指定し、`TMUX`・`TMUX_PANE` を除外する'
       - name: 読み込めない端末の設定
         description: '`MDMARK_CONFIG` のパスに、3 行目が YAML として読み込めない端末の設定を配置する'
       - name: Mock
@@ -176,7 +185,8 @@ response:
     description: 端末の設定の `version`。ファイルか `version` が無ければ `null`
   - name: settings.target_version
     type: string
-    description: プラグインのビルドで埋めた mdmark のバージョン（ビルドのときの `version.ini` か `--version` の値）。移行の目標になる。埋めたバージョンが `+develop.` を含む develop のビルドは `develop`
+    description: プラグインのビルドで埋めた mdmark のバージョン（ビルドのときの `version.ini` か `--version` の値）。移行の目標になる
+    constraints: 埋めたバージョンが `+develop.` を含む develop のビルドは `develop`
   - name: server.port
     type: number
     description: 常駐サーバーのポート
@@ -194,13 +204,17 @@ response:
     description: '`PATH` に tmux がある'
   - name: systemd.available
     type: boolean
-    description: systemd --user が使用できる（`PATH` に `systemctl` があり、`systemctl --user is-system-running` の標準出力が `running`・`degraded`・`starting` のどれか）
+    description: systemd --user が使用できるか
+    constraints: |-
+      systemd --user が使用できる（`PATH` に `systemctl` があり、
+      `systemctl --user is-system-running` の標準出力が `running`・`degraded`・`starting` のどれか）
   - name: launcher.setting
     type: '"auto" | "systemd" | "tmux"'
     description: 端末の設定の `serve.launcher`、無ければ `auto`
   - name: launcher.resolved
     type: '"systemd" | "tmux"'
-    description: '`start-server` が使用する起動の方法。`auto` は `systemd.available` が `true` なら `systemd`、ほかは `tmux`'
+    description: '`start-server` が使用する起動の方法'
+    constraints: '`auto` は `systemd.available` が `true` なら `systemd`、ほかは `tmux`'
   - name: server.unit
     type: string
     description: unit の名前（端末の設定の `serve.systemdUnit`、無ければ `mdmark-mcp`）

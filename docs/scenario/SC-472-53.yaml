@@ -7,7 +7,8 @@ scenarios:
       - name: 文書のフォルダ
         description: '`mdmark.config.yaml` と索引の無いフォルダに、Markdown を 1 つ配置する'
       - name: Mock
-        description: スキルを読み込むモデルの代わりに、スキルの手順が呼ぶスクリプトを手順の順に実行し、利用者への確認には決めた回答を返却する。`features.callout` だけ `false` を、ほかは既定のままを回答し、書き込んでよいかには認める回答を返却する
+        description: スキルを読み込むモデルの代わりに、スキルの手順が呼ぶスクリプトを手順の順に実行し、利用者への確認には決めた回答を返却する
+        notes: '`features.callout` だけ `false` を、ほかは既定のままを回答し、書き込んでよいかには認める回答を返却する'
     flow: |-
       <!-- map -->
 

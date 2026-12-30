@@ -3,17 +3,20 @@ visibility: internal
 title: 記法のルールの参照を案内する
 entry:
   kind: trigger
-  value: Claude Code の PreToolUse（`matcher`：`Write|Edit`）・UserPromptSubmit・PreCompact のフック（`node ${CLAUDE_PLUGIN_ROOT}/scripts/guide-notice.js`）
+  value: |-
+    Claude Code の PreToolUse（`matcher`：`Write|Edit`）・UserPromptSubmit・
+    PreCompact のフック（`node ${CLAUDE_PLUGIN_ROOT}/scripts/guide-notice.js`）
 flows:
   - name: 正常系
     summary: '`.mark.md` への Write でセッションの 1 回目だけ案内し、記録してから返却する'
     setup:
       - name: Mock
-        description: Claude Code の代わりに、`hooks/hooks.json` の `Write|Edit` の PreToolUse のコマンドを `CLAUDE_PLUGIN_ROOT` を `plugin/` にして子プロセスで実行し、標準入力に呼び出しの JSON を指定する
+        description: '`hooks.json` の `Write|Edit` のコマンドを子プロセスで実行し、標準入力に JSON を指定する'
+        notes: '`CLAUDE_PLUGIN_ROOT` は `plugin/` にする'
       - name: 記録のフォルダ
         description: '`MDMARK_GUIDE_NOTICE_DIR` に指定した、まだ無い一時フォルダのパス'
       - name: 呼び出し
-        description: '`session_id` が `s1`、`tool_name` が `Write`、`tool_input.file_path` が `/w/docs/a.mark.md`'
+        description: 'セッション `s1` の `Write` で、`/w/docs/a.mark.md` を対象にする JSON'
     flow: |-
       <!-- map -->
 
@@ -45,7 +48,7 @@ flows:
       - name: 案内済みの記録
         description: 正常系を実行した後の記録のフォルダ
       - name: 呼び出し
-        description: '`session_id` が `s1`、`tool_name` が `Edit`、`tool_input.file_path` が `/w/docs/a.mark.md`'
+        description: 'セッション `s1` の `Edit` で、`/w/docs/a.mark.md` を対象にする JSON'
     flow: |-
       <!-- map -->
 
@@ -71,7 +74,7 @@ flows:
       - name: Mock
         description: 正常系と同じ
       - name: 呼び出し
-        description: '`session_id` が `s2`、`tool_name` が `Write`、`tool_input.file_path` が `/w/README.md`'
+        description: 'セッション `s2` の `Write` で、`/w/README.md` を対象にする JSON'
     flow: |-
       <!-- map -->
 
@@ -96,7 +99,7 @@ flows:
       - name: Mock
         description: Claude Code の代わりに、`hooks/hooks.json` の UserPromptSubmit のコマンドを正常系と同じく子プロセスで実行する
       - name: 呼び出し
-        description: '`session_id` が `s3`、`hook_event_name` が `UserPromptSubmit`、`prompt` が `設計メモを MDMark で書いて`'
+        description: 'セッション `s3` の `UserPromptSubmit` で、`設計メモを MDMark で書いて` を入力する JSON'
     flow: |-
       <!-- map -->
 
@@ -203,7 +206,7 @@ flows:
       - PreCompact の後の Write で、`hookSpecificOutput.additionalContext` が制約「案内の文」の文
       - 記録が無いセッションの PreCompact でも、標準出力が空で終了コードが 0
     test: test_normal_when_compacted
-lead: '`.mark.md` のファイルへの Write・Edit と、単語 mdmark を含む利用者の発言で、mdmark の記法のルールを MCP で参照して記載した後に `check` で点検するよう、1 つのセッションで 1 回だけ Claude Code へ案内する。会話を圧縮したセッションでは、圧縮の後にもう一度案内する。呼び出しと発言は止めない。'
+lead: '`.mark.md` の編集と、mdmark を含む発言のときに、記法の参照と点検を、セッションで 1 回案内する。圧縮の後は、もう一度案内する。呼び出しは止めない'
 idempotent: false
 side_effects: 案内したセッションの記録のファイルを、記録のフォルダに作る。PreCompact でそのセッションの記録のファイルを削除する
 callers:
@@ -254,16 +257,23 @@ exceptions:
   - name: なし（正常終了）
     condition: どの場合も終了コード 0
   - name: なし（記録できない・終了コード 0）
-    condition: '`session_id` が無いか `^[A-Za-z0-9_-]+$` に合わない、標準入力を JSON として読み取れない、または記録のフォルダに書き込めない'
-    notes: 標準出力に何も出さず、呼び出しと発言を止めない
+    condition: '`session_id` が無いか `^[A-Za-z0-9_-]+$` に合わない、標準入力を JSON として読み取れない、または記録のフォルダに書き込めない。標準出力に何も出さず、呼び出しと発言を止めない'
 constraints:
   - item: 案内する条件
-    constraint: PreToolUse は `tool_input.file_path` が `.mark.md` で終わるとき、UserPromptSubmit は `prompt` が大文字・小文字を区別せずに語 `mdmark` を含むとき。どちらも、記録のフォルダに `session_id` のファイルが無いときだけ案内する
+    constraint: |-
+      - PreToolUse は `tool_input.file_path` が `.mark.md` で終わるとき、UserPromptSubmit は `prompt` が大文字・小文字を区別せずに語 `mdmark` を含むとき
+      - どちらも、記録のフォルダに `session_id` のファイルが無いときだけ案内する
   - item: 記録
-    constraint: 案内する前に、記録のフォルダ（無ければ作る）に `session_id` を名前にした空のファイルを作る。作れないときは案内しない。PreToolUse と UserPromptSubmit は同じ記録を使用し、どちらかで案内したセッションはもう一方でも案内しない。PreCompact は `session_id` の記録のファイルがあれば削除し、何も出さない（`matcher` を持たず、手動と自動の圧縮の両方で削除する）
+    constraint: |-
+      - 案内する前に、記録のフォルダ（無ければ作る）に `session_id` を名前にした空のファイルを作る
+      - 作れないときは案内しない
+      - PreToolUse と UserPromptSubmit は同じ記録を使用し、どちらかで案内したセッションはもう一方でも案内しない
+      - PreCompact は `session_id` の記録のファイルがあれば削除し、何も出さない（`matcher` を持たず、手動と自動の圧縮の両方で削除する）
   - item: 案内の文
-    constraint: 'PreToolUse は「{ファイル名} は mdmark の記法で記載する文書。」、UserPromptSubmit は「利用者が mdmark で記載するよう指示した。」で始め、続けて「記載する前に、mdmark の MCP の instructions のとおりにガイドを参照し、記載した後は check で点検する。」を配置する'
-    notes: ガイドの引き方は MCP の instructions（インターフェース定義『MCPサーバーを起動・停止する』の制約「instructions」）に任せ、案内の文に同じ手順を配置しない
+    constraint: |-
+      - PreToolUse は「{ファイル名} は mdmark の記法で記載する文書。」、UserPromptSubmit は「利用者が mdmark で記載するよう指示した。」で始め、
+        続けて「記載する前に、mdmark の MCP の instructions のとおりにガイドを参照し、記載した後は check で点検する。」を配置する
+      - ガイドの引き方は MCP の instructions（インターフェース定義『MCPサーバーを起動・停止する』の制約「instructions」）に任せ、案内の文に同じ手順を配置しない
   - item: 呼び出しを止めない
     constraint: '`permissionDecision`・`updatedInput`・`decision`・`continue` を返却しない。終了コードは 0'
   - item: 対象のツール

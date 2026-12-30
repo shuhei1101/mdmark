@@ -32,8 +32,7 @@ request:
     required: true
     location: argument
     description: 作業のフォルダの絶対パス。プラグインの PreToolUse のフックが `CLAUDE_PROJECT_DIR` の値を入れる
-    constraints: 絶対パスで、そのフォルダがある
-    notes: '`tools/list` の `inputSchema` には出さず、サーバーの引数の検査だけが必須にする'
+    constraints: 絶対パスで、そのフォルダがある。`tools/list` の `inputSchema` には出さず、サーバーの引数の検査だけが必須にする
 request_example: |-
   ```json
   {"file": "docs/guide.mark.md"}
@@ -56,11 +55,9 @@ exceptions:
   - name: なし（正常終了）
     condition: 書き出せた
   - name: ツールのエラー（文書が無い）
-    condition: '`file` のファイルが無い'
-    notes: 設定ファイルの誤りと出力先へ書き込めないときも、`mdmark export-markdown` が終了コード 1 で終わるときと同じ文でエラーにする
+    condition: '`file` のファイルが無い。設定ファイルの誤りと出力先へ書き込めないときも、`mdmark export-markdown` が終了コード 1 で終わるときと同じ文でエラーにする'
   - name: ツールのエラー（作業のフォルダが無い）
-    condition: '`project_dir` が無い、絶対パスでない、またはそのフォルダが無い'
-    notes: '`export_html` と同じ文でエラーにする'
+    condition: '`project_dir` が無い、絶対パスでない、またはそのフォルダが無い。`export_html` と同じ文でエラーにする'
 error_format: 'ツールの結果を `isError: true` にし、内容のテキストに `mdmark export-markdown` が標準エラーに出すのと同じ文を書き込む。'
 constraints:
   - item: CLI との一致
@@ -72,7 +69,8 @@ flows:
       - name: 作業のフォルダ
         description: 設定と、目次のマーカーと `chart` を 1 つ持つ文書 `guide.mark.md`
       - name: Mock
-        description: Claude Code の代わりに、起動した常駐サーバーへ HTTP でつなぐ MCP のクライアント。`project_dir` に作業のフォルダの絶対パスを入れて呼ぶ
+        description: Claude Code の代わりに、起動した常駐サーバーへ HTTP でつなぐ MCP のクライアント
+        notes: '`project_dir` に作業のフォルダの絶対パスを入れて呼ぶ'
     flow: |-
       <!-- map -->
 

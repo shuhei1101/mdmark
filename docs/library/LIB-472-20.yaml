@@ -35,7 +35,18 @@ upstream: microsoft/playwright
 verification:
   state: 済
   date: '2026-10-13'
-  detail: '`page.route()` で jsDelivr の URL への要求を横取りして手元の `dist/` を返却し、ページの HTML も同じ仕組みで返却して、公開関数と `--mdmark-version` を確認した。Chromium と Firefox で pass。WebKit は OS のライブラリ（libgtk-4 など）が無く起動できず、入れるには sudo が要るため E2E の対象から除外した。OS のライブラリがある端末では、WebKit 27.2 が起動し、動画と音声の読み込みを確認できた（2026-12-25）。`mouse.wheel()` と `overscroll-behavior-y: contain` の組み合わせを、最小の HTML（ページの中に高さ 300px のスクロールする要素を配置し、その中に高さ 200px のスクロールする要素を入れた構成）で確認した。Firefox 157 は、既定の設定では指定に従わず、内側の要素の下端で 450px スクロールするとページが 450px 動く。`firefoxUserPrefs` の `test.events.async.enabled` と `layers.async-pan-zoom.enabled` を `true` にして起動すると、指定に従い、ページは動かない。Chromium 156 と WebKit 27.2 は、既定の設定で指定に従う。Chromium では、CDP の `Input.dispatchTouchEvent` で再現したスワイプも指定に従う。実際の構成との差は、カスタム要素と配布物の CSS を使用していないこと（2026-12-27）'
+  detail: |-
+    - `page.route()` で jsDelivr の URL への要求を横取りして手元の `dist/` を返却し、ページの HTML も同じ仕組みで返却して、公開関数と `--mdmark-version` を確認した
+    - Chromium と Firefox で pass
+    - WebKit は OS のライブラリ（libgtk-4 など）が無く起動できず、入れるには sudo が要るため E2E の対象から除外した
+    - OS のライブラリがある端末では、WebKit 27.2 が起動し、動画と音声の読み込みを確認できた（2026-12-25）
+    - `mouse.wheel()` と `overscroll-behavior-y: contain` の組み合わせを、
+      最小の HTML（ページの中に高さ 300px のスクロールする要素を配置し、その中に高さ 200px のスクロールする要素を入れた構成）で確認した
+    - Firefox 157 は、既定の設定では指定に従わず、内側の要素の下端で 450px スクロールするとページが 450px 動く
+    - `firefoxUserPrefs` の `test.events.async.enabled` と `layers.async-pan-zoom.enabled` を `true` にして起動すると、指定に従い、ページは動かない
+    - Chromium 156 と WebKit 27.2 は、既定の設定で指定に従う
+    - Chromium では、CDP の `Input.dispatchTouchEvent` で再現したスワイプも指定に従う
+    - 実際の構成との差は、カスタム要素と配布物の CSS を使用していないこと（2026-12-27）
 license: Apache-2.0（商用利用可）
 docs_url: https://playwright.dev/docs/api/class-page
 install: |-

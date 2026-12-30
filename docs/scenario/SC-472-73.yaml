@@ -42,8 +42,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 値で絞り込む列を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"名前": {"filter": {}}}} -->` 〜 `<!-- /table -->` で、名前の列に `りんご`・`みかん`・`りんご飴` を持つ表を囲んだ文書'
-        notes: '`filter` に `type` を記載しない列は、値を選んで絞り込む（`select`）'
+        description: '名前の列に、種類を省いた絞り込みを付けた表の文書'
+        notes: '種類を省いた列は、値を選んで絞り込む（`select`）'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -79,7 +79,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 文字で絞り込む列を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"説明": {"filter": {"type": "text"}}}} -->` 〜 `<!-- /table -->` で、説明の列に `描画を速くする`・`印刷を修正する`・`描画の崩れを修正する` を持つ表を囲んだ文書'
+        description: '説明の列に、文字の絞り込みを付けた 3 行の表の文書'
+        notes: 3 行のうち 2 行が `描画` を、2 行が `修正する` を含む
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -108,7 +109,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 日付で絞り込む列を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"更新日": {"filter": {"type": "date"}}}} -->` 〜 `<!-- /table -->` で、更新日の列に `2026-10-01`・`2026-10-10`・`2026-10-20` を持つ表を囲んだ文書'
+        description: '更新日の列に、日付の絞り込みを付けた 3 行の表の文書'
+        notes: 2026-10 の 1・10・20 日
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -166,7 +168,8 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - 表がはみ出しているため、各列の見出しにピン止めのボタンがある。PC の幅では、押していないピン止めのボタンは、その列の見出しにポインターを乗せるかフォーカスしたときだけ見え、押したピン止めのボタンは常に見える。スマホの幅では、押していないピン止めのボタンも常に見える
+      - 表がはみ出しているため、各列の見出しにピン止めのボタンがある。PC の幅では、押していないピン止めのボタンは、その列の見出しにポインターを乗せるかフォーカスしたときだけ見え、押したピン止めのボタンは常に見える
+      - スマホの幅では、押していないピン止めのボタンも常に見える
       - 1 列目と 3 列目のピン止めを押して右へスクロールした後、1 列目と 3 列目が表の左端に重ならずに並んで見えていて、2 列目は見えていない
       - 1 列目と 3 列目のピン止めのボタンの `aria-pressed` が `true` で、2 列目は `false`
       - 押したピン止めのボタンは、枠線と背景色を持たず、リンクの色で塗ったピンのアイコンになり、押す前の線のピンと形状でも見分けられる
@@ -179,7 +182,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 閉じた表を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "collapse": {"open": false}} -->` 〜 `<!-- /table -->` で 3 行の表を囲み、続けて `<!-- table: {"kind": "data", "collapse": {"open": true, "title": "リリースの一覧"}} -->` 〜 `<!-- /table -->` で 2 行の表を囲んだ文書'
+        description: '閉じた折りたたみの 3 行の表と、タイトルを持つ開いた折りたたみの 2 行の表の文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -208,8 +211,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 機能を解除した表を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "features": {"sort": {"enabled": false}}} -->` 〜 `<!-- /table -->` で表を囲んだ文書'
-        notes: 表は 10 列 30 行で、描く先の要素からはみ出す大きさ（ピン止めのボタンは、はみ出す表にだけ出る）
+        description: '並べ替えの機能をオフにした `data` の表の文書'
+        notes: 10 列 30 行で、描く先からはみ出す（ピン止めのボタンは、はみ出す表のみに出る）
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -235,8 +238,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 知らない種類を記載した Markdown
-        description: '`<!-- table: {"kind": "unknown", "features": {"sort": {}}} -->` 〜 `<!-- /table -->` で表を囲み、表の後に段落を持つ文書'
-        notes: 表は 10 列 30 行で、描く先の要素からはみ出す大きさ（ピン止めのボタンは、はみ出す表にだけ出る）
+        description: '知らない種類 `unknown` と並べ替えを指定した表の後に、段落を持つ文書'
+        notes: 10 列 30 行で、描く先からはみ出す（ピン止めのボタンは、はみ出す表のみに出る）
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -291,8 +294,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 知らない機能とキーを記載した Markdown
-        description: '`<!-- table: {"kind": "data", "features": {"unknown": {}}, "size": 2} -->` 〜 `<!-- /table -->` で表を囲んだ文書'
-        notes: 知らない機能 `features.unknown` と知らないキー `size` は、描くときは無視し、点検（`mdmark check`）が通知する
+        description: '知らない機能 `unknown` と、知らないキー `size` を指定した表の文書'
+        notes: どちらも、描くときは無視し、点検（`mdmark check`）が通知する
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -319,7 +322,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 知らない絞り込みの種類を記載した Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"名前": {"filter": {"type": "range"}}, "説明": {"filter": {"type": "text"}}}} -->` 〜 `<!-- /table -->` で表を囲んだ文書'
+        description: '知らない絞り込みの種類 `range` の列と、文字の絞り込みの列を持つ表の文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -346,7 +349,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 件数を出す表を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "features": {"count": {}}, "columns": {"説明": {"filter": {"type": "text"}}}} -->` 〜 `<!-- /table -->` で、説明の列に `描画を速くする`・`印刷を修正する`・`描画の崩れを修正する` を持つ 3 行の表を囲んだ文書'
+        description: '件数の機能と、説明の列に文字の絞り込みを付けた 3 行の表の文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -375,7 +378,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 列を隠した表を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"説明": {"hidden": true}}} -->` 〜 `<!-- /table -->` で、名前・説明・更新日の 3 列 3 行の表を囲んだ文書'
+        description: '説明の列を隠した、3 列 3 行の表の文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -412,8 +415,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じページで、受けた引数を配列に記録する `onColumnsChange` を指定して文書を描く
       - name: 列を隠す表を 2 つ持つ Markdown
-        description: '表のマーカーで囲まない表を 1 つ配置し、続けて `<!-- table: {"kind": "data", "features": {"columns": {}}} -->` で名前・説明・更新日の 3 列の表と、`<!-- table: {"kind": "data", "columns": {"備考": {"hidden": true}}} -->` で名前・備考の 2 列の表を囲んだ文書'
-        notes: 表の番号は列の表示・非表示の機能（`features.columns` か `columns.{列名}.hidden`）を持つ表だけを数え、1 つ目が `0`、2 つ目が `1`
+        description: 'マーカーの無い表と、列の表示の機能を持つ表、隠す列を持つ表を並べた文書'
+        notes: 表の番号は、列の表示の機能を持つ表のみを数える（順に `0`・`1`）
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -450,8 +453,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: '-'
       - name: 集計の行を持つ表の Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"数量": {"total": [{"calc": "sum"}]}, "単価": {"total": [{"calc": "avg"}]}, "産地": {"total": [{"calc": "count"}]}, "名前": {"filter": {"type": "text"}}}} -->` 〜 `<!-- /table -->` で、名前・数量・単価・産地の 4 列 4 行の表を囲んだ文書'
-        notes: 数量は上から `10`・`2`・`33`・空、単価は `100`・`200`・`300`・`400`、産地は `青森`・`愛媛`・`青森`・空、名前は `りんご`・`みかん`・`りんご飴`・`ぶどう`
+        description: '合計・平均・件数と、名前の絞り込みを指定した 4 列 4 行の表の文書'
+        notes: 数量は `10`・`2`・`33`・空、単価は `100`〜`400`、産地の 4 行目は空
       - name: Mock
         description: 正常シナリオと同じ
         notes: '-'
@@ -484,8 +487,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: コピーできる表を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "features": {"copy": {}}, "columns": {"説明": {"hidden": true}, "名前": {"filter": {"type": "text"}}}} -->` 〜 `<!-- /table -->` で、名前・説明・更新日の 3 列 3 行の表を囲んだ文書'
-        notes: 名前は上から `りんご`・`みかん`・`りんご飴`、説明は `描画を速くする`・`印刷を修正する`・`描画の崩れを修正する`、更新日は `2026-10-01`・`2026-10-10`・`2026-10-20`
+        description: 'コピーの機能・隠す列・文字の絞り込みを持つ、3 列 3 行の表の文書'
+        notes: 名前は `りんご`・`みかん`・`りんご飴`。隠す列は `説明`
       - name: クリップボードの権限
         description: ページにクリップボードへの書き込みを許可する
       - name: Mock
@@ -509,7 +512,8 @@ scenarios:
     expected:
       - 表のメニューの「表をコピー」から、Markdown の表と TSV の 2 つの形式を選べる
       - クリップボードの中身が `名前\t更新日\nりんご\t2026-10-01\nりんご飴\t2026-10-20`（見出しの行と「りんご」を含む 2 行の、隠した説明の列を除く 2 列を、セルをタブで、行を改行で区切ったテキスト）
-      - 形式を選ぶと形式のメニューと表のメニューが閉じ、フォーカスが表のメニューのボタンへ戻る。そのボタンのアイコンが短い間チェックに変わってコピーしたことが知らされ、表の中の `role="status"` の要素でスクリーンリーダーでも知らされる
+      - 形式を選ぶと形式のメニューと表のメニューが閉じ、フォーカスが表のメニューのボタンへ戻る
+      - そのボタンのアイコンが短い間チェックに変わってコピーしたことが知らされ、表の中の `role="status"` の要素でスクリーンリーダーでも知らされる
       - 形式の選択はキーボードで操作できる
     test: test_normal_when_table_copied
   - name: 正常シナリオ（行へのリンクで行へ移る）
@@ -517,8 +521,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 行へのリンクを持つ表の Markdown
-        description: '見出し・長い段落の後に、`<!-- table: {"kind": "data", "features": {"rowlink": {}}, "collapse": {"open": false}} -->` 〜 `<!-- /table -->` の表 A と、`<!-- section: {"open": false} -->` のセクションの中に `<!-- table: {"kind": "data", "features": {"rowlink": {}}, "columns": {"名前": {"filter": {"type": "text"}}}} -->` 〜 `<!-- /table -->` の表 B を持つ文書'
-        notes: 表 A・表 B とも名前の列を先頭に持つ 3 行の表。表 A の名前は `りんご`・`みかん`・`りんご飴`、表 B の名前は `ぶどう`・`もも`・`なし`
+        description: '行へのリンクを持つ表を、閉じた折りたたみと、閉じたセクションの中に 1 つずつ持つ文書'
+        notes: 表 A は `りんご`・`みかん`・`りんご飴`、絞り込める表 B は `ぶどう`・`もも`・`なし`
       - name: 行を指す URL
         description: ページの URL の末尾に、表 A の `みかん` の行を指す `#ID` を付ける
         notes: '`#ID` は描いた表の行のリンクの `href` から取る'
@@ -555,8 +559,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 読み込めない集計と隠す列を記載した Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"数量": {"total": [{"calc": "max"}]}, "価格": {"total": [{"calc": "sum"}]}, "単価": {"total": [{"calc": "avg"}]}, "備考": {"hidden": true}, "名前": {"hidden": true}}} -->` 〜 `<!-- /table -->` の表 A、`<!-- table: {"kind": "data", "features": {"total": {"enabled": false}, "columns": {"enabled": false}}, "columns": {"数量": {"total": [{"calc": "sum"}]}, "単価": {"hidden": true}}} -->` 〜 `<!-- /table -->` の表 B、`<!-- table: {"kind": "data", "features": {"total": {}}} -->` 〜 `<!-- /table -->` の表 C を持つ文書'
-        notes: 3 つの表とも名前・数量・単価の 3 列の表（先頭の列は名前）
+        description: '集計の種類・隠す列・オフの機能・列の無い集計を誤って指定した、3 つの表の文書'
+        notes: 列は `名前`・`数量`・`単価`。表 A は知らない集計と無い列、B はオフの機能の列、C は対象の無い集計
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -575,7 +579,9 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - 表 A の上に、読み込めない指定ごとに 1 つずつ、`calc` の `max` が選べる値に無いことと選べる値（`sum`・`avg`・`count`）、`価格` が表に無い列名であること、`備考` が表に無い列名であること、`名前` は先頭の列で隠せないことを記載した記載の警告が 4 つある
+      - |-
+        表 A の上に、読み込めない指定ごとに 1 つずつ、`calc` の `max` が選べる値に無いことと選べる値（`sum`・`avg`・`count`）、`価格` が表に無い列名であること、`備考` が表に無い列名であること、
+        `名前` は先頭の列で隠せないことを記載した記載の警告が 4 つある
       - 表 A の集計の行は平均の 1 行だけで、単価の列にだけ値を持ち、数量の列は空で、表 A の名前の列を含む全ての列が表示されている
       - 表 B の上に記載の警告が無く、表 B は集計の行を持たず、単価の列が表示されている（`enabled` を `false` にした機能の列の設定は適用せず、点検（`mdmark check`）が通知する）
       - 表 C は記載の警告も集計の行も持たない（`columns.{列名}.total` の無い `features.total` は集計する列が無い）
@@ -585,7 +591,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: コピーできる表を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "features": {"copy": {}}} -->` 〜 `<!-- /table -->` で 3 行の表を囲んだ文書'
+        description: 'コピーの機能を持つ、3 行の表の文書'
       - name: クリップボードの権限
         description: ページにクリップボードへの書き込みを許可しない
       - name: Mock
@@ -620,7 +626,7 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 描く先の要素の幅は表が横にスクロールする幅で、高さは決めずページがスクロールする
       - name: 大きい表を持つ Markdown
-        description: '長い段落の後に、`<!-- table: {"kind": "data", "columns": {"数量": {"total": [{"calc": "sum"}]}}} -->` 〜 `<!-- /table -->` で 10 列 60 行の表を囲み、表の後に長い段落を持つ文書'
+        description: '長い段落の間に、合計を持つ 10 列 60 行の表を配置した文書'
         notes: 1 列目は名前、2 列目は数量（全て数）
       - name: Mock
         description: 正常シナリオと同じ
@@ -658,7 +664,7 @@ scenarios:
   - name: 正常シナリオ（スクロールする区画の中で見出し行を留める）
     setup:
       - name: スクロールする区画を持つページ
-        description: '画面の上端に高さ 48px の固定のヘッダーを配置し、その下に縦にスクロールする区画（`overflow: auto`）を配置して、区画の中の要素に文書を描く HTML'
+        description: '固定のヘッダー（48px）の下の、スクロールする区画の中に描く HTML'
         notes: ページ全体はスクロールしない。画面の幅は 1280px
       - name: 大きい表を持つ Markdown
         description: 正常シナリオ（見出し行を画面の上端に留める）と同じ
@@ -695,7 +701,7 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 高さは決めずページがスクロールする
       - name: 種類の違う表を持つ Markdown
-        description: 'マーカーで囲まない表・`<!-- table: {"kind": "data"} -->` で囲んだ表・`<!-- table: {"kind": "plain"} -->` で囲んだ表・機能を全て解除した表を、長い段落を挟んで並べた文書'
+        description: 'マーカーの無い表・`data`・`plain`・機能を全てオフにした表を、長い段落を挟んで並べた文書'
         notes: どの表も 3 列 60 行
       - name: 表の機能をオフにした設定
         description: 設定の `features.table` を `false` にした設定
@@ -731,8 +737,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 画面と描く先の要素の幅を 390px にして開く
       - name: 最終列の長い表を持つ Markdown
-        description: '`<!-- table: {"kind": "data"} -->` 〜 `<!-- /table -->` で、名前・状態・説明の 3 列 3 行の表を囲んだ文書'
-        notes: 最終列の説明は、どの行も 390px の幅で 1 行に収まらない長文の列
+        description: '名前・状態・説明の、3 列 3 行の表の文書'
+        notes: 説明は、どの行も 390px の幅で 1 行に収まらない長文
       - name: Mock
         description: 正常シナリオと同じ
         notes: '-'
@@ -796,8 +802,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: '-'
       - name: 読み込めないセルを持つ表の Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"数量": {"total": [{"calc": "sum"}]}, "単価": {"total": [{"calc": "avg"}]}}} -->` 〜 `<!-- /table -->` で、名前・数量・単価の 3 列 3 行の表を囲んだ文書'
-        notes: 数量は上から `10`・`2`・`-`、単価は `100`・`200`・`300`
+        description: '合計と平均を指定し、数値でないセルを 1 つ持つ 3 行の表の文書'
+        notes: 数量は `10`・`2`・`-`、単価は `100`・`200`・`300`
       - name: Mock
         description: 正常シナリオと同じ
         notes: '-'
@@ -851,7 +857,8 @@ scenarios:
       <!-- /map -->
     expected:
       - クリップボードの中身が `| 名前 | 説明 |\n| --- | --- |\n| りんご | 描画を速くする |\n| りんご飴 | 描画の崩れを修正する |`（見えている 2 列と「りんご」を含む 2 行の Markdown の表）
-      - 形式を選ぶと形式のメニューと表のメニューが閉じ、フォーカスが表のメニューのボタンへ戻る。そのボタンのアイコンが短い間チェックに変わってコピーしたことが知らされ、表の中の `role="status"` の要素でスクリーンリーダーでも知らされる
+      - 形式を選ぶと形式のメニューと表のメニューが閉じ、フォーカスが表のメニューのボタンへ戻る
+      - そのボタンのアイコンが短い間チェックに変わってコピーしたことが知らされ、表の中の `role="status"` の要素でスクリーンリーダーでも知らされる
     test: test_normal_when_table_copied_as_markdown
   - name: 正常シナリオ（行の URL をコピーする）
     setup:
@@ -859,8 +866,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: '-'
       - name: 行へのリンクを持つ表の Markdown
-        description: '`<!-- table: {"kind": "data", "features": {"rowlink": {}}} -->` 〜 `<!-- /table -->` で、名前の列を先頭に持つ 3 行の表を囲んだ文書'
-        notes: 名前は上から `りんご`・`みかん`・`りんご飴`
+        description: '行へのリンクを持つ 3 行の表の文書'
+        notes: 名前は `りんご`・`みかん`・`りんご飴`
       - name: クリップボードの権限
         description: ページにクリップボードへの書き込みを許可する
         notes: '-'
@@ -893,8 +900,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: セルを結合した表を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "features": {"copy": {}}, "columns": {"分類": {"filter": {}}, "件数": {"filter": {}}, "時間": {"filter": {}}, "メモ": {"filter": {}}}, "header": {"rows": 2, "columns": 1}} -->` 〜 `<!-- /table -->` で囲んだ表と、マーカーで囲まない表を 1 つずつ持つ文書'
-        notes: 囲んだ表は、見出しの 1 行目の 3 列目に `<<`、データの 2 行目と 3 行目の 1 列目に `^^` を持つ。囲まない表は、データのセルに `^^` と `<<` を持つ
+        description: '見出し 2 行と見出し列を結合し、4 列に絞り込みを付けた表と、マーカーの無い表の文書'
+        notes: 結合は、見出しの `<<` とデータの `^^`。マーカーの無い表も同じ記号を持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -924,7 +931,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 分類の列を結合した表を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"分類": {"filter": {}}}} -->` で囲み、1 列目の分類が `A`・`^^`・`B`・`^^` で、2 列目の数値が `3`・`1`・`4`・`2` の 4 行の表を持つ文書'
+        description: '分類の列を `^^` で結合し、絞り込みを付けた 4 行の表の文書'
+        notes: 分類は `A` と `B` の 2 行ずつ、数値は `3`・`1`・`4`・`2`
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -955,7 +963,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 読み込めない結合を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"列B": {"filter": {}}}, "header": {"rows": 5}} -->` で 3 行の表を囲み、データの 1 行目の 2 列目に `^^`、見出しの 1 列目に `<<` を持つ文書'
+        description: '行数より多い見出しの行と、結合先の無い `^^`・`<<` を持つ 3 行の表の文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -984,7 +992,7 @@ scenarios:
         description: 正常シナリオと同じ
         notes: '描く先の要素の幅は、表が横にスクロールする幅。設定に `table.pin_default: true` を指定する'
       - name: はみ出す表を持つ Markdown
-        description: 'マーカーで囲まない 10 列 30 行の表と、`<!-- table: {"features": {"pin": {"enabled": false}}} -->` で囲んだ 10 列の表を持つ文書'
+        description: 'マーカーの無い 10 列 30 行の表と、ピン止めをオフにした 10 列の表の文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1013,7 +1021,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 描く先の要素の幅は、表が横にスクロールする幅
       - name: 列を指定した表を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"物理名": {"pinned": true}, "説明": {"width": {"mode": "nowrap"}}}} -->` で、1 列目 `No`・2 列目 `物理名`・長い文の `説明` の列を含む 8 列の表を囲み、続けて `<!-- table: {"kind": "data", "columns": {"No": {"pinned": true}, "物理名": {"pinned": true}}} -->` で同じ 8 列の表を囲んだ文書'
+        description: '`物理名` をピン止めした 8 列の表と、先頭の 2 列をピン止めした同じ表の文書'
+        notes: 1 つ目は、改行しない長文の説明の列も持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1042,7 +1051,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 真偽値の列を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"必須": {"format": {"type": "check"}}}} -->` で、`必須` と `既定` の 2 つの列のセルが `true` か `false` の 3 行の表を囲んだ文書'
+        description: '真偽値の 2 列のうち、`必須` をチェックの書式にした 3 行の表の文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1071,7 +1080,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 知らない列名を指定した Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"無い列": {"pinned": true, "format": {"type": "check"}}, "説明": {"width": {"mode": "nowrap"}, "filter": {}}}} -->` で、`説明` の列を持つ表を囲み、続けて `<!-- table: {"kind": "data", "columns": {"物理名": {"pinned": true}, "無い列": {"pinned": true}}} -->` で `物理名` の列を持つはみ出す表を囲んだ文書'
+        description: '無い列にピン止めと書式を指定した表と、正しい列と無い列をピン止めした表の文書'
+        notes: 1 つ目は、正しい列に改行しない幅と絞り込みも指定する。2 つ目は描く先からはみ出す
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1127,8 +1137,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 列の並べ替えを付けた表を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "features": {"reorder": {}, "columns": {}}, "columns": {"名前": {"filter": {"type": "text"}}}} -->` 〜 `<!-- /table -->` で囲んだ 4 列 3 行の表と、`features` に `reorder` だけを記載した表と、`reorder` も `columns` も記載しない `<!-- table: {"kind": "data"} -->` の表を 1 つずつ持つ文書'
-        notes: 列は左から `名前`・`型`・`既定`・`説明`
+        description: '列の並べ替えと表示を持つ表・並べ替えのみの表・どちらも無い表を持つ文書'
+        notes: 1 つ目は 4 列 3 行で、名前に文字の絞り込みを持つ。列は `名前`・`型`・`既定`・`説明`
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1158,7 +1168,8 @@ scenarios:
     expected:
       - 見出しには行の並べ替えのボタンと、`columns.名前.filter` で指定した `名前` の絞り込みのボタンだけがあり、列を動かすつまみと列のメニューが無い
       - 表のメニューに「テーブル設定」の項目があり、押すと表のメニューが閉じて列の一覧のパネルが開き、フォーカスがパネルの最初のつまみへ移る。パネルが開いている間、表のメニューのボタンの `aria-expanded` は `false`
-      - 一覧の各行に、並べ替えのつまみと、表示・非表示の目のアイコンがある。Markdown に記載した先頭の列（`名前`）の目のアイコンは、並べ替えて先頭でなくなった後も `disabled` で、一覧の下の案内に「先頭の列は隠せません」の理由を出す
+      - 一覧の各行に、並べ替えのつまみと、表示・非表示の目のアイコンがある
+      - Markdown に記載した先頭の列（`名前`）の目のアイコンは、並べ替えて先頭でなくなった後も `disabled` で、一覧の下の案内に「先頭の列は隠せません」の理由を出す
       - ドラッグの後、表の列が `説明`・`名前`・`型`・`既定` の順で、全ての行のセルが見出しと同じ順に動き、一覧も同じ順になっている
       - 型のつまみで ↓ キーを押した後、列が `説明`・`名前`・`既定`・`型` の順になり、フォーカスが型のつまみに残る
       - 説明の目のアイコンを押すと、説明の列が隠れ、アイコンの `aria-pressed` が `true`、`aria-label` が「「説明」を表示」になる。表のメニューのボタンに、隠した列の数 `1` のバッジが出る
@@ -1172,8 +1183,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: '描く先の要素の幅は、表が横にスクロールする幅。設定に `table.pin: through` を指定する'
       - name: 結合した見出しとピン止めを持つ Markdown
-        description: '`<!-- table: {"kind": "data", "features": {"reorder": {}, "columns": {}}, "columns": {"名前": {"pinned": true}}, "header": {"rows": 2}} -->` で囲んだ表を持つ文書'
-        notes: 1 行目は `名前`・`設定`（`<<` で 3 列にまたがる）・`備考`。2 行目は `名前`・`型`・`既定`・`必須`・`備考`
+        description: '列の並べ替え・ピン止め・2 行の結合した見出しを持つ表の文書'
+        notes: 見出しの 1 行目の `設定` は 3 列にまたがる。ピン止めは `名前`
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1210,8 +1221,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 階層の表を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "tree": {"key": {"column": "キー"}, "type": {"column": "型"}, "required": {"column": "必須"}, "default": {"column": "既定"}}} -->` で囲み、キー・型・必須・既定・説明の列を持つ表の文書'
-        notes: キーは `features.table`・`features.html`・`aliases[].id`・`aliases[].metadata.alias_type.type`。`features`・`aliases[]`・`aliases[].metadata`・`aliases[].metadata.alias_type` の行は無い。型は `bool`・`string`・`a \| b` の値、必須は `features.table` だけ `✓`、既定は `features.table` だけ `true`
+        description: 'キー・型・必須・既定の列を指定した、4 行の階層の表の文書'
+        notes: 親のキーの行は無い。必須と既定の値は、`features.table` のみにある。型の 1 つは `|` を含む
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1285,7 +1296,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 階層の表を持つ Markdown
-        description: '正常シナリオ（キーの列を階層で描く）の表のマーカーに `"columns": {"キー": {"filter": {"type": "text"}}}` を加えた文書'
+        description: '正常シナリオ（キーの列を階層で描く）の表に、キーの列の文字の絞り込みを加えた文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1310,7 +1321,8 @@ scenarios:
       - 絞り込みは各行のキーの末尾の名前で照合し、`id` では `aliases[].id` の行と、その親の `aliases[]` の行だけが出ている
       - 該当した単語 `id` の部分に色が付き、残した親の行 `aliases[]` の文字には付かない
       - 表のメニューのボタンの `aria-label` とメニューの先頭の件数は、表示している行が 1 件で、残した親の行を数えない
-      - '`metadata` では、補った親の行 `aliases[].metadata` が該当した行として色が付いて残り、その親の `aliases[]` も残る。該当した行の子は残らず、表のメニューのボタンの `aria-label` とメニューの先頭の件数は補った行を数えないため 0 件'
+      - '`metadata` では、補った親の行 `aliases[].metadata` が該当した行として色が付いて残り、その親の `aliases[]` も残る'
+      - 該当した行の子は残らず、表のメニューのボタンの `aria-label` とメニューの先頭の件数は補った行を数えないため 0 件
       - 絞り込みを解除すると、絞り込む前の開閉の状態に戻る
       - キーの階層の表の上に件数のバーが無く、表の見出し行の上端が表を囲む要素の上端と同じ位置（差が 1px 以内）。件数は見出し行の右上の表のメニューのボタンの `aria-label` とメニューの先頭に出る
       - 表のメニューのボタンは、最後の列の列の幅のつまみと、最後の列の見出しのボタンに重ならない
@@ -1350,8 +1362,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 見本を結んだ階層の表を持つ Markdown
-        description: '正常シナリオ（キーの列を階層で描く）の表のマーカーの `tree` に `"example": {"heading": "設定の見本"}` を加え、見出し `設定の見本` の下に `<!-- tabs -->` で囲んだ `最小`・`エイリアス` の 2 つのタブを配置し、それぞれに `yaml` のコードブロックを 1 つ持つ文書'
-        notes: '`最小` の見本は `features.table` だけ、`エイリアス` の見本は `aliases[].id` と `aliases[].metadata.alias_type.type` を持つ'
+        description: '正常シナリオ（キーの列を階層で描く）の表に、見出し `設定の見本` の見本を結んだ文書'
+        notes: '見本は 2 つのタブの `yaml`。`最小` は `features.table`、`エイリアス` は `aliases[]` の 2 つのキーを持つ'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1386,7 +1398,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 読み込めない指定の階層の表を持つ Markdown
-        description: 表に無い列名の `tree.key.column` の `キー名`・`tree.key` の無い `tree.type`・文書に無い見出しの `tree.example.heading` の `見本` を、表のマーカーごとに 1 つずつ持つ 3 つの表の文書
+        description: 無い列・`tree.key` の無い指定・無い見出しを、1 つずつ持つ 3 つの表の文書
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1415,8 +1427,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、設定を指定して文書を描く HTML
       - name: CSV のコードブロックを持つ Markdown
-        description: '`<!-- table: {"kind": "data"} -->` 〜 `<!-- /table -->` で、見出しの行 `名前,拠点,金額` と 3 行の値を記載した言語 `csv` のコードブロックを囲み、マーカーの無い言語 `csv` のコードブロックと、同じ中身の言語 `text` のコードブロックも 1 つずつ持つ文書'
-        notes: 値の 1 つは `"東京, 本社"` のように引用符で囲んだ区切りを含み、1 つは引用符の中に改行を含む
+        description: '表のマーカーで囲んだ `csv` と、囲まない `csv`・同じ中身の `text` を持つ文書'
+        notes: 3 行の値は、引用符で囲んだカンマと改行を含む
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える
     flow: |-
@@ -1507,8 +1519,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 画面と描く先の要素の幅は 1280px
       - name: 中身の量の違う列を持つ表の Markdown
-        description: '`<!-- table: {"kind": "data"} -->` 〜 `<!-- /table -->` で、`No`（数値）・`状態`（`badge:` のバッジ）・`更新日`（日付）・`名前`（全角 6 文字以内）・`手順`（`<br>` で区切った全角 10 文字以内の 3 行）・`説明`（全角 120 文字の文）の 6 列 3 行の表を囲んだ文書'
-        notes: '`説明` の列は 1 行で描くと、ほかの列と合わせて描く先の要素の幅を超える'
+        description: '数値・バッジ・日付・短い名前・3 行の手順・長文の説明の、6 列 3 行の表の文書'
+        notes: '説明を 1 行で描くと、描く先の幅を超える'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1539,8 +1551,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 描く先の要素の幅は 1000px
       - name: 1 行で収まる長文の列を持つ表の Markdown
-        description: '`<!-- table: {"kind": "data"} -->` 〜 `<!-- /table -->` で、名前（全角 4 文字）・説明（全角 20〜24 文字の文）の 2 列 3 行の表を囲んだ文書'
-        notes: '`説明` の列は長文の列だが、どの行も折り返さずに本文の幅に収まる'
+        description: '名前（全角 4 文字）と説明（全角 20〜24 文字）の、2 列 3 行の表の文書'
+        notes: '説明は長文の列だが、どの行も折り返さずに収まる'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1568,8 +1580,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 画面と描く先の要素の幅は 1280px
       - name: 長文の列を 2 つ持つ表の Markdown
-        description: '`<!-- table: {"kind": "data"} -->` 〜 `<!-- /table -->` で、名前（全角 3 文字）・説明（全角 120 文字の文）・備考（全角 20〜24 文字の文）の 3 列 2 行の表を囲んだ文書'
-        notes: '`備考` の最も長い行は長文の列の最小の幅（45em）より狭いため、`備考` の最小の幅はその行の幅になる。全ての列の最小の幅の合計は描く先の要素の幅に収まるが、残りの幅を望む幅の比で分けると、備考の列が最小の幅を下回る'
+        description: '名前・説明（全角 120 文字）・備考（全角 20〜24 文字）の、3 列 2 行の表の文書'
+        notes: '最小の幅の合計は収まるが、望む幅の比で分けると、備考が最小の幅を下回る'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1598,7 +1610,7 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 描く先の要素の幅は 1000px
       - name: 列の少ない表を持つ Markdown
-        description: '`<!-- table: {"kind": "data"} -->` 〜 `<!-- /table -->` で、名前・数量の 2 列 3 行の表を囲み、続けてマーカーの無い同じ表を記載した文書'
+        description: '名前・数量の 2 列 3 行の表を、マーカーの有り・無しで並べた文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1626,8 +1638,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 画面と描く先の要素の幅は 390px
       - name: 説明の列と列の多い表を持つ Markdown
-        description: '`<!-- table: {"kind": "data"} -->` 〜 `<!-- /table -->` で、名前・説明（全角 120 文字の文）・備考（全角 80 文字の文）の 3 列 3 行の表を囲み、続けて同じマーカーで 12 列 3 行の表を囲んだ文書'
-        notes: どちらの表も、全ての列の最小の幅の合計が描く先の要素の幅を超える。1 つ目の表の `説明`・`備考` は、長文の列の最小の幅（45em）が 1 列の幅の上限（表の見える幅の 0.8 倍）を超える
+        description: '2 つの長文の列を持つ 3 列 3 行の表と、12 列 3 行の表の文書'
+        notes: どちらも、最小の幅の合計が描く先の幅を超える。長文の列は、1 列の幅の上限も超える
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1658,7 +1670,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 描く先の要素の幅は 1000px
       - name: 列の幅の範囲を記載した表を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"説明": {"width": {"min": 20, "max": 30}}, "名前": {"width": {"mode": "nowrap"}}}} -->` 〜 `<!-- /table -->` で、名前（全角 30 文字）・説明（全角 200 文字の文）・備考（全角 4 文字）の 3 列 3 行の表を囲んだ文書'
+        description: '説明に幅の範囲、名前に `nowrap` を指定した、3 列 3 行の表を持つ文書'
+        notes: 名前は全角 30 文字、説明は 200 文字、備考は 4 文字。範囲は 20〜30
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1687,8 +1700,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 画面と描く先の要素の幅は 1280px で描き、表を操作した後に描く先の要素を 900px へ狭める
       - name: 中身の量の違う列を持つ表の Markdown
-        description: '正常シナリオ（列の幅を中身から決める）と同じ表を、`<!-- table: {"kind": "data", "features": {"columns": {}}} -->` 〜 `<!-- /table -->` で囲んだ文書'
-        notes: '`columns` の機能で、テーブル設定から列を隠せる'
+        description: '正常シナリオ（列の幅を中身から決める）の表に、列の表示の機能を加えた文書'
+        notes: 'テーブル設定から列を隠せる'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1723,8 +1736,8 @@ scenarios:
   - name: 正常シナリオ（長文の列の最小の幅を設定で変える）
     setup:
       - name: mdmark を読み込むページ
-        description: 正常シナリオと同じ
-        notes: 描く先の要素の幅は 800px（既定の 45em の列が 1 列の幅の上限に収まり、30em の列 2 つは表の見える幅に収まらない幅）。設定の `table.long_column_min` に `30` を指定する
+        description: 正常シナリオと同じ。描く先の要素の幅は 800px（既定の 45em の列が 1 列の幅の上限に収まり、30em の列 2 つは表の見える幅に収まらない幅）。
+        notes: 設定の `table.long_column_min` に `30` を指定する
       - name: 長文の列を持つ表の Markdown
         description: 正常シナリオ（狭い幅で横にスクロールする）の 1 つ目の表を持つ文書
       - name: Mock
@@ -1753,7 +1766,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 種類を省いた絞り込みの列を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"名前": {"filter": {}}, "説明": {"filter": {}}}} -->` 〜 `<!-- /table -->` で、名前（全角 6 文字以内）・説明（全角 120 文字の文）の 2 列 3 行の表を囲んだ文書'
+        description: '短い名前と長文の説明の列に、種類を省いた絞り込みを付けた 2 列 3 行の表の文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1816,7 +1829,7 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 描く先の要素の幅は、表が横にスクロールする幅
       - name: 留めた列と列の並べ替えを持つ Markdown
-        description: '`<!-- table: {"kind": "data", "features": {"reorder": {}}, "columns": {"名前": {"pinned": true}}} -->` で囲んだ 8 列の表を持つ文書'
+        description: '`名前` をピン止めし、列の並べ替えを持つ 8 列の表の文書'
         notes: 列は左から `名前`・`型` と続く
       - name: Mock
         description: 正常シナリオと同じ
@@ -1850,8 +1863,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 描く先の要素の幅は、表が横にスクロールする幅
       - name: 結合した見出しを持つ Markdown
-        description: '`<!-- table: {"kind": "data", "header": {"rows": 2}} -->` で囲んだ、各列に長い値を持ち描く先の要素からはみ出す表を持つ文書'
-        notes: 1 行目は `名前`・`設定`（`<<` で 3 列にまたがる）・`備考`。2 行目は `名前`・`型`・`既定`・`必須`・`備考`
+        description: '2 行の結合した見出しと長い値を持ち、描く先からはみ出す表の文書'
+        notes: 見出しの 1 行目の `設定` は 3 列にまたがる
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1880,8 +1893,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 幅を変える表を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"説明": {"width": {"mode": "nowrap"}}}} -->` で、名前・説明・更新日の 3 列 3 行の表を囲み、続けて `<!-- table: {"kind": "data", "features": {"resize": {"enabled": false}}} -->` で同じ 3 列の表を囲み、続けて `<!-- table: {"kind": "plain"} -->` で同じ 3 列の表を囲んだ文書'
-        notes: 説明の列は長い文を持ち、`width.mode` の `nowrap` で折り返さずに広く取る
+        description: '改行しない列の `data`・幅の変更をオフにした `data`・`plain` の、3 つの表の文書'
+        notes: どれも名前・説明・更新日の 3 列 3 行で、説明は長い文
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1909,7 +1922,10 @@ scenarios:
       - 名前の列の見出しの右端にポインターを乗せるとつまみが出て、ポインターが列の幅を変えるカーソル（`col-resize`）になる
       - つまみを右へ 80px ドラッグした後、名前の列の幅がドラッグの前より 80px 広く、説明・更新日の列の幅はドラッグの前と同じ
       - ドラッグの後も、名前の列の見出しの `aria-sort` は変わらず、行の並びも変わらない（並べ替えの操作と取り違えない）
-      - 説明の列を一番長い説明の幅より狭くなるまでドラッグした後、`nowrap` の説明の列の幅は、説明の列の全てのセルのうち一番長い中身の幅にセルの余白を加えた幅（列の最小幅がそれより広ければ列の最小幅）で止まり、説明のセルの文は折り返さず 1 行で出て、隣の更新日の列に重ならない。つまみの `aria-valuemin` はその止まった幅
+      - |-
+        説明の列を一番長い説明の幅より狭くなるまでドラッグした後、`nowrap` の説明の列の幅は、説明の列の全てのセルのうち一番長い中身の幅にセルの余白を加えた幅（列の最小幅がそれより広ければ列の最小幅）で止まり、
+        説明のセルの文は折り返さず 1 行で出て、隣の更新日の列に重ならない
+      - つまみの `aria-valuemin` はその止まった幅
       - ダブルクリックした後、名前の列の幅が描いた直後の自動で決めた幅に戻り、説明の列は `nowrap` の幅（折り返さず 1 行で出る幅）に戻る
       - 2 つ目の `features.resize.enabled` を `false` にした表と 3 つ目の `plain` の表の見出しには、つまみが無い
     test: test_normal_when_column_resized
@@ -1945,7 +1961,9 @@ scenarios:
       <!-- /map -->
     expected:
       - 1 列目を広げて右へスクロールした後、1 列目と 3 列目が表の左端に重ならず、間に隙間を空けずに並んで見えていて、3 列目の左端が広げた後の 1 列目の右端に揃う
-      - 1 列目を見える幅を超えるまでドラッグした後、1 列目の幅は、表の見える幅から留まっているほかの列（3 列目・9 列目）の幅の合計を引いた幅で止まり、つまみの `aria-valuenow` が `aria-valuemax` と同じ値になる
+      - |-
+        1 列目を見える幅を超えるまでドラッグした後、1 列目の幅は、表の見える幅から留まっているほかの列（3 列目・9 列目）の幅の合計を引いた幅で止まり、
+        つまみの `aria-valuenow` が `aria-valuemax` と同じ値になる
       - 止まった後も、1 列目・3 列目・9 列目が重ならずに見えている
       - 9 列目を広げた後、9 列目が表の右端に重ならずに留まっていて、幅がドラッグの前より 40px 広い
       - 幅を変えた後も、1 列目・3 列目・9 列目のピン止めのボタンの `aria-pressed` が `true` のまま
@@ -2089,7 +2107,10 @@ scenarios:
       <!-- /map -->
     expected:
       - つまみにフォーカスが移るとつまみが出る
-      - 描いた直後（つまみを操作する前）から、つまみが `role="separator"`・`aria-orientation="vertical"`・`tabindex="0"` と、`名前` を含む `aria-label` を持ち、`aria-valuenow` が名前の列の今の幅（px）、`aria-valuemin` が列の最小幅（px）、`aria-valuemax` が名前の列を広げられる上限の幅（px。表の見える幅から、ほかの留めた列の幅の合計を引いた幅）、`aria-valuetext` が「{今の幅}px」
+      - |-
+        描いた直後（つまみを操作する前）から、つまみが `role="separator"`・`aria-orientation="vertical"`・`tabindex="0"` と、`名前` を含む `aria-label` を持ち、
+        `aria-valuenow` が名前の列の今の幅（px）、`aria-valuemin` が列の最小幅（px）、
+        `aria-valuemax` が名前の列を広げられる上限の幅（px。表の見える幅から、ほかの留めた列の幅の合計を引いた幅）、`aria-valuetext` が「{今の幅}px」
       - つまみを持つ見出しのセルの、並べ替え・ピン止め・絞り込みのボタンの Tab の順は、つまみより前
       - → キーを 2 回押した後、名前の列の幅が押す前より 32px 広く、`aria-valuenow` と `aria-valuetext` が広げた後の幅になり、説明・更新日の列の幅は押す前と同じ
       - ← キーを 1 回押した後、名前の列の幅が → キー 1 回分だけ狭まる
@@ -2102,8 +2123,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 画面と描く先の要素の幅は 600px
       - name: 最終列の短い表を持つ Markdown
-        description: '`<!-- table: {"kind": "data"} -->` 〜 `<!-- /table -->` で、名前・状態・説明の 3 列 3 行の表を囲んだ文書'
-        notes: 説明はどの行も 600px の幅で 1 行に収まる
+        description: '名前・状態・説明の、3 列 3 行の表の文書'
+        notes: 説明は、どの行も 600px の幅で 1 行に収まる
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -2167,8 +2188,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 長文の列を持つ表の Markdown
-        description: '`<!-- table: {"kind": "data"} -->` 〜 `<!-- /table -->` で、名前の列・日付の列・説明の列を持つ 3 行の表を囲んだ文書'
-        notes: 説明の列のセルは、どれも 20 文字以上の文。名前の列は 10 文字未満の値、日付の列は `YYYY-MM-DD` の値
+        description: '名前・日付・説明の、3 行の表の文書'
+        notes: 説明は 20 文字以上の文、名前は 10 文字未満、日付は `YYYY-MM-DD`
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -2197,7 +2218,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 列ごとに並べ替えを指定した表の Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"説明": {"sort": true}, "名前": {"sort": false}}} -->` 〜 `<!-- /table -->` で、正常シナリオ（長文の列に並べ替えを付けない）と同じ表を囲んだ文書'
+        description: '正常シナリオ（長文の列に並べ替えを付けない）の表に、列ごとの並べ替えの有無を指定した文書'
+        notes: '`説明` はオン、`名前` はオフ'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -2225,7 +2247,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 並べ替えを記載した表の Markdown
-        description: '`<!-- table: {"kind": "plain", "features": {"sort": {}}} -->` 〜 `<!-- /table -->` で、正常シナリオ（長文の列に並べ替えを付けない）と同じ表を囲んだ文書'
+        description: '正常シナリオ（長文の列に並べ替えを付けない）の表を、並べ替えを持つ `plain` で囲んだ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -2251,8 +2273,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: マーカーの無い表を持つ Markdown
-        description: '表のマーカーで囲まない、名前の列と数値の列を持つ 3 行の表と、`<!-- table: {"kind": "plain"} -->` 〜 `<!-- /table -->` で囲んだ同じ表を持つ文書'
-        notes: 名前の列の値は上から `A`・`B`・`C`、数値の列の値は上から `10`・`2`・`33`
+        description: '名前と数値の 3 行の表を、マーカー無しと `plain` で並べた文書'
+        notes: 名前は `A`・`B`・`C`、数値は `10`・`2`・`33`
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -2282,8 +2304,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 画面と描く先の要素の幅は 390px
       - name: 長文の列を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"説明": {"width": {"mode": "nowrap"}}}} -->` 〜 `<!-- /table -->` で、名前・説明の 2 列 3 行の表を囲んだ文書'
-        notes: 説明はどの行も全角 40 文字以上で、`width.mode` の `nowrap` により折り返さず、説明の列のみで描く先の要素の幅を超える
+        description: '改行しない説明の列を持つ、2 列 3 行の表の文書'
+        notes: 説明は全角 40 文字以上で、この列のみで描く先の幅を超える
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -2312,7 +2334,7 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 描く先の要素の幅は、表が横にスクロールする幅。設定に `table.pin_default` を記載しない（既定の `false`）
       - name: はみ出す表を持つ Markdown
-        description: 'マーカーで囲まない 10 列 30 行の表と、`<!-- table: {"kind": "data", "header": {"columns": 2}} -->` で囲んだ 10 列の表と、`<!-- table: {"kind": "data", "columns": {"物理名": {"pinned": true}}} -->` で 1 列目 `No`・2 列目 `物理名` を含む 8 列の表を囲んだ文書'
+        description: '10 列の表を、マーカー無しと行見出し 2 列で並べ、2 列目をピン止めした 8 列の表を加えた文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -2338,12 +2360,13 @@ scenarios:
   - name: 正常シナリオ（px 以外の長さで留める位置を指定する）
     setup:
       - name: 固定のヘッダーを持つページ
-        description: 画面の上端に高さ 96px の固定のヘッダーを配置し、描く先の要素に `--mdmark-sticky-top` を指定して文書を描く HTML。ページがスクロールする
-        notes: '`--mdmark-sticky-top` は `calc(.25rem * 24)` と `6rem` の 2 通り（どちらも 96px）。`@property` では登録しない'
+        description: 高さ 96px の固定のヘッダーを配置し、`--mdmark-sticky-top` を指定して描く HTML
+        notes: '値は `calc(.25rem * 24)` と `6rem` の 2 通り（どちらも 96px）。`@property` では登録しない'
       - name: 大きい表を持つ Markdown
         description: 正常シナリオ（見出し行を画面の上端に留める）と同じ
       - name: Mock
-        description: 正常シナリオと同じ。ページを開く前に `CSS.supports` が `animation-timeline` を偽と返すようにして `script` の方式にした開き方と、差し替えない開き方（`timeline` の方式）の 2 通りで開く
+        description: 正常シナリオと同じ。`animation-timeline` の対応の問い合わせを偽にした場合も開く
+        notes: 偽の場合は `script` の方式、差し替えない場合は `timeline` の方式になる
     flow: |-
       <!-- map -->
 
@@ -2366,8 +2389,8 @@ scenarios:
   - name: 正常シナリオ（iPad の Safari で見出し行を留める）
     setup:
       - name: 固定のヘッダーを持つページ
-        description: 正常シナリオ（px 以外の長さで留める位置を指定する）と同じページで、`--mdmark-sticky-top` は `96px`
-        notes: Playwright の WebKit を iPad Pro 11 の端末設定（画面の幅とタッチ）で開く。ページのスクロールと区画のスクロールの 2 通り。区画のスクロールは、正常シナリオ（スクロールする区画の中で見出し行を留める）と同じページ（`--mdmark-sticky-top` を指定しない）で開く
+        description: 正常シナリオ（px 以外の長さで留める位置を指定する）のページで、値を `96px` にしたもの
+        notes: WebKit を iPad Pro 11 の設定で開く。ページのスクロールと、区画のスクロールの 2 通り
       - name: 大きい表を 2 つ持つ Markdown
         description: 正常シナリオ（見出し行を画面の上端に留める）の表を、長い段落を挟んで 2 つ並べた文書
       - name: Mock
@@ -2451,8 +2474,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 表のメニューを持つ表と持たない表の Markdown
-        description: '`<!-- table: {"kind": "data", "features": {"count": {}, "columns": {}, "copy": {}}, "columns": {"数量": {"total": [{"calc": "sum"}]}}} -->` で、名前・数量・更新日の 3 列 3 行の表を囲み、続けて同じ表を `<!-- table: {"kind": "data"} -->` で囲んだ文書'
-        notes: 2 つの表は、行・列とセルの中身が同じで、集計の行を除いて同じ高さになる
+        description: 'メニューの機能と合計を持つ 3 列 3 行の表と、機能の無い同じ表を並べた文書'
+        notes: 集計の行を除いて、2 つの表は同じ高さになる
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -2487,8 +2510,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 描く先の要素の幅は 600px
       - name: 中身の幅が列ごとに違う表を持つ Markdown
-        description: '同じ 4 列 3 行の表を 3 つ持つ文書。1 つ目は表のマーカーで囲まない（既定の種類）、2 つ目は `<!-- table: {"kind": "data"} -->`、3 つ目は `<!-- table: {"kind": "data", "columns": {"コード": {"width": {"mode": "nowrap"}}, "ID": {"width": {"mode": "nowrap"}}}} -->` で囲む'
-        notes: 列は `名前`・`コード`（行内のコード。一番長い値は空白を持たない 40 文字）・`ID`（区切りの無い 40 文字の英数字）・`説明`（長い文）
+        description: '同じ 4 列 3 行の表を、マーカー無し・`data`・2 列を `nowrap` にした `data` で並べた文書'
+        notes: 列は、40 文字のコードと、区切りの無い 40 文字の ID、長い説明を含む
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -2516,16 +2539,14 @@ scenarios:
       - 2 つ目の表で左端までドラッグした後、コード・ID の列は一番長い半角の単語（空白で区切った半角の英数字・記号の連なり）が収まる幅より狭くならず、中身が隣の列に重ならない
       - 列の幅の合計が描く先の要素の幅を超える表は、表の中で横にスクロールし、ページ全体は横にスクロールしない
     test: test_normal_when_cell_content_stays_in_column
-    notes:
-      列の中身の代表: Markdown の表のセルにはコードブロックを記載できないため、列の中身は行内のコードと区切りの無い英数字で代表する。再現する条件の細かい組み合わせは単体テストと結合テストで確認する
   - name: 正常シナリオ（スマホの幅でテーブル設定を開く）
     setup:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
         notes: 画面の幅と高さは 390x844
       - name: 列の多い並べ替えの表を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "features": {"reorder": {}, "columns": {}}} -->` 〜 `<!-- /table -->` で 12 列 3 行の表を囲んだ文書'
-        notes: 列の一覧の 12 行を全て並べると、パネルが画面の高さの 25%（211px）を超える
+        description: '列の並べ替えと表示の機能を持つ、12 列 3 行の表の文書'
+        notes: 列の一覧を全て並べると、パネルが画面の高さの 25% を超える
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -2557,11 +2578,11 @@ scenarios:
   - name: 正常シナリオ（document に取り付ける前に描いた表のつまみ）
     setup:
       - name: mdmark を読み込むページ
-        description: 正常シナリオと同じ
-        notes: 画面の幅は 1280px で取り付け、その後に窓の幅を 600px へ狭める。利用側のページは、document に取り付けていない要素を描く先にして描かせ、描いた後にその要素を document に取り付ける
+        description: 正常シナリオと同じ。画面の幅は 1280px で取り付け、その後に窓の幅を 600px へ狭める。
+        notes: 利用側のページは、document に取り付けていない要素を描く先にして描かせ、描いた後にその要素を document に取り付ける
       - name: 幅を変える表を持つ Markdown
-        description: '`<!-- table: {"kind": "data"} -->` で、名前・説明の 2 列 3 行の表を囲んだ文書'
-        notes: 名前のセルは全角 4 文字以下、説明のセルは全角 8 文字以下（どちらも 20 文字未満で長文の列にならず、折り返さずに中身の幅で描く）。中身は 4em・8em（16px で 64px・128px）で、列の最小の幅 6em と見出しのボタン・セルの余白を加えても 2 列の合計は 600px より狭く、表は 600px でもはみ出さない。列を留めないため、狭めた後に変わるのはつまみの上限（表を包む要素の見える幅）だけ
+        description: '短い名前と説明の、2 列 3 行の表の文書'
+        notes: 600px でもはみ出さず、列を留めない。狭めた後に変わるのは、つまみの上限のみ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -2584,7 +2605,9 @@ scenarios:
       <!-- /map -->
     expected:
       - 取り付けた後、名前・説明の列の `th` の幅の合計が 600px より狭い
-      - 取り付けた後、どのつまみにもフォーカス・ポインターを乗せる前から、どの列のつまみも `aria-valuenow`・`aria-valuemin`・`aria-valuemax` が有限の数（px の整数）で、`aria-valuenow` がその列の今の幅、`aria-valuemax` が表を包む要素の見える幅、`aria-valuemin` ≤ `aria-valuenow` ≤ `aria-valuemax`
+      - |-
+        取り付けた後、どのつまみにもフォーカス・ポインターを乗せる前から、どの列のつまみも `aria-valuenow`・`aria-valuemin`・`aria-valuemax` が有限の数（px の整数）で、
+        `aria-valuenow` がその列の今の幅、`aria-valuemax` が表を包む要素の見える幅、`aria-valuemin` ≤ `aria-valuenow` ≤ `aria-valuemax`
       - 600px へ狭めた後、名前・説明の列の幅が狭める前と同じ（差が 1px 以内）
       - 600px へ狭めた後、どのつまみにもフォーカス・ポインターを乗せる前から、どの列のつまみも `aria-valuemax` が狭めた後の表を包む要素の見える幅になり、取り付けた直後の `aria-valuemax` より小さい
       - 600px へ狭めた後も、どの列のつまみも `aria-valuenow` がその列の今の幅で、`aria-valuemin` ≤ `aria-valuenow` ≤ `aria-valuemax`
@@ -2622,7 +2645,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ。画面は幅 390px・高さ 844px
       - name: 絞り込みと表のメニューを持つ表の Markdown
-        description: '値が 30 種の列に `{"filter": {"type": "select"}}` を付け、`count`・`columns`・`total`・`copy` の機能を持つ表の文書'
+        description: '値が 30 種の列に選択の絞り込みを付け、メニューの 4 つの機能を持つ表の文書'
+        notes: 件数・列の表示・集計・コピー
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -2691,8 +2715,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 値ごとの並べ替えの順を記載した表の Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"状態": {"sort_order": {"未着手": 1, "停止中": 2, "進行中": 3, "完了": 4}}}} -->` 〜 `<!-- /table -->` で、名前の列と状態の列を持つ 6 行の表を囲んだ文書'
-        notes: 状態の列の値は上から `完了`・`保留`・`未着手`・`進行中`・`停止中`・`未着手`。`保留` には番号を記載しない
+        description: '状態の列に並べ替えの順を指定した、6 行の表の文書'
+        notes: 順に無い値 `保留` と、同じ値 2 つを含む
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -2727,7 +2751,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 読み込めない並べ替えの順を記載した表の Markdown
-        description: '正常シナリオ（値ごとの並べ替えの順を指定する）と同じ表を、`columns.状態.sort_order` の値を `{"未着手": "1"}`（番号が文字列）にしたマーカーで囲んだ文書と、`["未着手", "完了"]`（オブジェクトでない）にしたマーカーで囲んだ文書の 2 通り'
+        description: '正常シナリオ（値ごとの並べ替えの順を指定する）の `sort_order` を、2 通りに誤った文書'
+        notes: 番号が文字列のものと、配列のもの
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -2756,8 +2781,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 画面と描く先の要素の幅は 800px
       - name: 長い行内のコードを持つ表の Markdown
-        description: '`<!-- table: {"kind": "data"} -->` 〜 `<!-- /table -->` で、名前（全角 4 文字）・値（行内のコード）の 2 列 3 行の表を囲んだ文書。1 行目の値は `/` で区切った半角 120 文字のパス、2 行目の値は区切りの記号を持たない半角 120 文字の英数字、3 行目の値は半角 10 文字'
-        notes: 折り返しを始める長さ・最大の長さ・区切りの記号は部品設計『表』の値。1 行目のパスの `/` と `/` の間は、折り返しを始める長さから最大の長さまでの範囲の幅より短い
+        description: '長い行内のコードの列を持つ、2 列 3 行の表の文書'
+        notes: '`/` で区切った 120 文字・区切りの無い 120 文字・10 文字。区切りの間は、折り返しの範囲より短い'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -2789,8 +2814,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 画面と描く先の要素の幅は 390px で描き、確認した後に 1280px へ広げる
       - name: 上限を超える列を持つ表の Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"補足": {"width": {"min": 40}}}} -->` 〜 `<!-- /table -->` で、名前（全角 4 文字）・説明（全角 120 文字の文）・状態（全角 2 文字）・参照先（空白を持たない半角 80 文字の URL）・補足（全角 60 文字の文）の 5 列 3 行の表を囲んだ文書'
-        notes: 説明は長文の列（最小の幅 45em）で、補足は `width.min` が 40em。390px では、説明・参照先・補足の 3 列の最小の幅がそれぞれ 1 列の幅の上限（表の見える幅の 0.8 倍）を超える
+        description: '長文・URL・最小の幅を指定した列を持つ、5 列 3 行の表の文書'
+        notes: 390px では、説明・参照先・補足の 3 列の最小の幅が、それぞれ 1 列の幅の上限を超える
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -2862,8 +2887,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 画面の幅は 1280px。`mount` の `documentKey` を `doc-a`・`doc-b` と変えて、`destroy` してから描く
       - name: 文書 A の Markdown
-        description: '`<!-- table: {"kind": "data"} -->` 〜 `<!-- /table -->` で、チャプター・ビートの概要・資料名・資料の概要・変化・出典の 6 列 5 行の表を囲み、同じ表を 2 つ並べた文書'
-        notes: ビートの概要・資料の概要・変化は全角 60〜120 文字の文、ほかの列は全角 8 文字以下。表は描く先の要素の幅を超え、横にスクロールする
+        description: '長文の列を 3 つ持つ 6 列 5 行の表を、2 つ並べた文書'
+        notes: 長文は全角 60〜120 文字、ほかの列は 8 文字以下。表は横にスクロールする
       - name: 文書 B の Markdown
         description: 文書 A と同じ列の表を 2 つ持ち、行を入れ替えた文書
       - name: Mock
@@ -2935,10 +2960,10 @@ scenarios:
   - name: 正常シナリオ（上限の幅に収めた列をピン止めする）
     setup:
       - name: mdmark を読み込むページ
-        description: 正常シナリオと同じ
-        notes: 画面と描く先の要素の幅は 390px で描き、確認した後に 750px・1280px へ順に広げる。説明の列の狭める前の幅（45em）は、390px では表の見える幅を超え、750px では上限（表の見える幅の 0.8 倍）を超えて表の見える幅に収まり、1280px では上限に収まる
+        description: 正常シナリオと同じページを 390px で描き、750px・1280px へ順に広げる
+        notes: 説明の列は、390px で見える幅、750px で上限を超え、1280px で上限に収まる
       - name: 上限を超える列を持つ 2 つの表の Markdown
-        description: 正常シナリオ（上限を超える列を上限の幅に収める）の表と、同じ表の `説明` の列に表のマーカーの `columns.説明.pinned` で `true` を指定した表を並べた文書
+        description: 正常シナリオ（上限を超える列を上限の幅に収める）の表と、`説明` をピン止めした同じ表の文書
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -3000,8 +3025,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 描く先の要素の幅は 680px
       - name: 2 列の表の Markdown
-        description: '`<!-- table: {"kind": "data"} -->` 〜 `<!-- /table -->` で、名前（全角 4 文字）・説明（全角 120 文字の文）の 2 列 3 行の表を囲んだ文書'
-        notes: 2 列の最小の幅の合計は、ピン止めのボタンを除いても表の見える幅を超える。説明の列の最小の幅（45em）は上限（表の見える幅の 0.8 倍）を超え、上限まで狭めると 2 列の合計が表の見える幅に収まる
+        description: '名前（全角 4 文字）と説明（全角 120 文字）の、2 列 3 行の表の文書'
+        notes: 最小の幅の合計は表の見える幅を超え、説明を上限まで狭めると収まる
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -3029,8 +3054,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 横と縦に結合したセルを持つ Markdown
-        description: '`<!-- table: {"kind": "data", "features": {"columns": {}, "reorder": {}}} -->` で囲んだ、地域・支店・件数・備考の 4 列 4 行の表を持つ文書'
-        notes: 1 行目は `東日本`・`札幌`・`14`・`あり`、2 行目は `^^`・`仙台`・`<<`・`なし`、3 行目は `西日本`・`福岡`・`9`・`あり`、4 行目は `^^`・`大阪`・`^^`・`なし`
+        description: '地域・支店・件数・備考の列を、横と縦に結合した 4 列 4 行の表の文書'
+        notes: 件数の列は、`<<` と `^^` の両方を持つ。列の表示と並べ替えの機能を持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |
@@ -3070,8 +3095,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 結合した見出しと列の表示を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "features": {"columns": {}}, "header": {"rows": 2}} -->` で囲んだ、4 列の表を持つ文書'
-        notes: 1 行目は `支店`・`実績`（`<<` で 2 列にまたがる）・`備考`。2 行目は `支店`・`件数`・`金額`・`備考`
+        description: '2 行の結合した見出しと、列の表示の機能を持つ 4 列の表の文書'
+        notes: 見出しの 1 行目の `実績` は、件数と金額の 2 列にまたがる
       - name: Mock
         description: 正常シナリオと同じ
     flow: |
@@ -3104,8 +3129,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 必須の列の位置が違う 3 つの階層の表を持つ Markdown
-        description: キー・型・必須・既定・件数・説明・備考の列を持つ階層の表を 3 つ並べた文書。必須の列を、1 つ目は型の後ろ、2 つ目は先頭、3 つ目は最後に配置する
-        notes: '表のマーカーは 3 つとも `"tree": {"key": {"column": "キー"}, "type": {"column": "型"}, "required": {"column": "必須"}}` と `"columns": {"必須": {"filter": {}}, "既定": {"filter": {}, "pinned": true}, "件数": {"total": [{"calc": "sum"}]}, "説明": {"width": {"min": 20, "max": 24}}, "備考": {"hidden": true}}` を持つ。行は 3 行で、キーは上から `features.table`・`features.html`・`aliases[].id`、必須は `✓`・空・`✓`、既定は `true`・`false`・`なし`、件数は `10`・`20`・`12`、説明は 60 文字以上。親の `features`・`aliases[]` の行は無い'
+        description: 必須の列の位置が、型の後ろ・先頭・最後と異なる、3 つの階層の表の文書
+        notes: 'どれも 3 行で、絞り込み・ピン止め・合計・幅・隠す列を指定する。親のキーの行は無い'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |
@@ -3164,8 +3189,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 画面の幅は 390px と 1280px の 2 通り
       - name: 表のメニューを持つはみ出す表の Markdown
-        description: '`<!-- table: {"kind": "data", "features": {"count": {}, "columns": {}, "copy": {}}, "columns": {"区分": {"filter": {}}, "状態": {"filter": {}}}} -->` で囲んだ 12 列 5 行の表と、続けて `<!-- table: {"kind": "data", "features": {"count": {}, "columns": {}, "copy": {}}} -->` で囲んだ 2 列 3 行の表を持つ文書'
-        notes: 12 列の表はどちらの幅でも横にスクロールし、2 列の表はどちらの幅でも収まる。区分は 5 列目、状態は 11 列目で、横のスクロールの途中の位置は、区分と状態の見出しがそれぞれ表の見えている右端に来る位置を含む
+        description: 'メニューの機能を持つ、12 列 5 行の表と 2 列 3 行の表の文書'
+        notes: 12 列の表は常に横にスクロールし、2 列の表は収まる。12 列の表は、5・11 列目に絞り込みを持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |
@@ -3198,11 +3223,11 @@ scenarios:
   - name: 正常シナリオ（表がはみ出すかどうかが変わっても表のメニューのボタンが見出しに重ならない）
     setup:
       - name: mdmark を読み込むページ
-        description: 正常シナリオと同じ
-        notes: 描いた直後の画面の幅は、表が収まる 900px。狭める間に確認する画面の幅は、境目の幅 W とその ±1px・±10px（W+10・W+1・W・W−1・W−10）と、W に B を加えた幅とその ±1px・±10px と、390px。W は、全ての列の最小の幅の合計と描く先の要素の幅が等しくなる画面の幅で、表が横にはみ出すかどうかの境目。B は、はみ出す表が表のメニューのボタンのために取る場所の幅。W は描いた表の列の最小の幅から、B は 390px で描いた表から算出する
+        description: 正常シナリオと同じページを 900px で描き、境目の幅の前後と 390px へ狭める
+        notes: 境目は、表がはみ出し始める幅と、それにメニューのボタンの場所を加えた幅
       - name: 表のメニューを持つ収まる表の Markdown
-        description: '`<!-- table: {"kind": "data", "features": {"count": {}, "columns": {}, "copy": {}}, "columns": {"区分": {"filter": {}}, "状態": {"filter": {}}}} -->` で囲んだ 5 列 3 行の表を持つ文書'
-        notes: 5 列の表は、900px では収まり、390px では横にスクロールする。3 列目から 5 列目を隠すと 390px でも収まる。区分は 2 列目、状態は 4 列目
+        description: 'メニューの機能と 2 列の絞り込みを持つ、5 列 3 行の表の文書'
+        notes: 900px では収まり、390px では横にスクロールする。3〜5 列目を隠すと 390px でも収まる
       - name: Mock
         description: 正常シナリオと同じ
     flow: |
@@ -3239,8 +3264,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 画面は 1280x800 で、描く先の要素の幅は 500px。高さは決めずページがスクロールする
       - name: 閉じた折り畳みの中に表を持つ Markdown
-        description: '同じ 7 列 42 行の表を、`<!-- table: {"kind": "data", "features": {"count": {}}, "columns": {"数量": {"total": [{"calc": "sum"}]}}, "collapse": {"open": false}} -->` で囲んだ閉じた表・閉じた注意書き（`[!NOTE]-`）の中・閉じた details の範囲（`<!-- details: {"title": "詳細"} -->`）の中の 3 か所に配置し、最後に `collapse` の `open` を `true` にした同じ表を配置した文書'
-        notes: 注意書きと details の範囲の中の表は `collapse` を記載しない。最後の表は、開いた状態で描いた場合の位置と比べるために使用する
+        description: '同じ 7 列 42 行の表を、閉じた表・注意書き・details の中と、開いた状態で並べた文書'
+        notes: 件数と合計を持つ。最後の開いた表は、位置を比べるために使用する
       - name: Mock
         description: 正常シナリオと同じ
     flow: |
@@ -3276,8 +3301,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 高さは決めずページがスクロールする。画面は 1280x800
       - name: 行の詳細の中に表を持つ Markdown
-        description: 数量の列に合計の集計を付けた 2 行の表と、その 1 行目の `row-detail` の範囲に、数量の列に合計の集計を付けた 40 行の表を持つ文書。表の後に、画面の高さを超える段落を並べる
-        notes: どちらの表も 3 列で、表のメニューのボタンを持つ
+        description: 数量の列に合計の集計を付けた 2 行の表と、その 1 行目の `row-detail` の範囲に、数量の列に合計の集計を付けた 40 行の表を持つ文書
+        notes: 表の後に、画面の高さを超える段落を並べる。どちらの表も 3 列で、表のメニューのボタンを持つ
       - name: Mock
         description: 正常シナリオと同じ
         notes: '-'
@@ -3317,11 +3342,11 @@ scenarios:
   - name: 正常シナリオ（閉じている間に幅が変わった表を開く）
     setup:
       - name: mdmark を読み込むページ
-        description: 正常シナリオと同じ。描く先の要素の幅を変えられる
-        notes: 画面は 1280x800。描く先の要素の幅は、500px から 260px へ狭める場合と、260px から 500px へ広げる場合の 2 通り。高さは決めずページがスクロールする
+        description: 正常シナリオと同じ。描く先の要素の幅を変えられる。画面は 1280x800。
+        notes: 描く先の要素の幅は、500px から 260px へ狭める場合と、260px から 500px へ広げる場合の 2 通り。高さは決めずページがスクロールする
       - name: 閉じた表を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "features": {"count": {}}, "columns": {"数量": {"total": [{"calc": "sum"}]}}, "collapse": {"open": false}} -->` で囲んだ 60 行の表を持つ文書'
-        notes: 文章の列を持ち、幅を狭めると行が折り返して表が高くなる。比較のため、`collapse` の `open` を `true` にした同じ表の文書を、変えた後の幅で描いたページも用意する
+        description: '件数と合計を持つ 60 行の表を、閉じた折りたたみにした文書'
+        notes: 文章の列を持つ。比較のため、開いた同じ表を、変えた後の幅で描いたページも用意する
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -3358,10 +3383,11 @@ scenarios:
   - name: 正常シナリオ（描いた直後に行の詳細を開く）
     setup:
       - name: mdmark を読み込むページ
-        description: 正常シナリオと同じ。`mount` を呼んだ直後の同じ処理の中で、1 つ目の文書の行の詳細を開く。2 つ目の文書では、閉じた表の見出しと行の詳細の開閉を、同じ処理の中で続けて押すボタンを持つ
-        notes: 画面は 1280x800。高さは決めずページがスクロールする
+        description: 正常シナリオと同じ。`mount` を呼んだ直後の同じ処理の中で、1 つ目の文書の行の詳細を開く。
+        notes: 2 つ目の文書では、閉じた表の見出しと行の詳細の開閉を、同じ処理の中で続けて押すボタンを持つ。画面は 1280x800。高さは決めずページがスクロールする
       - name: 行の詳細を持つ 2 つの Markdown
-        description: 数量の列に合計の集計を付けた 40 行の表と、その 1 行目の `row-detail` の範囲に段落を持つ文書。2 つ目の文書の表には `collapse` の `open` を `false` にして付ける。比較のため、2 つ目の文書の `open` を `true` にして行の詳細を開いたページも用意する
+        description: 合計と行の詳細を持つ 40 行の表の文書と、同じ表を閉じた折りたたみにした文書
+        notes: 比較のため、折りたたみと行の詳細を開いたページも用意する
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -3396,8 +3422,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 画面は 1280x800。高さは決めずページがスクロールする
       - name: 集計の行を持つ長い表の Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"数量": {"total": [{"calc": "sum"}, {"calc": "avg"}]}, "区分": {"filter": {"type": "text"}}}} -->` で囲んだ 80 行の表を持つ文書'
-        notes: 区分は、40 行が `野菜`、6 行が `果物`、残りが `穀物`
+        description: '合計・平均と、区分の文字の絞り込みを持つ 80 行の表の文書'
+        notes: 区分は、`野菜` 40 行・`果物` 6 行・残りが `穀物`
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -3438,8 +3464,8 @@ scenarios:
         description: '正常シナリオと同じ。描く先の要素を非表示（`display: none`）にするボタンと、表示するボタンを持つ'
         notes: 画面は 1280x800。高さは決めずページがスクロールする。描く先の要素を非表示にした状態で描くページも用意する
       - name: タブの中に表を持つ Markdown
-        description: '`<!-- tabs -->` 〜 `<!-- /tabs -->` で `### 概要` と `### 明細` を囲み、`明細` の中に、数量の列に合計の集計を付けた 40 行の表を持つ文書'
-        notes: 描いた直後は `概要` のタブが選ばれている。非表示の状態で描くページでは、タブで囲まずに同じ表を配置する
+        description: '2 つ目のタブ `明細` の中に、合計を持つ 40 行の表を配置した文書'
+        notes: 描いた直後は `概要` を選択する。非表示の状態で描くページでは、タブで囲まない
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -3474,11 +3500,11 @@ scenarios:
   - name: 正常シナリオ（表の中のリンクとボタンへキーで移る）
     setup:
       - name: mdmark を読み込むページ
-        description: 正常シナリオと同じ
-        notes: 画面は 1280x800。ページがスクロールする場合と、高さ 400px の縦にスクロールする区画の中に描く場合の 2 通り。WebKit では、リンクへも移るため、Alt + Tab キーと Alt + Shift + Tab キーを使用する
+        description: 正常シナリオと同じ。画面は 1280x800。ページがスクロールする場合と、高さ 400px の縦にスクロールする区画の中に描く場合の 2 通り。
+        notes: WebKit では、リンクへも移るため、Alt + Tab キーと Alt + Shift + Tab キーを使用する
       - name: リンクとボタンを持つ表の Markdown
-        description: 数量の列に合計の集計を付け、各行にリンクを持つ 60 行の表と、全ての行の `row-detail` の範囲に段落を配置した文書。30 行目の行の詳細には、リンクを持つ段落と、数量の列に合計の集計を付けた、各行にリンクを持つ 40 行の表を配置する
-        notes: 各行の開閉のボタンが、表の中のボタンに該当する。30 行目の行の詳細のみを開いておく。見出しが 1 段の表と、2 段の表の 2 通りで描く
+        description: 各行にリンクと行の詳細を持つ 60 行の表の、30 行目の行の詳細に、40 行の表を持つ文書
+        notes: 30 行目のみを開く。見出しが 1 段の表と 2 段の表の 2 通りで描く
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -3545,8 +3571,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: ポインターで行を指せる端末で開く
       - name: 行へのリンクを持つ表の Markdown
-        description: '`<!-- table: {"kind": "data", "features": {"rowlink": {}}} -->` 〜 `<!-- /table -->` で、名前の列を先頭に持つ 3 行の表を囲んだ文書'
-        notes: 名前は上から `りんご`・`みかん`・`りんご飴`
+        description: '行へのリンクを持つ 3 行の表の文書'
+        notes: 名前は `りんご`・`みかん`・`りんご飴`
       - name: クリップボードの権限
         description: ページにクリップボードへの書き込みを許可する
       - name: Mock
@@ -3583,7 +3609,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: '`features.comments` を `true` にした設定と、コメントの読み込みと保存の関数を指定して文書を描く HTML。ほかは正常シナリオと同じ'
       - name: 並べ替えの表と閉じた表の Markdown
-        description: 名前と更新日の列を持ち、並べ替えのボタンを持つ 3 行の表と、`collapse` の `open` が `false` で `title` が `リリースの一覧` の表を並べた文書
+        description: 並べ替えのボタンを持つ 3 行の表と、タイトルを持つ閉じた折りたたみの表を並べた文書
       - name: コメントの読み込みと保存の関数
         description: 読み込みで、列名の `更新日` の `更新` と、折りたたみの見出しの `一覧` に付いたコメントを返却する手元の関数
       - name: Mock
@@ -3617,7 +3643,7 @@ scenarios:
       - 折りたたみの見出しのマーカーでない文字を押すと、表が開く
       - axe が `nested-interactive` を検出しない
     test: test_normal_when_comment_in_column_name_and_summary
-lead: '文書の作成者が `<!-- table: {JSON のオブジェクト} -->` 〜 `<!-- /table -->` で表を囲み、読者が描かれた表を見出し行を見ながらページのスクロールで読み込み、列で並べ替え・絞り込み・ピン止めし、閉じた表を開き、表と行の URL をコピーする。'
+lead: 'マーカーで囲んだ表を、読者が、留めた見出し行を確認しながら、並べ替え・絞り込み・ピン止め・コピーする'
 primary_actor: 読者
 stakeholders:
   - name: 文書の作成者
@@ -3628,7 +3654,9 @@ trigger: 読者が、表のマーカーを持つ文書を描いたページで�
 preconditions:
   - ページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込み、`mount` で文書を描いている
   - 表の機能（`table`）がオン（既定）
-success_guarantee: 表の種類と `+機能`・`-機能` で決定した機能だけが表に付き、操作の結果が表の行とスクリーンリーダーの属性に出る。表の見える幅を超える表では、1 列の幅の上限（表の見える幅に設定の割合を掛けた幅）を超える列が上限に収まって折り返し、読者はつまみで見える幅より広げられる。
+success_guarantee: |-
+  - 表の種類と `+機能`・`-機能` で決定した機能だけが表に付き、操作の結果が表の行とスクリーンリーダーの属性に出る
+  - 表の見える幅を超える表では、1 列の幅の上限（表の見える幅に設定の割合を掛けた幅）を超える列が上限に収まって折り返し、読者はつまみで見える幅より広げられる
 minimal_guarantee: 表のマーカーに読み込めない指定があっても、表は描かれ、読み込めた指定だけが該当する。知っているキーの誤った値と組み合わせの誤りには範囲の上に記載の警告が出て、知らない種類・機能・キーは警告を出さずにスキップする。
 test_file: tests/e2e/単一ユースケース/表を操作する.spec.ts
 tags:
@@ -3642,3 +3670,5 @@ tags:
   - name: topic:リンク
   - name: topic:コメント
   - name: topic:通知
+notes:
+  列の中身の代表: Markdown の表のセルにはコードブロックを記載できないため、列の中身は行内のコードと区切りの無い英数字で代表する。再現する条件の細かい組み合わせは単体テストと結合テストで確認する

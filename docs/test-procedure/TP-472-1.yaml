@@ -8,28 +8,112 @@ layers:
   - id: TL-2
     name: E2E テスト
     run_all: 未確定
-    notes:
-      公開用のパッケージから CLI を起動する: |-
-        シナリオ『npmのパッケージを取得してCLIを起動する』は、ビルドした作業ツリーから公開の workflow と同じ処理でパッケージを作り、一時フォルダに取得した CLI で確認する。本物の npm へは公開しない。
+    description: |2-
 
-        前提: `npm ci` で依存を入れてあり、Node は 24 以降で、npm レジストリへつながる。リポジトリの依存を読み込まないよう、上のフォルダにも `node_modules/` を持たない一時フォルダを使用する。`npm run build` は `dist/` を書き換えるため、確認の後に `git checkout -- dist` で戻す。
 
-        ```bash
-        npm run build -- --develop
-        out=$(mktemp -d) && mkdir "$out/package" "$out/work"
-        node scripts/npm-package.ts prepare --channel develop --dist dist --source . --license LICENSE --out "$out/package" --registry https://registry.npmjs.org/
-        tgz=$(npm pack "$out/package" --pack-destination "$out" --silent)
-        cd "$out/work"
-        npm_config_cache="$out/cache" npm install "$out/$tgz"
-        npx mdmark --version
-        ```
+      **公開用のパッケージから CLI を起動する**
+
+      シナリオ『npmのパッケージを取得してCLIを起動する』は、ビルドした作業ツリーから公開の workflow と同じ処理でパッケージを作り、一時フォルダに取得した CLI で確認する。本物の npm へは公開しない。
+
+      前提: `npm ci` で依存を入れてあり、Node は 24 以降で、npm レジストリへつながる。リポジトリの依存を読み込まないよう、上のフォルダにも `node_modules/` を持たない一時フォルダを使用する。
+      `npm run build` は `dist/` を書き換えるため、確認の後に `git checkout -- dist` で戻す。
+
+      ```bash
+      npm run build -- --develop
+      out=$(mktemp -d) && mkdir "$out/package" "$out/work"
+      node scripts/npm-package.ts prepare --channel develop --dist dist --source . --license LICENSE --out "$out/package" --registry https://registry.npmjs.org/
+      tgz=$(npm pack "$out/package" --pack-destination "$out" --silent)
+      cd "$out/work"
+      npm_config_cache="$out/cache" npm install "$out/$tgz"
+      npx mdmark --version
+      ```
   - id: TL-3
     name: 結合テスト（フロント）
-    description: Vitest の `integration-node`（ビルドの起点を子プロセスで実行する・ビルドした配布物を Node で読み込む・Claude Code プラグインの MCP サーバーとフックを実行する）と `integration-browser`（ビルドした配布物を Chromium で読み込む）と `integration-storybook`（部品の描画のインターフェースと Storybook を空きポートで起動し、ストーリーを Playwright で開く。起動に約 40 秒。続けて Chromium を 1 つ起動し、最初のストーリーを開いて Vite が依存をまとめ終えるまで待ち、約 1 分かかる。各ファイルはその Chromium に接続してストーリーを開き、開いたページをテストごとに閉じる）と `integration-browser-touch`（タッチの点がある Chromium のコンテキストで、`mount.browser.test.ts` の名前が `_by_touch` で終わるテストだけを実行する）と `integration-browser-scrollbar`（幅を占めるスクロールバーを表示した Chromium（Playwright の既定の `--hide-scrollbars` を除いて起動する）で、`mdmark-table.browser.test.ts` の名前が `_with_scrollbar` で終わるテストのみを実行する。`integration-browser` では、このテストを飛ばす）と `integration-browser-webkit`（WebKit で、`mount.browser.test.ts` と `mdmark-*.browser.test.ts` の名前が `_across_browsers` で終わるテストのみを実行する。`integration-browser` も、このテストを Chromium で実行する）と `integration-browser-tap`（タッチの点がある Chromium と WebKit のコンテキストで、`mdmark-table.browser.test.ts` の名前が `_across_browsers` で終わるテストのみを、マウスの代わりにタップで実行する）で実行する。同時に実行するファイルの数は、`integration-node`・`integration-storybook` の合計と `integration-browser`・`integration-browser-touch`・`integration-browser-scrollbar`・`integration-browser-webkit`・`integration-browser-tap` のそれぞれで CPU 数の半分（全てのプロジェクトに同じ `maxWorkers`）までにする。VS Code 拡張機能の結合テストは Vitest でなく、補足「VS Code 拡張機能」のコマンドで別に実行する
+    description: |-
+      Vitest の `integration-node`（ビルドの起点を子プロセスで実行する・ビルドした配布物を Node で読み込む・Claude Code プラグインの MCP サーバーとフックを実行する）
+      と `integration-browser`（ビルドした配布物を Chromium で読み込む）と `integration-storybook`（部品の描画のインターフェースと Storybook を空きポートで起動し、
+      ストーリーを Playwright で開く。起動に約 40 秒。続けて Chromium を 1 つ起動し、最初のストーリーを開いて Vite が依存をまとめ終えるまで待ち、
+      約 1 分かかる。各ファイルはその Chromium に接続してストーリーを開き、
+      開いたページをテストごとに閉じる）と `integration-browser-touch`（タッチの点がある Chromium のコンテキストで、
+      `mount.browser.test.ts` の名前が `_by_touch` で終わるテストだけを実行する）
+      と `integration-browser-scrollbar`（幅を占めるスクロールバーを表示した Chromium（Playwright の既定の `--hide-scrollbars` を除いて起動する）で、
+      `mdmark-table.browser.test.ts` の名前が `_with_scrollbar` で終わるテストのみを実行する。`integration-browser` では、
+      このテストを飛ばす）と `integration-browser-webkit`（WebKit で、
+      `mount.browser.test.ts` と `mdmark-*.browser.test.ts` の名前が `_across_browsers` で終わるテストのみを実行する。`integration-browser` も、
+      このテストを Chromium で実行する）と `integration-browser-tap`（タッチの点がある Chromium と WebKit のコンテキストで、
+      `mdmark-table.browser.test.ts` の名前が `_across_browsers` で終わるテストのみを、マウスの代わりにタップで実行する）で実行する。
+      同時に実行するファイルの数は、`integration-node`・`integration-storybook` の合計と `integration-browser`・`integration-browser-touch`・
+      `integration-browser-scrollbar`・`integration-browser-webkit`・
+      `integration-browser-tap` のそれぞれで CPU 数の半分（全てのプロジェクトに同じ `maxWorkers`）までにする。
+      VS Code 拡張機能の結合テストは Vitest でなく、補足「VS Code 拡張機能」のコマンドで別に実行する
+
+      **VS Code 拡張機能**
+
+      `@vscode/test-electron` が VS Code 1.141.0 と stable を起動し、
+      拡張機能ホストの中で mocha が `vscode/tests/integration/*.test.ts`（ビルドした `vscode/out/test/*.test.mjs`）を実行する。
+      Webview の DOM は拡張機能がテストのときだけ返却する `inspectPreview` で確認する。
+      `vscode` を import しない処理は単体テスト（フロント）の `unit` プロジェクトが `tests/unit/vscode/` で実行する。
+
+      前提: `npm ci` と `npm --prefix vscode ci` で依存を入れ、Node は 24 を使用する（`PATH` の先頭の `node` が古いと、拡張機能の配布物を作るテストが落ちる）。
+      代役の配信が配る配布物は、テストの起点がこのブランチのソースを一時フォルダにビルドして用意する。ヘッドレスの Linux では `xvfb-run` を入れてある。
+
+      ```bash
+      xvfb-run -a npm --prefix vscode run test:integration
+      ```
+
+      ランナーで回すときは、「ランナーでの実行」の `{結合テストのパス}` に `vscode/tests/integration` を含める。
+
+      初回と stable が上がったときは VS Code を `vscode/.vscode-test/` に取得する。
+      jsDelivr と npm の registry へは接続せず、
+      `MDMARK_VSCODE_DIST_BASE`・`MDMARK_VSCODE_REGISTRY_URL` で手元の代役に差し替える（`MDMARK_VSCODE_DIST_BASE` は
+      `http://127.0.0.1:{ポート}/mdmark` の構造で、配布物は `/mdmark@{バージョン}/dist/{ファイル}` で参照する）。
+      VS Code のバージョンごとに新規の `--user-data-dir` で起動し、前回のバージョンが空の状態から始める。
+      ユーザーデータの `User/settings.json` に `workbench.colorTheme` を `Dark 2026`（VS Code の既定のダークのテーマ）で配置し、
+      パネルの axe の検査を起動ごとに同じテーマで確認する
+
+      **Claude Code の mod の結合テスト**
+
+      `tests/integration/ClaudeCodeプラグイン/mdmark-style/` の mod のプラグイン mdmark-style の結合テストは Vitest でなく、
+      `claude plugin test` で別に実行する。
+      `scripts/test-mdmark-style.ts` が、ビルドした `mdmark-style/` を一時フォルダにコピーしてテストを並べ、
+      `claude plugin validate` と `claude plugin test` を実行する（`claude-code/testing` の `$.ui.mount`・
+      `$.classic` でエンジンが読み込んだ mod を通して描く。Claude Code のセッションは起動しない）。
+
+      ランナーには Claude Code の CLI が無いため、手元で実行する。
+
+      前提: `npm run build` で `mdmark-style/hooks/mod/mod.js` をビルドしてあり、Claude Code の CLI（`claude`）を PATH に入れてある。
+
+      ```bash
+      npm run test:mdmark-style
+      ```
+
+      1 ファイルだけ実行するときは、ファイル名を後ろに付ける（`npm run test:mdmark-style -- render-reply.test.tsx`）。
+      テストは `claude-code/testing` の型で記載するため、ルートの `tsc` の対象から除いてある
+
+      **workflow**
+
+      `.github/workflows/` の workflow（インターフェース定義の `entry` が `trigger`）の `flows` は Vitest でなく、
+      作業ブランチの workflow をランナーで起動して確認する（knowledge の規約『Git フックと CI で動かすもの』の workflow の変更）。
+      実行の URL と結果は計画書の `## テスト結果` と結合テストのログに記録する。
+
+      - 公開先は入力 `test_registry` を `accept`・`reject` にして、job の中で起動するテスト用の registry（`scripts/fake-npm-registry.ts`）に向ける。
+        本物の npm へは公開しない
+      - キャッシュの削除の失敗と再試行は、入力 `test_purge` を `flaky`・`reject` にして、job の中で起動する代役（`scripts/fake-purge-server.ts`）で確認する
+      - タグの公開は、`v[0-9]+.[0-9]+.[0-9]+` に該当しないテスト用のタグ（`e2e-npm-{連番}`）と入力 `version` で起動する
+      - 失敗の Issue は入力 `failure_label` にテスト用のラベルを指定して起票させる
+      - develop に無い workflow（`workflow_dispatch` で起動できない）と、既定のブランチから取得するスクリプトの変更に依存する workflow（作業ブランチで起動しても、変更前のスクリプトで動く）は、
+        テスト用のブランチで `on.push.branches`・job の `env` の入力の値・取得する `ref` のみを書き換えて push で起動する
+      - テスト用のタグ・ブランチ・ラベルは確認の後に削除し、起票された Issue は閉じる
     prerequisites:
-      - '`npm ci` で依存を入れ、`npx playwright install chromium webkit` で Chromium と WebKit を入れてある（WebKit の OS のライブラリが無い端末では、`npx playwright install-deps webkit` も実行してある）'
-      - Claude Code プラグインの結合テスト（`tests/integration/ClaudeCodeプラグイン/`）は、ビルドした `dist/cli.js` の MCP サーバーと `plugin/` のフックを実行する。Claude Code を起動しない
-      - MCP サーバーは、ビルドした `dist/cli.js` の `serve` を `MDMARK_PORT` に空きポートを指定して子プロセスで起動し、`StreamableHTTPClientTransport` で MCP のクライアントとつなぐ（作業のフォルダーはツールの引数 `project_dir` で指定する）。ポートの上書き・使用中・不正な値を確認するケースは、`MDMARK_PORT` を指定して起動する
+      - |-
+        `npm ci` で依存を入れ、`npx playwright install chromium webkit` で Chromium と WebKit を入れてある（WebKit の OS のライブラリが無い端末では、
+        `npx playwright install-deps webkit` も実行してある）
+      - Claude Code プラグインの結合テスト（`tests/integration/ClaudeCodeプラグイン/`）は、ビルドした `dist/cli.js` の MCP サーバーと `plugin/` のフックを実行する
+      - Claude Code を起動しない
+      - |-
+        MCP サーバーは、ビルドした `dist/cli.js` の `serve` を `MDMARK_PORT` に空きポートを指定して子プロセスで起動し、
+        `StreamableHTTPClientTransport` で MCP のクライアントとつなぐ（作業のフォルダーはツールの引数 `project_dir` で指定する）
+      - ポートの上書き・使用中・不正な値を確認するケースは、`MDMARK_PORT` を指定して起動する
       - どのケースも 8782 を使用しない（手元の `mdmark serve` が使用する）
       - フックは `hooks/hooks.json` の PreToolUse のコマンドを、`CLAUDE_PLUGIN_ROOT` を `plugin/` にして子プロセスで実行する
     run_all: |-
@@ -42,40 +126,6 @@ layers:
         ```bash
         npx vitest run --project 'integration*' {テストファイルパス}
         ```
-    notes:
-      VS Code 拡張機能: |-
-        `@vscode/test-electron` が VS Code 1.141.0 と stable を起動し、拡張機能ホストの中で mocha が `vscode/tests/integration/*.test.ts`（ビルドした `vscode/out/test/*.test.mjs`）を実行する。Webview の DOM は拡張機能がテストのときだけ返却する `inspectPreview` で確認する。`vscode` を import しない処理は単体テスト（フロント）の `unit` プロジェクトが `tests/unit/vscode/` で実行する。
-
-        前提: `npm ci` と `npm --prefix vscode ci` で依存を入れ、Node は 24 を使用する（`PATH` の先頭の `node` が古いと、拡張機能の配布物を作るテストが落ちる）。代役の配信が配る配布物は、テストの起点がこのブランチのソースを一時フォルダにビルドして用意する。ヘッドレスの Linux では `xvfb-run` を入れてある。
-
-        ```bash
-        xvfb-run -a npm --prefix vscode run test:integration
-        ```
-
-        ランナーで回すときは、「ランナーでの実行」の `{結合テストのパス}` に `vscode/tests/integration` を含める。
-
-        初回と stable が上がったときは VS Code を `vscode/.vscode-test/` に取得する。jsDelivr と npm の registry へは接続せず、`MDMARK_VSCODE_DIST_BASE`・`MDMARK_VSCODE_REGISTRY_URL` で手元の代役に差し替える（`MDMARK_VSCODE_DIST_BASE` は `http://127.0.0.1:{ポート}/mdmark` の構造で、配布物は `/mdmark@{バージョン}/dist/{ファイル}` で参照する）。VS Code のバージョンごとに新規の `--user-data-dir` で起動し、前回のバージョンが空の状態から始める。ユーザーデータの `User/settings.json` に `workbench.colorTheme` を `Dark 2026`（VS Code の既定のダークのテーマ）で配置し、パネルの axe の検査を起動ごとに同じテーマで確認する
-      Claude Code の mod の結合テスト: |-
-        `tests/integration/ClaudeCodeプラグイン/mdmark-style/` の mod のプラグイン mdmark-style の結合テストは Vitest でなく、`claude plugin test` で別に実行する。`scripts/test-mdmark-style.ts` が、ビルドした `mdmark-style/` を一時フォルダにコピーしてテストを並べ、`claude plugin validate` と `claude plugin test` を実行する（`claude-code/testing` の `$.ui.mount`・`$.classic` でエンジンが読み込んだ mod を通して描く。Claude Code のセッションは起動しない）。
-
-        ランナーには Claude Code の CLI が無いため、手元で実行する。
-
-        前提: `npm run build` で `mdmark-style/hooks/mod/mod.js` をビルドしてあり、Claude Code の CLI（`claude`）を PATH に入れてある。
-
-        ```bash
-        npm run test:mdmark-style
-        ```
-
-        1 ファイルだけ実行するときは、ファイル名を後ろに付ける（`npm run test:mdmark-style -- render-reply.test.tsx`）。テストは `claude-code/testing` の型で記載するため、ルートの `tsc` の対象から除いてある
-      workflow: |-
-        `.github/workflows/` の workflow（インターフェース定義の `entry` が `trigger`）の `flows` は Vitest でなく、作業ブランチの workflow をランナーで起動して確認する（knowledge の規約『Git フックと CI で動かすもの』の workflow の変更）。実行の URL と結果は計画書の `## テスト結果` と結合テストのログに記録する。
-
-        - 公開先は入力 `test_registry` を `accept`・`reject` にして、job の中で起動するテスト用の registry（`scripts/fake-npm-registry.ts`）に向ける。本物の npm へは公開しない
-        - キャッシュの削除の失敗と再試行は、入力 `test_purge` を `flaky`・`reject` にして、job の中で起動する代役（`scripts/fake-purge-server.ts`）で確認する
-        - タグの公開は、`v[0-9]+.[0-9]+.[0-9]+` に該当しないテスト用のタグ（`e2e-npm-{連番}`）と入力 `version` で起動する
-        - 失敗の Issue は入力 `failure_label` にテスト用のラベルを指定して起票させる
-        - develop に無い workflow（`workflow_dispatch` で起動できない）と、既定のブランチから取得するスクリプトの変更に依存する workflow（作業ブランチで起動しても、変更前のスクリプトで動く）は、テスト用のブランチで `on.push.branches`・job の `env` の入力の値・取得する `ref` のみを書き換えて push で起動する
-        - テスト用のタグ・ブランチ・ラベルは確認の後に削除し、起票された Issue は閉じる
     location: runner
     run_runner: |-
       ```bash
@@ -105,7 +155,20 @@ layers:
     run_all: 未確定
   - id: TL-5
     name: 単体テスト（フロント）
-    description: Vitest の `unit` プロジェクト（Node）と、DOM を使用する `*.browser.test.ts` を実行する `unit-browser` プロジェクト（Chromium）で、この順に実行する。同時に実行すると、1 つの親プロセスが両方のモジュールの変換を受け持ち、負荷の高い端末で最初の読み込みがテストの上限を超えるため、`vitest.config.ts` の `sequence.groupOrder` で分ける。`*.scrollbar.browser.test.ts` は、幅を占めるスクロールバーを表示した Chromium（Playwright の既定の `--hide-scrollbars` を除いて起動する）の `unit-browser-scrollbar` プロジェクトで、`unit-browser` と同じグループで実行する（`unit-browser` の対象からは除く）
+    description: |-
+      Vitest の `unit` プロジェクト（Node）と、DOM を使用する `*.browser.test.ts` を実行する `unit-browser` プロジェクト（Chromium）で、この順に実行する。
+      同時に実行すると、1 つの親プロセスが両方のモジュールの変換を受け持ち、負荷の高い端末で最初の読み込みがテストの上限を超えるため、`vitest.config.ts` の `sequence.groupOrder` で分ける。
+      `*.scrollbar.browser.test.ts` は、
+      幅を占めるスクロールバーを表示した Chromium（Playwright の既定の `--hide-scrollbars` を除いて起動する）の `unit-browser-scrollbar` プロジェクトで、
+      `unit-browser` と同じグループで実行する（`unit-browser` の対象からは除く）
+
+      **単体と結合を続けて実行する**
+
+      ```bash
+      npm test
+      ```
+
+      `npm run test:unit` のあとに `npm run test:integration` を実行する。E2E は含まない。
     prerequisites:
       - '`npm ci` で依存を入れ、`npx playwright install chromium` で Chromium を入れてある'
     run_all: |-
@@ -118,13 +181,6 @@ layers:
         ```bash
         npx vitest run --project 'unit*' {テストファイルパス}
         ```
-    notes:
-      単体と結合を続けて実行する: |-
-        ```bash
-        npm test
-        ```
-
-        `npm run test:unit` のあとに `npm run test:integration` を実行する。E2E は含まない。
     location: runner
     run_runner: |-
       ```bash
@@ -157,16 +213,36 @@ layers:
     run_all: 未確定
   - id: TL-8
     name: lint
-    description: Biome の check（lint と整形）と、ESLint（`tools/eslint/` の ESLint 9。`src/`・`scripts/`・`vscode/src/`・`vscode/scripts/`・`plugin/`・`tests/`・`vscode/tests/` の TypeScript に複雑さと記載方法の規則、同じ範囲（`tests/integration/ClaudeCodeプラグイン/mdmark-style/` を除く）に型の情報を使用する規則（typescript-eslint の `strictTypeChecked`・`switch-exhaustiveness-check`・`consistent-type-assertions`）、Webview（`vscode/src/webview/`）に React などの規則。除外の一覧 `tools/eslint/eslint-suppressions.json` の件数を超える違反と、一覧より違反が減ったファイルで失敗する）と、ルートと VS Code 拡張機能（`vscode/`）の tsc の型検査と、`docs/pr/` の Python の ruff の lint（`pyproject.toml` の `per-file-ignores` に記録した規則を除く）と整形の検査と、basedpyright の型検査（`.basedpyright/baseline.json` に無い違反と、違反が減ったのに更新していないベースラインで失敗する）と、`.github/workflows/` の workflow の actionlint の検査と、workflow が `uses:` で指定する `{owner}/{repo}@{バージョン}` が GitHub に実在するかの検査（`gh api` で GitHub へ接続する。`./` と `docker://` で始まる記載は対象外で、実在を確認できない場合も失敗する）と、AI Monitor の `design_docs validate` による設計書の検証。設計書の検証は構造の検査で、変更したファイルに限らず、リポジトリ全体の違反で失敗する。「テスト関数がありません」の違反は、結合テストの関数を実装の後に作成するため、失敗にしない（AI Monitor のフェーズ『マージ』が、変更した設計書について検出する）。どれかが失敗しても全てを最後まで回し、1 つでも失敗したら失敗で終える。
+    description: |-
+      - Biome の check（lint と整形）と、ESLint（`tools/eslint/` の ESLint 9。
+        `src/`・`scripts/`・`vscode/src/`・`vscode/scripts/`・`plugin/`・`tests/`・`vscode/tests/` の TypeScript に複雑さと記載方法の規則、
+        同じ範囲（`tests/integration/ClaudeCodeプラグイン/mdmark-style/` を除く）
+        に型の情報を使用する規則（typescript-eslint の `strictTypeChecked`・`switch-exhaustiveness-check`・`consistent-type-assertions`）、
+        Webview（`vscode/src/webview/`）に React などの規則。除外の一覧 `tools/eslint/eslint-suppressions.json` の件数を超える違反と、
+        一覧より違反が減ったファイルで失敗する）と、ルートと VS Code 拡張機能（`vscode/`）の tsc の型検査と、
+        `docs/pr/` の Python の ruff の lint（`pyproject.toml` の `per-file-ignores` に記録した規則を除く）と整形の検査と、
+        basedpyright の型検査（`.basedpyright/baseline.json` に無い違反と、違反が減ったのに更新していないベースラインで失敗する）と、
+        `.github/workflows/` の workflow の actionlint の検査と、
+        workflow が `uses:` で指定する `{owner}/{repo}@{バージョン}` が GitHub に実在するかの検査（`gh api` で GitHub へ接続する。
+        `./` と `docker://` で始まる記載は対象外で、実在を確認できない場合も失敗する）と、AI Monitor の `design_docs validate` による設計書の検証
+      - 設計書の検証は構造の検査で、変更したファイルに限らず、リポジトリ全体の違反で失敗する
+      - 「テスト関数がありません」の違反は、結合テストの関数を実装の後に作成するため、失敗にしない（AI Monitor のフェーズ『マージ』が、変更した設計書について検出する）
+      - どれかが失敗しても全てを最後まで回し、1 つでも失敗したら失敗で終える
     prerequisites:
       - '`npm ci` で依存を入れてある（`tools/eslint/` の依存は、無ければ `npm run lint:eslint` が起動の前に入れる）'
       - '`vscode/` の依存を入れてある（`npm --prefix vscode ci`）'
       - actionlint を PATH に入れてある（取得方法は [actionlint の公式のドキュメント](https://github.com/rhysd/actionlint/blob/main/docs/install.md)）
-      - uv を PATH に入れてある（Python 3.14 と `pyproject.toml` の開発の依存は、`uv run` が起動の前に入れる。取得方法は [uv の公式のドキュメント](https://docs.astral.sh/uv/getting-started/installation/)）
+      - |-
+        uv を PATH に入れてある（Python 3.14 と `pyproject.toml` の開発の依存は、`uv run` が起動の前に入れる。
+        取得方法は [uv の公式のドキュメント](https://docs.astral.sh/uv/getting-started/installation/)）
       - jq を PATH に入れてある（設計書の検証の結果の選別に使用する。取得方法は [jq の公式のドキュメント](https://jqlang.org/download/)）
       - 環境変数 `AI_MONITOR_HOME` に、AI Monitor クローンの作業ツリーを指す絶対パスを指定してある（設計書の検証は、AI Monitor の Python 環境で `uv run --project` が実行する）
-      - 設計書の検証が図の検査に使用する Chromium を、`uv run --project "$AI_MONITOR_HOME" playwright install --only-shell chromium` で入れてある（無い端末では、違反が無くても失敗する）
-      - gh を PATH に入れ、`gh auth login` で認証してある（`uses:` の実在の検査に使用する。取得方法は [gh の公式のドキュメント](https://github.com/cli/cli#installation)）
+      - |-
+        設計書の検証が図の検査に使用する Chromium を、`uv run --project "$AI_MONITOR_HOME" playwright install --only-shell chromium`
+        で入れてある（無い端末では、違反が無くても失敗する）
+      - |-
+        gh を PATH に入れ、`gh auth login` で認証してある（`uses:` の実在の検査に使用する。
+        取得方法は [gh の公式のドキュメント](https://github.com/cli/cli#installation)）
     run_all: |-
       ```bash
       (rc=0; npm run lint || rc=1; npm run lint:eslint || rc=1; npm run typecheck || rc=1; npm --prefix vscode run typecheck || rc=1; npm run lint:py || rc=1; npm run typecheck:py || rc=1; actionlint || rc=1

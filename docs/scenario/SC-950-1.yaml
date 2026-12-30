@@ -1,7 +1,7 @@
 id: SC-950-1
 visibility: internal
 title: 配布物をnpmへ公開する
-lead: 開発者がバージョンのタグを push すると、GitHub Actions がそのタグの配布物のみを npm パッケージ `@shuhei_nishikawa/mdmark` のバージョンとして公開する。公開を始める前の既存のタグも、手動で起動して 1 つずつ公開できる。
+lead: バージョンのタグの push で、そのタグの配布物を npm へ公開する。既存のタグも、手動で 1 つずつ公開できる
 test_file: tests/e2e/単一ユースケース/配布物をnpmへ公開する.spec.ts
 primary_actor: mdmark の開発者
 stakeholders:
@@ -17,17 +17,24 @@ preconditions:
   - リポジトリに npm へパッケージ `@shuhei_nishikawa/mdmark` を公開する認証が登録されている
   - タグの commit の `dist/` が、そのタグのバージョンでビルドした配布物になっている
   - リポジトリに `確認:task-planner` のラベルがある
-success_guarantee: registry の `@shuhei_nishikawa/mdmark` に、タグの `v` を除いたバージョンがあり、その中身はタグの commit の `dist/` と CLI が実行時に読み込むファイル、workflow を動かした既定のブランチの `LICENSE`、CLI の起動方法と依存を宣言した `package.json` のみで、`dist/` の中の相対パスはリポジトリと同じ。CLI が実行時に読み込むファイルがそろわないタグの場合は、`dist/`・`LICENSE` と、CLI の起動方法と依存を宣言しない `package.json` のみになる。公開したバージョンが registry のバージョンの中で semver で最も大きい場合は `dist-tags.latest` がそのバージョンになり、小さい場合は `dist-tags.latest` が変わらない。`https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{バージョン}/dist/{ファイル}` がタグの commit の `dist/{ファイル}` を返却する。
-minimal_guarantee: 公開が失敗した場合は、registry に中身の欠けたバージョンも、タグと違うバージョンも残らず、`dist-tags.latest` も変わらない。失敗した実行の URL を持つ `確認:task-planner` の Issue が 1 件のみ open になる。
+success_guarantee: |-
+  - registry の `@shuhei_nishikawa/mdmark` に、タグの `v` を除いたバージョンがあり、その中身はタグの commit の `dist/` と CLI が実行時に読み込むファイル、
+    workflow を動かした既定のブランチの `LICENSE`、CLI の起動方法と依存を宣言した `package.json` のみで、`dist/` の中の相対パスはリポジトリと同じ
+  - CLI が実行時に読み込むファイルがそろわないタグの場合は、`dist/`・`LICENSE` と、CLI の起動方法と依存を宣言しない `package.json` のみになる
+  - 公開したバージョンが registry のバージョンの中で semver で最も大きい場合は `dist-tags.latest` がそのバージョンになり、小さい場合は `dist-tags.latest` が変わらない
+  - `https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{バージョン}/dist/{ファイル}` がタグの commit の `dist/{ファイル}` を返却する
+minimal_guarantee: |-
+  - 公開が失敗した場合は、registry に中身の欠けたバージョンも、タグと違うバージョンも残らず、`dist-tags.latest` も変わらない
+  - 失敗した実行の URL を持つ `確認:task-planner` の Issue が 1 件のみ open になる
 scenarios:
   - name: 正常シナリオ
     setup:
       - name: 公開するタグ
-        description: テスト用の registry に無いバージョンのテスト用のタグ。名前はタグの push のトリガー（`v[0-9]+.[0-9]+.[0-9]+`）に該当しないもの（例 `e2e-npm-{連番}`）にする。タグの commit の `dist/` はそのバージョンでビルドしたもの
-        notes: テスト用の registry には、そのタグより小さいバージョンが 1 つ公開済みで `dist-tags.latest` になっている
+        description: テスト用の registry に無いバージョンの、push のトリガーに該当しない名前のタグ
+        notes: '`dist/` は、そのバージョンでビルドしたもの。registry には、小さいバージョンが 1 つ公開済み'
       - name: Mock
-        description: workflow を、テスト用のタグとテスト用の registry を入力にして手動で起動し、npm の registry をテスト用の registry に差し替える。jsDelivr の取得は、テスト用の registry のパッケージの中身を同じパスで返却する手元の配信で代役にする
-        notes: 本物の npm へは公開しない（公開したバージョンは同じ番号で公開し直せないため）。E2E ではタグを push しない。タグの push は入力を既定にして同じジョブを動かす。入力の名前と既定、テスト用のタグと公開するバージョンの照合の方法はインターフェース定義で決める
+        description: テスト用のタグと registry を入力にして手動で起動し、jsDelivr も手元の配信で代役にする
+        notes: 本物の npm へは公開せず、タグも push しない（公開したバージョンは、公開し直せない）
     flow: |-
       <!-- map -->
 
@@ -50,14 +57,17 @@ scenarios:
     expected:
       - テスト用の registry の `@shuhei_nishikawa/mdmark` にタグのバージョンがあり、`dist-tags.latest` がそのバージョン
       - 公開したバージョンのファイルの一覧が、タグの commit の `dist/` のファイルと CLI が実行時に読み込むファイル、既定のブランチの `LICENSE`、`package.json` のみ
-      - 公開したバージョンの `package.json` が、CLI の起動方法（`bin` の `mdmark`）と、タグの commit の `package.json` と同じバージョンの `yaml`・`esbuild` の依存を持ち、ほかの依存を持たない
+      - |-
+        公開したバージョンの `package.json` が、CLI の起動方法（`bin` の `mdmark`）と、
+        タグの commit の `package.json` と同じバージョンの `yaml`・`esbuild` の依存を持ち、ほかの依存を持たない
       - '`@shuhei_nishikawa/mdmark@{バージョン}/dist/index.js` が、タグの commit の `dist/index.js` と同じ内容を返却する'
       - 失敗の Issue は起票されない
     test: test_normal
   - name: 正常シナリオ（既存のタグを手動で公開する）
     setup:
       - name: 既存のタグ
-        description: テスト用の registry に無い、`dist-tags.latest` のバージョンより小さいバージョンのテスト用のタグ。`LICENSE` と `content/` を持たない commit（`v0.8.0` 以前と同じ状態）に打つ
+        description: テスト用の registry に無い、`dist-tags.latest` のバージョンより小さいバージョンのテスト用のタグ
+        notes: '`LICENSE` と `content/` を持たない commit（`v0.8.0` 以前と同じ状態）に打つ'
       - name: Mock
         description: 正常シナリオと同じテスト用の registry
         notes: workflow を、公開するタグを入力にして手動で起動する
@@ -113,7 +123,8 @@ scenarios:
   - name: 異常シナリオ（配布物のバージョンがタグと合わない）
     setup:
       - name: 配布物の合わないタグ
-        description: テスト用のタグ（正常シナリオと同じく `v[0-9]+.[0-9]+.[0-9]+` に該当しない名前）で、タグの commit の `dist/` が別のバージョン（develop のビルドなど）でビルドされたもの
+        description: テスト用のタグで、commit の `dist/` が別のバージョンでビルドされたもの
+        notes: 名前は、正常シナリオと同じく push のトリガーに該当しない
       - name: Mock
         description: workflow を、テスト用のタグ・テスト用のラベル・テスト用の registry を入力にして手動で起動する
         notes: 共有の `確認:task-planner` の Issue を起票しない
@@ -170,8 +181,8 @@ scenarios:
       - name: 公開済みのタグ
         description: 正常シナリオと同じく公開したテスト用のタグ
       - name: Mock
-        description: 公開を受け付けた後も、パッケージの照会（`GET /{package}`）にそのバージョンを返却しない（パッケージが未公開なら 404 を返却する）テスト用の registry。同じバージョンの公開は、本物の registry と同じく拒否する
-        notes: 公開の直後に、照会が公開したバージョンを返却するまで数分かかる本物の registry の代役。workflow を同じタグを入力にしてもう一度手動で起動する
+        description: 公開を受け付けた後も、照会に反映されず、同じバージョンの公開を拒否する registry
+        notes: 反映に数分かかる本物の代役。同じタグで、もう一度手動で起動する
     flow: |-
       <!-- map -->
 
@@ -195,7 +206,9 @@ scenarios:
       - 失敗の Issue は起票されない
     test: test_normal_when_publish_not_yet_visible
 notes:
-  適用した観点: ユースケース要件の観点『新規』のうち、一意性（同じバージョンは公開し直せない）・送信時の検証（配布物のバージョンとタグの照合）・二重送信の防止（公開済みなら公開しない。registry の照会に公開が反映される前の再実行も含む）・作成権限（公開の認証）・失敗時のフィードバック（失敗の Issue）を適用した。
+  適用した観点: |-
+    ユースケース要件の観点『新規』のうち、一意性（同じバージョンは公開し直せない）・送信時の検証（配布物のバージョンとタグの照合）・二重送信の防止（公開済みなら公開しない。
+    registry の照会に公開が反映される前の再実行も含む）・作成権限（公開の認証）・失敗時のフィードバック（失敗の Issue）を適用した。
 refs:
   - to: SC-805-2
     type: references

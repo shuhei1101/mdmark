@@ -7,10 +7,12 @@ fields:
   - key: '{機能}'
     title: 文書の機能を `true` でオン、`false` でオフにする
     type: bool
-    description: 文書の機能を `true` でオン、`false` でオフにする。キーは設定の `features` の機能名（`side-toc`・`back-to-top` など）
+    description: 文書の機能を `true` でオン、`false` でオフにする
     example: 'false'
 refs:
   - to: ER-477-15
     item: tables[features]
     type: references
     when: この設計書を変えるときに、ER 図『機能のオン・オフのマーカーの設定』のテーブル「features」と、同じ意味のキーの名前・型が一致するかを確認する。
+notes:
+  項目の詳細: '- `{機能}`: キーは設定の `features` の機能名（`side-toc`・`back-to-top` など）'

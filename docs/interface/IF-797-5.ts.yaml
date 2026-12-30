@@ -10,9 +10,11 @@ flows:
     summary: Mermaid と補足から構成図を描き、ノードを押すとノードの ID を持つノードの押下のイベントを送信する
     setup:
       - name: 配布物を読み込んだページ
-        description: ビルドした `dist/index.js` と `dist/index.css` を読み込み、`<mdmark-map>` を 1 つ持つページ。`mdmark-node-click` を受け、`detail.id` を配列に記録する
+        description: ビルドした `dist/index.js` と `dist/index.css` を読み込み、`<mdmark-map>` を 1 つ持つページ
+        notes: '`mdmark-node-click` を受け、`detail.id` を配列に記録する'
       - name: 図のデータ
-        description: 'ノード 3 つ（`api`・`db`・`ui`）と線 2 本の `flowchart LR` と、`api` に説明を付けた補足。`options` は `{ "title": "全体の構成" }`'
+        description: 'ノード 3 つ（`api`・`db`・`ui`）と線 2 本の `flowchart LR` と、`api` に説明を付けた補足'
+        notes: '`options` は `{ "title": "全体の構成" }`'
       - name: Mock
         description: 差し替える依存は無い（手元で配信した配布物をブラウザで読み込む）
     flow: |-
@@ -42,7 +44,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。要素の後ろに `p` を持つ
       - name: 誤った指定
-        description: '`source` に map が描けない種類（`pie`）を指定するものと、`options` に `collapse` を指定するものと、`options.fill` に文字列 `"yes"` を指定するものの 3 通り'
+        description: '描けない種類の `source`・知らない `options`・型の合わない `fill` の 3 通り'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -68,7 +70,8 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ
       - name: 図のデータ
-        description: '`source` は `screen --> api`・`api --> cache` の `flowchart LR`。`options.before` は `screen --> api`・`api --> db`'
+        description: '`source` は `screen --> api`・`api --> cache` の `flowchart LR`'
+        notes: '`options.before` は `screen --> api`・`api --> db`'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -98,7 +101,8 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。要素の後ろに高さ 2000px の `div` を持ち、ページをスクロールできる
       - name: 図のデータ
-        description: '正常系と同じ。`options` は `{ "title": "全体の構成", "raw": true, "wheelZoom": true }`。比べる 2 つ目の要素は `raw`・`wheelZoom` を省く'
+        description: '正常系と同じ。`options` は `{ "title": "全体の構成", "raw": true, "wheelZoom": true }`。'
+        notes: 比べる 2 つ目の要素は `raw`・`wheelZoom` を省く
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -155,7 +159,8 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。幅 800px・高さ 600px を CSS で指定した `<mdmark-map>` と、高さを指定しない `<mdmark-map>` を持つ
       - name: 図のデータ
-        description: '横長の図はノード 3 つの `flowchart LR`、縦長の図はノード 20 個を一列につないだ `flowchart TB`、map が描かない種類は 3 つの項目の `pie`。`options` は `{ "fill": true }`（`pie` は `"unsupported": "mermaid"` も持つ）'
+        description: '横長の図・縦長の図・map が描かない `pie` の 3 つ。どれも `fill` を指定する'
+        notes: '`pie` は `"unsupported": "mermaid"` も指定する'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -184,9 +189,11 @@ flows:
     summary: '`source` の代入の前後で、ノード・線・図の枠の操作の要素のフォーカスを保ち、無くなれば次・前のノードか線へ移す'
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じページに、`<mdmark-map>` を 1 つと、その後ろに `button` を 1 つ持つ。`mdmark-node-click` を配列に記録する。`html` の `overflow-anchor` を `none` にし、要素の高さの変化に合わせてブラウザがスクロールの位置を調整しないようにする
+        description: 正常系と同じページに、`<mdmark-map>` と、その後ろの `button` を 1 つずつ持つ
+        notes: '`mdmark-node-click` を記録する。`html` の `overflow-anchor` は `none` にする'
       - name: 図のデータ
-        description: ノード `a`・`b`・`c` をこの順に持ち、線 `a --> b` を 2 本と `b --> c` を 1 本持つ `flowchart LR`。`c` はグループ `g1` の中に配置する。`a` に説明を付けた補足を指定する
+        description: ノード `a`・`b`・`c` をこの順に持ち、線 `a --> b` を 2 本と `b --> c` を 1 本持つ `flowchart LR`
+        notes: '`c` はグループ `g1` の中に配置する。`a` に説明を付けた補足を指定する'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -208,10 +215,16 @@ flows:
 
       <!-- /map -->
     expected:
-      - 同じ内容の `source` を代入すると、ノード・説明のボタン・2 本目の `a --> b` の線・`g1` の開閉のボタン・倍率のボタン・図を表示する枠・リサイズハンドルのうち、フォーカスを持っていた要素に対応する要素が `document.activeElement` になる。続けてノードで Enter を押すと、`mdmark-node-click` が同じ ID で届く
+      - |-
+        同じ内容の `source` を代入すると、ノード・説明のボタン・2 本目の `a --> b` の線・`g1` の開閉のボタン・倍率のボタン・図を表示する枠・リサイズハンドルのうち、
+        フォーカスを持っていた要素に対応する要素が `document.activeElement` になる
+      - 続けてノードで Enter を押すと、`mdmark-node-click` が同じ ID で届く
       - '`b` を除くと `c`、続けて `c` を除くと `a` のノード、ノードの無い `source` を代入すると `.mdmark-diagram-viewport` がフォーカスを持つ'
       - '`b --> c` の線がフォーカスを持ち、その線を除くと、2 本目の `a --> b` の線がフォーカスを持つ。線を全て除くと、`.mdmark-diagram-viewport` がフォーカスを持つ'
-      - '`c` のノードがフォーカスを持ち、補足の `layout` の `collapsed` で `g1` を閉じる `data` を代入すると、閉じた `g1` のノードがフォーカスを持つ。`g1` の開閉のボタンがフォーカスを持ち、`g1` を除いて別のグループ `g2` を残した `source` を代入すると `g2` の開閉のボタン、グループの無い `source` を代入すると `.mdmark-diagram-viewport` がフォーカスを持つ'
+      - '`c` のノードがフォーカスを持ち、補足の `layout` の `collapsed` で `g1` を閉じる `data` を代入すると、閉じた `g1` のノードがフォーカスを持つ'
+      - |-
+        `g1` の開閉のボタンがフォーカスを持ち、`g1` を除いて別のグループ `g2` を残した `source` を代入すると `g2` の開閉のボタン、
+        グループの無い `source` を代入すると `.mdmark-diagram-viewport` がフォーカスを持つ
       - パネルを開いた間のみ出るボタンがフォーカスを持つ場合は、代入の後にパネルを開くボタンがフォーカスを持つ
       - '`options.unsupported` が `mermaid` の `pie` の図で倍率のボタンがフォーカスを持つ場合は、同じ内容を代入して描き終えた後に、倍率のボタンがフォーカスを持つ'
       - 要素の後ろのボタンがフォーカスを持つ間に代入しても、フォーカスは移らない。どの代入でも `mdmark-node-click` は届かない
@@ -221,10 +234,11 @@ flows:
     summary: 開閉・中へ入ったグループ・動かした位置などを、図の種類によらず、代入と取り除いて戻した後も要素ごとに保つ
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じページに、`<mdmark-map>` を 2 つと、同じグループを持つ map の範囲の文書を `mount` で描いた要素を 1 つ持つ。クエリ文字列は空
-        notes: WebKit と Chromium で開く
+        description: 正常系と同じページに、`<mdmark-map>` を 2 つと、同じグループを持つ map の範囲の文書を `mount` で描いた要素を 1 つ持つ
+        notes: クエリ文字列は空。WebKit と Chromium で開く
       - name: 図のデータ
-        description: グループ `g1`・`g2` を持つ `flowchart LR` と、補足で `g2` を閉じる指定。ほかに、`classDiagram`（クラス）・`erDiagram`（テーブル）・`sequenceDiagram`（ブロック）・`mindmap`（項目）・`gantt`（section）・`stateDiagram-v2`（入れ子の状態）
+        description: グループ 2 つの構成図と、`g2` を閉じる補足。ほかに、押せる要素を持つ 6 種類の図
+        notes: クラス図・ER 図・シーケンス図・マインドマップ・ガントチャート・状態遷移図
       - name: 代入するデータ
         description: 同じ内容の `source`、ID を残して項目を 1 つ加えた `source`、同じ内容の `data`、同じ内容の `options` の 4 通り
       - name: Mock
@@ -303,7 +317,8 @@ flows:
         description: インターフェース定義『グラフをカスタム要素で描く』の正常系（定義を代入し直しても読んでいる位置を保つ）と同じ。要素は `<mdmark-map>`
         notes: WebKit と Chromium で開く。`overflow-anchor` はどの要素にも指定しない
       - name: 図のデータ
-        description: ノード 4 つの `flowchart TB` と、ノードを 3 つ加えて高くなる `source`。`gantt`・`erDiagram`・`sequenceDiagram` は同じ内容の代入のみ
+        description: ノード 4 つの `flowchart TB` と、ノードを 3 つ加えて高くなる `source`
+        notes: '`gantt`・`erDiagram`・`sequenceDiagram` は同じ内容の代入のみ'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -327,7 +342,11 @@ flows:
       - 位置 40 までスクロールし、要素が画面の中にある間に同じ内容を代入しても、スクロールの位置が 40 のまま
     test: test_normal_when_reading_position_kept_across_browsers
 idempotent: true
-side_effects: 要素の中身を書き換え、map の図の操作を付ける。初めて描くときに map の部品のモジュール（`dist/map.js`）を読み込む。要素から `mdmark-node-click` を送信する。指定された文字列とオブジェクトは書き換えない
+side_effects: |-
+  - 要素の中身を書き換え、map の図の操作を付ける
+  - 初めて描くときに map の部品のモジュール（`dist/map.js`）を読み込む
+  - 要素から `mdmark-node-click` を送信する
+  - 指定された文字列とオブジェクトは書き換えない
 callers:
   - SC-797-2#
   - SC-797-1#
@@ -350,15 +369,15 @@ request:
     required: false
     default: なし（map のマーカーの引数を省いたときと同じ）
     location: argument
-    description: map の設定。`title`・`focus` は map のマーカーと同じで、ほかにこの要素だけの `before`・`raw`・`wheelZoom`・`fill`・`unsupported` を受け付ける
-    constraints: '`collapse` は受け付けない'
+    description: map の設定
+    constraints: '`collapse` は受け付けない。`title`・`focus` は map のマーカーと同じで、ほかにこの要素だけの `before`・`raw`・`wheelZoom`・`fill`・`unsupported` を受け付ける'
   - name: options.before
     type: string
     required: false
     default: なし（差分を出さない）
     location: argument
     description: 変更前の Mermaid。`source` と比べて追加・削除したノード・線を、補足の計画した変更と同じ外観で描き、図の枠の中の図の下に追加・削除の凡例を出す
-    notes: 補足の `changes` と同じノード・線を指すときは、補足の指定を優先する
+    constraints: 補足の `changes` と同じノード・線を指すときは、補足の指定を優先する
   - name: options.raw
     type: boolean
     required: false
@@ -376,14 +395,15 @@ request:
     required: false
     default: '`"notice"`'
     location: argument
-    description: map が描かない種類の `source` を受けたときの表示。`notice` は描ける図の種類を並べた通知、`mermaid` は mermaid のコードブロックと同じ図
+    description: map が描かない種類の `source` を受けたときの表示
+    constraints: '`notice` は描ける図の種類を並べた通知、`mermaid` は mermaid のコードブロックと同じ図'
   - name: options.fill
     type: boolean
     required: false
     default: '`false`'
     location: argument
     description: '`true` のとき、図の枠を要素の高さいっぱいに広げ、全体が収まる倍率を表示する枠の幅と高さの両方で決める。リサイズハンドルは出さない'
-    notes: 要素の高さはアプリが CSS で指定する。高さが無いときは `fill` を省いたときと同じ高さと倍率で描く
+    constraints: 要素の高さはアプリが CSS で指定する。高さが無いときは `fill` を省いたときと同じ高さと倍率で描く
 response:
   - name: mdmark-node-click.detail.id
     type: string
@@ -393,11 +413,14 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認して図を描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`source` が文字列でないか、`options.unsupported` が `mermaid` でないときに map が描けない種類、`data` が補足の検査に通らない、`options` が受け付けないキーを持つか、`before` が文字列でない、`raw`・`wheelZoom`・`fill` が真偽値でない、`unsupported` が `notice`・`mermaid` でない'
-    notes: プロパティの代入は例外を投げない。通知ブロックのタイトルは `この図を表示できません`
+    condition: |-
+      - `source` が文字列でないか、`options.unsupported` が `mermaid` でないときに map が描けない種類、`data` が補足の検査に通らない、`options` が受け付けないキーを持つか、
+        `before` が文字列でない、`raw`・`wheelZoom`・`fill` が真偽値でない、`unsupported` が `notice`・`mermaid` でない
+      - プロパティの代入は例外を投げない。通知ブロックのタイトルは `この図を表示できません`
   - name: なし（通知ブロック・モジュールを読み込めない）
-    condition: map の部品のモジュールを読み込めないか、インターフェース定義『文書を描く』の制約「モジュールの読み込みを待つ上限」までに読み込み終わらない
-    notes: 文書の map の範囲と同じ読み込めない旨の通知ブロックを配置する。部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める
+    condition: |-
+      - map の部品のモジュールを読み込めないか、インターフェース定義『文書を描く』の制約「モジュールの読み込みを待つ上限」までに読み込み終わらない
+      - 文書の map の範囲と同じ読み込めない旨の通知ブロックを配置する。部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める
 constraints:
   - item: 要素の登録
     constraint: '`dist/index.js` を読み込んだとき、`customElements` があり `mdmark-map` がまだ登録されていなければ登録する'
@@ -413,20 +436,39 @@ constraints:
     constraint: Chrome 99・Firefox 98・Safari 16.4 以上
     decided_by: NFR-472-1#
   - item: 型の配布
-    constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkMapElement`・`MdmarkNodeClickDetail`。`HTMLElementTagNameMap` は `mdmark-map` を、`HTMLElementEventMap` は `mdmark-node-click` を持つ'
+    constraint: |-
+      - 次の型を `dist/index.d.ts` から import できる: `MdmarkMapElement`・`MdmarkNodeClickDetail`
+      - `HTMLElementTagNameMap` は `mdmark-map` を、`HTMLElementEventMap` は `mdmark-node-click` を持つ
   - item: 差分
-    constraint: '`options.before` を持つときは、変更前と今のノード・線を ID で比べ、今にだけあるものを追加、変更前にだけあるものを削除として配置に含めて描く。図の枠の中の図の下に追加・削除の凡例を並べる。`before` を Mermaid として読み込めないときと、`source` と図の種類が違うときは、差分を出さずに `source` だけを描き、図の枠の上に差分を出せない理由の警告を出す'
+    constraint: |-
+      - `options.before` を持つときは、変更前と今のノード・線を ID で比べ、今にだけあるものを追加、変更前にだけあるものを削除として配置に含めて描く
+      - 図の枠の中の図の下に追加・削除の凡例を並べる
+      - `before` を Mermaid として読み込めないときと、`source` と図の種類が違うときは、差分を出さずに `source` だけを描き、図の枠の上に差分を出せない理由の警告を出す
   - item: Raw の切り替え
-    constraint: Raw のボタンを押すと、図の枠の中で図を隠して `source` を `pre` で出し、ボタンを `aria-pressed="true"` にする。もう一度押すと図に戻し、倍率・移動・中へ入ったグループを保つ。記法はパネルの下から始め、パネルで隠さない
+    constraint: |-
+      - Raw のボタンを押すと、図の枠の中で図を隠して `source` を `pre` で出し、ボタンを `aria-pressed="true"` にする
+      - もう一度押すと図に戻し、倍率・移動・中へ入ったグループを保つ
+      - 記法はパネルの下から始め、パネルで隠さない
   - item: ホイールでの拡大・縮小
     constraint: '`options.wheelZoom` が `true` のときだけ、図の上の `wheel` でページのスクロールを止め、ポインターの位置を中心に拡大・縮小する。倍率の範囲は拡大・縮小のボタンと同じ'
   - item: 描かない種類の図
-    constraint: '`options.unsupported` が `mermaid` のとき、map が描かない種類の `source` は mermaid のコードブロックを描くときと同じ部品と図の枠で描き、描ける図の種類の通知は出さない。`mdmark-node-click` は送信しない'
+    constraint: |-
+      - `options.unsupported` が `mermaid` のとき、map が描かない種類の `source` は mermaid のコードブロックを描くときと同じ部品と図の枠で描き、描ける図の種類の通知は出さない
+      - `mdmark-node-click` は送信しない
   - item: 要素の高さいっぱいの表示
-    constraint: '`options.fill` が `true` のときだけ、要素をブロックレベルの縦の flex（`display: flex`・`flex-direction: column`）にし、図の枠を要素の高さいっぱいに広げて、表示する枠にタイトルと凡例を除いた残りの高さを全て使用させる。`--mdmark-diagram-max-height` は適用しない。全体が収まる倍率は全画面のモーダルと同じく幅と高さの両方で決め、リサイズハンドルは出さない。表示する枠の大きさが変わると、全体が収まる倍率で表示しているときは変わった後の大きさで収まる倍率に合わせ直し、拡大・縮小した後は倍率を保つ。表示する枠に割り当てる高さが 0 のときは、`fill` を省いたときの高さと倍率で描く。`options.unsupported` が `mermaid` で mermaid の図を描くときも同じ'
+    constraint: |-
+      - `options.fill` が `true` のときだけ、要素をブロックレベルの縦の flex（`display: flex`・`flex-direction: column`）にし、図の枠を要素の高さいっぱいに広げて、
+        表示する枠にタイトルと凡例を除いた残りの高さを全て使用させる
+      - `--mdmark-diagram-max-height` は適用しない
+      - 全体が収まる倍率は全画面のモーダルと同じく幅と高さの両方で決め、リサイズハンドルは出さない
+      - 表示する枠の大きさが変わると、全体が収まる倍率で表示しているときは変わった後の大きさで収まる倍率に合わせ直し、拡大・縮小した後は倍率を保つ
+      - 表示する枠に割り当てる高さが 0 のときは、`fill` を省いたときの高さと倍率で描く
+      - `options.unsupported` が `mermaid` で mermaid の図を描くときも同じ
   - item: 描き直しの後のフォーカス
     constraint: |-
-      プロパティの代入による描き直しの前に、要素の中の要素がフォーカスを持つ場合は、次の要素へフォーカスを戻す。戻す際に、スクロールの位置と図の位置を変えず、`mdmark-node-click` を送信しない。要素の中の要素がフォーカスを持たない場合は、フォーカスを移さない。部品のモジュールの読み込みと、`options.unsupported` が `mermaid` の図を描き終えるのを待つ間に、利用者が別の要素へフォーカスを移した場合は戻さない。
+      プロパティの代入による描き直しの前に、要素の中の要素がフォーカスを持つ場合は、次の要素へフォーカスを戻す。戻す際に、スクロールの位置と図の位置を変えず、`mdmark-node-click` を送信しない。
+      要素の中の要素がフォーカスを持たない場合は、フォーカスを移さない。
+      部品のモジュールの読み込みと、`options.unsupported` が `mermaid` の図を描き終えるのを待つ間に、利用者が別の要素へフォーカスを移した場合は戻さない。
 
       | 前にフォーカスを持つ要素 | 後にフォーカスを持つ要素 |
       | --- | --- |
@@ -443,12 +485,16 @@ constraints:
       3. 前の並びで前にあったもの（近い順）
       4. 描いた先頭のもの
 
-      同じ ID のノードが図のデータに残っていて、閉じたグループの中にある場合は、その閉じたグループのノードへ、中へ入ったグループの外にある場合は、図を表示する枠へフォーカスを移す。この扱いは、構成図の上に描く種類（`flowchart`・`erDiagram`・`stateDiagram-v2`・`classDiagram`・`architecture-beta`・C4 の図）のみとし、ほかの種類で描かれなくなった項目は、無くなった項目として扱う。閉じたグループの中に入って描かれなくなった線は、無くなった線として扱う。
+      同じ ID のノードが図のデータに残っていて、閉じたグループの中にある場合は、その閉じたグループのノードへ、中へ入ったグループの外にある場合は、図を表示する枠へフォーカスを移す。
+      この扱いは、構成図の上に描く種類（`flowchart`・`erDiagram`・`stateDiagram-v2`・`classDiagram`・`architecture-beta`・C4 の図）のみとし、
+      ほかの種類で描かれなくなった項目は、無くなった項目として扱う。閉じたグループの中に入って描かれなくなった線は、無くなった線として扱う。
       該当する要素が無い場合（ノードが 0 件の図・線が 1 本も無い図・グループが 1 つも無い図を含む）は、図を表示する枠（`.mdmark-diagram-viewport`）へフォーカスを移す
-    notes: ノードが 0 件の Mermaid は、通知ブロックにならず、図を表示する枠を描く。指定の誤りで通知ブロックを描く場合は、フォーカスを戻さない
+
+      - ノードが 0 件の Mermaid は、通知ブロックにならず、図を表示する枠を描く。指定の誤りで通知ブロックを描く場合は、フォーカスを戻さない
   - item: 図の状態の保持
     constraint: |-
-      利用者が変えた図の状態（開閉・中へ入ったグループ・選択・動かしたノードとグループの位置・動かした線の区間・参加者の並び順・グループの大きさ・図の枠の高さ）を要素ごとに持ち、プロパティの代入と、要素をページから取り除いて戻した後も保つ。`source` の図の種類によらず同じにする。
+      利用者が変えた図の状態（開閉・中へ入ったグループ・選択・動かしたノードとグループの位置・動かした線の区間・参加者の並び順・グループの大きさ・図の枠の高さ）を要素ごとに持ち、プロパティの代入と、要素をページから取り除いて戻した後も保つ。
+      `source` の図の種類によらず同じにする。
 
       <!-- table: {"kind": "data"} -->
 
@@ -466,12 +512,14 @@ constraints:
 
       シーケンス図のブロックは、記載順の番号を ID とする。
       中へ入ったグループは、ページの URL のクエリ文字列から読み取らず、書き込みもしない
+
+      - URL のクエリ文字列はアプリのもので、`mount` で描いた文書の図のキー（`map-{図の番号}`）とも重なるため使用しない
     decided_by: SC-797-2#scenarios[正常シナリオ（map の図を指定し直しても開閉と入ったグループを保つ）]
-    notes: URL のクエリ文字列はアプリのもので、`mount` で描いた文書の図のキー（`map-{図の番号}`）とも重なるため使用しない
   - item: 描き直しの間の表示位置
-    constraint: プロパティの代入による描き直しで、インターフェース定義『グラフをカスタム要素で描く』の制約「描き直しの間の表示位置」と同じにする。部品のモジュールの読み込みを待つ間は、前の図と表示位置を変えない
+    constraint: |-
+      - プロパティの代入による描き直しで、インターフェース定義『グラフをカスタム要素で描く』の制約「描き直しの間の表示位置」と同じにする。部品のモジュールの読み込みを待つ間は、前の図と表示位置を変えない
+      - `options.unsupported` が `mermaid` の図は、画面の更新の後に描き終える高さの変化を、ブラウザの表示位置の調整に任せる
     decided_by: SC-797-2#scenarios[正常シナリオ（図を指定し直しても読んでいる位置を保つ）]
-    notes: '`options.unsupported` が `mermaid` の図は、画面の更新の後に描き終える高さの変化を、ブラウザの表示位置の調整に任せる'
 refs:
   - to: DATA-797-4
     type: requires

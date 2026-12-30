@@ -32,13 +32,24 @@ flows:
       - 終了コードが 0
       - '`dist/index.js` と `dist/index.css` がある'
       - '`dist/index.js` の `version()` が `v0.0.0` を返却する'
-      - '`dist/THIRD_PARTY_LICENSES.txt` に `markdown-it` と `sanitize-html` の名前とライセンスの本文と、`lucide`（図と記法のアイコンの形状）の ISC と Feather 由来のアイコンの MIT の両方の著作権表示と本文がある'
-      - '`dist/index.d.ts` が `version`・`mount`・`render`・`registerExtension` と `MdmarkExtension`・`MdmarkExtensionModule`・`MdmarkMarkArgs`・`StandardSchemaV1`・`MdmarkChartDefinition`・`MdmarkParamDefinition` を export し、`tsc --noEmit` で型エラーが 0 件'
+      - |-
+        `dist/THIRD_PARTY_LICENSES.txt` に `markdown-it` と `sanitize-html` の名前とライセンスの本文と、
+        `lucide`（図と記法のアイコンの形状）の ISC と Feather 由来のアイコンの MIT の両方の著作権表示と本文がある
+      - |-
+        `dist/index.d.ts` が `version`・`mount`・`render`・`registerExtension` と `MdmarkExtension`・`MdmarkExtensionModule`・
+        `MdmarkMarkArgs`・`StandardSchemaV1`・`MdmarkChartDefinition`・`MdmarkParamDefinition` を export し、
+        `tsc --noEmit` で型エラーが 0 件
       - '`dist/cli.js` があり、`node dist/cli.js init {一時フォルダ}` が終了コード 0 で雛形を配置する'
       - '`dist/viewer.js` と `dist/viewer.css` がある'
-      - '`plugin/scripts/pre-tool-use.js`・`plugin/scripts/session-start.js` があり、`plugin/guide`・`plugin/server`・`plugin/dist` が無く、`plugin/.claude-plugin/plugin.json` が `version` を持たずビルドの前と同じ中身'
-      - '`dist/THIRD_PARTY_LICENSES.txt` に `dist/cli.js` にまとめた `@modelcontextprotocol/server` と、その配布物に取り込まれた `ajv` の名前とライセンスの本文がある'
-      - '`migrations/next/THIRD_PARTY_LICENSES.txt` に、`migrations/next/retired-diagrams.js` にまとめた依存（`esbuild` などまとめずに読み込む依存を除く）の名前とライセンスの本文がある'
+      - |-
+        `plugin/scripts/pre-tool-use.js`・`plugin/scripts/session-start.js` があり、
+        `plugin/guide`・`plugin/server`・`plugin/dist` が無く、`plugin/.claude-plugin/plugin.json` が `version` を持たずビルドの前と同じ中身
+      - |-
+        `dist/THIRD_PARTY_LICENSES.txt` に `dist/cli.js` にまとめた `@modelcontextprotocol/server` と、
+        その配布物に取り込まれた `ajv` の名前とライセンスの本文がある
+      - |-
+        `migrations/next/THIRD_PARTY_LICENSES.txt` に、
+        `migrations/next/retired-diagrams.js` にまとめた依存（`esbuild` などまとめずに読み込む依存を除く）の名前とライセンスの本文がある
       - '`dist/` の配布ファイル（`dist/cli.js`・`dist/viewer.js`・`dist/viewer.css` を除く）がどれも 1048576 バイト以下'
     test: test_normal
   - name: 正常系（バージョンを指定する）
@@ -72,8 +83,8 @@ flows:
     summary: スキーマを変えたのに手順も一覧の合う行も無ければ、配布物を書き込まずに終わる
     setup:
       - name: タグを打った作業ツリー
-        description: 作業ツリーをコピーした一時フォルダを git のリポジトリにして commit し、`v0.3.0` のタグを打った後、`schemas/mdmark.index.schema.json` の必須のキーの名前を変え、`migrations/no-steps.yaml` には SHA-256 の合わない `next` の行だけを配置したもの
-        notes: SHA-256 は変える前の Schema のもの
+        description: '`v0.3.0` のタグの後に索引の Schema を変え、手順の無い記録も合わない作業ツリー'
+        notes: 一時の git のリポジトリ。`no-steps.yaml` の SHA-256 は、変える前の Schema のもの
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -100,8 +111,8 @@ flows:
     summary: release のビルドで `migrations/next/` が残っていれば、移し方を示して終わる
     setup:
       - name: バージョンを上げた作業ツリー
-        description: 作業ツリーをコピーした一時フォルダを git のリポジトリにして commit し、`v0.3.0` のタグを打った後、`migrations/next/steps.yaml`（`rename_key` 1 つ）を配置し、`version.ini` を `v0.4.0` にしたもの
-        notes: '`migrations/next/steps.yaml` が残り、`migrations/v0.4.0/` は無い'
+        description: '`v0.3.0` のタグの後に、`next` の手順を残したまま `v0.4.0` へ上げた作業ツリー'
+        notes: '一時の git のリポジトリ。`migrations/v0.4.0/` は無い'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -128,7 +139,8 @@ flows:
     summary: '`steps.yaml` が Schema に合わなければ、配布物を書き込まずに終わる'
     setup:
       - name: タグを打った作業ツリー
-        description: 作業ツリーをコピーした一時フォルダを git のリポジトリにして commit し、`v0.3.0` のタグを打った後、`schemas/mdmark.index.schema.json` の必須のキーの名前を変え、`to` を持たない `rename_key` 1 つの `migrations/next/steps.yaml` を配置したもの
+        description: '`v0.3.0` のタグの後に索引の Schema を変え、`to` の無い `rename_key` を配置した作業ツリー'
+        notes: 一時の git のリポジトリ
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -205,8 +217,8 @@ flows:
     summary: 下限に無い API を確認せずに使用すると、記載した配布物を削除して終わる
     setup:
       - name: 下限に無い API を使用する作業ツリー
-        description: '`dist/` が無い作業ツリー。`src/index.ts` の最上位に、有無を確認せずに `new Intl.Segmenter("ja")` を呼ぶ行を追加してある'
-        notes: '`Intl.Segmenter` は Firefox 98 に無い'
+        description: '`dist/` が無く、`Intl.Segmenter` を有無の確認なしで呼ぶ行を加えた作業ツリー'
+        notes: 'Firefox 98 に無い API のため、下限の検査に該当する'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -256,15 +268,17 @@ flows:
       <!-- /map -->
     expected:
       - 終了コードが 0
-      - '`dist/index.js` の `version()` が `v0.0.0+develop.{短縮 SHA}` を返却し、短縮 SHA がビルドした作業ツリーの HEAD の `git rev-parse --short=7 HEAD` と一致する'
+      - |-
+        `dist/index.js` の `version()` が `v0.0.0+develop.{短縮 SHA}` を返却し、
+        短縮 SHA がビルドした作業ツリーの HEAD の `git rev-parse --short=7 HEAD` と一致する
       - '`node dist/cli.js --version` の出力が同じ値'
     test: test_normal_when_develop
   - name: 正常系（出したバージョンの移行の手順を書き換えない）
     summary: タグがあるバージョンのフォルダへ移行の手順の配布物を書き込まず、出していないバージョンのフォルダにだけ書き込む
     setup:
       - name: 出したバージョンの移行の手順を持つ作業ツリー
-        description: 作業ツリーをコピーした一時フォルダを git のリポジトリにして、`migrations/v0.3.0/` に `retired-diagrams.mjs` と、今のソースからビルドした内容と違う `retired-diagrams.js`・`THIRD_PARTY_LICENSES.txt` を配置して commit し、`v0.3.0` のタグを打った後、`migrations/next/` に `retired-diagrams.mjs` を配置したもの
-        notes: '`version.ini` は `v0.3.0`。`--develop` を付けた実行と付けない実行の 2 回'
+        description: '`v0.3.0` の手順に、今のビルドと異なる成果物を持つ作業ツリー'
+        notes: '一時の git のリポジトリ。`next` にも同じスクリプトを配置し、`--develop` の有無の 2 回実行する'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -286,7 +300,9 @@ flows:
       <!-- /map -->
     expected:
       - 終了コードが 0
-      - '`migrations/v0.3.0/` の `retired-diagrams.js`・`THIRD_PARTY_LICENSES.txt` が commit した内容のまま（`git status --porcelain migrations/v0.3.0` の出力が空）'
+      - |-
+        `migrations/v0.3.0/` の `retired-diagrams.js`・
+        `THIRD_PARTY_LICENSES.txt` が commit した内容のまま（`git status --porcelain migrations/v0.3.0` の出力が空）
       - '`migrations/next/` に `retired-diagrams.js`・`THIRD_PARTY_LICENSES.txt` がある'
       - '`--develop` を付けない実行でも同じ'
     test: test_normal_when_released_migrations_kept
@@ -295,9 +311,13 @@ flows:
         item: scenarios[正常シナリオ（出したバージョンの移行の手順を書き換えない）]
         type: references
         when: フロー「正常系（出したバージョンの移行の手順を書き換えない）」を変えるときに、シナリオ『配布物をビルドして検査する』の「正常シナリオ（出したバージョンの移行の手順を書き換えない）」の手順と期待値に一致するかを確認する。
-lead: '`src/` の TypeScript と CSS を、バージョンを埋めた ES モジュールの `dist/index.js` と `dist/index.css` と、公開関数と拡張の型定義 `dist/index.d.ts` と、Node で動く CLI の `dist/cli.js` と、CLI が書き出す HTML に埋める起動の処理 `dist/viewer.js`・`dist/viewer.css` にビルドする。'
+lead: '`src/` の TypeScript と CSS を、配布物（`index.js`・`index.css`・型定義）・CLI・書き出す HTML の起動の処理にビルドする'
 idempotent: true
-side_effects: '`dist/` と、`schemas/mdmark.config.schema.json` の `features`（機能の定義と食い違うときだけ）と、`migrations/` の中の出していないバージョンのフォルダのうち、`marker-json.mjs` を持つフォルダの `legacy-marks.js`（ソースの `src/render/legacy-marks.ts` があるときだけ） と `retired-diagrams.mjs` を持つフォルダの `retired-diagrams.js`、それぞれのフォルダの `THIRD_PARTY_LICENSES.txt` を書き換える。出したバージョンのフォルダは書き換えない'
+side_effects: |-
+  - `dist/` と、`schemas/mdmark.config.schema.json` の `features`（機能の定義と食い違うときだけ）と、`migrations/` の中の出していないバージョンのフォルダのうち、
+    `marker-json.mjs` を持つフォルダの `legacy-marks.js`（ソースの `src/render/legacy-marks.ts` があるときだけ）
+    と `retired-diagrams.mjs` を持つフォルダの `retired-diagrams.js`、それぞれのフォルダの `THIRD_PARTY_LICENSES.txt` を書き換える
+  - 出したバージョンのフォルダは書き換えない
 callers:
   - SC-472-82#
 request:
@@ -315,7 +335,7 @@ request:
     default: false（バージョンだけを埋める）
     location: argument
     description: develop のビルドとして、埋めるバージョンにビルドメタデータ `+develop.{短縮 SHA}` を添える
-    notes: 短縮 SHA は、ビルドした作業ツリーの HEAD（生成物を commit する前の、ビルドの元の commit）の `git rev-parse --short=7 HEAD`。develop への push のワークフローが付ける
+    constraints: 短縮 SHA は、ビルドした作業ツリーの HEAD（生成物を commit する前の、ビルドの元の commit）の `git rev-parse --short=7 HEAD`。develop への push のワークフローが付ける
 exceptions:
   - name: なし（正常終了）
     condition: 配布物を書き込んで終了コード 0
@@ -326,13 +346,19 @@ exceptions:
   - name: 移行の手順が無い（終了コード 1）
     condition: 設定・索引の JSON Schema を最新のバージョンのタグから変えたのに、確認する手順のフォルダの `steps.yaml` も、`migrations/no-steps.yaml` の合う行も無い
   - name: 出していないバージョンの手順が残る（終了コード 1）
-    condition: '比べるバージョンが最新のバージョンのタグより新しいビルド（release・hotfix のビルド）で、`migrations/next/` か `migrations/no-steps.yaml` の `version: next` の行が残っている'
+    condition: |-
+      比べるバージョンが最新のバージョンのタグより新しいビルド（release・hotfix のビルド）で、
+      `migrations/next/` か `migrations/no-steps.yaml` の `version: next` の行が残っている
   - name: 移行の手順の構造の誤り（終了コード 1）
-    condition: '`migrations/` のどれかの `steps.yaml` が `schemas/mdmark.steps.schema.json` に合わないか（`call` のスクリプトの拡張子が `.js`・`.mjs` でないものを含む）、`call` のスクリプトが無いか、`migrations/no-steps.yaml` が ER 図『移行の手順』の構造に合わない'
+    condition: |-
+      `migrations/` のどれかの `steps.yaml` が `schemas/mdmark.steps.schema.json` に合わないか（`call` のスクリプトの拡張子が `.js`・
+      `.mjs` でないものを含む）、`call` のスクリプトが無いか、`migrations/no-steps.yaml` が ER 図『移行の手順』の構造に合わない
   - name: ガイドの索引の誤り（終了コード 1）
     condition: '`plugin/guide-index.yaml` が ER 図『ガイド』の構造に合わないか、無いページを指す'
   - name: 対応ブラウザの下限に無い API（終了コード 1）
-    condition: 利用側のブラウザが読み込む JS（`dist/index.js`・`dist/view.js`・`dist/comments.js`・`dist/viewer.js`）のどれかが、下限のバージョンに無い API を、同じ API の `typeof` で確認する `if` のブロックの外で使用する
+    condition: |-
+      利用側のブラウザが読み込む JS（`dist/index.js`・`dist/view.js`・`dist/comments.js`・`dist/viewer.js`）のどれかが、下限のバージョンに無い API を、
+      同じ API の `typeof` で確認する `if` のブロックの外で使用する
   - name: develop のビルドで commit を読み取れない（終了コード 1）
     condition: '`--develop` を指定したのに、作業ツリーが git の作業ツリーでないか HEAD を読み取れない'
 constraints:
@@ -343,43 +369,67 @@ constraints:
     constraint: Chrome 99・Firefox 98・Safari 16.4
     decided_by: NFR-472-1#requirements[対応ブラウザ]
   - item: CLI の配布物
-    constraint: '`dist/cli.js` は Node 24 を target にし、先頭に `#!/usr/bin/env node` を配置する。esbuild と YAML を読み込むライブラリはまとめず、`package.json` の `dependencies` から読み込む（まとめない依存の一覧は 1 つの定数にし、npm の公開用のパッケージの依存の宣言も同じ定数から作る）。`mdmark serve` が使用する MCP の SDK はまとめ、まとめた依存のライセンスを `dist/THIRD_PARTY_LICENSES.txt` に並べる。`package.json` の `bin` の `mdmark` が `dist/cli.js` を指す'
+    constraint: |-
+      - `dist/cli.js` は Node 24 を target にし、先頭に `#!/usr/bin/env node` を配置する。
+        esbuild と YAML を読み込むライブラリはまとめず、
+        `package.json` の `dependencies` から読み込む（まとめない依存の一覧は 1 つの定数にし、npm の公開用のパッケージの依存の宣言も同じ定数から作る）。
+        `mdmark serve` が使用する MCP の SDK はまとめ、まとめた依存のライセンスを `dist/THIRD_PARTY_LICENSES.txt` に並べる。
+        `package.json` の `bin` の `mdmark` が `dist/cli.js` を指す
+      - 書き出しに埋める `dist/index.css`・`dist/viewer.js`・`dist/viewer.css` は、同じバージョンのものを `dist/cli.js` と同じフォルダから読み込む。
+        `dist/viewer.js` はライブラリ本体を含めてまとめる
     decided_by: NFR-472-1#requirements[CLI が動く Node のバージョン]
-    notes: 書き出しに埋める `dist/index.css`・`dist/viewer.js`・`dist/viewer.css` は、同じバージョンのものを `dist/cli.js` と同じフォルダから読み込む。`dist/viewer.js` はライブラリ本体を含めてまとめる
   - item: 移行の手順の点検
-    constraint: '配布物を書き込む前に実行する。
-
+    constraint: |-
+      配布物を書き込む前に実行する。
       比べるバージョンは `--version` があればそのバージョン、無ければ `version.ini` のバージョン。
-
       最新のバージョンのタグは `git tag` の `v{MAJOR}.{MINOR}.{PATCH}` のうち最も新しいバージョン。
+      比べるバージョンがタグと同じなら `migrations/next/` と `version: next` の行を、
+      新しければ `migrations/v{比べるバージョン}/` と `version: v{比べるバージョン}` の行を確認する。
+      `schemas/mdmark.config.schema.json`・`schemas/mdmark.index.schema.json`・`schemas/mdmark.settings.schema.json`・
+      `schemas/mdmark.templates.schema.json` の中身がタグのものと違うとき、確認するフォルダに `steps.yaml` があるか、
+      確認する行のうち `schema` がそのファイルで `sha256` が今の中身と合う行があれば合格にする。
+      タグに無い Schema と作業ツリーに無い Schema は比べない
 
-      比べるバージョンがタグと同じなら `migrations/next/` と `version: next` の行を、新しければ `migrations/v{比べるバージョン}/` と `version: v{比べるバージョン}` の行を確認する。
-
-      `schemas/mdmark.config.schema.json`・`schemas/mdmark.index.schema.json`・`schemas/mdmark.settings.schema.json`・`schemas/mdmark.templates.schema.json` の中身がタグのものと違うとき、確認するフォルダに `steps.yaml` があるか、確認する行のうち `schema` がそのファイルで `sha256` が今の中身と合う行があれば合格にする。
-
-      タグに無い Schema と作業ツリーに無い Schema は比べない'
+      - バージョンのタグが 1 つも無いとき、git の作業ツリーでないとき、比べるバージョンがタグより古いときは飛ばす
     decided_by: ER-472-5#
-    notes: バージョンのタグが 1 つも無いとき、git の作業ツリーでないとき、比べるバージョンがタグより古いときは飛ばす。
   - item: 出していないバージョンの手順の移し
-    constraint: 'スプリントの区切りに develop（release を切るときは release）で `version.ini` を上げる commit で、`migrations/next/` を `migrations/v{バージョン}/` へ移し、`migrations/no-steps.yaml` の `version: next` を `v{バージョン}` に書き換える。hotfix のビルドも同じように打つタグのバージョンへ移す'
+    constraint: |-
+      - スプリントの区切りに develop（release を切るときは release）で `version.ini` を上げる commit で、
+        `migrations/next/` を `migrations/v{バージョン}/` へ移し、`migrations/no-steps.yaml` の `version: next` を `v{バージョン}` に書き換える
+      - hotfix のビルドも同じように打つタグのバージョンへ移す
     decided_by: CMD-472-1#
   - item: 移行の手順の配布
-    constraint: '`migrations/`・`schemas/mdmark.steps.schema.json`・`docs/guide/変更履歴.mark.md` は `dist/` に写さず、バージョンのタグのパッケージから `dist/cli.js` がパッケージの直下を基準に読み込む'
-    notes: '`package.json` は `files` を持たず、パッケージには `.gitignore` に該当しないファイルが入る。入ることは E2E（バージョンを上げる）で確認する。npm の公開用のパッケージに入れる範囲は、インターフェース定義『配布物をnpmへ公開する』の制約「CLI が実行時に読み込むファイル」が決める'
+    constraint: |-
+      - `migrations/`・`schemas/mdmark.steps.schema.json`・`docs/guide/変更履歴.mark.md` は `dist/` に写さず、
+        バージョンのタグのパッケージから `dist/cli.js` がパッケージの直下を基準に読み込む
+      - `package.json` は `files` を持たず、パッケージには `.gitignore` に該当しないファイルが入る。入ることは E2E（バージョンを上げる）で確認する。
+        npm の公開用のパッケージに入れる範囲は、インターフェース定義『配布物をnpmへ公開する』の制約「CLI が実行時に読み込むファイル」が決める
   - item: Claude Code プラグインの配布物
-    constraint: '`dist/` を書き込んだ後に、まとめたフック `plugin/scripts/pre-tool-use.js`（Node 24）とまとめた依存の `plugin/THIRD_PARTY_LICENSES.txt` を書き込む。`plugin/.claude-plugin/plugin.json` には `version` を記載せず、Claude Code が commit の短縮 SHA をプラグインのバージョンにする。MCP サーバーとガイドのページは `plugin/` にまとめない。失敗したときは `dist/` と同じくプラグインの生成物も残さない'
-    notes: '`plugin/` の定義（`.mcp.json`・`hooks/hooks.json`・`plugin.json`）は書き換えない'
+    constraint: |-
+      - `dist/` を書き込んだ後に、まとめたフック `plugin/scripts/pre-tool-use.js`（Node 24）とまとめた依存の `plugin/THIRD_PARTY_LICENSES.txt` を書き込む。
+        `plugin/.claude-plugin/plugin.json` には `version` を記載せず、Claude Code が commit の短縮 SHA をプラグインのバージョンにする。
+        MCP サーバーとガイドのページは `plugin/` にまとめない。失敗したときは `dist/` と同じくプラグインの生成物も残さない
+      - `plugin/` の定義（`.mcp.json`・`hooks/hooks.json`・`plugin.json`）は書き換えない
   - item: 対応ブラウザの下限の確認
-    constraint: 配布物を書き込んだ後に、配布ファイルのサイズの検査と並べて実行する。利用側のブラウザが読み込む JS と同じエントリーポイント・同じ target で minify せずにまとめた JS を、MDN の browser-compat-data で対応ブラウザの下限のバージョンと照らす。確認の束は一時フォルダに書き込み、`dist/` には配置しない。`if` のブロックの中の使用も数え、同じ API の `typeof` で確認する `if` のブロックの中と、その `typeof` の式の中の参照だけを数えない。ネットワークには接続しない
+    constraint: |-
+      - 配布物を書き込んだ後に、配布ファイルのサイズの検査と並べて実行する。
+        利用側のブラウザが読み込む JS と同じエントリーポイント・同じ target で minify せずにまとめた JS を、MDN の browser-compat-data で対応ブラウザの下限のバージョンと照らす。
+        確認の束は一時フォルダに書き込み、`dist/` には配置しない。
+        `if` のブロックの中の使用も数え、同じ API の `typeof` で確認する `if` のブロックの中と、その `typeof` の式の中の参照だけを数えない。ネットワークには接続しない
+      - 照らすバージョンは制約『出力の対象のブラウザ』と同じ値から取る。minify した配布ファイルは `if` のブロックが式に畳まれ、有無を確認した箇所も報告に出るため照らさない。`dist/cli.js` は対象外
     decided_by: NFR-472-1#requirements[対応ブラウザ]
-    notes: 照らすバージョンは制約『出力の対象のブラウザ』と同じ値から取る。minify した配布ファイルは `if` のブロックが式に畳まれ、有無を確認した箇所も報告に出るため照らさない。`dist/cli.js` は対象外
   - item: 移行の手順の配布物の書き込み先
-    constraint: '`migrations/` の直下のフォルダのうち、フォルダの名前と同じ `v{MAJOR}.{MINOR}.{PATCH}` のタグが `git tag` にあるフォルダを出したバージョンとし、`legacy-marks.js`・`retired-diagrams.js`・`THIRD_PARTY_LICENSES.txt` を書き込まない。`migrations/next/` と、タグがまだ無い `migrations/v{MAJOR}.{MINOR}.{PATCH}/` には書き込む。`--develop` の有無で変えない'
-    notes: タグを打つ手順で `migrations/next/` を移した `migrations/v{バージョン}/` は、タグを打つ前のビルドでは書き込み先になり、その commit に入る（CMD-472-1 の管理作業）。git の作業ツリーでないときはタグを参照できないため、全てのフォルダを出していないバージョンとして扱う
+    constraint: |-
+      - `migrations/` の直下のフォルダのうち、フォルダの名前と同じ `v{MAJOR}.{MINOR}.{PATCH}` のタグが `git tag` にあるフォルダを出したバージョンとし、
+        `legacy-marks.js`・`retired-diagrams.js`・`THIRD_PARTY_LICENSES.txt` を書き込まない。
+        `migrations/next/` と、タグがまだ無い `migrations/v{MAJOR}.{MINOR}.{PATCH}/` には書き込む。`--develop` の有無で変えない
+      - タグを打つ手順で `migrations/next/` を移した `migrations/v{バージョン}/` は、タグを打つ前のビルドでは書き込み先になり、その commit に入る（CMD-472-1 の管理作業）。
+        git の作業ツリーでないときはタグを参照できないため、全てのフォルダを出していないバージョンとして扱う
   - item: 結合テストのビルドの上限
-    constraint: 結合テストが一時フォルダに作るビルドも、制約「配布ファイル 1 つのサイズ」と同じ上限で検査する。上限を差し替えるのは異常系（配布ファイルが上限を超える）の Mock だけにする
+    constraint: |-
+      - 結合テストが一時フォルダに作るビルドも、制約「配布ファイル 1 つのサイズ」と同じ上限で検査する。上限を差し替えるのは異常系（配布ファイルが上限を超える）の Mock だけにする
+      - 作業 PR で実行する結合テストで上限の超過が分かり、develop へマージする前に止められる。jsDelivr の 20MB はこの上限より大きいため、結合テストの上限に使用しない
     decided_by: SC-472-82#scenarios[異常シナリオ（結合テストで配布ファイルが上限を超える）]
-    notes: 作業 PR で実行する結合テストで上限の超過が分かり、develop へマージする前に止められる。jsDelivr の 20MB はこの上限より大きいため、結合テストの上限に使用しない
 test_file: tests/integration/lib/build.test.ts
 tags:
   - name: topic:配布物

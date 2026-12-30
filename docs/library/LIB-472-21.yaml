@@ -35,7 +35,8 @@ catalogs:
     entries:
       - name: reactCompilerPreset
         kind: 関数
-        purpose: '`@vitejs/plugin-react` と `@rolldown/plugin-babel` で React Compiler を当て、手書きの `useMemo`・`useCallback` を要らなくする'
+        purpose: 'React Compiler を適用し、手書きの `useMemo`・`useCallback` を不要にする'
+        description: '`@vitejs/plugin-react` と `@rolldown/plugin-babel` で React Compiler を当て、手書きの `useMemo`・`useCallback` を要らなくする'
 lead: UI を状態から描くコンポーネントの関数と hook のライブラリ。React Compiler は、ビルドの時にコンポーネントと hook の値を自動でメモ化する。
 purl: pkg:npm/react@19.3.1
 dependency_scope: 開発のみ
@@ -46,7 +47,10 @@ used_in:
 verification:
   state: 済
   date: '2026-11-06'
-  detail: '`npm run test:unit` の `unit-browser`（Vitest のブラウザ・Chromium）で `tests/unit/vscode/src/webview/` の 18 ファイルが pass した。`npm run build`（vscode/）の `media/preview.js` に React Compiler の `react.memo_cache_sentinel` が入り、`process.env` が残らないことを確認した'
+  detail: |-
+    - `npm run test:unit` の `unit-browser`（Vitest のブラウザ・Chromium）で `tests/unit/vscode/src/webview/` の 18 ファイルが pass した
+    - `npm run build`（vscode/）の `media/preview.js` に React Compiler の `react.memo_cache_sentinel` が入り、
+      `process.env` が残らないことを確認した
 license: MIT（商用利用可）
 official_url: https://react.dev/
 docs_url: https://react.dev/reference/react

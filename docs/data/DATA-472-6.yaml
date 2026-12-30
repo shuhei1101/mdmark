@@ -19,13 +19,13 @@ fields:
   - key: paths
     title: 読み込む YAML
     type: array
-    description: 読み込む YAML のパスか glob。設定ファイルのあるフォルダからの相対パスで、ファイルと glob を混ぜてよい。並びは記載した順、glob の中はパスの順
+    description: 読み込む YAML のパスか glob。設定ファイルのあるフォルダからの相対パスで、ファイルと glob を混ぜてよい
     required: true
     example: '[terms/*.yaml]'
   - key: alias_type
     title: 引用の種類
     type: string
-    description: 行の全レコードのエイリアスの種類（エイリアスの `alias_type`）。`term`・`doc`・`command`・`url`・`skill`・`tool`・`path`・`env`・`avoid` のどれか
+    description: 行の全レコードのエイリアスの種類（エイリアスの `alias_type`）
     required: true
     example: term
   - key: records
@@ -41,10 +41,17 @@ fields:
   - key: metadata
     title: エイリアスのキーの列
     type: object
-    description: エイリアスのキーごとに、値を取るレコードの列の名前を文字列で配置する。入れ子の列は `meta.summary` のように `.` でつなぐ。記載しないキーは同じ名前の列から取る（列が無ければ持たない）。キーは `id`・`name`・`aliases`・`description`・`related`・`command`・`cwd`・`url`・`avoid`・`skill`・`tool`・`path`・`port`・`replacement`・`details` で、行と `metadata` のほかのキーは拒まず使用しない
+    description: エイリアスのキーごとに、値を取るレコードの列の名前を文字列で配置する。入れ子の列は `meta.summary` のように `.` でつなぐ
     example: '{name: term, description: meta.meaning}'
 refs:
   - to: ER-472-3
     item: tables[aliases]
     type: references
     when: この設計書を変えるときに、ER 図『エイリアス』のテーブル「aliases」と、同じ意味のキーの名前・型が一致するかを確認する。
+notes:
+  項目の詳細: |-
+    - `paths`: 並びは記載した順、glob の中はパスの順
+    - `alias_type`: `term`・`doc`・`command`・`url`・`skill`・`tool`・`path`・`env`・`avoid` のどれか
+    - `metadata`: 記載しないキーは同じ名前の列から取る（列が無ければ持たない）。
+      キーは `id`・`name`・`aliases`・`description`・`related`・`command`・`cwd`・`url`・`avoid`・`skill`・`tool`・`path`・`port`・
+      `replacement`・`details` で、行と `metadata` のほかのキーは拒まず使用しない

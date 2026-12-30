@@ -90,7 +90,8 @@ flows:
     summary: 応答を待つ間の HTML に入れ替えた後に失敗しても、読み込み中の表示を残さず、直前の描画に戻す
     setup:
       - name: プレビューを開いたワークスペース
-        description: プレビューを開く.ts の正常系の後（`v0.10.0` で描いている）。`mdmark.config.yaml` に `extensions` の行を追加してある
+        description: プレビューを開く.ts の正常系の後（`v0.10.0` で描いている）
+        notes: '`mdmark.config.yaml` に `extensions` の行を追加してある'
       - name: 拡張の保存先
         description: '`{globalStorageUri}/extensions` に、フォルダの代わりに同じ名前のファイルを配置する'
       - name: Mock
@@ -119,7 +120,10 @@ flows:
     test: test_error_when_extension_save_failed
 lead: プレビューの設定ファイルと読み込むバージョンをもう一度決め、配布物を再読み込みして描く。
 idempotent: true
-side_effects: Webview の HTML をもう一度入れる。`mdmark.version` が `latest`・`develop` のときは registry の dist-tags を 1 回取る。`latest` のときのみ `mdmark.lastVersion` を書き換える
+side_effects: |-
+  - Webview の HTML をもう一度入れる
+  - `mdmark.version` が `latest`・`develop` のときは registry の dist-tags を 1 回取る
+  - `latest` のときのみ `mdmark.lastVersion` を書き換える
 callers:
   - SC-472-77#scenarios[正常シナリオ（リロードする）]
 exclusivity: 対象はフォーカスのある mdmark のプレビュー（差分のパネルを含む）か、無ければ差分でないパネル。リロードしている間にもう一度呼ばれたら、後の呼び出しで HTML をもう一度入れる
@@ -129,7 +133,8 @@ request:
     required: false
     default: なし（フォーカスのあるプレビューか、差分でないパネルが描いている Markdown）
     location: argument
-    description: リロードするプレビューの Markdown。差分でないパネルがその Markdown を描いていないときは、そのパネルにその Markdown を描いてリロードする
+    description: リロードするプレビューの Markdown
+    constraints: 差分でないパネルがその Markdown を描いていないときは、そのパネルにその Markdown を描いてリロードする
 response:
   - name: '-'
     type: Promise<void>
@@ -138,18 +143,26 @@ exceptions:
   - name: なし（正常終了）
     condition: もう一度決めたバージョンと設定で描く。描けないときは、プレビューを開くときと同じ理由を出す
   - name: なし（プレビューが無い）
-    condition: mdmark のパネルが 1 つも開いていない
-    notes: 何もしない。コマンドは mdmark のプレビューが 1 つ以上開いているときだけコマンドパレットに出す
+    condition: mdmark のパネルが 1 つも開いていない。何もしない。コマンドは mdmark のプレビューが 1 つ以上開いているときだけコマンドパレットに出す
   - name: ファイルの書き込みの例外
-    condition: まとめた拡張か `mdmark.lastVersion` を保存できない（ディスクの空き容量の不足など）
-    notes: 応答を待つ間の HTML に入れ替えていた場合は、直前の HTML に戻してから例外を再送出する。直前の HTML が無ければ（プレビューを開いた時点の失敗）、空の HTML に戻す
+    condition: |-
+      - まとめた拡張か `mdmark.lastVersion` を保存できない（ディスクの空き容量の不足など）
+      - 応答を待つ間の HTML に入れ替えていた場合は、直前の HTML に戻してから例外を再送出する。直前の HTML が無ければ（プレビューを開いた時点の失敗）、空の HTML に戻す
 constraints:
   - item: 再読み込みするもの
-    constraint: 設定ファイル、`aliases` の行が指す YAML（プレビューを開く.ts の制約「エイリアス」）、読み込むバージョン（プレビューを開く.ts の制約「バージョンの決め方」）、Webview の HTML（配布物を再読み込みする）。`ready` を受けたら、今の倍率の `zoom`（プレビューを拡大・縮小する.ts の制約「倍率の適用」）を送信してから、その時点の全文と設定で `render` を送信する。差分のパネルは、その時点の変更前の文書の全文を `previous` に入れ、タブのタイトルは `差分プレビュー {ファイル名}` のままにする
+    constraint: |-
+      - 設定ファイル、`aliases` の行が指す YAML（プレビューを開く.ts の制約「エイリアス」）、読み込むバージョン（プレビューを開く.ts の制約「バージョンの決め方」）、
+        Webview の HTML（配布物を再読み込みする）
+      - `ready` を受けたら、今の倍率の `zoom`（プレビューを拡大・縮小する.ts の制約「倍率の適用」）を送信してから、その時点の全文と設定で `render` を送信する
+      - 差分のパネルは、その時点の変更前の文書の全文を `previous` に入れ、タブのタイトルは `差分プレビュー {ファイル名}` のままにする
   - item: コマンドの表示
     constraint: 'コマンドパレットの表示は「mdmark: プレビューをリロード」で、`when` は `mdmark.previewOpen`（mdmark のプレビューが 1 つ以上開いている場合のみ出す）'
   - item: 待つ間の表示
-    constraint: プレビューを開く.ts の制約「待つ間の表示」と同じ。registry を照会する場合は、応答を待たずに、直前の描画か描けない理由を取り除いて、配布物を読み込まない HTML に入れ替える。リロードしてから 1 秒を過ぎても描き終えていなければ、読み込み中の表示を出す。`mdmark.version` にバージョンを固定した場合は照会しないため、配布物を読み込む HTML に直接入れ替える
+    constraint: |-
+      - プレビューを開く.ts の制約「待つ間の表示」と同じ
+      - registry を照会する場合は、応答を待たずに、直前の描画か描けない理由を取り除いて、配布物を読み込まない HTML に入れ替える
+      - リロードしてから 1 秒を過ぎても描き終えていなければ、読み込み中の表示を出す
+      - `mdmark.version` にバージョンを固定した場合は照会しないため、配布物を読み込む HTML に直接入れ替える
 tags:
   - name: topic:プレビュー
     main: true

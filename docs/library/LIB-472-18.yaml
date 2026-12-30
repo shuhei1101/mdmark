@@ -67,13 +67,20 @@ upstream: mochajs/mocha
 verification:
   state: 済
   date: '2026-10-23'
-  detail: 'VS Code 1.141.0 の拡張機能ホストの中の ESM の `index.mjs` で、`new Mocha({ ui: "tdd", timeout: 20000 })` → `addFile` → `loadFilesAsync` → `run` を呼んだ。ESM の `*.test.mjs` を読み込み、`import * as vscode from "vscode"` で `workspace.openTextDocument`・`window.showTextDocument`・`extensions.getExtension().activate()` を呼べた（1 passing）。`assert` が落ちるテストでは `run` のコールバックが失敗の数 1 を指定した'
+  detail: |-
+    - VS Code 1.141.0 の拡張機能ホストの中の ESM の `index.mjs` で、
+      `new Mocha({ ui: "tdd", timeout: 20000 })` → `addFile` → `loadFilesAsync` → `run` を呼んだ
+    - ESM の `*.test.mjs` を読み込み、`import * as vscode from "vscode"` で `workspace.openTextDocument`・
+      `window.showTextDocument`・`extensions.getExtension().activate()` を呼べた（1 passing）
+    - `assert` が落ちるテストでは `run` のコールバックが失敗の数 1 を指定した
 license: MIT（商用利用可）
 official_url: https://mochajs.org/
 docs_url: https://mochajs.org/api/
 selection:
   candidates: 拡張機能ホストの中で vitest を動かす試作（`vitest-vscode-runner`・`@gitbybit/vscode-extension-test-vitest-runner`）
-  decision: vitest はテストを別のワーカーで動かすため `vscode` モジュールを解決できず、試作は vitest 4 向けかライセンスが無い。拡張機能ホストの中でプログラムから動かせる mocha を使用する（[合格](https://github.com/shuhei1101/mdmark/pull/69#discussion_r4357498235)）
+  decision: |-
+    - vitest はテストを別のワーカーで動かすため `vscode` モジュールを解決できず、試作は vitest 4 向けかライセンスが無い
+    - 拡張機能ホストの中でプログラムから動かせる mocha を使用する（[合格](https://github.com/shuhei1101/mdmark/pull/69#discussion_r4357498235)）
   consequences: テストのランナーが vitest・Playwright に続く 3 つ目になる。mocha 12 は型を同梱しない
 install: |-
   ```bash

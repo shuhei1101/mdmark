@@ -5,7 +5,8 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: プレビューを開いたワークスペース
-        description: VSCodeでプレビューを開くの正常シナリオの後。`mdmark.preview.liveUpdate` は既定の `true`、`mdmark.preview.updateDelayMs` は既定の 300
+        description: VSCodeでプレビューを開くの正常シナリオの後
+        notes: '`mdmark.preview.liveUpdate` は既定の `true`、`mdmark.preview.updateDelayMs` は既定の 300'
       - name: Mock
         description: VSCodeでプレビューを開くの正常シナリオと同じ
     flow: |-
@@ -86,8 +87,8 @@ scenarios:
   - name: 正常シナリオ（背面から戻る）
     setup:
       - name: プレビューを開いたワークスペース
-        description: 見出しを多く持つ長い Markdown を左の列のエディタで開き、右の列にプレビューを開いた状態。プレビューを見出し A が先頭に見えるまでスクロールし、エディタも合わせて動いた後、右の列で Markdown でないファイル（`notes.txt`）を開いてプレビューのタブをその後ろに回しておく。エディタは左の列に見えたまま
-        notes: 書き換える見出し B は、エディタの見えている範囲にある見出し A より下の見出し。エディタのスクロールを動かさずに書き換える
+        description: 長い文書のプレビューを見出し A まで進め、別のファイルのタブの後ろに回した状態
+        notes: 書き換える見出し B は、エディタに見えている、A より下の見出し
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -204,8 +205,8 @@ scenarios:
   - name: 正常シナリオ（ワークスペースの外の設定を保存する）
     setup:
       - name: プレビューを開いたワークスペース
-        description: VSCodeでプレビューを開くの正常シナリオ（設定を重ねる）の後。端末の設定（`MDMARK_CONFIG` が指す `settings.yaml`）はワークスペースの外にある
-        notes: '端末の設定は `features` に `callout: false` を持たない状態から始める'
+        description: 正常シナリオ（VSCodeでプレビューを開く・設定を重ねる）を終えた状態
+        notes: '端末の設定はワークスペースの外にあり、初めは `callout: false` を持たない'
       - name: Mock
         description: VSCodeでプレビューを開くの正常シナリオと同じ
     flow: |-
@@ -294,8 +295,8 @@ scenarios:
   - name: 正常シナリオ（エディタを切り替える）
     setup:
       - name: 2 つの Markdown のワークスペース
-        description: '見出しで区切った 10 のセクションを持つ長い `a.md` と、`docs/` に配置した、見出しで区切った 10 のセクションと注意書きと相対パスの画像 `images/b.png` を持つ長い `b.md` と、`docs/images/b.png` のフォルダ。`docs/` の `mdmark.config.yaml` に `features.callout: false` を記載する。左の列のエディタのタブで `a.md` と `b.md` を開き、`a.md` を表にして右の列に `a.md` のプレビューを開いた状態'
-        notes: '`b.md` のエディタは 5 番目のセクションの見出しの行を見えている先頭にしておく'
+        description: '長い `a.md` と、注意書き・画像を持つ別のフォルダの長い `b.md` を開き、`a.md` のプレビューを出した状態'
+        notes: '`docs/` の設定は `features.callout: false`。`b.md` のエディタは 5 番目のセクションを先頭にする'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-

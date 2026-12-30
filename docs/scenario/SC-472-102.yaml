@@ -17,7 +17,8 @@ scenarios:
   - name: 正常シナリオ（コピーする）
     setup:
       - name: 記法を持つ文書を描いたページ
-        description: 『文書をMarkdownに書き出す』の正常シナリオと同じ文書と、`script` 要素・`div` の生の HTML を持つ段落を `mount` で描いたページ
+        description: 『文書をMarkdownに書き出す』の正常シナリオの文書に、生の HTML を加えて `mount` で描いたページ
+        notes: 生の HTML は、`script` 要素と `div`
       - name: Mock
         description: クリップボードへの書き込みを許可したブラウザーで開く
     flow: |-

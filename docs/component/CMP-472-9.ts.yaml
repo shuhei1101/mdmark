@@ -77,7 +77,7 @@ states:
       - name: fileKind
         value: slide
   - name: Print
-    description: 印刷。リンク先の URL を文字で出す
+    description: '印刷。リンク先の URL を文字で出す。ストーリーは `emulateMedia({ media: "print" })` で確認する'
     args:
       - name: kind
         value: link
@@ -85,8 +85,6 @@ states:
         value: https://github.com/shuhei1101/mdmark
       - name: title
         value: mdmark のリポジトリ
-    notes:
-      定義: 'ストーリーは `emulateMedia({ media: "print" })` で確認する'
 lead: リンク 1 つだけの段落を、アイコン・タイトル・ドメイン・URL を持つカードにする。ファイルへのリンクは種類のアイコンと拡張子を出す添付のカードにする。外へは要求しない。
 args:
   - name: kind
@@ -137,7 +135,12 @@ refs:
     type: references
     when: インターフェース定義『文書を描く』の制約「印刷の画像と動画」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`<a class="mdmark-card" data-card="{kind}" data-file-kind="{fileKind}" href="{href}"><span class="mdmark-card-icon" aria-hidden="true">{アイコン}</span><span class="mdmark-card-title">{title}</span><span class="mdmark-card-meta"><span class="mdmark-card-domain">{ドメイン}</span><span class="mdmark-card-url">{URL}</span></span></a>`。`iframe` の埋め込みとタイトルの取得はしない（D-39）。モックは `docs/mock/components/link-card/`'
+  HTML: |-
+    次の HTML。`iframe` の埋め込みとタイトルの取得はしない（D-39）。モックは `docs/mock/components/link-card/`
+
+    ```html
+    <a class="mdmark-card" data-card="{kind}" data-file-kind="{fileKind}" href="{href}"><span class="mdmark-card-icon" aria-hidden="true">{アイコン}</span><span class="mdmark-card-title">{title}</span><span class="mdmark-card-meta"><span class="mdmark-card-domain">{ドメイン}</span><span class="mdmark-card-url">{URL}</span></span></a>
+    ```
 tags:
   - name: topic:カード
     main: true

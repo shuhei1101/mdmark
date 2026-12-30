@@ -5,7 +5,8 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: 見本の HTML の文書
-        description: マーカーを付けた `html` のコードブロック 1 つと、map の構成図 1 つを持つ文書。HTML の中に、データ（JSON）だけを記載した `<mdmark-chart>` 1 つ、`data-hint` を付けたノード 1 つ、索引に記載した用語を含む文、`script` 要素 1 つを配置する。構成図には、補足の `notes` で説明を持つノードを 1 つ配置する。マーカーの無い `html` のコードブロックも 1 つ配置する
+        description: チャート・ヒント・用語・`script` を持つ HTML の範囲と、説明を持つ構成図の文書
+        notes: マーカーの無い `html` のコードブロックも 1 つ配置する
       - name: 索引
         description: 見本の HTML の文書の文に出る用語 1 つを記載する
       - name: Mock
@@ -88,14 +89,15 @@ scenarios:
   - name: 正常シナリオ（範囲のスクリプトと CSS）
     setup:
       - name: 見本の HTML の文書
-        description: 正常シナリオと同じ HTML の範囲に、`css` のコードブロック 1 つと `ts` のコードブロック 1 つを加えた文書
-        notes: '`css` は範囲のノードの背景の色を変える。`ts` は既定のエクスポートの関数で、ノードを押すと根の要素に class `is-open` を付与・解除する。範囲の外に、同じ class を持つノードを 1 つ配置する'
+        description: 正常シナリオの HTML の範囲に、`css` と `ts` を加えた文書
+        notes: '`ts` は、ノードを押すと class を切り替える。範囲の外に、同じ class のノードを配置する'
       - name: 索引
         description: 正常シナリオと同じ
       - name: 設定
         description: 範囲のスクリプトの機能をオンにした設定。見本の HTML の文書を書き出す `mdmark.config.yaml` も同じ値を持つ
       - name: Mock
-        description: 正常シナリオと同じ。加えて、`mount` の経路で範囲の `ts` の型を削除する変換のライブラリを、手元のモジュールに差し替える（書き出した HTML は CLI の esbuild で変換するため対象外）。書き出した HTML を開くブラウザのコンテキストでは、外への要求を全て止める
+        description: 正常シナリオと同じ。`ts` の変換のライブラリを、手元のモジュールに差し替える
+        notes: 書き出した HTML を開くブラウザでは、外への要求を全て止める
     flow: |-
       <!-- map -->
 
@@ -135,7 +137,9 @@ trigger: 文書の作成者が、Markdown では表せない図・チャート�
 preconditions:
   - 利用側のページが配布物を読み込み、`mount` で文書を描ける
   - 索引に用語を記載している
-success_guarantee: マーカーを付けたコードブロックの HTML がその場に描かれ、その中のチャートは拡大・縮小・移動でき、`data-hint` を付けた要素と HTML の中の用語にツールチップが出る。書き出した 1 枚の HTML でも外を読み込まずに同じように動く。
+success_guarantee: |-
+  - マーカーを付けたコードブロックの HTML がその場に描かれ、その中のチャートは拡大・縮小・移動でき、`data-hint` を付けた要素と HTML の中の用語にツールチップが出る
+  - 書き出した 1 枚の HTML でも外を読み込まずに同じように動く
 minimal_guarantee: 埋め込んだ HTML に書き込んだスクリプトとイベントの属性は動かない。チャートを描けないときは、その場所に記載の警告を出し、文書の残りは描く。
 test_file: tests/e2e/複合ユースケース/コードブロックのHTMLでチャートとヒントを読み取る.spec.ts
 tags:

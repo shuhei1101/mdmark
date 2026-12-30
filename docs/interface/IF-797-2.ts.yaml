@@ -4,13 +4,14 @@ title: コメントをカスタム要素で付ける
 entry:
   kind: operation
   value: '`<mdmark-comments>`（配布物 `dist/index.js` を読み込むと登録するカスタム要素）'
-lead: アプリの画面が、自分で記載した本文を `<mdmark-comments>` で囲み、付いたコメントを JavaScript のプロパティで指定して、文書のコメントと同じ外観と操作でコメントを付けられるようにする。コメントの保存・編集・削除を要素のイベントで受け取る。
+lead: アプリが記載した本文を `<mdmark-comments>` で囲み、文書と同じ外観と操作でコメントを付ける。操作は、要素のイベントで受け取る
 flows:
   - name: 正常系
     summary: 選んだ文字にコメントを記載して保存すると保存のイベントを送信し、アプリが指定し直したコメントでマーカーを付ける
     setup:
       - name: 配布物を読み込んだページ
-        description: ビルドした `dist/index.js` と `dist/index.css` を読み込み、`<mdmark-comments>` の中に `導入の手順を整える。` の `p` を持つページ。`mdmark-comment-save` を受け、`id` を振ったコメントを配列に追加して `comments` に指定し直す
+        description: 配布物を読み込み、段落 `導入の手順を整える。` を持つ `<mdmark-comments>` のページ
+        notes: '`mdmark-comment-save` を受け、`id` を振ったコメントを加えて `comments` に指定し直す'
       - name: コメント
         description: 最初は空の配列
         notes: 記載する本文は `手順の数を <b>3</b> にする`
@@ -42,7 +43,7 @@ flows:
     summary: '`editable`・`removable` を指定すると吹き出しに「編集」「削除」を出し、操作をイベントで送信する'
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じ。`editable`・`removable` を `true` にし、`mdmark-comment-edit`・`mdmark-comment-remove` を受けて配列を書き換え、`comments` に指定し直す
+        description: 正常系と同じ。修正と削除をオンにし、イベントを受けて `comments` に指定し直す
       - name: コメント
         description: '`導入の手順` に付いた 1 件（`id`: `c-1`、`body`: `手順の数を 3 にする`）'
       - name: Mock
@@ -98,7 +99,8 @@ flows:
     summary: '`externalForm` を指定すると、ボタンを押しても入力欄を開かず、選んだ箇所を `mdmark-comment-quote` で 1 回送信する'
     setup:
       - name: 配布物を読み込んだページ
-        description: '正常系と同じ配布物を読み込み、`導入の手順を整える。` の `p` を持つ `<mdmark-comments>` を 2 つ持つページ。1 つ目は `externalForm: true`、2 つ目は `externalForm` を持たない。要素ごとに `mdmark-comment-quote` と `mdmark-comment-save` の `detail` を配列に記録する'
+        description: '配布物を読み込み、同じ段落を持つ `<mdmark-comments>` を 2 つ持つページ'
+        notes: '1 つ目のみ `externalForm: true`。引用と保存のイベントを、要素ごとに記録する'
       - name: コメント
         description: どちらの要素も空の配列
       - name: Mock
@@ -120,7 +122,9 @@ flows:
 
       <!-- /map -->
     expected:
-      - '1 つ目の要素でボタンをダブルクリックすると、`mdmark-comment-quote` が 1 回だけ届き、`detail` が `quote: "導入の手順"`・`prefix`・`suffix` を持ち、`body`・`id` を持たない'
+      - |-
+        1 つ目の要素でボタンをダブルクリックすると、`mdmark-comment-quote` が 1 回だけ届き、`detail` が `quote: "導入の手順"`・`prefix`・`suffix` を持ち、
+        `body`・`id` を持たない
       - 1 つ目の要素に入力欄（`mdmark-comment-form`）が無く、コメントのボタンが隠れていて、`mdmark-comment-save` は届かない
       - '`comments` を指定し直すと `導入の手順` にマーカーが付き、押すと吹き出しが開く'
       - 2 つ目の要素でボタンを押すと入力欄が開き、2 つ目の要素から `mdmark-comment-quote` は届かない
@@ -130,9 +134,11 @@ flows:
     summary: '`matchIgnore` を指定すると、空白と指定した文字を本文とコメントの両方から除外して箇所を探し、除外する前の本文の位置にマーカーを付ける'
     setup:
       - name: 配布物を読み込んだページ
-        description: '正常系と同じ配布物を読み込み、`手順を整える。` の `p` と `導入の 手順を「整える」。` の `p` をこの順に持つ `<mdmark-comments>` を 2 つ持つページ。1 つ目は `matchIgnore: "「」"`、2 つ目は `matchIgnore` を持たない'
+        description: '配布物を読み込み、同じ 2 つの段落を持つ `<mdmark-comments>` を 2 つ持つページ'
+        notes: '段落の 1 つは空白と `「」` を含む。1 つ目のみ `matchIgnore: "「」"`'
       - name: コメント
-        description: 'どちらの要素も同じ 3 件。`c-1`（`quote`: `手順`、`prefix`: `導入の`、`suffix`: `を整える`）、`c-2`（`quote`: `整える`、`prefix`: `導入の手順を`、`suffix`: `。`）、`c-3`（`quote`: `「」`、`prefix`・`suffix` は空）'
+        description: 'どちらの要素も同じ 3 件。`手順`・`整える` と、記号 `「」` のみのコメント'
+        notes: 前の 2 件は、空白と記号を除くと本文に一致する前後の文字を持つ
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -157,11 +163,11 @@ flows:
       - どちらの要素も `p` の文字は変わらない
     test: test_normal_when_match_ignored
   - name: 正常系（選んだ箇所に利用側のボタンを並べる）
-    summary: '`selectionActions` を指定すると、本文を選んだときにコメントのボタンの直後へアイコンだけのボタンを並べ、押すと `mdmark-selection-action` を 1 回送信して選んだ箇所のボタンを隠す'
+    summary: '`selectionActions` のボタンをコメントのボタンの横に並べ、押すとイベントを 1 回送信する'
     setup:
       - name: 配布物を読み込んだページ
-        description: '正常系と同じ配布物を読み込み、`導入の手順を整える。` の `p` を持つ `<mdmark-comments>` を 2 つ持つページ。1 つ目は `selectionActions` に 1 件を指定し、2 つ目は指定しない。要素ごとに `mdmark-selection-action` の `detail` を配列に記録する'
-        notes: '1 件は `{"id": "ask", "label": "AI に質問", "icon": "message-circle-question"}`'
+        description: '配布物を読み込み、同じ段落を持つ `<mdmark-comments>` を 2 つ持つページ'
+        notes: '1 つ目のみ `selectionActions` に `ask` を指定し、イベントを要素ごとに記録する'
       - name: コメント
         description: どちらの要素も空の配列
       - name: Mock
@@ -183,9 +189,13 @@ flows:
 
       <!-- /map -->
     expected:
-      - '1 つ目の要素で文字を選ぶと、コメントのボタンの右に 4px 空けて `button.mdmark-selection-action` が 1 つ並び、`aria-label` と `title` が `AI に質問` で、`message-circle-question` の svg だけを持ち文字を持たない'
+      - |-
+        1 つ目の要素で文字を選ぶと、コメントのボタンの右に 4px 空けて `button.mdmark-selection-action` が 1 つ並び、`aria-label` と `title` が `AI に質問` で、
+        `message-circle-question` の svg だけを持ち文字を持たない
       - コメントのボタンにフォーカスして Tab を押すと、`AI に質問` のボタンへフォーカスが移る
-      - 'ボタンをダブルクリックすると、入力欄（`mdmark-comment-form`）は開かず、`mdmark-selection-action` が 1 回だけ届き、`detail` が `{ id: "ask", quote: "導入の手順", prefix, suffix }` で `prefix`・`suffix` が `mdmark-comment-save.detail` と同じ決め方の値'
+      - |-
+        ボタンをダブルクリックすると、入力欄（`mdmark-comment-form`）は開かず、`mdmark-selection-action` が 1 回だけ届き、
+        `detail` が `{ id: "ask", quote: "導入の手順", prefix, suffix }` で `prefix`・`suffix` が `mdmark-comment-save.detail` と同じ決め方の値
       - 押した後、コメントのボタンと選んだ箇所のボタンが隠れ、`mdmark-comment-save`・`mdmark-comment-quote` は届かない
       - 2 つ目の要素で文字を選ぶと、コメントのボタンだけが出て `button.mdmark-selection-action` が無い
     test: test_normal_when_selection_action_pressed
@@ -198,7 +208,8 @@ flows:
     summary: 画面の右端までに収まらないとき、コメントのボタンの下の行に折り返して並べる
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系（選んだ箇所に利用側のボタンを並べる）と同じ。画面の幅は 390px で、1 つ目の要素の `selectionActions` は異なる `id` とアイコンの 18 件
+        description: 正常系（選んだ箇所に利用側のボタンを並べる）と同じ
+        notes: 画面の幅は 390px で、1 つ目の要素の `selectionActions` は異なる `id` とアイコンの 18 件
       - name: コメント
         description: 空の配列
       - name: Mock
@@ -221,11 +232,11 @@ flows:
       - ボタンの並び順と Tab の順が `selectionActions` の並び順と同じ
     test: test_normal_when_selection_actions_wrapped
   - name: 異常系（選んだ箇所のボタンの指定の誤り）
-    summary: '`selectionActions` の誤りは例外を投げず、要素の中の先頭にタイトル `選んだ箇所のボタンを表示できません` の通知ブロックを配置し、コメントの操作と正しい指定のボタンは残す'
+    summary: '`selectionActions` の誤りは例外を投げず、通知ブロックを出し、正しい指定のボタンは残す'
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系（選んだ箇所に利用側のボタンを並べる）と同じ。1 つ目の要素の `selectionActions` に文字列を、2 つ目の要素に `id` を持たない 1 件と正しい 1 件を指定する
-        notes: '正しい 1 件は `{"id": "ask", "label": "AI に質問", "icon": "message-circle-question"}`'
+        description: 正常系（選んだ箇所に利用側のボタンを並べる）と同じ。`selectionActions` を 2 通りに誤る
+        notes: '1 つ目は文字列、2 つ目は `id` の無い 1 件と正しい 1 件'
       - name: コメント
         description: どちらの要素も空の配列
       - name: Mock
@@ -259,7 +270,8 @@ flows:
     summary: '`comments` の代入の前後でマーカーのフォーカスを保ち、コメントが無くなれば次・前のコメントのマーカーへ移す'
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じ配布物を読み込み、`導入の手順を整える。設定を確認する。` の `p` と、アプリの `button` を中に持つ `<mdmark-comments>` を 1 つと、その後ろに `button` を 1 つ持つページ。`editable`・`removable` は `true`。`html` の `overflow-anchor` を `none` にし、要素の高さの変化に合わせてブラウザがスクロールの位置を調整しないようにする
+        description: 配布物を読み込み、段落とアプリの `button` を持つ `<mdmark-comments>` と、後ろの `button` のページ
+        notes: 修正と削除をオンにする。`html` の `overflow-anchor` は `none` にする
       - name: コメントのデータ
         description: '本文に出る順に、`c-1`（`quote`: `導入`）・`c-2`（`手順`）・`c-3`（`設定`）の 3 件'
       - name: Mock
@@ -329,7 +341,8 @@ flows:
     summary: 文書と同じ範囲の文字を選ぶと、選んだ文字を全て持つイベントを送信し、指定し直したコメントを全てマーカーから開ける
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じ配布物を読み込み、文中のコードを含む `p`、`pre > code`、2 列の `table` を中に持つ `<mdmark-comments>` を持つページ。`mdmark-comment-save` を受け、`id` を振ったコメントを配列に追加して `comments` に指定し直す
+        description: 配布物を読み込み、文中のコード・コードブロック・表を持つ `<mdmark-comments>` のページ
+        notes: '`mdmark-comment-save` を受け、`id` を振ったコメントを加えて `comments` に指定し直す'
       - name: コメント
         description: 最初は空の配列
         notes: '`p` の全体、`p` から `pre` まで、表の 2 つのセル、1 件目のマーカーの中から始まる文字の 4 件を保存する'
@@ -353,7 +366,9 @@ flows:
       <!-- /map -->
     expected:
       - 4 通りとも `mdmark-comment-save` が 1 回届き、`detail` のキーが `quote`・`prefix`・`suffix`・`body` のままで、`quote` が選んだ文字を全て持つ
-      - '`externalForm` が `true` の要素の `mdmark-comment-quote` と、`selectionActions` の `mdmark-selection-action` も、同じ `quote`・`prefix`・`suffix` を持つ'
+      - |-
+        `externalForm` が `true` の要素の `mdmark-comment-quote` と、`selectionActions` の `mdmark-selection-action` も、
+        同じ `quote`・`prefix`・`suffix` を持つ
       - 重なる文字のマーカーの吹き出しに両方のコメントが並び、マーカーの中にマーカーが無い
       - 要素を配置し直しても、4 件とも同じ文字にマーカーが付き、箇所が見つからないコメントの一覧が無い
     test: test_normal_when_comment_range_extended
@@ -366,9 +381,10 @@ flows:
     summary: '`focusComment` で、同じ文字が複数ある本文でもそのコメントのマーカーへ移り、付け直しの前に呼んだ場合も終わってから移る'
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じ配布物を読み込み、`確認の手順` を先頭の段落・末尾の段落・閉じた `details` の中の段落に 1 つずつ持つ `<mdmark-comments>` を持つページ。末尾の段落は画面の外になる
+        description: 先頭・画面の外の末尾・閉じた `details` の中に、同じ文字を持つ `<mdmark-comments>` のページ
+        notes: 文字は `確認の手順`
       - name: コメントのデータ
-        description: 末尾の段落の `確認の手順` に付いた `c-1`、`details` の中の `確認の手順` に付いた `c-2`、本文に無い文字に付いた `c-3` の 3 件
+        description: 末尾の段落の `c-1`・`details` の中の `c-2`・本文に無い文字の `c-3` の 3 件
       - name: Mock
         description: コメントの部品のモジュール（`dist/comments.js`）の応答を、テストの合図まで待たせる
     flow: |-
@@ -392,7 +408,8 @@ flows:
       <!-- /map -->
     expected:
       - 代入の直後に続けて呼ぶと、`c-2` の戻り値が `false`、`c-1` が `true` で、末尾の段落のマーカーが画面に入り、フォーカスと `data-focused` を持つ。`details` は閉じたまま
-      - 付け直しを待っていない場合は、`focusComment("c-2")` を呼んだ直後に `details` が開き、マーカーが `document.activeElement` になる。戻り値は `true` で、`c-1` のマーカーの `data-focused` が無くなる
+      - 付け直しを待っていない場合は、`focusComment("c-2")` を呼んだ直後に `details` が開き、マーカーが `document.activeElement` になる
+      - 戻り値は `true` で、`c-1` のマーカーの `data-focused` が無くなる
       - '`focusComment("c-3")` の戻り値が `false` で、スクロールの位置・フォーカス・`data-focused` が変わらない'
       - '`comments` を代入し直した直後の `focusComment("c-1")` も `true` で、末尾の段落のマーカーがフォーカスを持つ'
       - どの呼び出しでも吹き出しが開かず、`console.error` が呼ばれない
@@ -448,7 +465,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ
       - name: 移れない状態
-        description: '`comments` を代入していない要素、文書に配置していない要素、`comments` に文字列を代入した要素、モジュールを待つ間に文書から取り除く要素、モジュールの応答が 404 の要素の 5 通り'
+        description: '代入の前・文書への配置の前・誤った値・待つ間の除去・モジュールの 404 の、5 通りの要素'
       - name: Mock
         description: コメントの部品のモジュールの応答を、テストの合図まで待たせる場合と、404 を返却する場合に切り替える
     flow: |-
@@ -468,7 +485,13 @@ flows:
       - スクロールの位置とフォーカスが変わらない
     test: test_error_when_comment_not_focusable
 idempotent: true
-side_effects: 要素の中の本文にコメントのマーカー・ボタン・入力欄・吹き出しを配置し、`document` の選択を受け取る。初めて付けるときにコメントの部品のモジュール（`dist/comments.js`）を読み込む。要素から `mdmark-comment-save`・`mdmark-comment-edit`・`mdmark-comment-remove`・`mdmark-comment-quote`・`mdmark-selection-action` を送信する。`selectionActions` に配布物がまとめていないアイコンの名前があると、行内のアイコンと同じく Lucide のモジュールを読み込む。保存はしない
+side_effects: |-
+  - 要素の中の本文にコメントのマーカー・ボタン・入力欄・吹き出しを配置し、`document` の選択を受け取る
+  - 初めて付けるときにコメントの部品のモジュール（`dist/comments.js`）を読み込む
+  - 要素から `mdmark-comment-save`・`mdmark-comment-edit`・`mdmark-comment-remove`・`mdmark-comment-quote`・
+    `mdmark-selection-action` を送信する
+  - `selectionActions` に配布物がまとめていないアイコンの名前があると、行内のアイコンと同じく Lucide のモジュールを読み込む
+  - 保存はしない
 callers:
   - SC-797-2#
   - SC-797-1#
@@ -497,22 +520,23 @@ request:
     required: false
     default: '`false`'
     location: argument
-    description: '`true` のとき、コメントのボタンを押しても要素の入力欄を開かず、選んだ箇所を `mdmark-comment-quote` で送信する。データ『コメントのカスタム要素の指定』の `externalForm`'
+    description: '`true` のとき、コメントのボタンを押しても要素の入力欄を開かず、選んだ箇所を `mdmark-comment-quote` で送信する'
+    constraints: データ『コメントのカスタム要素の指定』の `externalForm`
   - name: matchIgnore
     type: string
     required: false
     default: なし（除外せずに比べる）
     location: argument
-    description: 比べる前に、空白と一緒に本文の文字とコメントの `quote`・`prefix`・`suffix` から除外する文字。データ『コメントのカスタム要素の指定』の `matchIgnore`
-    constraints: 空の文字列は空白だけを除外する
+    description: 比べる前に、空白と一緒に本文の文字とコメントの `quote`・`prefix`・`suffix` から除外する文字
+    constraints: 空の文字列は空白だけを除外する。データ『コメントのカスタム要素の指定』の `matchIgnore`
     example: '*_~`#>'
   - name: selectionActions
     type: MdmarkSelectionAction[]
     required: false
     default: なし（選んだ箇所のボタンを並べない）
     location: argument
-    description: 本文を選んだときにコメントのボタンの直後へ並べるアイコンだけのボタン。1 件が `id`・`label`・`icon`。データ『コメントのカスタム要素の指定』の `selectionActions[]`
-    constraints: '`id`・`label`・`icon` は空でない文字列で、`id` は重ならない'
+    description: 本文を選んだときにコメントのボタンの直後へ並べるアイコンだけのボタン。1 件が `id`・`label`・`icon`
+    constraints: '`id`・`label`・`icon` は空でない文字列で、`id` は重ならない。データ『コメントのカスタム要素の指定』の `selectionActions[]`'
     example: '[{"id": "ask", "label": "AI に質問", "icon": "message-circle-question"}]'
   - name: focusComment(id)
     type: string
@@ -536,38 +560,58 @@ response:
     description: 削除するコメントの `id`
   - name: mdmark-comment-quote.detail
     type: MdmarkCommentQuoteDetail
-    description: 選んだ箇所の `quote`・`prefix`・`suffix`。値は `mdmark-comment-save.detail` の同じキーと同じ決め方で、`body` と `id` を持たない
+    description: 選んだ箇所の `quote`・`prefix`・`suffix`
+    constraints: 値は `mdmark-comment-save.detail` の同じキーと同じ決め方で、`body` と `id` を持たない
   - name: mdmark-selection-action.detail
     type: MdmarkSelectionActionDetail
-    description: 押した選んだ箇所のボタンの `id` と、選んだ箇所の `quote`・`prefix`・`suffix`。`quote`・`prefix`・`suffix` は `mdmark-comment-quote.detail` と同じ値
+    description: 押した選んだ箇所のボタンの `id` と、選んだ箇所の `quote`・`prefix`・`suffix`
+    constraints: '`quote`・`prefix`・`suffix` は `mdmark-comment-quote.detail` と同じ値'
   - name: focusComment(id) の戻り値
     type: Promise<boolean>
     description: そのコメントのマーカーへ移ったら `true`、移らなかったら `false`
-    notes: reject しない。`false` になる場合は、例外の「なし（コメントの箇所へ移れない）」
-response_notes: 5 つのイベントは `<mdmark-comments>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ。送信したら、保存は入力欄を、編集は編集欄を、削除は削除の確認を閉じ、アプリが `comments` を指定し直すまでマーカーと吹き出しは変えない。保存に失敗したことは要素へ伝えず、アプリが自分の画面で伝える。`mdmark-comment-quote` は `externalForm` が `true` の要素だけが送信し、`mdmark-comment-save` は `externalForm` が `true` の要素では送信しない。`mdmark-selection-action` は `externalForm` の値によらず、`selectionActions` を指定した要素だけが送信する
+    constraints: reject しない。`false` になる場合は、例外の「なし（コメントの箇所へ移れない）」
+response_notes: |-
+  - 5 つのイベントは `<mdmark-comments>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ
+  - 送信したら、保存は入力欄を、編集は編集欄を、削除は削除の確認を閉じ、アプリが `comments` を指定し直すまでマーカーと吹き出しは変えない
+  - 保存に失敗したことは要素へ伝えず、アプリが自分の画面で伝える
+  - `mdmark-comment-quote` は `externalForm` が `true` の要素だけが送信し、
+    `mdmark-comment-save` は `externalForm` が `true` の要素では送信しない
+  - `mdmark-selection-action` は `externalForm` の値によらず、`selectionActions` を指定した要素だけが送信する
 exceptions:
   - name: なし（正常終了）
     condition: 指定を確認してコメントを付けられるようにする
   - name: なし（通知ブロック・データの誤り）
-    condition: '`comments` が配列でない、要素がコメントの構造の検査に通らない、`id` が重なる、`editable`・`removable`・`externalForm` が真偽値でない、`matchIgnore` が文字列でない'
-    notes: プロパティの代入は例外を投げない。要素の中の本文は消さず、先頭に通知ブロック（タイトル `この箇所を表示できません`）を配置し、コメントの操作を付けない
+    condition: |-
+      - `comments` が配列でない、要素がコメントの構造の検査に通らない、`id` が重なる、`editable`・`removable`・`externalForm` が真偽値でない、`matchIgnore` が文字列でない
+      - プロパティの代入は例外を投げない。要素の中の本文は消さず、先頭に通知ブロック（タイトル `この箇所を表示できません`）を配置し、コメントの操作を付けない
   - name: なし（通知ブロック・選んだ箇所のボタンの指定の誤り）
-    condition: '`selectionActions` が配列でない、要素が `id`・`label`・`icon` を空でない文字列で持たない、`id` が重なる'
-    notes: プロパティの代入は例外を投げない。要素の中の先頭に通知ブロック（タイトル `選んだ箇所のボタンを表示できません`、本文に最初の誤りの名前と修正方法）を 1 つ配置し、コメントの操作と正しい指定のボタンは付ける。`comments` の誤りと重なったときは、`comments` の通知ブロックの後ろに配置する
+    condition: |-
+      - `selectionActions` が配列でない、要素が `id`・`label`・`icon` を空でない文字列で持たない、`id` が重なる
+      - プロパティの代入は例外を投げない。要素の中の先頭に通知ブロック（タイトル `選んだ箇所のボタンを表示できません`、本文に最初の誤りの名前と修正方法）を 1 つ配置し、コメントの操作と正しい指定のボタンは付ける。
+        `comments` の誤りと重なったときは、`comments` の通知ブロックの後ろに配置する
   - name: なし（記載の警告・Lucide に無いアイコンの名前）
-    condition: '`selectionActions[].icon` が配布物にまとめたアイコンにも Lucide にも無い名前（Lucide のモジュールの URL の `HEAD` が 404）'
-    notes: ボタンは並べ、アイコンの代わりに `label` の先頭の 1 文字を出す。要素の中の先頭に、行内のアイコンと同じ文の記載の警告（`selectionActions[{位置}].icon` の名前）を配置する。404 でなく読み込めないときは警告を出さずに同じく 1 文字を出す
+    condition: |-
+      - `selectionActions[].icon` が配布物にまとめたアイコンにも Lucide にも無い名前（Lucide のモジュールの URL の `HEAD` が 404）
+      - ボタンは並べ、アイコンの代わりに `label` の先頭の 1 文字を出す。要素の中の先頭に、行内のアイコンと同じ文の記載の警告（`selectionActions[{位置}].icon` の名前）を配置する。
+        404 でなく読み込めないときは警告を出さずに同じく 1 文字を出す
   - name: なし（コメントの箇所へ移れない）
-    condition: '`focusComment` の `id` のマーカーが無い（`comments` に無い・箇所が見つからない・文字列でない）、`comments` を 1 度も代入していない、`comments` などの指定に誤りがある、コメントの部品のモジュールを読み込めない、要素が文書に無いか、移る前に文書から取り除かれた、移る前に次の `focusComment` を呼んだ'
-    notes: 例外を投げずに `false` で解決し、`console.error` も出さない。スクロールの位置・フォーカス・`data-focused` を変えない。次の `focusComment` を呼んだ場合は、前の呼び出しだけが `false` になる
+    condition: |-
+      - `focusComment` の `id` のマーカーが無い（`comments` に無い・箇所が見つからない・文字列でない）、`comments` を 1 度も代入していない、`comments` などの指定に誤りがある、
+        コメントの部品のモジュールを読み込めない、要素が文書に無いか、移る前に文書から取り除かれた、移る前に次の `focusComment` を呼んだ
+      - 例外を投げずに `false` で解決し、`console.error` も出さない。スクロールの位置・フォーカス・`data-focused` を変えない。
+        次の `focusComment` を呼んだ場合は、前の呼び出しだけが `false` になる
   - name: なし（通知ブロック・モジュールを読み込めない）
-    condition: コメントの部品のモジュールを読み込めないか、インターフェース定義『文書を描く』の制約「モジュールの読み込みを待つ上限」までに読み込み終わらない
-    notes: プロパティの代入は例外を投げない。要素の中の本文は消さず、先頭に読み込めない旨の通知ブロックを配置し、コメントの操作を付けない。部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める
+    condition: |-
+      - コメントの部品のモジュールを読み込めないか、インターフェース定義『文書を描く』の制約「モジュールの読み込みを待つ上限」までに読み込み終わらない
+      - プロパティの代入は例外を投げない。要素の中の本文は消さず、先頭に読み込めない旨の通知ブロックを配置し、コメントの操作を付けない。
+        部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める
 constraints:
   - item: 要素の登録
     constraint: '`dist/index.js` を読み込んだとき、`customElements` があり `mdmark-comments` がまだ登録されていなければ登録する'
   - item: 付ける先
-    constraint: Shadow DOM を使用せず、要素の子の本文に `mountComments` と同じ処理でコメントの操作を付ける（コメントの本文の Markdown の表示を含む）。保存・編集・削除はイベントにし、送信した後の表示は制約「イベントを送信した後の表示」に従う
+    constraint: |-
+      - Shadow DOM を使用せず、要素の子の本文に `mountComments` と同じ処理でコメントの操作を付ける（コメントの本文の Markdown の表示を含む）
+      - 保存・編集・削除はイベントにし、送信した後の表示は制約「イベントを送信した後の表示」に従う
   - item: 付け直し
     constraint: '`comments` か `matchIgnore` を代入し直すとマーカーを付け直す。開いている入力欄は閉じる'
   - item: 本文の変更
@@ -578,20 +622,38 @@ constraints:
     constraint: Chrome 99・Firefox 98・Safari 16.4 以上
     decided_by: NFR-472-1#
   - item: 型の配布
-    constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkCommentsElement`・`MdmarkCommentEditDetail`・`MdmarkCommentRemoveDetail`・`MdmarkCommentQuoteDetail`・`MdmarkSelectionAction`・`MdmarkSelectionActionDetail`。`HTMLElementTagNameMap` は `mdmark-comments` を、`HTMLElementEventMap` は 5 つのイベントを持つ'
+    constraint: |-
+      - 次の型を `dist/index.d.ts` から import できる: `MdmarkCommentsElement`・`MdmarkCommentEditDetail`・`MdmarkCommentRemoveDetail`・
+        `MdmarkCommentQuoteDetail`・`MdmarkSelectionAction`・`MdmarkSelectionActionDetail`
+      - `HTMLElementTagNameMap` は `mdmark-comments` を、`HTMLElementEventMap` は 5 つのイベントを持つ
   - item: イベントを送信した後の表示
-    constraint: 保存・編集・削除のイベントを送信したら、アプリの処理の結果を待たずに入力欄・編集欄・削除の確認を閉じる。マーカー・吹き出しの表示は、アプリが `comments` を代入し直すまで変えず、失敗の表示も出さない
-    notes: 今のコメントの処理（`src/comments/`）は、保存・編集・削除の関数の戻り値でマーカーを付ける・吹き出しを書き換える・失敗の表示を出す。カスタム要素から付けるときは、戻り値を待たず、表示を変えない指定を今のコメントの処理に追加する。`mountComments` と文書のコメントは今の扱いのまま
+    constraint: |-
+      - 保存・編集・削除のイベントを送信したら、アプリの処理の結果を待たずに入力欄・編集欄・削除の確認を閉じる。マーカー・吹き出しの表示は、アプリが `comments` を代入し直すまで変えず、失敗の表示も出さない
+      - 今のコメントの処理（`src/comments/`）は、保存・編集・削除の関数の戻り値でマーカーを付ける・吹き出しを書き換える・失敗の表示を出す。
+        カスタム要素から付けるときは、戻り値を待たず、表示を変えない指定を今のコメントの処理に追加する。`mountComments` と文書のコメントは今の扱いのまま
   - item: アプリの入力欄
-    constraint: '`externalForm` が `true` の要素は、コメントのボタンを押すと入力欄を開かずに `mdmark-comment-quote` を 1 回送信し、ボタンを閉じる。続けて押した（ダブルクリックの 2 回目を含む）操作では送信しない。選択は解除しない。ボタンを出す条件（要素の中の文字を選んだときだけ）とマーカー・吹き出しは `false` のときと同じ'
+    constraint: |-
+      - `externalForm` が `true` の要素は、コメントのボタンを押すと入力欄を開かずに `mdmark-comment-quote` を 1 回送信し、ボタンを閉じる
+      - 続けて押した（ダブルクリックの 2 回目を含む）操作では送信しない
+      - 選択は解除しない
+      - ボタンを出す条件（要素の中の文字を選んだときだけ）とマーカー・吹き出しは `false` のときと同じ
   - item: 箇所の比べ方
-    constraint: 'コメントを付けられる範囲と箇所の探し方は、インターフェース定義『文書を描く』の制約「コメントの本文の文字」「コメントの箇所の探し方」と同じにする。`matchIgnore` を指定した要素は、インターフェース定義『コメントを付ける』の制約「箇所の比べ方」と同じ比べ方で箇所を探す'
+    constraint: |-
+      - コメントを付けられる範囲と箇所の探し方は、インターフェース定義『文書を描く』の制約「コメントの本文の文字」「コメントの箇所の探し方」と同じにする
+      - `matchIgnore` を指定した要素は、インターフェース定義『コメントを付ける』の制約「箇所の比べ方」と同じ比べ方で箇所を探す
   - item: 選んだ箇所のボタン
-    constraint: '`selectionActions` を指定した要素は、コメントのボタンを出すたびに、その右に 4px 空けて 1 件ごとに `button.mdmark-selection-action`（`type="button"`・`aria-label` と `title` が `label`・`data-action-id` が `id`・`icon` のアイコンだけを持つ 2rem 四方）を並べ、コメントのボタンを隠すと一緒に隠す。DOM の順はコメントのボタンの直後で、Tab の順もコメントのボタンの直後になる。コメントのボタンと並びが画面の左右の端から 8px の内側に 1 行で収まるときは同じ行に並べ（右端を超えるときは 2 つをまとめて左へずらす）、収まらないときはコメントのボタンの下に 4px 空けて、画面の左端から 8px の位置から折り返して並べる。押すと入力欄を開かずに `mdmark-selection-action` を 1 回送信し、コメントのボタンと並びを隠す。続けて押した（ダブルクリックの 2 回目を含む）操作では送信しない。選択は解除しない。`selectionActions` を代入し直すと並びを付け直す'
-    notes: 並びと見出しはモック作成で案 A に決定（確認ログ）。アイコンは配布物にまとめたアイコン → Lucide のモジュールの順に探す。`<mdmark-comments>` は `mount` の `icons` を受け取らない
+    constraint: |-
+      - `selectionActions` を指定した要素は、コメントのボタンを出すたびに、
+        その右に 4px 空けて 1 件ごとに `button.mdmark-selection-action`（`type="button"`・`aria-label` と `title` が `label`・
+        `data-action-id` が `id`・`icon` のアイコンだけを持つ 2rem 四方）を並べ、コメントのボタンを隠すと一緒に隠す。DOM の順はコメントのボタンの直後で、Tab の順もコメントのボタンの直後になる。
+        コメントのボタンと並びが画面の左右の端から 8px の内側に 1 行で収まるときは同じ行に並べ（右端を超えるときは 2 つをまとめて左へずらす）、収まらないときはコメントのボタンの下に 4px 空けて、
+        画面の左端から 8px の位置から折り返して並べる。押すと入力欄を開かずに `mdmark-selection-action` を 1 回送信し、コメントのボタンと並びを隠す。
+        続けて押した（ダブルクリックの 2 回目を含む）操作では送信しない。選択は解除しない。`selectionActions` を代入し直すと並びを付け直す
+      - 並びと見出しはモック作成で案 A に決定（確認ログ）。アイコンは配布物にまとめたアイコン → Lucide のモジュールの順に探す。`<mdmark-comments>` は `mount` の `icons` を受け取らない
   - item: 付け直しの後のフォーカス
     constraint: |-
-      プロパティの代入による付け直しの前に、マーカーか、要素が開いた入力欄・吹き出しの中の要素がフォーカスを持つ場合は、次の要素へフォーカスを戻す。戻す際に、スクロールの位置を変えず、吹き出しを開かない。アプリの本文の要素と、要素の外の要素がフォーカスを持つ場合は、フォーカスを移さない。フォーカスを持つかは、部品のモジュールとアイコンの読み込みを待つ場合も、代入の前の要素で判定し、待つ間に利用者が別の要素へ移した場合は戻さない。
+      プロパティの代入による付け直しの前に、マーカーか、要素が開いた入力欄・吹き出しの中の要素がフォーカスを持つ場合は、次の要素へフォーカスを戻す。戻す際に、スクロールの位置を変えず、吹き出しを開かない。
+      アプリの本文の要素と、要素の外の要素がフォーカスを持つ場合は、フォーカスを移さない。フォーカスを持つかは、部品のモジュールとアイコンの読み込みを待つ場合も、代入の前の要素で判定し、待つ間に利用者が別の要素へ移した場合は戻さない。
 
       | 前にフォーカスを持つ要素 | 後にフォーカスを持つ要素 |
       | --- | --- |
@@ -608,7 +670,9 @@ constraints:
 
       箇所が見つからないコメントは、マーカーが無いため候補にしない。
       マーカーが 1 つも無い場合は、前のマーカーを含んでいたブロックへフォーカスを移す。ブロックは `tabindex="-1"` を付けてフォーカスを移し、本文から無くなっていれば要素自身（`<mdmark-comments>`）にする
-    notes: 入力欄・吹き出しを閉じる動作は変えない（制約「付け直し」）。ブロックへ移す動作は、コメントの削除でマーカーが無くなる場合の今の移動先と同じ。指定の誤りで通知ブロックを描く場合は、フォーカスを戻さない。候補のマーカーは、Tab で止まるマーカーから選ぶ。付け直しを待つ `focusComment` がマーカーへ移る場合は、フォーカスを戻さずにそのマーカーへ移す
+
+      - 入力欄・吹き出しを閉じる動作は変えない（制約「付け直し」）。ブロックへ移す動作は、コメントの削除でマーカーが無くなる場合の今の移動先と同じ。指定の誤りで通知ブロックを描く場合は、フォーカスを戻さない。
+        候補のマーカーは、Tab で止まるマーカーから選ぶ。付け直しを待つ `focusComment` がマーカーへ移る場合は、フォーカスを戻さずにそのマーカーへ移す
   - item: ID を指定した移動
     constraint: |-
       `focusComment(id)` は、付け直し（モジュールとアイコンの読み込みを含む）を待っていなければ、呼んだ時点で移る。待っている場合は、終わってから移る。
@@ -623,7 +687,8 @@ constraints:
       | 閉じたセクション・選択されていないタブ・閉じた行の詳細 | mdmark が開閉の操作を付けたもの（中の要素に `mount` で描いた文書など）だけを開く |
 
       アプリが独自に実装した開閉と、開閉の操作を付けていない HTML は開かない。その中のマーカーへ移った場合も、戻り値は `true` にする
-    notes: '`mount` の `focusComment` は `load` を待たず、戻り値も持たない。要望が `<mdmark-comments>` のみを対象にしているため変えない'
+
+      - `mount` の `focusComment` は `load` を待たず、戻り値も持たない。要望が `<mdmark-comments>` のみを対象にしているため変えない
 refs:
   - to: DATA-797-2
     type: requires

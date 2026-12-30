@@ -5,7 +5,7 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: 固有の部品を読み込むページ
-        description: mdmark の JavaScript と CSS の後に固有の CSS を読み込み、固有の部品を `registerExtension` で登録してから文書を描く HTML
+        description: 固有の CSS を読み込み、固有の部品を `registerExtension` で登録して描く HTML
       - name: 固有の部品の定義を持つ Markdown
         description: 固有の部品の定義 1 つと map の範囲 1 つを持つ文書
       - name: Mock
@@ -37,7 +37,7 @@ scenarios:
   - name: 正常シナリオ（書き出す）
     setup:
       - name: 固有の部品と CSS を指す設定
-        description: '`theme` に固有の CSS、`extensions` に固有の部品のモジュールを記載した `mdmark.config.yaml` と、正常シナリオと同じ Markdown'
+        description: '`theme` に固有の CSS、`extensions` に固有の部品を記載した設定と、正常シナリオと同じ文書'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -62,7 +62,7 @@ scenarios:
   - name: 正常シナリオ（別の場所の文書）
     setup:
       - name: 固有の部品を読み込まないページ
-        description: mdmark の JavaScript と CSS だけを読み込み、固有の部品も固有の CSS も読み込まずに、正常シナリオと同じ Markdown を描く HTML
+        description: 固有の部品と CSS を読み込まずに、正常シナリオと同じ文書を描く HTML
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -111,7 +111,7 @@ scenarios:
       - 固有の CSS が変えた色が、固有の部品とmap の図の計算値に出ている
       - パネルの CSP の違反が 0 件
     test: test_normal_when_vscode_preview
-lead: 利用側が、自分の場所だけの部品を `registerExtension` で追加し、自分の場所だけの外観を CSS で適用する。該当するのは、その部品と CSS を読み込んだページと、同じ設定ファイルで書き出した文書と VS Code のプレビューだけ。
+lead: 利用側が、固有の部品を `registerExtension` で、固有の外観を CSS で追加する。適用されるのは、それらを読み込んだページと書き出しのみ
 primary_actor: 利用側（ワークスペースの持ち主）
 trigger: 利用側が、共通の部品に無い自分の場所だけの部品と外観を文書に使用したくなる
 preconditions:

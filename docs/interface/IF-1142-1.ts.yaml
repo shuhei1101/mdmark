@@ -32,15 +32,15 @@ exceptions:
   - name: なし（正常終了）
     condition: 値が正しい
   - name: TypeError
-    condition: '`moduleSec` が 1〜3600 の整数でない'
-    notes: 記録を変えずに同期で投げる。メッセージに `moduleSec` と記載できる範囲を含める
+    condition: '`moduleSec` が 1〜3600 の整数でない。記録を変えずに同期で投げる。メッセージに `moduleSec` と記載できる範囲を含める'
 constraints:
   - item: 上限の優先
-    constraint: '`mount` は `config.timeouts.moduleSec`、この関数で指定した値、既定の 60 秒の順に、最初にある値を使用する。`mountView`・`mountComments`・`<mdmark-view>`・`<mdmark-comments>`・`<mdmark-map>` は、この関数で指定した値、既定の 60 秒の順'
+    constraint: |-
+      - `mount` は `config.timeouts.moduleSec`、この関数で指定した値、既定の 60 秒の順に、最初にある値を使用する
+      - `mountView`・`mountComments`・`<mdmark-view>`・`<mdmark-comments>`・`<mdmark-map>` は、この関数で指定した値、既定の 60 秒の順
     decided_by: NFR-472-1#requirements[モジュールと配布物の応答を待つ上限]
   - item: 呼ぶ時期
-    constraint: 部品を使用する関数とカスタム要素のプロパティの代入より前に呼ぶ
-    notes: 部品のモジュールはページの中で 1 回のみ読み込み、上限は読み込みを始めた時点で決定する
+    constraint: 部品を使用する関数とカスタム要素のプロパティの代入より前に呼ぶ。部品のモジュールはページの中で 1 回のみ読み込み、上限は読み込みを始めた時点で決定する
   - item: 時間切れの扱い
     constraint: インターフェース定義『文書を描く』の制約「モジュールの読み込みを待つ上限」と同じ
   - item: 型の配布
@@ -50,8 +50,8 @@ flows:
     summary: 指定した上限で部品のモジュールの読み込みを時間切れにする
     setup:
       - name: 配布物を読み込んだページ
-        description: '`dist/index.js` と `dist/index.css` を読み込み、空の `div` を 2 つと、`<mdmark-view>`・`<mdmark-comments>`・`<mdmark-map>` を 1 つずつ持つページ。`setDefaultTimeouts({ moduleSec: 1 })` を先に呼ぶ'
-        notes: 5 つの経路（`mountView`・`mountComments`・3 つのカスタム要素）を、対象の部品のモジュールを読み込んでいない状態で 1 つずつ確認する
+        description: '配布物を読み込み、空の `div` 2 つと 3 つのカスタム要素を持つページ。先に `moduleSec` を 1 にする'
+        notes: '`mountView`・`mountComments`・3 つのカスタム要素を、部品のモジュールが未読込の状態で 1 つずつ確認する'
       - name: Mock
         description: '`dist/view.js`・`dist/comments.js`・`dist/map.js` の要求に、3 秒遅れて応答する'
     flow: |-
@@ -81,7 +81,8 @@ flows:
     summary: '`config.timeouts.moduleSec` がある `mount` は、指定した既定を使用しない'
     setup:
       - name: 配布物を読み込んだページ
-        description: '`setDefaultTimeouts({ moduleSec: 1 })` を呼んだ後、外部ライブラリのマーカーを持つ文書を、`config.timeouts.moduleSec` が `10` の `mount` と、`config.timeouts` を持たない `mount` で描く'
+        description: '`moduleSec` を 1 にした後、外部ライブラリのマーカーを持つ文書を描くページ'
+        notes: '`config` の `moduleSec` が `10` の `mount` と、`config.timeouts` を省いた `mount` を呼ぶ'
       - name: Mock
         description: 外部ライブラリの配信元の代役は、3 秒遅れてモジュールを返却する
     flow: |-
@@ -109,7 +110,8 @@ flows:
     summary: 範囲外の値を受け付けず、前の値を保持する
     setup:
       - name: 配布物を読み込んだページ
-        description: '正常系と同じ。`setDefaultTimeouts({ moduleSec: 1 })` を呼んだ後に、`moduleSec` を `0`・`3601`・`1.5`・`"1"` にして呼ぶ'
+        description: '正常系と同じページ。`setDefaultTimeouts({ moduleSec: 1 })` の後に、誤った値で再度呼ぶ'
+        notes: '`moduleSec` は `0`・`3601`・`1.5`・`"1"`'
       - name: Mock
         description: 正常系と同じ
     flow: |-

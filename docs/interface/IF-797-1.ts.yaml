@@ -12,8 +12,8 @@ flows:
       - name: 配布物を読み込んだページ
         description: ビルドした `dist/index.js` と `dist/index.css` を読み込み、`<mdmark-view>` を 1 つ持つページ
       - name: 列名と項目
-        description: '`タイトル`・`状態`・`担当` の 3 列と 5 件（キーは `T1`〜`T5`、状態は 3 種）。`group` は `状態`、`order` は `未着手`・`完了`、`filter` は `{ "担当": "select" }`'
-        notes: 1 件目のタイトルは `<script>alert(1)</script>設計`
+        description: 'タイトル・状態・担当の 3 列と 5 件。状態でグループに分け、担当に絞り込みを付ける'
+        notes: 状態は 3 種で、`order` は 2 種のみを持つ。1 件目のタイトルは HTML の文字を含む
       - name: Mock
         description: 差し替える依存は無い（手元で配信した配布物をブラウザで読み込む）
     flow: |-
@@ -71,7 +71,8 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。`<mdmark-view>` の後ろに文字 `後ろの段落` の `p` を持つ
       - name: 誤った指定
-        description: '`items` に文字列を指定するもの、`items[].key` が重なるもの、`group` に列名に無い名前を指定するもの、`fill` に文字列 `"yes"` を指定するもの、`scrollPosition` に文字列 `"top"` を指定するもの、`scrollPosition` に `{ key: "a" }` を指定するもの、`scrollPosition` に `{ resetKey: 1 }` を指定するものの 7 通り'
+        description: 'プロパティの型か値を誤った 7 通りの指定'
+        notes: '`items`・キーの重複・無い列の `group`・`fill`・`scrollPosition` 3 通り'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -89,7 +90,10 @@ flows:
       <!-- /map -->
     expected:
       - 7 通りとも、プロパティの代入が例外を投げない
-      - 要素の中に class `mdmark-notice`・`role="status"` の要素があり、タイトルが `この箇所を表示できません`、本文が誤った指定の名前（`items`・`items[1].key`・`group`・`fill`・`scrollPosition`・`scrollPosition.key`・`scrollPosition.resetKey`）を `code` 要素で持つ
+      - |-
+        要素の中に class `mdmark-notice`・`role="status"` の要素があり、タイトルが `この箇所を表示できません`、
+        本文が誤った指定の名前（`items`・`items[1].key`・`group`・`fill`・`scrollPosition`・`scrollPosition.key`・`scrollPosition.resetKey`）
+        を `code` 要素で持つ
       - 後ろの段落が表示されている。正しい指定を代入し直すと通知ブロックが消えてビューが描かれる
     test: test_error_when_data_invalid
   - name: 正常系（カードの中身を差し替えて選択中の項目を示す）
@@ -98,7 +102,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。`mdmark-item-click` を受け、`detail.key` を配列に記録する
       - name: 列名と項目
-        description: 正常系と同じ。`renderCard` は class `app-card` の `div` の中にタイトルと class `app-star` の `button` を返却する。`selected` は `T2`
+        description: 正常系と同じ。`renderCard` は、タイトルとボタンを持つ `div` を返却する。選択中は `T2`
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -130,7 +134,8 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。`mdmark-item-click` を受け、`detail.key` を配列に記録する
       - name: 列名と項目
-        description: '正常系と同じ 5 件（状態は `未着手`・`完了`・`保留` の 3 種）。`order` は `["未着手", "進行中", "完了"]`、`columnEmptyText` は `{ "進行中": "この工程の項目はありません。" }`'
+        description: '正常系と同じ 5 件で、`order` に項目の無い `進行中` を含め、`保留` を含めないもの'
+        notes: '`columnEmptyText` に、`進行中` の列の文言を指定する'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -158,7 +163,8 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。`mdmark-item-click` を受け、`detail.key` を配列に記録する
       - name: 列名と項目
-        description: 正常系と同じ。`viewSwitch` と `filterDrawer` は `false`、`stackMaxWidth` は `767`。要素の幅を 1000px・600px に変えられる
+        description: 正常系と同じ。`viewSwitch` と `filterDrawer` は `false`、`stackMaxWidth` は `767`。
+        notes: 要素の幅を 1000px・600px に変えられる
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -218,8 +224,8 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ
       - name: 列名と項目
-        description: '`名前`・`状態` の 2 列と 6 件（キーは `R1`〜`R6`）。`default` は `table`、`sortOrder` は `{ "状態": { "未着手": 1, "停止中": 2, "進行中": 3, "完了": 4 } }`'
-        notes: 状態は上から `完了`・`保留`・`未着手`・`進行中`・`停止中`・`未着手`
+        description: '名前・状態の 2 列と 6 件。表形式で始まり、状態に並べ替えの順を指定する'
+        notes: 順に無い値 `保留` と、同じ値 2 つを含む
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -254,7 +260,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。`<mdmark-view>` の後ろに文字 `後ろの段落` の `p` を持つ
       - name: 誤った指定
-        description: '正常系の列名と項目で、`sortOrder` に `{ "状態": { "未着手": 1, "完了": "4" } }` を指定するものと、`{ "優先度": { "高": 1 } }`（列名に無い）を指定するものの 2 通り'
+        description: '正常系の列と項目で、`sortOrder` の値を文字列にしたものと、無い列を指定したもの'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -284,10 +290,11 @@ flows:
     summary: '`fill` が `true` の場合、ボードと表形式の表を要素の高さに収め、中でスクロールさせる'
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じ。CSS で高さ 400px・幅 800px にした要素、同じ大きさで `fill` を持たない要素、`fill` を持ち高さを指定しない要素の 3 つを配置する
+        description: 正常系と同じ
+        notes: CSS で高さ 400px・幅 800px にした要素、同じ大きさで `fill` を持たない要素、`fill` を持ち高さを指定しない要素の 3 つを配置する
       - name: 列名と項目
-        description: 正常系と同じ列名の 40 件を、列が要素の幅からはみ出す 5 種の状態に分ける。`fill` と `dragScroll` は `true`、`stackMaxWidth` は `600`
-        notes: 最も長い列の項目と、表形式の 40 行は 400px に収まらない
+        description: 正常系と同じ列名の 40 件を、5 種の状態に分けたもの。`fill` と `dragScroll` を指定する
+        notes: '`stackMaxWidth` は 600。最も長い列の項目と、表形式の 40 行は、400px に収まらない'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -309,7 +316,8 @@ flows:
 
       <!-- /map -->
     expected:
-      - ボードの下端が要素の下端を越えず、ボードの `scrollHeight` が `clientHeight` より、`scrollWidth` が `clientWidth` より大きい。下端までスクロールすると、最も長い列の最後の項目が要素の中に入る
+      - ボードの下端が要素の下端を越えず、ボードの `scrollHeight` が `clientHeight` より、`scrollWidth` が `clientWidth` より大きい
+      - 下端までスクロールすると、最も長い列の最後の項目が要素の中に入る
       - 列の背景を左へ 200px 動かすと、ボードの横のスクロールの位置のみが 200px 増える
       - '`items` を指定し直しても、ボードの縦と横のスクロールの位置が変わらない'
       - 幅 500px では列が縦に 1 列に並び、ボードの下端が要素の下端を越えず、横のスクロールが無い。下端までスクロールすると、最後の列の最後の項目が要素の中に入る
@@ -359,8 +367,8 @@ flows:
     summary: '`fill` の表形式の表は、1 列の幅の上限を適用する前と後の境目の幅でも、列の幅の計算を繰り返さずに描く'
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じ。CSS で高さ 400px にし、`fill` を `true` にした要素を表形式に切り替え、要素の幅を境目の幅 W1・W2 とそれぞれの ±1px へ順に変える
-        notes: W1 は上限を適用しなくても表が収まる最小の要素の幅、W2 は上限を適用すると表が収まる最小の要素の幅。どちらも描いた表から求める
+        description: 正常系と同じ。高さ 400px の `fill` の要素を表形式にし、幅を境目の前後へ順に変える
+        notes: W1 は上限を適用しない場合、W2 は適用した場合に、表が収まる最小の要素の幅
       - name: 列名と項目
         description: タイトル（全角 120 文字の文）・状態の 2 列の 40 件
         notes: 40 行は 400px に収まらず、表が中で縦にスクロールする
@@ -393,7 +401,8 @@ flows:
     summary: '`fill` の表形式の表を、表の中で縦と横にスクロールさせ、横スクロールバーを表の下端に出す'
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じ。CSS で高さ 400px・幅 800px にし、`fill` を `true`、`default` を `table` にした要素を 2 つと、`default` のみを `table` にして `fill` と高さを持たない同じ幅の 3 つ目の要素を配置する
+        description: 正常系と同じ。表形式で始まる幅 800px の要素を 3 つ配置する
+        notes: 2 つは高さ 400px と `fill` を指定し、3 つ目は指定しない
       - name: 列名と項目
         description: 1 つ目は 12 列と 40 件、2 つ目と 3 つ目は同じ列の 3 件
         notes: 12 列の最小の幅の合計は 800px に、40 行は 400px に収まらない
@@ -418,7 +427,8 @@ flows:
 
       <!-- /map -->
     expected:
-      - 1 つ目の `.mdmark-table-scroll` の下端が要素の下端を越えず、`scrollHeight` が `clientHeight` より、`scrollWidth` が `clientWidth` より大きい。表の区画（`.mdmark-view-table`）は縦にスクロールしない
+      - 1 つ目の `.mdmark-table-scroll` の下端が要素の下端を越えず、`scrollHeight` が `clientHeight` より、`scrollWidth` が `clientWidth` より大きい
+      - 表の区画（`.mdmark-view-table`）は縦にスクロールしない
       - 縦に 700px、横に 300px スクロールすると、見出し行の上端が `.mdmark-table-scroll` の上端と一致する（差は 1px 以内）
       - '`items` を指定し直しても、`.mdmark-table-scroll` の `scrollTop` と `scrollLeft` が変わらない'
       - 2 つ目の `.mdmark-table-scroll` は縦にはみ出さず、高さが 3 つ目の `.mdmark-table-scroll` と同じ（差は 1px 以内）
@@ -433,9 +443,11 @@ flows:
     summary: '`items` の代入の前後で、カード・カードの中のボタン・切り替えのボタン・表形式の行のフォーカスを保ち、項目が無くなれば次・前の項目へ移す'
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じページに、`<mdmark-view>` を 1 つと、その後ろに `button` を 1 つ持つ。`mdmark-item-click` を配列に記録する。`html` の `overflow-anchor` を `none` にし、要素の高さの変化に合わせてブラウザがスクロールの位置を調整しないようにする
+        description: 正常系と同じページに、`<mdmark-view>` と、その後ろの `button` を 1 つずつ持つ
+        notes: '`mdmark-item-click` を記録する。`html` の `overflow-anchor` は `none` にする'
       - name: 列名と項目
-        description: '`タイトル`・`状態`・`担当` の 3 列と 5 件（キーは `T1`〜`T5`）。`T1`〜`T4` の状態は `未着手`、`T5` は `完了`。`renderCard` は、`button` の `完了にする`・`削除` を返却する。`group` は `状態`、`order` は `未着手`・`完了`、`filter` は `{ "担当": "select" }`'
+        description: 'タイトル・状態・担当の 3 列と 5 件。`renderCard` は、2 つのボタンを返却する'
+        notes: '`T1`〜`T4` は `未着手`、`T5` は `完了`。担当に絞り込みを付ける'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -457,22 +469,27 @@ flows:
 
       <!-- /map -->
     expected:
-      - 同じ内容の `items` を代入すると、カード・`完了にする`・ビューの切り替えのボタン・ボード・表形式の行・表形式の見出しの並べ替えのボタンのうち、フォーカスを持っていた要素に対応する要素が `document.activeElement` になる
+      - |-
+        同じ内容の `items` を代入すると、カード・`完了にする`・ビューの切り替えのボタン・ボード・表形式の行・表形式の見出しの並べ替えのボタンのうち、
+        フォーカスを持っていた要素に対応する要素が `document.activeElement` になる
       - '`T1` の状態を `完了` にして代入すると、`完了` の列の `T1` の `完了にする` がフォーカスを持つ'
       - 続けて `T2` を除くと `T3`、`T4` を除くと `T1`、`T5` を除くと `T1` の `削除` がフォーカスを持つ。カードがフォーカスを持つ場合も、同じ順のカードがフォーカスと `tabindex="0"` を持つ
       - フォーカスを持つ `削除` を返却しない `renderCard` に変えて代入すると、同じ項目のカードがフォーカスを持ち、`完了にする` はフォーカスを持たない
-      - キーが全て異なる `items` を代入すると先頭のカード、空の `items` を代入すると `.mdmark-view-board` がフォーカスを持つ。表形式で空の `items` を代入すると `.mdmark-table-scroll` がフォーカスを持つ
+      - キーが全て異なる `items` を代入すると先頭のカード、空の `items` を代入すると `.mdmark-view-board` がフォーカスを持つ
+      - 表形式で空の `items` を代入すると `.mdmark-table-scroll` がフォーカスを持つ
       - 要素の後ろのボタンがフォーカスを持つ間に代入しても、フォーカスは移らない
-      - どの代入の前後でも、`scrollX`・`scrollY` と、右端までスクロールしたボードの `scrollLeft` が変わらず、`mdmark-item-click` は届かない。横にはみ出す表形式の表を右端までスクロールし、同じ内容の `items` を代入しても、`.mdmark-table-scroll` の `scrollLeft` が変わらない
+      - どの代入の前後でも、`scrollX`・`scrollY` と、右端までスクロールしたボードの `scrollLeft` が変わらず、`mdmark-item-click` は届かない
+      - 横にはみ出す表形式の表を右端までスクロールし、同じ内容の `items` を代入しても、`.mdmark-table-scroll` の `scrollLeft` が変わらない
     test: test_normal_when_focus_kept_on_items_assigned_across_browsers
   - name: 正常系（ボードの列ごとに件数と末尾の要素を指定する）
     summary: '`boardColumns` の `count` を列の見出しに、`footer` の要素を列の末尾に出し、要素の中の操作で項目の押下とスクロールを起こさない'
     setup:
       - name: 配布物を読み込んだページ
-        description: '正常系と同じ。`mdmark-item-click` を受け、`detail.key` を配列に記録する。要素の幅は、3 つの列がはみ出す 400px で、同じ項目で `boardColumns` を持たない 2 つ目の要素も配置する'
+        description: '正常系と同じ。`mdmark-item-click` を受け、`detail.key` を配列に記録する。'
+        notes: 要素の幅は、3 つの列がはみ出す 400px で、同じ項目で `boardColumns` を持たない 2 つ目の要素も配置する
       - name: 列名と項目
-        description: '正常系（列の並びと 0 件の列）と同じ列名と、`未着手` 3 件・`完了` 1 件。`order` は `["未着手", "進行中", "完了"]`、`dragScroll` は `true`、`columnEmptyText` は `{ "進行中": "項目はありません。" }`'
-        notes: '`boardColumns` は `{ "未着手": { count: 1234, footer: A }, "進行中": { count: 0, footer: B }, "完了": { count: undefined, footer: C }, "保留": { count: 5, footer: D } }`。A〜D は、文字 `ページ` の `span` と `button` を持つ別々の `div`。`保留` は `order` にも `items` にも無い'
+        description: '正常系（列の並びと 0 件の列）の列名で、`未着手` 3 件・`完了` 1 件。`boardColumns` を指定する'
+        notes: '件数と、別々の末尾の要素を列ごとに指定する。`保留` は `order` にも項目にも無い'
       - name: Mock
         description: '正常系と同じ'
     flow: |-
@@ -495,7 +512,8 @@ flows:
       <!-- /map -->
     expected:
       - '列の見出しの件数が、`未着手` は `1,234`、`進行中` は `0`、`完了` は `1`'
-      - '`未着手`・`完了` の列では `ul.mdmark-view-cards` の後、`進行中` の列では `p.mdmark-view-column-empty` の後に、指定した要素そのもの（`===` で一致）がある。`保留` の列は無く、D は文書に無い'
+      - '`未着手`・`完了` の列では `ul.mdmark-view-cards` の後、`進行中` の列では `p.mdmark-view-column-empty` の後に、指定した要素そのもの（`===` で一致）がある'
+      - '`保留` の列は無く、D は文書に無い'
       - 'A の `button` をクリックしても、フォーカスして Enter を押しても、`button` の `click` が 1 回ずつ届き、`mdmark-item-click` は届かない'
       - 'A の `span` と余白のどちらから左へ 80px 動かしても、ボードの `scrollLeft` が変わらない。カードの外の列の背景から動かすと、今と同じくスクロールする'
       - '表形式では A〜C が表示されず、ボードに戻すと同じ要素が表示される。2 つの切り替えのどちらでも `mdmark-item-click` は届かない'
@@ -508,14 +526,14 @@ flows:
         type: references
         when: 'フロー「正常系（ボードの列ごとに件数と末尾の要素を指定する）」を変えるときに、シナリオ『部品をカスタム要素で描く』の「正常シナリオ（ボードの列の末尾に要素を配置する）」の手順と期待値に一致するかを確認する。'
   - name: 正常系（列の末尾の要素を要素の高さに収めたボードの下端に留める）
-    summary: '`fill` が `true` のボードで、アプリの CSS の `position: sticky` を持つ末尾の要素が、横と縦の並びのどちらでもボードの下端に留まり、印刷では項目に重ならない'
+    summary: 'アプリの CSS で留めた末尾の要素が、ボードの下端に留まり、印刷では項目に重ならない'
     setup:
       - name: 配布物を読み込んだページ
-        description: '正常系と同じ。CSS で高さ 400px・幅 800px にし、`fill` を `true`、`stackMaxWidth` を `767` にした要素を配置する。要素の幅を 600px に変えられる'
-        notes: 'アプリの CSS は `@media not print { .app-footer { position: sticky; bottom: 0 } }`'
+        description: '正常系と同じ。高さ 400px・幅 800px の `fill` の要素を配置し、600px に変えられる'
+        notes: '`stackMaxWidth` は 767。アプリの CSS は、印刷を除いて末尾の要素を下端に留める'
       - name: 列名と項目
-        description: '`未着手` 40 件・`完了` 2 件。`order` は `["未着手", "進行中", "完了"]`。3 つの列に、高さ 40px で class `app-footer` の別々の要素を `footer` に指定する'
-        notes: 'ボードの高さは約 304px。`未着手` の列は収まらず、`進行中`・`完了` の列は末尾の要素を含めて収まる'
+        description: '`未着手` 40 件・`完了` 2 件。3 つの列に、高さ 40px の別々の末尾の要素を指定する'
+        notes: 'ボードの高さは約 304px で、`未着手` の列のみ収まらない'
       - name: Mock
         description: '正常系と同じ。印刷は、媒体を `print` にすることで代える'
     flow: |-
@@ -551,9 +569,11 @@ flows:
     summary: '`items` などの代入の前後で、末尾の要素を作り直さず、イベント・React の portal の中身・中のフォーカスを保つ'
     setup:
       - name: 配布物を読み込んだページ
-        description: '正常系と同じ。`mdmark-item-click` を受け、`detail.key` を配列に記録する。`<mdmark-view>` の後ろに `button` を 1 つ持つ'
+        description: '正常系と同じ。`mdmark-item-click` を受け、`detail.key` を配列に記録する。'
+        notes: '`<mdmark-view>` の後ろに `button` を 1 つ持つ'
       - name: 列名と項目
-        description: '`未着手` 40 件・`完了` 1 件、`fill` は `true`。`未着手` の `footer` は、`click` の回数を数える `button`・文字 `abc` を入れた `input`・React の portal で描いた `button`（状態に押した回数を持つ）を持つ要素、`完了` の `footer` は `button` を 1 つ持つ要素'
+        description: '`未着手` 40 件・`完了` 1 件で `fill` を指定し、末尾に状態を持つ要素を配置したもの'
+        notes: 回数を数えるボタン・値を入れた入力欄・React の portal のボタン
       - name: Mock
         description: '正常系と同じ'
     flow: |-
@@ -593,7 +613,8 @@ flows:
       - name: 配布物を読み込んだページ
         description: '正常系と同じ。`<mdmark-view>` の後ろに文字 `後ろの段落` の `p` を持つ'
       - name: 誤った指定
-        description: '`boardColumns` に、配列を指定するもの、`{ "未着手": 5 }`、`{ "未着手": { count: -1 } }`、`{ "未着手": { count: 1.5 } }`、`{ "未着手": { count: "3" } }`、`{ "未着手": { footer: "文字" } }`、`{ "未着手": { footer: DocumentFragment } }`、`{ "未着手": { counts: 3 } }`、同じ要素を `未着手` と `完了` の `footer` に指定するものの 9 通り'
+        description: '`boardColumns` の型か値を誤った 9 通りの指定'
+        notes: 件数 3 通り・末尾の要素 2 通り・知らないキー・同じ要素の重複・配列・数値
       - name: Mock
         description: '正常系と同じ'
     flow: |-
@@ -613,7 +634,9 @@ flows:
       <!-- /map -->
     expected:
       - '9 通りとも、プロパティの代入が例外を投げず、要素の中にタイトル `この箇所を表示できません` の通知ブロックがある'
-      - '通知ブロックの本文の `code` 要素が、順に `boardColumns`・`boardColumns.未着手`・`boardColumns.未着手.count`（3 通り）・`boardColumns.未着手.footer`（2 通り）・`boardColumns.未着手.counts`・`boardColumns.完了.footer`'
+      - |-
+        通知ブロックの本文の `code` 要素が、順に `boardColumns`・`boardColumns.未着手`・`boardColumns.未着手.count`（3 通り）・
+        `boardColumns.未着手.footer`（2 通り）・`boardColumns.未着手.counts`・`boardColumns.完了.footer`
       - '後ろの段落が表示されている。正しい指定を代入し直すと、通知ブロックが消えてボードが描かれる'
     test: test_error_when_board_columns_invalid
     refs:
@@ -625,8 +648,8 @@ flows:
     summary: 縦にはみ出すボードと表の端に達した後はページを動かさず、はみ出さない表の上ではページをスクロールさせる
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じ。CSS で高さ 400px・幅 800px にし、`fill` を `true` にした要素を 3 つ、縦に並べる。1 つ目はボードで `stackMaxWidth` を `600` にし、2 つ目と 3 つ目は `default` を `table` にする。上に 300px、下に 2000px の余白を取り、画面は 1280x800 にする
-        notes: Chromium と WebKit で走らせる。タッチのスワイプは Chromium のみで再現する。Firefox は結合テストのブラウザに無く、E2E で確認する
+        description: 正常系と同じ。高さ 400px の `fill` の要素を、ボード 1 つと表形式 2 つで縦に並べる
+        notes: Chromium と WebKit で実行し、スワイプは Chromium で再現する。余白は上 300px・下 2000px
       - name: 列名と項目
         description: 1 つ目と 2 つ目は、正常系（要素の高さに収める）と同じ 40 件。3 つ目は、同じ列名の 3 件
         notes: 1 つ目のボードは、幅 800px と 500px のどちらでも縦にはみ出す
@@ -665,8 +688,8 @@ flows:
     summary: '`scrollPosition.resetKey` が変わった場合のみ、ボードと表形式の表の縦の位置を先頭へ戻す'
     setup:
       - name: 配布物を読み込んだページ
-        description: '正常系と同じ。CSS で高さ 400px・幅 800px にし、`fill` を `true`、`scrollPosition` を `{ resetKey: "a" }` にする'
-        notes: ボードと、`default` を `table` にした表形式の 2 通り
+        description: '正常系と同じ。高さ 400px・幅 800px の `fill` の要素に、`scrollPosition` を指定する'
+        notes: '`resetKey` は `a`。ボードと表形式の 2 通り'
       - name: 列名と項目
         description: 正常系（表形式の表を要素の高さに収める）と同じ 12 列の 90 件を、5 種の状態に同じ件数ずつ分ける。絞り込んだ項目は、状態ごとの件数が同じ 60 件にする
         notes: 60 件のボードと表は、縦に 500px を、横に 200px を超えてスクロールできる
@@ -691,7 +714,9 @@ flows:
 
       <!-- /map -->
     expected:
-      - '`resetKey` が変わる代入の後は、`items` と同時の代入と `scrollPosition` のみの代入のどちらでも、ボード（表形式では `.mdmark-table-scroll`）の `scrollTop` が `0` で、`scrollLeft` は代入の前と同じ'
+      - |-
+        `resetKey` が変わる代入の後は、`items` と同時の代入と `scrollPosition` のみの代入のどちらでも、
+        ボード（表形式では `.mdmark-table-scroll`）の `scrollTop` が `0` で、`scrollLeft` は代入の前と同じ
       - '`resetKey` が同じ代入の後は、項目の数が変わっても、`scrollTop` と `scrollLeft` が代入の前と同じ'
       - 最後の項目にフォーカスを移してから `resetKey` を変えると、同じ項目がフォーカスを持ち、`scrollTop` は `0` のまま
       - '`fill` を省いたビューでは、`resetKey` を変えても、ページのスクロールの位置とボードの横の位置が変わらない'
@@ -702,7 +727,11 @@ flows:
         type: references
         when: フロー「正常系（先頭へ戻す判定のキーを変える）」を変える際に、シナリオ『部品をカスタム要素で描く』の「正常シナリオ（アプリが絞り込んだ項目を先頭から表示する）」の手順と期待値に一致するかを確認する。
 idempotent: true
-side_effects: 要素の中身を書き換え、ビューの操作を要素の中に付ける。初めて描くときにビューの部品のモジュール（`dist/view.js`）を読み込む。要素から `mdmark-item-click` を送信する。指定された配列とオブジェクトは書き換えない
+side_effects: |-
+  - 要素の中身を書き換え、ビューの操作を要素の中に付ける
+  - 初めて描くときにビューの部品のモジュール（`dist/view.js`）を読み込む
+  - 要素から `mdmark-item-click` を送信する
+  - 指定された配列とオブジェクトは書き換えない
 callers:
   - SC-797-2#
   - SC-797-1#
@@ -761,7 +790,7 @@ request:
     default: なし（今と同じカードの中身を描く）
     location: argument
     description: ボードのカードの中身の描き方（要素のプロパティ）。返却した `Node` をカードの中に配置し、文字列は文字のまま出す。カードの枠線・列・件数は部品が描く
-    notes: 表形式の行には使用しない。並べ替え・絞り込み・列への振り分けは `items[].values` で動く。表のカスタム要素の `columns[].render` と同じ考え方
+    constraints: 表形式の行には使用しない。並べ替え・絞り込み・列への振り分けは `items[].values` で動く。表のカスタム要素の `columns[].render` と同じ考え方
   - name: selected
     type: string
     required: false
@@ -774,7 +803,8 @@ request:
     required: false
     default: なし（項目の出現順で列を作り、0 件の列を出さない）
     location: argument
-    description: ボードの列にする `group` の列の値の並び（要素のプロパティ）。配列の順に列を並べ、項目が 0 件の値も列として出す。配列に無い値の項目は、配列の列の後ろに出現順で列を作る
+    description: ボードの列にする `group` の列の値の並び（要素のプロパティ）。配列の順に列を並べ、項目が 0 件の値も列として出す
+    constraints: 配列に無い値の項目は、配列の列の後ろに出現順で列を作る
     example: '["未着手", "進行中", "完了"]'
   - name: columnEmptyText
     type: Record<string, string>
@@ -789,7 +819,7 @@ request:
     default: なし（件数は項目の数にし、末尾の要素を配置しない）
     location: argument
     description: ボードの列の値をキーにした、列ごとの指定（要素のプロパティ）
-    notes: データ『ビューのカスタム要素の指定』の `boardColumns`
+    constraints: データ『ビューのカスタム要素の指定』の `boardColumns`
     example: '{ "未着手": { count: 1234, footer: pager } }'
   - name: boardColumns.{列の値}.count
     type: number
@@ -805,8 +835,7 @@ request:
     default: なし（配置しない）
     location: argument
     description: 列の、カードの一覧か 0 件の表示の後に配置する要素
-    constraints: 1 つの要素を 2 つ以上の列に指定しない
-    notes: '`DocumentFragment` は、配置すると中身が移って空になり、描き直しで配置し直せないため受け付けない'
+    constraints: 1 つの要素を 2 つ以上の列に指定しない。`DocumentFragment` は、配置すると中身が移って空になり、描き直しで配置し直せないため受け付けない
   - name: viewSwitch
     type: boolean
     required: false
@@ -839,7 +868,7 @@ request:
     default: なし（どの列も値の並べ方は今のまま）
     location: argument
     description: 表形式で値ごとの並べ替えの順を指定する列と、値ごとの番号（要素のプロパティ）。`mountView` の `sortOrder` と同じ
-    notes: データ『ビューのカスタム要素の指定』の `sortOrder`
+    constraints: データ『ビューのカスタム要素の指定』の `sortOrder`
     example: '{ "状態": { "未着手": 1, "進行中": 2, "完了": 3 } }'
   - name: fill
     type: boolean
@@ -847,15 +876,15 @@ request:
     default: '`false`'
     location: argument
     description: '`true` の場合、ボードと表形式の表を要素の高さに収め、中でスクロールさせる（要素のプロパティ）'
-    notes: データ『ビューのカスタム要素の指定』の `fill`
+    constraints: データ『ビューのカスタム要素の指定』の `fill`
   - name: scrollPosition
     type: '{ resetKey?: string }'
     required: false
     default: なし（縦と横の位置を保つ）
     location: argument
     description: 項目か `resetKey` を指定し直した場合の、ボードと表形式の表の中のスクロールの位置の扱い（要素のプロパティ。制約「要素の高さに収める」）
+    constraints: データ『ビューのカスタム要素の指定』の `scrollPosition`。`fill` が `true` の場合のみ参照する
     example: '{ "resetKey": "owner=佐藤&q=設計" }'
-    notes: データ『ビューのカスタム要素の指定』の `scrollPosition`。`fill` が `true` の場合のみ参照する
   - name: scrollPosition.resetKey
     type: string
     required: false
@@ -872,21 +901,31 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認してビューを描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`mountView` の引数の検査で `TypeError` になる指定、`items` が配列でない、`items[].key` が文字列でないか重なる、`renderCard` が関数でない、`selected` が文字列でない、`order` が文字列の配列でない、`columnEmptyText` が値を文字列にしたオブジェクトでない、`boardColumns` か列ごとの指定がオブジェクトでない、列ごとの指定が `count`・`footer` のほかのキーを持つ、`count` が 0 以上の整数でない、`footer` が `HTMLElement` でないかほかの列と同じ要素（列ごとの指定と `count`・`footer` の値が `undefined` の場合は、省いた場合と同じ）、`viewSwitch`・`filterDrawer`・`dragScroll`・`fill` が真偽値でない、`scrollPosition` がオブジェクトでないか `resetKey` のほかのキーを持つ、`scrollPosition.resetKey` が文字列でない（`scrollPosition` と `resetKey` の値が `undefined` の場合は、省いた場合と同じ）、`stackMaxWidth` が 1 以上の整数でない'
-    notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この箇所を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
+    condition: |-
+      - `mountView` の引数の検査で `TypeError` になる指定、`items` が配列でない、`items[].key` が文字列でないか重なる、`renderCard` が関数でない、
+        `selected` が文字列でない、`order` が文字列の配列でない、`columnEmptyText` が値を文字列にしたオブジェクトでない、`boardColumns` か列ごとの指定がオブジェクトでない、
+        列ごとの指定が `count`・`footer` のほかのキーを持つ、`count` が 0 以上の整数でない、
+        `footer` が `HTMLElement` でないかほかの列と同じ要素（列ごとの指定と `count`・`footer` の値が `undefined` の場合は、省いた場合と同じ）、
+        `viewSwitch`・`filterDrawer`・`dragScroll`・`fill` が真偽値でない、`scrollPosition` がオブジェクトでないか `resetKey` のほかのキーを持つ、
+        `scrollPosition.resetKey` が文字列でない（`scrollPosition` と `resetKey` の値が `undefined` の場合は、省いた場合と同じ）、
+        `stackMaxWidth` が 1 以上の整数でない
+      - プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この箇所を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
   - name: なし（通知ブロック・モジュールを読み込めない）
-    condition: ビューの部品のモジュールを読み込めないか、インターフェース定義『文書を描く』の制約「モジュールの読み込みを待つ上限」までに読み込み終わらない
-    notes: 文書のビューのマーカーと同じ読み込めない旨の通知ブロックを配置する。部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める
+    condition: |-
+      - ビューの部品のモジュールを読み込めないか、インターフェース定義『文書を描く』の制約「モジュールの読み込みを待つ上限」までに読み込み終わらない
+      - 文書のビューのマーカーと同じ読み込めない旨の通知ブロックを配置する。部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める
 constraints:
   - item: 要素の登録
-    constraint: '`dist/index.js` を読み込んだとき、`customElements` があり `mdmark-view` がまだ登録されていなければ登録する'
-    notes: 登録の関数は `src/elements.ts` の並びに加える
+    constraint: '`dist/index.js` を読み込んだとき、`customElements` があり `mdmark-view` がまだ登録されていなければ登録する。登録の関数は `src/elements.ts` の並びに加える'
   - item: 描く先
     constraint: Shadow DOM を使用せず、要素の中に class `mdmark` の要素を 1 つ配置して、その中に `mountView` と同じ処理で描く
   - item: 描くとき
     constraint: 要素がページにあり、`columns` と `items` の両方が指定されているときに描く。登録する前に代入したプロパティも、登録した後に読み取る
   - item: 項目の押下
-    constraint: ボードの項目と表形式の行を押すか、フォーカスして Enter を押すと `mdmark-item-click` を送信する。ボタン・入力欄・リンクを押したときと、背景のドラッグでスクロールしたときは送信しない。文書のビューのマーカーと `mountView` で描いたビューは、項目を押せるようにしない
+    constraint: |-
+      - ボードの項目と表形式の行を押すか、フォーカスして Enter を押すと `mdmark-item-click` を送信する
+      - ボタン・入力欄・リンクを押したときと、背景のドラッグでスクロールしたときは送信しない
+      - 文書のビューのマーカーと `mountView` で描いたビューは、項目を押せるようにしない
   - item: 描き直し
     constraint: プロパティを代入し直すと描き直す。表示しているビュー・並べ替え・絞り込みは、同じ列名について保つ。`fill` の指定によらず、ボードと表形式の表の横のスクロールの位置も保ち、描き直した幅で前の位置に届かない場合は右端に合わせる
   - item: 片付け
@@ -895,17 +934,32 @@ constraints:
     constraint: Chrome 99・Firefox 98・Safari 16.4 以上
     decided_by: NFR-472-1#
   - item: 型の配布
-    constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkViewElement`・`MdmarkViewItem`・`MdmarkViewItemClickDetail`・`MdmarkViewRenderCard`・`MdmarkViewBoardColumn`。`HTMLElementTagNameMap` は `mdmark-view` を、`HTMLElementEventMap` は `mdmark-item-click` を持つ'
+    constraint: |-
+      - 次の型を `dist/index.d.ts` から import できる: `MdmarkViewElement`・`MdmarkViewItem`・`MdmarkViewItemClickDetail`・
+        `MdmarkViewRenderCard`・`MdmarkViewBoardColumn`
+      - `HTMLElementTagNameMap` は `mdmark-view` を、`HTMLElementEventMap` は `mdmark-item-click` を持つ
   - item: カードの中身の差し替え
-    constraint: '`renderCard` を持つときは、カードの中身だけを返却した値にする。カードの中のボタン・入力欄・リンクを押しても `mdmark-item-click` を送信しない。`renderCard` が例外を投げたか `Node`・文字列でない値を返却したときは、そのカードを今と同じ中身で描き、元のエラーを `console.error` に出す'
+    constraint: |-
+      - `renderCard` を持つときは、カードの中身だけを返却した値にする
+      - カードの中のボタン・入力欄・リンクを押しても `mdmark-item-click` を送信しない
+      - `renderCard` が例外を投げたか `Node`・文字列でない値を返却したときは、そのカードを今と同じ中身で描き、元のエラーを `console.error` に出す
   - item: 選択中の項目
-    constraint: '`selected` の項目のカードに `aria-current="true"`、表形式の行に `aria-selected="true"` を付け、枠線の全体で選択中を示す。`selected` を代入し直すと選択中の表示だけを書き換え、ビュー・並べ替え・絞り込み・フォーカスを保つ'
+    constraint: |-
+      - `selected` の項目のカードに `aria-current="true"`、表形式の行に `aria-selected="true"` を付け、枠線の全体で選択中を示す
+      - `selected` を代入し直すと選択中の表示だけを書き換え、ビュー・並べ替え・絞り込み・フォーカスを保つ
   - item: ボードの列の並び
-    constraint: '`order` を持つときは、`order` の値の列を配列の順に並べ、項目が 0 件の値も見出し（件数 `0`）を持つ列として出す。`order` に無い値の項目は、その後ろに項目の出現順で列を作る。`order` に同じ値が 2 回あるときは最初の位置に 1 つだけ出す。表形式の行の並びには適用しない'
+    constraint: |-
+      - `order` を持つときは、`order` の値の列を配列の順に並べ、項目が 0 件の値も見出し（件数 `0`）を持つ列として出す
+      - `order` に無い値の項目は、その後ろに項目の出現順で列を作る
+      - `order` に同じ値が 2 回あるときは最初の位置に 1 つだけ出す
+      - 表形式の行の並びには適用しない
   - item: 0 件の列の文言
     constraint: 項目が 0 件の列に、`columnEmptyText` のその値の文言を文字のまま出す。キーの無い列は 0 件でも文言を出さない。項目のある列には出さない
   - item: ボードの列の件数
-    constraint: '`boardColumns` のその列の `count` があれば、列の見出しに、カードの数の代わりに `count` を今と同じ桁区切り（`1,234`）で出す。カードの数と比べず、カードを増減しない。`order` にも `items` にも無い値の指定は使用せず、列を作らない'
+    constraint: |-
+      - `boardColumns` のその列の `count` があれば、列の見出しに、カードの数の代わりに `count` を今と同じ桁区切り（`1,234`）で出す
+      - カードの数と比べず、カードを増減しない
+      - `order` にも `items` にも無い値の指定は使用せず、列を作らない
   - item: ボードの列の末尾の要素
     constraint: |-
       `boardColumns` のその列の `footer` があれば、列の、カードの一覧か 0 件の表示の後に、指定された要素そのものを配置する。複製せず、描き直しでも同じ要素を配置する。
@@ -915,30 +969,49 @@ constraints:
       - 要素の中で始まった押下・キー操作・ドラッグでは、`mdmark-item-click` を送信せず、ボードのキー操作もドラッグでのスクロールもしない。イベントの伝わり方は変えない
       - 表形式では表示しない。印刷では、画面でボードを表示している場合に表示する。表示しない場合は、アプリの CSS で隠す
       - `footer` を持たない列には、差し込む場所を出力しない
-    notes: '印刷ではボードがスクロールしなくなり、`position: sticky` の基準がページの表示領域に変わる。アプリは `@media not print` の中で指定する。描き直しでは、要素をいったんページから取り除いて配置し直すため、要素の中のスクロールの位置と、ページへ戻すと描き直すカスタム要素（`<mdmark-view>` など）の表示の状態は保たない'
+      - 印刷ではボードがスクロールしなくなり、`position: sticky` の基準がページの表示領域に変わる。アプリは `@media not print` の中で指定する。
+        描き直しでは、要素をいったんページから取り除いて配置し直すため、要素の中のスクロールの位置と、ページへ戻すと描き直すカスタム要素（`<mdmark-view>` など）の表示の状態は保たない
   - item: 切り替えと絞り込みを出さない
-    constraint: '`viewSwitch` が `false` のときは「ボード・表」の切り替えを出さず、`default` のビューだけを描く。`filterDrawer` が `false` のときは絞り込みのボタンとドロワーを出さず、`filter` の指定で絞り込まない。どちらも代入し直すと描き直し、表示しているビュー・並べ替えを保つ'
+    constraint: |-
+      - `viewSwitch` が `false` のときは「ボード・表」の切り替えを出さず、`default` のビューだけを描く
+      - `filterDrawer` が `false` のときは絞り込みのボタンとドロワーを出さず、`filter` の指定で絞り込まない
+      - どちらも代入し直すと描き直し、表示しているビュー・並べ替えを保つ
   - item: 縦に並べる
-    constraint: 要素の幅が `stackMaxWidth` 以下の間は、ボードの列を縦に 1 列に並べ、ボードとページに横のスクロールを出さない。要素の幅が変わるたびに判定し直し、しきい値を超えると横の並びに戻す。表示しているビュー・並べ替え・絞り込み・選択中の項目・フォーカスを保つ。幅は要素自身の幅で判定し、ビューポートの幅は使用しない
+    constraint: |-
+      - 要素の幅が `stackMaxWidth` 以下の間は、ボードの列を縦に 1 列に並べ、ボードとページに横のスクロールを出さない
+      - 要素の幅が変わるたびに判定し直し、しきい値を超えると横の並びに戻す
+      - 表示しているビュー・並べ替え・絞り込み・選択中の項目・フォーカスを保つ
+      - 幅は要素自身の幅で判定し、ビューポートの幅は使用しない
   - item: 背景のドラッグ
-    constraint: '`dragScroll` が `true` のとき、ボードの列の背景と列の見出しをポインターで押し、押した位置から `DRAG_THRESHOLD`（4px）を超えて動かすと、動かした分だけボードを横にスクロールし、ドラッグ中は文字を選ばせない。カード・ボタン・入力欄・リンクと、列の末尾の要素の全体の上で押したときはスクロールしない。超えて動かしたときは、離してもカードの `mdmark-item-click` を送信しない。マウスと同じくペン・タッチでも動き、縦にスクロールできるページの縦の移動は妨げない'
+    constraint: |-
+      - `dragScroll` が `true` のとき、ボードの列の背景と列の見出しをポインターで押し、押した位置から `DRAG_THRESHOLD`（4px）を超えて動かすと、動かした分だけボードを横にスクロールし、
+        ドラッグ中は文字を選ばせない
+      - カード・ボタン・入力欄・リンクと、列の末尾の要素の全体の上で押したときはスクロールしない
+      - 超えて動かしたときは、離してもカードの `mdmark-item-click` を送信しない
+      - マウスと同じくペン・タッチでも動き、縦にスクロールできるページの縦の移動は妨げない
   - item: 要素の高さに収める
     constraint: |-
       `fill` が `true` の場合のみ、要素をブロックレベルの縦の flex（`display: flex`・`flex-direction: column`）にし、切り替えのボタンを除いた残りの高さをボードか表形式の区画に使用させる。
       ボードは中で縦と横にスクロールし、`stackMaxWidth` で縦に並べたボードは中で縦にのみスクロールする。
-      表形式の表のスクロール・行が少ない場合の高さ・見出し行と表のメニューのボタンの位置・移った行を隠さない余白・列の幅と、並べ替え・絞り込みを変えた後の縦のスクロールの位置は、インターフェース定義『表をカスタム要素で描く』の制約「要素の高さに収める」と同じにする。
+      表形式の表のスクロール・行が少ない場合の高さ・見出し行と表のメニューのボタンの位置・移った行を隠さない余白・列の幅と、並べ替え・絞り込みを変えた後の縦のスクロールの位置は、
+      インターフェース定義『表をカスタム要素で描く』の制約「要素の高さに収める」と同じにする。
       要素に高さの指定が無い場合は、省いた場合と同じ高さで描く。
-      ボードと表形式の表は、縦にはみ出す場合のみ、上端か下端に達した後に続けて縦にスクロールしても、要素の外側をスクロールさせない。表形式の表を縮めても収まらず、表の区画（`.mdmark-view-table`）もはみ出す場合は、表の端に達した後に区画をスクロールさせ、区画の端で止める。はみ出しているかは、中身と要素の大きさが変わった場合に再判定する。
+      ボードと表形式の表は、縦にはみ出す場合のみ、上端か下端に達した後に続けて縦にスクロールしても、要素の外側をスクロールさせない。
+      表形式の表を縮めても収まらず、表の区画（`.mdmark-view-table`）もはみ出す場合は、表の端に達した後に区画をスクロールさせ、区画の端で止める。はみ出しているかは、中身と要素の大きさが変わった場合に再判定する。
       描き直しても、表示しているビューの縦と横のスクロールの位置を保つ。
-      `scrollPosition.resetKey` が前に描いた値と違う場合は、表示しているビューの縦の位置を先頭へ戻し、横の位置は保つ。値の比べ方とフォーカスの扱いは、インターフェース定義『表をカスタム要素で描く』の制約「要素の高さに収める」と同じにする。
+      `scrollPosition.resetKey` が前に描いた値と違う場合は、表示しているビューの縦の位置を先頭へ戻し、横の位置は保つ。
+      値の比べ方とフォーカスの扱いは、インターフェース定義『表をカスタム要素で描く』の制約「要素の高さに収める」と同じにする。
       `dragScroll` のドラッグは横にのみスクロールし、縦はホイール・タッチ・キーボードでスクロールする
-    notes: 表が縦にはみ出さない場合の、見出し行を留める位置の基準は、インターフェース定義『文書を描く』の制約「見出し行と集計の行を留める」のスクロールする場所に従う
+
+      - 表が縦にはみ出さない場合の、見出し行を留める位置の基準は、インターフェース定義『文書を描く』の制約「見出し行と集計の行を留める」のスクロールする場所に従う
   - item: 要素の高さに収めたビューの印刷
-    constraint: 印刷では、`fill` が `true` の要素の高さと高さの上限を、アプリの CSS の指定によらず解除し、ボードと表形式の表のスクロールをやめて全ての項目を出す。後ろの内容とは重ならない
-    notes: mdmark の CSS は `@layer mdmark` に入り、通常の宣言ではアプリの CSS に勝てないため、`!important` で解除する。要素を囲むアプリの要素の高さの制限は対象にせず、アプリが解除する
+    constraint: |-
+      - 印刷では、`fill` が `true` の要素の高さと高さの上限を、アプリの CSS の指定によらず解除し、ボードと表形式の表のスクロールをやめて全ての項目を出す。後ろの内容とは重ならない
+      - mdmark の CSS は `@layer mdmark` に入り、通常の宣言ではアプリの CSS に勝てないため、`!important` で解除する。要素を囲むアプリの要素の高さの制限は対象にせず、アプリが解除する
   - item: 描き直しの後のフォーカス
     constraint: |-
-      プロパティの代入による描き直しの前に、要素の中の要素がフォーカスを持つ場合は、次の要素へフォーカスを戻す。戻す際に、縦と横のスクロールの位置を変えず、`mdmark-item-click` を送信しない。要素の中の要素がフォーカスを持たない場合は、フォーカスを移さない。フォーカスを持つかは、部品のモジュールの読み込みを待った後の、描き直す直前に判定する。
+      プロパティの代入による描き直しの前に、要素の中の要素がフォーカスを持つ場合は、次の要素へフォーカスを戻す。戻す際に、縦と横のスクロールの位置を変えず、`mdmark-item-click` を送信しない。
+      要素の中の要素がフォーカスを持たない場合は、フォーカスを移さない。フォーカスを持つかは、部品のモジュールの読み込みを待った後の、描き直す直前に判定する。
 
       | 前にフォーカスを持つ要素 | 後にフォーカスを持つ要素 |
       | --- | --- |
@@ -959,7 +1032,8 @@ constraints:
       該当する要素が無い場合は、表示しているビューの、ボード（`.mdmark-view-board`）か表のスクロールする要素（`.mdmark-table-scroll`）へフォーカスを移す。
 
       ボードのカードで `tabindex="0"` にするのは、フォーカスを戻したカードとする。カードへ戻さない場合は、前に `tabindex="0"` だったカードと同じキーのカード、無ければ先頭のカードにする
-    notes: 指定の誤りで通知ブロックを描く場合は、`<mdmark-table>` と同じく、フォーカスを戻さない。`selected` のみの代入は描き直さないため、対象にならない
+
+      - 指定の誤りで通知ブロックを描く場合は、`<mdmark-table>` と同じく、フォーカスを戻さない。`selected` のみの代入は描き直さないため、対象にならない
 refs:
   - to: DATA-797-1
     type: requires

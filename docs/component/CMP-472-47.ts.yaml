@@ -6,8 +6,6 @@ story: "Parts/ParamControl"
 states:
   - name: Default
     description: 開いたとき。既定の値 5
-    notes:
-      定義: モックの `strength`（`docs/mock/refs/42/assets/samples.js` の `mdmarkMockParams`）
   - name: Changed
     description: 値を 8 に変えた。グラフが追従する
     args:
@@ -37,7 +35,7 @@ args:
   - name: definition
     type: object
     required: true
-    description: 操作できる部品の定義（`MdmarkParamDefinition`。`title`・`knob`（`key`・`label`・`min`・`max`・`step`・`value`）・`chart`（グラフのタイトル・軸）・`table`（スライダーの値ごとの点））
+    description: 操作できる部品の定義（`MdmarkParamDefinition`）。スライダー・グラフ・値ごとの点を持つ
   - name: value
     type: number
     default: 定義の `knob.value`
@@ -77,3 +75,8 @@ tags:
   - name: topic:部品
     main: true
   - name: action:操作
+notes:
+  引数の詳細: |-
+    - `definition`: 操作できる部品の定義（`MdmarkParamDefinition`。
+      `title`・`knob`（`key`・`label`・`min`・`max`・`step`・`value`）・`chart`（グラフのタイトル・軸）・`table`（スライダーの値ごとの点））
+  状態の補足: '- `Default`: モックの `strength`（`docs/mock/refs/42/assets/samples.js` の `mdmarkMockParams`）'

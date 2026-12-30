@@ -16,7 +16,8 @@ flows:
       - name: 拡張のマーカーを持つ Markdown
         description: '段落の間に `<!-- greet: {"target": "world", "lang": "ja"} -->` を 2 つ持つ文書'
       - name: Mock
-        description: 拡張のモジュールの代役として、`draw({ slot, value })` で `slot` の文字を `value` の JSON にするモジュールを、手元の開発サーバーが `/fixtures/greet.js` で配る。`load` は呼ばれた回数を数える関数で包む
+        description: '`slot` の文字を `value` の JSON にする拡張のモジュールを、手元のサーバーが配る'
+        notes: '`load` は、呼ばれた回数を数える関数で包む'
     flow: |-
       <!-- map -->
 
@@ -75,8 +76,8 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ
       - name: 拡張
-        description: 正常系の拡張に、`options.target` を英小文字の文字列だけで、`options.count` を数だけで許可する `schema` を追加したもの
-        notes: '`schema` は valibot 1.5.0 の `v.object({ options: v.object({ target: v.pipe(v.string(), v.regex(/^[a-z]+$/)), count: v.optional(v.number()) }) })`。valibot は結合テストの開発用の依存に入れる'
+        description: 正常系の拡張に、`options` の型を制限する `schema` を加えたもの
+        notes: 'valibot 1.5.0 で、`target` は英小文字のみ、`count` は省略できる数値にする'
       - name: 合わない引数のマーカーを持つ Markdown
         description: '段落の間に `<!-- greet: {"target": "World", "count": "2"} -->` を持つ文書'
       - name: Mock
@@ -127,7 +128,9 @@ flows:
 
       <!-- /map -->
     expected:
-      - マーカーの場所の要素が class `mdmark-syntax-warning` を持ち、本文に、拡張の名前 `greet`・引数を JSON のオブジェクトで記載すること・`mdmark upgrade` の移行の報告で修正する箇所を確認できることがある
+      - |-
+        マーカーの場所の要素が class `mdmark-syntax-warning` を持ち、本文に、
+        拡張の名前 `greet`・引数を JSON のオブジェクトで記載すること・`mdmark upgrade` の移行の報告で修正する箇所を確認できることがある
       - '`validate` と `load` が 1 回も呼ばれていない'
       - マーカーの前後の段落があり、`mount` が例外を投げない
     test: test_error_when_legacy_args
@@ -175,8 +178,8 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ
       - name: 拡張
-        description: 正常系の拡張に、`~standard.validate` が拒否される Promise を返却する `schema` を追加したもの
-        notes: '`schema` は `{ "~standard": { version: 1, vendor: "test", validate: () => Promise.reject(new Error("boom")) } }`'
+        description: 正常系の拡張に、検証が拒否される Promise を返却する `schema` を加えたもの
+        notes: '`~standard.validate` が `new Error("boom")` で拒否する'
       - name: 拡張のマーカーを持つ Markdown
         description: 正常系と同じ
       - name: Mock
@@ -235,7 +238,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。正常系の拡張を登録済み
       - name: 名前の重なる拡張
-        description: '`directive` が `table` の拡張と、`directive` が `tree` の拡張と、`directive` が `greet` の 2 つ目の拡張'
+        description: '名前が、標準のマーカー `table`・`tree` と、登録済みの `greet` に重なる 3 つの拡張'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -264,12 +267,13 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ
       - name: 拡張
-        description: 正常系の拡張に、`definition` が `title`（文字）と `items`（文字の配列）を持つことを確認する `schema` を追加したもの
-        notes: '`schema` は valibot 1.5.0 の `v.object({ options: v.record(v.string(), v.unknown()), definition: v.object({ title: v.string(), items: v.array(v.string()) }) })`'
+        description: 正常系の拡張に、`definition` の構造を確認する `schema` を加えたもの
+        notes: 'valibot 1.5.0 で、`title` は文字列、`items` は文字列の配列にする'
       - name: 部品の定義を持つマーカーの Markdown
-        description: '`<!-- greet -->` 〜 `<!-- /greet -->` に `{"title": "段取り", "items": ["a", "b", "c"]}` の `json` のコードブロックを配置した文書'
+        description: '`greet` の範囲に、`title` と `items` 3 件を持つ `json` のコードブロックを配置した文書'
+        notes: '`title` は `段取り`、`items` は `a`・`b`・`c`'
       - name: Mock
-        description: 拡張のモジュールの代役は、`draw({ slot, value })` で `slot` の文字を `value.definition.title` と `value.definition.items` の数にする。ほかは正常系と同じ
+        description: 正常系と同じ。`draw` は、`slot` の文字を定義の `title` と `items` の数にする
     flow: |-
       <!-- map -->
 
@@ -300,7 +304,7 @@ flows:
       - name: 拡張
         description: 正常系と同じ
       - name: 読み込めない定義を持つマーカーの Markdown
-        description: '`<!-- greet -->` 〜 `<!-- /greet -->` に、閉じの `}` が無い `json` のコードブロックを配置し、前後に段落を持つ文書'
+        description: '`greet` の範囲に、閉じの `}` が無い `json` を配置し、前後に段落を持つ文書'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -402,9 +406,13 @@ request:
     required: true
     location: argument
     description: '拡張のマーカーの名前（`<!-- {directive}: {JSON のオブジェクト} -->`）'
-    constraints: 英小文字で始まり、英小文字・数字・`-` だけ。`features`・`page` と、記法・機能の定義で拡張で上書きできないマーカー（図の部品のマーカー `chart`・`param` と廃止した `flow`・`sequence`・`er` を除く記法のマーカー）と、登録済みの拡張の `directive` は使用できない
+    constraints: |-
+      - 英小文字で始まり、英小文字・数字・`-` だけ。
+        `features`・`page` と、記法・機能の定義で拡張で上書きできないマーカー（図の部品のマーカー `chart`・`param` と廃止した `flow`・`sequence`・`er` を除く記法のマーカー）と、
+        登録済みの拡張の `directive` は使用できない
+      - 設定の `libraries` や図の部品のマーカー（`chart`・`param`）と、廃止した `flow`・`sequence`・`er` と同じ名前のときは、拡張を優先する。
+        この名前で登録した拡張はそのまま動き、そのページではその名前の図の部品を描かず、廃止した図の範囲の警告も出さない
     example: greet
-    notes: 設定の `libraries` や図の部品のマーカー（`chart`・`param`）と、廃止した `flow`・`sequence`・`er` と同じ名前のときは、拡張を優先する。この名前で登録した拡張はそのまま動き、そのページではその名前の図の部品を描かず、廃止した図の範囲の警告も出さない
   - name: extension.load
     type: () => Promise<MdmarkExtensionModule>
     required: true
@@ -416,15 +424,15 @@ request:
     required: false
     default: なし（引数を検査しない）
     location: argument
-    description: '`{ options, definition }` を検査する Standard Schema。zod・valibot など、`~standard` を持つ検査ライブラリの schema をそのまま指定できる'
+    description: '`{ options, definition }` を検査する Standard Schema'
+    constraints: zod・valibot など、`~standard` を持つ検査ライブラリの schema をそのまま指定できる
   - name: extension.toMarkdown
     type: '(value: MdmarkMarkArgs) => string | Promise<string>'
     required: false
     location: argument
     default: なし（`toPureMarkdown` はその拡張のマーカーと範囲を取り除く）
     description: 書き出しのフック。検査を通ったマーカーの引数を受け、その場所に入れる純粋な Markdown を返却する
-    constraints: 関数。それ以外は `TypeError`
-    notes: DOM を使用せず、ブラウザと Node の両方で動く関数にする
+    constraints: 関数。それ以外は `TypeError`。DOM を使用せず、ブラウザと Node の両方で動く関数にする
 request_example: |-
   ```ts
   import { registerExtension } from "https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{バージョン}/dist/index.js";
@@ -447,63 +455,77 @@ exceptions:
   - name: なし（正常終了）
     condition: 拡張を登録表に追加する
   - name: なし（記載の警告）
-    condition: '`mount`・`update` で、マーカーの引数が JSON のオブジェクトでない、`schema` に合わない、または範囲の部品の定義を JSON として読み込めない'
-    notes: 例外を投げず、そのマーカーの場所だけを記載の警告に替える
+    condition: '`mount`・`update` で、マーカーの引数が JSON のオブジェクトでない、`schema` に合わない、または範囲の部品の定義を JSON として読み込めない。例外を投げず、そのマーカーの場所だけを記載の警告に替える'
   - name: なし（通知ブロック）
-    condition: '`mount`・`update` で、`load` が拒否されるか `draw` が例外を投げる'
-    notes: 例外を投げず、そのマーカーの場所だけを通知ブロックに替える
+    condition: '`mount`・`update` で、`load` が拒否されるか `draw` が例外を投げる。例外を投げず、そのマーカーの場所だけを通知ブロックに替える'
   - name: なし（通知ブロック・検査の失敗）
-    condition: '`mount`・`update` で、`schema` の `validate` が例外を投げるか拒否される'
-    notes: 例外を投げず、`load` を呼ばずに、そのマーカーの場所だけを通知ブロックに替える
+    condition: '`mount`・`update` で、`schema` の `validate` が例外を投げるか拒否される。例外を投げず、`load` を呼ばずに、そのマーカーの場所だけを通知ブロックに替える'
   - name: TypeError
-    condition: '`name` が空、`directive` がマーカーの名前の書式に合わない、`load` が関数でない、`schema` が `~standard` を持たない、または `toMarkdown` が関数でない'
-    notes: 登録しない。メッセージに合わない項目の名前を含める
+    condition: |-
+      - `name` が空、`directive` がマーカーの名前の書式に合わない、`load` が関数でない、`schema` が `~standard` を持たない、または `toMarkdown` が関数でない
+      - 登録しない。メッセージに合わない項目の名前を含める
   - name: Error（名前の重なり）
-    condition: '`directive` が `features`・`page`・拡張で上書きできない記法のマーカー、または登録済みの拡張の `directive` と同じ'
-    notes: 登録しない。メッセージに重なった名前を含める
+    condition: '`directive` が `features`・`page`・拡張で上書きできない記法のマーカー、または登録済みの拡張の `directive` と同じ。登録しない。メッセージに重なった名前を含める'
 constraints:
   - item: マーカーの引数の構造
-    constraint: '`MdmarkMarkArgs` は `{ options: Record<string, unknown>; definition?: unknown }`。
-
+    constraint: |-
+      `MdmarkMarkArgs` は `{ options: Record<string, unknown>; definition?: unknown }`。
       `options` はマーカーの名前の後ろの JSON のオブジェクト（真偽・数・配列・オブジェクトの型を保つ。引数の無いマーカーは `{}`）。
-
       引数が `{` で始まらない（今の書き方の）拡張のマーカーは `MdmarkMarkArgs` を作らず、記載の警告に替える（インターフェース定義『文書をHTML文字列にする』の制約「マーカーの場所の要素」）。
-
-      マーカーを範囲（`<!-- {directive}: {JSON のオブジェクト} -->` 〜 `<!-- /{directive} -->`）で記載し、範囲に言語 `json` のコードブロックを 1 つ配置したときは、その JSON を読み込んだ値を `definition` に入れる（範囲が無いマーカーでは持たない）。
-
-      `schema` の検査と `draw` は同じ値を受け取る'
+      マーカーを範囲（`<!-- {directive}: {JSON のオブジェクト} -->` 〜 `<!-- /{directive} -->`）で記載し、範囲に言語 `json` のコードブロックを 1 つ配置したときは、
+      その JSON を読み込んだ値を `definition` に入れる（範囲が無いマーカーでは持たない）。
+      `schema` の検査と `draw` は同じ値を受け取る
   - item: 拡張のモジュールの構造
-    constraint: '`draw({ slot, value }: { slot: HTMLElement; value: MdmarkMarkArgs }): void | Promise<void>` を名前付きで export する。`slot` はマーカーの場所の要素'
+    constraint: |-
+      - `draw({ slot, value }: { slot: HTMLElement; value: MdmarkMarkArgs }): void | Promise<void>` を名前付きで export する
+      - `slot` はマーカーの場所の要素
   - item: 引数の検査
-    constraint: '`schema` を持つ拡張のマーカーは、`mount`・`update` が `load` の前に `schema["~standard"].validate(value)` を呼んで待つ。
-
+    constraint: |-
+      `schema` を持つ拡張のマーカーは、`mount`・`update` が `load` の前に `schema["~standard"].validate(value)` を呼んで待つ。
       結果が `issues` を持つときは `load` を呼ばず、マーカーの場所を記載の警告に替える。
-
       警告の項目は issue ごとに 1 つで、`path` の要素は `{ key }` のオブジェクトなら `key` を読み込む。
-
-      `path` が `options` とキーまで届く issue は `options` の後ろのキーを `.`（配列の要素は `[位置]`）でつないだ `{キーのパス}: {message}`、`definition` の中まで届く issue は `definition.{キーのパス}: {message}`、`path` が無いか `options`・`definition` で止まる issue は `{message}` だけの項目にする。
-
+      `path` が `options` とキーまで届く issue は `options` の後ろのキーを `.`（配列の要素は `[位置]`）でつないだ `{キーのパス}: {message}`、
+      `definition` の中まで届く issue は `definition.{キーのパス}: {message}`、
+      `path` が無いか `options`・`definition` で止まる issue は `{message}` だけの項目にする。
       `validate` が例外を投げるか拒否されるときは、`load` を呼ばず、`load` の失敗と同じ通知ブロックに替え、`name` と元のエラーを `console.error` に出す。
+      `render` は検査しない
 
-      `render` は検査しない'
-    notes: 警告の文言は画面設計『文書』
+      - 警告の文言は画面設計『文書』
   - item: Standard Schema の確認
-    constraint: zod 4.6.7 と valibot 1.5.0 の schema の `~standard.validate` が、合わない値に `issues`（`message` と `path`）を、合う値に `value` を返却することを確認した（2026-10-14）
-    notes: 知らないキーを許可しないときは、valibot の `strictObject`・zod の `z.strictObject` を使用する。仕様は https://standardschema.dev/
+    constraint: |-
+      - zod 4.6.7 と valibot 1.5.0 の schema の `~standard.validate` が、合わない値に `issues`（`message` と `path`）を、
+        合う値に `value` を返却することを確認した（2026-10-14）
+      - 知らないキーを許可しないときは、valibot の `strictObject`・zod の `z.strictObject` を使用する。仕様は https://standardschema.dev/
   - item: 読み込み
-    constraint: 同じ文書の同じ拡張のマーカーは 1 回だけ `load` を呼ぶ。読み込みの間は外部ライブラリのマーカーと同じ読み込み中のマーカーの場所を配置する。通知ブロックはタイトル `この図を表示できません`、本文 `表示に使用する拡張（{name}）を読み込めませんでした。ネットワークにつながっているかを確認して、ページを再読み込みしてください。` で、`name` と元のエラーを `console.error` に出す
+    constraint: |-
+      - 同じ文書の同じ拡張のマーカーは 1 回だけ `load` を呼ぶ
+      - 読み込みの間は外部ライブラリのマーカーと同じ読み込み中のマーカーの場所を配置する
+      - 通知ブロックはタイトル `この図を表示できません`、本文 `表示に使用する拡張（{name}）を読み込めませんでした。ネットワークにつながっているかを確認して、ページを再読み込みしてください。` で、
+        `name` と元のエラーを `console.error` に出す
   - item: 型の配布
-    constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkExtension`・`MdmarkExtensionModule`・`MdmarkMarkArgs`・`StandardSchemaV1` と、図の部品の定義の型 `MdmarkChartDefinition`・`MdmarkParamDefinition`。JavaScript で記載する拡張は、この型定義に対して `tsc --noEmit` で点検できる'
-    notes: '`StandardSchemaV1` は仕様の型を複製し、mdmark は検査ライブラリに依存しない'
+    constraint: |-
+      - 次の型を `dist/index.d.ts` から import できる: `MdmarkExtension`・`MdmarkExtensionModule`・`MdmarkMarkArgs`・
+        `StandardSchemaV1` と、図の部品の定義の型 `MdmarkChartDefinition`・`MdmarkParamDefinition`。
+        JavaScript で記載する拡張は、この型定義に対して `tsc --noEmit` で点検できる
+      - `StandardSchemaV1` は仕様の型を複製し、mdmark は検査ライブラリに依存しない
   - item: 部品の定義の誤り
-    constraint: 拡張のマーカーの範囲に `json` のコードブロックが 2 つ以上あるか、JSON として読み込めないときは、`schema` の検査も `load` も呼ばず、マーカーの場所を記載の警告に替える。警告には拡張の名前と、JSON として読み込めないときは読み込めなかった行と、2 つ以上あるときはコードブロックの数を記載する（文言は `{マーカー} の範囲に json のコードブロックが {数} つあります。部品の定義は 1 つだけ配置してください。拡張 {名前} の部品は描いていません。`）。定義の中身の構造は拡張の `schema` が確認する
-    notes: 警告の文言は画面設計『文書』
+    constraint: |-
+      - 拡張のマーカーの範囲に `json` のコードブロックが 2 つ以上あるか、JSON として読み込めないときは、`schema` の検査も `load` も呼ばず、マーカーの場所を記載の警告に替える。
+        警告には拡張の名前と、JSON として読み込めないときは読み込めなかった行と、
+        2 つ以上あるときはコードブロックの数を記載する（文言は `{マーカー} の範囲に json のコードブロックが {数} つあります。部品の定義は 1 つだけ配置してください。拡張 {名前} の部品は描いていません。`）。
+        定義の中身の構造は拡張の `schema` が確認する
+      - 警告の文言は画面設計『文書』
   - item: 拡張のモジュールから使用する部品
-    constraint: 拡張の `draw` は、配布物が出す `mountView`・`mountComments` を `slot` に対して呼んで、マーカーの場所に mdmark の部品を描ける。`draw` が部品の Promise を待つと、`mount` はその後にマーカーの場所を描き終えたものとして扱う。`update`・`destroy` でマーカーの場所を片付けるとき、その中の部品の `destroy` も行う
-    notes: docs/interface/IF-472-30.ts・docs/interface/IF-472-27.ts
+    constraint: |-
+      - 拡張の `draw` は、配布物が出す `mountView`・`mountComments` を `slot` に対して呼んで、マーカーの場所に mdmark の部品を描ける。
+        `draw` が部品の Promise を待つと、`mount` はその後にマーカーの場所を描き終えたものとして扱う。`update`・`destroy` でマーカーの場所を片付けるとき、その中の部品の `destroy` も行う
+      - docs/interface/IF-472-30.ts・docs/interface/IF-472-27.ts
   - item: 書き出しのフック
-    constraint: '書き出しのフックは `registerExtension` の省略できる引数 `extension.toMarkdown` で指定し、拡張のモジュール（`load`）には持たせない。`toPureMarkdown` はその拡張のマーカーごとに、検査を通った `{ options, definition }` で呼び、返却した文字列をそのままマーカーと範囲の場所に入れる。`load` は呼ばない。`mount`・`render` はフックを呼ばない。例外を送出したときはフックが無いときと同じく取り除き、警告に拡張の名前を出す'
-    notes: 変換の制約はインターフェース定義『文書を純粋なMarkdownにする』
+    constraint: |-
+      - 書き出しのフックは `registerExtension` の省略できる引数 `extension.toMarkdown` で指定し、拡張のモジュール（`load`）には持たせない。
+        `toPureMarkdown` はその拡張のマーカーごとに、検査を通った `{ options, definition }` で呼び、返却した文字列をそのままマーカーと範囲の場所に入れる。`load` は呼ばない。
+        `mount`・`render` はフックを呼ばない。例外を送出したときはフックが無いときと同じく取り除き、警告に拡張の名前を出す
+      - 変換の制約はインターフェース定義『文書を純粋なMarkdownにする』
 tags:
   - name: topic:拡張
     main: true

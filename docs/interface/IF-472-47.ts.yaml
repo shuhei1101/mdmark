@@ -1,7 +1,7 @@
 id: IF-472-47
 visibility: internal
 title: マーカーの記載方法を注入する
-lead: Claude Code の SessionStart（起動・再開・`/clear`・圧縮の後）ごとに、モデルが返答に mdmark のマーカーを記載できるよう、マーカーの記載方法の短い説明を `additionalContext` へ 1 つ追加する。
+lead: SessionStart ごとに、モデルが返答に使用できるマーカーの短い説明を、`additionalContext` へ追加する
 entry:
   kind: trigger
   value: Claude Code の mod の `classic.SessionStart` のフック
@@ -28,7 +28,8 @@ request_example: |-
 response:
   - name: additionalContext
     type: string[]
-    description: '`next(e)` の結果の `additionalContext` の後ろに、制約「説明の文」の文を 1 つ追加した並び。ほかのフィールドは `next(e)` の結果のまま'
+    description: '`next(e)` の結果の `additionalContext` の後ろに、制約「説明の文」の文を 1 つ追加した並び'
+    constraints: ほかのフィールドは `next(e)` の結果のまま
 response_example: |-
   ```json
   {"additionalContext": ["mdmark-style: 返答の表の直前に <!-- table: {\"kind\": \"data\"} --> を記載すると …"]}
@@ -37,16 +38,23 @@ exceptions:
   - name: なし（正常終了）
     condition: '`next(e)` の結果、または説明を追加した結果を返却する'
   - name: なし（設定ファイルを読み取れない）
-    condition: 設定ファイルがあるが、YAML として読み取れない
-    notes: 説明を追加せずに `next(e)` の結果を返却し、`$.ui.log` でデバッグログに理由を出す。セッションの開始と他のプラグインの `additionalContext` を止めない
+    condition: |-
+      - 設定ファイルがあるが、YAML として読み取れない
+      - 説明を追加せずに `next(e)` の結果を返却し、`$.ui.log` でデバッグログに理由を出す。セッションの開始と他のプラグインの `additionalContext` を止めない
 constraints:
   - item: 注入する条件
     constraint: '`inject_marker_guide` が `true` のときだけ追加する。`enabled` と `targets` には左右されない'
   - item: 回数
     constraint: 1 回の SessionStart で 1 つだけ追加する。セッションをまたいだ記録は持たず、`/clear`・圧縮の後の SessionStart でも追加する
   - item: 説明の文
-    constraint: '`mdmark-style:` で始め、表の種類（`<!-- table: {"kind": "data"} -->` 〜 `<!-- /table -->`）・注意書き（`> [!NOTE]` などの 5 種）・コードブロックの飾り（`<!-- code: {"title": "ファイル名", "lines": true} -->` と行末の `[!code ++]` など）・開閉の範囲（`<!-- details: {"title": "タイトル"} -->` 〜 `<!-- /details -->`）・閉じたセクション（見出しの直後の `<!-- section: {"open": false} -->`）・ステップ（`<!-- steps -->` 〜 `<!-- /steps -->` で囲んだ番号付きリスト）・ファイルツリー（言語 `tree` のコードブロックと注釈の ` # `）・バッジ（`badge:色:文言`）の書き方を、それぞれ 1 行で示す。マーカーは画面に出ないことを 1 行で添える。引数を持つマーカーは、ガイド『記法』と同じ JSON の記載だけを示し、`title=` などの今の書き方を含めない。合計 700 文字以内'
-    notes: 上限は、閉じたセクションを含む 8 行を JSON の記載で示した文（613 文字）が収まる長さ
+    constraint: |-
+      - `mdmark-style:` で始め、表の種類（`<!-- table: {"kind": "data"} -->` 〜 `<!-- /table -->`）・注意書き（`> [!NOTE]` などの 5 種）・
+        コードブロックの飾り（`<!-- code: {"title": "ファイル名", "lines": true} -->` と行末の `[!code ++]` など）・
+        開閉の範囲（`<!-- details: {"title": "タイトル"} -->` 〜 `<!-- /details -->`）・
+        閉じたセクション（見出しの直後の `<!-- section: {"open": false} -->`）・ステップ（`<!-- steps -->` 〜 `<!-- /steps -->` で囲んだ番号付きリスト）・
+        ファイルツリー（言語 `tree` のコードブロックと注釈の ` # `）・バッジ（`badge:色:文言`）の書き方を、それぞれ 1 行で示す。マーカーは画面に出ないことを 1 行で添える。
+        引数を持つマーカーは、ガイド『記法』と同じ JSON の記載だけを示し、`title=` などの今の書き方を含めない。合計 700 文字以内
+      - 上限は、閉じたセクションを含む 8 行を JSON の記載で示した文（613 文字）が収まる長さ
   - item: 使用しないフック
     constraint: '`session.start` の戻り値はモデルの文脈を変えないため使用しない'
     decided_by: LIB-472-1#
@@ -55,7 +63,8 @@ flows:
     summary: 起動の SessionStart で、他の `additionalContext` の後ろに説明を 1 つ追加する
     setup:
       - name: Mock
-        description: 'Claude Code の代わりに `claude-code/testing` で `classic.SessionStart`（`source: startup`）を発生させ、テストの `on` で別のプラグインの `additionalContext`（`other`）を返却する。設定ファイルは無い'
+        description: '`claude-code/testing` で `SessionStart` を発生させ、別のプラグインの文脈を返却する'
+        notes: '`source` は `startup`。設定ファイルは無い'
     flow: |-
       <!-- map -->
 
@@ -71,7 +80,10 @@ flows:
 
       <!-- /map -->
     expected:
-      - '`additionalContext` が `other` と説明の 2 つで、説明は `mdmark-style:` で始まり `<!-- table: {"kind": "data"} -->`・`<!-- code: {"title": "ファイル名", "lines": true} -->`・`<!-- details: {"title": "タイトル"} -->`・`<!-- section: {"open": false} -->`・`<!-- steps -->`・`tree`・`badge:` を含む'
+      - |-
+        `additionalContext` が `other` と説明の 2 つで、
+        説明は `mdmark-style:` で始まり `<!-- table: {"kind": "data"} -->`・`<!-- code: {"title": "ファイル名", "lines": true} -->`・
+        `<!-- details: {"title": "タイトル"} -->`・`<!-- section: {"open": false} -->`・`<!-- steps -->`・`tree`・`badge:` を含む
       - 説明が `title=` を含まない
       - 説明が 700 文字以内
     test: test_normal

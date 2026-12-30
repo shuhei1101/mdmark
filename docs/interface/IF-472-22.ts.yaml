@@ -9,9 +9,11 @@ flows:
     summary: registry の `dist-tags.latest` で最新のバージョンを決め、横の列のパネルに描かせる
     setup:
       - name: 見本のワークスペース
-        description: 見出し・表・注意書き・map の構成図を持つ `guide.md` を配置したフォルダ。`mdmark.version` は既定の `latest`。`mdmark.lastVersion` は空
+        description: 見出し・表・注意書き・map の構成図を持つ `guide.md` を配置したフォルダ。`mdmark.version` は既定の `latest`。
+        notes: '`mdmark.lastVersion` は空'
       - name: Mock
-        description: '`MDMARK_VSCODE_DIST_BASE` に、このブランチでビルドした配布物を `@{バージョン}/dist/` の構造の URL で配る手元のサーバー。`MDMARK_VSCODE_REGISTRY_URL` に、`dist-tags.latest` が `0.10.0`・`dist-tags.develop` が `0.11.0-develop.gabc1234` の短いメタデータを返却する registry の代役'
+        description: 'ビルドした配布物を配る手元のサーバーと、npm の registry の代役'
+        notes: '`latest` は `0.10.0`、`develop` は `0.11.0-develop.gabc1234`。接続先は 2 つの環境変数で指定する'
     flow: |-
       <!-- map -->
 
@@ -37,7 +39,9 @@ flows:
       <!-- /map -->
     expected:
       - パネルが `ViewColumn.Beside` に開き、タイトルが `プレビュー guide.md`
-      - '配布物の要求が `@0.10.0/dist/index.js`・`@0.10.0/dist/index.css` と、map の構成図を描く `@0.10.0/dist/map.js` のみで、registry の代役への要求が `Accept: application/vnd.npm.install-v1+json` を持つ'
+      - |-
+        配布物の要求が `@0.10.0/dist/index.js`・`@0.10.0/dist/index.css` と、map の構成図を描く `@0.10.0/dist/map.js` のみで、
+        registry の代役への要求が `Accept: application/vnd.npm.install-v1+json` を持つ
       - '`mdmark.lastVersion` が `v0.10.0`'
       - '`rendered` を受けた後、Webview の本文に見出し・表・注意書き・map の構成図の要素がある'
       - Webview の HTML の CSP が制約「CSP」のとおりで、`script` 要素が全て nonce を持つ
@@ -104,7 +108,8 @@ flows:
     summary: '`mdmark.version` に記載したバージョンを、registry を照会せずに読み込む'
     setup:
       - name: 見本のワークスペース
-        description: 正常系と同じ。ワークスペースの設定で `mdmark.version` を `v0.6.0` にする。`mdmark.lastVersion` は `v0.7.0`
+        description: 正常系と同じ。ワークスペースの設定で `mdmark.version` を `v0.6.0` にする。
+        notes: '`mdmark.lastVersion` は `v0.7.0`'
       - name: Mock
         description: 正常系と同じ。registry の代役は呼ばれた回数を数える
     flow: |-
@@ -193,7 +198,7 @@ flows:
         type: references
         when: フロー「正常系（配色を固定する）」を変えるときに、シナリオ『プレビューをVSCodeのテーマに合わせる』の「正常シナリオ（配色を固定する）」の手順と期待値に一致するかを確認する。
   - name: 正常系（設定ファイルと文書のマーカーの明暗）
-    summary: '`mdmark.preview.theme` が `auto` のときは設定ファイルの `colorScheme` を指定し、文書の page のマーカーはどの設定より優先する'
+    summary: '`auto` のときは設定ファイルの明暗を適用し、文書の page のマーカーを最も優先する'
     setup:
       - name: 明暗を記載した設定ファイル
         description: '開いた Markdown のワークスペースの `mdmark.config.yaml` に `colorScheme: light` を記載する'
@@ -238,7 +243,7 @@ flows:
     summary: Markdown のフォルダからの相対パスの画像を読み込む
     setup:
       - name: 画像を持つワークスペース
-        description: '`docs/guide.md` が `./images/figure.png` を持ち、`docs/images/figure.png` がワークスペースの中にある'
+        description: '`docs/guide.md` が `./images/figure.png` を持ち、その画像がワークスペースの中にある'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -267,7 +272,8 @@ flows:
     summary: ワークスペースの外の画像は読み込まず、他の本文は描く
     setup:
       - name: 外の画像を指すワークスペース
-        description: '`guide.md` がワークスペースの外を指す `../../outside.png`（`alt` は `外の画像`）と見出しを持ち、`outside.png` は実際にある'
+        description: '`guide.md` が、ワークスペースの外に実在する画像と見出しを持つ'
+        notes: 画像は `../../outside.png`、`alt` は `外の画像`
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -407,10 +413,11 @@ flows:
     summary: 作業ツリーの差分ビューから開くと、変更後の文書のブロックを色分けした差分のパネルを開く
     setup:
       - name: 差分を持つワークスペース
-        description: Git のリポジトリで、`guide.md` をコミットした後に段落を 1 つ追加・1 つ削除し、ソース管理の変更から差分ビューで開いた状態。変更後の側にフォーカスがある
-        notes: 差分ビューのタブの入力は `TabInputTextDiff`（`original` は `git:` の URI、`modified` は `file:` の URI）
+        description: '`guide.md` に段落の追加と削除を 1 つずつ行い、差分ビューで開いた Git のリポジトリ'
+        notes: 変更後の側にフォーカスがある。タブの入力は `git:` と `file:` の URI の `TabInputTextDiff`
       - name: Mock
-        description: 正常系と同じ。配布物を配る手元のサーバーは、このブランチでビルドした `diffModes` を持つ配布物を配る。拡張機能と Webview の間のメッセージを記録する
+        description: 正常系と同じ。配布物を配る手元のサーバーは、このブランチでビルドした `diffModes` を持つ配布物を配る。
+        notes: 拡張機能と Webview の間のメッセージを記録する
     flow: |-
       <!-- map -->
 
@@ -432,7 +439,9 @@ flows:
     expected:
       - パネルのタイトルが `差分プレビュー guide.md` で、`ViewColumn.Beside` に開く
       - '`render` の `markdown` が変更後の全文、`previous` がコミットした時点の全文'
-      - Webview の本文で、追加した段落が `div.mdmark-diff-block[data-kind="add"]`、削除した段落が `div.mdmark-diff-block[data-kind="del"]` にあり、「変更表示」が無い
+      - |-
+        Webview の本文で、追加した段落が `div.mdmark-diff-block[data-kind="add"]`、削除した段落が `div.mdmark-diff-block[data-kind="del"]` にあり、
+        「変更表示」が無い
       - 同じ `guide.md` を差分でない普通のエディタから開いたプレビューとは別のパネルになる
     test: test_normal_when_opened_from_diff_view
     refs:
@@ -513,11 +522,13 @@ flows:
     summary: 動画・音声のパスを拡張機能に問い合わせ、文書のフォルダかアセットのルートにあるファイルの Webview の URL に替えて再生する
     setup:
       - name: 動画・音声を持つワークスペース
-        description: '`docs/guide.md` が相対パスで `media/demo.mp3`・`media/demo.mp4`・`media/intro.mp3` を指す。`demo.*` は `docs/media/` に、`intro.mp3` は `assets/media/` にだけある'
+        description: '`docs/guide.md` が相対パスで `media/demo.mp3`・`media/demo.mp4`・`media/intro.mp3` を指す'
+        notes: '`demo.*` は `docs/media/` に、`intro.mp3` は `assets/media/` にだけある'
       - name: 設定ファイル
         description: ワークスペースの `mdmark.config.yaml` の `assets.root` が `assets`
       - name: Mock
-        description: '正常系と同じ。音声と動画の再生は、`inspectPreview` に `play: true` を指定して、Webview の要素の `play()` を呼ばせる'
+        description: '正常系と同じ'
+        notes: '音声と動画の再生は、`inspectPreview` に `play: true` を指定して、Webview の要素の `play()` を呼ばせる'
     flow: |-
       <!-- map -->
 
@@ -536,8 +547,13 @@ flows:
 
       <!-- /map -->
     expected:
-      - '`demo.mp3`・`demo.mp4` の要素の `src` が `docs/media/` の、`intro.mp3` の要素の `src` が `assets/media/intro.mp3` の `asWebviewUri` の URL'
-      - '`play()` の後、`demo.mp4` の映像の `currentTime` が 0.5 秒以上進む。`demo.mp3` と `intro.mp3` は `readyState` が 4 で、再生できない動画・音声の通知に替わっていない（Webview は音声の `play()` に利用者の操作を求めるため、音声は読み込めたことで確認する）'
+      - |-
+        `demo.mp3`・`demo.mp4` の要素の `src` が `docs/media/` の、
+        `intro.mp3` の要素の `src` が `assets/media/intro.mp3` の `asWebviewUri` の URL
+      - '`play()` の後、`demo.mp4` の映像の `currentTime` が 0.5 秒以上進む'
+      - |-
+        `demo.mp3` と `intro.mp3` は `readyState` が 4 で、
+        再生できない動画・音声の通知に替わっていない（Webview は音声の `play()` に利用者の操作を求めるため、音声は読み込めたことで確認する）
       - Webview の HTML の CSP が `media-src` を持つ
     test: test_normal_when_relative_media
     refs:
@@ -588,7 +604,8 @@ flows:
     summary: CSP を広げずに、範囲の `ts` をページの nonce を付けた `script` 要素で動かす
     setup:
       - name: 見本のワークスペース
-        description: '`<!-- html -->` の範囲に `html`・`css`・`ts` のコードブロックを 1 つずつ配置した Markdown と、`features.html-scripts` を `true`、`html-scripts.url` を手元のサーバーの URL にした `mdmark.config.yaml` を配置したフォルダ'
+        description: '`html`・`css`・`ts` を持つ `html` の範囲の文書と、範囲のスクリプトをオンにした設定'
+        notes: '`html-scripts.url` は手元のサーバーの URL'
       - name: Mock
         description: 正常系と同じ。加えて、範囲の `ts` の変換のライブラリ（@babel/standalone 8.1.1）を配布物と同じ手元のサーバーから配る
     flow: |-
@@ -621,7 +638,8 @@ flows:
     summary: include のマーカーの取り込み先をワークスペースから読み込んで指定し、プレビューに描かせる
     setup:
       - name: 取り込みを持つワークスペース
-        description: '`docs/guide.md` が `<!-- include: {"path": "共通/手順.md", "heading": "実行"} -->` と `<!-- include: {"path": "missing.md"} -->` を持ち、`docs/共通/手順.md` が `## 準備`・`## 実行` を持つフォルダ'
+        description: '`docs/guide.md` が、見出しを指定した取り込みと、無いファイルの取り込みを持つフォルダ'
+        notes: 取り込み先の `docs/共通/手順.md` は `## 準備`・`## 実行` を持つ
       - name: Mock
         description: 正常系と同じ。Webview へ送信したメッセージを記録する
     flow: |-
@@ -653,7 +671,8 @@ flows:
     summary: 設定の `aliases` から作ったエイリアスを `render` で送信し、`mount` の `aliases` に指定して下線とツールチップを出す
     setup:
       - name: エイリアスを持つワークスペース
-        description: '`mdmark.config.yaml` の `aliases` に、`glossary.yaml` の用語の列（名前・別名・意味）を指す用語のエイリアスの行を 1 つ記載し、`guide.md` の本文に `レンダリング` を配置したフォルダ。`glossary.yaml` は名前 `描画`・別名 `レンダリング`・意味 1 文の用語を 1 つ持つ'
+        description: '`aliases` に `glossary.yaml` を指す行を持つ設定と、本文に別名を持つ `guide.md`'
+        notes: 用語は、名前 `描画`・別名 `レンダリング`・意味 1 文の 1 つ
       - name: Mock
         description: 正常系と同じ。Webview へ送信したメッセージを記録する
     flow: |-
@@ -686,7 +705,8 @@ flows:
     summary: '`aliases` の行の `paths` に該当するファイルが無いとき、その行を除いたエイリアスで描き、出力チャネルに警告を記録する'
     setup:
       - name: エイリアスを持つワークスペース
-        description: 正常系（設定の aliases のエイリアス）の `aliases` の 2 行目に、`paths` が `missing/*.yaml`（該当するファイルが無い）の行を追加したもの
+        description: 正常系（設定の aliases のエイリアス）の 2 行目に、該当するファイルの無い行を加えたもの
+        notes: '`paths` は `missing/*.yaml`'
       - name: Mock
         description: 正常系と同じ。出力チャネルへ書き込んだ行を記録する
     flow: |-
@@ -719,9 +739,11 @@ flows:
     summary: CSP を `mermaid.url` の配信元だけ広げ、mermaid の本体と chunk を読み込んで、プレビューで mermaid の図を描く
     setup:
       - name: 見本のワークスペース
-        description: '言語 `mermaid` の flowchart のコードブロックを 1 つ持つ Markdown と、`mermaid.url` に手元の配信の URL を記載した設定ファイルを配置したフォルダ。Markdown は、map で描かずに mermaid の図にするよう、先頭に `<!-- features: {"map": false} -->` を記載する'
+        description: 'mermaid の flowchart を 1 つ持つ文書と、`mermaid.url` に手元の配信を指定した設定'
+        notes: map で描かないよう、文書の先頭で機能 `map` をオフにする
       - name: Mock
-        description: 正常系と同じ。加えて、mermaid の本体と chunk を、手元の配信が jsDelivr と同じパス（`/npm/mermaid@12.3.0/dist/`）で配る（既定の URL は jsDelivr の origin のため、手元の代役に差し替えられない）
+        description: 正常系と同じ。加えて、mermaid の本体と chunk を手元で jsDelivr と同じパスで配る
+        notes: 既定の URL の origin は、手元の代役に差し替えられない
     flow: |-
       <!-- map -->
 
@@ -745,10 +767,11 @@ flows:
       - CSP の違反が 0 件（テストのときに Webview が数える `securitypolicyviolation` の件数）
     test: test_normal_when_mermaid
   - name: 正常系（ツールチップの位置と相対パスの色分けのライブラリ）
-    summary: 設定の `tooltips` と、設定ファイルのフォルダから解決した `syntax.url` を `mount` に指定し、手元の色分けのライブラリで色分けして、ツールチップを参照の下に出す
+    summary: 設定の `tooltips` と、手元の `syntax.url` を適用して描く
     setup:
       - name: 見本のワークスペース
-        description: '`ts` のコードブロックと脚注の参照を 1 つずつ持つ Markdown と、`tooltips.placement: bottom` と `syntax.url: ./hljs/` を記載した `mdmark.config.yaml` と、`@highlightjs/cdn-assets` の `es/` フォルダのコピーの `hljs/` を配置したフォルダ'
+        description: '`ts` のコードブロックと脚注を持つ文書と、手元の `hljs/` を指す設定のフォルダ'
+        notes: '`tooltips.placement: bottom` も指定する。`hljs/` は配布パッケージの `es/` のコピー'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -770,7 +793,9 @@ flows:
 
       <!-- /map -->
     expected:
-      - '`render` の `config.tooltips` が `{ placement: "bottom" }` で、`config.syntax.url` が `hljs/` フォルダを指す Webview の URL で `/` で終わる'
+      - |-
+        `render` の `config.tooltips` が `{ placement: "bottom" }` で、
+        `config.syntax.url` が `hljs/` フォルダを指す Webview の URL で `/` で終わる
       - パネルの `ts` のコードブロックの中に class が `hljs-` で始まる要素があり、通知ブロックが無い
       - 脚注の参照にフォーカスを移すと、`role="tooltip"` のツールチップの上端が参照の下端より下にある
       - CSP の違反が 0 件（テストのときに Webview が数える `securitypolicyviolation` の件数）
@@ -781,12 +806,14 @@ flows:
         type: references
         when: フロー「正常系（ツールチップの位置と相対パスの色分けのライブラリ）」を変えるときに、シナリオ『VSCodeでプレビューを開く』の「正常シナリオ（ツールチップの位置と相対パスの色分けのライブラリ）」の手順と期待値に一致するかを確認する。
   - name: 正常系（develop を読み込む）
-    summary: '`mdmark.version` が `develop` のとき、registry の `dist-tags.develop` の完全なバージョンの配布物を読み込む'
+    summary: '`develop` のとき、registry の `dist-tags.develop` のバージョンの配布物を読み込む'
     setup:
       - name: 見本のワークスペース
-        description: 正常系と同じ。ワークスペースの設定で `mdmark.version` を `develop` にする。`mdmark.lastVersion` は `v0.6.0`
+        description: 正常系と同じ。ワークスペースの設定で `mdmark.version` を `develop` にする。
+        notes: '`mdmark.lastVersion` は `v0.6.0`'
       - name: Mock
-        description: 正常系と同じ。配布物の代役は `@0.11.0-develop.gabc1234/dist/` にもこのブランチでビルドした配布物を返却する。registry の代役は呼ばれた回数を数える
+        description: 正常系と同じ。配布物の代役は `@0.11.0-develop.gabc1234/dist/` にもこのブランチでビルドした配布物を返却する。
+        notes: registry の代役は呼ばれた回数を数える
     flow: |-
       <!-- map -->
 
@@ -886,10 +913,11 @@ flows:
         type: references
         when: フロー「正常系（開いているパネルを同じ列へ移す）」を変えるときに、シナリオ『VSCodeでプレビューを開く』の「正常シナリオ（既にプレビューを開いているときに同じ列に開く）」の手順と期待値に一致するかを確認する。
   - name: 正常系（コードブロックの既定の折り返しと動画の大きさ）
-    summary: 設定の `code` と `media` を記載した値のまま `mount` に指定し、`wrap` のマーカーの無いコードブロックを折り返し、`{width=…}`・`{max-height=…}` の無い動画を設定の幅と高さの上限で描く
+    summary: 設定の `code` と `media` を、コードブロックの折り返しと動画の大きさに適用する
     setup:
       - name: 見本のワークスペース
-        description: '`wrap` のマーカーの無い、パネルの幅より長い 1 行の `ts` のコードブロックと、`{width=…}`・`{max-height=…}` の無い手元の動画 `clip.mp4` を 1 つずつ持つ Markdown と、`code.wrap: true`・`media.width: 50%`・`media.max-height: 40%` を記載した `mdmark.config.yaml` を配置したフォルダ'
+        description: '長い 1 行のコードブロックと、大きさを指定しない手元の動画を持つ文書と設定のフォルダ'
+        notes: '設定は `code.wrap: true`・`media.width: 50%`・`media.max-height: 40%`'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -922,9 +950,11 @@ flows:
     summary: '`mdmark.version` が `develop` で registry を取れない場合、前回のバージョンで代用せずに理由を出す'
     setup:
       - name: 見本のワークスペース
-        description: 正常系と同じ。ワークスペースの設定で `mdmark.version` を `develop` にする。`mdmark.lastVersion` は `v0.6.0`
+        description: 正常系と同じ。ワークスペースの設定で `mdmark.version` を `develop` にする。
+        notes: '`mdmark.lastVersion` は `v0.6.0`'
       - name: Mock
-        description: registry の代役は待ちの上限を超えても応えない。配布物のサーバーは要求を数える。`mdmark.timeouts.responseSec` を `2` にする
+        description: registry の代役は待ちの上限を超えても応えない。配布物のサーバーは要求を数える。
+        notes: '`mdmark.timeouts.responseSec` を `2` にする'
     flow: |-
       <!-- map -->
 
@@ -1052,14 +1082,22 @@ flows:
       - 出力チャネルに `2` 秒と `mdmark.timeouts.responseSec` が出る
       - 配布物のサーバーが `HEAD` を受けていない
     test: test_error_when_distribution_stalled
-lead: 文書の作成者が、開いている Markdown の横の列か同じ列に、mdmark で描くプレビューのパネルを開く。拡張機能は読み込む mdmark のバージョンを決め、Webview に jsDelivr の配布物を読み込ませて描かせる。差分ビューから開いたときは、変更前と変更後の Markdown を読み込み、変更後の文書のブロックを色分けして描かせる。
+lead: 開いている Markdown の横か同じ列に、mdmark で描くプレビューを開く。差分ビューからは、変更後の文書のブロックを色分けして描く
 idempotent: true
-side_effects: Webview のパネルを開く。`mdmark.version` が `latest` のとき npm の registry の dist-tags を 1 回取り、選んだバージョンを拡張機能の `globalState` の `mdmark.lastVersion` に記載する。差分ビューのときは、変更前と変更後の文書を `workspace.openTextDocument` で読み込む。設定に `aliases` があるときは、その行の `paths` の YAML を読み込む。Markdown・設定ファイル・Git のリポジトリは書き換えない
+side_effects: |-
+  - Webview のパネルを開く
+  - `mdmark.version` が `latest` のとき npm の registry の dist-tags を 1 回取り、
+    選んだバージョンを拡張機能の `globalState` の `mdmark.lastVersion` に記載する
+  - 差分ビューのときは、変更前と変更後の文書を `workspace.openTextDocument` で読み込む
+  - 設定に `aliases` があるときは、その行の `paths` の YAML を読み込む
+  - Markdown・設定ファイル・Git のリポジトリは書き換えない
 callers:
   - SC-472-10#
   - SC-472-32#
   - SC-472-31#
-exclusivity: VS Code の中に差分でないパネルを 1 つと、変更前と変更後の URI の組ごとに 1 つの差分のパネル。差分でないパネルが開いていれば、新規作成せずにそのパネルへ対象の Markdown を描き、コマンドが指す列（制約「パネル」）へ移して表に出す
+exclusivity: |-
+  - VS Code の中に差分でないパネルを 1 つと、変更前と変更後の URI の組ごとに 1 つの差分のパネル
+  - 差分でないパネルが開いていれば、新規作成せずにそのパネルへ対象の Markdown を描き、コマンドが指す列（制約「パネル」）へ移して表に出す
 request:
   - name: uri
     type: vscode.Uri
@@ -1076,106 +1114,231 @@ exceptions:
   - name: なし（正常終了）
     condition: パネルを開き、決めたバージョンの mdmark で文書を描く
   - name: なし（描けない理由・オフライン）
-    condition: Webview が配布物を読み込めず、配布物の URL への確認の要求も応答が無いか 404 以外の失敗を返却する
-    notes: 例外を投げず、パネルに描けない理由と「リロード」を出す
+    condition: Webview が配布物を読み込めず、配布物の URL への確認の要求も応答が無いか 404 以外の失敗を返却する。例外を投げず、パネルに描けない理由と「リロード」を出す
   - name: なし（描けない理由・指定したバージョンが無い）
-    condition: 配布物の URL が 404 を返却する
-    notes: 同上
+    condition: 配布物の URL が 404 を返却する。同上
   - name: なし（描けない理由・バージョンを決められない）
-    condition: '`mdmark.version` が `latest` で、registry の dist-tags を取れず、`mdmark.lastVersion` も無いか、`mdmark.version` が `develop` で registry の `dist-tags.develop` を取れない'
-    notes: 配布物を要求せず、パネルに描けない理由と「リロード」を出す
+    condition: |-
+      - `mdmark.version` が `latest` で、registry の dist-tags を取れず、`mdmark.lastVersion` も無いか、
+        `mdmark.version` が `develop` で registry の `dist-tags.develop` を取れない
+      - 配布物を要求せず、パネルに描けない理由と「リロード」を出す
   - name: なし（Markdown でない）
-    condition: 対象の文書が Markdown でないか、対象の文書が無い
-    notes: 何もしない。コマンドは `editorLangId == markdown` か mdmark のプレビューにフォーカスがあるときだけ、エディタのタイトル・ショートカット・コマンドパレットに出す（`package.json` の `when`）
+    condition: |-
+      - 対象の文書が Markdown でないか、対象の文書が無い
+      - 何もしない。
+        コマンドは `editorLangId == markdown` か mdmark のプレビューにフォーカスがあるときだけ、エディタのタイトル・ショートカット・コマンドパレットに出す（`package.json` の `when`）
   - name: なし（ワークスペースの外の画像）
-    condition: 本文の画像が `localResourceRoots` の外を指す
-    notes: Webview が読み込まず `alt` が出る。他の本文は描く
+    condition: 本文の画像が `localResourceRoots` の外を指す。Webview が読み込まず `alt` が出る。他の本文は描く
   - name: なし（aliases の YAML を使用できない）
-    condition: '`aliases` の行の `paths` に該当するファイルが無い・YAML として読み込めない・行やレコードが `buildAliases` で使用できない'
-    notes: 例外を投げず、使用できない行・レコードを除いたエイリアスで描き、出力チャネルに警告を記載する。`configError` は送信しない
+    condition: |-
+      - `aliases` の行の `paths` に該当するファイルが無い・YAML として読み込めない・行やレコードが `buildAliases` で使用できない
+      - 例外を投げず、使用できない行・レコードを除いたエイリアスで描き、出力チャネルに警告を記載する。`configError` は送信しない
   - name: なし（描けない理由・差分に対応しないバージョン）
-    condition: 差分のパネルで、読み込んだ配布物が `diffModes` を持たないか `blocks` を含まない
-    notes: 変更後の文書だけを描いた表示は出さない。Markdown と差分ビューは変えない
+    condition: 差分のパネルで、読み込んだ配布物が `diffModes` を持たないか `blocks` を含まない。変更後の文書だけを描いた表示は出さない。Markdown と差分ビューは変えない
 constraints:
   - item: 配布物の URL
-    constraint: '`https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{バージョン}/dist/index.js` と `.../dist/index.css`。`{バージョン}` は npm の完全なバージョン（`{X}.{Y}.{Z}` か、develop の `{X}.{Y}.{Z}-develop.g{短縮 SHA}`）で、設定 `mdmark.version` の `v{X}.{Y}.{Z}` は先頭の `v` を除いて使用する。`@develop` などの dist-tag の名前の URL は使用しない。バージョンなしの URL と `@latest` は使用しない'
-    notes: docs/external-api/API-472-2
+    constraint: |-
+      - `https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{バージョン}/dist/index.js` と `.../dist/index.css`。
+        `{バージョン}` は npm の完全なバージョン（`{X}.{Y}.{Z}` か、develop の `{X}.{Y}.{Z}-develop.g{短縮 SHA}`）で、
+        設定 `mdmark.version` の `v{X}.{Y}.{Z}` は先頭の `v` を除いて使用する。`@develop` などの dist-tag の名前の URL は使用しない。
+        バージョンなしの URL と `@latest` は使用しない
+      - docs/external-api/API-472-2
   - item: バージョンの決め方
-    constraint: '`mdmark.version` が `latest`・`develop` の場合は、npm の registry の `GET /@shuhei_nishikawa/mdmark` を `Accept: application/vnd.npm.install-v1+json`（短いメタデータ）で 1 回取り、`dist-tags.latest`・`dist-tags.develop` の完全なバージョンを使用する。`v{X}.{Y}.{Z}` の場合は記載した値の先頭の `v` を除いて使用し、registry を照会しない。registry はプレビューを開く際とリロードした際のみ照会し、再描画するたびには照会しない'
-    notes: docs/external-api/API-950-1
+    constraint: |-
+      - `mdmark.version` が `latest`・`develop` の場合は、
+        npm の registry の `GET /@shuhei_nishikawa/mdmark` を `Accept: application/vnd.npm.install-v1+json`（短いメタデータ）で 1 回取り、
+        `dist-tags.latest`・`dist-tags.develop` の完全なバージョンを使用する。`v{X}.{Y}.{Z}` の場合は記載した値の先頭の `v` を除いて使用し、registry を照会しない。
+        registry はプレビューを開く際とリロードした際のみ照会し、再描画するたびには照会しない
+      - docs/external-api/API-950-1
   - item: registry の待ち
-    constraint: 待ちの上限は、`latest` で前回のバージョンがある場合は設定 `mdmark.timeouts.versionCheckSec`（既定 3 秒）、前回のバージョンが無い場合と `develop` の場合は `mdmark.timeouts.responseSec`（既定 60 秒）。応答の本文を読み終えるまでにかけ、超えたら要求を打ち切り、上限の秒数と使用した設定のキーを出力チャネルに記載する。上限を超えた場合・ネットワークのエラー・200 以外・使用する dist-tag（`latest` か `develop`）が無いか semver として不正な場合は、取れなかったものとする。`latest` は前回のバージョンを使用し、`develop` は前回のバージョンで代用せずにバージョンを決められない描けない理由を出す（前回のバージョンは `latest` で決めたリリースのバージョンのため）。再試行しない
+    constraint: |-
+      - 待ちの上限は、`latest` で前回のバージョンがある場合は設定 `mdmark.timeouts.versionCheckSec`（既定 3 秒）、
+        前回のバージョンが無い場合と `develop` の場合は `mdmark.timeouts.responseSec`（既定 60 秒）。
+        応答の本文を読み終えるまでにかけ、超えたら要求を打ち切り、上限の秒数と使用した設定のキーを出力チャネルに記載する。
+        上限を超えた場合・ネットワークのエラー・200 以外・使用する dist-tag（`latest` か `develop`）が無いか semver として不正な場合は、取れなかったものとする。
+        `latest` は前回のバージョンを使用し、`develop` は前回のバージョンで代用せずにバージョンを決められない描けない理由を出す（前回のバージョンは `latest` で決めたリリースのバージョンのため）。再試行しない
+      - 切り替え先が無い場合の上限は、非機能要件『モジュールと配布物の応答を待つ上限』
     decided_by: NFR-472-1#requirements[registry の dist-tags を取る待ちの上限]
-    notes: 切り替え先が無い場合の上限は、非機能要件『モジュールと配布物の応答を待つ上限』
   - item: 前回のバージョン
-    constraint: '`dist-tags.latest` で決めたバージョンを先頭に `v` を付けて `globalState` の `mdmark.lastVersion` に記載し、取れないときに読み込む。`latest` でないバージョンを記載したときは書き換えない'
+    constraint: |-
+      - `dist-tags.latest` で決めたバージョンを先頭に `v` を付けて `globalState` の `mdmark.lastVersion` に記載し、取れないときに読み込む
+      - `latest` でないバージョンを記載したときは書き換えない
   - item: パネル
-    constraint: 'viewType `mdmark.preview`、タブのタイトル `プレビュー {ファイル名}`。`openPreviewToSide` は `ViewColumn.Beside`、`openPreview` は `ViewColumn.Active` に開く。`enableScripts: true`・`retainContextWhenHidden: false`。`localResourceRoots` は Markdown を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ）と、拡張機能の `media/`。差分でないパネルが開いているときにコマンドを呼ぶと、新規作成せずに、`openPreviewToSide` は `ViewColumn.Beside`、`openPreview` はアクティブなタブグループの列（`window.tabGroups.activeTabGroup.viewColumn`。`reveal` に `ViewColumn.Active` を指定してもパネルは今の列から移らない）を指定してそのパネルを `reveal` し、パネルが別の列にあればその列へ移す。パネルが描く Markdown を替えたら、タブのタイトルを `プレビュー {替えた Markdown のファイル名}` にし、替えた Markdown のフォルダが前の Markdown のフォルダと違えば、替えた Markdown の分の `localResourceRoots` を `webview.options` に指定し、`<base>` を替えた Markdown のフォルダにした HTML をもう一度入れる（相対パスの基準）'
-    notes: 背面に回したパネルは Webview が再作成され、`ready` を受けて最後の全文をもう一度送信し、背面に回す前のスクロールの位置へ戻す（プレビューを再描画する.ts）
+    constraint: |-
+      - viewType `mdmark.preview`、タブのタイトル `プレビュー {ファイル名}`。
+        `openPreviewToSide` は `ViewColumn.Beside`、`openPreview` は `ViewColumn.Active` に開く。
+        `enableScripts: true`・`retainContextWhenHidden: false`。
+        `localResourceRoots` は Markdown を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ）と、拡張機能の `media/`。
+        差分でないパネルが開いているときにコマンドを呼ぶと、新規作成せずに、`openPreviewToSide` は `ViewColumn.Beside`、
+        `openPreview` はアクティブなタブグループの列（`window.tabGroups.activeTabGroup.viewColumn`。
+        `reveal` に `ViewColumn.Active` を指定してもパネルは今の列から移らない）を指定してそのパネルを `reveal` し、パネルが別の列にあればその列へ移す。
+        パネルが描く Markdown を替えたら、タブのタイトルを `プレビュー {替えた Markdown のファイル名}` にし、替えた Markdown のフォルダが前の Markdown のフォルダと違えば、
+        替えた Markdown の分の `localResourceRoots` を `webview.options` に指定し、
+        `<base>` を替えた Markdown のフォルダにした HTML をもう一度入れる（相対パスの基準）
+      - 背面に回したパネルは Webview が再作成され、`ready` を受けて最後の全文をもう一度送信し、背面に回す前のスクロールの位置へ戻す（プレビューを再描画する.ts）
   - item: CSP
-    constraint: "`default-src 'none'; script-src 'nonce-{nonce}' {配布物の origin} {libraries の origin} {html-scripts.url の origin} {mermaid.url の origin} {syntax.url の origin} {cspSource}; style-src {配布物の origin} {cspSource} 'unsafe-inline'; img-src {cspSource} https: data:; media-src {cspSource} https: data:; font-src {配布物の origin} {cspSource}; connect-src {配布物の origin}`。\n`{cspSource}` は `Webview.cspSource`、nonce は HTML を入れるたびに再作成する。\n`libraries`・`html-scripts.url`・`mermaid.url`・`syntax.url` の origin は設定ファイルの `http:`・`https:` の URL の origin だけ（`html-scripts.url`・`mermaid.url`・`syntax.url` を記載しないときは既定の jsDelivr の origin）。\nmermaid が図の SVG に入れるインラインの `style` は、今の `style-src 'unsafe-inline'` で受ける。\n範囲の `ts`・`js` は、`mount` がページの `script[nonce]` の nonce を付けた `script` 要素で動かすため、`blob:`・`'unsafe-inline'`・`'unsafe-eval'` を追加しない。\nまとめていない名前のアイコンを読み込む `https://cdn.jsdelivr.net` を `script-src` と `connect-src` に含める"
-    notes: "図とヒントの部品が HTML に `style` 属性を記載するため `style-src` に `'unsafe-inline'` が要る（[PoC: VS Code の Webview で jsDelivr の mdmark を描く](https://github.com/shuhei1101/mdmark/pull/70)）。スクリプトは nonce で絞る"
+    constraint: |-
+      次の値。
+
+      ```text
+      default-src 'none'; script-src 'nonce-{nonce}' {配布物の origin} {libraries の origin} {html-scripts.url の origin} {mermaid.url の origin} {syntax.url の origin} {cspSource}; style-src {配布物の origin} {cspSource} 'unsafe-inline'; img-src {cspSource} https: data:; media-src {cspSource} https: data:; font-src {配布物の origin} {cspSource}; connect-src {配布物の origin}
+      ```
+
+      `{cspSource}` は `Webview.cspSource`、nonce は HTML を入れるたびに再作成する。
+      `libraries`・`html-scripts.url`・`mermaid.url`・`syntax.url` の origin は設定ファイルの `http:`・
+      `https:` の URL の origin だけ（`html-scripts.url`・`mermaid.url`・`syntax.url` を記載しないときは既定の jsDelivr の origin）。
+      mermaid が図の SVG に入れるインラインの `style` は、今の `style-src 'unsafe-inline'` で受ける。
+      範囲の `ts`・`js` は、`mount` がページの `script[nonce]` の nonce を付けた `script` 要素で動かすため、
+      `blob:`・`'unsafe-inline'`・`'unsafe-eval'` を追加しない。
+      まとめていない名前のアイコンを読み込む `https://cdn.jsdelivr.net` を `script-src` と `connect-src` に含める
+
+      - 図とヒントの部品が HTML に `style` 属性を記載するため `style-src` に `'unsafe-inline'` が要る（[PoC: VS Code の Webview で jsDelivr の mdmark
+        を描く](https://github.com/shuhei1101/mdmark/pull/70)）。スクリプトは nonce で絞る
   - item: 相対パスの基準
-    constraint: Webview の HTML に `<base href="{Markdown のフォルダの asWebviewUri}/">` を配置し、本文の相対パスの画像を Markdown のフォルダから読み込む。`localResourceRoots` の外の画像は Webview が読み込まず、`alt` が出る
+    constraint: |-
+      - Webview の HTML に `<base href="{Markdown のフォルダの asWebviewUri}/">` を配置し、本文の相対パスの画像を Markdown のフォルダから読み込む
+      - `localResourceRoots` の外の画像は Webview が読み込まず、`alt` が出る
   - item: Webview とのメッセージ
-    constraint: '拡張機能 → Webview: `{ type: "render", uri, markdown, previous?, config, theme, includes, aliases? }`（`uri` は描く Markdown（差分のパネルは変更後の文書）の URI の文字列、`aliases` は制約「エイリアス」のエイリアスの配列で、設定に `aliases` が無いときは持たない、`includes` は制約「取り込む文書」の取り込む文書の表、`previous` は差分のパネルだけが持つ変更前の Markdown、`config` はプレビューを再描画する.ts の制約「設定の取り出し方」で取り出した設定、`theme` は `mdmark.preview.theme` の値）・`{ type: "scrollToLine", line }`・`{ type: "configError", path, line?, settingKey? }`（`line` と `settingKey` はどちらか一方）・`{ type: "configOk" }`・`{ type: "zoom", level }`（プレビューを拡大・縮小する.ts の制約「倍率の適用」）・`{ type: "theme", href }`・`{ type: "assetsResolved", id, urls }`（`urls` は `paths` の各パスから Webview の URL か `null` を参照するオブジェクト）・`{ type: "inspect", id, selector }`・`{ type: "axe", id }`（どちらもテストのときだけ）。Webview → 拡張機能: `{ type: "ready" }`（配布物を読み込み終えた）・`{ type: "rendered" }`（`mount` か `update` を呼び終えた）・`{ type: "loadFailed", reason, timedOut? }`（`reason` は `offline`・`versionMissing`・`diffUnsupported`。`timedOut` は、待ちの上限を超えた場合のみ `true`）・`{ type: "extensionTimedOut", url }`（拡張のモジュールが待ちの上限を超えた）・`{ type: "openLink", href }`・`{ type: "revealLine", line }`・`{ type: "reload" }`・`{ type: "openConfig" }`・`{ type: "resolveAssets", id, paths }`（制約「動画・音声とアセットのルートの解決」）・`{ type: "openAsset", path }`（制約「再生できない動画・音声」）・`{ type: "inspected", id, elements }`（テストのときだけ。`elements` は `selector` に該当する要素ごとの `{ tagName, className, attributes, text, naturalWidth?, top, height, width, clientWidth, clientHeight, scrollWidth, maxHeight }`。`top` は見えている範囲の先頭からの位置、`height` は高さ、`width` は幅で、単位は px。`maxHeight` は `getComputedStyle` の `max-height` の値）・`{ type: "axed", id, violations }`（テストのときだけ。`violations` は axe-core の違反ごとの `{ id, impact, targets }`）。`render` は初回と `config` か `aliases` が変わったときは `mount`（前の描画は `destroy`）、それ以外は戻り値の `update` で描く'
-    notes: '`line` は 0 始まりの元の行番号（文書をHTML文字列にする.ts の制約「元の行番号」）'
+    constraint: |-
+      - 拡張機能 → Webview: `{ type: "render", uri, markdown, previous?, config, theme, includes, aliases? }`（`uri` は描く
+        Markdown（差分のパネルは変更後の文書）の URI の文字列、`aliases` は制約「エイリアス」のエイリアスの配列で、設定に `aliases` が無いときは持たない、
+        `includes` は制約「取り込む文書」の取り込む文書の表、`previous` は差分のパネルだけが持つ変更前の Markdown、`config` はプレビューを再描画する.ts の制約「設定の取り出し方」で取り出した設定、
+        `theme` は `mdmark.preview.theme` の値）・`{ type: "scrollToLine", line }`・
+        `{ type: "configError", path, line?, settingKey? }`（`line` と `settingKey` はどちらか一方）・`{ type: "configOk" }`・
+        `{ type: "zoom", level }`（プレビューを拡大・縮小する.ts の制約「倍率の適用」）・`{ type: "theme", href }`・
+        `{ type: "assetsResolved", id, urls }`（`urls` は `paths` の各パスから Webview の URL か `null` を参照するオブジェクト）・
+        `{ type: "inspect", id, selector }`・`{ type: "axe", id }`（どちらもテストのときだけ）。
+        Webview → 拡張機能: `{ type: "ready" }`（配布物を読み込み終えた）・`{ type: "rendered" }`（`mount` か `update` を呼び終えた）・
+        `{ type: "loadFailed", reason, timedOut? }`（`reason` は `offline`・`versionMissing`・`diffUnsupported`。
+        `timedOut` は、待ちの上限を超えた場合のみ `true`）・`{ type: "extensionTimedOut", url }`（拡張のモジュールが待ちの上限を超えた）・
+        `{ type: "openLink", href }`・`{ type: "revealLine", line }`・`{ type: "reload" }`・`{ type: "openConfig" }`・
+        `{ type: "resolveAssets", id, paths }`（制約「動画・音声とアセットのルートの解決」）・`{ type: "openAsset", path }`（制約「再生できない動画・音声」）・
+        `{ type: "inspected", id, elements }`（テストのときだけ。`elements` は `selector` に該当する要素ごとの次の値。
+        `top` は見えている範囲の先頭からの位置、`height` は高さ、`width` は幅で、
+        単位は px。`maxHeight` は `getComputedStyle` の `max-height` の値）・`{ type: "axed", id, violations }`（テストのときだけ。
+        `violations` は axe-core の違反ごとの `{ id, impact, targets }`）。
+        `render` は初回と `config` か `aliases` が変わったときは `mount`（前の描画は `destroy`）、それ以外は戻り値の `update` で描く
+
+        ```text
+        { tagName, className, attributes, text, naturalWidth?, top, height, width, clientWidth, clientHeight, scrollWidth, maxHeight }
+        ```
+
+      - `line` は 0 始まりの元の行番号（文書をHTML文字列にする.ts の制約「元の行番号」）
   - item: 描けない理由の見分け方
-    constraint: Webview は `import()` が失敗したら、同じ `index.js` の URL を `fetch` の `HEAD` で確認する。404 なら `versionMissing`、それ以外（ネットワークのエラーを含む）は `offline` を拡張機能へ通知し、パネルに描けない理由を出す。`import()` と `HEAD` の待ちの上限は、それぞれ設定 `mdmark.timeouts.responseSec`（既定 60 秒）で、拡張機能が HTML に埋めて指定する。`import()` が上限を超えたら、`HEAD` を送信せずに `offline` を通知し、後から読み込みが完了しても使用しない。拡張のモジュールの `import()` にも同じ上限を適用し、超えた拡張は読み込めない拡張と同じく登録せずに続ける。上限を超えた場合は、拡張機能が上限の秒数と設定のキーを出力チャネルに記載する。バージョンを決められない場合は、拡張機能が配布物を読み込まない HTML で理由を出す
+    constraint: |-
+      - Webview は `import()` が失敗したら、同じ `index.js` の URL を `fetch` の `HEAD` で確認する
+      - 404 なら `versionMissing`、それ以外（ネットワークのエラーを含む）は `offline` を拡張機能へ通知し、パネルに描けない理由を出す
+      - `import()` と `HEAD` の待ちの上限は、それぞれ設定 `mdmark.timeouts.responseSec`（既定 60 秒）で、拡張機能が HTML に埋めて指定する
+      - `import()` が上限を超えたら、`HEAD` を送信せずに `offline` を通知し、後から読み込みが完了しても使用しない
+      - 拡張のモジュールの `import()` にも同じ上限を適用し、超えた拡張は読み込めない拡張と同じく登録せずに続ける
+      - 上限を超えた場合は、拡張機能が上限の秒数と設定のキーを出力チャネルに記載する
+      - バージョンを決められない場合は、拡張機能が配布物を読み込まない HTML で理由を出す
   - item: 配色
-    constraint: '`mdmark.preview.theme` が `light`・`dark` のときは、Webview の描く先の要素を包む要素に `mdmark-theme-light`・`mdmark-theme-dark` を付ける。`auto` のときは付けず、設定ファイルの `colorScheme` を `config` で指定し、無ければ VS Code が `body` に付ける class に任せる。`light`・`dark` のときは `config` から `colorScheme` を除く。明暗は、文書の page のマーカー → `mdmark.preview.theme`（`auto` 以外）→ 設定ファイルの `colorScheme` → VS Code のテーマの順に決定する。設定を変えると開いているパネルへ `render` をもう一度送信する'
-    notes: docs/interface/IF-472-35.ts の制約「配色の切り替え」。明暗の優先の順は確認ログの決定
+    constraint: |-
+      - `mdmark.preview.theme` が `light`・`dark` のときは、Webview の描く先の要素を包む要素に `mdmark-theme-light`・`mdmark-theme-dark` を付ける。
+        `auto` のときは付けず、設定ファイルの `colorScheme` を `config` で指定し、無ければ VS Code が `body` に付ける class に任せる。
+        `light`・`dark` のときは `config` から `colorScheme` を除く。
+        明暗は、文書の page のマーカー → `mdmark.preview.theme`（`auto` 以外）→ 設定ファイルの `colorScheme` → VS Code のテーマの順に決定する。
+        設定を変えると開いているパネルへ `render` をもう一度送信する
+      - docs/interface/IF-472-35.ts の制約「配色の切り替え」。明暗の優先の順は確認ログの決定
   - item: テストのときの差し替え
-    constraint: '`ExtensionContext.extensionMode` が `ExtensionMode.Test` のときだけ、環境変数 `MDMARK_VSCODE_DIST_BASE`（配布物の配信元）と `MDMARK_VSCODE_REGISTRY_URL`（registry の `GET /@shuhei_nishikawa/mdmark` の取得先）を読み込む。
-
+    constraint: |-
+      `ExtensionContext.extensionMode` が `ExtensionMode.Test` のときだけ、
+      環境変数 `MDMARK_VSCODE_DIST_BASE`（配布物の配信元）と `MDMARK_VSCODE_REGISTRY_URL`（registry の `GET /@shuhei_nishikawa/mdmark` の取得先）
+      を読み込む。
       CSP の配布物の origin も差し替えた配信元の origin にする。
-
       それ以外のモードでは読み込まない。
-
-      `ExtensionMode.Test` のときだけ、Webview の HTML に `inspect` を受ける処理を入れ、`activate` は開いているパネルへ `inspect` を送信して `inspected` の `elements` を返却する `inspectPreview({ selector })` を戻り値で返却する。
-
+      `ExtensionMode.Test` のときだけ、Webview の HTML に `inspect` を受ける処理を入れ、
+      `activate` は開いているパネルへ `inspect` を送信して `inspected` の `elements` を返却する `inspectPreview({ selector })` を戻り値で返却する。
       同じく `axe` を送信して `axed` の `violations` を返却する `auditPreview()` も返却する。
-
-      同じく `globalState` の `mdmark.previewZoom` の値をそのまま返却する `readPreviewZoom()`・そこへそのまま記載して拡張機能の今の倍率にもう一度読み込む `writePreviewZoom(value)` と、コンテキストキー `mdmark.previewOpen` に最後に入れた値を返却する `isPreviewOpen()` も返却する。
-
+      同じく `globalState` の `mdmark.previewZoom` の値をそのまま返却する `readPreviewZoom()`・
+      そこへそのまま記載して拡張機能の今の倍率にもう一度読み込む `writePreviewZoom(value)` と、
+      コンテキストキー `mdmark.previewOpen` に最後に入れた値を返却する `isPreviewOpen()` も返却する。
       Webview はテストのビルドが配置した axe-core を `axe` を受けたときだけ読み込む。
-
       Webview はテストのときだけ `document` の `securitypolicyviolation` を数え、`html` 要素の `data-mdmark-csp-violations` に件数を持つ。
+      結合テストは Webview の DOM の期待値・アクセシビリティの違反・CSP の違反の件数（`inspectPreview({ selector: "html" })` の属性）をこの戻り値で確認する
 
-      結合テストは Webview の DOM の期待値・アクセシビリティの違反・CSP の違反の件数（`inspectPreview({ selector: "html" })` の属性）をこの戻り値で確認する'
-    notes: docs/config/CFG-472-2
+      - docs/config/CFG-472-2
   - item: 対応する VS Code
     constraint: '`engines.vscode` の下限より古い VS Code には入らない'
     decided_by: NFR-472-1#requirements[対応する VS Code のバージョン]
   - item: 差分ビューの判定
-    constraint: コマンドを呼んだとき、`window.tabGroups.activeTabGroup.activeTab` の入力が `TabInputTextDiff` で、コマンドに指定された `uri` がそのタブの `original` か `modified` と一致し（`uri` が無ければそのタブを使用する）、`original`・`modified` の文書の `languageId` がどちらも `markdown` なら差分ビューとして扱う。該当しないときは、今のとおり 1 つの Markdown のプレビューを開く。差分ビューの変更前の側にフォーカスがあるときも、変更後の側を対象にする。複数ファイルの差分エディター（`TabInputTextDiff` でない入力）は差分ビューとして扱わない
-    notes: PoC で作業ツリー・ステージ・コミットの差分がどれも `TabInputTextDiff` で両側 `markdown` になることを確認した（計画書）。複数ファイルの差分エディターは要件のスコープ外。ボタンとショートカットは今の `editorLangId == markdown` のまま差分ビューの両側に出る
+    constraint: |-
+      - コマンドを呼んだとき、`window.tabGroups.activeTabGroup.activeTab` の入力が `TabInputTextDiff` で、
+        コマンドに指定された `uri` がそのタブの `original` か `modified` と一致し（`uri` が無ければそのタブを使用する）、
+        `original`・`modified` の文書の `languageId` がどちらも `markdown` なら差分ビューとして扱う。該当しないときは、今のとおり 1 つの Markdown のプレビューを開く。
+        差分ビューの変更前の側にフォーカスがあるときも、変更後の側を対象にする。複数ファイルの差分エディター（`TabInputTextDiff` でない入力）は差分ビューとして扱わない
+      - PoC で作業ツリー・ステージ・コミットの差分がどれも `TabInputTextDiff` で両側 `markdown` になることを確認した（計画書）。複数ファイルの差分エディターは要件のスコープ外。
+        ボタンとショートカットは今の `editorLangId == markdown` のまま差分ビューの両側に出る
   - item: 差分のパネル
-    constraint: viewType は `mdmark.preview` のままで、タブのタイトルは `差分プレビュー {変更後のファイル名}`。変更前と変更後の URI の組で持ち、同じ組のパネルが開いていれば作らずに表に出す。同じ変更後の URI の差分でないパネルとは別に持つ。`localResourceRoots`・相対パスの基準・設定ファイルの場所は、変更後の側が `file:` のときはそのファイル、`git:` のときはその URI の `path` のファイルを基準にする
-    notes: タブのタイトルは確認ログの決定（A）
+    constraint: |-
+      - viewType は `mdmark.preview` のままで、タブのタイトルは `差分プレビュー {変更後のファイル名}`。変更前と変更後の URI の組で持ち、同じ組のパネルが開いていれば作らずに表に出す。
+        同じ変更後の URI の差分でないパネルとは別に持つ。
+        `localResourceRoots`・相対パスの基準・設定ファイルの場所は、変更後の側が `file:` のときはそのファイル、`git:` のときはその URI の `path` のファイルを基準にする
+      - タブのタイトルは確認ログの決定（A）
   - item: 差分の受け渡し
-    constraint: 拡張機能は `original`・`modified` の URI を `workspace.openTextDocument` で読み込み、`render` の `markdown` に変更後、`previous` に変更前の全文を入れる。Webview は `previous` を持つ `render` を受けたら、`revisions` が `modified`・`original` の 2 つをこの順に返却し、`content` がそれぞれその時点の変更後・変更前の全文を返却する `DiffSource` を作り、`docId` を `diff`、`diffMode` を `blocks` にして `mount` に指定する。`update` で再描画するときは、取り出し元が返却する全文を先に書き換えてから `update` を呼ぶ
-    notes: 拡張機能は Git を呼ばず、`git:` の URI も VS Code の Git の機能が返却する内容を使用する（計画書）。`revisions` の `at` は描くたびの時刻で、`blocks` では出さない
+    constraint: |-
+      - 拡張機能は `original`・`modified` の URI を `workspace.openTextDocument` で読み込み、`render` の `markdown` に変更後、
+        `previous` に変更前の全文を入れる。
+        Webview は `previous` を持つ `render` を受けたら、`revisions` が `modified`・`original` の 2 つをこの順に返却し、
+        `content` がそれぞれその時点の変更後・変更前の全文を返却する `DiffSource` を作り、`docId` を `diff`、`diffMode` を `blocks` にして `mount` に指定する。
+        `update` で再描画するときは、取り出し元が返却する全文を先に書き換えてから `update` を呼ぶ
+      - 拡張機能は Git を呼ばず、`git:` の URI も VS Code の Git の機能が返却する内容を使用する（計画書）。`revisions` の `at` は描くたびの時刻で、`blocks` では出さない
   - item: 差分に対応しないバージョン
-    constraint: Webview は差分の `render` を受けたとき、読み込んだ配布物の `diffModes` が無いか `blocks` を含まなければ、`mount` を呼ばずに `loadFailed`（`diffUnsupported`）を通知し、描けない理由 `読み込んだ mdmark（{バージョン}）は差分の表示に対応していません。設定 mdmark.version を差分の表示に対応したバージョンか latest に変更してから、リロードしてください。` と「リロード」を出す
-    notes: 判定はライブラリ本体の文書を描く.ts の制約「対応する差分の出し方」。文言は確認ログの決定（A）。記載方法（`code` の位置）は画面設計
+    constraint: |-
+      - Webview は差分の `render` を受けたとき、読み込んだ配布物の `diffModes` が無いか `blocks` を含まなければ、
+        `mount` を呼ばずに `loadFailed`（`diffUnsupported`）を通知し、描けない理由次の値と「リロード」を出す
+
+        ```text
+        読み込んだ mdmark（{バージョン}）は差分の表示に対応していません。設定 mdmark.version を差分の表示に対応したバージョンか latest に変更してから、リロードしてください。
+        ```
+
+      - 判定はライブラリ本体の文書を描く.ts の制約「対応する差分の出し方」。文言は確認ログの決定（A）。記載方法（`code` の位置）は画面設計
   - item: 動画・音声とアセットのルートの解決
-    constraint: '`mount` か `update` の後に、Webview は本文の `img` の `src`、`video`・`audio` の `src` と `poster`、再生のボタンの `data-media-src` と `data-media-poster` のうち相対パスのものを集め、`resolveAssets` で拡張機能に送信する。拡張機能は、Markdown のフォルダを基準にしたファイル、無ければ設定ファイルの `assets.root` を基準にしたファイルがワークスペースの中にあれば、その `asWebviewUri` の URL（クエリとフラグメントは残す）を、どちらにも無ければ `null` を返却する。Webview は URL を受け取った要素の属性を替え、`null` の要素は替えない。`localResourceRoots` に `assets.root` のフォルダを含める'
+    constraint: |-
+      - `mount` か `update` の後に、Webview は本文の `img` の `src`、`video`・`audio` の `src` と `poster`、
+        再生のボタンの `data-media-src` と `data-media-poster` のうち相対パスのものを集め、`resolveAssets` で拡張機能に送信する
+      - 拡張機能は、Markdown のフォルダを基準にしたファイル、無ければ設定ファイルの `assets.root` を基準にしたファイルがワークスペースの中にあれば、
+        その `asWebviewUri` の URL（クエリとフラグメントは残す）を、どちらにも無ければ `null` を返却する
+      - Webview は URL を受け取った要素の属性を替え、`null` の要素は替えない
+      - `localResourceRoots` に `assets.root` のフォルダを含める
     decided_by: CFG-472-2#settings[assets.root]
   - item: 再生できない動画・音声
-    constraint: '`video`・`audio`（再生のダイアログの中の要素を含む）が `error` になったとき、要素を mdmark の通知ブロックの外観の枠に替え、プレビューで再生できないことと、`openAsset` を送信する「既定のアプリで開く」のリンクを出す。拡張機能は受け取ったパスを制約「動画・音声とアセットのルートの解決」と同じく解決し、ワークスペースの中のファイルだけを `vscode.env.openExternal` で開く'
-    notes: PoC 結果で、プレビューの Webview は AAC の音声と webm を再生できない。mp4・mov は映像だけが再生される
+    constraint: |-
+      - `video`・`audio`（再生のダイアログの中の要素を含む）が `error` になったとき、要素を mdmark の通知ブロックの外観の枠に替え、プレビューで再生できないことと、
+        `openAsset` を送信する「既定のアプリで開く」のリンクを出す。
+        拡張機能は受け取ったパスを制約「動画・音声とアセットのルートの解決」と同じく解決し、ワークスペースの中のファイルだけを `vscode.env.openExternal` で開く
+      - PoC 結果で、プレビューの Webview は AAC の音声と webm を再生できない。mp4・mov は映像だけが再生される
   - item: 取り込む文書
-    constraint: 開いている Markdown（差分のパネルは変更後の側）の include のマーカーの取り込み先を、インターフェース定義『文書をHTML文字列にする』の制約「取り込み」と同じパスの解き方で、Markdown のフォルダを基準に `workspace.fs` で読み込む（取り込んだ文書の中のマーカーもたどり、同じファイルは 1 回だけ読み込む）。開いているエディタの保存していない書き換えではなく、保存した中身を読み込む。設定ファイルのフォルダ（無ければ Markdown のフォルダ）の外のパス（書き出しと同じ範囲）と読み込めないファイルは表に入れず、そのマーカーの場所には mdmark が記載の警告を出す。読み込んだ表を `render` の `includes` に入れ、Webview は `mount` と `update` の `includes` に指定する
-    notes: プレビューでも取り込むことは確認ログの決定
+    constraint: |-
+      - 開いている Markdown（差分のパネルは変更後の側）の include のマーカーの取り込み先を、インターフェース定義『文書をHTML文字列にする』の制約「取り込み」と同じパスの解き方で、
+        Markdown のフォルダを基準に `workspace.fs` で読み込む（取り込んだ文書の中のマーカーもたどり、同じファイルは 1 回だけ読み込む）。開いているエディタの保存していない書き換えではなく、保存した中身を読み込む。
+        設定ファイルのフォルダ（無ければ Markdown のフォルダ）の外のパス（書き出しと同じ範囲）と読み込めないファイルは表に入れず、そのマーカーの場所には mdmark が記載の警告を出す。
+        読み込んだ表を `render` の `includes` に入れ、Webview は `mount` と `update` の `includes` に指定する
+      - プレビューでも取り込むことは確認ログの決定
   - item: エイリアス
-    constraint: '重ねた設定に `aliases` があるとき、インターフェース定義『エイリアスを作る』の CLI と同じ読み込み方（`src/cli/aliases.ts` の `loadAliases`）で、各行の `paths` を値を記載した設定ファイルのフォルダから参照して YAML を読み込み、作ったエイリアスを `render` の `aliases` に入れる。`loadAliases` に指定する設定ファイルは、最も近い `mdmark.config.yaml`（`mdmark.configPath` を記載したときはそのファイル）で、無いときは端末の設定ファイルにする（CLI の `requireConfig` と同じく、重ねた設定のパスの値をそのファイルのフォルダからの相対パスに戻して指定する）。Webview は `mount` の `aliases` に指定する。使用できない行・レコードは除き、ずれごとに CLI の `mdmark check` と同じ `{file}:{where}: {kind}: {message}`（`where` が空なら `{file}: {kind}: {message}`）の警告を出力チャネルに書き込む。エイリアスを作るのは設定を再読み込みしたときと、制約の YAML のファイルが変わったときだけで、Markdown の書き換えでは再作成しない'
-    notes: 書き出す HTML も同じ読み込み方でエイリアスを埋める（HTMLに書き出す.ts の制約「エイリアス」）
+    constraint: |-
+      - 重ねた設定に `aliases` があるとき、インターフェース定義『エイリアスを作る』の CLI と同じ読み込み方（`src/cli/aliases.ts` の `loadAliases`）で、
+        各行の `paths` を値を記載した設定ファイルのフォルダから参照して YAML を読み込み、作ったエイリアスを `render` の `aliases` に入れる。
+        `loadAliases` に指定する設定ファイルは、最も近い `mdmark.config.yaml`（`mdmark.configPath` を記載したときはそのファイル）で、
+        無いときは端末の設定ファイルにする（CLI の `requireConfig` と同じく、重ねた設定のパスの値をそのファイルのフォルダからの相対パスに戻して指定する）。
+        Webview は `mount` の `aliases` に指定する。
+        使用できない行・レコードは除き、ずれごとに CLI の `mdmark check` と同じ `{file}:{where}: {kind}: {message}`（`where` が空なら
+        `{file}: {kind}: {message}`）の警告を出力チャネルに書き込む。エイリアスを作るのは設定を再読み込みしたときと、制約の YAML のファイルが変わったときだけで、Markdown の書き換えでは再作成しない
+      - 書き出す HTML も同じ読み込み方でエイリアスを埋める（HTMLに書き出す.ts の制約「エイリアス」）
   - item: コマンドの表示
-    constraint: "コマンドパレットの表示は「mdmark: プレビューを横に開く」「mdmark: プレビューを開く」で、`when` は `editorLangId == markdown || activeWebviewPanelId == 'mdmark.preview'`。`openPreviewToSide` は、既定のショートカット `shift+alt+d`（macOS は `shift+option+d`）と、エディタのタイトルのボタン（アイコンは `$(open-preview)`）も持ち、どちらも `when` は `editorLangId == markdown`"
+    constraint: |-
+      - コマンドパレットの表示は「mdmark: プレビューを横に開く」「mdmark: プレビューを開く」で、
+        `when` は `editorLangId == markdown || activeWebviewPanelId == 'mdmark.preview'`
+      - `openPreviewToSide` は、既定のショートカット `shift+alt+d`（macOS は `shift+option+d`）と、エディタのタイトルのボタン（アイコンは `$(open-preview)`）も持ち、
+        どちらも `when` は `editorLangId == markdown`
   - item: 待つ間の表示
-    constraint: registry を照会する場合は、応答を待たずにパネルを開き、配布物を読み込まない HTML を入れる。パネルを開いてから（リロードの場合はリロードしてから）1 秒を過ぎても描き終えておらず、描けない理由も出ていない場合に、読み込み中の表示を出す。バージョンが決まって HTML を入れ替える際は、経過した時間を引き継ぎ、読み込み中の表示を出した後であれば直ちに出す。配布物の CSS の応答を待つ間も、描画と待ちの上限の計測を止めない。背面から戻したパネルの Webview が再作成された場合は、戻した時点から数える。応答を待つ間にパネルを閉じた場合と、次の読み込みを始めた場合は、届いた結果を使用しない
-    notes: 表示する要素と文言は画面設計『VSCodeのプレビュー』
+    constraint: |-
+      - registry を照会する場合は、応答を待たずにパネルを開き、配布物を読み込まない HTML を入れる。
+        パネルを開いてから（リロードの場合はリロードしてから）1 秒を過ぎても描き終えておらず、描けない理由も出ていない場合に、読み込み中の表示を出す。
+        バージョンが決まって HTML を入れ替える際は、経過した時間を引き継ぎ、読み込み中の表示を出した後であれば直ちに出す。配布物の CSS の応答を待つ間も、描画と待ちの上限の計測を止めない。
+        背面から戻したパネルの Webview が再作成された場合は、戻した時点から数える。応答を待つ間にパネルを閉じた場合と、次の読み込みを始めた場合は、届いた結果を使用しない
+      - 表示する要素と文言は画面設計『VSCodeのプレビュー』
 tags:
   - name: topic:プレビュー
     main: true

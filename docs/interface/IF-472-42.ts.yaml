@@ -61,7 +61,8 @@ flows:
       - '`extensions/example.js` と `tsconfig.json` があり、`extensions/example.ts`・`package.json` が無い'
       - '`extensions/example.js` の 1 行目が `// @ts-check` で、JSDoc の `@type` が `MdmarkExtension` を指す'
       - '`tsconfig.json` の `compilerOptions` が `allowJs`・`checkJs`・`noEmit` を `true` で持つ'
-      - 配置したフォルダに、ビルドした `dist/` の `index.d.ts` と、それが読み込む `.d.ts` を `mdmark/` に配置し `tsc --noEmit` を実行すると、誤り 0 件で終了コード 0。`example.js` の `draw` に `slot.textContent = value.args.length` のように型に合わない行を追加すると、そのファイルと行を出して終了コードが 0 以外
+      - 配置したフォルダに、ビルドした `dist/` の `index.d.ts` と、それが読み込む `.d.ts` を `mdmark/` に配置し `tsc --noEmit` を実行すると、誤り 0 件で終了コード 0
+      - '`example.js` の `draw` に `slot.textContent = value.args.length` のように型に合わない行を追加すると、そのファイルと行を出して終了コードが 0 以外'
       - '`mdmark.config.yaml`・`theme.css`・`index.yaml` が正常系と同じ中身'
     test: test_normal_when_javascript
   - name: 正常系（既にあるファイルがある）
@@ -153,19 +154,19 @@ request:
     default: '`.`（今のフォルダ）'
     location: argument
     description: 雛形を配置するフォルダ
-    notes: 無ければ作る
+    constraints: 無ければ作る
   - name: --js
     type: boolean
     required: false
     default: false（TypeScript の拡張の雛形を配置する）
     location: argument
     description: 拡張の雛形を JavaScript で配置する
-    notes: '`package.json` を配置せず、`tsconfig.json` は JavaScript を点検するものを配置する'
+    constraints: '`package.json` を配置せず、`tsconfig.json` は JavaScript を点検するものを配置する'
 response:
   - name: 標準出力
     type: string
-    description: '配置したファイルの行（`配置した: {パス}`）と、既にあって配置しなかったファイルの行（`配置しなかった（既にある）: {パス}`）を、雛形の並びで 1 行ずつ出す'
-    notes: パスは配置先のフォルダからの相対パス
+    description: '配置したファイルと、既にあり配置しなかったファイルの行を、雛形の順に出す'
+    constraints: '配置したファイルの行（`配置した: {パス}`）と、既にあって配置しなかったファイルの行（`配置しなかった（既にある）: {パス}`）を、雛形の並びで 1 行ずつ出す。パスは配置先のフォルダからの相対パス'
   - name: 終了コード
     type: 0 | 1
     description: 配置できたら（配置しなかったファイルがあっても）0、書き込めなかったら 1
@@ -182,12 +183,19 @@ exceptions:
   - name: なし（正常終了）
     condition: 無い雛形を全て記載した（既にあるファイルは配置せずに一覧に出す）。終了コード 0
   - name: 記載できない（終了コード 1）
-    condition: 配置先のフォルダを作れない、またはファイルを書き込めない
-    notes: 標準エラーに書き込めなかったパスと修正方法の 1 文を出す。記載できたファイルは残す
+    condition: 配置先のフォルダを作れない、またはファイルを書き込めない。標準エラーに書き込めなかったパスと修正方法の 1 文を出す。記載できたファイルは残す
 constraints:
   - item: 配置する雛形
-    constraint: '`mdmark.config.yaml`（`version`・`index`・`theme`・`build` を記載した設定）・`theme.css`（CSS 変数を上書きする例）・`index.yaml`（文書と用語が 0 件の索引）・`extensions/example.ts`（`registerExtension` に指定する拡張を既定の export にする例）・`tsconfig.json`・`package.json`（拡張の型の検査と JavaScript への変換のコマンド）。`--js` のときは、`extensions/example.js`（先頭に `// @ts-check` を配置し、JSDoc の `@type` で `../mdmark/index.js` の `MdmarkExtension` を付けた同じ例）と、JavaScript を変換せずに点検する `tsconfig.json`（`allowJs`・`checkJs`・`noEmit`・`strict` で `extensions` を含める）を配置し、`package.json` を配置しない'
-    notes: 並びはこの順。中身の原本は `templates/`（`--js` の `tsconfig.json` は `templates/js/tsconfig.json`）。型は、使用するバージョンの `dist/` の `index.d.ts` と、それが読み込む `.d.ts` を `mdmark/` に配置して読み込む（TypeScript の雛形と同じ）
+    constraint: |-
+      - `mdmark.config.yaml`（`version`・`index`・`theme`・`build` を記載した設定）・`theme.css`（CSS 変数を上書きする例）・
+        `index.yaml`（文書と用語が 0 件の索引）・`extensions/example.ts`（`registerExtension` に指定する拡張を既定の export にする例）・`tsconfig.json`・
+        `package.json`（拡張の型の検査と JavaScript への変換のコマンド）。
+        `--js` のときは、`extensions/example.js`（先頭に `// @ts-check` を配置し、
+        JSDoc の `@type` で `../mdmark/index.js` の `MdmarkExtension` を付けた同じ例）と、
+        JavaScript を変換せずに点検する `tsconfig.json`（`allowJs`・`checkJs`・`noEmit`・`strict` で `extensions` を含める）を配置し、
+        `package.json` を配置しない
+      - 並びはこの順。中身の原本は `templates/`（`--js` の `tsconfig.json` は `templates/js/tsconfig.json`）。
+        型は、使用するバージョンの `dist/` の `index.d.ts` と、それが読み込む `.d.ts` を `mdmark/` に配置して読み込む（TypeScript の雛形と同じ）
   - item: 上書き
     constraint: 既にあるファイルは中身を読み込まず、配置せずに一覧に出す。上書きの指定は持たない
   - item: 配置した設定と索引の構造
@@ -196,7 +204,10 @@ constraints:
     constraint: Node 24 以降
     decided_by: NFR-472-1#requirements[CLI が動く Node のバージョン]
   - item: 設定のバージョン
-    constraint: 配置する `mdmark.config.yaml` の `version` は、ビルドが呼んだ CLI に埋めたバージョン。`templates/mdmark.config.yaml` の `version` の値を配置するときに置き換える。埋めたバージョンが `+develop.` を含む develop のビルドのときは `develop` にする
+    constraint: |-
+      - 配置する `mdmark.config.yaml` の `version` は、ビルドが呼んだ CLI に埋めたバージョン
+      - `templates/mdmark.config.yaml` の `version` の値を配置するときに置き換える
+      - 埋めたバージョンが `+develop.` を含む develop のビルドのときは `develop` にする
     decided_by: CFG-472-3#settings[version]
 test_file: tests/integration/lib/init.test.ts
 tags:

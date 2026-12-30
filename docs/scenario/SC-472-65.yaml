@@ -5,9 +5,9 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: mdmark を読み込むページ
-        description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、索引と描く文書の `id` を指定して文書を描く HTML
+        description: 固定のバージョンの配布物を読み込み、索引と文書の `id` を指定して描く HTML
       - name: 用語を持つ索引
-        description: 用語 `ワークスペース`（別名 `WS`、意味 `話し合いの記録を配置するフォルダ`）と用語 `マーカー`（意味 `HTML コメントで記載する指定`）を持ち、描く文書を `docs` に持つ索引
+        description: 別名 `WS` を持つ用語 `ワークスペース` と、用語 `マーカー`、描く文書を持つ索引
       - name: 用語が出る Markdown
         description: 1 つ目のセクションの段落に `ワークスペース` が 2 回と `WS` が出て、2 つ目のセクションの段落に `WS` と `印刷` が出る文書
         notes: '`印刷` は用語 `マーカー` を含むが、単語の区切りは `印刷` の 1 単語'
@@ -161,7 +161,7 @@ scenarios:
       - name: 用語を持つ索引
         description: 正常シナリオと同じ
       - name: 用語が HTML の中に出る Markdown
-        description: '`<!-- html -->` の範囲の `html` のコードブロックの段落に `ワークスペース` が出て、その後ろの Markdown の段落にも `ワークスペース` が出る文書。HTML の中には `ワークスペース` を文字に持つリンクも 1 つ配置する'
+        description: '`html` の範囲の段落とリンク、その後ろの段落に、用語 `ワークスペース` を持つ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -193,8 +193,8 @@ scenarios:
       - name: やめた言い方を持つ索引
         description: 用語 `ワークスペース`（意味 `話し合いの記録を配置するフォルダ`、`avoid` に `作業場`）を持ち、描く文書を `docs` に持つ索引
       - name: やめた言い方が出る Markdown
-        description: 1 つ目のセクションの段落に `作業場` が 2 回と `ワークスペース` が 1 回出て、2 つ目のセクションの段落に `作業場` が出る文書。見出しと行内のコードにも `作業場` を記載する
-        notes: セクションごとに最初の 1 回だけにマーカーが付くことを、1 つ目のセクションに 2 回書いて決定的に発生させる
+        description: 使用しない言い方 `作業場` を、2 つのセクションの段落・見出し・コードに持つ文書
+        notes: 1 つ目のセクションに 2 回記載し、最初の 1 回のみにマーカーが付くことを確認する
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -289,10 +289,10 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 表記の揺れを持つ索引
-        description: 用語 `ワークスペース`（別名 `WS`、意味 `話し合いの記録を配置するフォルダ`、`avoid` に `workplace`）を持ち、描く文書を `docs` に持つ索引
+        description: 別名 `WS` と、使用しない言い方 `workplace` を持つ用語 `ワークスペース` の索引
       - name: 表記の違う単語が出る Markdown
-        description: 1 つ目のセクションの段落に全角の `ＷＳ` が出て、2 つ目のセクションの段落に小文字の `ws` と、大文字と小文字の混ざった `WorkPlace` が出る文書
-        notes: 索引の別名・やめた言い方と、全角と半角・大文字と小文字だけが違う単語を本文に配置して決定的に発生させる
+        description: 全角と半角・大文字と小文字のみが異なる単語を、2 つのセクションに持つ文書
+        notes: '`ＷＳ`・`ws`・`WorkPlace`'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -320,10 +320,10 @@ scenarios:
   - name: 正常シナリオ（エイリアスを指定する）
     setup:
       - name: mdmark を読み込むページ
-        description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、索引を指定せずに、読み込んだエイリアスを指定して文書を描く HTML
+        description: 固定のバージョンの配布物を読み込み、索引を省き、エイリアスを指定して描く HTML
       - name: 種類の違うエイリアス
-        description: '`term` の `レビュー`（説明 `変更を別の人が確認すること`）、`doc` の `設計書`（説明 `仕様を記載した文書`）、`url` の `課題の一覧`（説明 `Issue を並べたページ`、URL `https://github.com/shuhei1101/mdmark/issues`）、`skill` の `記録の取り込み`（スキル名 `mindstella:session`）、`tool` の `点検のツール`（ツール名 `check`）、`path` の `設定ファイル`（パス `mdmark.config.yaml`）、`env` の `開発サーバー`（URL `http://127.0.0.1:8767/`、ポート `8767`）'
-        notes: '`term` の `レビュー` は別名 `査読` も持つ'
+        description: '用語・文書・URL・スキル・ツール・パス・環境の、7 種類のエイリアス'
+        notes: '用語 `レビュー` は別名 `査読` も持つ'
       - name: エイリアスが出る Markdown
         description: 1 つ目のセクションに 7 つのエイリアスの名前、別の見出しの下の 2 つ目のセクションに `レビュー` の別名 `査読` が出る文書
         notes: '-'
@@ -360,7 +360,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオ（エイリアスを指定する）と同じ
       - name: コマンドのエイリアス
-        description: '`command` の `単体テスト`（説明 `ライブラリ本体の単体テストを実行する`、コマンド `npm run test:unit`、実行場所 `リポジトリの直下`）'
+        description: '`command` の `単体テスト`。説明・`npm run test:unit`・実行場所を持つ'
       - name: コマンドが出る Markdown
         description: 段落に `単体テスト` が出る文書
       - name: Mock
@@ -422,8 +422,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオ（エイリアスを指定する）と同じ
       - name: 使用できないエイリアスを含むエイリアス
-        description: 正しい `term` の `レビュー`、コマンドを持たない `command` の `ビルド`、9 つの種類に無い `alias_type`（`memo`）の `メモ`、URL が `javascript:alert(1)` の `url` の `危ないリンク`
-        notes: 種類の必須のキーが空・知らない種類・http と https でない URL を 1 つずつ配置して決定的に発生させる
+        description: 正しい用語 1 つと、使用できない 3 つのエイリアス
+        notes: コマンドの無い `command`・知らない種類・`javascript:` の URL
       - name: エイリアスが出る Markdown
         description: 段落に `レビュー`・`ビルド`・`メモ`・`危ないリンク` が出る文書
       - name: Mock
@@ -454,8 +454,8 @@ scenarios:
   - name: 正常シナリオ（タッチ）
     setup:
       - name: mdmark を読み込むページ
-        description: 正常シナリオ（コマンドをコピーする）と同じページを、タッチの端末（`hasTouch`）として開いたページ
-        notes: Chromium のタッチの再現では `:hover` が残らないため、外のタップで閉じる期待値は今の実装でも pass しうる。iOS の `:hover` が残る状態は単体テストで、`pointerleave`・`blur` を発火させずに外の `pointerdown` だけで閉じることを確認する
+        description: 正常シナリオ（コマンドをコピーする）のページを、タッチの端末（`hasTouch`）として開いたもの
+        notes: Chromium では `:hover` が残らないため、iOS で残る状態での閉じ方は単体テストで確認する
       - name: コマンドのエイリアス
         description: 正常シナリオ（コマンドをコピーする）と同じ
       - name: コマンドが出る Markdown
@@ -496,11 +496,11 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 索引・描く文書の `id`・読み込んだエイリアスを指定して文書を描く。ほかは正常シナリオと同じ
       - name: Markdown の説明を持つ索引とエイリアス
-        description: 用語 `ワークスペース`（`avoid` に `作業場`）の意味・別名 `手引き` を持つ文書の説明・`term` のエイリアス `レビュー` の説明に同じ Markdown を記載し、用語 `マーカー` に記号を持たない意味を記載したもの
-        notes: Markdown は `**重要**な \`docs/\` と[例](https://example.com/)\n\n- マーカー\n- 2 件目\n\n<script>window.injected = 1</script>\n\n<img src="x" onerror="window.injected = 1">\n\n[実行](javascript:window.injected=1)`
+        description: 用語・文書・エイリアスの説明に同じ Markdown を持ち、記号の無い意味の用語も持つ索引
+        notes: 強調・リンク・リストと、実行されると分かる `script`・`onerror`・`javascript:` を含む
       - name: 説明を持つ単語が出る Markdown
-        description: '`ワークスペース`・`作業場`・`手引き`・`レビュー` が、段落・箇条書きの項目・表のセルに 1 回ずつ、場所ごとに別のセクションで出て、最後のセクションの段落に `マーカー` が出る文書'
-        notes: 表は並べ替えとコピーの機能を持つ
+        description: '説明を持つ 4 つの単語を、段落・箇条書き・表のセルに、別のセクションで持つ文書'
+        notes: 表は並べ替えとコピーの機能を持つ。最後のセクションに `マーカー` を記載する
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -529,7 +529,8 @@ scenarios:
       - 単語にフォーカスして Tab を押すと、ツールチップが出たまま、説明の中のリンクへフォーカスが移る。Esc を押すとツールチップが消える
       - 表の並べ替えの順とコピーした文字に、ツールチップの中の文字が含まれない
       - 記号を持たない `マーカー` の意味のツールチップの文字が、索引に記載した文字と同じ
-      - 4 つの単語のどのツールチップの中にも、`script` の要素・`onerror` の属性・`javascript:` で始まる `href` が無く、`window.injected` が無い。`<script>` と `<img` は文字のまま出る
+      - 4 つの単語のどのツールチップの中にも、`script` の要素・`onerror` の属性・`javascript:` で始まる `href` が無く、`window.injected` が無い
+      - '`<script>` と `<img` は文字のまま出る'
     test: test_normal_when_markdown_description
 lead: 利用側が索引に記載した用語の単語・別名か、読み込んで指定したエイリアスの単語が本文に出ると、mdmark が破線の下線を付け、読者がポインターを乗せるかフォーカスすると意味のツールチップが出る。
 primary_actor: 読者
@@ -543,7 +544,10 @@ preconditions:
   - ページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込んでいる
   - 用語のツールチップの機能（`glossary`）がオン（既定）
 success_guarantee: |-
-  本文に出た用語の単語・別名に破線の下線が付き、ポインターを乗せたときとフォーカスしたときに、その用語の意味のツールチップが出る。意味と説明は Markdown の表示で出る。ツールチップは単語の上に出て、上に収まらないときだけ単語の下に出る。本文に出た用語のやめた言い方にはマーカーが付き、同じ操作で代わりの用語とその意味のツールチップが出る。タッチの端末では、単語のタップでツールチップが出て、ツールチップと単語の外のタップか、同じ単語のもう一度のタップで消える。ツールチップの中のリンクとボタンのタップでは消えない。用語の単語・別名・やめた言い方は、全角と半角・英字の大文字と小文字・前後の空白の違いを区別せずに照合する。
+  本文に出た用語の単語・別名に破線の下線が付き、ポインターを乗せたときとフォーカスしたときに、その用語の意味のツールチップが出る。意味と説明は Markdown の表示で出る。
+  ツールチップは単語の上に出て、上に収まらないときだけ単語の下に出る。本文に出た用語のやめた言い方にはマーカーが付き、同じ操作で代わりの用語とその意味のツールチップが出る。
+  タッチの端末では、単語のタップでツールチップが出て、ツールチップと単語の外のタップか、同じ単語のもう一度のタップで消える。ツールチップの中のリンクとボタンのタップでは消えない。
+  用語の単語・別名・やめた言い方は、全角と半角・英字の大文字と小文字・前後の空白の違いを区別せずに照合する。
   利用側が読み込んだエイリアスを指定すると、エイリアスの名前・別名にも同じ下線が付き、ツールチップにエイリアスの種類ごとの内容（コマンドとコピーのボタン・リンク・置き換え先など）が出る。
 minimal_guarantee: 索引を指定しないときも、索引の一部が Schema に合わないときも、本文は描かれる。
 refs:

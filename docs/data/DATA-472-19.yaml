@@ -13,15 +13,19 @@ fields:
   - key: heading
     title: 取り込む見出しの名前か ID
     type: string
-    description: 取り込む見出し。見出しの末尾の `{#名前}` で付けた名前か、見出しの文字から作る ID を記載する。両方に一致する見出しがあるときは、名前が一致する見出しを取り込む。`lines` と同時に記載できない
+    description: 取り込む見出し。見出しの末尾の `{#名前}` で付けた名前か、見出しの文字から作る ID を記載する
     example: 実行
   - key: lines
     title: 取り込む行
     type: object
-    description: 取り込む行。共通のオブジェクトの行の範囲。Markdown 以外のファイルにだけ記載できる。Markdown のファイルに記載したとき・`heading` と両方を記載したときは、取り込まずに記載の警告を出す
+    description: 取り込む行。共通のオブジェクトの行の範囲。Markdown 以外のファイルにだけ記載できる
     example: '{"from": 3, "to": 10}'
 refs:
   - to: ER-477-13
     item: tables[include]
     type: references
     when: この設計書を変えるときに、ER 図『取り込みのマーカーの設定』のテーブル「include」と、同じ意味のキーの名前・型が一致するかを確認する。
+notes:
+  項目の詳細: |-
+    - `heading`: 両方に一致する見出しがあるときは、名前が一致する見出しを取り込む。`lines` と同時に記載できない
+    - `lines`: Markdown のファイルに記載したとき・`heading` と両方を記載したときは、取り込まずに記載の警告を出す

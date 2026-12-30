@@ -5,9 +5,10 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: バージョンを合わせたリポジトリ
-        description: '`vscode/package.json` の `version` が `0.2.0` で、最上位の `icon` に拡張機能のアイコンの PNG を記載した commit。Marketplace の `ShuheiNishikawa.mdmark-vscode` の最新は `0.1.4`'
+        description: '`vscode/package.json` の `version` が `0.2.0` で、`icon` に PNG を記載した commit'
+        notes: Marketplace の最新は `0.1.4`
       - name: Marketplace の trusted publishing のポリシー
-        description: publisher `ShuheiNishikawa` に、リポジトリ `shuhei1101/mdmark`・ワークフロー `vscode-release.yml` のポリシーが登録されている
+        description: publisher `ShuheiNishikawa` に、`vscode-release.yml` の trusted publishing を登録した状態
       - name: Mock
         description: なし（GitHub Actions で実際に実行する）
     flow: |-
@@ -35,7 +36,9 @@ scenarios:
     expected:
       - '`vscode-v0.2.0` の GitHub Release に `mdmark-0.2.0.vsix` が添えられる'
       - ワークフローの完了の後、Marketplace の一覧に `0.2.0` が出るまで条件で待つと、`ShuheiNishikawa.mdmark-vscode` の最新のバージョンが `0.2.0` になる
-      - Marketplace のギャラリー API で引いた `ShuheiNishikawa.mdmark-vscode` の `0.2.0` の `files` に、`assetType` が `Microsoft.VisualStudio.Services.Icons.Default` の資産がある
+      - |-
+        Marketplace のギャラリー API で引いた `ShuheiNishikawa.mdmark-vscode` の `0.2.0` の `files` に、
+        `assetType` が `Microsoft.VisualStudio.Services.Icons.Default` の資産がある
       - ワークフローはリポジトリのシークレットを参照しない
       - '`v{バージョン}` の構造の mdmark のタグを push しても、このワークフローは起きない'
     test: test_normal
@@ -97,7 +100,7 @@ scenarios:
       - '`vscode-v0.1.2` の Release に添えた `mdmark-0.1.2.vsix` は残る'
       - Marketplace の `0.1.2` は書き換わらない
     test: test_error_when_version_already_published
-lead: 開発者が `vscode-v{バージョン}` のタグを打つと、GitHub Actions が拡張機能の .vsix を作り、そのタグの GitHub Release に添えて、Visual Studio Marketplace へ公開する。
+lead: '`vscode-v{バージョン}` のタグで、.vsix を作って GitHub Release に添え、Visual Studio Marketplace へ公開する'
 primary_actor: mdmark の開発者
 stakeholders:
   - name: mdmark の開発者
@@ -107,9 +110,15 @@ stakeholders:
 trigger: 開発者がスプリントの区切りに、develop の commit に `vscode-v{バージョン}` のタグを打って push する
 preconditions:
   - '`vscode/package.json` の `version` を、Marketplace に公開済みのバージョンより上の配るバージョンにした commit が develop に入っている'
-  - Marketplace の publisher `ShuheiNishikawa` に、リポジトリ `shuhei1101/mdmark`・ワークフロー `vscode-release.yml` の trusted publishing のポリシーが登録されている
-success_guarantee: タグの GitHub Release に `mdmark-{バージョン}.vsix` が添えられ、同じ .vsix が Marketplace の `ShuheiNishikawa.mdmark-vscode` に公開される。公開したバージョンは、.vsix に入れたアイコンを Marketplace のアイコンの資産として持つ。
-minimal_guarantee: タグと `vscode/package.json` のバージョンが合わないときは .vsix を作らず、Release に何も添えず、Marketplace へ公開しない。Marketplace に同じバージョンが公開済みのときは .vsix をアップロードせずにワークフローを失敗させ、公開済みのバージョンを書き換えない。
+  - |-
+    Marketplace の publisher `ShuheiNishikawa` に、
+    リポジトリ `shuhei1101/mdmark`・ワークフロー `vscode-release.yml` の trusted publishing のポリシーが登録されている
+success_guarantee: |-
+  - タグの GitHub Release に `mdmark-{バージョン}.vsix` が添えられ、同じ .vsix が Marketplace の `ShuheiNishikawa.mdmark-vscode` に公開される
+  - 公開したバージョンは、.vsix に入れたアイコンを Marketplace のアイコンの資産として持つ
+minimal_guarantee: |-
+  - タグと `vscode/package.json` のバージョンが合わないときは .vsix を作らず、Release に何も添えず、Marketplace へ公開しない
+  - Marketplace に同じバージョンが公開済みのときは .vsix をアップロードせずにワークフローを失敗させ、公開済みのバージョンを書き換えない
 test_file: tests/e2e/単一ユースケース/拡張機能の配布物を作る.spec.ts
 tags:
   - name: topic:配布物

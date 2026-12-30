@@ -35,8 +35,8 @@ scenarios:
       - name: 作業のフォルダ
         description: 正常シナリオと同じ
       - name: 記載の警告を持つ文字列
-        description: '廃止した `<!-- flow -->` の範囲、知らないマーカー `<!-- tabz -->`、`<!-- code: {"highlight": [9]} -->` の直後の 3 行のコードブロックを持つ Markdown の文字列'
-        notes: 同じ文字列を `render` で描いたときに、記載の警告が 3 つ出る
+        description: '廃止した `flow` の範囲・知らないマーカー・範囲外の強調を持つ Markdown の文字列'
+        notes: '`render` で描くと、記載の警告が 3 つ出る'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -64,7 +64,8 @@ scenarios:
       - name: 作業のフォルダ
         description: 正常シナリオと同じ
       - name: Markdown をキーに持つ YAML のファイル
-        description: '`items[0].body` に、ブロックスカラー（`|`）の 3 行目へ知らないマーカー `<!-- tabz -->` を記載した Markdown、`items[1].body` に正しい Markdown を持つ `records.yaml`'
+        description: 'ブロックスカラーの値に知らないマーカーを持つ項目と、正しい項目の `records.yaml`'
+        notes: マーカーは、値の 3 行目
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -151,8 +152,8 @@ scenarios:
       - name: 作業のフォルダ
         description: 正常シナリオと同じ
       - name: 知らないキー・機能・指定を持つ文字列
-        description: '`<!-- table: {"kind": "data", "features": {"unknown": {}}, "widht": {"説明": {}}} -->` で囲んだ表と、`<!-- tabs: {"grop": "os"} -->` で `### macOS`・`### Windows` を囲んだ範囲を持つ Markdown の文字列'
-        notes: 同じ文字列を `render` で描いたときに、記載の警告は出ない
+        description: '知らない機能・綴りを誤ったキーを、表とタブのマーカーに持つ Markdown の文字列'
+        notes: '`render` で描いたときは、記載の警告が出ない'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -181,8 +182,8 @@ scenarios:
       - name: 作業のフォルダ
         description: 正常シナリオと同じ
       - name: 今の書き方のマーカーを持つ文字列
-        description: '`<!-- table: data +total total=数量:sum -->` で囲んだ表と、`<!-- details: 補足 open -->` 〜 `<!-- /details -->` の範囲を持つ Markdown の文字列'
-        notes: 同じ文字列を `render` で描くと、表と範囲は引数を適用せずに描かれ、マーカーの場所に記載の警告が出る
+        description: '以前の書き方の引数を持つ、表と details の Markdown の文字列'
+        notes: '`render` で描くと、引数を適用せず、記載の警告が出る'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -211,7 +212,7 @@ scenarios:
       - name: 作業のフォルダ
         description: 正常シナリオと同じ
       - name: 読み取れない引数を持つ文字列
-        description: '末尾のカンマを持つ `<!-- code: {"title": "app.ts",} -->` の直後のコードブロックと、値に `--\u003e` を記載した `<!-- details: {"title": "a --\u003e b"} -->` 〜 `<!-- /details -->` の範囲を持つ Markdown の文字列'
+        description: '余分なカンマの引数と、`-->` をエスケープした引数を持つ Markdown の文字列'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -239,8 +240,8 @@ scenarios:
       - name: 作業のフォルダ
         description: 正常シナリオと同じ
       - name: 値に --> を持つ文字列
-        description: '段落の後に、値に `-->` をそのまま記載した `<!-- details: {"title": "a --> b"} -->` と段落と `<!-- /details -->` を持つ Markdown の文字列'
-        notes: 'HTML コメントは最初の `-->` で閉じるため、マーカーの引数は `{"title": "a ` までになり、残りの ` b"} -->` はコメントの外の文字になる。同じ文字列を `render` で描くと、details のマーカーの場所に JSON として読み取れない引数の記載の警告が出て、範囲は既定の見出し `詳細` の閉じた折り畳みで描かれ、` b"} -->` は本文の文字として出る'
+        description: 'details の引数の値に、`-->` をそのまま記載した Markdown の文字列'
+        notes: 'コメントは最初の `-->` で閉じ、引数は読み取れない。残りの文字は本文として出る'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -268,7 +269,7 @@ scenarios:
       - name: 作業のフォルダ
         description: 正常シナリオと同じ
       - name: map の書き方を誤った文字列
-        description: map の範囲の中に、GitHub の Mermaid でも読み取れない行を 1 行持つ mermaid のブロックと、知らないトップレベルのキーを 1 つ持つ補足を持つ Markdown の文字列
+        description: 読み取れない Mermaid の行と、知らないキーの補足を持つ map の範囲の文字列
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -296,7 +297,7 @@ scenarios:
       - name: 作業のフォルダ
         description: 正常シナリオと同じ
       - name: 注記の参照と定義が合わない文字列
-        description: 本文で定義の無い注記の ID `missing` を参照し、どこからも参照しない ID `unused` の注記を定義し、参照する ID `cond` の注記を 2 回定義し、map の補足のノード 1 つから定義の無い ID `gone` を参照する Markdown の文字列
+        description: 未定義・未使用・重複の注記と、map の補足からの未定義の参照を持つ Markdown の文字列
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -325,7 +326,8 @@ scenarios:
       - name: 作業のフォルダ
         description: 正常シナリオと同じ
       - name: 罫線を言語 tree でないコードブロックに記載した文字列
-        description: 『ステップ・ファイルツリー・バッジで本文を組む』の正常シナリオ（罫線のフォルダ構成の言語が tree でない）の言語 `text` のコードブロックだけを持つ Markdown の文字列と、その罫線に上の行より 2 段以上深い行を 1 行加えた文字列
+        description: 正常シナリオの罫線の `text` のコードブロックの文字列と、2 段以上深い行を加えた文字列
+        notes: 『ステップ・ファイルツリー・バッジで本文を組む』の、罫線の言語が tree でない正常シナリオ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -352,7 +354,7 @@ scenarios:
       - name: 作業のフォルダ
         description: 正常シナリオと同じフォルダの `mdmark.config.yaml` に、map の `id:` のリンク先を警告にする設定を記載したもの
       - name: 'id: のリンク先を持つ Markdown'
-        description: '`click A "id:SC-1"` の行を持つ flowchart の map の範囲 1 つの文字列と、同じ文字列を `items[0].body` のキーに持つ `records.yaml`'
+        description: '`id:` のリンクを持つ flowchart の範囲の文字列と、それを値に持つ `records.yaml`'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -378,8 +380,7 @@ scenarios:
       - '`records.yaml` が変わっていない'
     test: test_normal_when_map_id_link_warned
 lead: |-
-  文書の作成者が `mdmark check` に Markdown の文字列、またはファイルと YAML のキーを指定し、描いたときの記載の警告と同じ内容をずれの一覧で受け取る。
-  YAML のキーの中に Markdown を書き込むツール（dev-docs・MindStella）も、書き込みのたびに同じ点検を呼ぶ。
+  `mdmark check` に Markdown の文字列か、ファイルと YAML のキーを指定し、描いたときの記載の警告と同じ内容を受け取る
 primary_actor: 文書の作成者（AI と、書き込みのたびに点検を呼ぶツールを含む）
 stakeholders:
   - name: 文書の作成者
