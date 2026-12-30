@@ -2,96 +2,27 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-472-11.yaml
     impact: changed
-    detail: フローチャートは既定で Mermaid の描画になり、設定で図の種類ごとの既定を変更できることと、Mermaid を読み込めない場合・機能をオフにした場合の表示を変更する。ほかの種類は今の描画のまま
+    detail: Mermaid の記法で指定したノードの形状が、map の図で再現されることを追加する
     depends_on: []
-  - kind: single
-    scenario: docs/scenario/SC-1165-1.yaml
-    impact: new
-    detail: 読者が、図の右上の「…」から図ごとに Mermaid と mdmark の描画を切り替え、元にも戻す。再描画の後の扱いを含む
-    depends_on:
-      - docs/scenario/SC-472-11.yaml
   - kind: single
     scenario: docs/scenario/SC-472-8.yaml
     impact: changed
-    detail: 往復の線を持つ構成図で、記載した順と線の向きに沿ってノードが並び、線の迂回と交差が減り、往復の線が 1 本で示されることを追加する。補足の有無による既定の描画も定める
-    depends_on:
-      - docs/scenario/SC-472-11.yaml
+    detail: 往復の線を持つ構成図で、記載した順と線の向きに沿ってノードが並び、線の迂回と交差が減り、往復の線が 1 本で示されることを追加する
+    depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-56.yaml
-    impact: changed
-    detail: フローチャートを持つ文書の書き出しが、通信なしで既定の描画と切り替えに対応することを追加する
-    depends_on:
-      - docs/scenario/SC-472-11.yaml
-      - docs/scenario/SC-1165-1.yaml
-  - kind: single
-    scenario: docs/scenario/SC-472-76.yaml
-    impact: changed
-    detail: まとめた HTML のフローチャートが、通信なしで既定の描画と切り替えに対応することを追加する
-    depends_on:
-      - docs/scenario/SC-472-11.yaml
-      - docs/scenario/SC-1165-1.yaml
-  - kind: single
-    scenario: docs/scenario/SC-472-6.yaml
-    impact: changed
-    detail: VS Code から書き出した HTML で、フローチャートの既定の描画と切り替えが動作し、手元の Mermaid は使用する文書にのみ埋め込まれることを追加する
-    depends_on:
-      - docs/scenario/SC-472-11.yaml
-      - docs/scenario/SC-1165-1.yaml
+    impact: run_only
+    detail: 書き出した HTML の構成図の表示を確認する
+    depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-58.yaml
-    impact: changed
-    detail: 切り替えた図を、表示中の描画で印刷することを追加する
-    depends_on:
-      - docs/scenario/SC-1165-1.yaml
-  - kind: single
-    scenario: docs/scenario/SC-472-78.yaml
-    impact: changed
-    detail: 図の種類ごとの既定の描画に、知らない種類か値を記載した設定をずれとして通知することを追加する
-    depends_on:
-      - docs/scenario/SC-472-11.yaml
-  - kind: single
-    scenario: docs/scenario/SC-472-62.yaml
-    impact: following
-    detail: 機能のオフの文書での、フローチャートの描画と切り替えの記載を合わせる
-    depends_on:
-      - docs/scenario/SC-472-11.yaml
-  - kind: single
-    scenario: docs/scenario/SC-472-42.yaml
-    impact: following
-    detail: 範囲の外のフローチャートが Mermaid の図になるため、拡大・移動の対象の記載を合わせる
-    depends_on:
-      - docs/scenario/SC-472-11.yaml
-  - kind: single
-    scenario: docs/scenario/SC-472-9.yaml
-    impact: following
-    detail: フローチャートの図を Mermaid で描き終えた後に印刷することと、図を描けない場合の記載を合わせる
-    depends_on:
-      - docs/scenario/SC-472-11.yaml
+    impact: run_only
+    detail: 構成図の印刷の表示を確認する
+    depends_on: []
   - kind: composite
     scenario: docs/scenario/SC-472-88.yaml
-    impact: following
-    detail: プレビューと書き出した HTML の構成図の期待値を、既定の描画に合わせる
-    depends_on:
-      - docs/scenario/SC-472-11.yaml
-  - kind: single
-    scenario: docs/scenario/SC-472-10.yaml
-    impact: following
-    detail: 拡張機能のバージョンを上げ、設定のキーの指定を追加するため、拡張機能を入れてプレビューを開けることを確認する。見本の構成図を、補足を持つ図に限定する
-    depends_on: []
-  - kind: single
-    scenario: docs/scenario/SC-472-77.yaml
     impact: run_only
-    detail: 編集のたびに再描画しても、図が表示され続けることを確認する
-    depends_on: []
-  - kind: single
-    scenario: docs/scenario/SC-472-28.yaml
-    impact: following
-    detail: 埋めた配布物から読み込む場合の、図の表示と、Mermaid を指定していない場合の表示を確認する。map の部品を読み込めない場合の図を、補足を持つ図に限定する
-    depends_on: []
-  - kind: single
-    scenario: docs/scenario/SC-472-59.yaml
-    impact: following
-    detail: 図を描く順番が変わるため、文書を描いた結果と再描画・片付けが変わらないことを確認する。状態を保つ構成図を、補足を持つ図に限定する
+    detail: プレビューと書き出した HTML の構成図の表示を確認する
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-55.yaml
@@ -100,13 +31,13 @@ use_cases:
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-39.yaml
-    impact: following
-    detail: 配置と線の経路を変えるため、グループの中へ入る操作と開閉を確認する。事前条件に、補足の無い図の既定の描画を追加する
+    impact: run_only
+    detail: 配置と線の経路を変えるため、グループの中へ入る操作と開閉を確認する
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-40.yaml
-    impact: following
-    detail: 往復の線の示し方を変えるため、図の要素のツールチップを確認する。事前条件に、補足の無い図の既定の描画を追加する
+    impact: run_only
+    detail: 往復の線の示し方を変えるため、図の要素のツールチップを確認する
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-41.yaml
@@ -125,8 +56,8 @@ use_cases:
     depends_on: []
   - kind: composite
     scenario: docs/scenario/SC-472-87.yaml
-    impact: following
-    detail: 補足を持つ構成図を、開閉・巡回・再生で読み取る流れを確認する。Mermaid のライブラリで描かないという期待値の括弧書きを、補足を持つ範囲の構成図とシーケンス図に限定する
+    impact: run_only
+    detail: 構成図を、開閉・巡回・再生で読み取る流れを確認する
     depends_on: []
   - kind: composite
     scenario: docs/scenario/SC-472-89.yaml
@@ -149,96 +80,39 @@ use_cases:
     detail: アプリの画面の構成図の表示と差分を確認する
     depends_on: []
   - kind: single
-    scenario: docs/scenario/SC-472-13.yaml
-    impact: changed
-    detail: まとめた HTML の文書間のリンクが、Mermaid の図と、描画を切り替えた図のノードでも動作することを追加する。図の開閉を確認する構成図を、補足を持つ図に限定する
-    depends_on:
-      - docs/scenario/SC-472-11.yaml
-      - docs/scenario/SC-1165-1.yaml
-  - kind: single
-    scenario: docs/scenario/SC-472-31.yaml
-    impact: following
-    detail: プレビューのノードのリンクを、map の図と Mermaid の図の両方で確認する
-    depends_on:
-      - docs/scenario/SC-472-11.yaml
-  - kind: single
     scenario: docs/scenario/SC-472-44.yaml
-    impact: following
-    detail: 固有の CSS の適用を確認する map の図を、補足を持つ構成図に限定する
-    depends_on:
-      - docs/scenario/SC-472-11.yaml
+    impact: run_only
+    detail: ノードの形状の CSS を変えるため、固有の CSS が適用されることを確認する
+    depends_on: []
 docs:
   - page: docs/guide/図を描く/mermaidの図を描く.md
     new: false
-    change: フローチャートの既定の描画・図ごとの切り替え・図の種類ごとの既定の変更方法と、map で描く種類の記載を修正する
+    change: ノードの形状を再現することを追加する
     status: todo
   - page: docs/guide/図を描く/Mermaidと補足で図を描く.md
     new: false
-    change: map の範囲のフローチャートの既定の描画と、往復の線の表示を追加する
-    status: todo
-  - page: docs/guide/図を描く/図を描く.md
-    new: false
-    change: 読者ができることに、描画の切り替えを追加する
-    status: todo
-  - page: docs/guide/カスタマイズ/機能をオン・オフする.md
-    new: false
-    change: 機能 `mermaid`・`map` をオフにした場合の、フローチャートの描画の記載を修正する
+    change: 往復の線の表示と、指定できるノードの形状の一覧を追加する
     status: todo
   - page: docs/guide/コアコンセプト/図を自動配置して辿る仕組み.md
     new: false
-    change: Mermaid のライブラリを読み込まないという記載と、ノードの並びの決め方を修正する
-    status: todo
-  - page: docs/guide/コアコンセプト/1枚にまとめる仕組み.md
-    new: false
-    change: Mermaid を埋める文書の条件と、大きさの記載を修正する
-    status: todo
-  - page: docs/guide/書き出す/文書を書き出す.mark.md
-    new: false
-    change: フローチャートを持つ文書の書き出しに Mermaid を埋めることを追加する
-    status: todo
-  - page: docs/guide/VSCodeで確認する/HTMLとPDFにする.md
-    new: false
-    change: 書き出した HTML と印刷でのフローチャートの描画を追加する
-    status: todo
-  - page: docs/guide/設定.mark.md
-    new: false
-    change: 図の種類ごとの既定の描画のキーを、設計書から再度生成する
+    change: ノードの並びの決め方と、往復の線のまとめ方を修正する
     status: todo
   - page: docs/guide/書き方/記法.mark.md
     new: false
-    change: mermaid のコードブロックと map の描画の条件を修正する
+    change: ノードの形状の記載を修正する
     status: todo
   - page: docs/guide/API.mark.md
     new: false
-    change: '`mount` の設定のキーと、描画の振り分け・切り替えの制約を、設計書から再度生成する'
-    status: todo
-  - page: docs/guide/CLI.mark.md
-    new: false
-    change: 埋める Mermaid の条件と、点検する設定のキーを、設計書から再度生成する
-    status: todo
-  - page: docs/guide/VSCode拡張機能.mark.md
-    new: false
-    change: 拡張機能が指定する設定のキーを、設計書から再度生成する
-    status: todo
-  - page: docs/guide/用語集.yaml
-    new: false
-    change: 「map」「mermaid の図」の説明を、フローチャートの既定の描画と切り替えに合わせて修正する
-    status: todo
-  - page: docs/guide/用語集.mark.md
-    new: false
-    change: '`用語集.yaml` の変更に合わせる'
+    change: map の配置・往復の線・ノードの形状の制約を、設計書から再度生成する
     status: todo
   - page: docs/mock/components/index.md
     new: false
     change: 追加するモックの行を記載する
     status: todo
 scope_out:
-  - item: フローチャート以外の種類で、既定を Mermaid にする
-    reason: 利用者が検討事項 D-3 で、対象をフローチャートのみに決めたため。設定の値の変更で切り替えられる
+  - item: フローチャートを Mermaid のライブラリで描く方式・図ごとの切り替え・種類ごとの既定の設定（#1162）
+    reason: 利用者が、モックを確認した後に取りやめと決めたため（DP-3702）。代わりに、map の図でノードの形状を再現する
     plan: none
-  - item: mdmark の描画（map のフローチャート）の廃止
-    reason: 切り替え先として残すことを、利用者が決めたため
-    plan: none
-  - item: VS Code 拡張機能で書き出した HTML に mdmark の配布物を埋め、通信なしで開けるようにする
-    reason: 要望に無く、拡張機能の書き出しは jsDelivr から配布物を読み込む仕様のため
+  - item: 分岐のノードを菱形で描く
+    reason: '四角に分岐のアイコンを付ける今の表示を、利用者が PR #915 で決めたため（DP-2592）'
     plan: none

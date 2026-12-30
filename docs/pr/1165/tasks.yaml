@@ -19,9 +19,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-30T10:54:35.083045+00:00'
   - process: 複合ユースケース設計
-    status: done
+    status: skipped
     updated_by: planner
-    updated_at: '2026-12-30T10:56:36.745171+00:00'
+    updated_at: '2026-12-30T13:55:25.285178+00:00'
+    reason: '#1162 の取りやめで、複合 UC の変更が無くなった。往復の線とノードの形状は、既存の複合 UC の期待値を変えない'
   - process: デザインスタイル選定
     status: skipped
     reason: デザイン方針（docs/design-policy.md）があり、外観の方向を変えない（判定フローチャート『モック要否』の q4 YES）
