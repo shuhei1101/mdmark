@@ -1,0 +1,14 @@
+ルール索引の切り替え:
+  説明: "knowledge の `rules.yaml` で、`design-schemas/v16.0.2` を指定するエントリの除外の条件（`exclude` か `exclude_args` の `source`）に mdmark を追加し、変更後の文書を案内する rule-inject 用のエントリの対象にも mdmark を追加して、knowledge の develop へ直コミットする。mdmark の TypeScript の実装ファイルに、変更後の規約『V字モデル』が案内される状態にする。スキーマの `ref` と案内される規約を一致させるため、作業 PR のマージの直後に実施する。変更する本物の対象は、origin の knowledge の develop の `rules.yaml` と、端末の rule-inject が参照する `/home/shuhei2441/repo/knowledge/.claude/worktrees/develop`。索引はほかのリポジトリの移行でも更新されるため、完全一致ではなく、操作ごとに案内される文書で判定し、ほかのプロジェクトの条件の追加を許容する。Git の履歴から戻せるため、バックアップは取得しない。切り戻しは、mdmark の条件のみを取り除く"
+  タグ: [ルール索引, スキーマ]
+  実行者: planner
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返却する
+  確認方法: "端末が参照する `rules.yaml` で、mdmark の設計書と TypeScript の実装ファイルの操作には `ref` の指定が無い文書のみが案内され、未移行の監視対象の操作には `design-schemas/v16.0.2` の文書が案内される。端末の `rules.yaml` が origin の develop と一致する"
+  状態: skipped

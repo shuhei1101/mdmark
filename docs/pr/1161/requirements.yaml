@@ -1,0 +1,96 @@
+docs:
+  - page: docs/module
+    new: false
+    change: ファイル単位の設計書を削除し、分類の設計書と目次を v17.0.0 のスキーマに合わせる
+    status: todo
+  - page: docs/interface
+    new: false
+    change: 廃止された notes・字数の超過・長文を修正する
+    status: todo
+  - page: docs/scenario
+    new: false
+    change: 廃止された notes・字数の超過・長文を修正する
+    status: todo
+  - page: docs/component
+    new: false
+    change: 廃止された notes・字数の超過・長文を修正する
+    status: todo
+  - page: docs/screen
+    new: false
+    change: 廃止された notes・字数の超過・長文を修正する
+    status: todo
+  - page: docs/config
+    new: false
+    change: default と廃止された notes を削除し、settings[].file を files[].file と一致させ、字数の超過・長文と削除した設計書への参照を修正する
+    status: todo
+  - page: docs/data
+    new: false
+    change: 字数の超過・長文と、先頭のスキーマの URL を修正する
+    status: todo
+  - page: docs/er
+    new: false
+    change: 廃止された notes・字数の超過・長文と、削除した設計書への参照を修正する
+    status: todo
+  - page: docs/library
+    new: false
+    change: 廃止された notes・字数の超過・長文と、削除した設計書への参照を修正する
+    status: todo
+  - page: docs/external-api
+    new: false
+    change: 長文を修正する
+    status: todo
+  - page: docs/architecture/ARCH-472-1.yaml
+    new: false
+    change: 廃止された notes・字数の超過・長文を修正する
+    status: todo
+  - page: docs/nonfunctional/NFR-472-1.yaml
+    new: false
+    change: 長文を修正する
+    status: todo
+  - page: docs/layout/LAY-472-1.yaml
+    new: false
+    change: 字数の超過と、モジュール構成のフォルダの記載を修正する
+    status: todo
+  - page: docs/dev-command/CMD-472-1.yaml
+    new: false
+    change: 長文と、削除した設計書への参照を修正する
+    status: todo
+  - page: docs/test-procedure/TP-472-1.yaml
+    new: false
+    change: 廃止された notes・長文を修正する
+    status: todo
+  - page: docs/agent-flow
+    new: false
+    change: 字数の超過・長文を修正する
+    status: todo
+  - page: docs/mcp-server/MCP-775-1.yaml
+    new: false
+    change: v17.0.0 のスキーマで検証し、違反があれば修正する
+    status: todo
+  - page: docs/guide/用語集.yaml
+    new: false
+    change: 先頭のスキーマの URL を変更する
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: 取得元を変更した生成処理で再生成し、記載が失われていないことを確認する
+    status: todo
+  - page: docs/guide/CLI.mark.md
+    new: false
+    change: 取得元を変更した生成処理で再生成し、記載が失われていないことを確認する
+    status: todo
+  - page: docs/guide/MCP.mark.md
+    new: false
+    change: 取得元を変更した生成処理で再生成し、記載が失われていないことを確認する
+    status: todo
+  - page: docs/guide/VSCode拡張機能.mark.md
+    new: false
+    change: 取得元を変更した生成処理で再生成し、記載が失われていないことを確認する
+    status: todo
+scope_out:
+  - item: knowledge の rules.yaml の design-schemas/v16.0.2 のエントリへの projects.exclude の追加
+    reason: 変更前のプラグインで動くセッションの確認が必要で、knowledge#815 で扱う
+    plan: none
+  - item: docs/pr の過去の記録にある、削除した設計書への参照の修正
+    reason: 過去の作業の記録で、当時の内容を維持するため対応しない
+    plan: none
