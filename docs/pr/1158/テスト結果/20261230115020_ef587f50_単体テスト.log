@@ -1,0 +1,628 @@
+# 実装前（ef587f50）の単体テストの全件実行（Red）
+# GitHub Actions が利用制限中（2027-01-01 まで）でジョブが開始されないため、ランナーではなく手元で実行した
+# 失敗 28 件のうち 25 件は実装が無いことによる。残り 3 件（test_build_extension・test_build_extension_when_tests・test_extension_bundle_keeps_dynamic_import）は vscode/ の依存（esbuild-wasm）が未インストールだったことによる。npm --prefix vscode ci の後に再実行し、11 件が全 pass した（末尾の出力）
+# 期待値を変更したテストのうち、実装前から pass したもの
+#   test_check_table_state_when_invalid: 負の数・NaN・Infinity・文字列を誤りにする判定は src/table/mdmark-table.logic.ts の widthsStateIssue に既にある（66639511）
+#   test_restore_table_state_when_narrow_hidden: 許容差 1px は、src/table/table.interact.ts の restoreWidth（1 回目の setWidth）で既に満たす
+$ npm run test:unit
+
+> test:unit
+> vitest run --project 'unit*'
+
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-table-restore-column-width
+
+ ❯ |unit| tests/unit/src/table/mdmark-table.logic.test.ts (51 tests | 2 failed) 565ms
+   × test_check_table_state_when_zero_width 26ms
+   × test_to_internal_state_when_zero_width 1ms
+ ❯ |unit| tests/unit/src/table/table.part.test.ts (76 tests | 1 failed) 2884ms
+   × test_render_table_when_resized 65ms
+ ❯ |unit| tests/unit/vscode/src/export/dist.test.ts (9 tests | 1 failed) 4398ms
+   × test_extension_bundle_keeps_dynamic_import 2201ms
+ ❯ |unit| tests/unit/vscode/scripts/build.test.ts (2 tests | 2 failed) 2197ms
+   × test_build_extension 1236ms
+   × test_build_extension_when_tests 960ms
+ ❯ |unit| tests/unit/vscode/src/extensions-bundle.test.ts (2 tests | 2 skipped) 54ms
+ ❯ |unit-browser (chromium)| tests/unit/src/table/table-resize.interact.browser.test.ts (19 tests | 6 failed) 7284ms
+   × test_attach_column_resize_when_border_box 1491ms
+   × test_attach_column_resize_when_restored 1092ms
+   × test_attach_column_resize_when_pending 296ms
+   × test_attach_column_resize_when_width_reset 1142ms
+   × test_write_column_width (content-box) 1766ms
+   × test_write_column_width (border-box) 856ms
+ ❯ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts (45 tests | 10 failed) 23940ms
+   × test_attach_auto_column_widths_when_resized_container 768ms
+   × test_attach_auto_column_widths_when_capped_resized 1877ms
+   × test_attach_auto_column_widths_when_reset_after_resize 2069ms
+   × test_attach_auto_column_widths_when_remeasured 1716ms
+   × test_attach_auto_column_widths_when_width_restored 1057ms
+   × test_attach_auto_column_widths_when_resized_narrower 638ms
+   × test_attach_auto_column_widths_when_menu_space_resized 1311ms
+   × test_attach_auto_column_widths_when_resized_border_box (指定なし) 2223ms
+   × test_attach_auto_column_widths_when_resized_border_box (border-box) 641ms
+   × test_attach_auto_column_widths_when_menu_column_narrow 790ms
+ ❯ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts (180 tests | 6 failed) 48338ms
+   × test_capture_table_state_when_resized_column_hidden 2619ms
+   × test_attach_tables_when_hidden_widths_states 693ms
+   × test_restore_table_state_steps_when_width_restored 1360ms
+   × test_restore_table_state_steps_when_width_restored_in_narrow 955ms
+   × test_restore_table_state_steps_when_width_restored_hidden 605ms
+   × test_restore_table_state_steps_when_width_restored_invisible 984ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/vscode/src/extensions-bundle.test.ts [ tests/unit/vscode/src/extensions-bundle.test.ts ]
+Error: Cannot find module 'esbuild-wasm/esbuild.wasm'
+Require stack:
+- /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-table-restore-column-width/vscode/package.json
+ ❯ tests/unit/vscode/src/extensions-bundle.test.ts:25:13
+     23|   );
+     24|   await copyFile(
+     25|     require.resolve("esbuild-wasm/esbuild.wasm"),
+       |             ^
+     26|     join(extensionPath, "dist", "esbuild.wasm"),
+     27|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/29]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 28 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/src/table/mdmark-table.logic.test.ts > test_check_table_state_when_zero_width
+AssertionError: expected { path: 'state.widths.title', …(1) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "path": "state.widths.title",
+  "reason": " に正の数（em）を指定してください。",
+}
+
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:483:17
+    481|   const issue = checkTableState({ widths: { title: 0, owner: 10 } });
+    482|   // 検証
+    483|   expect(issue).toBeUndefined();
+       |                 ^
+    484| });
+    485|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/29]⎯
+
+ FAIL  |unit| tests/unit/src/table/mdmark-table.logic.test.ts > test_to_internal_state_when_zero_width
+AssertionError: expected [ { key: 'title', width: +0 }, …(1) ] to deeply equal [ { key: 'owner', width: 160 } ]
+
+- Expected
++ Received
+
+  [
+    {
++     "key": "title",
++     "width": 0,
++   },
++   {
+      "key": "owner",
+      "width": 160,
+    },
+  ]
+
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:535:24
+    533|   });
+    534|   // 検証
+    535|   expect(state.widths).toEqual([{ key: "owner", width: 160 }]);
+       |                        ^
+    536| });
+    537|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/29]⎯
+
+ FAIL  |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_resized
+AssertionError: expected '<th class="is-resized" style="width:2…' to contain 'box-sizing:border-box'
+
+Expected: "box-sizing:border-box"
+Received: "<th class="is-resized" style="width:200px;min-width:200px;--mdmark-column-min-width:200px">"
+
+ ❯ tests/unit/src/table/table.part.test.ts:1521:21
+    1519|     throw new Error("見出しのセルが無い");
+    1520|   }
+    1521|   expect(firstHead).toContain("box-sizing:border-box");
+       |                     ^
+    1522|   expect(firstHead).toContain("width:200px");
+    1523|   expect(firstHead).toContain("min-width:200px");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/29]⎯
+
+ FAIL  |unit| tests/unit/vscode/scripts/build.test.ts > test_build_extension
+ FAIL  |unit| tests/unit/vscode/scripts/build.test.ts > test_build_extension_when_tests
+ FAIL  |unit| tests/unit/vscode/src/export/dist.test.ts > test_extension_bundle_keeps_dynamic_import
+Error: Build failed with 1 error:
+src/extensions-bundle.ts:3:25: ERROR: Could not resolve "esbuild-wasm/lib/browser.js"
+ ❯ failureErrorWithLog node_modules/esbuild/lib/main.js:1752:15
+ ❯ node_modules/esbuild/lib/main.js:1211:25
+ ❯ runOnEndCallbacks node_modules/esbuild/lib/main.js:1592:45
+ ❯ buildResponseToResult node_modules/esbuild/lib/main.js:1209:7
+ ❯ node_modules/esbuild/lib/main.js:1236:16
+ ❯ responseCallbacks.<computed> node_modules/esbuild/lib/main.js:886:9
+ ❯ handleIncomingPacket node_modules/esbuild/lib/main.js:941:12
+ ❯ Socket.readFromStdout node_modules/esbuild/lib/main.js:864:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/29]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-resize.interact.browser.test.ts > test_attach_column_resize_when_border_box
+AssertionError: expected 18 to be less than or equal to 1
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-resize.interact.browser.test.ts/test_attach_column_resize_when_border_box.png
+
+ ❯ tests/unit/src/table/table-resize.interact.browser.test.ts:687:54
+    685|   // 検証
+    686|   [first + 80, ...others].forEach((...[width, column]) => {
+    687|     expect(Math.abs((dragged[column] ?? 0) - width)).toBeLessThanOrEqu…
+       |                                                      ^
+    688|   });
+    689|   [first + 96, ...others].forEach((...[width, column]) => {
+ ❯ tests/unit/src/table/table-resize.interact.browser.test.ts:686:27
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/29]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-resize.interact.browser.test.ts > test_attach_column_resize_when_restored
+TypeError: attached.restoreWidth is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-resize.interact.browser.test.ts/test_attach_column_resize_when_restored.png
+
+ ❯ restoreWidth tests/unit/src/table/table-resize.interact.browser.test.ts:66:29
+     64|         },
+     65|         restoreWidth: (params: { column: number; width: number }) => {
+     66|           runSteps(attached.restoreWidth(params));
+       |                             ^
+     67|         },
+     68|         drawPending: () => {
+ ❯ tests/unit/src/table/table-resize.interact.browser.test.ts:713:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/29]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-resize.interact.browser.test.ts > test_attach_column_resize_when_pending
+TypeError: attached.restoreWidth is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-resize.interact.browser.test.ts/test_attach_column_resize_when_pending.png
+
+ ❯ restoreWidth tests/unit/src/table/table-resize.interact.browser.test.ts:66:29
+     64|         },
+     65|         restoreWidth: (params: { column: number; width: number }) => {
+     66|           runSteps(attached.restoreWidth(params));
+       |                             ^
+     67|         },
+     68|         drawPending: () => {
+ ❯ tests/unit/src/table/table-resize.interact.browser.test.ts:755:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/29]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-resize.interact.browser.test.ts > test_attach_column_resize_when_width_reset
+TypeError: attached.restoreWidth is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-resize.interact.browser.test.ts/test_attach_column_resize_when_width_reset.png
+
+ ❯ restoreWidth tests/unit/src/table/table-resize.interact.browser.test.ts:66:29
+     64|         },
+     65|         restoreWidth: (params: { column: number; width: number }) => {
+     66|           runSteps(attached.restoreWidth(params));
+       |                             ^
+     67|         },
+     68|         drawPending: () => {
+ ❯ tests/unit/src/table/table-resize.interact.browser.test.ts:790:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/29]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-resize.interact.browser.test.ts > test_write_column_width (content-box)
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-resize.interact.browser.test.ts > test_write_column_width (border-box)
+TypeError: writeColumnWidth is not a function
+
+Failure screenshots:
+  - .vitest/attachments/failure-screenshots/table-resize.interact.browser.test.ts/test_write_column_width--content-box-.png
+  - .vitest/attachments/failure-screenshots/table-resize.interact.browser.test.ts/test_write_column_width--border-box-.png
+
+ ❯ tests/unit/src/table/table-resize.interact.browser.test.ts:813:5
+    811|     const cell = defined(root.querySelector("th"));
+    812|     // 実行
+    813|     writeColumnWidth({ cell, width: 200 });
+       |     ^
+    814|     const written = cell.offsetWidth;
+    815|     defined(root.querySelector("table")).style.width = "auto";
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/29]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_resized_container
+TypeError: writeColumnWidth is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_resized_container.png
+
+ ❯ resizeHead tests/unit/src/table/table-width.interact.browser.test.ts:1434:3
+    1432| }): void => {
+    1433|   head.classList.add("is-resized");
+    1434|   writeColumnWidth({ cell: head, width });
+       |   ^
+    1435| };
+    1436|
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:588:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/29]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_capped_resized
+TypeError: writeColumnWidth is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_capped_resized.png
+
+ ❯ resizeHead tests/unit/src/table/table-width.interact.browser.test.ts:1434:3
+    1432| }): void => {
+    1433|   head.classList.add("is-resized");
+    1434|   writeColumnWidth({ cell: head, width });
+       |   ^
+    1435| };
+    1436|
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:1504:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/29]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_reset_after_resize
+TypeError: writeColumnWidth is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_reset_after_resize.png
+
+ ❯ resizeHead tests/unit/src/table/table-width.interact.browser.test.ts:1434:3
+    1432| }): void => {
+    1433|   head.classList.add("is-resized");
+    1434|   writeColumnWidth({ cell: head, width });
+       |   ^
+    1435| };
+    1436|
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:1564:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/29]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_remeasured
+TypeError: writeColumnWidth is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_remeasured.png
+
+ ❯ resizeHead tests/unit/src/table/table-width.interact.browser.test.ts:1434:3
+    1432| }): void => {
+    1433|   head.classList.add("is-resized");
+    1434|   writeColumnWidth({ cell: head, width });
+       |   ^
+    1435| };
+    1436|
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:1608:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/29]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_width_restored
+TypeError: writeColumnWidth is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_width_restored.png
+
+ ❯ resizeHead tests/unit/src/table/table-width.interact.browser.test.ts:1434:3
+    1432| }): void => {
+    1433|   head.classList.add("is-resized");
+    1434|   writeColumnWidth({ cell: head, width });
+       |   ^
+    1435| };
+    1436|
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:1716:5
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/29]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_resized_narrower
+TypeError: writeColumnWidth is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_resized_narrower.png
+
+ ❯ resizeHead tests/unit/src/table/table-width.interact.browser.test.ts:1434:3
+    1432| }): void => {
+    1433|   head.classList.add("is-resized");
+    1434|   writeColumnWidth({ cell: head, width });
+       |   ^
+    1435| };
+    1436|
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:1748:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/29]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_menu_space_resized
+TypeError: writeColumnWidth is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_menu_space_resized.png
+
+ ❯ resizeHead tests/unit/src/table/table-width.interact.browser.test.ts:1434:3
+    1432| }): void => {
+    1433|   head.classList.add("is-resized");
+    1434|   writeColumnWidth({ cell: head, width });
+       |   ^
+    1435| };
+    1436|
+ ❯ resizeTo tests/unit/src/table/table-width.interact.browser.test.ts:2123:5
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:2129:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/29]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_resized_border_box (指定なし)
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_resized_border_box (border-box)
+TypeError: writeColumnWidth is not a function
+
+Failure screenshots:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_resized_border_box-------.png
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_resized_border_box--border-box-.png
+
+ ❯ resizeHead tests/unit/src/table/table-width.interact.browser.test.ts:1434:3
+    1432| }): void => {
+    1433|   head.classList.add("is-resized");
+    1434|   writeColumnWidth({ cell: head, width });
+       |   ^
+    1435| };
+    1436|
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:2170:5
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/29]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_menu_column_narrow
+TypeError: writeColumnWidth is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_menu_column_narrow.png
+
+ ❯ resizeHead tests/unit/src/table/table-width.interact.browser.test.ts:1434:3
+    1432| }): void => {
+    1433|   head.classList.add("is-resized");
+    1434|   writeColumnWidth({ cell: head, width });
+       |   ^
+    1435| };
+    1436|
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:2230:5
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/29]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_capture_table_state_when_resized_column_hidden
+AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_capture_table_state_when_resized_column_hidden.png
+
+- Expected
++ Received
+
+  [
+    [
+      {
+        "key": "owner",
+-       "width": 135,
++       "width": 0,
+      },
+    ],
+    [
+      {
+        "key": "owner",
+-       "width": 135,
++       "width": 0,
+      },
+    ],
+  ]
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:3655:17
+    3653|     ["owner"],
+    3654|   ]);
+    3655|   expect(after).toEqual(before);
+       |                 ^
+    3656| });
+    3657|
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/29]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_hidden_widths_states
+AssertionError: expected [ [ { column: 1, width: +0 } ] ] to deeply equal [ [ { column: 1, width: 177 } ] ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_attach_tables_when_hidden_widths_states.png
+
+- Expected
++ Received
+
+  [
+    [
+      {
+        "column": 1,
+-       "width": 177,
++       "width": 0,
+      },
+    ],
+  ]
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:5630:20
+    5628|   const second = draw();
+    5629|   // 検証
+    5630|   expect(recorded).toEqual([[{ column: 1, width: widened }]]);
+       |                    ^
+    5631|   expect(
+    5632|     Math.abs(defined(allHeadWidths(second.root)[1]) - widened),
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/29]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_restore_table_state_steps_when_width_restored
+AssertionError: expected [ { key: 'title', width: 146 } ] to deeply equal [ { key: 'title', width: 10 } ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_restore_table_state_steps_when_width_restored.png
+
+- Expected
++ Received
+
+  [
+    {
+      "key": "title",
+-     "width": 10,
++     "width": 146,
+    },
+  ]
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:6828:22
+    6826|   expect(over.restored).toBeLessThan(over.wanted);
+    6827|   for (const { recorded, wanted } of [wider, narrow, over]) {
+    6828|     expect(recorded).toEqual([{ key: "title", width: wanted }]);
+       |                      ^
+    6829|   }
+    6830|   expect(onStateChange).not.toHaveBeenCalled();
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/29]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_restore_table_state_steps_when_width_restored_in_narrow
+AssertionError: expected 32 to be less than or equal to 1
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_restore_table_state_steps_when_width_restored_in_narrow.png
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:6887:40
+    6885|   // 検証
+    6886|   expect(widened).toBeGreaterThan(drawn);
+    6887|   expect(Math.abs(restored - widened)).toBeLessThanOrEqual(1);
+       |                                        ^
+    6888|   expect(Math.abs(second.head.offsetWidth - widened)).toBeLessThanOrEq…
+    6889| });
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/29]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_restore_table_state_steps_when_width_restored_hidden
+AssertionError: expected [ { key: 'owner', width: +0 } ] to deeply equal [ { key: 'owner', width: 200 } ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_restore_table_state_steps_when_width_restored_hidden.png
+
+- Expected
++ Received
+
+  [
+    {
+      "key": "owner",
+-     "width": 200,
++     "width": 0,
+    },
+  ]
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:6919:27
+    6917|   // 検証
+    6918|   expect(recorded.hidden).toEqual(["owner"]);
+    6919|   expect(recorded.widths).toEqual([{ key: "owner", width: 200 }]);
+       |                           ^
+    6920|   expect(Math.abs(defined(allHeadWidths(root)[2]) - 200)).toBeLessThan…
+    6921|     1,
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/29]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_restore_table_state_steps_when_width_restored_invisible
+AssertionError: expected [ { key: 'title', width: +0 } ] to deeply equal [ { key: 'title', width: 240 } ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_restore_table_state_steps_when_width_restored_invisible.png
+
+- Expected
++ Received
+
+  [
+    {
+      "key": "title",
+-     "width": 240,
++     "width": 0,
+    },
+  ]
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:6952:20
+    6950|   await nextFrames();
+    6951|   // 検証
+    6952|   expect(recorded).toEqual([{ key: "title", width: 240 }]);
+       |                    ^
+    6953|   expect(Math.abs(defined(allHeadWidths(root)[0]) - 240)).toBeLessThan…
+    6954|     1,
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/29]⎯
+
+
+ Test Files  8 failed | 403 passed (411)
+      Tests  28 failed | 4436 passed | 2 skipped (4466)
+   Start at  11:40:59
+   Duration  258.44s (worker 86%, tests 10%, import 2%, transform 1%)
+
+終了コード: 1
+
+$ npx vitest run --project unit {VS Code 拡張機能の対象のテスト}
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-table-restore-column-width
+
+
+ Test Files  2 passed (2)
+      Tests  11 passed (11)
+   Start at  11:45:35
+   Duration  11.02s (tests 99%)
+
+
+# 追加した test_attach_auto_column_widths_when_revealed（5389e1f7、src は実装前）の Red
+$ npx vitest run --project unit-browser tests/unit/src/table/table-width.interact.browser.test.ts -t when_revealed
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-table-restore-column-width
+
+ ❯ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts (46 tests | 1 failed | 45 skipped) 424ms
+   × test_attach_auto_column_widths_when_revealed 423ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_revealed
+AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_revealed.png
+
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:2269:21
+    2267|   // 検証
+    2268|   expect(concealed).toBe(0);
+    2269|   expect(onDecided).toHaveBeenCalledTimes(1);
+       |                     ^
+    2270|   expect(onApply).not.toHaveBeenCalled();
+    2271|   expect(widths()).toEqual(before);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=0b853de6:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 45 skipped (46)
+   Start at  11:57:49
+   Duration  4.29s (import 48%, tests 21%, worker 19%, setup 11%)
+
+終了コード: 1
