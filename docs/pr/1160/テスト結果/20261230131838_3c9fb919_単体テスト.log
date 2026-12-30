@@ -1,0 +1,24 @@
+# 実装後（3c9fb919）の単体テストの全件実行（全 pass）
+# GitHub Actions が利用制限中（2027-01-01 まで）でジョブが開始されないため、ランナーではなく手元で実行した
+# npm run test:unit（--project 'unit*'）を、プロジェクトで 2 つに分けて同時に実行した。対象は全件実行と同じ
+$ npx vitest run --project unit
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-table-collapsed-table-layout-count
+
+
+ Test Files  289 passed (289)
+      Tests  2722 passed (2722)
+   Start at  13:14:08
+   Duration  69.03s (tests 73%, import 12%, transform 10%, setup 3%, worker 1%)
+
+
+$ npx vitest run --project unit-browser --project unit-browser-scrollbar
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-table-collapsed-table-layout-count
+
+
+ Test Files  122 passed (122)
+      Tests  1755 passed (1755)
+   Start at  13:14:08
+   Duration  89.18s (worker 94%, tests 4%, import 2%)
+
