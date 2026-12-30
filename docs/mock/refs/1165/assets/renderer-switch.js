@@ -1,7 +1,7 @@
 // #1165 のモック: 配布物の mount でフローチャートを Mermaid か mdmark で描き、右上のパネルに描画の切り替えの項目を案ごとに追加する
 import { mount } from "../../../../../dist/index.js";
-import { bodySource } from "./samples.js";
-import { addSection, mapOf, sceneOf } from "./scene.js";
+import { bodySource, smallSource } from "./samples.js";
+import { addSection, drawArrows, mapOf, sceneOf } from "./scene.js";
 
 const scene = sceneOf({
   plan: ["a", "b", "c"],
@@ -17,6 +17,9 @@ const RENDERERS = [
 ];
 const FAILED = "Mermaid の描画に切り替えられませんでした。通信を確認して、もう一度お試しください。";
 const SWITCH_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>';
+const CLOSE_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+/** 切り替えられない場面で、もう一度選んでから通知を再表示するまでの時間（ms） */
+const RETRY_MS = 1000;
 
 let count = 0;
 
@@ -50,7 +53,11 @@ const show = ({ title, sources, first, width, open }) => {
   let current = first;
   let opened = open;
   let menuShown = open && scene.plan === "b" && scene.state === "normal";
+  let failed = scene.state === "failed";
+  let retrying = false;
+  let outside;
   let handle;
+  drawArrows(host);
   count += 1;
   const id = `mock-renderer-menu-${count}`;
 
@@ -61,7 +68,7 @@ const show = ({ title, sources, first, width, open }) => {
     if (!tools || tools.querySelector('[data-group="renderer"]')) return;
     const more = tools.querySelector('[data-tool="more"]');
     if (opened && !tools.hasAttribute("data-open")) more.click();
-    const busy = scene.state === "loading";
+    const busy = scene.state === "loading" || retrying;
     const group = document.createElement("div");
     group.className = "mdmark-diagram-tools-group";
     group.dataset.group = "renderer";
@@ -87,7 +94,18 @@ const show = ({ title, sources, first, width, open }) => {
         button.setAttribute("aria-expanded", String(value));
       };
       set(menuShown);
-      button.addEventListener("click", () => set(menu.hidden));
+      button.addEventListener("click", () => {
+        set(menu.hidden);
+        // メニューはパネルの後ろにあるため、開いたら選択中の項目へフォーカスを移す
+        if (menuShown) menu.querySelector('[aria-pressed="true"]').focus();
+      });
+      // メニューの外を押した場合と、メニューの外へフォーカスが移った場合に閉じる
+      outside?.abort();
+      outside = new AbortController();
+      const inside = (target) => target instanceof Node && (menu.contains(target) || button.contains(target));
+      document.addEventListener("pointerdown", (event) => !inside(event.target) && set(false), { signal: outside.signal });
+      for (const part of [menu, button])
+        part.addEventListener("focusout", (event) => event.relatedTarget && !inside(event.relatedTarget) && set(false));
       box.addEventListener("keydown", (event) => {
         if (event.key !== "Escape" || menu.hidden) return;
         event.stopPropagation();
@@ -95,22 +113,39 @@ const show = ({ title, sources, first, width, open }) => {
         button.focus();
       });
     }
-    if (scene.state === "failed" && current === "mdmark") {
-      const alert = document.createElement("p");
+    if (failed) {
+      const alert = document.createElement("div");
       alert.className = "mock-alert";
-      alert.setAttribute("role", "status");
-      alert.textContent = FAILED;
+      alert.innerHTML = `<p role="status">${FAILED}</p><button class="mdmark-diagram-tool" type="button" aria-label="通知を閉じる" title="通知を閉じる">${CLOSE_ICON}</button>`;
+      alert.querySelector("button").addEventListener("click", () => {
+        failed = false;
+        alert.remove();
+        group.querySelector("button").focus();
+      });
       box.append(alert);
     }
     // パネルの行数が変わっても、メニューと通知をパネルのすぐ下に配置する
     box.style.setProperty("--mock-below", `${tools.offsetTop + tools.offsetHeight + 4}px`);
     for (const button of box.querySelectorAll("[data-renderer]"))
       button.addEventListener("click", () => {
-        if (scene.state !== "normal" || button.dataset.renderer === current) return;
+        if (scene.state === "loading" || retrying || button.dataset.renderer === current) return;
+        if (scene.state === "failed") return retry();
         current = button.dataset.renderer;
         menuShown = false;
         draw(true);
       });
+  };
+
+  /** 切り替えられない場面でもう一度選んだ場合: 前の通知を消して読み込み、もう一度通知する */
+  const retry = async () => {
+    menuShown = false;
+    failed = false;
+    retrying = true;
+    await draw(true);
+    await new Promise((done) => setTimeout(done, RETRY_MS));
+    failed = true;
+    retrying = false;
+    await draw(true);
   };
 
   const draw = async (focus) => {
@@ -138,4 +173,6 @@ const normal = scene.state === "normal";
 if (normal) show({ title: `Mermaid で描いた図${long}`, sources, first: "mermaid", open: true });
 show({ title: `mdmark で描いた図${long}`, sources, first: "mdmark", open: true });
 if (normal) show({ title: "パネルを閉じた図", sources, first: "mermaid", open: false });
+const small = { mermaid: smallSource({ merge: false }), mdmark: smallSource({ merge: true }) };
+show({ title: "小さい図", sources: small, first: normal ? "mermaid" : "mdmark", open: true });
 show({ title: "狭い幅の図", sources, first: "mdmark", open: true, width: "358px" });

@@ -1,12 +1,12 @@
 // #1165 のモック: 配布物の mount で map の図を描き、往復の線の示し方を案ごとに見せる
 import { mount } from "../../../../../dist/index.js";
 import { bodySource, closedSource, dataNote, dataSource, layoutOf, loopSource } from "./samples.js";
-import { addSection, mapOf, sceneOf } from "./scene.js";
+import { addSection, drawArrows, mapOf, sceneOf } from "./scene.js";
 
 const scene = sceneOf({
   plan: ["a", "b", "now"],
   same: ["merge", "split"],
-  data: ["normal", "long", "many", "over", "empty"],
+  data: ["normal", "long", "mixed", "many", "over", "empty"],
   scheme: ["light", "dark"],
 });
 const catalog = document.getElementById("catalog");
@@ -18,6 +18,8 @@ const closed = { ...position, lib: { ...position.lib, collapsed: true } };
 
 const show = ({ title, source, data, width }) => {
   const host = addSection({ catalog, title, width });
+  drawArrows(host);
+  if (scene.data !== "normal") host.classList.add("mock-full-tip");
   mount({
     el: host,
     markdown: mapOf({ title, source, data }),
@@ -35,8 +37,13 @@ if (scene.data === "normal") {
   show({ title: "グループを閉じた図", source: closedSource({ merge }), data: { layout: closed } });
 }
 if (scene.data !== "normal" || merge) {
-  const text = scene.data === "normal" ? "→ 依頼の内容を JSON で送信する\n\n← 処理の結果を JSON で返却する" : dataNote(scene.data);
-  const data = merge && scene.data !== "empty" ? { notes: { "a->b": { text } } } : undefined;
-  show({ title: "左から右の往復の線", source: dataSource({ d: "LR", data: scene.data, merge, same }), data });
-  if (scene.data !== "normal") show({ title: "上から下の往復の線", source: dataSource({ d: "TD", data: scene.data, merge, same }), data });
+  // 行数の多いラベルは、左から右の図でノードの位置を指定する
+  const tall = merge && ["many", "over"].includes(scene.data);
+  const dataOf = (d) => {
+    if (!merge || scene.data === "empty") return undefined;
+    const text = scene.data === "normal" ? "→ 依頼の内容を JSON で送信する\n\n← 処理の結果を JSON で返却する" : dataNote({ data: scene.data, d });
+    return { notes: { "a->b": { text } }, ...(tall && d === "LR" ? { layout: layoutOf("tall") } : {}) };
+  };
+  for (const [d, title] of [["LR", "左から右の往復の線"], ["TD", "上から下の往復の線"]])
+    if (d === "LR" || scene.data !== "normal") show({ title, source: dataSource({ d, data: scene.data, merge, same }), data: dataOf(d) });
 }

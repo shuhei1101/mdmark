@@ -60,6 +60,9 @@
   inset-block-start: var(--mock-below, 2.75rem);
   inset-inline-end: 0.375rem;
   z-index: 2;
+  display: flex;
+  gap: 0.5rem;
+  align-items: start;
   box-sizing: border-box;
   max-inline-size: min(24rem, calc(100% - 0.75rem));
   margin: 0;
@@ -70,6 +73,9 @@
   color: var(--mdmark-color-notice-text);
   font-size: 0.8125rem;
   line-height: 1.6;
+
+  & p { margin: 0; }
+  & .mdmark-diagram-tool { flex: none; color: inherit; }
 }
 
 /* 読み込み中 */

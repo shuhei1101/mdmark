@@ -27,6 +27,19 @@ const WIRES = [
 /** 1 本にまとめた線のラベルの行数の上限。超えた分は件数にまとめ、全てをツールチップに出す */
 const LABEL_LINES = 4;
 
+/** 1 行の幅の上限（px）。左から右の図で線の上に配置できるラベルの最大の幅（配布物の `wireLabelMax` の 260px）から、余白と枠線の 14px を引いた値 */
+const LINE_MAX = 246;
+/** 1 文字の幅（px）。全角を 12px、半角を 0.6 倍とみなす（配布物の見積もりと同じ） */
+const charWidth = (char) => (/[\x20-\x7e]/.test(char) ? 7.2 : 12);
+/** 幅の上限を超える行の末尾を `…` に省略する */
+const clip = (line) => {
+  const chars = Array.from(line);
+  if (chars.reduce((sum, char) => sum + charWidth(char), 0) <= LINE_MAX) return line;
+  let width = charWidth("…");
+  const end = chars.findIndex((char) => (width += charWidth(char)) > LINE_MAX);
+  return `${chars.slice(0, end).join("")}…`;
+};
+
 const quote = (text) => (text === "" ? "" : `|"${text}"|`);
 
 /** 線の並びの Mermaid。`merge` なら、往復する 2 つのノードの線を両端に矢じりを持つ 1 本にまとめ、ラベルの前に向きの矢印を付ける。
@@ -50,7 +63,7 @@ export const wiresOf = ({ wires, d, merge, same }) => {
       return first;
     });
     for (const at of kept) used.add(at);
-    const texts = kept.filter((at) => wires[at][2] !== "").map((at) => `${wires[at][0] === from ? go : back} ${wires[at][2]}`);
+    const texts = kept.filter((at) => wires[at][2] !== "").map((at) => clip(`${wires[at][0] === from ? go : back} ${wires[at][2]}`));
     const text = (texts.length > LABEL_LINES ? [...texts.slice(0, LABEL_LINES - 1), `ほか ${texts.length - LABEL_LINES + 1} 件`] : texts).join("<br>");
     lines.push(`  ${from} <-->${quote(text)} ${to}`);
   });
@@ -63,6 +76,8 @@ const POS = {
   TD: { user: [132, 0], pc: [58, 126], ai: [0, 606], dev: [239, 654] },
   loopA: { s: [0, 42], a: [184, 42], g: [446, 0], e: [884, 42] },
   loopB: { s: [0, 42], a: [184, 42], g: [426, 0], e: [864, 42] },
+  // 行数の多いラベルが図の上端で切れないように、ラベルの高さの分だけ下げた位置
+  tall: { a: [0, 60], b: [330, 60], c: [640, 60] },
   closed: { user: [0, 0], lib: [220, 0] },
 };
 
@@ -83,6 +98,10 @@ ${wiresOf({ wires: [["a", "b", "確認を依頼する"], ["b", "a", "不足を�
   c -->|再び提出する| a
   b --> e[完了]`;
 
+/** ノードが 2 つのみの小さい図 */
+export const smallSource = ({ merge }) =>
+  `flowchart LR\n  a[送り手]\n  b[受け手]\n${wiresOf({ wires: [["a", "b", "依頼する"], ["b", "a", "返却する"]], d: "LR", merge, same: "merge" })}`;
+
 /** 閉じたグループの中と外を往復する図 */
 export const closedSource = ({ merge }) => `flowchart LR
   user([利用側のページ])
@@ -95,15 +114,21 @@ ${merge ? '  user <-->|"→ 設定と Markdown<br>← HTML"| mount' : "  user --
 
 /** データの量の場面: 2 つのノードの間の線のラベルの長さと本数 */
 const LONG = "利用者が入力した内容と、直前までのやり取りの記録をまとめて送信する";
+/** 行数の多いラベルの隣に配置する、ほかの線とラベル */
+const NEIGHBOR = "\n  c[記録]\n  b -->|結果を保存する| c\n  a -->|履歴を参照する| c";
 export const DATA = {
   normal: [["a", "b", "依頼する"], ["b", "a", "結果を返却する"]],
   long: [["a", "b", LONG], ["b", "a", "customer_onboarding_and_billing_confirmation_v1"]],
-  many: Array.from({ length: 6 }, (_, i) => (i % 2 ? ["b", "a", `応答 ${i + 1}`] : ["a", "b", `要求 ${i + 1}`])),
+  mixed: [["a", "b", LONG], ["b", "a", "返却する"]],
+  many: Array.from({ length: LABEL_LINES }, (_, i) => (i % 2 ? ["b", "a", `応答 ${i + 1}`] : ["a", "b", `要求 ${i + 1}`])),
   over: Array.from({ length: 12 }, (_, i) => (i % 2 ? ["b", "a", `${i + 1} 回目の応答を返却する`] : ["a", "b", `${i + 1} 回目の要求を送信する`])),
   empty: [["a", "b", ""], ["b", "a", ""]],
 };
 export const dataSource = ({ d, data, merge, same }) =>
-  `flowchart ${d}\n  a[送り手]\n  b[受け手]\n${wiresOf({ wires: DATA[data], d, merge, same })}`;
+  `flowchart ${d}\n  a[送り手]\n  b[受け手]\n${wiresOf({ wires: DATA[data], d, merge, same })}${["many", "over"].includes(data) ? NEIGHBOR : ""}`;
 
 /** まとめた線のツールチップに出す、向きごとの全てのラベル */
-export const dataNote = (data) => DATA[data].map(([from, , label]) => `${from === "a" ? "→" : "←"} ${label}`).join("\n");
+export const dataNote = ({ data, d }) => {
+  const [go, back] = d === "LR" ? ["→", "←"] : ["↓", "↑"];
+  return DATA[data].map(([from, , label]) => `${from === "a" ? go : back} ${label}`).join("\n");
+};
