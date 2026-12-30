@@ -495,11 +495,14 @@ notes:
     | `recordFillSteps`・`isFillChanged`（内部の関数） | 記録・変わる・changed・record・高さ | `lastWidth`（このファイルの変数） | 別に新規作成する。候補は内側の幅の変化のみを判定し、スクロールバーの有無と高さを持たない |
     | `foldOf`（内部の関数） | 折り畳み・fold・details・inset・余白 | `attachAutoColumnWidths` の折り畳みの判定、`insetOf`（`table-inset.interact.ts`） | 既存を分ける。折り畳みの `details` と、枠線と中身の余白の幅の求め方を 1 つにまとめ、`attachAutoColumnWidths` の複雑度の上限を超えないようにする。幅は `insetOf`（`table-inset.interact.ts`）で求める |
     | `foldOf` の戻り値の `frame` と変数 `lastInner` | 枠・文字の大きさ・前の幅・frame・fontSize・last | `lastWidth`（このファイルの変数） | 別に新規作成する。候補は列の幅を決めた時の内側の幅のみを持ち、比べるには閉じた `details` の中の読み取りが要る。`frame` は `details` の外側の値のみから求め、`lastInner` は余白を読み取った時の `frame` と内側の幅の組を持つ |
+    | `notifiedWidth`（内部の関数） | 内側の幅・通知・width・inner・notified | `innerWidth`（このファイルの内部の関数） | 別に新規作成する。候補は列の幅を決める工程でも使用し、常に余白を読み取る。記録した幅を使用するのは通知の場合のみのため、`innerWidth` を呼ぶ関数に分ける |
+    | 型 `Fold`（内部の型） | 折り畳み・fold・details | `foldOf` の戻り値の型（このファイル） | 既存を広げる。`frame` を加え、項目ごとの説明を持つ型に名前を付ける |
   表のメニューのボタンの場所: |-
     `menuColumn` が列（ボタンの列）を返却する表は、列の幅を決める工程で場所の有無も決める。
     「余白」は、見出しのセルの `mdmark-th-menu-space` の有無による右の余白の差で、付ける際に全ての見出しのセルで取得する。
     「内側の幅」は、囲みの `clientWidth`。折りたたむ表（表を包む要素の親が `div.mdmark-fold-body`）では、その左右の余白と、`div.mdmark-fold` の左右の枠線を引いた幅。`div.mdmark-fold` は収まる表の幅まで縮み、閉じている間はタイトルの幅になるため、自身の幅は使用しない。開閉は `div.mdmark-fold-body` を囲む `details` の `toggle` で受ける。
     閉じた `details` の中の要素の `getComputedStyle` は、読み取るたびにその `details` の中のレイアウトを計算させる。大きさの変化の通知では、`details` が閉じていて、枠の状態（囲みの `clientWidth` から `div.mdmark-fold` の左右の枠線を引いた幅と、`div.mdmark-fold` の文字の大きさ）が前に余白を読み取った時と同じなら、`div.mdmark-fold-body` を読み取らずに前の内側の幅を使用する。余白を読み取るたびに、枠の状態と内側の幅を組で記録する（囲みの `clientWidth` が 0 の場合は記録を変えない）。開いている場合と、列の幅を決める工程では、常に読み取る。閉じている間に、利用側の CSS で `div.mdmark-fold-body` の余白のみを変えた場合は、次に枠の状態が変わった時か、折りたたみを開いた時に反映する。
+    Chromium は、閉じた `details` の中の文字の大きさが変わった後の最初の読み取りで、列の幅を書き込む前の値を返却する。その値で再配分しないように、折りたたみが閉じている場合は、表の幅を 1 回読み取ってから、描かれた幅を取得する。
     「表の見える幅」は、内側の幅（場所を取る場合は `TABLE_MENU_SPACE` を引いた幅）で、`cap` と `available` に使用する。表のメニューのボタンを持たない表も同じ。
 
     1. 場所を取らない見える幅と、ボタンの列の見出しの下限と `floor` に余白を加えた幅で、列の幅を計算する
