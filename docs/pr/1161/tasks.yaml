@@ -90,8 +90,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-30T08:30:52.211464+00:00'
   - process: 単体テスト作成
-    status: todo
+    status: done
     note: 公開リファレンスの生成（docs/module を読み込まないことを含む）と、設定の設計書を照合するテスト
+    updated_by: planner
+    updated_at: '2026-12-30T09:24:29.243791+00:00'
   - process: 実装
     status: todo
     note: 公開リファレンスの取得元の変更・docs/module の読み込みの廃止と、反映作業のスクリプトの作成

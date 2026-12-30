@@ -1,0 +1,946 @@
+前提確認: ok
+--- /home/shuhei2441/repo/knowledge/.claude/worktrees/develop/rules.yaml
++++ /home/shuhei2441/repo/knowledge/.claude/worktrees/develop/rules.yaml
+@@ -83,6 +83,7 @@
+       - "**/media-transcript/**"
+       - "**/project-index/**"
+       - "**/claude-balancer/**"
++      - "**/mdmark/**"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+@@ -97,6 +98,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -111,12 +113,13 @@
+       - "**/media-transcript/**/docs/scenario/*.yaml"
+       - "**/project-index/**/docs/scenario/*.yaml"
+       - "**/claude-balancer/**/docs/scenario/*.yaml"
++      - "**/mdmark/**/docs/scenario/*.yaml"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+       operations.kind:
+         - scenario
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -132,6 +135,7 @@
+       - "**/media-transcript/**"
+       - "**/project-index/**"
+       - "**/claude-balancer/**"
++      - "**/mdmark/**"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+@@ -146,6 +150,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -160,12 +165,13 @@
+       - "**/media-transcript/**/docs/interface/*.yaml"
+       - "**/project-index/**/docs/interface/*.yaml"
+       - "**/claude-balancer/**/docs/interface/*.yaml"
++      - "**/mdmark/**/docs/interface/*.yaml"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+       operations.kind:
+         - interface
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -181,6 +187,7 @@
+       - "**/media-transcript/**"
+       - "**/project-index/**"
+       - "**/claude-balancer/**"
++      - "**/mdmark/**"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+@@ -195,6 +202,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -227,6 +235,7 @@
+       - "**/media-transcript/**"
+       - "**/project-index/**"
+       - "**/claude-balancer/**"
++      - "**/mdmark/**"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+@@ -241,6 +250,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -255,12 +265,13 @@
+       - "**/media-transcript/**/docs/architecture/*.yaml"
+       - "**/project-index/**/docs/architecture/*.yaml"
+       - "**/claude-balancer/**/docs/architecture/*.yaml"
++      - "**/mdmark/**/docs/architecture/*.yaml"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+       operations.kind:
+         - architecture
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -276,6 +287,7 @@
+       - "**/media-transcript/**"
+       - "**/project-index/**"
+       - "**/claude-balancer/**"
++      - "**/mdmark/**"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+@@ -290,6 +302,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -304,12 +317,13 @@
+       - "**/media-transcript/**/docs/nonfunctional/*.yaml"
+       - "**/project-index/**/docs/nonfunctional/*.yaml"
+       - "**/claude-balancer/**/docs/nonfunctional/*.yaml"
++      - "**/mdmark/**/docs/nonfunctional/*.yaml"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+       operations.kind:
+         - nonfunctional
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -325,6 +339,7 @@
+       - "**/media-transcript/**"
+       - "**/project-index/**"
+       - "**/claude-balancer/**"
++      - "**/mdmark/**"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+@@ -339,6 +354,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -353,12 +369,13 @@
+       - "**/media-transcript/**/docs/config/*.yaml"
+       - "**/project-index/**/docs/config/*.yaml"
+       - "**/claude-balancer/**/docs/config/*.yaml"
++      - "**/mdmark/**/docs/config/*.yaml"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+       operations.kind:
+         - config
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -374,6 +391,7 @@
+       - "**/media-transcript/**"
+       - "**/project-index/**"
+       - "**/claude-balancer/**"
++      - "**/mdmark/**"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+@@ -388,6 +406,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -402,12 +421,13 @@
+       - "**/media-transcript/**/docs/er/*.yaml"
+       - "**/project-index/**/docs/er/*.yaml"
+       - "**/claude-balancer/**/docs/er/*.yaml"
++      - "**/mdmark/**/docs/er/*.yaml"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+       operations.kind:
+         - er
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -423,6 +443,7 @@
+       - "**/media-transcript/**"
+       - "**/project-index/**"
+       - "**/claude-balancer/**"
++      - "**/mdmark/**"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+@@ -437,6 +458,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -451,12 +473,13 @@
+       - "**/media-transcript/**/docs/data/*.yaml"
+       - "**/project-index/**/docs/data/*.yaml"
+       - "**/claude-balancer/**/docs/data/*.yaml"
++      - "**/mdmark/**/docs/data/*.yaml"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+       operations.kind:
+         - data
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -472,6 +495,7 @@
+       - "**/media-transcript/**"
+       - "**/project-index/**"
+       - "**/claude-balancer/**"
++      - "**/mdmark/**"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+@@ -486,6 +510,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -500,12 +525,13 @@
+       - "**/media-transcript/**/docs/state-transition/*.yaml"
+       - "**/project-index/**/docs/state-transition/*.yaml"
+       - "**/claude-balancer/**/docs/state-transition/*.yaml"
++      - "**/mdmark/**/docs/state-transition/*.yaml"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+       operations.kind:
+         - state_transition
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -521,6 +547,7 @@
+       - "**/media-transcript/**"
+       - "**/project-index/**"
+       - "**/claude-balancer/**"
++      - "**/mdmark/**"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+@@ -535,6 +562,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -549,12 +577,13 @@
+       - "**/media-transcript/**/docs/screen/*.yaml"
+       - "**/project-index/**/docs/screen/*.yaml"
+       - "**/claude-balancer/**/docs/screen/*.yaml"
++      - "**/mdmark/**/docs/screen/*.yaml"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+       operations.kind:
+         - screen
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -570,6 +599,7 @@
+       - "**/media-transcript/**"
+       - "**/project-index/**"
+       - "**/claude-balancer/**"
++      - "**/mdmark/**"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+@@ -584,6 +614,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -598,12 +629,13 @@
+       - "**/media-transcript/**/docs/dataflow/*.yaml"
+       - "**/project-index/**/docs/dataflow/*.yaml"
+       - "**/claude-balancer/**/docs/dataflow/*.yaml"
++      - "**/mdmark/**/docs/dataflow/*.yaml"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+       operations.kind:
+         - dataflow
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -619,6 +651,7 @@
+       - "**/media-transcript/**"
+       - "**/project-index/**"
+       - "**/claude-balancer/**"
++      - "**/mdmark/**"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+@@ -633,6 +666,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -647,12 +681,13 @@
+       - "**/media-transcript/**/docs/external-api/*.yaml"
+       - "**/project-index/**/docs/external-api/*.yaml"
+       - "**/claude-balancer/**/docs/external-api/*.yaml"
++      - "**/mdmark/**/docs/external-api/*.yaml"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+       operations.kind:
+         - external_api
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -668,6 +703,7 @@
+       - "**/media-transcript/**"
+       - "**/project-index/**"
+       - "**/claude-balancer/**"
++      - "**/mdmark/**"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+@@ -682,6 +718,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -696,12 +733,13 @@
+       - "**/media-transcript/**/docs/library/*.yaml"
+       - "**/project-index/**/docs/library/*.yaml"
+       - "**/claude-balancer/**/docs/library/*.yaml"
++      - "**/mdmark/**/docs/library/*.yaml"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+       operations.kind:
+         - library
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -717,6 +755,7 @@
+       - "**/media-transcript/**"
+       - "**/project-index/**"
+       - "**/claude-balancer/**"
++      - "**/mdmark/**"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+@@ -731,6 +770,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -745,12 +785,13 @@
+       - "**/media-transcript/**/docs/test-procedure/*.yaml"
+       - "**/project-index/**/docs/test-procedure/*.yaml"
+       - "**/claude-balancer/**/docs/test-procedure/*.yaml"
++      - "**/mdmark/**/docs/test-procedure/*.yaml"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+       operations.kind:
+         - test_procedure
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -766,6 +807,7 @@
+       - "**/media-transcript/**"
+       - "**/project-index/**"
+       - "**/claude-balancer/**"
++      - "**/mdmark/**"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+@@ -780,6 +822,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -794,12 +837,13 @@
+       - "**/media-transcript/**/docs/dev-command/*.yaml"
+       - "**/project-index/**/docs/dev-command/*.yaml"
+       - "**/claude-balancer/**/docs/dev-command/*.yaml"
++      - "**/mdmark/**/docs/dev-command/*.yaml"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+       operations.kind:
+         - dev_command
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -816,6 +860,7 @@
+       - "**/media-transcript/**"
+       - "**/project-index/**"
+       - "**/claude-balancer/**"
++      - "**/mdmark/**"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+@@ -830,6 +875,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -844,6 +890,7 @@
+       - "**/media-transcript/**/docs/component/**/*.yaml"
+       - "**/project-index/**/docs/component/**/*.yaml"
+       - "**/claude-balancer/**/docs/component/**/*.yaml"
++      - "**/mdmark/**/docs/component/**/*.yaml"
+     exclude:
+       - "**/index.yaml"
+     tools:
+@@ -851,7 +898,7 @@
+     args:
+       operations.kind:
+         - component
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -867,6 +914,7 @@
+       - "**/media-transcript/**"
+       - "**/project-index/**"
+       - "**/claude-balancer/**"
++      - "**/mdmark/**"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+@@ -881,6 +929,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -895,12 +944,13 @@
+       - "**/media-transcript/**/docs/skill/*.yaml"
+       - "**/project-index/**/docs/skill/*.yaml"
+       - "**/claude-balancer/**/docs/skill/*.yaml"
++      - "**/mdmark/**/docs/skill/*.yaml"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+       operations.kind:
+         - skill
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -917,6 +967,7 @@
+       - "**/media-transcript/**"
+       - "**/project-index/**"
+       - "**/claude-balancer/**"
++      - "**/mdmark/**"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+@@ -931,6 +982,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -952,12 +1004,14 @@
+       - "**/project-index/**/docs/index.yaml"
+       - "**/claude-balancer/**/docs/**/index.yaml"
+       - "**/claude-balancer/**/docs/index.yaml"
++      - "**/mdmark/**/docs/**/index.yaml"
++      - "**/mdmark/**/docs/index.yaml"
+     tools:
+       - "mcp__*__write_docs"
+     args:
+       operations.kind:
+         - index
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -1787,6 +1841,7 @@
+       - "**/media-transcript/**"
+       - "**/project-index/**"
+       - "**/claude-balancer/**"
++      - "**/mdmark/**"
+     tools: [mcp__*__write_docs]
+     args:
+       operations.kind: [glossary]
+@@ -1799,6 +1854,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -1809,7 +1865,7 @@
+     tools: [mcp__*__write_docs]
+     args:
+       operations.kind: [glossary]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     on: [write, mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -1836,6 +1892,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -1845,7 +1902,7 @@
+     tools: [mcp__*__write_docs]
+     args:
+       operations.kind: [human_escalation]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     on: [mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -1863,6 +1920,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     on: [mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -1872,7 +1930,7 @@
+     tools: [mcp__*__write_docs]
+     args:
+       operations.kind: [review_checklist]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     on: [mcp]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+@@ -1960,6 +2018,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/scenario.schema.yaml"]}, "view": "full", "outside_scope": true, "ref": "design-schemas/v16.0.2"}'
+@@ -1968,7 +2027,7 @@
+     tools: [mcp__*__write_docs]
+     args:
+       operations.id: [re:^SC-]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/scenario.schema.yaml"]}, "view": "full", "outside_scope": true}'
+@@ -1985,6 +2044,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/interface.schema.yaml"]}, "view": "full", "outside_scope": true, "ref": "design-schemas/v16.0.2"}'
+@@ -1993,7 +2053,7 @@
+     tools: [mcp__*__write_docs]
+     args:
+       operations.id: [re:^IF-]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/interface.schema.yaml"]}, "view": "full", "outside_scope": true}'
+@@ -2010,6 +2070,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/module.schema.yaml"]}, "view": "full", "outside_scope": true, "ref": "design-schemas/v16.0.2"}'
+@@ -2035,6 +2096,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/architecture.schema.yaml"]}, "view": "full", "outside_scope": true, "ref": "design-schemas/v16.0.2"}'
+@@ -2043,7 +2105,7 @@
+     tools: [mcp__*__write_docs]
+     args:
+       operations.id: [re:^ARCH-]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/architecture.schema.yaml"]}, "view": "full", "outside_scope": true}'
+@@ -2060,6 +2122,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/nonfunctional.schema.yaml"]}, "view": "full", "outside_scope": true, "ref": "design-schemas/v16.0.2"}'
+@@ -2068,7 +2131,7 @@
+     tools: [mcp__*__write_docs]
+     args:
+       operations.id: [re:^NFR-]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/nonfunctional.schema.yaml"]}, "view": "full", "outside_scope": true}'
+@@ -2085,6 +2148,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/config.schema.yaml"]}, "view": "full", "outside_scope": true, "ref": "design-schemas/v16.0.2"}'
+@@ -2093,7 +2157,7 @@
+     tools: [mcp__*__write_docs]
+     args:
+       operations.id: [re:^CFG-]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/config.schema.yaml"]}, "view": "full", "outside_scope": true}'
+@@ -2110,6 +2174,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/er.schema.yaml"]}, "view": "full", "outside_scope": true, "ref": "design-schemas/v16.0.2"}'
+@@ -2118,7 +2183,7 @@
+     tools: [mcp__*__write_docs]
+     args:
+       operations.id: [re:^ER-]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/er.schema.yaml"]}, "view": "full", "outside_scope": true}'
+@@ -2135,6 +2200,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/data.schema.yaml"]}, "view": "full", "outside_scope": true, "ref": "design-schemas/v16.0.2"}'
+@@ -2143,7 +2209,7 @@
+     tools: [mcp__*__write_docs]
+     args:
+       operations.id: [re:^DATA-]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/data.schema.yaml"]}, "view": "full", "outside_scope": true}'
+@@ -2160,6 +2226,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/state_transition.schema.yaml"]}, "view": "full", "outside_scope": true, "ref": "design-schemas/v16.0.2"}'
+@@ -2168,7 +2235,7 @@
+     tools: [mcp__*__write_docs]
+     args:
+       operations.id: [re:^ST-]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/state_transition.schema.yaml"]}, "view": "full", "outside_scope": true}'
+@@ -2185,6 +2252,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/screen.schema.yaml"]}, "view": "full", "outside_scope": true, "ref": "design-schemas/v16.0.2"}'
+@@ -2193,7 +2261,7 @@
+     tools: [mcp__*__write_docs]
+     args:
+       operations.id: [re:^SCR-]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/screen.schema.yaml"]}, "view": "full", "outside_scope": true}'
+@@ -2210,6 +2278,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/dataflow.schema.yaml"]}, "view": "full", "outside_scope": true, "ref": "design-schemas/v16.0.2"}'
+@@ -2218,7 +2287,7 @@
+     tools: [mcp__*__write_docs]
+     args:
+       operations.id: [re:^DF-]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/dataflow.schema.yaml"]}, "view": "full", "outside_scope": true}'
+@@ -2235,6 +2304,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/external_api.schema.yaml"]}, "view": "full", "outside_scope": true, "ref": "design-schemas/v16.0.2"}'
+@@ -2243,7 +2313,7 @@
+     tools: [mcp__*__write_docs]
+     args:
+       operations.id: [re:^API-]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/external_api.schema.yaml"]}, "view": "full", "outside_scope": true}'
+@@ -2260,6 +2330,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/library.schema.yaml"]}, "view": "full", "outside_scope": true, "ref": "design-schemas/v16.0.2"}'
+@@ -2268,7 +2339,7 @@
+     tools: [mcp__*__write_docs]
+     args:
+       operations.id: [re:^LIB-]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/library.schema.yaml"]}, "view": "full", "outside_scope": true}'
+@@ -2285,6 +2356,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/test_procedure.schema.yaml"]}, "view": "full", "outside_scope": true, "ref": "design-schemas/v16.0.2"}'
+@@ -2293,7 +2365,7 @@
+     tools: [mcp__*__write_docs]
+     args:
+       operations.id: [re:^TP-]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/test_procedure.schema.yaml"]}, "view": "full", "outside_scope": true}'
+@@ -2310,6 +2382,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/dev_command.schema.yaml"]}, "view": "full", "outside_scope": true, "ref": "design-schemas/v16.0.2"}'
+@@ -2318,7 +2391,7 @@
+     tools: [mcp__*__write_docs]
+     args:
+       operations.id: [re:^CMD-]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/dev_command.schema.yaml"]}, "view": "full", "outside_scope": true}'
+@@ -2335,6 +2408,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/component.schema.yaml"]}, "view": "full", "outside_scope": true, "ref": "design-schemas/v16.0.2"}'
+@@ -2343,7 +2417,7 @@
+     tools: [mcp__*__write_docs]
+     args:
+       operations.id: [re:^CMP-]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/component.schema.yaml"]}, "view": "full", "outside_scope": true}'
+@@ -2360,6 +2434,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/glossary.schema.yaml"]}, "view": "full", "outside_scope": true, "ref": "design-schemas/v16.0.2"}'
+@@ -2368,7 +2443,7 @@
+     tools: [mcp__*__write_docs]
+     args:
+       operations.id: [re:^GLO-]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["schemas/design/glossary.schema.yaml"]}, "view": "full", "outside_scope": true}'
+@@ -2452,6 +2527,7 @@
+       - "**/media-transcript/**"
+       - "**/project-index/**"
+       - "**/claude-balancer/**"
++      - "**/mdmark/**"
+     tools: [mcp__*__write_docs]
+     args:
+       operations.kind: [nonfunctional, architecture, scenario, interface, screen, component, module]
+@@ -2464,6 +2540,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["dev-v-model"]}, "view": "full", "outside_scope": true, "ref": "design-schemas/v16.0.2"}'
+@@ -2491,10 +2568,13 @@
+       - "**/claude-balancer/**/tests/{unit,integration,e2e,nfr,external}/**"
+       - "**/claude-balancer/**/docs/{nonfunctional,architecture,scenario,interface,screen}/*.yaml"
+       - "**/claude-balancer/**/docs/component/**/*.yaml"
++      - "**/mdmark/**/tests/{unit,integration,e2e,nfr,external}/**"
++      - "**/mdmark/**/docs/{nonfunctional,architecture,scenario,interface,screen,module}/*.yaml"
++      - "**/mdmark/**/docs/component/**/*.yaml"
+     tools: [mcp__*__write_docs]
+     args:
+       operations.kind: [nonfunctional, architecture, scenario, interface, screen, component, module]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["dev-v-model"]}, "view": "full", "outside_scope": true}'
+@@ -2511,6 +2591,7 @@
+         - media-transcript
+         - project-index
+         - claude-balancer
++        - mdmark
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["dev-v-model"]}, "view": "full", "outside_scope": true, "ref": "design-schemas/v16.0.2"}'
+@@ -2519,7 +2600,7 @@
+     tools: [mcp__*__write_docs]
+     args:
+       operations.id: [re:^(NFR|ARCH|SC|IF|SCR|CMP|MOD)-]
+-      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer]
++      source: [rule-inject, shuhdev-gateway, alias-inject, voice-input, media-transcript, project-index, claude-balancer, mdmark]
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["dev-v-model"]}, "view": "full", "outside_scope": true}'
+@@ -3181,6 +3262,7 @@
+       - "**/media-transcript/**/src/**/*.{py,ts,tsx}"
+       - "**/project-index/**/{src,hooks,scripts}/**/*.py"
+       - "**/claude-balancer/**/{src,scripts}/**/*.{py,ts,tsx}"
++      - "**/mdmark/**/{src,scripts}/**/*.{ts,tsx}"
+     read_tool:
+       tool: mcp__plugin_project-index_project-index__search_docs
+       args: '{"source": "knowledge", "filter": {"field": "id", "op": "eq", "values": ["dev-v-model"]}, "view": "full", "outside_scope": true}'
+切り替えた索引の照合: ok（348 件の操作）
+ルール索引の書き換え: changed
