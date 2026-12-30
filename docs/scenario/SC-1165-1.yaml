@@ -143,6 +143,7 @@ scenarios:
     setup:
       - name: 図を描いたページ
         description: sequenceDiagram・stateDiagram-v2・pie を 1 つずつ持つ文書を描いたページ
+        notes: 設定に指定が無いページと、sequenceDiagram の既定の描画を Mermaid にしたページ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |
@@ -158,7 +159,7 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - どの図の「…」の中にも、描画の切り替えの項目が無い
+      - どちらのページのどの図の「…」の中にも、描画の切り替えの項目が無い
       - 縮小・倍率の表示・拡大・全画面のボタンは、どの図でも使用できる
     test: test_normal_when_not_switchable
   - name: 異常シナリオ（切り替え先の Mermaid を読み込めない）

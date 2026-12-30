@@ -144,7 +144,8 @@ scenarios:
   - name: 正常シナリオ（図のノードのリンク）
     setup:
       - name: まとめた HTML
-        description: 正常シナリオの B に、C を相対パスで指す `click` のリンク先を持つノード 1 つの map の構成図を加えてまとめた HTML
+        description: 正常シナリオの B に、C を相対パスで指すノードを持つ構成図を、補足ありと補足なしで 1 つずつ加えてまとめた HTML
+        notes: mermaid の読み込み先を、手元のフォルダの相対パスにしてまとめる
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -156,7 +157,7 @@ scenarios:
         participant P as まとめた HTML
         R->>P: 文書の一覧で B を選ぶ
         P-->>R: B
-        R->>P: B の map の図の C を指すノードを押す
+        R->>P: B のどちらかの図の、C を指すノードを押す
         P-->>R: C
         R->>P: ブラウザの戻る
         P-->>R: B
@@ -164,7 +165,8 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - ノードを押すと C が出て、URL が C を指す
+      - 補足を持つ図は map の図、補足の無い図は mermaid の図で描かれ、どちらのノードを押しても C が出て、URL が C を指す
+      - 補足の無い図を「…」で mdmark の描画に切り替えた後と、Mermaid の描画に戻した後も、ノードを押すと C が出る
       - 戻るで B が出る
       - 外への要求が 0 件
     test: test_normal_when_map_node_link
@@ -317,6 +319,7 @@ scenarios:
     setup:
       - name: まとめた HTML
         description: 文書 A（`entry`）と B が、同じグループの ID を持つ map の構成図を 1 つずつ持つ、文書 A・B をまとめた HTML
+        notes: 構成図は補足を持つ
       - name: Mock
         description: 差し替える依存は無い（HTML だけを空のフォルダへコピーして file:// で開く）
     flow: |-

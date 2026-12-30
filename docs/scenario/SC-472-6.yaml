@@ -467,6 +467,7 @@ scenarios:
       - 既定の URL の場合、書き出した HTML に mermaid が埋められていない
       - 相対パスの場合、補足の無い flowchart を持つ文書の HTML にのみ mermaid が埋められている
       - 相対パスの場合、補足を持つ flowchart のみの文書の HTML は、map の図で描かれ、「…」に描画の切り替えの項目が無い
+      - 既定の URL の場合、補足を持つ flowchart のみの文書の HTML も、map の図で描かれ、「…」で Mermaid の描画に切り替わり、元にも戻る
     test: test_normal_when_flowchart_switched
 lead: 文書の作成者が、開いている Markdown をコマンドパレットから HTML に書き出し、既定のブラウザで開く。
 primary_actor: 文書の作成者

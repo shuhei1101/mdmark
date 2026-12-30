@@ -207,6 +207,8 @@ scenarios:
       - pie のコードブロックの前に、mermaid を読み込めないことを記載した通知ブロックがあり、pie のソースがコードブロックのまま出ている
       - flowchart は、既定が mermaid でも map の図として描かれ、通知ブロックが無い
       - コードブロックの前後の段落が描かれている
+      - flowchart の切り替えの項目で、表示中の mdmark が選ばれている
+      - '`documentKey` を指定して描いた場合も、mermaid の応答を正常に戻して再読み込みすると、flowchart が mermaid の図で描かれる'
     test: test_error_when_mermaid_not_found
   - name: 異常シナリオ（記法を解釈できない）
     setup:
@@ -552,6 +554,7 @@ scenarios:
       - 図の枠の上に、読み取れない行を指す記載の警告がある（map の範囲の中の読み取れない行と同じ内容）
       - 読み取れた部分のノードと線で map の図が描かれている
       - mermaid が文書の中に出すエラーの図が無い
+      - 切り替えの項目で、表示中の mdmark が選ばれている
     test: test_error_when_flowchart_syntax_invalid
   - name: 異常シナリオ（map の部品を読み込めない）
     setup:

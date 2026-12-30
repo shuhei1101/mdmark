@@ -118,7 +118,7 @@ scenarios:
     setup:
       - name: 配布物を埋めたページ
         description: 正常シナリオ（埋めた配布物から読み込む）と同じ HTML で、map の部品のモジュールだけを埋めず指定しないもの
-        notes: '`mount` に指定する Markdown は map の範囲と段落を 1 つずつ持つ'
+        notes: '`mount` に指定する Markdown は、補足を持つ map の範囲と段落を 1 つずつ持つ'
       - name: Mock
         description: ページの外部への要求を全て拒否し、要求した URL を記録する
     flow: |-
