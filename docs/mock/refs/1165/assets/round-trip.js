@@ -1,12 +1,13 @@
 // #1165 のモック: 配布物の mount で map の図を描き、往復の線の示し方を案ごとに見せる
 import { mount } from "../../../../../dist/index.js";
-import { bodySource, closedSource, dataNote, dataSource, layoutOf, loopSource } from "./samples.js";
+import { bodySource, KIND_SCENES, closedSource, dataNote, dataSource, kindSource, layoutOf, loopSource } from "./samples.js";
 import { addSection, drawArrows, mapOf, sceneOf } from "./scene.js";
 
 const scene = sceneOf({
   plan: ["a", "b", "now"],
   same: ["merge", "split"],
-  data: ["normal", "long", "mixed", "many", "over", "empty"],
+  kinds: ["keep", "merge"],
+  data: ["normal", "long", "mixed", "many", "over", "empty", "kinds"],
   scheme: ["light", "dark"],
 });
 const catalog = document.getElementById("catalog");
@@ -19,11 +20,11 @@ const closed = { ...position, lib: { ...position.lib, collapsed: true } };
 const show = ({ title, source, data, width }) => {
   const host = addSection({ catalog, title, width });
   drawArrows(host);
-  if (scene.data !== "normal") host.classList.add("mock-full-tip");
+  if (!["normal", "kinds"].includes(scene.data)) host.classList.add("mock-full-tip");
   mount({
     el: host,
     markdown: mapOf({ title, source, data }),
-    config: { colorScheme: scene.scheme, features: { "side-toc": false, "back-to-top": false } },
+    config: { colorScheme: scene.scheme, features: { "side-toc": false, "back-to-top": false }, map: { lines: { "-.->": { dash: "dashed" } } } },
   });
 };
 
@@ -36,7 +37,15 @@ if (scene.data === "normal") {
   show({ title: "3 つのノードを循環する図", source: loopSource({ d: "LR", merge, same }), data: now ? undefined : { layout: layoutOf(merge ? "loopA" : "loopB") } });
   show({ title: "グループを閉じた図", source: closedSource({ merge }), data: { layout: closed } });
 }
-if (scene.data !== "normal" || merge) {
+if (scene.data === "kinds") {
+  for (const kindScene of KIND_SCENES)
+    for (const d of ["LR", "TD"])
+      show({
+        title: `${kindScene.title}（${d === "LR" ? "左から右" : "上から下"}）`,
+        source: kindSource({ d, scene: kindScene, merge, same, kinds: scene.kinds }),
+        data: { layout: layoutOf(`kind${d}`) },
+      });
+} else if (scene.data !== "normal" || merge) {
   // 行数の多いラベルは、左から右の図でノードの位置を指定する
   const tall = merge && ["many", "over"].includes(scene.data);
   const dataOf = (d) => {

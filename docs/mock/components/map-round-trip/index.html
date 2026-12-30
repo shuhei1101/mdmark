@@ -15,7 +15,7 @@
   <script type="module" src="../../refs/1165/assets/round-trip.js"></script>
 </head>
 <body class="mdmark-theme-light">
-  <!-- モック専用の操作列: 案・同じ向きの線・データの量・配色の切り替え。行き先の URL と今の値の aria-current は scene.js が付ける -->
+  <!-- モック専用の操作列: 案・同じ向きの線・種類が異なる線・データの量・配色の切り替え。行き先の URL と今の値の aria-current は scene.js が付ける -->
   <div class="mock-bar" data-mock-bar>
     <div class="mock-bar-group" role="group" aria-label="案">
       <a class="mock-bar-item" data-scene-key="plan" data-scene-value="now">今の表示</a>
@@ -26,6 +26,10 @@
       <a class="mock-bar-item" data-scene-key="same" data-scene-value="merge">同じ向きの線もまとめる</a>
       <a class="mock-bar-item" data-scene-key="same" data-scene-value="split">同じ向きの線は分ける</a>
     </div>
+    <div class="mock-bar-group" role="group" aria-label="種類が異なる往復の線">
+      <a class="mock-bar-item" data-scene-key="kinds" data-scene-value="keep">種類が異なる線は分ける</a>
+      <a class="mock-bar-item" data-scene-key="kinds" data-scene-value="merge">種類が異なる線もまとめる</a>
+    </div>
     <div class="mock-bar-group" role="group" aria-label="データの量">
       <a class="mock-bar-item" data-scene-key="data" data-scene-value="normal">通常</a>
       <a class="mock-bar-item" data-scene-key="data" data-scene-value="long">長い</a>
@@ -33,6 +37,7 @@
       <a class="mock-bar-item" data-scene-key="data" data-scene-value="many">多い</a>
       <a class="mock-bar-item" data-scene-key="data" data-scene-value="over">上限を超える</a>
       <a class="mock-bar-item" data-scene-key="data" data-scene-value="empty">空</a>
+      <a class="mock-bar-item" data-scene-key="data" data-scene-value="kinds">線の種類が異なる</a>
     </div>
     <div class="mock-bar-group" role="group" aria-label="配色">
       <a class="mock-bar-item" data-scene-key="scheme" data-scene-value="light">明るい配色</a>

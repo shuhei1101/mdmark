@@ -1,0 +1,75 @@
+/* #1165 のモック: 形状の輪郭を重ねたノード。配布物の CSS の後に読み込む */
+.mdmark .mdmark-diagram .mdmark-diagram-node.mock-shaped {
+  border: 1.5px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  clip-path: none;
+  outline: none;
+
+  &::before { content: none; }
+  &.mock-center { align-items: center; text-align: center; }
+  &.mock-top { justify-content: flex-start; }
+  &.mock-bottom { justify-content: flex-end; }
+  & .mdmark-diagram-node-hit { outline: none; }
+}
+
+/* 配布物は、枠線の無い斜めの辺・擬似要素で描く形状にも、ここでは輪郭を重ねる */
+.mock-shape {
+  position: absolute;
+  inset: -1.5px auto auto -1.5px;
+  z-index: -2;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--map-node-stroke, var(--map-kind, var(--mdmark-color-diagram-line)));
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+
+  & .mock-face { fill: var(--map-node-fill, var(--mdmark-color-bg-opaque)); }
+  & .mock-clear { fill: var(--map-node-fill, none); }
+  & .mock-bare { stroke: none; }
+  & .mock-solid { fill: var(--map-node-stroke, var(--mdmark-color-diagram-line)); }
+  /* 選択とフォーカスの線は、形状の輪郭に沿わせる */
+  & .mock-ring, & .mock-gap { visibility: hidden; }
+  & .mock-ring { stroke: var(--mdmark-color-link); stroke-width: 9.5; }
+  & .mock-gap { stroke: var(--mdmark-color-bg); stroke-width: 5.5; }
+}
+.mock-shaped:is(.is-selected, :has(> .mdmark-diagram-node-hit:focus-visible)) > .mock-shape :is(.mock-ring, .mock-gap) { visibility: visible; }
+
+/* 四角と分岐の枠線を、今の色のままにする案 */
+.mock-light > .mock-shape { stroke: var(--map-node-stroke, var(--map-kind, var(--mdmark-color-border))); }
+
+/* 名前を表示しない形状 */
+.mdmark .mdmark-diagram .mdmark-diagram-node.mock-silent {
+  padding: 0;
+
+  & .mdmark-diagram-node-hit { inset: 50% auto auto 50%; width: max(100% + 3px, 24px); height: max(100% + 3px, 24px); translate: -50% -50%; }
+  & .mdmark-diagram-node-name {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    width: max-content;
+    max-width: 160px;
+    translate: -50%;
+    text-align: center;
+  }
+}
+/* 名前を表示する案: 上から下の図では、下へ出る線と重ならないように右へ配置する */
+.mock-catalog:not(.mock-name-tip) .mdmark-diagram-node.mock-beside .mdmark-diagram-node-name { top: 50%; left: calc(100% + 8px); translate: 0 -50%; text-align: start; }
+.mock-name-tip .mdmark-diagram-node.mock-silent .mdmark-diagram-node-name {
+  z-index: 10;
+  padding: 0.5em 0.75em;
+  border: 1px solid var(--mdmark-color-muted);
+  border-radius: var(--mdmark-radius);
+  background: var(--mdmark-color-bg-opaque);
+  color: var(--mdmark-color-text);
+  font-weight: 400;
+  line-height: 1.6;
+  visibility: hidden;
+}
+.mock-name-tip .mdmark-diagram-node.mock-silent:is(:hover, :has(> .mdmark-diagram-node-hit:focus-visible), .is-selected) {
+  z-index: 10;
+
+  & .mdmark-diagram-node-name { visibility: visible; }
+}

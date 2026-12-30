@@ -43,16 +43,21 @@ const clip = (line) => {
 const quote = (text) => (text === "" ? "" : `|"${text}"|`);
 
 /** 線の並びの Mermaid。`merge` なら、往復する 2 つのノードの線を両端に矢じりを持つ 1 本にまとめ、ラベルの前に向きの矢印を付ける。
- * `same` が `split` なら、同じ向きの 2 本目からはまとめず、別の線にする */
-export const wiresOf = ({ wires, d, merge, same }) => {
+ * `same` が `split` なら、同じ向きの 2 本目からはまとめず、別の線にする。
+ * `kinds` が `keep` なら、同じ種類の線のみをまとめる。`merge` なら、種類が異なる線も、始めに記載した線の種類で 1 本にまとめる */
+export const wiresOf = ({ wires, d, merge, same, kinds = "keep" }) => {
+  const linkOf = (at) => wires[at][3] ?? "-->";
+  const isDirected = (at) => linkOf(at).endsWith(">");
   const [go, back] = d === "LR" ? ["→", "←"] : ["↓", "↑"];
   const lines = [];
   const used = new Set();
   wires.forEach(([from, to, label], index) => {
     if (used.has(index)) return;
-    const pair = wires.flatMap(([a, b], at) => (!used.has(at) && ((a === from && b === to) || (a === to && b === from)) ? [at] : []));
+    const pair = wires.flatMap(([a, b], at) =>
+      !used.has(at) && ((a === from && b === to) || (a === to && b === from)) && (kinds === "merge" || linkOf(at) === linkOf(index)) ? [at] : [],
+    );
     if (!merge || !pair.some((at) => wires[at][0] === to)) {
-      lines.push(`  ${from} -->${quote(label)} ${to}`);
+      lines.push(`  ${from} ${linkOf(index)}${quote(label)} ${to}`);
       return;
     }
     const seen = new Set();
@@ -63,9 +68,13 @@ export const wiresOf = ({ wires, d, merge, same }) => {
       return first;
     });
     for (const at of kept) used.add(at);
-    const texts = kept.filter((at) => wires[at][2] !== "").map((at) => clip(`${wires[at][0] === from ? go : back} ${wires[at][2]}`));
+    const texts = kept.filter((at) => wires[at][2] !== "").map((at) => clip(`${isDirected(at) ? `${wires[at][0] === from ? go : back} ` : ""}${wires[at][2]}`));
     const text = (texts.length > LABEL_LINES ? [...texts.slice(0, LABEL_LINES - 1), `ほか ${texts.length - LABEL_LINES + 1} 件`] : texts).join("<br>");
-    lines.push(`  ${from} <-->${quote(text)} ${to}`);
+    const [toHead, fromHead] = [from, to].map((start) => kept.some((at) => isDirected(at) && wires[at][0] === start));
+    const [body, end] = linkOf(index).startsWith("-.") ? ["-.-", "-.-"] : ["--", "---"];
+    if (toHead && fromHead) lines.push(`  ${from} <${body}>${quote(text)} ${to}`);
+    else if (fromHead) lines.push(`  ${to} ${body}>${quote(text)} ${from}`);
+    else lines.push(`  ${from} ${toHead ? `${body}>` : end}${quote(text)} ${to}`);
   });
   return lines.join("\n");
 };
@@ -79,6 +88,8 @@ const POS = {
   // 行数の多いラベルが図の上端で切れないように、ラベルの高さの分だけ下げた位置
   tall: { a: [0, 60], b: [330, 60], c: [640, 60] },
   closed: { user: [0, 0], lib: [220, 0] },
+  kindLR: { a: [0, 40], b: [360, 40] },
+  kindTD: { a: [60, 0], b: [60, 200] },
 };
 
 /** 起点 Issue の図 */
@@ -128,3 +139,12 @@ export const dataNote = ({ data, d }) => {
   const [go, back] = d === "LR" ? ["→", "←"] : ["↓", "↑"];
   return DATA[data].map(([from, , label]) => `${from === "a" ? go : back} ${label}`).join("\n");
 };
+
+/** 種類が異なる線を持つ往復の図 */
+export const KIND_SCENES = [
+  { title: "依頼は実線、応答は破線の図", nodes: ["注文の画面", "注文のサーバー"], wires: [["a", "b", "注文を送信する"], ["b", "a", "受付の結果を返却する", "-.->"]] },
+  { title: "実線の往復に、破線が加わる図", nodes: ["注文の画面", "注文のサーバー"], wires: [["a", "b", "注文を送信する"], ["b", "a", "受付の結果を返却する"], ["b", "a", "発送を後から通知する", "-.->"]] },
+  { title: "矢じりの無い線と、矢じりを持つ線の図", nodes: ["サーバー", "提供者"], wires: [["a", "b", "契約する", "---"], ["b", "a", "パッケージを配布する"]] },
+];
+export const kindSource = ({ d, scene, merge, same, kinds }) =>
+  `flowchart ${d}\n${scene.nodes.map((name, i) => `  ${"ab"[i]}[${name}]`).join("\n")}\n${wiresOf({ wires: scene.wires, d, merge, same, kinds })}`;

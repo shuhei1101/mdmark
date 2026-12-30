@@ -1,0 +1,182 @@
+// #1165 のモック: 配布物の mount で map の図を描き、ノードに Mermaid の形状の輪郭を重ねる
+import { mount } from "../../../../../dist/index.js";
+import { SHAPES, shapeOf } from "./shapes.js";
+import { addSection, mapOf, sceneOf } from "./scene.js";
+
+const scene = sceneOf({
+  edge: ["all", "shape"],
+  corner: ["round", "sharp"],
+  name: ["tip", "below"],
+  data: ["normal", "long", "many", "empty"],
+  scheme: ["light", "dark"],
+});
+const catalog = document.getElementById("catalog");
+catalog.classList.toggle("mock-name-tip", scene.name === "tip");
+const SVG = "http://www.w3.org/2000/svg";
+const idOf = (name) => name.replaceAll("-", "_");
+
+/** ノードに形状の輪郭を重ね、名前が収まる大きさに変える（中心は動かさない） */
+const shapeNode = ({ node, name, down }) => {
+  const shape = shapeOf({ name, corner: scene.corner });
+  const [x, y, w, h] = ["left", "top", "width", "height"].map((key) => Number.parseFloat(node.style[key]));
+  const parts = [...node.children].filter((part) => !part.matches(".mdmark-diagram-node-hit, .is-empty"));
+  const range = document.createRange();
+  range.selectNodeContents(node.querySelector(".mdmark-diagram-node-name"));
+  const zoom = node.getBoundingClientRect().width / w || 1;
+  const tw = Math.ceil(range.getBoundingClientRect().width / zoom);
+  const th = parts.reduce((sum, part) => sum + part.offsetHeight, 0);
+  const [W, H] = shape.size?.({ w, h, tw, th, down }) ?? [w, h];
+  Object.assign(node.style, { left: `${x - (W - w) / 2}px`, top: `${y - (H - h) / 2}px`, width: `${W}px`, height: `${H}px` });
+  const pad = shape.pad ?? (shape.center ? [6, 6, 6, 6] : undefined);
+  if (pad) node.style.padding = pad.map((value) => `${value}px`).join(" ");
+  node.classList.add("mock-shaped");
+  if (shape.center) {
+    node.classList.add("mock-center", `mock-${shape.center}`);
+    // 広げた幅で、名前の折り返しを変えない
+    node.querySelector(".mdmark-diagram-node-name").style.maxWidth = `${tw + 1}px`;
+  }
+  if (shape.silent) node.classList.add("mock-silent", down ? "mock-beside" : "mock-below");
+  if (shape.common && scene.edge === "shape") node.classList.add("mock-light");
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("class", "mock-shape");
+  svg.setAttribute("width", W);
+  svg.setAttribute("height", H);
+  svg.setAttribute("aria-hidden", "true");
+  const outline = shape.outline(W, H);
+  const back = shape.back?.(W, H) ?? [];
+  const face = shape.clear ? "mock-clear" : "mock-face";
+  const paths = [
+    ...[...back, outline].map((d) => ["mock-ring", d]),
+    ...[...back, outline].map((d) => ["mock-gap", d]),
+    ...back.map((d) => [face, d]),
+    [`${face} mock-outline ${shape.bare ? "mock-bare" : ""}`, outline],
+    ...(shape.lines?.(W, H) ?? []).map((d) => ["", d]),
+    ...(shape.solid?.(W, H) ?? []).map((d) => ["mock-solid", d]),
+  ];
+  for (const [className, d] of paths) {
+    const path = document.createElementNS(SVG, "path");
+    path.setAttribute("class", className);
+    path.setAttribute("d", d);
+    svg.append(path);
+  }
+  node.prepend(svg);
+};
+
+/** 点が形状の面（後ろに重ねた面を含む）の中か */
+const isInside = ({ node, x, y }) => {
+  const left = Number.parseFloat(node.style.left);
+  const top = Number.parseFloat(node.style.top);
+  return [...node.querySelectorAll(".mock-gap")].some((path) => path.isPointInFill(new DOMPoint(x - left, y - top)));
+};
+
+/** 線の端を、線の向きのまま形状の輪郭まで動かす */
+const reach = ({ node, end, next }) => {
+  const length = Math.hypot(end[0] - next[0], end[1] - next[1]);
+  if (!node?.matches(".mock-shaped") || length === 0) return end;
+  const step = [(end[0] - next[0]) / length / 2, (end[1] - next[1]) / length / 2];
+  let [x, y] = end;
+  for (let i = 0; i < 400 && isInside({ node, x, y }); i += 1) [x, y] = [x - step[0], y - step[1]];
+  for (let i = 0; i < 400 && !isInside({ node, x, y }); i += 1) [x, y] = [x + step[0], y + step[1]];
+  return isInside({ node, x, y }) ? [x, y] : end;
+};
+
+const fitWire = ({ wire, stage }) => {
+  const d = wire.getAttribute("d");
+  if (wire.dataset.mock === d) return;
+  const points = [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((found) => [Number(found[1]), Number(found[2])]);
+  const [from, to] = wire.dataset.wire.replace(/#\d+$/, "").split("->");
+  const nodeOf = (id) => stage.querySelector(`[data-node="${id}"]`);
+  points[0] = reach({ node: nodeOf(from), end: points[0], next: points[1] });
+  points[points.length - 1] = reach({ node: nodeOf(to), end: points.at(-1), next: points.at(-2) });
+  const next = `M${points.map((point) => point.join(",")).join(" L")}`;
+  wire.dataset.mock = next;
+  wire.setAttribute("d", next);
+};
+
+/** 図 1 つ。`shapes` はノードの ID ごとの形状 */
+const show = ({ title, source, shapes, layout, config, width }) => {
+  const host = addSection({ catalog, title, width });
+  const down = /^flowchart T/.test(source);
+  const apply = () => {
+    const stage = host.querySelector(".mdmark-diagram-stage");
+    if (!stage) return;
+    for (const node of stage.querySelectorAll(".mdmark-diagram-node:not(.mock-shaped)")) {
+      const name = shapes[node.dataset.node] ?? "rect";
+      shapeNode({ node, name, down });
+    }
+    for (const wire of stage.querySelectorAll("path.mdmark-diagram-wire")) fitWire({ wire, stage });
+  };
+  new MutationObserver(apply).observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ["d"] });
+  mount({
+    el: host,
+    markdown: mapOf({ title, source, data: layout ? { layout } : undefined }),
+    config: { colorScheme: scene.scheme, features: { "side-toc": false, "back-to-top": false }, ...config },
+  });
+};
+
+const nodeText = ({ name, label }) => {
+  const { text } = SHAPES[name];
+  return text ? `${idOf(name)}${text[0]}"${label}"${text[1]}` : `${idOf(name)}@{ shape: ${name}, label: "${label}" }`;
+};
+/** 形状を格子に並べ、行の中を線でつないだ図 */
+const grid = ({ title, names, columns = 5, gap = [220, 130], top = 30, left = 20, labelOf = (name) => SHAPES[name].label }) => {
+  const rows = Array.from({ length: Math.ceil(names.length / columns) }, (_, row) => names.slice(row * columns, (row + 1) * columns));
+  show({
+    title,
+    source: ["flowchart LR", ...names.map((name) => `  ${nodeText({ name, label: labelOf(name) })}`), ...rows.filter((row) => row.length > 1).map((row) => `  ${row.map(idOf).join(" --> ")}`)].join("\n"),
+    shapes: Object.fromEntries(names.map((name) => [idOf(name), name])),
+    layout: Object.fromEntries(names.map((name, i) => [idOf(name), { pos: { x: left + (i % columns) * gap[0], y: top + Math.floor(i / columns) * gap[1] } }])),
+  });
+};
+
+const all = Object.keys(SHAPES);
+const BASIC = all.filter((name) => SHAPES[name].text);
+const SILENT = all.filter((name) => SHAPES[name].silent);
+const OTHERS = all.filter((name) => !SHAPES[name].text && !SHAPES[name].silent);
+const PROCESS = OTHERS.slice(0, 13);
+const STORE = OTHERS.slice(13, 23);
+const ACTOR = OTHERS.slice(23);
+
+if (scene.data === "normal") {
+  show({
+    title: "形状を使用した図",
+    source: `flowchart LR
+  start([申し込みを受け付ける]) --> input[/申込書を入力する/]
+  input --> check{内容は正しいか}
+  check -->|正しい| save[(顧客の台帳)]
+  check -->|誤り| fix[内容を確認する]
+  fix --> input
+  save --> letter@{ shape: doc, label: "通知書" }
+  letter --> done(((完了)))
+  style save fill:#dbeafe,stroke:#1d4ed8`,
+    shapes: { start: "stadium", input: "lean-r", check: "diam", save: "cyl", letter: "doc", done: "dbl-circ" },
+  });
+  show({
+    title: "上から下の図",
+    source: `flowchart TD
+  a@{ shape: sm-circ, label: "受付の開始" } --> f@{ shape: fork, label: "並行して進める" }
+  f --> b[[在庫を確認する]]
+  f --> c{{与信を確認する}}
+  b --> j@{ shape: fork, label: "両方の完了を待つ" }
+  c --> j
+  j --> e@{ shape: fr-circ, label: "受付の終了" }`,
+    shapes: { a: "sm-circ", f: "fork", b: "fr-rect", c: "hex", j: "fork", e: "fr-circ" },
+  });
+  grid({ title: "括弧の記号で指定する形状", names: BASIC });
+  grid({ title: "処理の形状", names: PROCESS, gap: [220, 150] });
+  grid({ title: "文書と保存先の形状", names: STORE });
+  grid({ title: "機器・人・注釈の形状", names: ACTOR, gap: [220, 150] });
+  grid({ title: "名前を表示しない形状", names: SILENT, columns: 7, gap: [150, 130] });
+}
+if (scene.data === "many") grid({ title: "全ての形状", names: all, columns: 7, gap: [220, 150] });
+if (scene.data === "long") {
+  const LONG = ["申し込みの内容と本人の確認書類を照合する担当者", "customer_onboarding_and_billing_confirmation_v1"];
+  // 名前に合わせて大きさが変わる形状
+  const FIT = ["circle", "dbl-circ", "cloud", "bang", "tri", "flip-tri", "bucket", "hex"];
+  const layout = { columns: 4, gap: [330, 230], top: 80, left: 70 };
+  grid({ ...layout, title: "大きさが変わる形状の長い名前", names: FIT, labelOf: () => LONG[0] });
+  grid({ ...layout, title: "大きさが変わる形状の切れ目の無い長い名前", names: FIT, labelOf: () => LONG[1] });
+  grid({ ...layout, title: "ほかの形状の長い名前", names: all.filter((name) => !SHAPES[name].silent && !FIT.includes(name)), gap: [330, 140], top: 30, labelOf: () => LONG[0] });
+  grid({ title: "名前を表示しない形状の長い名前", names: SILENT, columns: 4, gap: [330, 160], labelOf: () => LONG[0] });
+}
+if (scene.data === "empty") grid({ title: "1 文字の名前", names: all, columns: 7, gap: [220, 150], labelOf: () => "A" });
