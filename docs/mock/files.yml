@@ -2589,7 +2589,7 @@ files:
     tags: [topic:モック, topic:図, topic:線]
   - path: components/map-mermaid-shapes/index.html
     visibility: internal
-    description: '部品『mapの構成図』のモック: Mermaid の形状 53 種類を再現したノードを、枠線の濃さ・角の丸さ・名前の表示の案ごとに並べ、形状の見せ方を決める際に参照する。'
+    description: '部品『mapの構成図』のモック: Mermaid の形状 53 種類を再現したノードを、枠線の濃さ・角の丸さ・分岐・人・名前の表示の案ごとに並べ、形状の見せ方を決める際に参照する。'
     tags: [topic:モック, topic:図, topic:ノード]
   - path: refs/1165/index.md
     visibility: internal

@@ -75,7 +75,7 @@ export const SHAPES = {
   bucket: { label: "バケット", outline: (w, h) => `M0,9 A${w / 2},9 0 0 1 ${w},9 L${w - 14},${h - 7} A${w / 2 - 14},7 0 0 1 14,${h - 7} Z`, lines: (w) => [arc(w, 9, 9)], pad: [20, 20, 8, 20], size: ({ w, h, tw, th }) => [Math.max(w, tw + 44), Math.max(h, th + 34)], center: true },
   console: { label: "コンソール", outline: box(8), lines: () => [line([9, 8], [14, 12], [9, 16]), line([17, 17], [24, 17])], pad: [20, 10, 6, 10], size: ({ w, h, th }) => [w, Math.max(h, th + 28)] },
   browser: { label: "ブラウザ", outline: box(8), lines: (w) => [line([0, 15], [w, 15]), ...[10, 17, 24].map((cx) => oval({ cx, cy: 7.5, rx: 1.5 })), box(3)(w - 42, 7).replace(/([MLA ])(-?[\d.]+),(-?[\d.]+)(?= L| A| Z|$)/g, (all, head, x, y) => `${head}${Number(x) + 32},${Number(y) + 4}`)], pad: [19, 10, 5, 10], size: ({ w, h, th }) => [w, Math.max(h, th + 28)] },
-  person: { label: "人", outline: (w, h) => `M14,38 L${w / 2 - 13},38 A21,21 0 1 1 ${w / 2 + 13},38 L${w - 14},38 A14,14 0 0 1 ${w},52 L${w},${h - 14} A14,14 0 0 1 ${w - 14},${h} L14,${h} A14,14 0 0 1 0,${h - 14} L0,52 A14,14 0 0 1 14,38 Z`, pad: [42, 10, 6, 10], size: ({ w, th }) => [w, Math.max(80, th + 50)], center: true },
+  person: { label: "人" },
   cloud: { label: "クラウド", outline: (w, h) => scallop({ w, h, count: 9, sweep: 1, inset: 6 }), pad: [6, 16, 6, 16], size: ({ tw, th }) => [Math.max(136, Math.ceil(tw * 1.25) + 48), Math.max(80, Math.ceil(th * 1.3) + 48)], center: true },
   bang: { label: "爆発", outline: (w, h) => scallop({ w, h, count: 14, sweep: 0, inset: 0 }), pad: [6, 22, 6, 22], size: ({ tw, th }) => [Math.max(150, Math.ceil(tw * 1.35) + 56), Math.max(86, Math.ceil(th * 1.4) + 56)], center: true },
   text: { label: "文字のみ", outline: plain, bare: true, clear: true },
@@ -91,8 +91,42 @@ export const SHAPES = {
   bolt: { label: "通信", silent: true, size: () => [30, 52], outline: (w, h) => poly([[w, 0], [0, h * 0.55], [w * 0.55, h * 0.55], [0, h], [w, h * 0.42], [w * 0.45, h * 0.42]]) },
 };
 
-/** 角の丸さの案ごとの、四角と角の丸い四角の輪郭 */
-export const shapeOf = ({ name, corner }) => {
+/** 人の案。figure は頭と肩を固定の大きさで描いて名前を下に配置し、box は四角に人のアイコンを付ける */
+const PERSONS = {
+  figure: {
+    outline: (w) => `${oval({ cx: w / 2, cy: 11, rx: 11 })} M${w / 2 - 22},46 L${w / 2 - 22},42 A16,16 0 0 1 ${w / 2 - 6},26 L${w / 2 + 6},26 A16,16 0 0 1 ${w / 2 + 22},42 L${w / 2 + 22},46 Z`,
+    // 線の端と選択の線は、名前の範囲も含めて合わせる
+    area: (w, h) => `${plain(44, 47, w / 2 - 22, 0)} ${plain(w, h - 46, 0, 46)}`,
+    pad: [50, 4, 2, 4],
+    // 線は、名前の行数によらず肩の高さにつなぐ
+    mid: 35,
+    size: ({ tw, th }) => [Math.max(52, tw + 12), th + 56],
+    center: true,
+  },
+  box: {
+    common: true,
+    outline: box(8),
+    lines: () => [oval({ cx: 16, cy: 11, rx: 2.4 }), "M20,19 v-1 a2.3,2.3 0 0 0 -2.3,-2.3 h-3.4 a2.3,2.3 0 0 0 -2.3,2.3 v1"],
+    pad: [22, 10, 6, 10],
+    size: ({ w, h, th }) => [w, Math.max(h, th + 32)],
+  },
+};
+/** 分岐のひし形。名前の四隅が斜めの辺の内側に収まる大きさにする */
+const DIAMOND = {
+  common: true,
+  outline: (w, h) => poly([[w / 2, 0], [w, h / 2], [w / 2, h], [0, h / 2]]),
+  pad: [0, 0, 0, 0],
+  size: ({ tw, th }) => {
+    const h = Math.max(72, th * 2 + 28);
+    return [Math.ceil((tw + 12) / (1 - (th + 6) / h)), h];
+  },
+  center: true,
+};
+
+/** 案ごとに輪郭が変わる形状を含む、形状の輪郭 */
+export const shapeOf = ({ name, corner, person, decision }) => {
+  if (name === "person") return { ...SHAPES.person, ...PERSONS[person] };
+  if (name === "diam" && decision === "diamond") return { ...SHAPES.diam, ...DIAMOND };
   if (name === "rect") return { ...SHAPES.rect, outline: box(corner === "sharp" ? 1 : 8) };
   if (name === "rounded") return { ...SHAPES.rounded, outline: box(corner === "sharp" ? 8 : 18), pad: [6, 14, 6, 14] };
   return SHAPES[name];

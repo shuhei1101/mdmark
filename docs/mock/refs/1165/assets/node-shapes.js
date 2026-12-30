@@ -7,6 +7,8 @@ const scene = sceneOf({
   edge: ["all", "shape"],
   corner: ["round", "sharp"],
   name: ["tip", "below"],
+  decision: ["diamond", "box"],
+  person: ["figure", "box"],
   data: ["normal", "long", "many", "empty"],
   scheme: ["light", "dark"],
 });
@@ -17,18 +19,19 @@ const idOf = (name) => name.replaceAll("-", "_");
 
 /** ノードに形状の輪郭を重ね、名前が収まる大きさに変える（中心は動かさない） */
 const shapeNode = ({ node, name, down }) => {
-  const shape = shapeOf({ name, corner: scene.corner });
+  const shape = shapeOf({ ...scene, name });
   // 配布物の形状ごとの枠線の太さと余白を除いてから、名前の大きさを測る
   node.classList.add("mock-shaped");
+  if (name === "diam" && scene.decision === "diamond") node.classList.add("mock-diamond");
   const [x, y, w, h] = ["left", "top", "width", "height"].map((key) => Number.parseFloat(node.style[key]));
-  const parts = [...node.children].filter((part) => !part.matches(".mdmark-diagram-node-hit, .is-empty"));
+  const parts = [...node.children].filter((part) => !part.matches(".mdmark-diagram-node-hit, .is-empty") && part.offsetHeight > 0);
   const range = document.createRange();
   range.selectNodeContents(node.querySelector(".mdmark-diagram-node-name"));
   const zoom = node.getBoundingClientRect().width / w || 1;
   const tw = Math.ceil(range.getBoundingClientRect().width / zoom);
   const th = parts.reduce((sum, part) => sum + part.offsetHeight, 0);
   const [W, H] = shape.size?.({ w, h, tw, th, down }) ?? [w, h];
-  Object.assign(node.style, { left: `${x - (W - w) / 2}px`, top: `${y - (H - h) / 2}px`, width: `${W}px`, height: `${H}px` });
+  Object.assign(node.style, { left: `${x - (W - w) / 2}px`, top: `${y + h / 2 - (shape.mid ?? H / 2)}px`, width: `${W}px`, height: `${H}px` });
   const pad = shape.pad ?? (shape.center ? [6, 6, 6, 6] : undefined);
   if (pad) node.style.padding = pad.map((value) => `${value}px`).join(" ");
   // 形状の余白と大きさで、名前の折り返しを変えない
@@ -42,11 +45,12 @@ const shapeNode = ({ node, name, down }) => {
   svg.setAttribute("height", H);
   svg.setAttribute("aria-hidden", "true");
   const outline = shape.outline(W, H);
+  const area = shape.area?.(W, H) ?? outline;
   const back = shape.back?.(W, H) ?? [];
   const face = shape.clear ? "mock-clear" : "mock-face";
   const paths = [
-    ...[...back, outline].map((d) => ["mock-ring", d]),
-    ...[...back, outline].map((d) => ["mock-gap", d]),
+    ...[...back, area].map((d) => ["mock-ring", d]),
+    ...[...back, area].map((d) => ["mock-gap", d]),
     ...back.map((d) => [face, d]),
     [`${face} mock-outline ${shape.bare ? "mock-bare" : ""}`, outline],
     ...(shape.lines?.(W, H) ?? []).map((d) => ["", d]),
@@ -85,9 +89,10 @@ const fitWire = ({ wire, stage }) => {
   const points = [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((found) => [Number(found[1]), Number(found[2])]);
   const [from, to] = wire.dataset.wire.replace(/#\d+$/, "").split("->");
   const nodeOf = (id) => stage.querySelector(`[data-node="${id}"]`);
-  points[0] = reach({ node: nodeOf(from), end: points[0], next: points[1] });
-  points[points.length - 1] = reach({ node: nodeOf(to), end: points.at(-1), next: points.at(-2) });
-  const next = `M${points.map((point) => point.join(",")).join(" L")}`;
+  const start = reach({ node: nodeOf(from), end: points[0], next: points[1] });
+  const end = reach({ node: nodeOf(to), end: points.at(-1), next: points.at(-2) });
+  // 途中の、線を飛び越す弧は変えない
+  const next = d.replace(/-?[\d.]+,-?[\d.]+/, start.join(",")).replace(/-?[\d.]+,-?[\d.]+(?=\D*$)/, end.join(","));
   wire.dataset.mock = next;
   wire.setAttribute("d", next);
 };
@@ -192,6 +197,26 @@ if (scene.data === "normal") {
   j --> e@{ shape: fr-circ, label: "受付の終了" }`,
     shapes: { a: "sm-circ", f: "fork", b: "fr-rect", c: "hex", j: "fork", e: "fr-circ" },
   });
+  show({
+    title: "分岐が続く図",
+    source: `flowchart TD
+  order[注文を受け付ける] --> stock{在庫はあるか}
+  stock -->|ある| member{過去 1 年以内に購入した会員か}
+  stock -->|無い| wait[入荷を待つ]
+  member -->|はい| point[ポイントを付ける]
+  member -->|いいえ| ship[そのまま発送する]`,
+    shapes: { stock: "diam", member: "diam" },
+    layout: Object.fromEntries(
+      Object.entries({ order: [240, 24], stock: [240, 134], member: [100, 254], wait: [400, 254], point: [60, 394], ship: [240, 394] }).map(([id, [x, y]]) => [id, { pos: { x, y } }]),
+    ),
+  });
+  show({
+    title: "人を使用した図",
+    source: `flowchart LR
+  buyer@{ shape: person, label: "購入者" } -->|注文| shop[注文の画面]
+  shop -->|通知| staff@{ shape: person, label: "配送の担当者" }`,
+    shapes: { buyer: "person", staff: "person" },
+  });
   grid({ title: "括弧の記号で指定する形状", names: BASIC });
   grid({ title: "処理の形状", names: PROCESS, gap: [220, 150] });
   grid({ title: "文書と保存先の形状", names: STORE });
@@ -203,10 +228,14 @@ if (scene.data === "long") {
   const LONG = ["申し込みの内容と本人の確認書類を照合する担当者", "customer_onboarding_and_billing_confirmation_v1"];
   // 名前に合わせて大きさが変わる形状
   const FIT = ["circle", "dbl-circ", "cloud", "bang", "tri", "flip-tri", "bucket", "hex"];
+  const TOGGLED = ["person", "diam"];
   const layout = { columns: 4, gap: [330, 230], top: 80, left: 70 };
   grid({ ...layout, title: "大きさが変わる形状の長い名前", names: FIT, labelOf: () => LONG[0] });
   grid({ ...layout, title: "大きさが変わる形状の切れ目の無い長い名前", names: FIT, labelOf: () => LONG[1] });
-  grid({ ...layout, title: "ほかの形状の長い名前", names: all.filter((name) => !SHAPES[name].silent && !FIT.includes(name)), gap: [330, 140], top: 30, labelOf: () => LONG[0] });
+  for (const [title, label] of [["人と分岐の長い名前", LONG[0]], ["人と分岐の切れ目の無い長い名前", LONG[1]]]) {
+    grid({ ...layout, title, names: TOGGLED, top: 30, labelOf: () => label });
+  }
+  grid({ ...layout, title: "ほかの形状の長い名前", names: all.filter((name) => !SHAPES[name].silent && ![...FIT, ...TOGGLED].includes(name)), gap: [330, 140], top: 30, labelOf: () => LONG[0] });
   grid({ title: "名前を表示しない形状の長い名前", names: SILENT, columns: 4, gap: [330, 160], labelOf: () => LONG[0] });
 }
 if (scene.data === "empty") grid({ title: "1 文字の名前", names: all, columns: 7, gap: [220, 150], labelOf: () => "A" });
