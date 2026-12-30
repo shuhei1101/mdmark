@@ -323,7 +323,7 @@ flows:
     expected:
       - 5 つの操作で `mdmark-table-state` が 5 回届き、最後の `detail` が `sort`・`filters`・`pinned`・`hidden`・`order`・`widths`・`page` の全てのキーを持つ
       - 列の幅のつまみのドラッグでは、離したときに 1 回だけ届く
-      - 2 つ目の要素に代入すると、行の順・残った行・ピン止めの列・表示している列・担当の列の幅が 1 つ目の要素と同じになり、`mdmark-table-state` は届かない
+      - 2 つ目の要素に代入すると、行の順・残った行・ピン止めの列・表示している列・担当の列の幅（差が 1px 以内）が 1 つ目の要素と同じになり、`mdmark-table-state` は届かない
       - 2 つ目の要素の `state` を読み取ると、代入した値と同じキーと値を返却する
       - '`pinned` に無い列のキー `gone` を含む `state` を代入しても通知ブロックは出ず、`gone` を除いた状態で描く'
     test: test_normal_when_state_restored
@@ -2667,6 +2667,229 @@ flows:
         item: scenarios[正常シナリオ（アプリが絞り込んだ行を先頭から表示する）]
         type: references
         when: フロー「正常系（先頭へ戻す判定のキーを変える）」を変える際に、シナリオ『表をカスタム要素で描く』の「正常シナリオ（アプリが絞り込んだ行を先頭から表示する）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（列を隠した幅で列の幅を戻す）
+    summary: 狭い幅でほかの列が隠れた表でも、保存した列の幅を、変えた時と同じ幅で描く
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。要素の幅は 346px と 390px の 2 通り。`mdmark-table-state` を受けて `detail` を記録する
+      - name: 列の定義と行のデータ
+        description: |-
+          `title` のみを表示する次の 3 通りの表。ピン止めと絞り込みは指定しない
+
+          - 正常系の 4 列で、`state`・`owner`・`updated` に `hideMaxWidth: 767` を指定し、`title` は全ての行を全角 8 文字以下にした表
+          - 同じ列の定義で、1 行の `title` を全角 40 文字にした表
+          - `title` の 1 列のみを定義し、全ての行を全角 8 文字以下にした表
+        notes: '`features` は、表のメニューのボタンが出る `{ "resize": {}, "count": {} }` と、出ない `{ "resize": {} }` の 2 通り'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        participant T2 as 新しい mdmark-table
+        A->>T: columns・rows・features を指定する
+        T->>A: タイトルのみの表
+        A->>T: タイトルのつまみを右へ 120px ドラッグする
+        T-->>A: mdmark-table-state（変えた幅）
+        A->>T2: 同じ指定と、最後の detail を state に代入する
+        T2->>A: 変えた時と同じ幅の表
+        A->>T2: title の pinned を変えた columns を 2 回代入し直す
+        T2->>A: 同じ幅の表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 通りの幅・3 通りの表・2 通りの `features` の全ての組み合わせで、新しい要素の `title` の `th` の外側の幅と、ドラッグの直後の幅の差が 1px 以内
+      - '`columns` を 2 回代入し直した後も、ドラッグの直後の幅との差が 1px 以内で、`state` を読み取った値の `widths` が代入した値と同じ'
+      - 新しい要素では `mdmark-table-state` が届かない
+    test: test_normal_when_column_width_restored_with_hidden_columns
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（列を隠した幅で列の幅を戻す）]
+        type: references
+        when: フロー「正常系（列を隠した幅で列の幅を戻す）」を変える際に、シナリオ『表をカスタム要素で描く』の「正常シナリオ（列を隠した幅で列の幅を戻す）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（隠れている列の幅を保つ）
+    summary: 幅を変えた列が隠れている間も、変えた幅を `state` で返却し、もう一度出した時に同じ幅で描く
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。幅 800px の `<mdmark-table>` を 2 つ持つ。`mdmark-table-state` を受けて `detail` を要素ごとに記録する
+      - name: 列の定義と行のデータ
+        description: '正常系の 4 列で、`title` は全ての行を全角 8 文字以下にし、ピン止めと絞り込みは指定しない。`features` は `{ "resize": {}, "columns": {} }`。1 つ目の要素の `owner` に `hideMaxWidth: 767` を指定する'
+        notes: '`owner` は、1 つ目の要素では要素の幅を 390px にして隠し、2 つ目の要素ではテーブル設定で隠す'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        participant T2 as 新しい mdmark-table
+        A->>T: 担当のつまみを右へドラッグする
+        T-->>A: mdmark-table-state（変えた幅）
+        A->>T: 担当の列を隠す
+        A->>T: state を読み取る
+        T-->>A: 変えた幅を持つ状態
+        A->>T: title の pinned を変えた columns を代入し直す
+        A->>T: 担当の列をもう一度出す
+        T->>A: 変えた時と同じ幅の担当の列
+        A->>T2: 担当を隠した間に読み取った state を代入する
+        A->>T2: 担当の列を出す
+        T2->>A: 変えた時と同じ幅の担当の列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 つの要素とも、担当を隠した後に読み取った `state` の `widths.owner` が、ドラッグで届いた `detail` の値と同じ
+      - 2 つ目の要素で、担当を隠した時に届く `detail` の `widths.owner` も同じ値
+      - '`columns` を代入し直してから担当を出すと、`th` の外側の幅とドラッグの直後の幅の差が 1px 以内'
+      - 読み取った `state` を代入した新しい要素に通知ブロックが出ず、担当を出すと、`th` の外側の幅とドラッグの直後の幅の差が 1px 以内
+    test: test_normal_when_hidden_column_width_kept
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（隠れている列の幅を保つ）]
+        type: references
+        when: フロー「正常系（隠れている列の幅を保つ）」を変える際に、シナリオ『表をカスタム要素で描く』の「正常シナリオ（隠れている列の幅を保つ）」の手順と期待値に一致するかを確認する。
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（テーブル設定で隠した列の幅を保つ）]
+        type: references
+        when: フロー「正常系（隠れている列の幅を保つ）」を変える際に、シナリオ『表をカスタム要素で描く』の「正常シナリオ（テーブル設定で隠した列の幅を保つ）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（余白を幅に含める画面で列の幅を戻す）
+    summary: '利用側のページが `* { box-sizing: border-box }` を指定しても、つまみで変えた列のみを広げ、保存した幅を同じ幅で描く'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ。`<style>` に `* { box-sizing: border-box }` を指定する。要素の幅は 1000px。`mdmark-table-state` を受けて `detail` を記録する'
+      - name: 列の定義と行のデータ
+        description: '正常系の 4 列の表と、`title` の 1 列のみを定義した表の 2 通り。どちらも、ピン止めと絞り込みは指定せず、`title` は全ての行を全角 8 文字以下にする。`features` は `{ "resize": {}, "count": {} }`'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        participant T2 as 新しい mdmark-table
+        A->>T: タイトルのつまみを右へ 120px ドラッグする
+        T->>A: タイトルのみが広がった表
+        T-->>A: mdmark-table-state（変えた幅）
+        A->>T2: 同じ指定と、最後の detail を state に代入する
+        T2->>A: 変えた時と同じ幅の表
+        A->>T2: title の pinned を変えた columns を 2 回代入し直す
+        T2->>A: 同じ幅の表
+      ```
+
+      <!-- /map -->
+    expected:
+      - ドラッグの直後の `title` の `th` の外側の幅と、ドラッグの前の幅に 120px を加えた値の差が 1px 以内
+      - 4 列の表で、ドラッグの前後の `state`・`owner`・`updated` の `th` の外側の幅の差が 1px 以内
+      - 2 通りの表とも、新しい要素の `title` の `th` の外側の幅と、ドラッグの直後の幅の差が 1px 以内
+      - '`columns` を 2 回代入し直した後も、ドラッグの直後の幅との差が 1px 以内'
+    test: test_normal_when_column_width_restored_with_border_box
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（余白を幅に含める画面で列の幅を戻す）]
+        type: references
+        when: フロー「正常系（余白を幅に含める画面で列の幅を戻す）」を変える際に、シナリオ『表をカスタム要素で描く』の「正常シナリオ（余白を幅に含める画面で列の幅を戻す）」の手順と期待値に一致するかを確認する。
+  - name: 正常系（上限を超える列の幅を戻す）
+    summary: 広い画面で保存した幅を狭い画面で戻すと、上限に収めて描き、`state` は保存した幅のまま返却する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。幅 800px・390px・800px の 3 つの `<mdmark-table>` を持つ。`mdmark-table-state` を受けて `detail` を記録する
+      - name: 列の定義と行のデータ
+        description: '正常系の 4 列で、`title` は全ての行を全角 8 文字以下にし、ピン止めと絞り込みは指定しない。`features` は `{ "resize": {} }`'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as 1 つ目（800px）
+        participant T2 as 2 つ目（390px）
+        participant T3 as 3 つ目（800px）
+        A->>T: タイトルのつまみをドラッグし、幅を 600px にする
+        T-->>A: mdmark-table-state（変えた幅）
+        A->>T2: 最後の detail を state に代入する
+        T2->>A: 上限に収めた幅の表
+        A->>T2: state を読み取る
+        T2-->>A: 代入した幅を持つ状態
+        A->>T3: 読み取った state を代入する
+        T3->>A: 1 つ目と同じ幅の表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 つ目の要素の `title` の `th` の外側の幅が、表の見えている幅以下
+      - 2 つ目の要素の `state` を読み取った値の `widths.title` が、代入した値と同じ
+      - 3 つ目の要素の `title` の `th` の外側の幅と、1 つ目の要素の幅の差が 1px 以内
+    test: test_normal_when_restored_width_exceeds_limit
+  - name: 正常系（幅が 0 の状態を戻す）
+    summary: '`widths` の値が `0` の列を、幅の指定が無いものとして自動の幅で描く'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。幅 800px の `<mdmark-table>` を 2 つ持つ
+      - name: 表の状態
+        description: '1 つ目の要素に `state: { "widths": { "owner": 0, "title": 30 } }` を代入し、2 つ目の要素には `state` を代入しない。列の定義と行のデータは、どちらも正常系と同じ'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 幅が 0 の列を持つ state を代入する
+        T->>A: 担当の列を自動の幅で描いた表
+        A->>T: state を読み取る
+        T-->>A: 担当の列の幅を含まない状態
+      ```
+
+      <!-- /map -->
+    expected:
+      - 通知ブロックが出ず、4 列と 5 行の表が描かれる
+      - '`owner` の `th` の外側の幅と、2 つ目の要素の `owner` の幅の差が 1px 以内'
+      - '`title` の `th` の外側の幅と 30em の差が 1px 以内'
+      - '`state` を読み取った値の `widths` が `{ "title": 30 }`'
+    test: test_normal_when_zero_width_state_restored
+    refs:
+      - to: SC-793-2
+        item: scenarios[正常シナリオ（幅が 0 の保存済みの状態を戻す）]
+        type: references
+        when: フロー「正常系（幅が 0 の状態を戻す）」を変える際に、シナリオ『表をカスタム要素で描く』の「正常シナリオ（幅が 0 の保存済みの状態を戻す）」の手順と期待値に一致するかを確認する。
+  - name: 異常系（読み込めない列の幅）
+    summary: 0 以上の有限の数でない `widths` の値は、表を描かずに通知ブロックを出す
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。`<mdmark-table>` の後ろに段落を 1 つ持つ
+      - name: 誤った表の状態
+        description: '`state.widths` の `owner` に `-1`・`NaN`・`Infinity`・文字列 `"10"` を指定する 4 通り'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 誤った widths を持つ state を代入する
+        T->>A: 要素の中に通知ブロック
+      ```
+
+      <!-- /map -->
+    expected:
+      - 4 通りとも、要素の中に表が無く、タイトル `この表を表示できません` の通知ブロックの本文に `state.widths.owner` の `code` 要素がある
+      - 後ろの段落が表示されている
+      - プロパティの代入が例外を投げない
+    test: test_error_when_state_widths_invalid
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。セルの編集中のみ、入力欄の外の押下を判定するため、ページの `mousedown`・`mouseup`・`click`・`dragend`・`contextmenu`・`keydown` と、`window` の `blur` を受け取る。表を描いている間は `window` の `beforeprint`・`afterprint` を受け取り、要素を document から外すと受け取りをやめる。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -2957,6 +3180,15 @@ request:
     location: argument
     description: アプリの絞り込みの条件など、表示する行の範囲を表す文字列。前に描いた値と違う場合に、縦の位置を先頭へ戻す
     example: owner=佐藤&q=設計
+  - name: state.widths
+    type: Record<string, number>
+    required: false
+    default: なし（全ての列の幅を自動で計算する）
+    location: argument
+    description: 利用者が変えた列の幅（`em`）。`columns[].key` をキーにする。見出しのセルの余白と罫線を含む外側の幅
+    constraints: 0 以上の有限の数。`0` の列は、幅の指定が無いものとして扱う
+    notes: 戻し方と返却する値は、制約「変えた列の幅の保持と復元」に従う
+    example: '{ "title": 18 }'
 request_example: |-
   ```json
   {
@@ -3012,7 +3244,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認して表を描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`columns` が配列でないか空、`fill` が真偽値でない、`scrollPosition` がオブジェクトでないか `resetKey` のほかのキーを持つ、`scrollPosition.resetKey` が文字列でない（`scrollPosition` と `resetKey` の値が `undefined` の場合は、省いた場合と同じ）、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、`features` の機能の値がオブジェクトでないか `enabled` が真偽値でない、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].sortOrder` がオブジェクトでないか整数でない番号を持つ、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`pageSize` が 1 以上の整数でない、`rowProcessing` が `element`・`app` でない、`columns[].multiValue` が真偽値でない、`rowProcessing` が `app` の表で `totalRows` が無いか 0 以上の整数でない・`select` の絞り込みを持つ列か絞り込みを持つ `multiValue` の列に `filter.options` が無い・`multiValue` でない列の値が文字列の配列である、`state.page` が 1 以上の整数でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない'
+    condition: '`columns` が配列でないか空、`fill` が真偽値でない、`scrollPosition` がオブジェクトでないか `resetKey` のほかのキーを持つ、`scrollPosition.resetKey` が文字列でない（`scrollPosition` と `resetKey` の値が `undefined` の場合は、省いた場合と同じ）、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`state.widths` の値が 0 以上の有限の数でない、`features` がオブジェクトでないか受け付けないキーを持つ、`features` の機能の値がオブジェクトでないか `enabled` が真偽値でない、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].sortOrder` がオブジェクトでないか整数でない番号を持つ、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`pageSize` が 1 以上の整数でない、`rowProcessing` が `element`・`app` でない、`columns[].multiValue` が真偽値でない、`rowProcessing` が `app` の表で `totalRows` が無いか 0 以上の整数でない・`select` の絞り込みを持つ列か絞り込みを持つ `multiValue` の列に `filter.options` が無い・`multiValue` でない列の値が文字列の配列である、`state.page` が 1 以上の整数でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この表を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
   - name: 描く処理が投げた例外（`window` の `error` イベント）
     condition: 指定の確認か表を描く処理が例外を投げる（値を読み取ると例外を投げる getter を持つ行など）
@@ -3295,6 +3527,17 @@ constraints:
 
       押した編集できるセルは、確定の後に編集を始める。続けて上の代入を描く場合は、その編集を取り消さず、同じ行のキー・同じ列のセルを、代入された値の入力欄にして編集を続ける。そのセルが無くなったか編集できなくなった場合は、編集を終える
     notes: '`rows` のみの代入・ほかのプロパティも一緒の代入・代入しない場合と、`rowProcessing`・行を押せるかどうか・マウスとタップで、同じ動作にする。タップの `mousedown` は、指を離した後、`click` の直前に発生する'
+  - item: 変えた列の幅の保持と復元
+    constraint: |-
+      `state` と `mdmark-table-state` の `widths` は、描かれている幅ではなく、利用者がつまみで変えた幅か、代入された幅を返却する。列が `columns[].hideMaxWidth` かテーブル設定で隠れている間も、`columns`・`rows`・`features` の代入で描き直した後も、同じ値を返却する。
+
+      `widths` を持つ `state` を代入した場合と描き直した場合は、その列を次のとおり描く。
+
+      - 見出しのセルの外側の幅を、`widths` の幅との差が 1px 以内になるように描く。利用側のページの `box-sizing` の指定によって変えない
+      - 描く時点の最小幅から上限までの範囲を超える幅は、範囲に収めて描く。最小幅と上限は、インターフェース定義『文書を描く』の制約「列の幅」のとおりで、`columns[].hideMaxWidth` の列を隠した後の表で決める。収めた場合も `widths` は変えず、描いた幅は次に描き直すまで再調整しない
+      - 隠れている列は、もう一度出した時点でその幅で描く
+
+      `0` の列は `widths` に無いものとして扱い、読み取った値にも含めない
 refs:
   - to: DATA-793-1
     type: requires
