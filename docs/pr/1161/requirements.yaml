@@ -7,7 +7,7 @@ docs:
     updated_at: '2026-12-30T07:22:13.087494+00:00'
   - page: docs/interface
     new: false
-    change: 廃止された notes・字数の超過・長文を修正する
+    change: 廃止された notes・字数の超過・長文と、削除したモジュール構成の名前や今のタイトルと一致しない分類の名前での参照を修正する
     status: todo
   - page: docs/scenario
     new: false
