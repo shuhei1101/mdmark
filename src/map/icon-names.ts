@@ -1,3 +1,4 @@
+// よく使用する名前のみを持ち、無い名前は記載の警告で知らせる
 /** Mermaid に記載したアイコンの名前から Lucide のアイコンの名前を引く表（外部のアイコン集の名前は、頭を `ICON_SET_ALIASES` でまとめた `{頭}:{名前}`） */
 export const MAP_ICON_NAMES: Readonly<Record<string, string>> = {
   cloud: "cloud",

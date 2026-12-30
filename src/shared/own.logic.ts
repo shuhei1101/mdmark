@@ -1,3 +1,5 @@
+// 部品の関数は `markOwn` を掛けず、コアルールと操作が差し込む前に掛ける。中身の HTML には掛けない
+// 埋め込んだ HTML は例外で、先に sanitize を掛けた中身にも掛ける
 /** 中身を持つ部品に中身の代わりに指定し、記法がこの前後で HTML を分ける文字列。Markdown に現れない制御文字だけで作る */
 export const SLOT_MARKER = "\u0000mdmark-slot\u0000";
 

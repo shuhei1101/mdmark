@@ -25,6 +25,7 @@ const WEBVIEW_DEPENDENCIES = [
   "class-variance-authority",
 ];
 
+// WSL の `/mnt/c` では変更を検出しないため、ストーリーを修正した後に起動し直す
 /** Storybook の設定: 部品の HTML のストーリーと、VS Code 拡張機能の React の部品のストーリーを 1 つに並べる */
 const config: StorybookConfig = {
   framework: { name: "@storybook/react-vite", options: {} },

@@ -9,6 +9,8 @@ export type RunCommand = (args: {
   cwd: string;
 }) => Promise<number>;
 
+// 直下の TypeScript は typescript-eslint が対応するバージョンより新しいため、ESLint の実行に要るものを `tools/eslint/` に分ける
+// GitHub の参照からの導入でも実行される `prepare` には配置せず、無い場合のみここで入れる
 /** `tools/eslint/` の ESLint が入っているかを確認するファイル（作業ツリーの直下から） */
 const ESLINT_PACKAGE = "tools/eslint/node_modules/eslint/package.json";
 

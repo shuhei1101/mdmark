@@ -77,6 +77,7 @@ export type CheckIssue = {
   /** ずれの種類 */
   kind:
     | "schema"
+    // 知らないテーマと配色の名前は、Schema で拒まずにずれとして返却する
     | "unknown_color_theme"
     | "unknown_color_scheme"
     | "no_documents"

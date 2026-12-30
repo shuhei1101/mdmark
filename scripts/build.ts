@@ -429,6 +429,7 @@ export const buildDist = async ({
 }): Promise<Record<string, number>> => {
   const result = await build({
     absWorkingDir: root,
+    // ブラウザの配布物に入るファイルからは、ファイルの読み書き・YAML・esbuild を使用しない
     entryPoints: ["src/index.ts", "src/index.css"],
     outdir: "dist",
     bundle: true,

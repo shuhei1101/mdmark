@@ -14,7 +14,7 @@ catalogs:
     entries:
       - name: basedpyright --baselinemode=lock
         kind: コマンド
-        purpose: 'リポジトリの `pyproject.toml` の `[tool.pyright]` で型検査し、ベースラインに無い違反と、違反が減ったのに更新していないベースラインで失敗する'
+        purpose: '`pyproject.toml` の `[tool.pyright]` で型検査し、ベースラインに無い違反と、違反が減ったのに更新していないベースラインで失敗する'
       - name: basedpyright --writebaseline
         kind: コマンド
         purpose: 今の違反を `.basedpyright/baseline.json` に書き出す
@@ -38,7 +38,7 @@ upstream: DetachHead/basedpyright
 verification:
   state: 済
   date: '2026-12-17'
-  detail: 1.40.2 で、`origin/develop`（89083773）の `docs/pr/` の Python 85 ファイルを一時フォルダにコピーし、`pyproject.toml` の `[tool.pyright]` を記載した `pyproject.toml` を配置して実行した。`basedpyright --writebaseline` は 1,493 件を報告して終了コード 1 を返却し、`.basedpyright/baseline.json` を書き出した。続けて `--baselinemode=lock` を 3 通りで実行した。変更しないときは 0 件・終了コード 0、引数 1 つに型を付けて違反を減らすと「baselined errors changed but the baseline file cannot be updated when `--baselinemode=lock` (went down by 3)」で終了コード 3、型の無い関数を追加すると追加した行の 4 件だけを報告して終了コード 1 を返却した
+  detail: 1.40.2 で、`origin/develop`（89083773）の `docs/pr/` の Python 85 ファイルを一時フォルダにコピーし、リポジトリの `pyproject.toml` の `[tool.pyright]` を記載した `pyproject.toml` を配置して実行した。`basedpyright --writebaseline` は 1,493 件を報告して終了コード 1 を返却し、`.basedpyright/baseline.json` を書き出した。続けて `--baselinemode=lock` を 3 通りで実行した。変更しないときは 0 件・終了コード 0、引数 1 つに型を付けて違反を減らすと「baselined errors changed but the baseline file cannot be updated when `--baselinemode=lock` (went down by 3)」で終了コード 3、型の無い関数を追加すると追加した行の 4 件だけを報告して終了コード 1 を返却した
 license: MIT（商用利用可）
 docs_url: https://docs.basedpyright.com/
 install: |-

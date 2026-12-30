@@ -458,6 +458,11 @@ export const createParser = (): MarkdownItParser => {
   parser.validateLink = (url) =>
     validateLink(url) || DATA_IMAGE_PATTERN.test(url);
   // マーカー → 機能の重ね合わせ → 取り込み → フロントマターの表示 → 蛍光ペン（`useHighlight` が取り込みの後に追加する）→ 脚注の機能のオン・オフ → 注記の番号と機能のオン・オフ → 記法（アイコン → 見出し → 用語集の表 → 行の詳細 → ビュー → CSV の表 → 表 → タブ → ステップ → 注意書き → ファイルツリー → バッジ → キー → 本文の文字の色 → 図の部品 → 埋め込んだ HTML → map の範囲 → コードブロックの飾り → 画像の属性と種類 → 図表の番号 → ギャラリー → 画像と動画と音声の図 → カード → 段組み → details の範囲 → wide の範囲 → 改ページ → 用語の下線 → セクション → 目次 → 脚注の一覧 → 注記の一覧 → 関連文書の一覧）→ タスクリスト → www の自動リンク → 本文の id: のリンク先 → 残ったマーカー → 元の行番号 → 脚注の定義の取り出し → 注記の定義の取り出し → 見出しの ID を除く
+  // 順序を変える場合は、次を守る
+  // - 行の詳細は、表の囲みより前に配置する
+  // - 埋め込んだ HTML は、用語の下線が中身を重ねて照合しないよう、用語の下線より前に配置する
+  // - 画像の属性は図表の番号より前、ギャラリーの囲みは図表の番号より後、画像のみの段落はギャラリーより後に配置する
+  // - セクションは記法の警告を差し込んだ後、目次は見出しの ID を付けた後に配置する
   const rules: Array<[string, (state: StateCore) => void]> = [
     ["mdmark_take_marks", takeMarks],
     ["mdmark_resolve_features", resolveDocumentFeatures],
@@ -485,6 +490,7 @@ export const createParser = (): MarkdownItParser => {
     ["mdmark_build_badges", buildBadges],
     ["mdmark_build_kbds", buildKbds],
     ["mdmark_build_text_colors", buildTextColors],
+    // `fig` のマーカーが図の部品に番号を付けるため、図表の番号より前に配置する
     ["mdmark_build_diagrams", buildDiagrams],
     ["mdmark_build_embedded_html", buildEmbeddedHtml],
     // 範囲の中の mermaid のブロックに印を付けるため、コードブロックの飾りより前に配置する

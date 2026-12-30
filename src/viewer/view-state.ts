@@ -8,6 +8,7 @@ export const HISTORY_ENTRY_FIELD = "mdmarkEntry";
 /** スクロールしている間、表示の状態を保存する最短の間隔（ミリ秒） */
 export const SCROLL_SAVE_INTERVAL_MS = 100;
 
+// 履歴の項目ごとに持つのは、スクロールの位置のみにする。部品の状態は、文書のパスを `documentKey` にした文書の状態に加える
 /** 履歴の項目を離れたときの表示の状態。sessionStorage に JSON で保存する */
 export type ViewState = {
   /** 状態を取り出した文書のパス */

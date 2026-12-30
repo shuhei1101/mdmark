@@ -21,6 +21,9 @@ catalogs:
       - name: css.parser.tailwindDirectives
         kind: 設定
         purpose: Tailwind の `@theme`・`@utility` を CSS として読み込む
+      - name: linter.rules.complexity.useLiteralKeys
+        kind: 設定
+        purpose: '`off` にする。`noPropertyAccessFromIndexSignature` が求める記法を、反対へ戻す修正を案内するため'
       - name: linter.domains.react
         kind: 設定
         purpose: '`none` にし、React の規則は ESLint が受け持つ（直下に `react` を入れると既定で有効になる）'

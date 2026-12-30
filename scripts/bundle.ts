@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { Metafile, Plugin } from "esbuild";
 import { isRecord, isString, objectOf } from "../src/shared/narrow.logic.ts";
 
+// npm への公開の workflow は、依存を入れずに `npm-package.ts` を実行する。このため `node_modules` のパッケージは、型のみ import する
 /** 利用側のブラウザが読み込む JS のまとめの target（esbuild に指定するブラウザのバージョン） */
 export const BROWSER_TARGETS = ["chrome99", "firefox98", "safari16.4"];
 /** Node で動くまとめの target */

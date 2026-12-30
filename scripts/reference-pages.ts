@@ -35,6 +35,7 @@ export const DESIGN_FOLDERS = [
 export const GENERATED_NOTICE =
   "<!-- このページは npm run docs:reference が設計書から生成する。直接編集せず、設計書を修正して再実行する -->";
 
+// 検出した場合は、設計書の側を修正する。利用者に要らない制約は、定義の `omitConstraints` に加える
 /** 公開するページに残せない記載 */
 export const INTERNAL_REFERENCE_PATTERNS = {
   design_id: /\b(?:IF|CFG|DATA|MOD|CMP|ER|SC|SCR|NFR|LIB|API)-\d+-\d+/gu,

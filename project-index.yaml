@@ -667,17 +667,6 @@ nav:
         - group: インターフェース定義
           items:
             - auto: {document: interface}
-        - group: モジュール構成
-          items:
-            - group: ライブラリ本体
-              items:
-                - auto: {document: module, filter: {field: name, op: prefix, values: ['ライブラリ本体 /']}}
-            - group: VS Code 拡張機能
-              items:
-                - auto: {document: module, filter: {field: name, op: prefix, values: ['VS Code 拡張機能 /']}}
-            - group: Claude Code プラグイン
-              items:
-                - auto: {document: module, filter: {field: name, op: prefix, values: ['ClaudeCodeプラグイン /']}}
         - group: 部品設計
           items:
             - auto: {document: component}

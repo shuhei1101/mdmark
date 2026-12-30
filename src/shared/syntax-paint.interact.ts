@@ -1,3 +1,4 @@
+// 色分けは `dist/index.js`、コメントの操作は `dist/comments.js` に分かれ、互いに参照できないため、祖先へ伝わる内部のイベントで通知する
 /** コードの中身を置き換える直前に発火するイベントの名前 */
 export const SYNTAX_PAINT_START = "mdmark-syntax-paint-start";
 

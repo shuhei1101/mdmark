@@ -24,6 +24,7 @@ type MediaObservers = {
   near: IntersectionObserver;
   /** 画面に入ったか */
   visible: IntersectionObserver;
+  // 読み込みを始めた後に別の Shadow Root の中へ移された要素は、取り除いた通知を受け取れない。監視する範囲で次に子孫が変わった時に解放する
   /** 文書の子孫の追加と削除 */
   removal: MutationObserver;
 };

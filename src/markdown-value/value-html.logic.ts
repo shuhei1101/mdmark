@@ -1,3 +1,5 @@
+// `dist/map.js` と用語のツールチップが使用するため、markdown-it と sanitize-html を import しない
+// `markdown-value.part.ts` は両方を import するため、`src/map/` と `src/comments/index.ts` からは import しない
 /** 値のコードブロックを、キーボードで横にスクロールできるようにする属性 */
 export const VALUE_CODE_ATTRIBUTES =
   ' tabindex="0" role="group" aria-label="コード"';

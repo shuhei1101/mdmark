@@ -1,3 +1,5 @@
+// ここで export する関数・定数・型のみを公開する
+// 公開の型は、markdown-it・sanitize-html の型を参照しない。利用側が、その型を入れずに型を検査できるようにするため
 export type {
   MdmarkComment,
   MdmarkCommentDraft,

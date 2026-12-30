@@ -21,6 +21,11 @@ type OpenState = { open: boolean; marker: string };
 type TableSortFilterState =
   TableSortFilterStates extends Map<string, infer Value> ? Value : never;
 
+// 状態を保つ部品を追加する場合は、部品ごとに別の sessionStorage・localStorage のキーを作らず、次のとおりにする
+// - `DocumentState` と `DocumentStates` に、部品の状態のキーと記録を加える
+// - `readDocumentState` に値の確認、`documentStateOf` に記録から状態への変換を加える
+// - `mount` が、加えた記録を部品へ渡す
+// - `DOCUMENT_STATE_LIMIT` の見積もりを見直す
 /** sessionStorage に JSON で記載する、1 つの文書の読者が変えた部品の状態 */
 export type DocumentState = {
   /** セクションの開閉 */

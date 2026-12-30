@@ -23,6 +23,7 @@ export const LABEL_METRICS = {
   border: 1.5,
 };
 
+// 入れ子の内側から配置し、段と重心の掃引で並べ、線は格子の A* で経路を決める
 /** 配置の寸法（px）と経路の重み */
 export const MAP_LAYOUT = {
   maxWidth: 220,

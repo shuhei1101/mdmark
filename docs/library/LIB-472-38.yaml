@@ -14,7 +14,7 @@ catalogs:
     entries:
       - name: ruff check
         kind: コマンド
-        purpose: 'リポジトリの `pyproject.toml` の `[tool.ruff.lint]` で lint の違反を検査する（`per-file-ignores` の規則を除く）'
+        purpose: '`pyproject.toml` の `[tool.ruff.lint]` で lint の違反を検査する（`per-file-ignores` の規則を除く）'
       - name: ruff format --check
         kind: コマンド
         purpose: '`pyproject.toml` の `[tool.ruff.format]` と整形が合わないファイルを報告して失敗する（書き換えない）'
@@ -29,7 +29,7 @@ upstream: astral-sh/ruff
 verification:
   state: 済
   date: '2026-12-17'
-  detail: 0.17.7 で、`origin/develop`（89083773）の `docs/pr/` の Python 85 ファイルを一時フォルダにコピーし、`pyproject.toml` の `select`・`ignore` を記載した `pyproject.toml` を配置して `ruff check --statistics .` を実行した。935 件（`T201` 372・`E702` 84・`ANN001` 83 など）を規則ごとに報告し、preview でしか動かない `PLC2701`・`PLW1514` は「has no effect because preview is not enabled」の警告を出した
+  detail: 0.17.7 で、`origin/develop`（89083773）の `docs/pr/` の Python 85 ファイルを一時フォルダにコピーし、リポジトリの `pyproject.toml` の `select`・`ignore` を記載した `pyproject.toml` を配置して `ruff check --statistics .` を実行した。935 件（`T201` 372・`E702` 84・`ANN001` 83 など）を規則ごとに報告し、preview でしか動かない `PLC2701`・`PLW1514` は「has no effect because preview is not enabled」の警告を出した
 license: MIT（商用利用可）
 docs_url: https://docs.astral.sh/ruff/
 install: |-

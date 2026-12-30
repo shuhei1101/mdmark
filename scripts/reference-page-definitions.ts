@@ -41,6 +41,8 @@ export type InterfaceSection = SectionBase & {
   style: "call" | "cli" | "command";
   /** 「使用方法」に出すコマンドか操作 */
   usage?: string;
+  // 掲載する項目ではなく掲載しない項目を記載し、制約を追加した際に定義の修正が漏れてもページから欠けないようにする
+  // 掲載する制約が参照する制約は、掲載する
   /** 掲載しない制約の `item` */
   omitConstraints?: readonly string[];
   /** 掲載しない副作用・重ねて呼んだ場合の扱い */

@@ -1,23 +1,14 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v17.0.0/schemas/knowledge-files.schema.yaml
 files:
   - path: alias-inject/v0.3.0/aliases.schema.json
-    description: モジュール構成『ライブラリ本体 / CLI』のうち「取り込んだ alias-inject の行の Schema」を受け持ち、CLI のコマンドの振る舞いを変える際に参照する。
+    description: 「取り込んだ alias-inject の行の Schema」を受け持ち、CLI のコマンドの振る舞いを変える際に参照する。
     tags: [topic:cli, topic:エイリアス, tool:ajv]
-    related:
-      - to: MOD-472-23
-        type: implements
   - path: mdmark.config.schema.json
-    description: モジュール構成『ライブラリ本体 / 設定と機能』のうち「設定の JSON Schema」を受け持ち、設定のキーや機能のオン・オフの決め方を変える際に参照する。
+    description: 「設定の JSON Schema」を受け持ち、設定のキーや機能のオン・オフの決め方を変える際に参照する。
     tags: [topic:設定, topic:機能フラグ]
-    related:
-      - to: MOD-472-44
-        type: implements
   - path: mdmark.settings.schema.json
     description: 設定『ライブラリ本体』のうち「端末の設定の JSON Schema（mdmark.config.yaml のキーと config.cascade・config.applyToExport）」を受け持ち、端末の設定のキーを変える際に参照する。
     tags: [topic:設定]
-    related:
-      - to: MOD-472-45
-        type: implements
   - path: mdmark.templates.schema.json
     description: ER 図『CSSのテンプレート』の「端末の設定のフォルダに配置するテンプレートの索引の JSON Schema」を受け持ち、テンプレートの索引のキーを変える際に参照する。
     tags: [topic:テンプレート, topic:スキーマ, tool:jsonschema]
@@ -31,11 +22,8 @@ files:
       - to: ER-472-6
         type: implements
   - path: mdmark.steps.schema.json
-    description: モジュール構成『ライブラリ本体 / バージョンを上げる』のうち「steps.yaml の JSON Schema」を受け持ち、mdmark upgrade の移行の流れを変える際に参照する。
+    description: 「steps.yaml の JSON Schema」を受け持ち、mdmark upgrade の移行の流れを変える際に参照する。
     tags: [topic:バージョン, topic:移行, topic:cli, topic:ステップ]
-    related:
-      - to: MOD-472-30
-        type: implements
   - path: marks/code.schema.json
     description: コードブロックの飾りのマーカーの設定の JSON Schema で、描く処理と点検がマーカーの設定を検証する際に読み込む
     tags: [topic:マーカー, topic:スキーマ]

@@ -1996,7 +1996,7 @@
       }
     }
 
-    /* 端に達した後のスクロールを外側へ伝えない要素（縦にはみ出す要素にのみ付く） */
+    /* 端に達した後のスクロールを外側へ伝えない要素（縦にはみ出す要素にのみ付く。はみ出さない要素に指定すると、要素の上からページをスクロールできなくなる） */
     [data-mdmark-overscroll="contain"] {
       overscroll-behavior-y: contain;
     }
@@ -4912,7 +4912,7 @@
         overflow-wrap: anywhere;
       }
 
-      /* 表のセルと、その中のコード: 列の最小幅を削除し、単語の切れ目で折り返す（印刷に必要な幅を測る間の表は、画面と同じ幅で測るため除く。以下の `is-print-measuring` の条件も同じ） */
+      /* 表のセルと、その中のコード: 列の最小幅を削除し、単語の切れ目で折り返す（印刷に必要な幅を測る間の表は、画面と同じ幅で測るため除く。以下の `is-print-measuring` の条件も同じ。幅か折り返しを変える規則を加える場合も、同じ条件を付ける） */
       :is(th, td):where(:not(.is-print-measuring *)),
       :is(th, td):where(:not(.is-print-measuring *)) code {
         min-width: 0;

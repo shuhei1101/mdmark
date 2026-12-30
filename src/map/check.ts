@@ -386,6 +386,7 @@ const axisGridIds = ({
     found.ids.add(item.key);
     if (kind === "gitGraph") found.ids.add(`c${String(item.order)}`);
   }
+  // `label` は改行を空白に置き換えた文字のため、記載したままの `key` で照合する
   for (const section of grid.sections) found.ids.add(section.key);
   for (const branch of grid.branches) {
     found.ids.add(branch);

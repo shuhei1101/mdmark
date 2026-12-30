@@ -80,6 +80,7 @@ export default defineConfig({
         },
       },
       {
+        // スクロールの位置と要素の高さを測るため、jsdom は使用しない
         // DOM を使用する単体テストは Chromium の中で実行する。MSW の Service Worker を Storybook と同じフォルダから配る
         publicDir: ".storybook/public",
         // Webview の部品（vscode/）とテストの道具（直下）が同じ React を使用する
