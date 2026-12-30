@@ -63,12 +63,20 @@ export const schemaDefaultOf = ({
 export const formatDefault = (value: unknown): string =>
   `\`${typeof value === "string" && value !== "" ? value : JSON.stringify(value)}\``;
 
+/** 読み込んだ値が JSON Schema のオブジェクトか（キーの構造は、リポジトリの `schemas/` のファイルのため確認しない） */
+const isJsonSchema = (value: unknown): value is JsonSchema => isRecord(value);
+
 /** JSON Schema と、`allOf` が指す同じフォルダの JSON Schema を読み込み、キーから既定値を取り出す関数を返却する */
 const readSchemaDefaults = async (
   path: string,
 ): Promise<(key: string) => unknown> => {
   const readSchema = async (file: string): Promise<JsonSchema> => {
-    const value: JsonSchema = JSON.parse(await readFile(file, "utf8"));
+    const value: unknown = JSON.parse(await readFile(file, "utf8"));
+    if (!isJsonSchema(value)) {
+      throw new TypeError(
+        `${file} が JSON Schema のオブジェクトではありません`,
+      );
+    }
     return value;
   };
   const schema = await readSchema(path);
