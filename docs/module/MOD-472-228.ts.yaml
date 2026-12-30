@@ -605,9 +605,9 @@ functions:
       - name: test_attach_tables_when_hidden_widths_states
         case: 正常
         summary: 幅を変えた列を隠した後に記録しても、描き直しで変えた幅に戻す
-        condition: '`sortFilterStates` を指定して付けた `resize`・`columns` の表で、名前の列を → キーで 32px 広げてテーブル設定で隠し、値の列で並べ替えてから、同じ HTML を描き直した要素に付ける'
+        condition: '`sortFilterStates` を指定して付けた `resize`・`columns` の表で、状態の列を → キーで 32px 広げてテーブル設定で隠し、値の列で並べ替えてから、同じ HTML を描き直した要素に付ける'
         mock: なし（ブラウザ）
-        expected: 並べ替えの後の記録の `widths` が広げた幅で、付け直した後の名前の列の `offsetWidth` が広げた幅（差が 1px 以内）
+        expected: 並べ替えの後の記録の `widths` が広げた幅で、付け直した後の状態の列の `offsetWidth` が広げた幅（差が 1px 以内）
     refs:
       - to: IF-472-35
         item: constraints[列の表示の通知]
@@ -1121,7 +1121,7 @@ functions:
       - name: test_restore_table_state_steps_when_width_restored_in_narrow
         case: 正常
         summary: 狭い幅でほかの列が隠れる表でも、隠した後の表の上限で列の幅を戻す
-        condition: '`count`・`resize` を持ち、2〜4 列目に `narrowHide`（767px）を持つ短い値の 4 列の表を、中身の幅 390px の `narrowTarget` の中で付け、2 フレーム待ってから 1 列目を右へ 120px 広げて記録する。同じ条件で描いた別の表に、付けた直後（`ResizeObserver` の通知の前）に記録を戻す'
+        condition: '`count`・`resize` を持ち、2〜4 列目に `narrowHide`（767px）を持つ短い値の 4 列の表を、中身の幅 390px の `narrowTarget` の中で付け、2 フレーム待ってから 1 列目を上限まで広げて記録する。同じ条件で描いた別の表に、付けた直後（`ResizeObserver` の通知の前）に記録を戻す'
         mock: なし（ブラウザ）
         expected: 戻した直後と 2 フレーム待った後の 1 列目の `offsetWidth` が、広げた直後の幅と同じ（差が 1px 以内）
       - name: test_restore_table_state_steps_when_width_restored_hidden
