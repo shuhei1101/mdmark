@@ -244,12 +244,12 @@ test("test_parse_flowchart_when_mermaid_shapes", async () => {
   // 検証
   expect(chart.problems).toEqual([]);
   expect(chart.nodes.map((node) => node.shape)).toEqual([
-    "lean-right",
-    "lean-left",
-    "trapezoid",
-    "double-circle",
+    "lean-r",
+    "lean-l",
+    "trap-b",
+    "dbl-circ",
     "doc",
-    "cylinder",
+    "cyl",
     "rect",
     "rect",
   ]);
@@ -282,10 +282,10 @@ test("test_parse_flowchart_when_icon_img_shapes", async () => {
   expect(node("A")).toMatchObject({ icon: "fa:database", shape: "rect" });
   expect(node("B")?.img).toBe("logo.png");
   for (const id of ["C", "G", "H"]) {
-    expect(node(id)?.shape).toBe("cylinder");
+    expect(node(id)?.shape).toBe("cyl");
   }
   for (const id of ["E", "I", "J", "K"]) {
-    expect(node(id)?.shape).toBe("rhombus");
+    expect(node(id)?.shape).toBe("diam");
   }
 });
 
@@ -637,4 +637,44 @@ test("test_claim_members", async () => {
     ["b", "g1"],
     ["c", "g2"],
   ]);
+});
+
+// mermaid の全ての形状の名前と、括弧の記号を読み取る（正常系）
+test("test_parse_flowchart_when_all_shapes", async () => {
+  // 準備
+  const { parseFlowchart } = await loadFlowchart();
+  const { MERMAID_SHAPES } = await import(
+    "../../../../src/map/node-outline.ts"
+  );
+  const brackets: Record<string, string> = {
+    "[A]": "rect",
+    "(A)": "rounded",
+    "([A])": "stadium",
+    "((A))": "circle",
+    "(((A)))": "dbl-circ",
+    "[[A]]": "fr-rect",
+    "[(A)]": "cyl",
+    "{{A}}": "hex",
+    "{A}": "diam",
+    ">A]": "odd",
+    "[/A/]": "lean-r",
+    "[\\A\\]": "lean-l",
+    "[/A\\]": "trap-b",
+    "[\\A/]": "trap-t",
+  };
+  const shapesOf = (shapes: string[]) =>
+    parseFlowchart(
+      [
+        "flowchart LR",
+        ...shapes.map((text, i) => `  n${String(i)}${text}`),
+      ].join("\n"),
+    ).nodes.map((node) => node.shape);
+  // 実行・検証
+  expect(
+    shapesOf(
+      MERMAID_SHAPES.map((name) => `@{ shape: ${name}, label: "${name}" }`),
+    ),
+  ).toEqual([...MERMAID_SHAPES]);
+  expect(shapesOf(Object.keys(brackets))).toEqual(Object.values(brackets));
+  expect(shapesOf(["@{ shape: no-such-shape }"])).toEqual(["rect"]);
 });

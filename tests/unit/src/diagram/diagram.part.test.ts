@@ -5,6 +5,7 @@ import type {
 } from "../../../../src/diagram/definition.ts";
 import { iconSvg } from "../../../../src/shared/icons.part.ts";
 import {
+  defined,
   isString,
   objectOf,
   recordOf,
@@ -1055,4 +1056,175 @@ test("test_render_text_when_term_markdown", async () => {
   expect(findTag({ html, needle: "term:索引" })).toContain(
     'aria-details="t-tip-2"',
   );
+});
+
+// 輪郭を持つノードを SVG の輪郭で描き、文字の余白と外側のマーカーの位置を適用する（正常系）
+test("test_render_flow_when_outline", async () => {
+  // 準備
+  const { renderFlow } = await loadDiagram();
+  const definition: MdmarkFlowDefinition = {
+    width: 300,
+    height: 100,
+    nodes: [
+      {
+        id: "a",
+        x: 0,
+        y: 0,
+        w: 120,
+        h: 72,
+        name: "分岐",
+        hint: "説明",
+        style: { shape: "pill" },
+        outline: {
+          face: "M60,0 L120,36 L60,72 L0,36 Z",
+          back: ["M1,1 Z"],
+          lines: ["M2,2"],
+          solid: ["M3,3 Z"],
+          ring: "M4,4 Z",
+          bordered: true,
+          clear: false,
+          padding: [1, 2, 3, 4],
+          centered: true,
+          unnamed: false,
+          infoAt: [90, -10],
+        },
+      },
+    ],
+    wires: [],
+  };
+  // 実行
+  const { html } = renderFlow({
+    definition,
+    id: "d1",
+    options: { hints: true },
+  });
+  // 検証
+  expect(html).toContain('data-shape="outline"');
+  expect(html).toContain("padding:1px 2px 3px 4px");
+  for (const d of [
+    "M60,0 L120,36 L60,72 L0,36 Z",
+    "M1,1 Z",
+    "M2,2",
+    "M3,3 Z",
+    "M4,4 Z",
+  ])
+    expect(html).toContain(`d="${d}"`);
+  expect(html).toMatch(
+    /class="mdmark-diagram-info"[^>]*style="[^"]*left:90px;top:-10px/,
+  );
+});
+
+// 往復の線のラベルを、向きのアイコンを付けた行で描く（正常系）
+test("test_render_flow_when_label_rows", async () => {
+  // 準備
+  const { renderFlow } = await loadDiagram();
+  const definition: MdmarkFlowDefinition = {
+    ...threeNodes([
+      { id: "a", name: "a" },
+      { id: "b", name: "b" },
+      { id: "c", name: "c" },
+    ]),
+  };
+  const [first] = definition.wires;
+  definition.wires = [
+    {
+      ...defined(first),
+      labelRows: [
+        { text: "<送る>", direction: "right" },
+        { text: "ほか 3 件" },
+      ],
+    },
+  ];
+  // 実行
+  const { html } = renderFlow({
+    definition,
+    id: "d1",
+    options: { hints: true },
+  });
+  // 検証
+  expect(
+    matches({ text: html, pattern: /class="mdmark-wire-label-row"/g }),
+  ).toHaveLength(2);
+  expect(html).toContain("&lt;送る&gt;");
+  expect(
+    matches({ text: html, pattern: /<svg class="mdmark-diagram-icon"/g }),
+  ).toHaveLength(1);
+});
+
+// まとめた線のツールチップ: 向きを持つ行はアイコンとラベル、持たない行は元と先と説明を出す（正常系）
+test("test_render_diagram_tip_when_merged", async () => {
+  // 準備
+  const { renderDiagramTip } = await loadDiagram();
+  // 実行
+  const round = renderDiagramTip({
+    id: "t1",
+    kind: "merged",
+    label: "線",
+    merged: [
+      { from: "画面", to: "台帳", label: "<送る>", direction: "right" },
+      { from: "台帳", to: "画面", direction: "left", tip: "結果" },
+    ],
+  });
+  const closed = renderDiagramTip({
+    id: "t2",
+    kind: "merged",
+    label: "画面から処理への線",
+    merged: [{ from: "画面", to: "確認", label: "送る", tip: "内容を渡す" }],
+  });
+  // 検証
+  expect(round).not.toContain("mdmark-term-tip-heading");
+  expect(
+    inOrder({
+      html: round,
+      needles: [
+        "画面から台帳へ",
+        "&lt;送る&gt;",
+        "台帳から画面へ",
+        "台帳 → 画面",
+        "結果",
+      ],
+    }),
+  ).toBe(true);
+  expect(
+    matches({ text: round, pattern: /<svg[^>]*aria-hidden="true"/g }),
+  ).toHaveLength(2);
+  expect(
+    inOrder({
+      html: closed,
+      needles: ["画面から処理への線", "画面 → 確認：内容を渡す"],
+    }),
+  ).toBe(true);
+  expect(closed).not.toContain("<svg");
+});
+
+// 名前を描かない形状のツールチップ: 種類・名前・説明・注記の順に出す（正常系）
+test("test_render_diagram_tip_when_name", async () => {
+  // 準備
+  const { renderDiagramTip } = await loadDiagram();
+  // 実行
+  const html = renderDiagramTip({
+    id: "t1",
+    kind: "name",
+    label: "受付の<開始>",
+    nodeKind: { label: "開始", icon: "info" },
+    hint: "窓口で受け付ける",
+    annotations: [{ number: 2, html: "祝日を除く" }],
+  });
+  const plain = renderDiagramTip({ id: "t2", kind: "name", label: "並行" });
+  // 検証
+  expect(
+    inOrder({
+      html,
+      needles: [
+        "<svg",
+        "開始",
+        "受付の&lt;開始&gt;",
+        "窓口で受け付ける",
+        "注記 2",
+        "祝日を除く",
+      ],
+    }),
+  ).toBe(true);
+  expect(plain).toContain("並行");
+  expect(plain).not.toContain("<svg");
 });

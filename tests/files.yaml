@@ -2703,6 +2703,18 @@ files:
     related:
       - to: src/map/layout.ts
         type: tests
+  - path: unit/src/map/node-outline.test.ts
+    description: 「構成図のノードの形状の輪郭・大きさ・線の端・マーカーの位置」を確認する単体テストで、node-outline.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:ノード]
+    related:
+      - to: src/map/node-outline.ts
+        type: tests
+  - path: unit/src/map/round-trip.test.ts
+    description: 「構成図の往復の線のまとめ方とラベルの行」を確認する単体テストで、round-trip.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:線]
+    related:
+      - to: src/map/round-trip.ts
+        type: tests
   - path: unit/src/map/sequence-rows.test.ts
     description: 「シーケンス図の表示する行の sequenceRows」を確認する単体テストで、sequence-rows.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]

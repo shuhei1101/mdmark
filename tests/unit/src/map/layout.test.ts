@@ -1,5 +1,9 @@
 import { expect, test } from "vitest";
-import type { MapOverride, MapView } from "../../../../src/map/layout.ts";
+import type {
+  FlowchartRules,
+  MapOverride,
+  MapView,
+} from "../../../../src/map/layout.ts";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
 import { FLOW } from "../../helpers/map.ts";
 
@@ -1701,4 +1705,335 @@ test("test_wire_label_width", async () => {
   // 文字の幅の見積もりが小数になるラベルも、整数の幅にする
   for (const label of ["mermaid", "HTML", "layout の上書き"])
     expect(Number.isInteger(wireLabelWidth(label)), label).toBe(true);
+});
+
+/** 線が循環し、中のグループの要素より始点を先に記載した図 */
+const CYCLIC = (direction: "LR" | "TD") => `flowchart ${direction}
+  s[開始] --> a[受付]
+  subgraph g[処理]
+    b[確認]
+    c[修正]
+  end
+  a --> b
+  b --> c
+  c --> a
+  b --> e[完了]`;
+
+// 循環する図でも、最初に記載した始点を先頭に配置する（正常系）
+test.each(["LR", "TD"] as const)(
+  "test_layout_map_when_ranked_in_written_order（%s）",
+  async (direction) => {
+    // 準備・実行
+    const layout = await laid({ setup: { source: CYCLIC(direction) } });
+    // 検証
+    const axis = direction === "LR" ? "x" : "y";
+    const at = (id: string) =>
+      defined([...layout.nodes, ...layout.groups].find((r) => r.id === id))[
+        axis
+      ];
+    expect(at("s")).toBeLessThan(at("a"));
+    expect(at("a")).toBeLessThan(at("g"));
+    expect(Math.min(...layout.nodes.map((node) => node[axis]))).toBe(at("s"));
+  },
+);
+
+/** 2 本の線の、直角に交わる区間の数 */
+const crossingsOf = (wires: Array<{ points: Array<[number, number]> }>) => {
+  const segments = wires.map(({ points }) =>
+    points
+      .slice(1)
+      .map((...[q, k]) => ({ p: defined(points[k]) as [number, number], q })),
+  );
+  const between = (...[value, a, b]: [number, number, number]) =>
+    value > Math.min(a, b) && value < Math.max(a, b);
+  let count = 0;
+  for (const [i, own] of segments.entries())
+    for (const other of segments.slice(i + 1))
+      for (const a of own)
+        for (const b of other) {
+          const [h, v] = a.p[1] === a.q[1] ? [a, b] : [b, a];
+          if (h.p[1] !== h.q[1] || v.p[0] !== v.q[0]) continue;
+          if (
+            between(v.p[0], h.p[0], h.q[0]) &&
+            between(h.p[1], v.p[1], v.q[1])
+          )
+            count += 1;
+        }
+  return count;
+};
+
+// 循環する図では、交差の少ない経路を選ぶ（正常系）
+test("test_route_wires_when_cyclic", async () => {
+  // 準備・実行
+  const layout = await laid({ setup: { source: FLOW } });
+  // 検証: 交差の重みを持たない計算では、後処理の前に 4 か所で交差する
+  expect(crossingsOf(layout.wires)).toBeLessThan(4);
+});
+
+/** 構成図の決まりを指定して配置する */
+const laidWithRules = async ({
+  source,
+  view = {},
+  overrides = {},
+  rules = {},
+}: {
+  source: string;
+  view?: Partial<MapView>;
+  overrides?: Record<string, MapOverride>;
+  rules?: Partial<FlowchartRules>;
+}) => {
+  const { layoutMap, estimateTextWidth } = await loadLayout();
+  const { parseFlowchart } = await loadFlowchart();
+  return layoutMap({
+    chart: parseFlowchart(source),
+    view: { collapsed: [], ...view },
+    options: {
+      overrides,
+      nodeFit: "height",
+      measureText: estimateTextWidth,
+      flowchart: {
+        contents: {},
+        marks: {},
+        lookOf: (edge) => (edge.arrow === "---" ? undefined : edge.arrow),
+        apart: new Set(),
+        ...rules,
+      },
+    },
+  });
+};
+
+// 形状の大きさで配置し、四角の大きさは変えない（正常系）
+test("test_layout_map_when_shapes", async () => {
+  // 準備
+  const source = `flowchart LR
+  a[四角の名前] --> b{在庫はあるか}
+  b --> c@{ shape: sm-circ, label: "受付の終了の時点" }`;
+  // 実行
+  const plain = await laid({ setup: { source } });
+  const layout = await laidWithRules({ source });
+  // 検証
+  const of = (from: typeof layout, id: string) =>
+    defined(from.nodes.find((node) => node.id === id));
+  expect(of(plain, "b").outline).toBeUndefined();
+  expect(of(layout, "a").outline?.shape).toBe("rect");
+  expect({ w: of(layout, "a").w, h: of(layout, "a").h }).toEqual({
+    w: of(plain, "a").w,
+    h: of(plain, "a").h,
+  });
+  expect(of(layout, "b").outline?.shape).toBe("diam");
+  expect(of(layout, "b").h).toBeGreaterThan(of(plain, "b").h);
+  expect({ w: of(layout, "c").w, h: of(layout, "c").h }).toEqual({
+    w: 18,
+    h: 18,
+  });
+});
+
+// 描いて測った文字の範囲に合わせて、形状を広げる（正常系）
+test("test_layout_map_when_shape_measured", async () => {
+  // 準備
+  const source = "flowchart LR\n  a{分岐} --> b[次]";
+  // 実行
+  const estimated = await laidWithRules({ source });
+  const measured = await laidWithRules({
+    source,
+    rules: { contents: { a: { w: 170, h: 53 } } },
+  });
+  // 検証
+  const widthOf = (layout: typeof estimated) =>
+    defined(layout.nodes.find((node) => node.id === "a")).w;
+  expect(widthOf(measured)).toBeGreaterThan(widthOf(estimated));
+});
+
+// 輪郭の外側のマーカーとバッジを、間隔・グループの大きさ・図の幅に含め、線を通さない（正常系）
+test("test_layout_map_when_marks_outside", async () => {
+  // 準備
+  const { markRectsOf } = await import("../../../../src/map/node-outline.ts");
+  const source = `flowchart TD
+  subgraph g[工程]
+    a{承認}
+    b{検査}
+  end
+  c[前] --> a
+  c --> b
+  a --> d[次]
+  b --> d`;
+  const marks = { info: true, badge: true };
+  // 実行
+  const layout = await laidWithRules({
+    source,
+    rules: { marks: { a: marks, b: marks } },
+  });
+  // 検証
+  const group = defined(layout.groups.find((item) => item.id === "g"));
+  const rects = layout.nodes
+    .filter((node) => node.id === "a" || node.id === "b")
+    .flatMap((node) =>
+      markRectsOf({ node: { ...node, shape: "diam" }, marks }).map((rect) => ({
+        ...rect,
+        x: node.x + rect.x,
+        y: node.y + rect.y,
+        owner: node.id,
+      })),
+    );
+  expect(rects).toHaveLength(4);
+  for (const rect of rects) {
+    expect(rect.x + rect.w).toBeLessThanOrEqual(group.x + group.w);
+    expect(rect.y).toBeGreaterThanOrEqual(group.y + group.titleHeight);
+    for (const node of layout.nodes.filter((item) => item.id !== rect.owner))
+      expect(overlaps({ a: rect, b: node })).toBe(false);
+    for (const wire of layout.wires)
+      for (const [k, b] of wire.points.slice(1).entries())
+        expect(
+          segmentCrosses({ a: defined(wire.points[k]), b, r: rect }),
+          wire.id,
+        ).toBe(false);
+  }
+});
+
+// 人につなぐ線は、名前の行数によらず肩の高さで、ほかのノードとまっすぐつながる（正常系）
+test("test_layout_map_when_person", async () => {
+  // 準備・実行
+  const layout = await laidWithRules({
+    source: `flowchart LR
+  a@{ shape: person, label: "配送と請求の両方を受け持つ担当者の一覧" } --> b[次]`,
+  });
+  // 検証
+  const person = defined(layout.nodes.find((node) => node.id === "a"));
+  const { points } = defined(layout.wires[0]);
+  expect(points).toHaveLength(2);
+  expect(points[0]?.[1]).toBe(person.y + defined(person.outline).wireAt);
+  expect(points[0]?.[1]).toBeLessThan(person.y + person.h / 2);
+});
+
+// 往復の線を、始めの線の位置と ID で 1 本にまとめる（正常系）
+test("test_layout_map_when_round_trip", async () => {
+  // 準備
+  const source = `flowchart LR
+  a -->|送る| b
+  b -->|返す| a
+  b --> c`;
+  // 実行
+  const plain = await laid({ setup: { source } });
+  const layout = await laidWithRules({ source });
+  // 検証
+  expect(plain.wires.map((wire) => wire.id)).toEqual(["a->b", "b->a", "b->c"]);
+  expect(layout.wires.map((wire) => wire.id)).toEqual(["a->b", "b->c"]);
+  const [merged, single] = layout.wires;
+  expect(merged).toMatchObject({ both: true, label: undefined });
+  expect(merged?.merged).toBeUndefined();
+  expect(merged?.roundTrip?.members.map((item) => item.id)).toEqual([
+    "a->b",
+    "b->a",
+  ]);
+  expect(merged?.roundTrip?.labelRows).toEqual([
+    { text: "送る", direction: "right" },
+    { text: "返す", direction: "left" },
+  ]);
+  expect(single?.roundTrip).toBeUndefined();
+});
+
+// 端の記号を持つ往復の線は、両端に記号を持つ（正常系）
+test("test_layout_map_when_round_trip_ends", async () => {
+  // 準備・実行
+  const layout = await laidWithRules({
+    source: "flowchart TD\n  a --o b\n  b --o a",
+  });
+  // 検証
+  expect(layout.wires).toHaveLength(1);
+  expect(layout.wires[0]?.ends).toEqual({ from: "circle", to: "circle" });
+});
+
+// まとめない線（正常系）
+test("test_layout_map_when_round_trip_apart", async () => {
+  // 準備
+  const source = "flowchart LR\n  a --> b\n  b --> a\n  c --> d\n  d -.-> c";
+  // 実行
+  const layout = await laidWithRules({
+    source,
+    rules: { apart: new Set(["b->a"]) },
+  });
+  // 検証
+  expect(layout.wires.map((wire) => wire.id)).toEqual([
+    "a->b",
+    "b->a",
+    "c->d",
+    "d->c",
+  ]);
+});
+
+// 閉じたグループへの線は、向きごとにまとめた後で往復を 1 本にする（正常系）
+test("test_layout_map_when_round_trip_collapsed", async () => {
+  // 準備
+  const source = `flowchart LR
+  subgraph g[処理]
+    b
+    c
+  end
+  a -->|1| b
+  c -->|2| a
+  a -->|3| c
+  d -->|4| b
+  a -->|5| g
+  g -->|6| a`;
+  // 実行
+  const layout = await laidWithRules({ source, view: { collapsed: ["g"] } });
+  // 検証: グループの ID へ直接記載した線は、ラベルを持つ往復の線のまま
+  const wireOf = (id: string) => layout.wires.find((wire) => wire.id === id);
+  const closed = layout.wires.filter((wire) => wire.merged !== undefined);
+  expect(closed.map((wire) => wire.merged?.map((item) => item.label))).toEqual([
+    ["1", "2", "3"],
+    ["4"],
+  ]);
+  expect(closed.map((wire) => wire.both)).toEqual([true, false]);
+  expect(closed.every((wire) => wire.label === undefined)).toBe(true);
+  const direct = layout.wires.filter((wire) => wire.roundTrip !== undefined);
+  expect(
+    direct.map((wire) => wire.roundTrip?.labelRows.map((row) => row.text)),
+  ).toEqual([["5", "6"]]);
+  expect(wireOf("d->g")).toBeDefined();
+});
+
+// 複数行のラベルが、上から下の図の段の間と、左から右の図の高さに収まる（正常系）
+test("test_layout_map_when_round_trip_label_rows", async () => {
+  // 準備
+  const { labelRowsSizeOf } = await import("../../../../src/map/round-trip.ts");
+  const { estimateTextWidth } = await loadLayout();
+  const lines = Array.from({ length: 4 }, (...[, index]) =>
+    index % 2 === 0
+      ? `  a -->|依頼 ${String(index)}| b`
+      : `  b -->|返却 ${String(index)}| a`,
+  );
+  for (const direction of ["LR", "TD"]) {
+    // 実行
+    const layout = await laidWithRules({
+      source: [`flowchart ${direction}`, ...lines].join("\n"),
+    });
+    // 検証
+    const rows = defined(layout.wires[0]?.roundTrip).labelRows;
+    const { w, h } = labelRowsSizeOf({
+      rows,
+      measure: (text) => (estimateTextWidth(text) * 11) / 13,
+    });
+    const rectOf = (id: string): Rect =>
+      defined(layout.nodes.find((node) => node.id === id));
+    const [a, b] = [rectOf("a"), rectOf("b")];
+    expect(rows).toHaveLength(4);
+    if (direction === "TD") expect(b.y - (a.y + a.h)).toBeGreaterThanOrEqual(h);
+    else {
+      expect(b.x - (a.x + a.w)).toBeGreaterThanOrEqual(w);
+      expect(a.y + a.h / 2 - h / 2).toBeGreaterThanOrEqual(0);
+      expect(layout.height).toBeGreaterThanOrEqual(h);
+    }
+  }
+});
+
+// 構成図の決まりを指定しない図は、四角のまま往復の線をまとめない（正常系）
+test("test_layout_map_when_no_rules", async () => {
+  // 準備・実行
+  const layout = await laid({
+    setup: { source: "flowchart LR\n  a{x} --> b\n  b --> a" },
+  });
+  // 検証
+  expect(layout.wires).toHaveLength(2);
+  expect(layout.nodes.every((node) => node.outline === undefined)).toBe(true);
 });

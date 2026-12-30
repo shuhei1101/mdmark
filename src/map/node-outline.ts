@@ -75,8 +75,6 @@ export type OutlinedNode = {
   shape: MermaidShape;
   w: number;
   h: number;
-  /** 図の向き（`fork` の縦横を決める） */
-  direction: Direction;
 };
 
 /** 文字が収まるノードの大きさ */
