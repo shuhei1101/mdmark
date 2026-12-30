@@ -1009,13 +1009,15 @@ test("test_link_design_references_when_internal", async () => {
       "文書を描く.ts と同じ順に描く。",
       "構造はモジュール構成で決める。",
       "[種類](id:IF-472-39#response[種類]) の値。",
+      "この設計書が契約の原本。",
+      "owner/repository#123 で決めた。",
     ].join("\n"),
     source: "IF-1-1",
     page: PAGE_PATH,
     links: [],
   });
   // 検証
-  expect(rest).toHaveLength(10);
+  expect(rest).toHaveLength(12);
 });
 
 // 色の値とコードブロックを対象にしない（正常系）
