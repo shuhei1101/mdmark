@@ -1124,6 +1124,8 @@ settings:
         `mdmark check` は `shape`・`color` の他の値を `schema` のずれにする。
         `icon` は Lucide のアイコンの名前（無い名前は `mdmark check` が `map_unknown_icon` にし、描く際は無視する）
       - `shape` の既定は `rounded`
+      - `flowchart` で、Mermaid の記法で四角（`[ ]`・`rect`）以外の形状を指定したノードは、`shape` より記法の形状を優先する。名前・アイコン・色は適用する
+      - `flowchart` の分岐（`{ }`）はひし形で描き、`label` と `icon` を名前の上に表示する
       - 設定に無いクラスの名前は、図の前に記載の警告を出し、種類の行の無いノードで描く。`mdmark check` は `map_unknown_class` で通知する
       - mdmark はノードの種類を持たず、名前・アイコン・形状・色は利用側が決める
     description: Mermaid のクラス名ごとのノードの種類の行の名前・アイコン・形状・色
@@ -1144,6 +1146,7 @@ settings:
       - 既定は、`dash` が `solid`、`width` が `normal`、`head` が `filled`
       - `---`・`-.-`・`===` のキーが無い場合は、対になる `-->`・`-.->`・`==>` の模様・太さ・色で、矢じりを付けずに描く。`---` などのキーに `head` を指定した場合は、その矢じりを付ける。
         `---` などのキーで `head` を省いた場合は、`head` の既定（`filled`）を適用せず、矢じりを付けない
+      - `flowchart` で往復する線は、この設定と補足などを適用した後の外観（模様・太さ・矢じり・色）が同じ線のみを 1 本にまとめる
       - 設定に無い線の名前は、図の前に記載の警告を出し、既定の線で描く。`mdmark check` は `map_unknown_line` で通知する
     description: 線の記号ごと・名前ごとの線の模様・太さ・矢じり・色
     file: mdmark.config.yaml

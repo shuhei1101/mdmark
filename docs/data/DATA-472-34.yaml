@@ -15,3 +15,5 @@ refs:
     item: tables[changes]
     type: references
     when: この設計書を変えるときに、ER 図『map の補足』のテーブル「changes」と、同じ意味のキーの名前・型が一致するかを確認する。
+notes:
+  往復する線の扱い: '`flowchart` で往復する線のうち、`type` が異なる線（片方のみが変更を持つ線を含む）は、色が異なるため 1 本にまとめない。'
