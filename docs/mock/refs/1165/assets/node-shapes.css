@@ -40,6 +40,15 @@
 /* 四角と分岐の枠線を、今の色のままにする案 */
 .mock-light > .mock-shape { stroke: var(--map-node-stroke, var(--map-kind, var(--mdmark-color-border))); }
 
+/* 選択中に関係の無いノードは、配布物の枠線と同じ割合で背景の色に混ぜる */
+.mdmark-diagram :is(.map-dim, .map-faded, .map-focus .mdmark-diagram-node:not(.map-keep)).mock-shaped > .mock-shape {
+  --mock-ink: var(--map-node-stroke, var(--map-kind, var(--mdmark-color-diagram-line)));
+
+  stroke: color-mix(in srgb, var(--mock-ink) 35%, var(--mdmark-color-bg));
+
+  & .mock-solid { fill: color-mix(in srgb, var(--mock-ink) 35%, var(--mdmark-color-bg)); }
+}
+
 /* 名前を表示しない形状 */
 .mdmark .mdmark-diagram .mdmark-diagram-node.mock-silent {
   padding: 0;
