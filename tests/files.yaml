@@ -766,6 +766,9 @@ files:
   - path: integration/map-lines.ts
     description: 改行を持つ map の図の文字を描いた行ごとに読む処理と、図の種類ごとの期待値・重なりとはみ出しの確認を受け持ち、図の文字の改行を確認する結合テストを変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:図, topic:改行]
+  - path: integration/map-outlines.ts
+    description: 構成図のノードの形状ごとに、文字が輪郭の内側にあるかと、線の端と輪郭の距離を読む処理を受け持ち、ノードの形状を確認する結合テストを変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:図, topic:形状]
   - path: integration/story.ts
     description: 結合テストでストーリーを開いて描画を確認する処理と画面の大きさを受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:ストーリー, tool:storybook]
@@ -869,6 +872,9 @@ files:
   - path: unit/helpers/filled-table.ts
     description: 単体テストで、要素の高さに収めた `mdmark-table` の表を配置して取り除く処理を受け持ち、収めた表のスクロール・留め方・列の幅の単体テストの準備を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:テーブル, topic:スクロール, topic:高さ, topic:フィクスチャ]
+  - path: unit/helpers/map-round-trips.ts
+    description: 往復の線と循環する線を持つ構成図の見本と、閉路を持たない図の座標の期待値を受け持ち、線のまとめ方と段の並びを確認するテストの準備を変える際に参照する。
+    tags: [topic:単体テスト, topic:結合テスト, tool:vitest, topic:図, topic:フィクスチャ]
   - path: unit/helpers/map-wire-labels.ts
     description: 単体テスト・結合テスト・ストーリーが使用する、線のラベルを重ねずに描ける図と、置き場所が無いラベルを持つ図の見本を受け持ち、線のラベルの配置を確認するテストの準備を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:フィクスチャ]
