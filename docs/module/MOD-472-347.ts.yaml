@@ -426,7 +426,7 @@ functions:
       - name: test_attach_auto_column_widths_when_collapse_inset_changed
         case: 正常
         summary: 折りたたむ表は、利用側の CSS で中身の余白と文字の大きさを変えても、折り畳みの内側の幅で列の幅を決める
-        condition: '`test_attach_auto_column_widths_when_collapse` の長文の列を持つ表を、幅 600px の要素に、開いた状態と閉じた状態で付ける。付ける前に `.mdmark-fold-body` の左右の余白を 40px にした場合、付ける前に描く先の要素の文字の大きさを 20px にした場合、付けた後に文字の大きさを 20px に変えて 2 フレーム待つ場合を試す。開いた表は、`display: none` の間に余白を 40px に変えて再び表示する場合も試す。閉じた表は、付けた後に余白を 40px に変え、`display: none` にして再び表示してから開く場合も試す'
+        condition: '全角 120 文字の 1 列のみの折りたたむ表を、幅 600px の要素に、開いた状態と閉じた状態で付ける。付ける前に `.mdmark-fold-body` の左右の余白を 40px にした場合、付ける前に描く先の要素の文字の大きさを 20px にした場合、付けた後に文字の大きさを 20px に変えて 2 フレーム待つ場合を試す。開いた表は、`display: none` の間に余白を 40px に変えて再び表示する場合も試す。閉じた表は、付けた後に余白を 40px に変え、`display: none` にして再び表示してから開く場合も試す'
         mock: なし（ブラウザ）
         expected: どの場合も（閉じた表の余白を付けた後に変えた場合は、開いた後に）、表の `--mdmark-auto-table-width` が、折り畳みの内側の幅（囲みの幅から、`div.mdmark-fold` の枠線と `div.mdmark-fold-body` の今の余白を引いた幅）から、表の左右の枠線と列の数の 1px を引いた幅（差が 2px 以内）
       - name: test_attach_auto_column_widths_when_collapse_revealed
