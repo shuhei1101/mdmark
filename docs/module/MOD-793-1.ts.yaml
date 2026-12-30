@@ -537,7 +537,7 @@ functions:
     process: |-
       1. `undefined` なら誤り無し。オブジェクトでなければ `state` の誤り
       2. `sort` は省くか `null` か `key` が文字列で `direction` が `asc`・`desc` のオブジェクト
-      3. `pinned`・`hidden`・`order` は省くか文字列の配列、`widths` は省くか値が正の有限の数のオブジェクト
+      3. `pinned`・`hidden`・`order` は省くか文字列の配列、`widths` は省くか値が 0 以上の有限の数のオブジェクト
       4. `filters` は省くかオブジェクトで、値は文字列の配列・文字列・`from`・`to` が文字列のオブジェクト・`values` が文字列の配列で `match` が `any`・`all` のオブジェクトのどれか
       4-2. `page` は省くか 1 以上の整数（`Number.isInteger`）。`pageSize` の有無によらず確認する
       5. 合わない最初の指定の名前を `state.sort.direction` の形式で `path` に入れる
@@ -551,15 +551,21 @@ functions:
       - name: test_check_table_state_when_invalid
         case: 異常
         summary: 向きと幅の誤りを入れたパスで返却する
-        condition: '`sort.direction` が `up` の状態と、`widths.title` が `0` の状態'
+        condition: '`sort.direction` が `up` の状態と、`widths.title` が `-1`・`NaN`・`Infinity`・文字列 `"10"` の状態'
         mock: なし
-        expected: '`path` が `state.sort.direction`・`state.widths.title`'
+        expected: '`path` が `state.sort.direction` で、`widths` の誤りはどれも `state.widths.title`'
       - name: test_check_table_state_when_page_invalid
         case: 異常
         summary: 1 以上の整数でない page を誤りにする
         condition: '`page` が `0`・`2.5` の状態と、`page` が `3` の状態'
         mock: なし
         expected: '`0`・`2.5` は `path` が `state.page`、`3` は `undefined`'
+      - name: test_check_table_state_when_zero_width
+        case: 正常
+        summary: 幅の 0 は誤りにしない
+        condition: '`widths` が `{ title: 0, owner: 10 }` の状態'
+        mock: なし
+        expected: '`undefined`'
     refs:
       - to: DATA-793-1
         item: fields[state]
@@ -585,7 +591,7 @@ functions:
       description: 省いたキーは列の定義の既定（`pinned`・`hidden` の列、`columns` の順）
     process: |-
       1. `sort` の `asc`・`desc` を `ascending`・`descending` にする
-      2. `widths` を `emPx` を掛けた px にする
+      2. `widths` を `emPx` を掛けた px にする。`0` の列は除く
       3. `filters` は `select` の配列を `{ values }`、`text` を `{ text }`、`date` を `{ from, to }`、配列の値の列を `{ values, match }` にする
       4. 無い列のキーと `filter` を持たない列の絞り込みを除き、`order` に無い列を末尾に `columns` の順で加える
       5. `page` はそのまま入れ、省いたときは `1` にする（全ページ数に合わせるのは `restoreTableState`）
@@ -596,6 +602,12 @@ functions:
         condition: '`sort` が `{ key: "updated", direction: "desc" }`、`widths` が `{ owner: 10 }`、`emPx` が `16`、`pinned` に `gone` を含む'
         mock: なし
         expected: '`sort` が `{ key: "updated", direction: "descending" }`、`widths` が `[{ key: "owner", width: 160 }]`、`pinned` に `gone` が無い'
+      - name: test_to_internal_state_when_zero_width
+        case: 正常
+        summary: 幅が 0 の列を、幅の指定が無い列にする
+        condition: '`widths` が `{ title: 0, owner: 10 }`、`emPx` が `16`'
+        mock: なし
+        expected: '`widths` が `[{ key: "owner", width: 160 }]`'
     refs:
       - to: IF-793-1
         item: constraints[表の状態]
@@ -609,6 +621,10 @@ functions:
         item: request[state.page]
         type: requires
         when: 関数 `toInternalState` を変えるときに、インターフェース定義『表をカスタム要素で描く』の入力 `state.page` と、名前・型・必須の指定が一致するかを確認する。
+      - to: IF-793-1
+        item: constraints[変えた列の幅の保持と復元]
+        type: requires
+        when: 関数 `toInternalState` を変える際に、インターフェース定義『表をカスタム要素で描く』の制約「変えた列の幅の保持と復元」を守っているかを確認する。
   - name: toPublicState
     title: 操作の状態を表の状態にする
     container: src/table/mdmark-table.logic.ts

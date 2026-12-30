@@ -44,10 +44,10 @@ functions:
     description: |-
       つまみの `pointerdown` で既定の動作を止めて伝わりを止め、`setPointerCapture` でポインターを捕まえ、つまみに `is-dragging` を付ける。`pointermove` では押した位置からの横の移動量を押したときの幅に追加し、`setColumnWidth` で入れる。`pointerup`・`pointercancel` で `is-dragging` を解除する。`pointerType` が `touch` で、`pointerdown` からの移動が `TAP_MOVE_TOLERANCE_PX` 以内の `pointerup` だけをタップとして数え、タップが前のタップから `DOUBLE_TAP_MS` 以内なら幅を戻す（動かしたドラッグの終わりはタップに数えず、前のタップの記録も削除する）。`dblclick` でも幅を戻す。`keydown` の → は `COLUMN_RESIZE_STEP_PX` 広げ、← は狭め、Enter は幅を戻す（どれも既定の動作を止める）。
 
-      `setColumnWidth` は、`clampColumnWidth` で列の最小幅（見出しのセルのインラインの `--mdmark-column-min-width` を解除して測った、その変数の計算値（既定 `6em`）に左右の余白と罫線を追加した外側の幅と、`attachAutoColumnWidths` が入れたインラインの `--mdmark-column-head-width`（見出しの中身が収まる外側の幅）と `--mdmark-column-content-width`（折り返さない列は最も長い行、折り返す列は最も長い半角の単語が収まる外側の幅）のうち最も大きい幅。計算値が数にならないとき（`max-content` など）は 0 として数える）から `maxWidth(column)` までに収めた外側の幅を、見出しのセルの内側の幅に換算して `width`・`min-width`・`--mdmark-column-min-width` に入れる。入れた後、測る前に `onWidthWritten` を呼び、測った外側の幅が指定した幅と違えば、差を追加して再設定する。`data-auto-width` の表では、ほかの列の幅を止めない（ほかの列は `--mdmark-auto-width` が保つ）。列の全てのセルに `is-resized` を付ける。幅を戻すときは、`width`・`min-width` を解除し、`--mdmark-column-min-width` を付けたときの値に戻し、`is-resized` を解除する（`attachAutoColumnWidths` の `--mdmark-auto-width` の幅に戻る）。入れた後と戻した後に `onResize(column)` を呼ぶ。付ける途中で例外が起きた場合は、受け取りとつまみの属性を取り除き、全ての列の `--mdmark-column-min-width` を付けたときの値に戻してから例外を投げる。列の最小幅は自動の列の幅の最小の幅（長文の列の `45em` など）と分け、`is-capped` の列は `attachAutoColumnWidths` が `--mdmark-column-content-width` を入れないため 6em と見出しの中身が収まる幅まで狭められ、読者は長文の列も 6em・見出しの中身・最も長い半角の単語が収まる幅まで狭められる。`data-auto-width` の表のセルは `min-width` が `0` のため、`min-width` ではなく変数の値を測る。つまみの値の書き換えは、今の幅と上限の取得・`--mdmark-column-min-width` の解除・列の最小幅の取得・解除した変数の復元と属性の書き込みの工程に区切り、指定した全ての列をまとめて進める。付ける際は、受け取りを付けた後に全ての列の値をこの工程で書き換え、`attachTables` が表をまたいでまとめる。付けた後の書き換えと `setColumnWidth` も工程に区切り（列の幅の書き込みと、最小幅・上限・入れた後の幅の取得を分ける）、読者の操作では `schedule` に指定する。付けたとき・つまみにフォーカスしたとき・入れた後と戻した後と、戻り値の `refreshValues` を呼んだとき（全ての列）に、つまみの `aria-valuenow`・`aria-valuetext`（`{幅}px`）・`aria-valuemin`・`aria-valuemax` を書き換える（最小は切り上げ、上限は切り捨て）。最小が今の幅（見出しのセルの `offsetWidth`）より大きいときは `aria-valuemin` を、上限が今の幅より小さいときは `aria-valuemax` を今の幅にし、`aria-valuemin` ≤ `aria-valuenow` ≤ `aria-valuemax` を常に保つ。配置の無い要素（document に取り付ける前・`display: none` の中）では `getComputedStyle` の余白・罫線・`min-width` が空文字になるため、数にならない計算値はどれも 0 として数え、つまみの属性に `NaN` を入れない
+      `setColumnWidth` は、`clampColumnWidth` で列の最小幅（見出しのセルのインラインの `--mdmark-column-min-width` を解除して測った、その変数の計算値（既定 `6em`）に左右の余白と罫線を追加した外側の幅と、`attachAutoColumnWidths` が入れたインラインの `--mdmark-column-head-width`（見出しの中身が収まる外側の幅）と `--mdmark-column-content-width`（折り返さない列は最も長い行、折り返す列は最も長い半角の単語が収まる外側の幅）のうち最も大きい幅。計算値が数にならないとき（`max-content` など）は 0 として数える）から `maxWidth(column)` までに収めた外側の幅を、`writeColumnWidth` で見出しのセルに入れ、続けて `onWidthWritten` を呼ぶ。`data-auto-width` の表では、ほかの列の幅を止めない（ほかの列は `--mdmark-auto-width` が保つ）。列の全てのセルに `is-resized` を付ける。幅を戻すときは、`box-sizing`・`width`・`min-width` を解除し、`--mdmark-column-min-width` を付けたときの値に戻し、`is-resized` を解除する（`attachAutoColumnWidths` の `--mdmark-auto-width` の幅に戻る）。入れた後と戻した後に `onResize(column)` を呼び、読者の操作の場合のみ、続けて `onChange` を呼ぶ。付ける途中で例外が起きた場合は、受け取りとつまみの属性を取り除き、全ての列の `--mdmark-column-min-width` を付けたときの値に戻してから例外を投げる。列の最小幅は自動の列の幅の最小の幅（長文の列の `45em` など）と分け、`is-capped` の列は `attachAutoColumnWidths` が `--mdmark-column-content-width` を入れないため 6em と見出しの中身が収まる幅まで狭められ、読者は長文の列も 6em・見出しの中身・最も長い半角の単語が収まる幅まで狭められる。`data-auto-width` の表のセルは `min-width` が `0` のため、`min-width` ではなく変数の値を測る。つまみの値の書き換えは、今の幅と上限の取得・`--mdmark-column-min-width` の解除・列の最小幅の取得・解除した変数の復元と属性の書き込みの工程に区切り、指定した全ての列をまとめて進める。付ける際は、受け取りを付けた後に全ての列の値をこの工程で書き換え、`attachTables` が表をまたいでまとめる。付けた後の書き換えと `setColumnWidth` も工程に区切り（列の幅の書き込みと、最小幅・上限・入れた後の幅の取得を分ける）、読者の操作では `schedule` に指定する。付けたとき・つまみにフォーカスしたとき・入れた後と戻した後と、戻り値の `refreshValues` を呼んだとき（全ての列）に、つまみの `aria-valuenow`・`aria-valuetext`（`{幅}px`）・`aria-valuemin`・`aria-valuemax` を書き換える（最小は切り上げ、上限は切り捨て）。最小が今の幅（見出しのセルの `offsetWidth`）より大きいときは `aria-valuemin` を、上限が今の幅より小さいときは `aria-valuemax` を今の幅にし、`aria-valuemin` ≤ `aria-valuenow` ≤ `aria-valuemax` を常に保つ。配置の無い要素（document に取り付ける前・`display: none` の中）では `getComputedStyle` の余白・罫線・`min-width` が空文字になるため、数にならない計算値はどれも 0 として数え、つまみの属性に `NaN` を入れない
     args:
       - name: params
-        type: '{ table: HTMLTableElement; options: { headCells: HTMLTableCellElement[]; maxWidth: (column: number) => number; onResize: (column: number) => LayoutSteps<void>; onWidthWritten?: () => LayoutSteps<void>; schedule: (steps: LayoutSteps<void>) => void } }'
+        type: '{ table: HTMLTableElement; options: { headCells: HTMLTableCellElement[]; maxWidth: (column: number) => number; onResize: (column: number) => LayoutSteps<void>; onChange: () => void; isDrawable: (column: number) => boolean; onWidthWritten?: () => LayoutSteps<void>; schedule: (steps: LayoutSteps<void>) => void } }'
         required: true
         description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
       - name: params.table
@@ -55,16 +55,17 @@ functions:
         required: true
         description: つまみを持つ表
       - name: params.options
-        type: '{ headCells: HTMLTableCellElement[]; maxWidth: (column: number) => number; onResize: (column: number) => LayoutSteps<void>; onWidthWritten?: () => LayoutSteps<void>; schedule: (steps: LayoutSteps<void>) => void }'
+        type: '{ headCells: HTMLTableCellElement[]; maxWidth: (column: number) => number; onResize: (column: number) => LayoutSteps<void>; onChange: () => void; isDrawable: (column: number) => boolean; onWidthWritten?: () => LayoutSteps<void>; schedule: (steps: LayoutSteps<void>) => void }'
         required: true
-        description: 列ごとの最下段の見出しのセル、列の幅の上限を返却する関数、幅を変えた後と戻した後に進める工程に区切った処理を返却する関数、見出しのセルに幅を入れた後・外側の幅を測る前に進める工程に区切った処理を返却する関数（表の幅を列の幅の合計に合わせる）、読者の操作で始めた処理を進める関数（`attachTables` が、すぐに最後まで進めるか、状態を戻す間はためるかを決める）
+        description: 列ごとの最下段の見出しのセル、列の幅の上限を返却する関数、幅を変えた後と戻した後に進める工程に区切った処理を返却する関数、読者の操作で幅を変えた後と戻した後に `onResize` に続けて呼ぶ関数、列の幅を今描けるか（列の幅を決めた表の、表示している列か）を返却する関数、見出しのセルに幅を入れた後に進める工程に区切った処理を返却する関数（表の幅を列の幅の合計に合わせる）、読者の操作で始めた処理を進める関数（`attachTables` が、すぐに最後まで進めるか、状態を戻す間はためるかを決める）
     returns:
-      type: 'LayoutSteps<{ detach: () => void; refreshValues: () => LayoutSteps<void>; setWidth: (args: { column: number; width: number }) => LayoutSteps<void> }>'
-      description: '工程に区切った処理。戻り値の `detach` は受け取りを削除し、幅の指定を全て戻す関数。`refreshValues` は全ての列のつまみの値を今の幅・列の最小幅・上限で書き換える処理を返却する関数。`setWidth` は、つまみのドラッグと同じ処理（`setColumnWidth`）で列の幅を変える処理を返却する関数（`restoreTableStateSteps` が使用する）'
+      type: 'LayoutSteps<{ detach: () => void; refreshValues: () => LayoutSteps<void>; restoreWidth: (args: { column: number; width: number }) => LayoutSteps<void>; drawPending: () => LayoutSteps<void>; widths: () => Array<{ column: number; width: number }> }>'
+      description: '工程に区切った処理。戻り値の `detach` は受け取りを削除し、幅の指定を全て戻す関数。`refreshValues` は全ての列のつまみの値を今の幅・列の最小幅・上限で書き換える処理を返却する関数。`restoreWidth`・`drawPending`・`widths` は、補足「変えた幅の保持」のとおり'
     side_effects: 見出しのセルの `style` とセルの class、つまみの `aria-*` を書き換え、つまみに `pointerdown`・`pointermove`・`pointerup`・`pointercancel`・`dblclick`・`keydown`・`focus` を付ける
     callees:
       - MOD-472-218#functions[clampColumnWidth]
       - MOD-1004-1#functions[runLayoutSteps]
+      - '#functions[writeColumnWidth]'
     unit_tests:
       - name: test_attach_column_resize_when_dragged
         case: 正常
@@ -144,6 +145,68 @@ functions:
         condition: 3 列の表に付け、列の最小幅を測るために `--mdmark-column-min-width` を解除している間に失敗させる。続けて 1 列目のつまみに → キーを送信する
         mock: '`window.getComputedStyle` を、2 列目の見出しのセルが `--mdmark-column-min-width` を持たない間のみ例外を投げる関数に差し替える'
         expected: 差し替えた関数の投げた例外と同じ例外を送出する。全ての列の変数が描いたときの値で、つまみが `aria-valuenow` などを持たず、キーで幅が変わらない
+      - name: test_attach_column_resize_when_border_box
+        case: 正常
+        summary: 利用側が余白を幅に含める指定をしても、操作した列のみを、動かした分だけ変える
+        condition: '`* { box-sizing: border-box }` の `style` を配置したページで、余白を持つ 3 列の表の 1 列目のつまみを右へ 80px ドラッグし、続けて → キーを押す'
+        mock: なし
+        expected: 1 列目の `th` の `offsetWidth` が、ドラッグの後に 80、キーの後に 96 大きい。2・3 列目は変わらない（どれも差が 1px 以内）
+      - name: test_attach_column_resize_when_restored
+        case: 正常
+        summary: restoreWidth は通知せずに範囲に収めて描き、指定された幅を保持する
+        condition: '`maxWidth` が `200` を返却する 3 列の表で、`restoreWidth` に 1 列目の 180 と 2 列目の 400 を指定して進める。続けて 2 列目のつまみで ← キーを押す'
+        mock: '`onChange` を記録する関数'
+        expected: '`th` の `offsetWidth` が 1 列目は 180、2 列目は 200。`widths` が 180 と 400 で、`onChange` は呼ばれない。キーの後は 2 列目の `offsetWidth` と `widths` がどちらも 184 で、`onChange` が 1 回呼ばれる'
+      - name: test_attach_column_resize_when_pending
+        case: 正常
+        summary: 描けない列の幅は保持のみし、描けるようになった後の drawPending で 1 回描く
+        condition: 1 列目の `isDrawable` が偽を返却する間に `restoreWidth` へ 180 を指定し、`drawPending` を進める。真を返却するようにして `drawPending` を 2 回進める
+        mock: '`onResize` を記録する関数'
+        expected: 偽の間は、`widths` が 180 で、見出しのセルに `is-resized` とインラインの `width` が無い。真にした後は `offsetWidth` が 180 で、`onResize` の呼び出しは 1 回のみ
+      - name: test_attach_column_resize_when_width_reset
+        case: 正常
+        summary: 幅の指定を解除した列は、保持した幅を破棄する
+        condition: '`restoreWidth` で幅を戻した列のつまみをダブルクリックする'
+        mock: '`onChange` を記録する関数'
+        expected: '`widths` が空で、`offsetWidth` が付けた直後と同じ。`onChange` が 1 回呼ばれる'
+  - name: writeColumnWidth
+    title: 見出しのセルに列の幅を入れる
+    container: src/table/table-resize.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 見出しのセルの外側の幅（余白と罫線を含む px）を、利用側のページの `box-sizing` の指定によらず、指定した幅にする
+    description: |-
+      インラインの `box-sizing` を `border-box` にし、`width`・`min-width`・`--mdmark-column-min-width` に指定した幅を入れる（0 未満は 0）。
+      余白が変わっても外側の幅は変わらない。
+    side_effects: 見出しのセルの `style` を書き換える
+    args:
+      - name: params
+        type: '{ cell: HTMLElement; width: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.cell
+        type: HTMLElement
+        required: true
+        description: 最下段の見出しのセル
+      - name: params.width
+        type: number
+        required: true
+        description: 外側の幅（px）
+    returns:
+      type: void
+      description: '-'
+    unit_tests:
+      - name: test_write_column_width
+        case: 正常
+        summary: 余白と利用側の指定によらず、外側の幅を指定した幅にする
+        condition: '左右の余白が 12px と 56px の見出しのセルを持つ `table-layout: fixed` の表に、`200` を指定する。`* { box-sizing: content-box }` と `* { box-sizing: border-box }` のページのそれぞれで確認し、指定した後に右の余白を 24px に変える'
+        mock: なし
+        expected: どちらのページでも `offsetWidth` が 200 で、余白を変えた後も 200
+    refs:
+      - to: IF-472-35
+        item: constraints[列の幅]
+        type: requires
+        when: 関数 `writeColumnWidth` を変える際に、インターフェース定義『文書を描く』の制約「列の幅」を守っているかを確認する。
 lead: '列の幅のつまみのドラッグ・キーでの変更・既定への戻しを受け持ち、表の列の幅の操作を変えるときに参照する。'
 tags:
   - name: topic:テーブル
@@ -156,6 +219,22 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
-    | `setWidth`（戻り値） | 幅・width・set・つまみ・ドラッグ | `setColumnWidth`（このファイル）・`restoreWidth`（`table.interact.ts`） | 既存を使用する。`setColumnWidth` を外から呼べるようにするのみで、新規の処理は持たない。状態を戻す処理は、つまみのイベントを送信して計測を繰り返す代わりに、この関数を使用する |
+    | `writeColumnWidth` | 幅・width・write・外側・outer | `writeInnerWidth`・`writeOuterWidth`（このファイル）・`growInlineWidth`（`table-width.interact.ts`） | 既存を置き換える。見出しのセルへ幅を入れるという同じ知識で、外側の幅のまま入れる 1 つの関数にすると、候補の 3 つと、内側の幅への換算が不要になる |
+    | `restoreWidth`（戻り値） | 幅・戻す・restore・復元 | `restoreWidth`（`table.interact.ts`）・`setColumnWidth`（このファイル） | 既存を移す。幅を入れる処理は `setColumnWidth` と共有し、指定された幅の保持と、描けない列を後で描く処理を加える。16px ずつ近づける処理は、1 回で指定した幅になるため削除する |
+    | `drawPending`・`isDrawable` | 待つ・後で・pending・waiting・決めた後 | `widthDecisions`・`sortFilterRecord` の `waiting`（どちらも `table.interact.ts`） | 既存を置き換える。候補は、表が見えない間の復元のみを待つ。隠れている列の復元を加えて、待つ処理を 1 か所にまとめる |
+    | `widths`（戻り値） | 幅・記録・widths・resized | `resizedWidths`（`table.interact.ts`） | 既存を広げる。描かれた幅の取得を、保持した幅の取得に替える |
     | `schedule`（オプション） | 進める・ためる・まとめる・schedule | `runLayoutSteps` | 別に新規作成する。`runLayoutSteps` はその場で最後まで進める関数で、状態を戻す間に処理をためて、表をまたいでまとめることができない |
     | `minWidthSteps`・`valueSteps`（内部の関数） | minWidth・values・update・最小の幅・つまみの値 | `minWidthOf`・`updateValues` | 既存を分ける。見つかった関数の処理を取得と書き込みに分け、全ての表でまとめて進められるようにする。新規の処理は持たない |
+  変えた幅の保持: |-
+    読者が変えた列の幅を、元の列の位置ごとに保持する。`widths` は、描かれている幅ではなく、保持した幅を返却する。
+
+    | 契機 | 保持する幅 | 描画 | `onChange` |
+    | --- | --- | --- | --- |
+    | 読者の操作（ドラッグ・キー） | 最小幅から上限までに収めた幅 | すぐに描く | 呼ぶ |
+    | `restoreWidth` | 指定された幅（収める前の値） | `isDrawable` が真の列はすぐに描き、偽の列は `drawPending` まで待つ | 呼ばない |
+    | 幅の指定の解除（ダブルクリック・ダブルタップ・Enter） | 破棄する | 自動の幅に戻す | 呼ぶ |
+    | `detach` | 全て破棄する | 幅の指定を全て戻す | 呼ばない |
+
+    `drawPending` は、描画を待っている列のうち `isDrawable` が真になった列を、保持した幅で 1 回のみ描く。
+    隠れている列と、表が見えていない間の列は、最小幅と上限を測れないため、描画を待つ。
+    描いた後に隠れた列は、見出しのセルに幅が残るため、もう一度出した場合も対象にしない。
