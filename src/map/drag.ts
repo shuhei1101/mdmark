@@ -337,23 +337,31 @@ const shiftPoints = ({
   return points;
 };
 
-/** 線の両端がつなぐ辺 */
+/** 線の両端がつなぐ辺のうち、ずらす前の `routed` と異なるもの（同じ辺を記録すると、経路を引き直して、離した位置からずれる） */
 const attachmentOf = ({
   points,
+  routed,
   ends,
 }: {
   points: Array<[number, number]>;
+  /** ずらす前の線の点 */
+  routed: Array<[number, number]>;
   ends: { from: Rect | undefined; to: Rect | undefined };
 }): MapState["attachments"][string] => {
-  const fromSide = ends.from
-    ? sideOf({
-        rect: ends.from,
-        point: defined(points[0]) satisfies [number, number],
-      })
-    : undefined;
-  const toSide = ends.to
-    ? sideOf({ rect: ends.to, point: defined(points.at(-1)) })
-    : undefined;
+  const changedSide = ({
+    rect,
+    at,
+  }: {
+    rect: Rect | undefined;
+    at: 0 | -1;
+  }): MapSide | undefined => {
+    if (rect === undefined) return undefined;
+    const side = sideOf({ rect, point: defined(points.at(at)) });
+    const before = sideOf({ rect, point: defined(routed.at(at)) });
+    return side === before ? undefined : side;
+  };
+  const fromSide = changedSide({ rect: ends.from, at: 0 });
+  const toSide = changedSide({ rect: ends.to, at: -1 });
   return {
     ...(fromSide ? { from: fromSide } : {}),
     ...(toSide ? { to: toSide } : {}),
@@ -400,6 +408,7 @@ export const applyWireShifts = ({
     // 越えた側の辺へ回り込んだ端は記録しない（自動配置の経路を変えず、次に描くときもずらしを当てて同じ経路にする）
     attachments[wire.id] = attachmentOf({
       points,
+      routed: wire.points,
       ends: {
         from: fromEnd.around ? undefined : from,
         to: toEnd.around ? undefined : to,
