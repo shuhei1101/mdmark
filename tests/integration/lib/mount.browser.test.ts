@@ -30058,6 +30058,35 @@ test("test_normal_when_all_map_kinds_document", async () => {
           label,
         ).toBeLessThanOrEqual(0.5);
       }
+      // 実行・検証: はみ出すラベルを持つ図を並べても、測り直しの計算の回数を図の数に比例して増やさない
+      const overflows = MAP_OVERFLOWS.map(
+        ({ name }) => MAP_OVERFLOW_LABELS[name],
+      );
+      const drawOverflows = (copies: number) =>
+        drawMapDocument({
+          markdown: mapKindsMarkdown({ mermaids: overflows, copies }),
+          count: overflows.length * copies,
+          read: (figures) => {
+            for (const [index, figure] of figures.entries()) {
+              const { sides } = itemAt({
+                items: MAP_OVERFLOWS,
+                index: Math.floor(index / copies),
+              });
+              expectOverflowIncluded({ figure, sides });
+            }
+            return figures.length;
+          },
+        });
+      const fewOverflows = await drawOverflows(fewCopies);
+      const manyOverflows = await drawOverflows(manyCopies);
+      const addedOverflows = manyOverflows.result - fewOverflows.result;
+      expect(addedOverflows).toBe(16);
+      expect(manyOverflows.layouts - fewOverflows.layouts).toBeLessThan(
+        addedOverflows,
+      );
+      expect(manyOverflows.styles - fewOverflows.styles).toBeLessThan(
+        addedOverflows,
+      );
     },
   });
 });

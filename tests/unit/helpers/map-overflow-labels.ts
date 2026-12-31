@@ -28,7 +28,7 @@ export const MAP_OVERFLOW_LABELS = {
   System(s, "受付")
   Rel(p, s, "${OVERFLOW_TEXT}")
 `,
-  /** 左右へはみ出すシーケンス図 */
+  /** 左へはみ出すシーケンス図 */
   sequence: `sequenceDiagram
   participant A as 甲
   participant B as 乙
@@ -40,7 +40,7 @@ export const MAP_OVERFLOW_LABELS = {
   a["甲"] space b["乙"]
   a -- "${OVERFLOW_TEXT}" --> b
 `,
-  /** 上と右へはみ出す 12 本の分岐 */
+  /** 上と左右へはみ出す 12 本の分岐 */
   manyBranches: `flowchart TD
 ${Array.from({ length: 12 }, (...[, index]) => `  a1[甲] -->|${OVERFLOW_TEXT.repeat(3)}| b${String(index + 1)}[受付 ${String(index + 1)}]`).join("\n")}
 `,
