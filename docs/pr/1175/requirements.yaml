@@ -78,6 +78,11 @@ docs:
     status: done
     updated_by: planner
     updated_at: '2026-12-31T05:52:37.727053+00:00'
+  - page: docs/guide/書き方/記法.mark.md
+    change: 「長い文字」の表に、ブロック図の線のラベルの折り返しと間隔の扱いを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-31T07:02:28.839269+00:00'
 scope_out:
   - item: クラス図の線のラベルの配置の変更
     reason: 要望はブロック図が対象で、クラス図のラベルの重なりは報告されていないため
