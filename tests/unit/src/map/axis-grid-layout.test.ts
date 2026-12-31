@@ -497,11 +497,10 @@ test("test_layout_axis_grid_when_item_lines", async () => {
 const measureLabel = (text: string): number => Array.from(text).length * 12;
 
 /** ラベルの無い図と、重なりの無い図の、広げない配置（図の大きさ・ブロックの矩形・線の経路） */
-const CLEAR_LAYOUTS: Record<
-  keyof typeof BLOCK_CLEAR_LABELS,
-  { size: number[]; items: number[][]; wires: string[] }
-> = {
-  short: {
+const CLEAR_LAYOUTS = [
+  {
+    name: "short",
+    source: BLOCK_CLEAR_LABELS.short,
     size: [548, 148],
     items: [
       [24, 24, 156, 32],
@@ -516,7 +515,9 @@ const CLEAR_LAYOUTS: Record<
       "M352 108 H360 V108 H368",
     ],
   },
-  wideDown: {
+  {
+    name: "wideDown",
+    source: BLOCK_CLEAR_LABELS.wideDown,
     size: [204, 148],
     items: [
       [24, 24, 156, 32],
@@ -524,7 +525,9 @@ const CLEAR_LAYOUTS: Record<
     ],
     wires: ["M102 56 V74 H102 V92"],
   },
-  wideAcross: {
+  {
+    name: "wideAcross",
+    source: BLOCK_CLEAR_LABELS.wideAcross,
     size: [892, 80],
     items: [
       [24, 24, 156, 32],
@@ -532,7 +535,9 @@ const CLEAR_LAYOUTS: Record<
     ],
     wires: ["M180 40 H446 V40 H712"],
   },
-  breaks: {
+  {
+    name: "breaks",
+    source: BLOCK_CLEAR_LABELS.breaks,
     size: [548, 164],
     items: [
       [24, 24, 156, 32],
@@ -541,7 +546,9 @@ const CLEAR_LAYOUTS: Record<
     ],
     wires: ["M180 40 H274 V40 H368", "M102 56 V82 H102 V108"],
   },
-  plainNest: {
+  {
+    name: "plainNest",
+    source: BLOCK_CLEAR_LABELS.plainNest,
     size: [548, 188],
     items: [
       [24, 24, 156, 32],
@@ -556,13 +563,12 @@ const CLEAR_LAYOUTS: Record<
       "M352 72 H360 V148 H368",
     ],
   },
-};
+];
 
 // 重なりの無いブロック図は配置を変えない（正常系）
 test("test_layout_axis_grid_when_block_labels_already_clear", async () => {
-  for (const [name, expected] of Object.entries(CLEAR_LAYOUTS)) {
+  for (const { name, source, ...expected } of CLEAR_LAYOUTS) {
     // 準備・実行
-    const source = BLOCK_CLEAR_LABELS[name as keyof typeof CLEAR_LAYOUTS];
     const { layout } = await layOut({ kind: "block", source, measureLabel });
     // 検証
     expect([layout.width, layout.height], name).toEqual(expected.size);

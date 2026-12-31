@@ -7,8 +7,8 @@ const loadBlockLabels = () => import("../../../../src/map/block-labels.ts");
 /** 1 文字 12px の幅 */
 const measure = (text: string): number => Array.from(text).length * 12;
 
-/** 1 列のブロックの場所 */
-const cellAt = (row: number, column: number, span = 1) => ({
+/** 行と列の番号（と占める列の数）のブロックの場所 */
+const cellAt = (...[row, column, span = 1]: [number, number, number?]) => ({
   row,
   column,
   span,
@@ -227,8 +227,16 @@ const blockRect = ({ row, column }: { row: number; column: number }) => {
   return { x, y, w: 156, h: 32 };
 };
 
+/** 折れる点を持つ線 */
+type Wire = {
+  grid: string | undefined;
+  from: ReturnType<typeof cellAt>;
+  to: ReturnType<typeof cellAt>;
+  points: Array<[number, number]>;
+};
+
 /** 左右のブロックをつなぐ 1 行目の線 */
-const ACROSS = {
+const ACROSS: Wire = {
   grid: undefined,
   from: cellAt(0, 0),
   to: cellAt(0, 2),
@@ -237,11 +245,11 @@ const ACROSS = {
     [274, 40],
     [274, 40],
     [368, 40],
-  ] as Array<[number, number]>,
+  ],
 };
 
 /** 上下のブロックをつなぐ 1 列目の線 */
-const DOWN = {
+const DOWN: Wire = {
   grid: undefined,
   from: cellAt(0, 0),
   to: cellAt(1, 0),
@@ -250,7 +258,7 @@ const DOWN = {
     [102, 74],
     [102, 74],
     [102, 92],
-  ] as Array<[number, number]>,
+  ],
 };
 
 /** 3 つのブロックを持つ格子にラベルを配置する */
@@ -258,7 +266,7 @@ const placeIn = async ({
   wires,
   avoid = [],
 }: {
-  wires: Array<typeof ACROSS & { label: string | undefined }>;
+  wires: Array<Wire & { label: string | undefined }>;
   avoid?: Array<{ x: number; y: number; w: number; h: number }>;
 }) => {
   const { placeBlockLabels } = await loadBlockLabels();
@@ -312,11 +320,11 @@ test("test_place_block_labels_when_row_grows", async () => {
   const { labels, rowGrowth } = await placeIn({
     wires: [{ ...ACROSS, label: "あ".repeat(12 * 3) }],
   });
-  // 検証: 3 行のラベルの上端が、図の上端に収まる高さまで広げる
+  // 検証: 3 行のラベルの上端が、図の上端から 4px 下に収まる高さまで広げる
   expect(labels[0]?.text.split("\n").map((line) => line.length)).toEqual([
     12, 12, 12,
   ]);
-  expect(rowGrowth.get(undefined)).toEqual([3 * 16 + 6 - 40, 0]);
+  expect(rowGrowth.get(undefined)).toEqual([3 * 16 + 6 - 40 + 4, 0]);
 });
 
 // 同じ区間を通る 2 本の線のラベル（正常系）
@@ -343,7 +351,7 @@ test("test_place_block_labels_when_same_run", async () => {
 test("test_place_block_labels_when_grid_missing", async () => {
   // 準備・実行・検証
   await expect(
-    placeIn({ wires: [{ ...ACROSS, grid: "g1" as never, label: "依頼" }] }),
+    placeIn({ wires: [{ ...ACROSS, grid: "g1", label: "依頼" }] }),
   ).rejects.toThrow("線の格子がありません: g1");
 });
 

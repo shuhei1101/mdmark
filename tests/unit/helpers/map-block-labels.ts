@@ -231,7 +231,7 @@ export const labelOverlaps = ({
           },
         ]),
   ];
-  return labels.flatMap(({ name, box }, index) =>
+  return labels.flatMap((...[{ name, box }, index]) =>
     [
       ...others,
       ...labels
