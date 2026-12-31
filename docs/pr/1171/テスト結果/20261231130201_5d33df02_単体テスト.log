@@ -1,0 +1,94 @@
+Red の確認（まっすぐな線をノードの端の外へ動かす場合。修正の前の commit 5d33df02）
+
+test_start_drag_when_straight_wire_inside は、折れ点の無い線に端のつなぎ直しを適用しない既存の振る舞い（src/map/drag.ts の fixEnd）で pass する。
+
+$ npx vitest run --project 'unit*' tests/unit/src/map/drag.browser.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-map-wire-shift-and-label-overflow
+
+ ❯ |unit-browser (chromium)| tests/unit/src/map/drag.browser.test.ts (34 tests | 2 failed) 252ms
+   × test_start_drag_when_straight_wire_beyond_edge 135ms
+   × test_start_drag_when_straight_wire_returned_inside 56ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/drag.browser.test.ts > test_start_drag_when_straight_wire_beyond_edge
+AssertionError: expected [ [ 144, 290 ], [ 300, 290 ] ] to deeply equal [ [ 84, 260 ], [ 84, 290 ], …(2) ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/drag.browser.test.ts/test_start_drag_when_straight_wire_beyond_edge.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    [[22m
+[32m-     84,[39m
+[32m-     260,[39m
+[32m-   ],[39m
+[32m-   [[39m
+[32m-     84,[39m
+[31m+     144,[39m
+[2m      290,[22m
+[2m    ],[22m
+[2m    [[22m
+[32m-     360,[39m
+[31m+     300,[39m
+[2m      290,[22m
+[32m-   ],[39m
+[32m-   [[39m
+[32m-     360,[39m
+[32m-     260,[39m
+[2m    ],[22m
+[2m  ][22m
+
+ ❯ tests/unit/src/map/drag.browser.test.ts:1017:24
+    1015|     [c.x + c.w / 2, bottom],
+    1016|   ];
+    1017|   expect(first.points).toEqual(pathAt(bottom + 30));
+       |                        ^
+    1018|   expect(second.points).toEqual(pathAt(bottom + 40));
+    1019| });
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=cbf04388:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/drag.browser.test.ts > test_start_drag_when_straight_wire_returned_inside
+AssertionError: expected [ [ 144, 180 ], [ 300, 180 ] ] to deeply equal [ [ 144, 225 ], [ 300, 225 ] ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/drag.browser.test.ts/test_start_drag_when_straight_wire_returned_inside.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    [[22m
+[2m      144,[22m
+[32m-     225,[39m
+[31m+     180,[39m
+[2m    ],[22m
+[2m    [[22m
+[2m      300,[22m
+[32m-     225,[39m
+[31m+     180,[39m
+[2m    ],[22m
+[2m  ][22m
+
+ ❯ tests/unit/src/map/drag.browser.test.ts:1035:18
+    1033|   });
+    1034|   // 検証
+    1035|   expect(points).toEqual([
+       |                  ^
+    1036|     [a.x + a.w, a.y + 25],
+    1037|     [c.x, a.y + 25],
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=cbf04388:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 32 passed (34)
+   Start at  13:01:29
+   Duration  1.60s (tests 31%, import 28%, worker 21%, setup 19%)
+

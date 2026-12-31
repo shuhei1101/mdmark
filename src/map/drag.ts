@@ -324,6 +324,43 @@ const mergeStraight = (
     return inX * outY !== inY * outX || inX * outX + inY * outY <= 0;
   });
 
+/** 端のノードの上下（左右）の端より外へ動かしたまっすぐな線の端に、越えた側の辺の中央へ直角に曲げて入れる点を加える */
+const bendStraightEnd = ({
+  points,
+  rect,
+}: {
+  points: Array<[number, number]>;
+  rect: Rect | undefined;
+}): Array<[number, number]> => {
+  const [before, last] = points.slice(-2);
+  if (!rect || !before || !last) return points;
+  const [x, y] = last;
+  if (before[1] === y) {
+    if (y >= rect.y && y <= rect.y + rect.h) return points;
+    const cx = rect.x + rect.w / 2;
+    const edge = y < rect.y ? rect.y : rect.y + rect.h;
+    return [...points.slice(0, -1), [cx, y], [cx, edge]];
+  }
+  if (x >= rect.x && x <= rect.x + rect.w) return points;
+  const cy = rect.y + rect.h / 2;
+  const edge = x < rect.x ? rect.x : rect.x + rect.w;
+  return [...points.slice(0, -1), [x, cy], [edge, cy]];
+};
+
+/** 区間を動かした線の両端の、つなぐ辺を決め直す */
+const fixEnds = ({
+  points,
+  ends,
+}: {
+  points: Array<[number, number]>;
+  ends: { from: Rect | undefined; to: Rect | undefined };
+}): Array<[number, number]> => {
+  // 折れ点を持たない線は、捨てる折れ点が無いため、端に点を加えるのみにする
+  const fix = points.length < 3 ? bendStraightEnd : fixEnd;
+  const toFixed = fix({ points, rect: ends.to }).reverse();
+  return fix({ points: toFixed, rect: ends.from }).reverse();
+};
+
 /** ずらしを動かした順に線の点に適用し、1 つ適用するたびに、両端がつなぐ辺を決め直す。点の数が合わないか、区間が無いずらしが 1 つでもあれば `undefined` */
 const shiftPoints = ({
   points: initial,
@@ -343,10 +380,7 @@ const shiftPoints = ({
       if (index !== segment && index !== segment + 1) return [x, y];
       return axis === 0 ? [x + offset, y] : [x, y + offset];
     });
-    const toFixed = fixEnd({ points: moved, rect: ends.to }).reverse();
-    points = mergeStraight(
-      fixEnd({ points: toFixed, rect: ends.from }).reverse(),
-    );
+    points = mergeStraight(fixEnds({ points: moved, ends }));
   }
   return points;
 };
