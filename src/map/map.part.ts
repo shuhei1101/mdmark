@@ -1932,9 +1932,12 @@ const pathPoints = (d: string): Point[] => {
 const wireHitBands = ({
   points,
   focus,
+  firstSegment = 0,
 }: {
   points: Point[];
   focus: string;
+  /** 先頭の帯の区間の番号 */
+  firstSegment?: number | undefined;
 }): string => {
   const segments = points
     .slice(1)
@@ -1955,7 +1958,7 @@ const wireHitBands = ({
       const height = Math.abs(a[1] - b[1]) + WIRE_HIT_WIDTH;
       const axis = a[0] === b[0] ? "y" : "x";
       const attributes = index === focusIndex ? focus : ' aria-hidden="true"';
-      return `<rect class="map-wire-hit-segment" data-segment="${String(index)}" data-axis="${axis}" x="${String(x)}" y="${String(y)}" width="${String(width)}" height="${String(height)}"${attributes}></rect>`;
+      return `<rect class="map-wire-hit-segment" data-segment="${String(index + firstSegment)}" data-axis="${axis}" x="${String(x)}" y="${String(y)}" width="${String(width)}" height="${String(height)}"${attributes}></rect>`;
     })
     .join("");
 };
@@ -2019,7 +2022,7 @@ const renderWireHits = ({
   const hits = layout.wires
     .map(
       (wire) =>
-        `<g class="map-wire-hit" data-wire="${escapeHtml(wire.id)}" data-drag-owner>${wireHitBands({ points: wire.points satisfies Point[], focus: `${wireOwnerAttributes({ annotations, wire })}${tipped.has(wire.id) ? ` data-tip-owner="${escapeHtml(wire.id)}"` : ""} tabindex="0" role="button" aria-label="${escapeHtml(wireName(wire))}"` })}</g>`,
+        `<g class="map-wire-hit" data-wire="${escapeHtml(wire.id)}" data-drag-owner>${wireHitBands({ points: wire.points satisfies Point[], firstSegment: wire.firstSegment, focus: `${wireOwnerAttributes({ annotations, wire })}${tipped.has(wire.id) ? ` data-tip-owner="${escapeHtml(wire.id)}"` : ""} tabindex="0" role="button" aria-label="${escapeHtml(wireName(wire))}"` })}</g>`,
     )
     .join("");
   return `<svg class="map-wire-hits" width="${String(layout.width)}" height="${String(layout.height)}">${hits}</svg>`;

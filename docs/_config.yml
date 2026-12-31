@@ -254,7 +254,6 @@ exclude:
   - layout/
   - library/
   - mcp-server/
-  - module/
   - nonfunctional/
   - scenario/
   - screen/

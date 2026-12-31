@@ -1,6 +1,7 @@
 import type { ResolvedConfig } from "../config.ts";
 import { attachDiagramSteps } from "../diagram/diagram.interact.ts";
 import { renderDiagramFrame } from "../diagram/diagram.part.ts";
+import { notifyDiagramMove } from "../diagram/label-overflow.interact.ts";
 import { toSingleLineLabel } from "../shared/label-lines.logic.ts";
 import {
   type LayoutSteps,
@@ -714,6 +715,12 @@ export const attachMapSequence = function* ({
     if (clickControl({ target, all: event.shiftKey })) return;
     clickSelect(target);
   };
+  /** 参加者の並び順を変える */
+  const changeOrder = (next: string[]) => {
+    notifyDiagramMove({ figure, phase: "start" });
+    change({ ...state, order: next });
+    notifyDiagramMove({ figure, phase: "end" });
+  };
   /** 参加者を左右へ 1 つ移す */
   const moveParticipant = ({ id, step }: { id: string; step: number }) => {
     const list = order();
@@ -724,7 +731,7 @@ export const attachMapSequence = function* ({
       defined(list[to]) satisfies string,
       defined(list[at]) satisfies string,
     ];
-    change({ ...state, order: list });
+    changeOrder(list);
     figure
       .querySelector<HTMLElement>(
         `[data-participant="${CSS.escape(id)}"].map-participant > .mdmark-diagram-node-hit`,
@@ -773,7 +780,7 @@ export const attachMapSequence = function* ({
       const next = [...list];
       next.splice(at, 1);
       next.splice(to, 0, id);
-      change({ ...state, order: next });
+      changeOrder(next);
     };
     const pressed =
       state.entered === undefined ? pressedHeadOf(event) : undefined;

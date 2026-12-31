@@ -6593,9 +6593,22 @@
       top: 0;
       left: 0;
       background: var(--mdmark-color-bg-opaque);
+      isolation: isolate;
+
+      /* 図の外へはみ出すラベルを含む幅まで、行の地を広げる（参加者の位置は変えない）。広げる長さは、図の操作が図の本体に書き込む内部の値 */
+      &::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset-block: 0;
+        left: calc(-1 * var(--mdmark-diagram-inset-left, 0px));
+        right: calc(-1 * var(--mdmark-diagram-inset-right, 0px));
+        background: inherit;
+      }
 
       /* 縦に動かして下にメッセージが流れている間だけ、境目の線を描く */
-      &.is-stuck {
+      &.is-stuck::before {
+        inset-block-end: -1px;
         border-bottom: 1px solid var(--mdmark-color-border);
       }
     }

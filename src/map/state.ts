@@ -1,8 +1,5 @@
 import type { DiagramHeightRecord } from "../diagram/diagram.interact.ts";
 import { isRecord } from "../shared/narrow.logic.ts";
-import type { MapSide } from "./data.ts";
-
-export type { MapSide } from "./data.ts";
 
 /** 図の最初の見せ方の指定 */
 export type MapSpec = {
@@ -24,7 +21,6 @@ export type MapState = {
     string,
     Array<{ segment: number; offset: number; count?: number }>
   >;
-  attachments: Record<string, { from?: MapSide; to?: MapSide }>;
   order: string[] | undefined;
   /** 図を付けたときに記録にあった表示する枠の高さ。変えた高さは `mapHeightRecord` が記録へ入れる */
   height: number | undefined;
@@ -58,7 +54,6 @@ export const emptyMapState = (): MapState => ({
   selected: [],
   positions: {},
   wireShifts: {},
-  attachments: {},
   order: undefined,
   height: undefined,
   groupSizes: {},
@@ -116,7 +111,6 @@ export const readMapState = ({
     selected: list(stored.selected),
     positions: objectOr(stored.positions),
     wireShifts: objectOr(stored.wireShifts),
-    attachments: objectOr(stored.attachments),
     order: Array.isArray(stored.order)
       ? stored.order.filter((id): id is string => typeof id === "string")
       : undefined,
@@ -149,7 +143,6 @@ const SHARED_KEYS = [
   "collapsed",
   "positions",
   "wireShifts",
-  "attachments",
   "groupSizes",
 ] as const satisfies ReadonlyArray<keyof MapState>;
 
