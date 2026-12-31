@@ -71,7 +71,9 @@ docs:
   - page: docs/mock/components/index.md
     new: false
     change: 追加するモックの行を記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-31T05:52:37.727053+00:00'
 scope_out:
   - item: クラス図の線のラベルの配置の変更
     reason: 要望はブロック図が対象で、クラス図のラベルの重なりは報告されていないため

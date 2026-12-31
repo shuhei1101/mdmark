@@ -15,7 +15,6 @@ const catalog = document.getElementById("catalog");
 
 const TEXT = "申し込みの内容と本人の確認の書類を照合してから次の担当の窓口へ渡して控えを保存する処理";
 const LONG = `${TEXT}と、https://example.com/applications/2026/customer_onboarding_and_billing_confirmation_v1 の一覧への登録と、-1,234,567,890 円の差額の確認`;
-const isLong = ["long", "over"].includes(scene.data);
 /** 線のラベルの文字。長い場面では全て長い文字にし、空の場面ではラベルを付けない */
 const labelOf = (text) => ({ long: LONG, over: LONG, empty: "" })[scene.data] ?? text;
 const link = (from, text, to) => `  ${from} ${labelOf(text) ? `-- "${labelOf(text)}" ` : ""}--> ${to}`;
@@ -58,8 +57,8 @@ const parse = (source) => {
 
 /* ---------- 案ごとの配置 ---------- */
 
-/** 配布物の寸法（`AXIS_GRID_LAYOUT` と入れ子の余白）と、ラベルの幅の上限・線からの離れ・ほかの要素との間・矢じりを隠さない左右の間 */
-const SIZE = { cell: 156, gap: 16, row: 36, margin: 24, head: 32, pad: 8, label: 260, beside: 4, clear: 8, arrow: 16 };
+/** 配布物の寸法（`AXIS_GRID_LAYOUT` と入れ子の余白）と、ラベルの幅の上限・線からの離れ・ブロックの上端からの離れ（案 B）・ほかの要素との間・矢じりを隠さない左右の間・`<br>` 1 つで広がる行の間・閉じたブロックの上のボタンの高さ */
+const SIZE = { cell: 156, gap: 16, row: 36, margin: 24, head: 32, pad: 8, label: 260, beside: 6, above: 4, clear: 8, arrow: 16, line: 16, grip: 30 };
 
 const isGrid = (child) => child.children !== undefined;
 const spanEnd = ({ column, span }) => column + span - 1;
@@ -139,14 +138,30 @@ const relayout = ({ stage, source }) => {
   };
   sizeColumns(view, undefined);
 
-  for (const { side, element } of labeled) {
-    element.classList.add("mock-label");
-    element.setAttribute("data-beside", "");
-    // 縦の線のラベルは、隣の列の線に届かない幅で折り返す
-    const max = side || view.columns === 1 ? SIZE.label : Math.min(SIZE.label, SIZE.cell + SIZE.gap - SIZE.beside - SIZE.clear);
-    element.style.setProperty("--mock-label-max", `${max}px`);
+  // 行の間は、配布物と同じく `<br>` の数だけ全ての行で広げる
+  const breaks = Math.max(0, ...links.map(({ label }) => (label ?? "").split("<br>").length - 1));
+  const rowGap = SIZE.row + breaks * SIZE.line;
+  for (const wire of labeled) {
+    wire.element.classList.add("mock-label");
+    wire.element.setAttribute("data-beside", "");
+    // 折り返さない場合の大きさ
+    wire.size = { width: wire.element.offsetWidth, height: wire.element.offsetHeight };
   }
-  for (const wire of labeled) wire.size = { width: wire.element.offsetWidth, height: wire.element.offsetHeight };
+  /** 縦の線のラベルの右側にある、隣の線・閉じたブロックのボタン・入れ子の枠の端までの幅 */
+  const roomBeside = (wire) => {
+    const centerOf = ({ a, b }) => {
+      const lower = boxOf(a).y < boxOf(b).y ? boxOf(b) : boxOf(a);
+      return lower.x + lower.width / 2;
+    };
+    const x = centerOf(wire);
+    const lowerRow = Math.max(wire.la.row, wire.lb.row);
+    const stops = [
+      ...wires.filter((other) => !other.side && other.grid === wire.grid && Math.max(other.la.row, other.lb.row) === lowerRow).map(centerOf),
+      ...wire.grid.children.filter((child) => child.closed && child.row === lowerRow).map((child) => boxOf(child).x),
+      ...(wire.grid === view ? [] : [boxOf(wire.grid).x + boxOf(wire.grid).width]),
+    ];
+    return Math.min(Infinity, ...stops.filter((stop) => stop > x)) - x - SIZE.beside - SIZE.clear;
+  };
 
   /** 線の両端の間の空いた区間のうち、最も広いもの。線が上にある側の行で、ブロックの無い列をまとめる */
   const freeRun = (wire) => {
@@ -159,6 +174,13 @@ const relayout = ({ stage, source }) => {
   };
   const runLength = (grid, { from, to }) =>
     grid.gaps.slice(from, to).reduce((sum, gap) => sum + gap, 0) + (to - from - 1) * grid.cell;
+  // 今の配置のまま収まるラベルは折り返さず、重なるラベルのみ、幅の上限で折り返す
+  for (const wire of labeled) {
+    const room = wire.side ? runLength(wire.grid, freeRun(wire)) - SIZE.arrow * 2 : roomBeside(wire);
+    if (wire.size.width <= room) continue;
+    wire.element.style.setProperty("--mock-label-max", `${wire.side ? SIZE.label : Math.min(SIZE.label, room)}px`);
+    wire.size = { width: wire.element.offsetWidth, height: wire.element.offsetHeight };
+  }
   const widen = ({ grid, from, to, lack }) => {
     if (lack <= 0) return;
     for (let index = from; index < to; index += 1) grid.gaps[index] += Math.ceil(lack / (to - from));
@@ -198,9 +220,9 @@ const relayout = ({ stage, source }) => {
           child.box.height = SIZE.head + SIZE.pad + place(child, { x: child.box.x + SIZE.pad, y: top + SIZE.head, width: child.box.width - SIZE.pad * 2 });
         return child.box.height;
       });
-      top += Math.max(0, ...heights) + SIZE.row;
+      top += Math.max(0, ...heights) + rowGap;
     }
-    return top - SIZE.row - y;
+    return top - rowGap - y;
   };
   const start = { x: SIZE.margin, y: SIZE.margin, width: undefined };
   place(view, start);
@@ -214,7 +236,7 @@ const relayout = ({ stage, source }) => {
       const center = (upper.y + upper.height + lower.y) / 2;
       return { x: lower.x + lower.width / 2 + SIZE.beside + size.width / 2, y: center };
     }
-    if (scene.plan === "b") return { x: (a.box.x + a.box.width / 2 + b.box.x + b.box.width / 2) / 2, y: Math.min(la.box.y, lb.box.y) - SIZE.beside - wire.tier - size.height / 2 };
+    if (scene.plan === "b") return { x: (a.box.x + a.box.width / 2 + b.box.x + b.box.width / 2) / 2, y: Math.min(la.box.y, lb.box.y) - SIZE.above - wire.tier - size.height / 2 };
     const { grid, run } = wire;
     const left = view === grid ? SIZE.margin : grid.box.x + SIZE.pad;
     const edge = (count) => left + count * grid.cell + grid.gaps.slice(0, count).reduce((sum, gap) => sum + gap, 0);
@@ -224,10 +246,14 @@ const relayout = ({ stage, source }) => {
   if (scene.plan === "b") {
     const done = [];
     for (const wire of labeled.filter(({ side }) => side)) {
-      wire.tier = 0;
+      // 閉じたブロックの上のボタンに掛かるラベルは、ボタンより上に配置する
+      const upperRow = Math.min(wire.la.row, wire.lb.row);
+      const hasGrip = wire.grid.children.some((child) => child.closed && child.row === upperRow);
+      const base = hasGrip ? SIZE.grip : 0;
+      wire.tier = base;
       const { x } = spot(wire);
       const near = done.filter((other) => other.grid === wire.grid && Math.min(other.la.row, other.lb.row) === Math.min(wire.la.row, wire.lb.row) && Math.abs(other.x - x) < (other.size.width + wire.size.width) / 2 + SIZE.clear);
-      wire.tier = Math.max(0, ...near.map((other) => other.tier + other.size.height + SIZE.beside));
+      wire.tier = Math.max(base, ...near.map((other) => other.tier + other.size.height + SIZE.above));
       done.push(Object.assign(wire, { x }));
     }
   }
@@ -238,9 +264,9 @@ const relayout = ({ stage, source }) => {
     const row = wire.side ? Math.min(la.row, lb.row) : Math.max(la.row, lb.row);
     if (wire.side) {
       const above = grid.tops[row] - (spot(wire).y - size.height / 2);
-      const room = row > 0 ? SIZE.row - SIZE.clear : grid === view ? SIZE.margin - SIZE.beside : 0;
+      const room = row > 0 ? rowGap - SIZE.clear : grid === view ? SIZE.margin - SIZE.above : 0;
       grid.extra[row] = Math.max(grid.extra[row], above - room);
-    } else grid.extra[row] = Math.max(grid.extra[row], size.height + SIZE.clear * 2 - SIZE.row);
+    } else grid.extra[row] = Math.max(grid.extra[row], size.height + SIZE.clear * 2 - rowGap);
   }
   const height = place(view, start) + SIZE.margin * 2;
   const width = widthOf(view) + SIZE.margin * 2;
