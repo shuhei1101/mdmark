@@ -113,7 +113,7 @@ export const placeBlockLabels: (args: {
 
 /** 入れ子のブロックとその中のブロックをつなぐ線のラベルを、線の中央から上下に動かして、`avoid` とほかのラベルに重ならない最も近い位置に配置する */
 export const placeInnerLabels: (args: {
-  /** ラベルの文字と、線の中央の座標 */
+  /** 折り返す前のラベルの文字と、線の中央の座標（戻り値の文字は、`BLOCK_LABEL.maxWidth` で折り返した位置に改行を持つ） */
   labels: BlockLabelPlace[];
   /** ラベルを重ねない矩形（`placeBlockLabels` の `avoid` と、`placeBlockLabels` が配置したラベル） */
   avoid: Rect[];
