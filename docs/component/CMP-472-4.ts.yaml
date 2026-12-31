@@ -60,6 +60,8 @@ states:
     description: 長いノートと 2 文字のノート。長いノートは箱の幅で折り返し、後ろの行が下がる
   - name: LongParticipants
     description: 長い名前の参加者。箱の幅で折り返して全文を描き、最初の行は、最も高い箱の下から始まる
+  - name: LabelOverflow
+    description: 図の左右へはみ出す長いラベルを持つ。ラベルの全文が図の中に入り、縦に動かすと、留まる参加者の行の背景がラベルの左右の端まで覆う
 lead: map の `sequenceDiagram` の全ての記法（参加者・ライフライン・メッセージ・複合フラグメント・ノート・活性化）を描き、ブロックの開閉と中だけを描く操作、参加者の選択と並べ替え、強調しない要素を薄くする表示を加える。
 args:
   - name: sequence
@@ -132,7 +134,7 @@ uses:
   - component: CMP-472-8#
     how: ブロックのタブの開閉の山形
 persisted_state:
-  - what: 開閉・入ったグループかブロック・選択・ノードの位置・線のずれ・線の付く辺・参加者の並び・表示する枠の高さ・グループの大きさ
+  - what: 開閉・入ったグループかブロック・選択・ノードの位置・線のずれ・参加者の並び・表示する枠の高さ・グループの大きさ
     store: session_storage
     key: 文書のキーの状態の map の図（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」。図の番号ごと）
     save_on: '`documentKey` を指定した文書で、図の状態を変えたとき'
@@ -171,6 +173,10 @@ refs:
     item: constraints[map の長い文字の折り返し]
     type: references
     when: インターフェース定義『文書を描く』の制約「map の長い文字の折り返し」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[map の図の外へはみ出すラベル]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「map の図の外へはみ出すラベル」を変えるときに、この部品の外観と挙動を突き合わせる。
 test_file: tests/integration/lib/map-sequence.story.test.ts
 tags:
   - name: topic:map

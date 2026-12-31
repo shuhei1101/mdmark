@@ -252,6 +252,15 @@ states:
     args:
       - name: fill
         value: "'true'"
+  - name: MapLabelOverflow
+    description: 図の左右へはみ出す長いラベルを持つ map の図。図の全体が右へずれ、ラベルを先頭から表示する
+    args:
+      - name: kind
+        value: map
+      - name: legend
+        value: "'[]'"
+      - name: wide
+        value: "'true'"
 lead: |-
   グラフ・mermaid の図・map の図を囲む枠。タイトル・表示する枠・凡例を配置し、
   拡大・移動・全画面のボタンのパネルと、高さを変えるリサイズハンドルを持つ
@@ -526,3 +535,7 @@ refs:
     item: constraints[要素の高さいっぱいの表示]
     type: references
     when: インターフェース定義『map の図をカスタム要素で描く』の制約「要素の高さいっぱいの表示」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[map の図の外へはみ出すラベル]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「map の図の外へはみ出すラベル」を変えるときに、この部品の外観と挙動を突き合わせる。
