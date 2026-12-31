@@ -1,3 +1,4 @@
+import { DIAGRAM_MARGIN } from "../diagram/geometry.ts";
 import { toSingleLineLabel } from "../shared/label-lines.logic.ts";
 import { arrayOf, defined, isString } from "../shared/narrow.logic.ts";
 import type { MapSide } from "./data.ts";
@@ -52,7 +53,7 @@ export const MAP_LAYOUT = {
   gapRank: 64,
   groupPad: 24,
   groupTitle: 36,
-  margin: 24,
+  margin: DIAGRAM_MARGIN,
   /** 線を引く通り道の、矩形からの離れ */
   clearance: 12,
   bendCost: 30,

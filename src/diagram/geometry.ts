@@ -3,6 +3,9 @@ import type { MdmarkDiagramWire } from "./definition.ts";
 /** line jump の弧の半径（px） */
 export const JUMP_RADIUS = 6;
 
+/** 図の端の余白（px）。最も外側のノード・グループ・ラベルの端から、図の端までの長さ */
+export const DIAGRAM_MARGIN = 24;
+
 /** 同じ向きで重なる線をずらす幅（px） */
 export const OVERLAP_OFFSET = 4;
 
