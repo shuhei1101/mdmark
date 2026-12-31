@@ -456,6 +456,7 @@ notes:
       commit の色を優先する
     - `grid.branches[].note`: `note` か `annotations` を持つブランチは、ブランチ名のボタンの右の外側に説明のマーカーを配置し、部品設計『図のツールチップ』の `hint` で出す
     - `grid.branches[].annotations`: 部品設計『図のツールチップ』の `annotations` に指定する。注記のみを持つブランチにも説明のマーカーを配置する（要素はオブジェクト）
+    - `grid.links[].label`: `mount` が、線のラベルの書体で幅を測り、折り返す位置と座標を決める。`document.fonts.ready` の後に測り直す
     - `itemLines`: 対象は、期間・出来事・ブロックの名前・commit の丸の下の文字・タスク名（インターフェース定義『文書を描く』の制約「map の長い文字の折り返し」）。項目の高さと、
       下の項目・ブランチの線・人の丸の位置に使用する。`mount` が、描いた後と `document.fonts.ready` の後に測って決める。閉じた項目の名前には使用しない
   状態の補足: |-
