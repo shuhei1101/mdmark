@@ -39,8 +39,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-30T22:37:13.446669+00:00'
   - process: モック作成
-    status: todo
+    status: done
     note: はみ出すラベルを持つ図の画面の表示のみ（判定フローチャート『モック要否』の q3 YES）
+    updated_by: planner
+    updated_at: '2026-12-31T02:29:27.962404+00:00'
   - process: データ設計
     status: skipped
     reason: 利用者が記載するデータと設定の構造を変えない。線の区間のずらしの記録は sessionStorage に保つ内部の状態で、データ設計書の対象外
