@@ -67077,7 +67077,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.17.2+develop.9d8bcbe";
+  return "v0.17.2+develop.6ac6dd3";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -99814,6 +99814,27 @@ var MAP_LAYOUT = {
   /** 左右に並べる図の段の間を広げるときの、線のラベルの幅の上限（全角 20 文字のラベルが収まる幅） */
   wireLabelMax: 260
 };
+var LABEL_BESIDE_GAP = 6;
+var WIRE_LABEL = { size: 12, inset: 14 };
+
+// src/map/block-labels.ts
+var BLOCK_LABEL = {
+  /** 折り返す幅の上限（左右の余白を含む） */
+  maxWidth: MAP_LAYOUT.wireLabelMax,
+  /** 文字の大きさ */
+  size: WIRE_LABEL.size,
+  /** 1 行の高さ */
+  line: 16,
+  /** 左右の余白の和（枠線を持たないため、`WIRE_LABEL.inset` から枠線の幅の 2px を除いた値） */
+  inset: WIRE_LABEL.inset - 2,
+  /** 線との間 */
+  beside: LABEL_BESIDE_GAP,
+  /** ほかの要素との間 */
+  clear: 8,
+  /** 矢じりを隠さないために、横の区間の左右に空ける長さ */
+  head: 16
+};
+var MIN_WIDTH = BLOCK_LABEL.size * 4 + BLOCK_LABEL.inset;
 
 // src/map/axis-grid-layout.ts
 var AXIS_GRID_LAYOUT = {

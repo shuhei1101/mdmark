@@ -1,4 +1,5 @@
 import { type AxisGrid, type AxisGridLink, type AxisGridSelection, type AxisGridShape } from "./axis-grid.ts";
+import { type MeasureText } from "./layout.ts";
 /** 軸と格子の配置の寸法（px）。タスク名の列の幅・記載順の軸の 1 歩・1 日の幅・行の高さ・格子のセルの幅・行の間・外周の余白・項目の間・ボタンの下に配置する見出しの 1 行の高さ（CSS の `.map-axis-frame-head.is-below` の `line-height`） */
 export declare const AXIS_GRID_LAYOUT: {
     readonly nameColumn: 200;
@@ -72,7 +73,7 @@ export type AxisGridWire = {
     kind: AxisGridLink["kind"] | "stem" | "step";
     d: string;
     color: string | undefined;
-    /** ブロック図の線のラベル */
+    /** ブロック図の線のラベル。文字は `<br>` と折り返した位置に改行を持ち、座標は描く位置の中心 */
     label: {
         text: string;
         x: number;
@@ -106,11 +107,18 @@ type LayoutOptions = {
     titleLines?: Readonly<Record<string, 1 | 2>> | undefined;
     /** 描いて測った、項目の `stateKey` ごとの文字の行の数（無い項目は見積もる） */
     itemLines?: Readonly<Record<string, number>> | undefined;
+    /** ブロック図の線のラベルの、左右の余白を除いた 1 行の幅を測る関数（省くと、文字の幅の見積もりで決める） */
+    measureLabel?: MeasureText | undefined;
+    /** 描いて測った、中へ入った図の上端のパンくずの右端と下端（px。パンくずが無い図は `undefined`） */
+    trail?: {
+        right: number;
+        bottom: number;
+    } | undefined;
     /** Git グラフのブランチ名ごとの、補足の `layout` の `color` の色の名前（無いブランチは順で割り当てる） */
     branchColors?: Readonly<Record<string, string>> | undefined;
 };
 /** ジャーニーの人の記載順の色の名前 */
 export declare const JOURNEY_ACTOR_COLORS: readonly ["blue", "orange", "green"];
 /** 種類ごとに、日付の軸・記載順の軸・`columns` の格子に項目を配置する */
-export declare const layoutAxisGrid: ({ grid, entered, collapsed, today, selected, titleLines, itemLines, branchColors, }: LayoutOptions) => AxisGridLayout;
+export declare const layoutAxisGrid: ({ grid, entered, collapsed, today, selected, titleLines, itemLines, branchColors, measureLabel, trail, }: LayoutOptions) => AxisGridLayout;
 export {};

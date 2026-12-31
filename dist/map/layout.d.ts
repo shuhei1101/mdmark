@@ -130,6 +130,19 @@ export type Rect = {
     w: number;
     h: number;
 };
+/** 矩形が、`avoid` の矩形のどれにも重ならないか（辺が接する矩形は重ならない） */
+export declare const isClearOf: ({ rect, avoid, }: {
+    rect: Rect;
+    avoid: Rect[];
+}) => boolean;
+/** 今の位置に最も近い、`avoid` の矩形のどれにも重ならない矩形の位置（`axis` の座標）。`allows` を満たす位置に無ければ undefined */
+export declare const nearestClear: ({ rect, axis, avoid, allows, }: {
+    /** 動かす前の矩形 */
+    rect: Rect;
+    axis: "x" | "y";
+    avoid: Rect[];
+    allows: (at: number) => boolean;
+}) => number | undefined;
 /** まとめた線の元の線 */
 export type MergedWire = {
     from: string;
@@ -234,6 +247,13 @@ export declare const groupTitleHeight: ({ title, width, aside, lines, measure, }
     lines: number | undefined;
     measure: MeasureText;
 }) => number;
+/** 線の横に配置するラベルと線の間（px） */
+export declare const LABEL_BESIDE_GAP = 6;
+/** 線のラベルの文字の大きさと、左右の余白と枠線の幅の和 */
+export declare const WIRE_LABEL: {
+    readonly size: 12;
+    readonly inset: 14;
+};
 /** 線のラベルの、最も広い行の幅の見積もり（px）。段の間に使用しても要素の座標が整数のままになるよう、切り上げる */
 export declare const wireLabelWidth: (text: string) => number;
 /** 線のラベルの札の高さ（ラベルは改行の文字の位置のみで改行する） */
