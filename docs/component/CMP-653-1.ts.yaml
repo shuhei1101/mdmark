@@ -102,6 +102,27 @@ args:
     default: なし（文字の幅の見積もりで決める）
     enabled_when: '`kind` が `timeline`・`gitGraph`・`journey`・`block` のとき'
     description: 描いて測った、`<br>` を持たない長い項目の文字の行数（項目のキーから行数への対応）
+  - name: grid.links[].label
+    type: object
+    required: false
+    default: なし（ラベルを描かない）
+    enabled_when: '`kind` が `block` のとき'
+    description: 線のラベル。ブロック・ほかのラベル・線に重ならない位置を配置の結果が持つ
+  - name: grid.links[].label.text
+    type: string
+    required: true
+    enabled_when: '`kind` が `block` のとき'
+    description: ラベルの文字。`<br>` と、幅の上限で折り返した位置に改行を持つ
+  - name: grid.links[].label.x
+    type: number
+    required: true
+    enabled_when: '`kind` が `block` のとき'
+    description: ラベルの中心の x 座標（px）
+  - name: grid.links[].label.y
+    type: number
+    required: true
+    enabled_when: '`kind` が `block` のとき'
+    description: ラベルの中心の y 座標（px）
 events:
   - name: 開閉する
     when: section か入れ子のブロックの開閉のボタンを押す
@@ -329,6 +350,35 @@ states:
     args:
       - name: kind
         value: block
+  - name: BlockLongWireLabels
+    description: 同じ行に続く 2 本の線が、線より長いラベルを持つ。どちらも折り返して線のすぐ上に出し、列の間がラベルの幅まで広がる
+    args:
+      - name: kind
+        value: block
+  - name: BlockWireLabelPlaces
+    description: 隣り合う列をつなぐ短い線・縦の線・改行を持つラベル。横の線は上、縦の線は右に出し、ブロックと矢じりに重ならない
+    args:
+      - name: kind
+        value: block
+  - name: BlockNestedWireLabels
+    description: 入れ子の中の線と、入れ子の内外をつなぐ線のラベル。入れ子の枠と外側の列が、中のラベルに合わせて広がる
+    args:
+      - name: kind
+        value: block
+  - name: BlockNestedWireLabelsCollapsed
+    description: BlockNestedWireLabels の入れ子を閉じた。ほかのブロックの列の位置は変わらず、ラベルが開閉のボタンに重ならない
+    args:
+      - name: kind
+        value: block
+      - name: collapsed
+        value: '["application_receipt_and_review"]'
+  - name: BlockNestedWireLabelsEntered
+    description: BlockNestedWireLabels の入れ子の中へ入った。ラベルが、上端の長いパンくずに重ならない
+    args:
+      - name: kind
+        value: block
+      - name: entered
+        value: application_receipt_and_review
 uses:
   - component: CMP-472-5#
     how: 項目のノードと押せる要素・説明のマーカー・強調の薄い表示・グループの開閉と中へ入るボタン・戻るボタンと Esc。入れ子の自動配置・ドラッグは使用しない
@@ -389,6 +439,7 @@ tags:
   - name: topic:折り返し
   - name: topic:線
   - name: topic:ブロック図
+  - name: topic:ラベル
 notes:
   引数の詳細: |-
     - `grid`: 項目ごとの位置と大きさ・キー（補足の `notes` と同じ）・名前・section のキー・色の名前と、軸の目盛り（ガントチャートの日付・ジャーニーの点数）・ブランチの線・つながりの線の始点と終点
@@ -432,3 +483,7 @@ notes:
     - `GitGraphLongItems`: インターフェース定義『文書を描く』の正常系（map の軸と格子の配置の図の長い項目を折り返す）の `gitGraph`
     - `JourneyLongItems`: インターフェース定義『文書を描く』の正常系（map の軸と格子の配置の図の長い項目を折り返す）の `journey`
     - `BlockLongItems`: インターフェース定義『文書を描く』の正常系（map の軸と格子の配置の図の長い項目を折り返す）の `block-beta`
+    - `BlockLongWireLabels`: モック `docs/mock/components/map-block-label/` の案 A の「同じ行に続く長いラベル」
+    - `BlockWireLabelPlaces`: 同じモックの「隣り合う列をつなぐ線」「改行を持つラベル」「縦の線のラベル」の線を 1 つにまとめた図
+    - `BlockNestedWireLabels`: 同じモックの「入れ子のブロック」の、入れ子の ID を 30 文字にした図
+    - `BlockNestedWireLabelsCollapsed`・`BlockNestedWireLabelsEntered`: `BlockNestedWireLabels` と同じ図
