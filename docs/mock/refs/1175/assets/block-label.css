@@ -1,0 +1,21 @@
+/* #1175 のモックの、ブロック図の線のラベル。配布物の CSS の後に読み込む */
+
+/* 案 A・B のラベル: 線と矢じりを隠さないよう、背景を透過にする。幅の上限で折り返し、切れ目の無い文字も途中で折り返す。位置はラベルの中心 */
+.map-axis-wire-label.mock-label {
+  width: max-content;
+  max-width: var(--mock-label-max);
+  padding: 0 6px;
+  box-sizing: border-box;
+  background: none;
+  transform: translate(-50%, -50%);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* 広げた図の大きさを、配布物のはみ出すラベルの計測に伝える要素 */
+.map-axis-wire-label.mock-extent {
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}

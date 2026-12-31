@@ -111,6 +111,7 @@
 | [map-long-text](./map-long-text/index.html) | map の図の改行を持たない長い文字の収め方の案 A・B（グループのタイトル・Git グラフのブランチ名とタグ・section と入れ子のブロックの見出し・切れ目の無い英数字・短い文字・ダーク） |
 | [map-wrapped-text](./map-wrapped-text/index.html) | map の図の折り返した長い文字の収め方の案 A・B（ノート・参加者・クラスとテーブルの名前・タイムライン・ブロック図・commit の下の文字・ジャーニーのタスク名・切れ目の無い英数字・短い文字・ダーク） |
 | [map-label-overflow](./map-label-overflow/index.html) | map の図の外へはみ出す長いラベルの表示の案 A・B と、書き出した画像（7 種類の図・はみ出すラベルが無い図・広い枠と狭い枠・データの量の場面・ダーク） |
+| [map-block-label](./map-block-label/index.html) | map のブロック図の線のラベルとブロックの重なりを避ける案 A・B（線より長いラベル・同じ行に続くラベル・隣り合う列・改行・縦の線・入れ子・重なりの無い図・広い枠と狭い枠・データの量の場面・ダーク） |
 | [map-round-trip](./map-round-trip/index.html) | map の図の往復の線の示し方の案 A・B（左から右と上から下の図・3 つのノードを循環する図・グループを閉じた図・同じ向きに複数ある線・線の種類が異なる往復・説明のツールチップ・データの量の場面・ダーク） |
 | [map-mermaid-shapes](./map-mermaid-shapes/index.html) | map の図のノードで Mermaid の形状を再現する見せ方（53 種類の形状・枠線の濃さと四角の角の案・分岐・人・名前を表示しない形状の名前の案・説明のマーカーと変更のバッジ・上から下の図・データの量の場面・ダーク） |
 | [map-title-wire](./map-title-wire/index.html) | 線が通る 1 行のグループのタイトルで線を隠す案 A と見せる案 B（図の種類ごと・入れ子・1 文字のタイトル・データの量の場面） |
