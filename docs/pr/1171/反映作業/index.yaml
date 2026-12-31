@@ -1,0 +1,31 @@
+端末の設定の種類 module の削除:
+  説明: 'project-index の端末の設定（`~/.config/project-index/settings.yaml`）の配信元 mdmark の行の `direct_commit.write_api_kinds` から `module` を、端末の設定の API（`PATCH /settings/sources/mdmark`）で削除し、配信元を再読み込みさせる。残すと、配信元の設定に無い種類の警告が出る。変更する本物の対象は、この端末の設定ファイルと、稼働中の project-index。端末の設定は反映作業の外でも更新されるため、必ず満たす値は「mdmark の行に `module` が無い」とし、実行時点のほかの種類とほかの配信元の行は変えない。切り戻しは、`module` のみを変更前の位置（`interface` の直後）へ戻し、ほかの種類は変えない'
+  タグ: [端末の設定, 直コミット]
+  実行者: planner
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: 端末の設定の種類 module の削除/疎通確認.py
+  実行: 端末の設定の種類 module の削除/実行.py
+  確認: 端末の設定の種類 module の削除/確認.py
+  切り戻し: 端末の設定の種類 module の削除/切り戻し.py
+  失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返却する
+  確認方法: '端末の設定の API（`GET /settings/sources`）の mdmark の行の `directCommit.writeApiKinds` に `module` が無く、`check_project` の違反が 0 件で、`module` についての警告が無い'
+  事前の実行: 対象外
+  状態: skipped
+MCP の常駐サーバーの再起動:
+  説明: 'systemd --user の unit `mdmark-mcp` を再起動し、MCP の `export_html`・`build_site` が書き出す HTML へ、線の区間の移動と、はみ出すラベルの修正を有効にする。常駐サーバーはこの端末で `npx -y github:shuhei1101/mdmark#develop serve` を実行しており（`systemctl --user cat mdmark-mcp` で確認）、起動した時点の develop の配布物を使用し続ける。マージの後に develop の配布物の再作成が完了してから実施する。稼働中のサーバーが変更を含むかは、書き出した HTML に埋まる描画のモジュールが、はみ出すラベルの長さを書き込む `mdmark-diagram-inset-` を持つかで判定する。変更前（稼働中のサーバーの書き出し）には無く、変更後（作業ブランチの配布物の `dist/viewer.js`）にはあり、判別できることを確認した。複製での実行は、状態を変える API・MCP のツールを呼ばず、バックアップも取得しないため対象外。実行の待ちの上限は、停止の 100 秒と起動の 240 秒に読み取りの余裕を加えた 420 秒。切り戻しは、再起動の前に稼働していた commit を unit の上書き `mdmark-mcp.service.d/rollback-pr1171.conf` で固定する（再度の実行で上書きを削除する）。変更する本物の対象は、この端末で稼働中の unit `mdmark-mcp`'
+  タグ: [再起動, MCP]
+  実行者: planner
+  時期: マージの後
+  回数: 1 回限り
+  起動し直す対象: mdmark-mcp
+  可逆: true
+  疎通確認: MCP の常駐サーバーの再起動/疎通確認.py
+  実行: MCP の常駐サーバーの再起動/実行.py
+  確認: MCP の常駐サーバーの再起動/確認.py
+  切り戻し: MCP の常駐サーバーの再起動/切り戻し.py
+  失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返却する
+  確認方法: '`systemctl --user is-active mdmark-mcp` が `active` で、`http://127.0.0.1:8782/mcp` の `export_html` で書き出した構成図の HTML に、`mdmark-diagram-inset-` を持つ描画のモジュールが埋まっている'
+  事前の実行: 対象外
+  状態: skipped

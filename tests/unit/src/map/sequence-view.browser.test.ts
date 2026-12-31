@@ -709,3 +709,34 @@ test("test_attach_map_sequence_when_shown_later", async () => {
   expectTextInside({ text: note, box: note });
   expectLinesPlaced(root);
 });
+
+// 参加者を並べ替えたときに、図の枠へ通知する（正常系）
+test("test_attach_map_sequence_when_reorder_notified", async () => {
+  // 準備
+  const { DIAGRAM_MOVE_EVENT } = await import(
+    "../../../../src/diagram/label-overflow.interact.ts"
+  );
+  const root = await setUp();
+  const phases: unknown[] = [];
+  root.addEventListener(
+    DIAGRAM_MOVE_EVENT,
+    (event) => {
+      if (event instanceof CustomEvent) phases.push(event.detail);
+    },
+    { capture: true },
+  );
+  // 実行
+  root
+    .querySelector<HTMLElement>(
+      '.map-participant[data-participant="user"] .mdmark-diagram-node-hit',
+    )
+    ?.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "ArrowRight",
+        altKey: true,
+        bubbles: true,
+      }),
+    );
+  // 検証
+  expect(phases).toEqual([{ phase: "start" }, { phase: "end" }]);
+});

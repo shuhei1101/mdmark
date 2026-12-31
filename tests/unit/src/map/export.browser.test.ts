@@ -140,6 +140,38 @@ test("test_export_map_svg", async () => {
   expect(root.querySelectorAll("iframe")).toHaveLength(0);
 });
 
+// 図の外へはみ出すラベル（正常系）
+test("test_export_map_svg_when_label_overflows", async () => {
+  // 準備: 左へ 30px はみ出すラベルを加え、倍率を変える
+  const { exportMapSvg } = await loadExport();
+  const { root, stage } = await setUp();
+  const width = stage.offsetWidth;
+  const height = stage.offsetHeight;
+  const label = document.createElement("span");
+  label.className = "mdmark-diagram-label";
+  label.style.cssText =
+    "position:absolute;left:-30px;top:40px;width:80px;height:20px;max-width:none;transform:none;translate:none";
+  stage.append(label);
+  const plain = exportMapSvg(stage);
+  root.querySelector<HTMLButtonElement>('button[aria-label="拡大"]')?.click();
+  // 実行
+  const image = exportMapSvg(stage);
+  // 検証: 左へ、はみ出す長さと図の端の余白 24px を広げる
+  expect(image.width).toBe(width + 54);
+  expect(image.height).toBe(height);
+  expect([plain.width, plain.height]).toEqual([image.width, image.height]);
+  const holder = document.createElement("div");
+  holder.innerHTML = image.svg;
+  document.body.append(holder);
+  const svg = defined(holder.querySelector("svg")).getBoundingClientRect();
+  const body = defined(
+    holder.querySelector("foreignObject > *"),
+  ).getBoundingClientRect();
+  holder.remove();
+  expect(body.left - svg.left).toBeCloseTo(54, 0);
+  expect(body.top - svg.top).toBeCloseTo(0, 0);
+});
+
 // 疑似要素で描いた表示（正常系）
 test("test_export_map_svg_when_pseudo_element", async () => {
   // 準備

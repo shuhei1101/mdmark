@@ -10,7 +10,11 @@ import {
   type ScrollContainer,
 } from "../shared/scroller.interact.ts";
 import { readStickyTop, stickyTopSteps } from "../shared/sticky-top.ts";
-import { attachZoomSteps, type ZoomControl } from "../shared/zoom.interact.ts";
+import {
+  attachZoomSteps,
+  type ZoomControl,
+  type ZoomInset,
+} from "../shared/zoom.interact.ts";
 import { PANEL_CLOSE_LABEL, PANEL_OPEN_LABEL } from "./diagram.part.ts";
 import {
   attachDiagramResize,
@@ -18,6 +22,7 @@ import {
 } from "./diagram-resize.interact.ts";
 import { attachDiagramTips } from "./diagram-tips.interact.ts";
 import { ZOOM } from "./geometry.ts";
+import { attachLabelOverflowSteps } from "./label-overflow.interact.ts";
 
 export { ZOOM };
 
@@ -131,17 +136,20 @@ const headsOffset = (target: {
   scale: number;
   /** `--mdmark-sticky-top` の px */
   stickyTop: number;
+  /** 表示する枠の中身の上端から、図の本体の上端までの長さ（px） */
+  stageTop: number;
 }): number => {
-  const { viewport, heads, scroller, scale, stickyTop } = target;
-  if (!scroller) return viewport.scrollTop;
+  const { viewport, heads, scroller, scale, stickyTop, stageTop } = target;
+  if (!scroller) return Math.max(0, viewport.scrollTop - stageTop);
   const top = scroller.page ? 0 : scroller.target.getBoundingClientRect().top;
   const page = top + stickyTop - viewport.getBoundingClientRect().top;
   const limit =
     viewport.clientHeight - heads.clientHeight * scale + viewport.scrollTop;
-  return Math.max(
+  const offset = Math.max(
     viewport.scrollTop,
     Math.min(viewport.scrollTop + page, limit),
   );
+  return Math.max(0, offset - stageTop);
 };
 
 /** シーケンス図の参加者の行を留める位置（`--mdmark-sticky-top` の px）を、付けたときと画面の大きさが変わったときだけ求めて返却する関数。参加者の行を持たない図では 0 */
@@ -346,6 +354,15 @@ export type DiagramHeightRecord = {
   save: (height: number) => void;
 };
 
+/** map の図のみ、図の外へはみ出すラベルを図の大きさに含める処理 */
+const mapOverflowSteps = function* (
+  options: Parameters<typeof attachLabelOverflowSteps>[0],
+): LayoutSteps<void> {
+  if (options.figure.dataset["diagram"] !== "map") return;
+  yield* attachLabelOverflowSteps(options);
+  yield "write";
+};
+
 /** 図 1 つの倍率と位置の操作（右上のボタン・キー・ドラッグ・リサイズハンドル）と、グループのタイトルを上端に留める処理を付け、操作と監視を解除する関数を返却する処理 */
 const attachViewSteps = function* ({
   figure,
@@ -375,6 +392,9 @@ const attachViewSteps = function* ({
     height: Number.parseFloat(stage.style.height),
   };
   let scale = 1;
+  let inset: ZoomInset = { left: 0, right: 0, top: 0, bottom: 0 };
+  /** 図の外へはみ出すラベルを含む、等倍の図の高さ */
+  const fullHeight = (): number => content.height + inset.top + inset.bottom;
   // リサイズハンドルで変えた高さ（変えていなければ `null`）
   let userHeight: number | null = null;
   const fill = attachFill({ figure, viewport, modal });
@@ -399,6 +419,7 @@ const attachViewSteps = function* ({
       scroller,
       scale,
       stickyTop: stickyTop(),
+      stageTop: inset.top * scale,
     });
     yield "write";
     heads.style.transform = `translateY(${String(Math.round(offset) / scale)}px)`;
@@ -412,11 +433,14 @@ const attachViewSteps = function* ({
   const onChange = function* ({
     zoom,
     fit,
+    inset: added,
   }: {
     zoom: number;
     fit: number;
+    inset: ZoomInset;
   }): LayoutSteps<void> {
     scale = zoom;
+    inset = added;
     if (sizesViewport()) {
       // 全体が収まる倍率では、高さを全体が収まる高さと `--mdmark-diagram-max-height` の小さいほうにする
       if (Math.abs(zoom - fit) < ZOOM_EPSILON && userHeight === null) {
@@ -424,14 +448,14 @@ const attachViewSteps = function* ({
         yield "read";
         const cap = Number.parseFloat(getComputedStyle(viewport).maxHeight);
         yield "write";
-        const height = content.height * fit;
+        const height = fullHeight() * fit;
         viewport.style.height = `${String(Number.isNaN(cap) ? height : Math.min(height, cap))}px`;
       }
       // 利用側が高さを変えたときに図の全体が収まる高さまで広げられるよう、上限を今の倍率の図の高さにする（map の図は上限を持たず、ドラッグした分だけ広げる）
       viewport.style.maxHeight =
         figure.dataset["diagram"] === "map"
           ? "none"
-          : `${String(content.height * zoom)}px`;
+          : `${String(fullHeight() * zoom)}px`;
     }
     yield* stickHeadsSteps();
   };
@@ -472,6 +496,8 @@ const attachViewSteps = function* ({
         }),
   });
 
+  yield* mapOverflowSteps({ figure, stage, zoom, signal: controller.signal });
+
   // 隠したリサイズハンドル（高さいっぱいの図）には操作を付けない
   const handle = figure.querySelector<HTMLElement>(
     ".mdmark-diagram-resize:not([hidden])",
@@ -483,8 +509,7 @@ const attachViewSteps = function* ({
       handle,
       kept: heightRecord.kept,
       fit: () =>
-        content.height * scale +
-        (viewport.offsetHeight - viewport.clientHeight),
+        fullHeight() * scale + (viewport.offsetHeight - viewport.clientHeight),
       onResize: (height) => {
         userHeight = height;
         heightRecord.save(height);

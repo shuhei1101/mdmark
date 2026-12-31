@@ -1,3 +1,4 @@
+import { DIAGRAM_MARGIN } from "../diagram/geometry.ts";
 import {
   type AxisGrid,
   type AxisGridItem,
@@ -25,7 +26,7 @@ export const AXIS_GRID_LAYOUT = {
   row: 32,
   cellWidth: 156,
   rowGap: 36,
-  margin: 24,
+  margin: DIAGRAM_MARGIN,
   gap: 16,
   titleLine: 18,
 } as const;

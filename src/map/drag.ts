@@ -7,7 +7,7 @@ import {
   type PlacedWire,
   type Rect,
 } from "./layout.ts";
-import type { MapSide, MapState } from "./state.ts";
+import type { MapState } from "./state.ts";
 
 /** この値より動かずに離したら押した扱いにする（px） */
 export const DRAG_THRESHOLD_PX = 4;
@@ -15,8 +15,8 @@ export const DRAG_THRESHOLD_PX = 4;
 export const KEY_MOVE_PX = 8;
 /** Alt + Shift + 矢印キー 1 回で動かす量（px） */
 export const KEY_MOVE_PX_LARGE = 32;
-/** 端の区間を動かしたとき、ノードの辺の端から内側に取る余白（px） */
-const EDGE_INSET = 8;
+/** ノードの角の丸みの半径の上限（px）。角の近くにつなぐ線の端を、この丸みの内側まで延ばす */
+const CORNER_RADIUS = 8;
 
 type Item = (PlacedNode | PlacedGroup) & { ancestors: string[] };
 
@@ -198,188 +198,223 @@ export const resizeGroup = ({
   return { w: Math.max(least.w, group.w), h: Math.max(least.h, group.h) };
 };
 
-/** 点が矩形の内側（辺を除く）か */
+/** 値が範囲の中（両端を含む）か */
+const isWithin = ({
+  value,
+  start,
+  length,
+}: {
+  value: number;
+  start: number;
+  length: number;
+}): boolean => value >= start && value <= start + length;
+
+/** 点が矩形の中（辺の上を含む）か */
 const inside = ({
   rect,
   point: [x, y],
 }: {
   rect: Rect;
   point: [number, number];
-}) => x > rect.x && x < rect.x + rect.w && y > rect.y && y < rect.y + rect.h;
+}): boolean =>
+  isWithin({ value: x, start: rect.x, length: rect.w }) &&
+  isWithin({ value: y, start: rect.y, length: rect.h });
 
-/** ノードの上か下の点から、ノードの上下の辺へまっすぐ入れる点 */
-const enterVertically = ({
-  rect,
-  point: [x, y],
+/** 辺の上の位置で、角の丸みにより辺が内側へ下がる長さ（px の整数） */
+const cornerDepth = ({
+  value,
+  start,
+  length,
 }: {
-  rect: Rect;
-  point: [number, number];
-}): [number, number] | undefined => {
-  if (x < rect.x + EDGE_INSET || x > rect.x + rect.w - EDGE_INSET)
-    return undefined;
-  if (y >= rect.y + rect.h) return [x, rect.y + rect.h];
-  if (y <= rect.y) return [x, rect.y];
-  return undefined;
+  value: number;
+  start: number;
+  length: number;
+}): number => {
+  const rest = CORNER_RADIUS - Math.min(value - start, start + length - value);
+  return rest <= 0
+    ? 0
+    : Math.round(CORNER_RADIUS - Math.sqrt(CORNER_RADIUS ** 2 - rest ** 2));
 };
 
-/** ノードの左か右の点から、ノードの左右の辺へまっすぐ入れる点 */
-const enterHorizontally = ({
-  rect,
-  point: [x, y],
-}: {
-  rect: Rect;
-  point: [number, number];
-}): [number, number] | undefined => {
-  if (y < rect.y + EDGE_INSET || y > rect.y + rect.h - EDGE_INSET)
-    return undefined;
-  if (x >= rect.x + rect.w) return [rect.x + rect.w, y];
-  if (x <= rect.x) return [rect.x, y];
-  return undefined;
-};
-
-/** ノードの外の点から、ノードのどの辺へまっすぐ入れるか */
+/** ノードの外の点から、ノードの辺へまっすぐ入れる点（まっすぐ入れなければ `undefined`） */
 const enterFrom = ({
   rect,
-  point,
-}: {
-  rect: Rect;
-  point: [number, number];
-}): [number, number] | undefined =>
-  enterVertically({ rect, point }) ?? enterHorizontally({ rect, point });
-
-/** 端の点がノードのどの辺にあるか */
-const sideOf = ({
-  rect,
   point: [x, y],
 }: {
   rect: Rect;
   point: [number, number];
-}): MapSide | undefined => {
-  if (y === rect.y) return "top";
-  if (y === rect.y + rect.h) return "bottom";
-  if (x === rect.x) return "left";
-  if (x === rect.x + rect.w) return "right";
-  return undefined;
+}): [number, number] | undefined => {
+  const across = { value: x, start: rect.x, length: rect.w };
+  const down = { value: y, start: rect.y, length: rect.h };
+  if (isWithin(across)) {
+    const depth = cornerDepth(across);
+    return [x, y <= rect.y ? rect.y + depth : rect.y + rect.h - depth];
+  }
+  if (!isWithin(down)) return undefined;
+  const depth = cornerDepth(down);
+  return [x <= rect.x ? rect.x + depth : rect.x + rect.w - depth, y];
 };
 
-/** 端の区間を決め直す: ノードの中に入った折れ点を捨て、ノードの外の一番近い折れ点からつなぐ辺を決める */
-const fixEnd = ({
+/** 動かした端の区間の端を決め直す。ノードの辺の端の中なら同じ辺に付け、越えたら、越えた側の辺の中央へ直角に曲げて入れる */
+const fixMovedEnd = ({
+  points,
+  rect,
+  axis,
+}: {
+  points: Array<[number, number]>;
+  rect: Rect;
+  /** 区間を動かした軸（0 は x、1 は y） */
+  axis: 0 | 1;
+}): Array<[number, number]> => {
+  const rest = points.slice(0, -1);
+  const [x, y] = defined(points.at(-1));
+  const span =
+    axis === 0
+      ? { value: x, start: rect.x, length: rect.w }
+      : { value: y, start: rect.y, length: rect.h };
+  if (isWithin(span)) {
+    const end = enterFrom({ rect, point: defined(rest.at(-1)) });
+    return end ? [...rest, end] : points;
+  }
+  const edge = span.value < span.start ? span.start : span.start + span.length;
+  const center: [number, number] = [rect.x + rect.w / 2, rect.y + rect.h / 2];
+  return axis === 0
+    ? [...rest, [x, center[1]], [edge, center[1]]]
+    : [...rest, [center[0], y], [center[0], edge]];
+};
+
+/** 端の隣の区間を動かした線の端を決め直す。ノードの中に入った折れ点を捨て、ノードの外の一番近い折れ点からまっすぐ入れる */
+const fixNextEnd = ({
   points,
   rect,
 }: {
   points: Array<[number, number]>;
-  rect: Rect | undefined;
-}): { points: Array<[number, number]>; around: boolean } => {
-  if (!rect || points.length < 3) return { points, around: false };
+  rect: Rect;
+}): Array<[number, number]> => {
   let body = points.slice(0, -1);
   while (body.length > 1 && inside({ rect, point: defined(body.at(-1)) }))
     body = body.slice(0, -1);
-  const last = defined(body.at(-1));
-  const end = enterFrom({ rect, point: last });
-  return end
-    ? { points: [...body, end], around: false }
-    : {
-        points: [...body, ...enterAround({ rect, point: last })],
-        around: true,
-      };
+  const end = enterFrom({ rect, point: defined(body.at(-1)) });
+  return end ? [...body, end] : points;
 };
 
-/** まっすぐ入れない点から、越えた側の辺の中央へ縦横に曲げて入れる点（左右を越えたら左右の辺、それ以外は上下の辺） */
-const enterAround = ({
+/** 区間を動かした線の終点がつなぐ辺を決め直す。`distance` は、終点の区間から動かした区間までの区間の数で、2 つ以上離れた端は変わらない */
+const fixEnd = ({
+  points,
   rect,
-  point: [x, y],
+  moved: { distance, axis },
 }: {
-  rect: Rect;
-  point: [number, number];
+  points: Array<[number, number]>;
+  rect: Rect | undefined;
+  moved: { distance: number; axis: 0 | 1 };
 }): Array<[number, number]> => {
-  const cx = rect.x + rect.w / 2;
-  const cy = rect.y + rect.h / 2;
-  if (x >= rect.x + rect.w)
-    return [
-      [x, cy],
-      [rect.x + rect.w, cy],
-    ];
-  if (x <= rect.x)
-    return [
-      [x, cy],
-      [rect.x, cy],
-    ];
-  const edge = y <= rect.y ? rect.y : rect.y + rect.h;
-  return [
-    [cx, y],
-    [cx, edge],
-  ];
+  if (!rect || distance > 1) return points;
+  return distance === 0
+    ? fixMovedEnd({ points, rect, axis })
+    : fixNextEnd({ points, rect });
 };
 
 /** 線の区間のずらし */
 type WireShifts = MapState["wireShifts"][string];
 
-/** 区間のずらしを線の点に当てた点の並び */
-const shiftPoints = ({
-  wire,
-  shifts,
+/** 区間と直角の向きの軸（0 は x、1 は y）。長さ 0 の区間は、隣の区間と直角の向きの区間とみなす */
+const shiftAxisOf = ({
+  points,
+  segment,
 }: {
-  wire: PlacedWire;
-  shifts: WireShifts;
+  points: Array<[number, number]>;
+  segment: number;
+}): 0 | 1 | undefined => {
+  const a = points[segment];
+  const b = points[segment + 1];
+  if (!a || !b) return undefined;
+  if (a[0] !== b[0] || a[1] !== b[1]) return a[1] === b[1] ? 1 : 0;
+  const next = points[segment + 2];
+  const [from, to] = next ? [b, next] : [points[segment - 1] ?? a, a];
+  return from[1] === to[1] ? 0 : 1;
+};
+
+/** 一直線に並ぶ区間を 1 つにまとめ、往復する区間を除く（残すと、片方の区間だけを動かしたときに線が斜めになる）。長さ 0 の区間は残す */
+const mergeStraight = (
+  points: Array<[number, number]>,
+): Array<[number, number]> =>
+  points.filter((...[[x, y], index]) => {
+    const before = points[index - 1];
+    const after = points[index + 1];
+    if (!before || !after) return true;
+    const [inX, inY] = [x - before[0], y - before[1]];
+    const [outX, outY] = [after[0] - x, after[1] - y];
+    const isEmpty = (inX === 0 && inY === 0) || (outX === 0 && outY === 0);
+    return isEmpty || inX * outY !== inY * outX;
+  });
+
+/** 区間を動かした線の両端の、つなぐ辺を決め直す */
+const fixEnds = ({
+  points,
+  ends,
+  moved: { segment, axis },
+}: {
+  points: Array<[number, number]>;
+  ends: { from: Rect | undefined; to: Rect | undefined };
+  moved: { segment: number; axis: 0 | 1 };
 }): Array<[number, number]> => {
-  const points = wire.points.map((point): [number, number] => [
-    point[0],
-    point[1],
-  ]);
-  for (const { segment, offset } of shifts) {
-    const a = points[segment];
-    const b = points[segment + 1];
-    if (!a || !b) continue;
-    const axis = a[1] === b[1] ? 1 : 0;
-    a[axis] += offset;
-    b[axis] += offset;
+  const fixTo = (line: Array<[number, number]>): Array<[number, number]> =>
+    fixEnd({
+      points: line,
+      rect: ends.to,
+      moved: { distance: points.length - 2 - segment, axis },
+    });
+  const fixFrom = (line: Array<[number, number]>): Array<[number, number]> =>
+    fixEnd({
+      points: [...line].reverse(),
+      rect: ends.from,
+      moved: { distance: segment, axis },
+    }).reverse();
+  // 動かした端の区間の側を先につなぎ直す（もう一方の端は、つなぎ直した後の線からノードに入れる）
+  return segment === 0 ? fixTo(fixFrom(points)) : fixFrom(fixTo(points));
+};
+
+/** ずらしを動かした順に線の点に適用し、1 つ適用するたびに、両端がつなぐ辺を決め直す。点の数が合わないか、区間が無いずらしが 1 つでもあれば `undefined` */
+const shiftPoints = ({
+  points: initial,
+  shifts,
+  ends,
+}: {
+  points: PlacedWire["points"];
+  shifts: WireShifts;
+  ends: { from: Rect | undefined; to: Rect | undefined };
+}): Array<[number, number]> | undefined => {
+  let points = initial;
+  for (const { segment, offset, count } of shifts) {
+    const axis = shiftAxisOf({ points, segment });
+    if (axis === undefined || (count ?? points.length) !== points.length)
+      return undefined;
+    const moved = points.map((...[[x, y], index]): [number, number] => {
+      if (index !== segment && index !== segment + 1) return [x, y];
+      return axis === 0 ? [x + offset, y] : [x, y + offset];
+    });
+    points = mergeStraight(
+      fixEnds({ points: moved, ends, moved: { segment, axis } }),
+    );
   }
   return points;
 };
 
-/** 線の両端がつなぐ辺のうち、ずらす前の `routed` と異なるもの（同じ辺を記録すると、経路を引き直して、離した位置からずれる） */
-const attachmentOf = ({
-  points,
-  routed,
-  ends,
+/** 線の両端のノードかグループの矩形 */
+const endRectsOf = ({
+  layout,
+  wire,
 }: {
-  points: Array<[number, number]>;
-  /** ずらす前の線の点 */
-  routed: Array<[number, number]>;
-  ends: { from: Rect | undefined; to: Rect | undefined };
-}): MapState["attachments"][string] => {
-  const changedSide = ({
-    rect,
-    at,
-  }: {
-    rect: Rect | undefined;
-    at: 0 | -1;
-  }): MapSide | undefined => {
-    if (rect === undefined) return undefined;
-    const side = sideOf({ rect, point: defined(points.at(at)) });
-    const before = sideOf({ rect, point: defined(routed.at(at)) });
-    return side === before ? undefined : side;
-  };
-  const fromSide = changedSide({ rect: ends.from, at: 0 });
-  const toSide = changedSide({ rect: ends.to, at: -1 });
-  return {
-    ...(fromSide ? { from: fromSide } : {}),
-    ...(toSide ? { to: toSide } : {}),
-  };
+  layout: MapLayout;
+  wire: PlacedWire;
+}): { from: Rect | undefined; to: Rect | undefined } => {
+  const rectOf = (id: string): Rect | undefined =>
+    layout.nodes.find((node) => node.id === id) ??
+    layout.groups.find((group) => group.id === id);
+  return { from: rectOf(wire.from), to: rectOf(wire.to) };
 };
 
-/** 線 `wire` にずらしが当てられるかを確認する関数を作る（無い・空・点の数が変わった線のずらしは当てない） */
-const appliesTo =
-  (wire: PlacedWire) =>
-  (shifts: WireShifts | undefined): shifts is WireShifts =>
-    shifts !== undefined &&
-    shifts.length > 0 &&
-    shifts.every(
-      (shift) =>
-        shift.count === undefined || shift.count === wire.points.length,
-    );
-
-/** 動かした線の区間のずらしを線の点に当て、端のつなぐ辺を決め直す。点の数が変わった線のずらしは捨てる */
+/** 動かした線の区間のずらしを、自動配置の経路の `layout` の線へ動かした順に適用する。適用できないずらしを持つ線は、その線のずらしを全て使用せず、戻り値の `wireShifts` に含めない */
 export const applyWireShifts = ({
   layout,
   state,
@@ -388,50 +423,87 @@ export const applyWireShifts = ({
   state: Pick<MapState, "wireShifts">;
 }): {
   wires: PlacedWire[];
-  attachments: MapState["attachments"];
   wireShifts: MapState["wireShifts"];
 } => {
-  const rectOf = (id: string): Rect | undefined =>
-    layout.nodes.find((node) => node.id === id) ??
-    layout.groups.find((group) => group.id === id);
-  const attachments: MapState["attachments"] = {};
   const wireShifts: MapState["wireShifts"] = {};
   const wires = layout.wires.map((wire) => {
     const shifts = state.wireShifts[wire.id];
-    if (!appliesTo(wire)(shifts)) return wire;
-    wireShifts[wire.id] = shifts;
-    const from = rectOf(wire.from);
-    const to = rectOf(wire.to);
-    const toEnd = fixEnd({ points: shiftPoints({ wire, shifts }), rect: to });
-    const fromEnd = fixEnd({ points: [...toEnd.points].reverse(), rect: from });
-    const points = fromEnd.points.reverse();
-    // 越えた側の辺へ回り込んだ端は記録しない（自動配置の経路を変えず、次に描くときもずらしを当てて同じ経路にする）
-    attachments[wire.id] = attachmentOf({
-      points,
-      routed: wire.points,
-      ends: {
-        from: fromEnd.around ? undefined : from,
-        to: toEnd.around ? undefined : to,
-      },
+    if (shifts === undefined || shifts.length === 0) return wire;
+    const points = shiftPoints({
+      points: wire.points,
+      shifts,
+      ends: endRectsOf({ layout, wire }),
     });
+    if (points === undefined) return wire;
+    wireShifts[wire.id] = shifts;
     return { ...wire, points };
   });
-  return { wires, attachments, wireShifts };
+  return { wires, wireShifts };
 };
 
-/** 線ごとに、記録した端の辺に新しい端の辺を重ねる（記録しなかった端は前の辺のまま） */
-const mergeAttachments = ({
-  before,
-  after,
+/** 2 つの経路の点が全て同じか */
+const isSamePath = ({
+  a,
+  b,
 }: {
-  before: MapState["attachments"];
-  after: MapState["attachments"];
-}): MapState["attachments"] => {
-  const merged = { ...before };
-  for (const [id, ends] of Object.entries(after)) {
-    merged[id] = { ...before[id], ...ends };
-  }
-  return merged;
+  a: Array<[number, number]> | undefined;
+  b: Array<[number, number]> | undefined;
+}): boolean =>
+  a !== undefined &&
+  a.length === b?.length &&
+  a.every((...[[x, y], index]) => {
+    const other = b[index];
+    return x === other?.[0] && y === other[1];
+  });
+
+/** 動かした区間を線のずらしに加える。直前のずらしと同じ区間で、移動量を加算しても経路が同じなら、直前のずらしに加算する */
+const appendShift = ({
+  shifts,
+  shift,
+  pathOf,
+}: {
+  shifts: WireShifts;
+  shift: WireShifts[number];
+  /** ずらしを適用した線の点 */
+  pathOf: (shifts: WireShifts) => Array<[number, number]> | undefined;
+}): WireShifts => {
+  const appended = [...shifts, shift];
+  const last = shifts.at(-1);
+  if (last?.segment !== shift.segment) return appended;
+  const added = [
+    ...shifts.slice(0, -1),
+    { ...last, offset: last.offset + shift.offset },
+  ];
+  return isSamePath({ a: pathOf(added), b: pathOf(appended) })
+    ? added
+    : appended;
+};
+
+/** 今描いている線の区間を `offset` だけ動かした、全ての線のずらし。適用できない古いずらしは引き継がない */
+const addShift = ({
+  layout,
+  wireShifts,
+  moved: { drawn, segment, offset },
+}: {
+  layout: MapLayout;
+  /** 操作を始めた時点のずらし */
+  wireShifts: MapState["wireShifts"];
+  /** 今描いている線と、動かす区間 */
+  moved: { drawn: PlacedWire; segment: number; offset: number };
+}): MapState["wireShifts"] => {
+  const wire = layout.wires.find((item) => item.id === drawn.id);
+  // 押した位置へ戻したら、ずらしを加えない
+  if (!wire || offset === 0) return wireShifts;
+  const applied = applyWireShifts({ layout, state: { wireShifts } });
+  const ends = endRectsOf({ layout, wire });
+  return {
+    ...wireShifts,
+    [wire.id]: appendShift({
+      shifts: applied.wireShifts[wire.id] ?? [],
+      shift: { segment, offset, count: drawn.points.length },
+      pathOf: (shifts) => shiftPoints({ points: wire.points, shifts, ends }),
+    }),
+  };
 };
 
 /** ドラッグで動かすノード・グループか、線と区間 */
@@ -546,39 +618,28 @@ const segmentOf = ({
     : Number(hit.given);
 };
 
-/** 線の区間を、区間と直角の向きへ動かした状態 */
-const dragWire = ({
+/** 今描いている線の区間を、区間と直角の向きへ動かした状態（線に区間が無ければ `undefined`） */
+const moveSegment = ({
   state,
-  move,
+  layout,
+  move: { wire, segment, dx, dy },
 }: {
   state: MapState;
-  move: {
-    layout: MapLayout;
-    wire: PlacedWire;
-    segment: number;
-    dx: number;
-    dy: number;
-  };
+  layout: MapLayout;
+  move: { wire: PlacedWire; segment: number; dx: number; dy: number };
 }): MapState | undefined => {
-  const { layout, wire, segment, dx, dy } = move;
-  const a = wire.points[segment];
-  const b = wire.points[segment + 1];
-  if (!a || !b) return undefined;
-  const offset = Math.round(a[1] === b[1] ? dy : dx);
-  const others = (state.wireShifts[wire.id] ?? []).filter(
-    (shift) => shift.segment !== segment,
-  );
-  const wireShifts = {
-    ...state.wireShifts,
-    [wire.id]: [{ segment, offset, count: wire.points.length }, ...others],
-  };
-  const applied = applyWireShifts({ layout, state: { wireShifts } });
+  const axis = shiftAxisOf({ points: wire.points, segment });
+  if (axis === undefined) return undefined;
   return {
     ...state,
-    wireShifts,
-    attachments: mergeAttachments({
-      before: state.attachments,
-      after: applied.attachments,
+    wireShifts: addShift({
+      layout,
+      wireShifts: state.wireShifts,
+      moved: {
+        drawn: wire,
+        segment,
+        offset: Math.round(axis === 0 ? dx : dy),
+      },
     }),
   };
 };
@@ -616,7 +677,7 @@ const dragged = ({
     };
   }
   if (wire && segment !== undefined)
-    return dragWire({ state, move: { layout, wire, segment, dx, dy } });
+    return moveSegment({ state, layout, move: { wire, segment, dx, dy } });
   return state;
 };
 
@@ -631,6 +692,7 @@ export const startDrag = ({
   pointOf,
 }: {
   event: PointerEvent;
+  /** 線の区間のずらしを適用する前の配置 */
   layout: MapLayout;
   state: MapState;
   onMove: (state: MapState) => void;
@@ -651,7 +713,10 @@ export const startDrag = ({
   };
   const scale = scaleOption ?? 1;
   const target = dragTargetOf({
-    layout,
+    layout: {
+      ...layout,
+      wires: applyWireShifts({ layout, state: stateOption }).wires,
+    },
     context: { event, pointOf },
   });
   const startX = event.clientX;
@@ -663,21 +728,23 @@ export const startDrag = ({
     event.preventDefault();
   }
   let moved = false;
-  let state = stateOption;
   const move = (next: PointerEvent) => {
     const dx = (next.clientX - startX) / scale;
     const dy = (next.clientY - startY) / scale;
     if (!moved && Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
-    if (!moved)
-      state = {
-        ...state,
-        positions: freezePositions({ layout, positions: state.positions }),
-      };
     moved = true;
-    const after = dragged({ state, move: { layout, target, dx, dy } });
-    if (after === undefined) return;
-    state = after;
-    onMove(state);
+    // 移動量は押した位置からの合計のため、動かすたびに、押した時点の状態から求める
+    const after = dragged({
+      state: {
+        ...stateOption,
+        positions: freezePositions({
+          layout,
+          positions: stateOption.positions,
+        }),
+      },
+      move: { layout, target, dx, dy },
+    });
+    if (after !== undefined) onMove(after);
   };
   const release = () => {
     window.removeEventListener("pointermove", move);
@@ -689,7 +756,50 @@ export const startDrag = ({
   window.addEventListener("pointercancel", cancel);
 };
 
-/** フォーカスしたノード・グループを (dx, dy) だけ、線は真ん中の区間を区間と直角の向きへ動かした状態を返す。動かせないときは undefined */
+/** 軸の向きに動かせる区間のうち、線の真ん中に最も近い区間の番号（無ければ `undefined`） */
+const middleSegment = ({
+  points,
+  axis,
+}: {
+  points: Array<[number, number]>;
+  axis: 0 | 1;
+}): number | undefined => {
+  const middle = (points.length - 2) / 2;
+  const distanceOf = (segment: number): number => Math.abs(segment - middle);
+  const [nearest] = points
+    .map((...[, segment]) => segment)
+    .filter((segment) => shiftAxisOf({ points, segment }) === axis)
+    .sort((...[a, b]) => distanceOf(a) - distanceOf(b));
+  return nearest;
+};
+
+/** 端のノードの中に入って描かなくなった区間を、直前のずらしに加算して続けて動かした状態（直前のずらしの軸が違えば `undefined`） */
+const moveHiddenSegment = ({
+  state,
+  layout,
+  move: { id, axis, offset },
+}: {
+  state: MapState;
+  layout: MapLayout;
+  move: { id: string; axis: 0 | 1; offset: number };
+}): MapState | undefined => {
+  const wire = layout.wires.find((item) => item.id === id);
+  const shifts = applyWireShifts({ layout, state }).wireShifts[id] ?? [];
+  const last = shifts.at(-1);
+  if (!wire || !last) return undefined;
+  const before = shifts.slice(0, -1);
+  const points = shiftPoints({
+    points: wire.points,
+    shifts: before,
+    ends: endRectsOf({ layout, wire }),
+  });
+  if (!points || shiftAxisOf({ points, segment: last.segment }) !== axis)
+    return undefined;
+  const next = [...before, { ...last, offset: last.offset + offset }];
+  return { ...state, wireShifts: { ...state.wireShifts, [id]: next } };
+};
+
+/** フォーカスしたノード・グループを (dx, dy) だけ、線は、その向きに動かせる真ん中に最も近い区間を動かした状態を返す。動かせないときは undefined */
 export const moveByKey = ({
   layout,
   target,
@@ -697,9 +807,10 @@ export const moveByKey = ({
   dy,
   state: stateOption,
 }: {
+  /** 線の区間のずらしを適用する前の配置 */
   layout: MapLayout;
   state: MapState;
-  /** 動かすノード・グループ・線（線は真ん中の区間を動かす） */
+  /** 動かすノード・グループ・線（線は、向きに動かせる真ん中に最も近い区間を動かす） */
   target: { node?: string; group?: string; wire?: string };
   dx: number;
   dy: number;
@@ -718,52 +829,23 @@ export const moveByKey = ({
     if (before && before.x === next.x && before.y === next.y) return undefined;
     return { ...state, positions: { ...state.positions, [item.id]: next } };
   }
-  const wire = layout.wires.find((one) => one.id === target.wire);
+  const wire = applyWireShifts({ layout, state: stateOption }).wires.find(
+    (one) => one.id === target.wire,
+  );
   if (!wire || wire.points.length < 2) return undefined;
-  return moveWireByKey({
+  const axis = dx === 0 ? 1 : 0;
+  const segment = middleSegment({ points: wire.points, axis });
+  if (segment === undefined)
+    return moveHiddenSegment({
+      state: stateOption,
+      layout,
+      move: { id: wire.id, axis, offset: axis === 0 ? dx : dy },
+    });
+  return moveSegment({
     state: stateOption,
-    move: { layout, wire, dx, dy },
+    layout,
+    move: { wire, segment, dx, dy },
   });
-};
-
-/** 線の真ん中の区間を、区間と直角の向きへ動かした状態（動かせなければ `undefined`） */
-const moveWireByKey = ({
-  state,
-  move,
-}: {
-  state: MapState;
-  move: {
-    layout: MapLayout;
-    wire: PlacedWire;
-    dx: number;
-    dy: number;
-  };
-}): MapState | undefined => {
-  const { layout, wire, dx, dy } = move;
-  const segment = Math.floor((wire.points.length - 2) / 2);
-  const a = wire.points[segment];
-  const b = wire.points[segment + 1];
-  if (!a || !b) return undefined;
-  const offset = a[1] === b[1] ? dy : dx;
-  if (offset === 0) return undefined;
-  const shifts = state.wireShifts[wire.id] ?? [];
-  const old = shifts.find((shift) => shift.segment === segment)?.offset ?? 0;
-  const wireShifts = {
-    ...state.wireShifts,
-    [wire.id]: [
-      { segment, offset: old + offset, count: wire.points.length },
-      ...shifts.filter((shift) => shift.segment !== segment),
-    ],
-  };
-  const applied = applyWireShifts({ layout, state: { wireShifts } });
-  return {
-    ...state,
-    wireShifts,
-    attachments: mergeAttachments({
-      before: state.attachments,
-      after: applied.attachments,
-    }),
-  };
 };
 
 /** 区間から点までの直角の向きの距離（点が区間の範囲の外なら `undefined`） */

@@ -287,6 +287,7 @@ import {
   MAP_LINE_BREAKS,
 } from "../tests/unit/helpers/map-line-breaks.ts";
 import { MAP_LONG_LABELS } from "../tests/unit/helpers/map-long-labels.ts";
+import { MAP_OVERFLOW_LABELS } from "../tests/unit/helpers/map-overflow-labels.ts";
 import {
   LABELED_C4,
   LABELED_ER,
@@ -2458,6 +2459,7 @@ const mapFlowStorySource = ({
     nested: MAP_FLOW_NESTED,
     "line-breaks": MAP_FLOW_LINE_BREAKS,
     "label-line-breaks": FLOW_LABEL_LINE_BREAKS,
+    "label-overflow": MAP_OVERFLOW_LABELS.branch,
     parallel: MAP_FLOW_PARALLEL,
     "shared-side": MAP_FLOW_SHARED_SIDE,
     styled: MAP_FLOW_STYLED,
@@ -2518,6 +2520,11 @@ const mapFrameStory = (args: PartArgs): string => {
       ...args,
       source: undefined,
     });
+  // はみ出すラベルは、図の操作が測って図の大きさに含める
+  if (args["source"] === "label-overflow")
+    return (
+      defined(PART_RENDERERS["map-flow"])({ ...args }) + storyMarker({ args })
+    );
   if (args["source"] === "gantt")
     return mapAxisGridStory({ ...args, kind: "gantt" });
   return mapSequenceStory(args);
@@ -2712,6 +2719,7 @@ const SEQUENCE_SOURCES: Record<string, string> = {
   "line-breaks": MAP_LINE_BREAKS.sequence,
   "long-notes": MAP_LONG_LABELS.sequenceNotes,
   "long-participants": MAP_LONG_LABELS.sequenceParticipants,
+  "label-overflow": MAP_OVERFLOW_LABELS.sequence,
 };
 
 /** ストーリーの引数 `source` からシーケンス図の見本を選ぶ（知らない値と無いときは既定の見本） */
@@ -2793,7 +2801,7 @@ const mapSequenceStory = (args: PartArgs): string => {
   return args["attach"] === true ? framed + storyMarker({ args }) : framed;
 };
 
-/** ストーリーの引数 `mapTools`・`panelOpen` から、map の図のパネルのツールと開いているかを決める */
+/** ストーリーの引数 `mapTools`・`panelOpen`・`fitMin` から、map の図のパネルのツールと開いているかと、全体が収まる倍率の下限を決める */
 const mapStoryPanel = ({
   args,
   entered,
@@ -2803,7 +2811,9 @@ const mapStoryPanel = ({
 }): {
   tools?: Array<{ name: string; label: string; disabled?: boolean }>;
   panelOpen?: boolean;
+  fitMin?: number;
 } & MapStoryExtras => ({
+  ...(typeof args["fitMin"] === "number" ? { fitMin: args["fitMin"] } : {}),
   ...(args["mapTools"] === true ? { tools: mapStoryTools(entered) } : {}),
   ...(args["panelOpen"] === true ? { panelOpen: true } : {}),
   ...mapStoryExtras(args),

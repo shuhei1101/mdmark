@@ -6,6 +6,7 @@ import {
   type DiagramHeightRecord,
 } from "../diagram/diagram.interact.ts";
 import { renderDiagramFrame } from "../diagram/diagram.part.ts";
+import { notifyDiagramMove } from "../diagram/label-overflow.interact.ts";
 import { type ResolveIdLink, sanitizeValueHtml } from "../render/sanitize.ts";
 import { toSingleLineLabel } from "../shared/label-lines.logic.ts";
 import {
@@ -295,11 +296,6 @@ const overridesOf = ({
     };
   }
   withValues({ overrides, key: "pos", values: state.positions });
-  for (const [id, ends] of Object.entries(state.attachments))
-    overrides[id] = {
-      ...overrides[id],
-      ends: { ...overrides[id]?.ends, ...ends },
-    };
   withValues({ overrides, key: "size", values: sizes });
   withValues({ overrides, key: "titleLines", values: titleLines });
   withValues({ overrides, key: "minSize", values: state.groupSizes });
@@ -457,14 +453,17 @@ export const attachedWires = ({
     ),
   );
   if (outlines.size === 0) return wires;
-  return wires.map((wire) => ({
-    ...wire,
-    points: attachToOutlines({
-      points: wire.points,
-      from: outlines.get(wire.from),
-      to: outlines.get(wire.to),
-    }),
-  }));
+  return wires.map((wire) => {
+    const from = outlines.get(wire.from);
+    const to = outlines.get(wire.to);
+    const { points } = wire;
+    const head = attachToOutlines({ points, from, to: undefined });
+    return {
+      ...wire,
+      points: attachToOutlines({ points, from, to }),
+      firstSegment: points.length - head.length,
+    };
+  });
 };
 
 /** 拡張の上書きに、種類の形状が pill のノードの左の余白を重ねる */
@@ -1383,7 +1382,6 @@ export const attachMapFlow = function* ({
       collapsed: fresh.collapsed,
       positions: fresh.positions,
       wireShifts: fresh.wireShifts,
-      attachments: fresh.attachments,
       groupSizes: fresh.groupSizes,
     });
   };
@@ -1399,6 +1397,12 @@ export const attachMapFlow = function* ({
     state = next;
     save();
     refresh();
+  };
+  /** キー操作で要素を動かした状態にする */
+  const changeByMove = (next: MapState) => {
+    notifyDiagramMove({ figure, phase: "start" });
+    change(next);
+    notifyDiagramMove({ figure, phase: "end" });
   };
   /** 選択と強調を、描いた要素のクラスとデータの印で当て直す（ノードと線の要素は差し替えない）。線を指している間はその線を、次に選択、次に外からの強調を当てる */
   const emphasize = () => {
@@ -1984,7 +1988,6 @@ export const attachMapFlow = function* ({
         selected: [],
         positions: {},
         wireShifts: {},
-        attachments: {},
         groupSizes: {},
       });
   };
@@ -2073,13 +2076,16 @@ export const attachMapFlow = function* ({
     event.preventDefault();
     // 動かした後の click ではノードのリンクを開かない（動かさずに押したときだけ開く）
     let moved = true;
+    let notified = false;
     startDrag({
       event,
-      layout: { ...layout, wires: applyWireShifts({ layout, state }).wires },
+      layout,
       state,
       scale: stageScale(),
       pointOf: stagePoint,
       onMove: (next) => {
+        if (!notified) notifyDiagramMove({ figure, phase: "start" });
+        notified = true;
         state = next;
         refresh();
       },
@@ -2094,6 +2100,7 @@ export const attachMapFlow = function* ({
     const finish = () => {
       window.removeEventListener("pointerup", finish);
       window.removeEventListener("pointercancel", finish);
+      if (notified) notifyDiagramMove({ figure, phase: "end" });
       save();
       if (moved && node) suppressNextClick(node);
     };
@@ -2116,14 +2123,14 @@ export const attachMapFlow = function* ({
   }) => {
     const step = key.large ? KEY_MOVE_PX_LARGE : KEY_MOVE_PX;
     const next = moveByKey({
-      layout: { ...layout, wires: applyWireShifts({ layout, state }).wires },
+      layout,
       state,
       target: keyTarget,
       dx: key.arrow[0] * step,
       dy: key.arrow[1] * step,
     });
     if (!next) return;
-    change(next);
+    changeByMove(next);
     figure.querySelector<HTMLElement>(keyTarget.selector)?.focus();
   };
   /** グループの角で矢印キーを押して大きさを変える（Shift も押すと大きく） */
@@ -2143,7 +2150,7 @@ export const attachMapFlow = function* ({
       dh: key.arrow[1] * step,
     });
     if (!next) return;
-    change(next);
+    changeByMove(next);
     figure
       .querySelector<HTMLElement>(
         `[data-group="${CSS.escape(group)}"] .map-group-resize`,

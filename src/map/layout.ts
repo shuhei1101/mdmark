@@ -1,3 +1,4 @@
+import { DIAGRAM_MARGIN } from "../diagram/geometry.ts";
 import { toSingleLineLabel } from "../shared/label-lines.logic.ts";
 import { arrayOf, defined, isString } from "../shared/narrow.logic.ts";
 import type { MapSide } from "./data.ts";
@@ -52,7 +53,7 @@ export const MAP_LAYOUT = {
   gapRank: 64,
   groupPad: 24,
   groupTitle: 36,
-  margin: 24,
+  margin: DIAGRAM_MARGIN,
   /** 線を引く通り道の、矩形からの離れ */
   clearance: 12,
   bendCost: 30,
@@ -247,6 +248,8 @@ export type PlacedWire = {
   /** 1 本にまとめた往復の線。閉じたグループへの線は `merged` のみを持つ */
   roundTrip?: RoundTrip | undefined;
   points: Array<[number, number]>;
+  /** 形状の輪郭につなぐときに、始点の側で除いた区間の数。描いた区間の番号に加えると、除く前の線の区間の番号になる（省くと 0） */
+  firstSegment?: number;
   /** Mermaid の矢印（設定の map.lines を引く） */
   arrow?: FlowArrow;
   /** 両向きの矢印か */

@@ -1254,8 +1254,7 @@ test("test_attach_map_flow_when_wire_moved_beyond_edge", async () => {
   window.dispatchEvent(new PointerEvent("pointermove", end));
   window.dispatchEvent(new PointerEvent("pointerup", end));
   // 検証
-  // 回り込んだ端は記録せず、動かした区間のずらしを保つ。描いた線の端は c の右の辺
-  expect(saved().attachments?.["a->c"]?.to).toBeUndefined();
+  // 動かした区間のずらしを保つ。描いた線の端は c の右の辺
   expect(saved().wireShifts?.["a->c"]?.length).toBe(1);
   const path = root.querySelector(
     'path.mdmark-diagram-wire[data-wire="a->c"]',
@@ -1904,7 +1903,7 @@ test("test_attach_map_flow_when_round_trip", async () => {
 test("test_attach_map_flow_when_round_trip_moved", async () => {
   // 準備
   states.set("1", {
-    attachments: { "a->b": { to: "top" } },
+    wireShifts: { "a->b": [{ segment: 0, offset: 6 }] },
   });
   // 実行
   const root = await setUp({ mermaid: ROUND_TRIP });
@@ -1996,4 +1995,150 @@ test("test_attach_map_flow_when_round_trip_annotation", async () => {
       ?.closest(".map-wire-hit")
       ?.getAttribute("data-wire"),
   ).toBe("a->b");
+});
+
+// 形状の内側に入った始めの折れ点を除いた線の、押せる範囲の区間の番号（正常系）
+test("test_attached_wires_when_head_dropped", async () => {
+  // 準備: ひし形の右の辺から出て、輪郭の内側で折れる線
+  const { attachedWires } = await loadFlowView();
+  // 左上が (0, 0)、幅 160・高さ 100 のひし形
+  const node = {
+    id: "a",
+    x: 0,
+    y: 0,
+    w: 160,
+    h: 100,
+    lines: ["判定"],
+    faded: false,
+    ancestors: [],
+    outline: {
+      shape: "diam" as const,
+      marks: { info: false, badge: false },
+      nameWidth: 100,
+      wireAt: 50,
+    },
+  };
+  const layout = { width: 400, height: 100, nodes: [node], groups: [] };
+  const wire = {
+    id: "a->b",
+    from: "a",
+    to: "b",
+    label: undefined,
+    merged: undefined,
+  };
+  const points: Array<[number, number]> = [
+    [160, 52],
+    [140, 52],
+    [140, 46],
+    [200, 46],
+  ];
+  // 実行
+  const [attached] = attachedWires({
+    layout: { ...layout, wires: [] },
+    wires: [{ ...wire, points }],
+  });
+  // 検証: 残った先頭の区間は、動かす処理が参照する線の区間の番号を持つ
+  const dropped = points.length - defined(attached).points.length;
+  expect(dropped).toBeGreaterThan(0);
+  expect(attached?.firstSegment).toBe(dropped);
+});
+
+/** 線の縦の区間の帯を、右へ `dx` px ドラッグする */
+const dragVertical = ({
+  root,
+  wire,
+  dx,
+}: {
+  root: HTMLElement;
+  wire: string;
+  dx: number;
+}): { from: number; to: number } => {
+  const verticalOf = (): Element =>
+    defined(
+      [
+        ...root.querySelectorAll(
+          `.map-wire-hit[data-wire="${wire}"] .map-wire-hit-segment[data-axis="y"]`,
+        ),
+      ].sort(
+        (...[a, b]) =>
+          b.getBoundingClientRect().height - a.getBoundingClientRect().height,
+      )[0],
+    );
+  const centerOf = (): { x: number; y: number } => {
+    const box = verticalOf().getBoundingClientRect();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const { x, y } = centerOf();
+  const base = {
+    bubbles: true,
+    cancelable: true,
+    pointerId: 1,
+    button: 0,
+    pointerType: "mouse",
+    clientY: y,
+  };
+  verticalOf().dispatchEvent(
+    new PointerEvent("pointerdown", { ...base, clientX: x }),
+  );
+  for (const rate of [0.8, 1])
+    window.dispatchEvent(
+      new PointerEvent("pointermove", { ...base, clientX: x + dx * rate }),
+    );
+  window.dispatchEvent(
+    new PointerEvent("pointerup", { ...base, clientX: x + dx }),
+  );
+  return { from: x, to: centerOf().x };
+};
+
+// 同じ区間を続けて動かしても、前に動かした距離を保つ（正常系）
+test("test_attach_map_flow_when_wire_moved_repeatedly", async () => {
+  // 準備
+  vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
+  addStyles();
+  const root = await setUp({
+    mermaid: "flowchart LR\n  a[A] --> b[B]\n  a --> c[C]\n",
+  });
+  // 実行
+  const first = dragVertical({ root, wire: "a->c", dx: 8 });
+  const second = dragVertical({ root, wire: "a->c", dx: 8 });
+  // 検証
+  expect(first.to - first.from).toBeCloseTo(8, 0);
+  expect(second.from).toBeCloseTo(first.to, 0);
+  expect(second.to - second.from).toBeCloseTo(8, 0);
+});
+
+// 線を動かし始めたときと離した後に、図の枠へ通知する（正常系）
+test("test_attach_map_flow_when_move_notified", async () => {
+  // 準備
+  vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
+  addStyles();
+  const { DIAGRAM_MOVE_EVENT } = await import(
+    "../../../../src/diagram/label-overflow.interact.ts"
+  );
+  const root = await setUp({
+    mermaid: "flowchart LR\n  a[A] --> b[B]\n  a --> c[C]\n",
+  });
+  const phases: unknown[] = [];
+  root.addEventListener(
+    DIAGRAM_MOVE_EVENT,
+    (event) => {
+      if (event instanceof CustomEvent) phases.push(event.detail);
+    },
+    { capture: true },
+  );
+  // 実行: ドラッグと、Alt + 矢印キー
+  dragVertical({ root, wire: "a->c", dx: 8 });
+  const dragged = phases.splice(0);
+  root
+    .querySelector<HTMLElement>('[data-node="b"] .mdmark-diagram-node-hit')
+    ?.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "ArrowDown",
+        altKey: true,
+        bubbles: true,
+      }),
+    );
+  // 検証
+  expect(dragged).toEqual([{ phase: "start" }, { phase: "end" }]);
+  expect(phases).toEqual([{ phase: "start" }, { phase: "end" }]);
 });

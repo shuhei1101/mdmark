@@ -118,3 +118,9 @@ export const LongParticipants: Story = {
     textLines: '{"participants": {"b": 3}, "notes": {}}',
   },
 };
+
+export const LabelOverflow: Story = {
+  name: "LabelOverflow",
+  parameters: { server: { id: "map-sequence" } },
+  args: { source: "label-overflow", attach: true, fitMin: 1 },
+};
