@@ -257,3 +257,14 @@ export const MapDiffLegend: Story = {
     exportable: "true",
   },
 };
+
+export const MapLabelOverflow: Story = {
+  name: "MapLabelOverflow",
+  parameters: { server: { id: "diagram-frame" } },
+  args: {
+    kind: "map",
+    source: "label-overflow",
+    legend: "[]",
+    wide: "true",
+  },
+};
