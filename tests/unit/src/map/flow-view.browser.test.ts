@@ -2011,7 +2011,12 @@ test("test_attached_wires_when_head_dropped", async () => {
     lines: ["判定"],
     faded: false,
     ancestors: [],
-    outline: { shape: "diam" as const },
+    outline: {
+      shape: "diam" as const,
+      marks: { info: false, badge: false },
+      nameWidth: 100,
+      wireAt: 50,
+    },
   };
   const layout = { width: 400, height: 100, nodes: [node], groups: [] };
   const wire = {

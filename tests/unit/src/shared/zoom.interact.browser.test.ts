@@ -352,7 +352,7 @@ const setUpFocus = async (
 ) => {
   const { attachZoom } = await loadZoom();
   const root = createRootFromHtml(
-    `${TOOLS_HTML}<div class="viewport" tabindex="0" style="width: 600px; height: 400px; overflow: auto"><div class="sizer"><div class="content" style="width: 1200px; height: 800px"></div></div></div>`,
+    `${TOOLS_HTML}<div class="viewport" tabindex="0" style="width: 600px; height: 400px; overflow: auto"><div class="sizer" style="position: relative"><div class="content" style="position: absolute; inset-block-start: 0; inset-inline-start: 0; transform-origin: 0 0; width: 1200px; height: 800px"></div></div></div>`,
   );
   const tools = root.querySelector(".tools") as HTMLElement;
   const viewport = root.querySelector(".viewport") as HTMLElement;

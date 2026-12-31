@@ -702,6 +702,7 @@ const dragWires = async ({
 }) => {
   const { startDrag, applyWireShifts } = await loadDrag();
   let current: MapState = state;
+  let updates = 0;
   const root = createRootFromHtml(
     '<svg><path class="map-wire-hit" data-wire="A->C"></path></svg>',
   );
@@ -712,6 +713,7 @@ const dragWires = async ({
       layout,
       state: current,
       onMove: (next) => {
+        updates += 1;
         current = next;
       },
       onClick: () => {},
@@ -731,7 +733,7 @@ const dragWires = async ({
   }
   const { wires, wireShifts } = applyWireShifts({ layout, state: current });
   const points: Array<[number, number]> = defined(wires[0]?.points);
-  return { state: current, points, applied: wireShifts["A->C"] };
+  return { state: current, points, applied: wireShifts["A->C"], updates };
 };
 
 // 同じ区間を続けて動かす（正常系）
@@ -874,7 +876,7 @@ test("test_start_drag_when_stale_shift", async () => {
 // 元の位置へ戻した線は、記録を増やさない（正常系）
 test("test_start_drag_when_wire_returned", async () => {
   // 準備・実行
-  const { state } = await dragWires({
+  const { state, updates } = await dragWires({
     moves: [
       {
         segment: 1,
@@ -886,6 +888,7 @@ test("test_start_drag_when_wire_returned", async () => {
     ],
   });
   // 検証
+  expect(updates).toBe(2);
   expect(state.wireShifts).toEqual({});
 });
 
