@@ -2801,7 +2801,7 @@ const mapSequenceStory = (args: PartArgs): string => {
   return args["attach"] === true ? framed + storyMarker({ args }) : framed;
 };
 
-/** ストーリーの引数 `mapTools`・`panelOpen` から、map の図のパネルのツールと開いているかを決める */
+/** ストーリーの引数 `mapTools`・`panelOpen`・`fitMin` から、map の図のパネルのツールと開いているかと、全体が収まる倍率の下限を決める */
 const mapStoryPanel = ({
   args,
   entered,
@@ -2811,7 +2811,9 @@ const mapStoryPanel = ({
 }): {
   tools?: Array<{ name: string; label: string; disabled?: boolean }>;
   panelOpen?: boolean;
+  fitMin?: number;
 } & MapStoryExtras => ({
+  ...(typeof args["fitMin"] === "number" ? { fitMin: args["fitMin"] } : {}),
   ...(args["mapTools"] === true ? { tools: mapStoryTools(entered) } : {}),
   ...(args["panelOpen"] === true ? { panelOpen: true } : {}),
   ...mapStoryExtras(args),

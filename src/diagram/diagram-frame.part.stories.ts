@@ -264,6 +264,7 @@ export const MapLabelOverflow: Story = {
   args: {
     kind: "map",
     source: "label-overflow",
+    fitMin: 1,
     legend: "[]",
     wide: "true",
   },

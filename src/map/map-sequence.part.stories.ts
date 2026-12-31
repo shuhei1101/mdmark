@@ -122,5 +122,5 @@ export const LongParticipants: Story = {
 export const LabelOverflow: Story = {
   name: "LabelOverflow",
   parameters: { server: { id: "map-sequence" } },
-  args: { source: "label-overflow", attach: true },
+  args: { source: "label-overflow", attach: true, fitMin: 1 },
 };
