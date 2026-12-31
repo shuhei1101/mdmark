@@ -875,6 +875,98 @@ test("test_attach_zoom_when_resize_at_fit", async () => {
   expect(viewport.scrollTop).toBe(0);
 });
 
+// 中身の上下左右に加えた長さを、大きさと収まる倍率に含める（正常系）
+test("test_attach_zoom_when_inset", async () => {
+  // 準備: 幅 1200・高さ 800 の中身
+  const { viewport, zoom, scale } = await setUpFocus();
+  // 実行: 幅が 1600 になる
+  runSteps(
+    zoom.setInsetSteps({
+      inset: { left: 300, right: 100, top: 0, bottom: 0 },
+      keep: false,
+    }),
+  );
+  // 検証
+  expect(scale()).toBeCloseTo(600 / 1600, 3);
+  const content = viewport.querySelector<HTMLElement>(
+    "[style*='scale(']",
+  ) as HTMLElement;
+  expect(content.parentElement?.offsetWidth).toBeCloseTo(600, 0);
+  expect(
+    content.getBoundingClientRect().left -
+      viewport.getBoundingClientRect().left -
+      viewport.clientLeft,
+  ).toBeCloseTo((300 * 600) / 1600, 0);
+});
+
+// 倍率と中身の画面上の位置を保つ（正常系）
+test("test_attach_zoom_when_inset_kept", async () => {
+  // 準備
+  const { viewport, zoom, scale } = await setUpFocus();
+  zoomToOne(zoom);
+  viewport.scrollLeft = 200;
+  viewport.scrollTop = 100;
+  const content = viewport.querySelector<HTMLElement>(
+    "[style*='scale(']",
+  ) as HTMLElement;
+  const before = content.getBoundingClientRect();
+  // 実行
+  runSteps(
+    zoom.setInsetSteps({
+      inset: { left: 80, right: 0, top: 40, bottom: 0 },
+      keep: true,
+    }),
+  );
+  // 検証
+  const after = content.getBoundingClientRect();
+  expect(scale()).toBeCloseTo(1, 3);
+  expect(after.left).toBeCloseTo(before.left, 0);
+  expect(after.top).toBeCloseTo(before.top, 0);
+  expect(viewport.scrollLeft).toBeCloseTo(280, 0);
+  expect(viewport.scrollTop).toBeCloseTo(140, 0);
+  expect(zoom.fit()).toBeCloseTo(
+    Math.min(viewport.clientWidth / 1280, viewport.clientHeight / 840),
+    2,
+  );
+});
+
+// 中身の座標は、加えた長さを含まない（正常系）
+test("test_attach_zoom_when_inset_center_rect", async () => {
+  // 準備
+  const { viewport, zoom } = await setUpFocus();
+  zoomToOne(zoom);
+  runSteps(
+    zoom.setInsetSteps({
+      inset: { left: 80, right: 0, top: 40, bottom: 0 },
+      keep: true,
+    }),
+  );
+  // 実行
+  zoom.centerRect({
+    rect: { x: 550, y: 350, width: 100, height: 100 },
+    options: { duration: 0 },
+  });
+  // 検証
+  expect(viewport.scrollLeft).toBeCloseTo(680 - viewport.clientWidth / 2, 0);
+  expect(viewport.scrollTop).toBeCloseTo(440 - viewport.clientHeight / 2, 0);
+});
+
+// 倍率が変わったときに、加えた長さを渡す（正常系）
+test("test_attach_zoom_when_inset_change", async () => {
+  // 準備
+  const changes: unknown[] = [];
+  const { zoom } = await setUp({
+    onChange: (args) => {
+      changes.push(args);
+    },
+  });
+  const inset = { left: 0, right: 0, top: 30, bottom: 10 };
+  // 実行
+  runSteps(zoom.setInsetSteps({ inset, keep: false }));
+  // 検証
+  expect(changes.at(-1)).toMatchObject({ inset });
+});
+
 // 部品が受け持つ要素の上では動かさない（正常系）
 test("test_attach_zoom_when_drag_owner", async () => {
   // 準備: dragOwner を付け、中身に部品が受け持つ要素とその中のノードのリンクを配置して 2 回拡大する

@@ -1081,3 +1081,70 @@ test("test_attach_diagram_steps_when_height_record", async () => {
   expect(viewportOf(initial.root).clientHeight).toBe(576);
   expect(initial.save).not.toHaveBeenCalled();
 });
+
+/** 左へ 30px・下へ 20px はみ出すラベルを持つ、幅 1100・高さ 160 の図を描く */
+const createOverflowRoot = (): { root: HTMLElement; stage: HTMLElement } => {
+  const root = createTipRoot();
+  const stage = root.querySelector<HTMLElement>(".mdmark-diagram-stage");
+  if (!stage) throw new Error("図の本体が無い");
+  const label = document.createElement("span");
+  label.className = "mdmark-diagram-label";
+  label.style.cssText =
+    "position:absolute;left:-30px;top:150px;width:80px;height:30px;max-width:none;transform:none;translate:none";
+  stage.append(label);
+  return { root, stage };
+};
+
+/** 図の本体の左上が、表示する枠の左上から離れた長さを、倍率で割った値 */
+const stageOffset = (stage: HTMLElement): { x: number; y: number } => {
+  const sizer = stage.parentElement ?? stage;
+  const base = sizer.getBoundingClientRect();
+  const rect = stage.getBoundingClientRect();
+  const scale = rect.width / stage.offsetWidth;
+  return { x: (rect.x - base.x) / scale, y: (rect.y - base.y) / scale };
+};
+
+// map の図の外へはみ出すラベルを図の大きさに含める（正常系）
+test("test_attach_diagrams_when_label_overflows", async () => {
+  // 準備
+  const { attachDiagrams } = await loadDiagrams();
+  const { root, stage } = createOverflowRoot();
+  // 実行
+  detachers.push(attachDiagrams({ root, placement: "bottom" }));
+  // 検証: 左へ 54px、下へ 44px 広げる
+  const viewport = root.querySelector<HTMLElement>(".mdmark-diagram-viewport");
+  const scale = stage.getBoundingClientRect().width / stage.offsetWidth;
+  expect(stageOffset(stage).x).toBeCloseTo(54, 0);
+  expect(stageOffset(stage).y).toBeCloseTo(0, 0);
+  expect(stage.parentElement?.offsetWidth).toBeCloseTo(1154 * scale, -1);
+  expect(viewport?.clientHeight).toBeCloseTo((160 + 44) * scale, -1);
+});
+
+// 全画面でも含める（正常系）
+test("test_open_diagram_dialog_when_label_overflows", async () => {
+  // 準備
+  const { attachDiagrams } = await loadDiagrams();
+  const { root } = createOverflowRoot();
+  detachers.push(attachDiagrams({ root, placement: "bottom" }));
+  // 実行
+  button({ root, name: "全画面で開く" }).click();
+  // 検証
+  const stage = document.querySelector<HTMLElement>(
+    "dialog .mdmark-diagram-stage",
+  );
+  if (!stage) throw new Error("全画面の図が無い");
+  expect(stageOffset(stage).x).toBeCloseTo(54, 0);
+});
+
+// map でない図には適用しない（正常系）
+test("test_attach_diagrams_when_label_overflows_not_map", async () => {
+  // 準備
+  const { attachDiagrams } = await loadDiagrams();
+  const { root, stage } = createOverflowRoot();
+  const figure = root.querySelector<HTMLElement>("figure.mdmark-diagram");
+  if (figure) figure.dataset["diagram"] = "graph";
+  // 実行
+  detachers.push(attachDiagrams({ root, placement: "bottom" }));
+  // 検証
+  expect(stageOffset(stage).x).toBeCloseTo(0, 0);
+});

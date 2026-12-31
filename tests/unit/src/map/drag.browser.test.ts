@@ -73,7 +73,6 @@ const STATE = {
   selected: [],
   positions: {},
   wireShifts: {},
-  attachments: {},
   order: undefined,
   height: undefined,
   groupSizes: {},
@@ -180,7 +179,12 @@ test("test_start_drag_when_reattach", async () => {
     segment: 2,
     offset: -150,
   });
-  expect(last.attachments["A->C"]?.to).toBe("top");
+  const { applyWireShifts } = await loadDrag();
+  const { wires } = applyWireShifts({ layout: LAYOUT, state: last });
+  const points: Array<[number, number]> = defined(wires[0]?.points);
+  // 動かした区間は離した位置（y が -10）に残り、端は C の上の辺に付く
+  expect(points.some(([, y]) => y === -10)).toBe(true);
+  expect(points.at(-1)?.[1]).toBe(24);
 });
 
 // ノード（正常系）
@@ -580,28 +584,13 @@ test("test_apply_wire_shifts_when_inside_edge", async () => {
   expect(orthogonal(points)).toBe(true);
 });
 
-// 端が自動配置の経路と同じ辺に留まる線は、辺を記録しない（正常系。記録すると経路を引き直し、離した位置からずれる）
-test("test_apply_wire_shifts_when_same_sides", async () => {
-  // 準備
-  const { applyWireShifts } = await loadDrag();
-  // 実行: 縦の区間を C の左右の端の内側で右へ 20px
-  const { attachments } = applyWireShifts({
-    layout: lLayout(),
-    state: {
-      wireShifts: { "A->C": [{ segment: 1, offset: 20, count: 3 }] },
-    },
-  });
-  // 検証
-  expect(attachments["A->C"]).toEqual({});
-});
-
 // 越えた側の辺へ回り込む（正常系）
 test("test_apply_wire_shifts_when_beyond_edge", async () => {
   // 準備
   const { applyWireShifts } = await loadDrag();
   const layout = lLayout();
   // 実行: 縦の区間を C の右端（420）より 30px 右（450）へ
-  const { wires, attachments } = applyWireShifts({
+  const { wires } = applyWireShifts({
     layout,
     state: {
       wireShifts: { "A->C": [{ segment: 1, offset: 90, count: 3 }] },
@@ -613,8 +602,6 @@ test("test_apply_wire_shifts_when_beyond_edge", async () => {
   expect(sideOn({ rect: defined(c), point: defined(points.at(-1)) })).toBe(
     "right",
   );
-  // 回り込んだ端は記録しない（次に描くときも自動配置の経路にずらしを当てる）
-  expect(attachments["A->C"]?.to).toBeUndefined();
   expect(points.some(([x, y]) => x === 450 && y < 230)).toBe(true);
   expect(orthogonal(points)).toBe(true);
 });
@@ -700,4 +687,265 @@ test("test_resize_by_key_when_multiline_group_title", async () => {
       dh: -32,
     }),
   ).toBeUndefined();
+});
+
+/** 線の区間を続けて動かす。1 回ごとに、今の状態で描いた線の区間を押して離し、離した後の状態と、描いた線の点を返却する */
+const dragWires = async ({
+  layout = lLayout(),
+  state = STATE,
+  moves,
+}: {
+  layout?: ReturnType<typeof lLayout>;
+  state?: MapState;
+  /** 動かす区間の番号と、途中の位置を含む移動量 */
+  moves: Array<{ segment: number; path: Array<[number, number]> }>;
+}) => {
+  const { startDrag, applyWireShifts } = await loadDrag();
+  let current: MapState = state;
+  const root = createRootFromHtml(
+    '<svg><path class="map-wire-hit" data-wire="A->C"></path></svg>',
+  );
+  const target = root.querySelector(".map-wire-hit") as Element;
+  target.addEventListener("pointerdown", (event) => {
+    startDrag({
+      event: event as PointerEvent,
+      layout,
+      state: current,
+      onMove: (next) => {
+        current = next;
+      },
+      onClick: () => {},
+    });
+  });
+  const base = { bubbles: true, pointerId: 1, button: 0 };
+  for (const { segment, path } of moves) {
+    target.setAttribute("data-segment", String(segment));
+    target.dispatchEvent(
+      new PointerEvent("pointerdown", { ...base, clientX: 0, clientY: 0 }),
+    );
+    for (const [clientX, clientY] of path)
+      window.dispatchEvent(
+        new PointerEvent("pointermove", { ...base, clientX, clientY }),
+      );
+    window.dispatchEvent(new PointerEvent("pointerup", base));
+  }
+  const { wires, wireShifts } = applyWireShifts({ layout, state: current });
+  const points: Array<[number, number]> = defined(wires[0]?.points);
+  return { state: current, points, applied: wireShifts["A->C"] };
+};
+
+// 同じ区間を続けて動かす（正常系）
+test("test_start_drag_when_wire_moved_repeatedly", async () => {
+  // 準備・実行: 縦の区間（x が 360）を、途中の移動を挟んで右へ 5px ずつ 2 回
+  const { state, points } = await dragWires({
+    moves: [
+      {
+        segment: 1,
+        path: [
+          [4, 0],
+          [5, 0],
+        ],
+      },
+      {
+        segment: 1,
+        path: [
+          [4, 0],
+          [5, 0],
+        ],
+      },
+    ],
+  });
+  // 検証: 経路が同じため、直前の記録に加算する
+  expect(points).toEqual([
+    [144, 230],
+    [370, 230],
+    [370, 84],
+  ]);
+  expect(state.wireShifts["A->C"]).toEqual([
+    { segment: 1, offset: 10, count: 3 },
+  ]);
+});
+
+// 逆向きに動かす（正常系）
+test("test_start_drag_when_wire_moved_back", async () => {
+  // 準備・実行
+  const { points } = await dragWires({
+    moves: [
+      { segment: 1, path: [[20, 0]] },
+      { segment: 1, path: [[-12, 0]] },
+    ],
+  });
+  // 検証
+  expect(points[1]).toEqual([368, 230]);
+});
+
+// 別の区間と組み合わせる（正常系）
+test("test_start_drag_when_other_segment_moved", async () => {
+  // 準備・実行
+  const { state, points } = await dragWires({
+    moves: [
+      { segment: 1, path: [[20, 0]] },
+      { segment: 0, path: [[0, -10]] },
+      { segment: 1, path: [[10, 0]] },
+    ],
+  });
+  // 検証: 動かした順に記録する
+  expect(points).toEqual([
+    [144, 220],
+    [390, 220],
+    [390, 84],
+  ]);
+  expect(
+    state.wireShifts["A->C"]?.map(({ segment, offset }) => [segment, offset]),
+  ).toEqual([
+    [1, 20],
+    [0, -10],
+    [1, 10],
+  ]);
+});
+
+// 端のノードの外へ回り込んだ線を続けて動かす（正常系）
+test("test_start_drag_when_wire_around_moved_again", async () => {
+  // 準備・実行: C の右端（420）より 30px 右（450）へ動かし、続けて 10px 右へ動かす
+  const { points } = await dragWires({
+    moves: [
+      { segment: 1, path: [[90, 0]] },
+      { segment: 1, path: [[10, 0]] },
+    ],
+  });
+  // 検証: 区間は x が 460 に残り、端は C の右の辺に付く
+  expect(points).toEqual([
+    [144, 230],
+    [460, 230],
+    [460, 54],
+    [420, 54],
+  ]);
+});
+
+// 回り込みで増えた区間を動かす（正常系）
+test("test_start_drag_when_added_segment_moved", async () => {
+  // 準備・実行: 回り込んだ後の、C の右の辺へ入る横の区間（番号 2）を上へ 10px 動かす
+  const { points } = await dragWires({
+    moves: [
+      { segment: 1, path: [[90, 0]] },
+      { segment: 2, path: [[0, -10]] },
+    ],
+  });
+  // 検証
+  expect(points).toEqual([
+    [144, 230],
+    [450, 230],
+    [450, 44],
+    [420, 44],
+  ]);
+});
+
+// ノードの角の近くへ動かした線を続けて動かす（正常系。一直線に並ぶ区間を残すと、線が斜めになる）
+test("test_start_drag_when_wire_near_corner_moved_again", async () => {
+  // 準備・実行: 縦の区間を C の左の端から 4px 内側（304）へ動かし、続けて横の区間を下へ動かす
+  const { points } = await dragWires({
+    moves: [
+      { segment: 1, path: [[-56, 0]] },
+      { segment: 0, path: [[0, 10]] },
+    ],
+  });
+  // 検証
+  expect(orthogonal(points)).toBe(true);
+  expect(points[0]).toEqual([144, 240]);
+});
+
+// 使用できない古い記録を引き継がない（正常系）
+test("test_start_drag_when_stale_shift", async () => {
+  // 準備: 点の数が合わない記録
+  const state = {
+    ...STATE,
+    wireShifts: { "A->C": [{ segment: 1, offset: 40, count: 5 }] },
+  };
+  // 実行
+  const { points, applied } = await dragWires({
+    state,
+    moves: [{ segment: 1, path: [[10, 0]] }],
+  });
+  // 検証
+  expect(points[1]).toEqual([370, 230]);
+  expect(applied).toEqual([{ segment: 1, offset: 10, count: 3 }]);
+});
+
+// 元の位置へ戻した線は、記録を増やさない（正常系）
+test("test_start_drag_when_wire_returned", async () => {
+  // 準備・実行
+  const { state } = await dragWires({
+    moves: [
+      {
+        segment: 1,
+        path: [
+          [10, 0],
+          [0, 0],
+        ],
+      },
+    ],
+  });
+  // 検証
+  expect(state.wireShifts).toEqual({});
+});
+
+// ドラッグとキーを組み合わせる（正常系）
+test("test_move_by_key_when_wire_moved_repeatedly", async () => {
+  // 準備: 縦の区間（番号 1）を右へ 5px ドラッグした状態
+  const { moveByKey, applyWireShifts } = await loadDrag();
+  const layout = {
+    ...LAYOUT,
+    nodes: LAYOUT.nodes,
+  };
+  let state: MapState = {
+    ...STATE,
+    wireShifts: { "A->C": [{ segment: 1, offset: 5, count: 5 }] },
+  };
+  // 実行: 真ん中の区間を右へ 8px ずつ 2 回
+  for (let count = 0; count < 2; count += 1)
+    state = defined(
+      moveByKey({ layout, state, target: { wire: "A->C" }, dx: 8, dy: 0 }),
+    );
+  // 検証
+  const { wires } = applyWireShifts({ layout, state });
+  const points: Array<[number, number]> = defined(wires[0]?.points);
+  expect(points[1]).toEqual([221, 54]);
+  expect(points[2]).toEqual([221, 140]);
+});
+
+// 2 つ目以降の記録の点の数が合わない（正常系）
+test("test_apply_wire_shifts_when_later_count_mismatch", async () => {
+  // 準備
+  const { applyWireShifts } = await loadDrag();
+  const layout = lLayout();
+  // 実行
+  const { wires, wireShifts } = applyWireShifts({
+    layout,
+    state: {
+      wireShifts: {
+        "A->C": [
+          { segment: 1, offset: 20, count: 3 },
+          { segment: 1, offset: 5, count: 9 },
+        ],
+      },
+    },
+  });
+  // 検証: その線の記録を全て使用しない
+  expect(wires[0]?.points).toEqual(layout.wires[0]?.points);
+  expect(wireShifts["A->C"]).toBeUndefined();
+});
+
+// 線に無い区間の記録（異常系）
+test("test_apply_wire_shifts_when_unknown_segment", async () => {
+  // 準備
+  const { applyWireShifts } = await loadDrag();
+  const layout = lLayout();
+  // 実行
+  const { wires, wireShifts } = applyWireShifts({
+    layout,
+    state: { wireShifts: { "A->C": [{ segment: 8, offset: 20 }] } },
+  });
+  // 検証
+  expect(wires[0]?.points).toEqual(layout.wires[0]?.points);
+  expect(wireShifts["A->C"]).toBeUndefined();
 });
