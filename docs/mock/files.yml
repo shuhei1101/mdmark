@@ -2629,7 +2629,7 @@ files:
     tags: [topic:モック, topic:図, topic:ラベル]
   - path: refs/1171/index.md
     visibility: internal
-    description: 'PR #1171 のモックへのリンクを並べ、はみ出すラベルの案ごとの表示を開く際に参照する。'
+    description: 'はみ出すラベルのモックへのリンクを並べ、案ごとの表示を開く際に参照する。'
     tags: [topic:モック, topic:図]
   - path: refs/1171/assets/label-overflow.js
     visibility: internal
