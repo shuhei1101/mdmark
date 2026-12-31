@@ -1,0 +1,16 @@
+MCP の常駐サーバーの再起動:
+  説明: 'systemd --user の unit `mdmark-mcp` を再起動し、MCP の `export_html`・`build_site` が書き出す HTML へ、シーケンス図の印刷とブロック図の線のラベルの修正を有効にする。常駐サーバーはこの端末で `npx -y github:shuhei1101/mdmark#develop serve` を実行しており（`systemctl --user cat mdmark-mcp` と `is-active` で確認）、起動した時点の develop の配布物を使用し続ける。マージの後に develop の配布物の再作成が完了してから実施する。変更する本物の対象は、稼働中の常駐サーバー'
+  タグ: [再起動, MCP]
+  実行者: planner
+  時期: マージの後
+  回数: 1 回限り
+  起動し直す対象: mdmark-mcp
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返却する
+  確認方法: '`systemctl --user is-active mdmark-mcp` が `active` で、`http://127.0.0.1:8782/mcp` の `export_html` で書き出したシーケンス図の HTML に、参加者の行の `transform` を印刷で打ち消す CSS が埋まっている'
+  事前の実行: 対象外
+  状態: skipped
