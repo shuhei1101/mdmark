@@ -875,6 +875,9 @@ files:
   - path: unit/helpers/map-round-trips.ts
     description: 往復の線と循環する線を持つ構成図の見本と、閉路を持たない図の座標の期待値を受け持ち、線のまとめ方と段の並びを確認するテストの準備を変える際に参照する。
     tags: [topic:単体テスト, topic:結合テスト, tool:vitest, topic:図, topic:フィクスチャ]
+  - path: unit/helpers/map-block-labels.ts
+    description: 単体テスト・結合テスト・ストーリーが使用する、線のラベルを持つブロック図の見本と、ラベルが重なる相手を列挙する処理を受け持ち、ブロック図の線のラベルの配置を確認するテストの準備を変える際に参照する。
+    tags: [topic:単体テスト, topic:結合テスト, tool:vitest, topic:図, topic:ブロック図, topic:ラベル, topic:フィクスチャ]
   - path: unit/helpers/map-wire-labels.ts
     description: 単体テスト・結合テスト・ストーリーが使用する、線のラベルを重ねずに描ける図と、置き場所が無いラベルを持つ図の見本を受け持ち、線のラベルの配置を確認するテストの準備を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:フィクスチャ]
@@ -2771,6 +2774,18 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/flow-view.ts
+        type: tests
+  - path: unit/src/map/block-labels.test.ts
+    description: 「ブロック図の線のラベルの折り返しと位置、ラベルに合わせた列と行の間」を確認する単体テストで、block-labels.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:ブロック図, topic:ラベル]
+    related:
+      - to: src/map/block-labels.ts
+        type: tests
+  - path: unit/src/map/text-measurer.browser.test.ts
+    description: 「描く書体での 1 行の文字の幅の計測」を確認する単体テストで、text-measurer.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:文字]
+    related:
+      - to: src/map/text-measurer.ts
         type: tests
   - path: unit/src/map/wrapped-lines.browser.test.ts
     description: 「折り返した長い文字の描いた行の数の計測」を確認する単体テストで、wrapped-lines.ts を変えたときに、合わせて再確認するケースを探す際に参照する。

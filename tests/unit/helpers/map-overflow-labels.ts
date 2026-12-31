@@ -34,10 +34,11 @@ export const MAP_OVERFLOW_LABELS = {
   participant B as 乙
   A->>B: ${OVERFLOW_TEXT}
 `,
-  /** 左へはみ出すブロック図 */
+  /** 右へはみ出すブロック図 */
   block: `block-beta
-  columns 3
-  a["甲"] space b["乙"]
+  columns 1
+  a["甲"]
+  b["乙"]
   a -- "${OVERFLOW_TEXT}" --> b
 `,
   /** 上と左右へはみ出す 12 本の分岐 */

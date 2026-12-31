@@ -25,6 +25,10 @@ import {
   TIMELINE,
   TIMELINE_DATA,
 } from "../../helpers/map.ts";
+import {
+  BLOCK_WIRE_LABELS,
+  LONG_NEST_ID,
+} from "../../helpers/map-block-labels.ts";
 import { renderDoc } from "../../helpers/render.ts";
 import {
   expectLinesPlaced,
@@ -907,4 +911,84 @@ test("test_attach_map_axis_grid_when_fonts_ready_rewraps_item", async () => {
   expectLinesPlaced(root);
   expect(event().offsetHeight).toBeGreaterThan(before);
   expect(event().offsetHeight).toBe(17 * lines + 14);
+});
+
+/** 線のラベルと、重ねない要素（ブロック・見出し・ボタン・パンくず・ほかのラベル）が重ならないことを確認する */
+const expectLabelsClear = (root: HTMLElement): void => {
+  const labels = [
+    ...root.querySelectorAll<HTMLElement>(".map-axis-wire-label"),
+  ];
+  expect(labels.length).toBeGreaterThan(0);
+  const others = [
+    ...root.querySelectorAll<HTMLElement>(
+      ".map-axis-item, .map-axis-frame-head, .map-axis-grip, .map-axis-trail",
+    ),
+  ];
+  for (const [index, label] of labels.entries()) {
+    expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    for (const other of [...others, ...labels.slice(index + 1)])
+      expect(
+        rectsOverlap({
+          a: label.getBoundingClientRect(),
+          b: other.getBoundingClientRect(),
+        }),
+        `${label.textContent} と ${other.textContent}`,
+      ).toBe(false);
+  }
+};
+
+// 描いた線のラベルを重ねない（正常系）
+test("test_attach_map_axis_grid_when_block_wire_labels", async () => {
+  for (const mermaid of Object.values(BLOCK_WIRE_LABELS)) {
+    // 準備・実行
+    const { root } = await setUpStyled({ mermaid });
+    // 検証
+    expectLabelsClear(root);
+    removeRoots();
+  }
+});
+
+// 入れ子を閉じる・中へ入る（正常系）
+test("test_attach_map_axis_grid_when_block_wire_labels_nested", async () => {
+  // 準備
+  const { root } = await setUpStyled({ mermaid: BLOCK_WIRE_LABELS.nested });
+  const press = (name: string) => {
+    root
+      .querySelector<HTMLButtonElement>(`[${name}="${LONG_NEST_ID}"]`)
+      ?.click();
+  };
+  // 実行・検証: 閉じる・開く・中へ入る
+  press("data-map-section-toggle");
+  expect(root.querySelector(".map-axis-grip")).not.toBeNull();
+  expectLabelsClear(root);
+  press("data-map-section-toggle");
+  expectLabelsClear(root);
+  press("data-map-section-enter");
+  expect(root.querySelector(".map-axis-trail")).not.toBeNull();
+  expectLabelsClear(root);
+});
+
+// 書体を読み込み終えた後にラベルの幅が変わる（正常系）
+test("test_attach_map_axis_grid_when_fonts_ready_widens_label", async () => {
+  // 準備
+  let resolveReady: (fonts: FontFaceSet) => void = () => undefined;
+  const ready = new Promise<FontFaceSet>((resolve) => {
+    resolveReady = resolve;
+  });
+  vi.spyOn(document.fonts, "ready", "get").mockReturnValue(ready);
+  const { root } = await setUpStyled({
+    mermaid: 'block-beta\n  columns 2\n  a b\n  a -- "iiiiiiiiiiii" --> b\n',
+  });
+  const leftOf = () =>
+    root.querySelector<HTMLElement>('[data-node="b"]')?.offsetLeft ?? 0;
+  const before = leftOf();
+  const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
+  range.style.setProperty("--mdmark-font-body", "monospace");
+  range.style.fontFamily = "monospace";
+  // 実行
+  resolveReady(document.fonts);
+  await ready;
+  await settle();
+  // 検証
+  expect(leftOf()).toBeGreaterThan(before);
 });
