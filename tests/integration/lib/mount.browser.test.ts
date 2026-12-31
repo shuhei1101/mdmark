@@ -34931,20 +34931,30 @@ const borderBoxes = ({ x, y, w, h }: StageBox): StageBox[] => [
   { x: x + w - 1, y, w: 1, h },
 ];
 
+/** ブロック図のソースの線ごとの、ラベルを持つか（記載した順） */
+const labeledWires = (mermaid: string): boolean[] =>
+  mermaid
+    .split("\n")
+    .filter((line) => line.includes("-->"))
+    .map((line) => line.includes(' -- "'));
+
 /** ブロック図の線のラベルが、ブロック・ほかのラベル・線・矢じり・入れ子の見出しと枠線・閉じた入れ子のボタン・パンくずに重ならず、全文を描き、線の上か右にあることを確かめる */
 const expectBlockLabelsClear = ({
   figure,
   label,
+  labeled,
 }: {
   figure: Element;
   label: string;
+  /** 描いた線ごとの、ラベルを持つか（線の順） */
+  labeled: boolean[];
 }): void => {
   const labels = stageBoxesOf({ figure, selector: ".map-axis-wire-label" });
   const paths = blockWirePaths(figure);
+  expect(paths, label).toHaveLength(labeled.length);
   const wires = paths.map(pathBoxes);
-  // 見本の線は、全てラベルを持つ
-  expect(labels, label).toHaveLength(wires.length);
-  expect(labels.length, label).toBeGreaterThan(0);
+  const labelWires = wires.filter((...[, index]) => labeled[index]);
+  expect(labels, label).toHaveLength(labelWires.length);
   const others = [
     ...stageBoxesOf({
       figure,
@@ -34971,7 +34981,7 @@ const expectBlockLabelsClear = ({
       [...others, ...later].filter((other) => boxesMeet({ a: box, b: other })),
       text,
     ).toEqual([]);
-    const wire = itemAt({ items: wires, index });
+    const wire = itemAt({ items: labelWires, index });
     if (defined(wire[0]).h === 0)
       expect(box.y + box.h, text).toBeLessThanOrEqual(
         Math.min(...wire.map(({ y }) => y)),
@@ -35115,11 +35125,12 @@ test("test_normal_when_map_block_wire_labels_clear", async () => {
       ]),
     );
     const figureOf = (name: string) => defined(drawn[name]);
-    for (const [name] of overlapping) {
+    for (const [name, mermaid] of [...overlapping, ...clear]) {
       const figure = figureOf(name);
+      const labeled = labeledWires(mermaid);
       // 検証: 描く書体で測り終えた配置で、ラベルがどこにも重ならない
       await vi.waitFor(() => {
-        expectBlockLabelsClear({ figure, label: name });
+        expectBlockLabelsClear({ figure, label: name, labeled });
       });
       // 実行・検証: SVG と PNG
       const svg = await exportMap({ figure, kind: "svg", saved });
@@ -35178,15 +35189,27 @@ test("test_normal_when_map_block_wire_labels_clear", async () => {
     const before = lefts();
     press("data-map-section-toggle");
     expect(nested.querySelector(".map-axis-grip")).not.toBeNull();
-    expectBlockLabelsClear({ figure: nested, label: "閉じた図" });
+    expectBlockLabelsClear({
+      figure: nested,
+      label: "閉じた図",
+      labeled: [true, true, true],
+    });
     expect(lefts()).toEqual(before);
     press("data-map-section-toggle");
     expect(nested.querySelector(".map-axis-grip")).toBeNull();
-    expectBlockLabelsClear({ figure: nested, label: "開いた図" });
+    expectBlockLabelsClear({
+      figure: nested,
+      label: "開いた図",
+      labeled: [true, true, true, true],
+    });
     expect(lefts()).toEqual(before);
     press("data-map-section-enter");
     expect(nested.querySelector(".map-axis-trail")).not.toBeNull();
-    expectBlockLabelsClear({ figure: nested, label: "中へ入った図" });
+    expectBlockLabelsClear({
+      figure: nested,
+      label: "中へ入った図",
+      labeled: [true],
+    });
   });
 });
 
