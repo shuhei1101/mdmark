@@ -45,18 +45,18 @@ export declare const resizeGroup: ({ layout, group, delta, }: {
     w: number;
     h: number;
 };
-/** 動かした線の区間のずらしを線の点に当て、端のつなぐ辺を決め直す。点の数が変わった線のずらしは捨てる */
+/** 動かした線の区間のずらしを、自動配置の経路の `layout` の線へ動かした順に適用する。適用できないずらしを持つ線は、その線のずらしを全て使用せず、戻り値の `wireShifts` に含めない */
 export declare const applyWireShifts: ({ layout, state, }: {
     layout: MapLayout;
     state: Pick<MapState, "wireShifts">;
 }) => {
     wires: PlacedWire[];
-    attachments: MapState["attachments"];
     wireShifts: MapState["wireShifts"];
 };
 /** 押した場所（ノード・グループのタイトルの行と縁・グループの角・線の区間）からドラッグを始める。角ではグループの大きさを変える。4px 動くまでは押した扱い。`pointercancel` で動かした分を戻す */
 export declare const startDrag: ({ event, layout, onMove, onClick, state: stateOption, scale: scaleOption, pointOf, }: {
     event: PointerEvent;
+    /** 線の区間のずらしを適用する前の配置 */
     layout: MapLayout;
     state: MapState;
     onMove: (state: MapState) => void;
@@ -66,11 +66,12 @@ export declare const startDrag: ({ event, layout, onMove, onClick, state: stateO
     /** ポインターの位置を図の中身の座標にする（線の区間を data-segment で指さないときに使う） */
     pointOf?: (event: PointerEvent) => [number, number];
 }) => void;
-/** フォーカスしたノード・グループを (dx, dy) だけ、線は真ん中の区間を区間と直角の向きへ動かした状態を返す。動かせないときは undefined */
+/** フォーカスしたノード・グループを (dx, dy) だけ、線は、その向きに動かせる真ん中に最も近い区間を動かした状態を返す。動かせないときは undefined */
 export declare const moveByKey: ({ layout, target, dx, dy, state: stateOption, }: {
+    /** 線の区間のずらしを適用する前の配置 */
     layout: MapLayout;
     state: MapState;
-    /** 動かすノード・グループ・線（線は真ん中の区間を動かす） */
+    /** 動かすノード・グループ・線（線は、向きに動かせる真ん中に最も近い区間を動かす） */
     target: {
         node?: string;
         group?: string;

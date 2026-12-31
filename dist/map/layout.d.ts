@@ -182,6 +182,8 @@ export type PlacedWire = {
     /** 1 本にまとめた往復の線。閉じたグループへの線は `merged` のみを持つ */
     roundTrip?: RoundTrip | undefined;
     points: Array<[number, number]>;
+    /** 形状の輪郭につなぐときに、始点の側で除いた区間の数。描いた区間の番号に加えると、除く前の線の区間の番号になる（省くと 0） */
+    firstSegment?: number;
     /** Mermaid の矢印（設定の map.lines を引く） */
     arrow?: FlowArrow;
     /** 両向きの矢印か */

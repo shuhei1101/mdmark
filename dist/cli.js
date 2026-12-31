@@ -67077,7 +67077,7 @@ var compareVersions = ({
   return 0;
 };
 var cliVersion = () => {
-  return "v0.17.2+develop.a0723e8";
+  return "v0.17.2+develop.9d8bcbe";
 };
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -89280,6 +89280,7 @@ var buildCompare = (state) => {
 };
 
 // src/diagram/geometry.ts
+var DIAGRAM_MARGIN = 24;
 var ZOOM = { step: 1.25, minRatio: 0.25, maxRatio: 5, pan: 80 };
 var RESIZE = { step: 32, min: 120, dragThreshold: 4 };
 var STEP_BASES = [1, 2, 5, 10];
@@ -96490,6 +96491,15 @@ var KEY_STEPS = {
   ArrowDown: RESIZE.step
 };
 
+// src/diagram/label-overflow.interact.ts
+var LABEL_SELECTOR = [
+  ".mdmark-diagram-label",
+  ".map-axis-wire-label",
+  ".map-state-loop-label",
+  ".map-er-marks text",
+  ".map-class-ends text"
+].join(",");
+
 // src/diff/source.ts
 var isDiffRevision = objectOf({
   required: { id: isString, at: isString },
@@ -99765,7 +99775,7 @@ var MAP_LAYOUT = {
   gapRank: 64,
   groupPad: 24,
   groupTitle: 36,
-  margin: 24,
+  margin: DIAGRAM_MARGIN,
   /** 線を引く通り道の、矩形からの離れ */
   clearance: 12,
   bendCost: 30,
@@ -99813,7 +99823,7 @@ var AXIS_GRID_LAYOUT = {
   row: 32,
   cellWidth: 156,
   rowGap: 36,
-  margin: 24,
+  margin: DIAGRAM_MARGIN,
   gap: 16,
   titleLine: 18
 };
