@@ -267,3 +267,42 @@ export const BlockLongItems: Story = {
   parameters: server,
   args: { kind: "block", sample: "long-items" },
 };
+
+export const BlockLongWireLabels: Story = {
+  name: "BlockLongWireLabels",
+  parameters: server,
+  args: { kind: "block", sample: "wire-long" },
+};
+
+export const BlockWireLabelPlaces: Story = {
+  name: "BlockWireLabelPlaces",
+  parameters: server,
+  args: { kind: "block", sample: "wire-places" },
+};
+
+export const BlockNestedWireLabels: Story = {
+  name: "BlockNestedWireLabels",
+  parameters: server,
+  args: { kind: "block", sample: "wire-nested" },
+};
+
+export const BlockNestedWireLabelsCollapsed: Story = {
+  name: "BlockNestedWireLabelsCollapsed",
+  parameters: server,
+  args: {
+    kind: "block",
+    sample: "wire-nested",
+    collapsed: '["application_receipt_and_review"]',
+  },
+};
+
+export const BlockNestedWireLabelsEntered: Story = {
+  name: "BlockNestedWireLabelsEntered",
+  parameters: server,
+  args: {
+    kind: "block",
+    sample: "wire-nested",
+    entered: "application_receipt_and_review",
+    trail: '{"right": 225, "bottom": 26}',
+  },
+};

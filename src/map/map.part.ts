@@ -47,8 +47,11 @@ import type { MapChange } from "./data.ts";
 import type { FlowArrow, FlowEdge } from "./flowchart.ts";
 import { lucideIconOf } from "./icon-names.ts";
 import {
+  isClearOf,
+  LABEL_BESIDE_GAP,
   MAP_LAYOUT,
   type MapLayout,
+  nearestClear,
   roundTripLabelSize,
   textWidth,
   wireLabelHeight,
@@ -801,9 +804,6 @@ const flowNodeStyle = ({
   };
 };
 
-/** 線の横に置くラベルと線の間（px） */
-const LABEL_BESIDE_GAP = 6;
-
 /** 線の区間 1 つ */
 type WireSegment = { from: Point; to: Point; length: number };
 
@@ -841,65 +841,6 @@ const labelPlaceOn = ({
         : [x + LABEL_BESIDE_GAP + label.w / 2, y],
     beside: true,
   };
-};
-
-/** 線の最も長い区間より長いラベルを、線の横に配置する中心（短いラベルは undefined） */
-const besideLabelAt = ({
-  points,
-  text,
-}: {
-  points: Point[];
-  text: string;
-}): [number, number] | undefined => {
-  const [segment] = wireSegments(points);
-  if (!segment) return undefined;
-  const place = labelPlaceOn({ segment, label: wireLabelSize(text) });
-  return place.beside ? place.at : undefined;
-};
-
-/** 矩形が、`avoid` の矩形のどれにも重ならないか（辺が接する矩形は重ならない） */
-const isClearOf = ({ rect, avoid }: { rect: Rect; avoid: Rect[] }): boolean =>
-  avoid.every(
-    (other) =>
-      rect.x + rect.w <= other.x ||
-      other.x + other.w <= rect.x ||
-      rect.y + rect.h <= other.y ||
-      other.y + other.h <= rect.y,
-  );
-
-/** 今の位置に最も近い、`avoid` の矩形のどれにも重ならない矩形の位置（`axis` の座標）。`allows` を満たす位置に無ければ undefined */
-const nearestClear = ({
-  rect,
-  axis,
-  avoid,
-  allows,
-}: {
-  /** 動かす前の矩形 */
-  rect: Rect;
-  axis: "x" | "y";
-  avoid: Rect[];
-  allows: (at: number) => boolean;
-}): number | undefined => {
-  const start = rect[axis];
-  const size = axis === "x" ? "w" : "h";
-  const [cross, depth] =
-    axis === "x" ? (["y", "h"] as const) : (["x", "w"] as const);
-  // 動かす向きと直交する向きで離れた矩形には、どこへ動かしても重ならない
-  const near = avoid.filter(
-    (other) =>
-      rect[cross] < other[cross] + other[depth] &&
-      other[cross] < rect[cross] + rect[depth],
-  );
-  return [
-    start,
-    ...near.flatMap((other) => [
-      other[axis] - rect[size],
-      other[axis] + other[size],
-    ]),
-  ]
-    .filter(allows)
-    .sort((...[a, b]) => Math.abs(a - start) - Math.abs(b - start))
-    .find((at) => isClearOf({ rect: { ...rect, [axis]: at }, avoid: near }));
 };
 
 /** 位置の計算の誤差（px） */
@@ -6959,26 +6900,17 @@ const joinStraight = (points: Point[]): Point[] =>
     return [...(straight ? joined.slice(0, -1) : joined), point];
   }, []);
 
-/** ブロック図の線のラベル。線より長いラベルは線の横に置き、`data-beside` を付ける */
+/** ブロック図の線のラベル（位置はラベルの中心） */
 const axisWireLabel = ({
   context,
-  wire,
+  wire: { from, to, label },
 }: {
   context: AxisGridContext;
   wire: AxisGridContext["args"]["layout"]["links"][number];
 }): string => {
-  const label = wire.label;
   if (label === undefined) return "";
-  const dim = axisGridDim({ context, keys: [wire.from, wire.to] });
-  const points = pathPoints(wire.d);
-  // 改行を持つラベルは、まっすぐ続く区間を 1 つの区間として、その中ほどに置く
-  const at = besideLabelAt({
-    points: isMultiline(label.text) ? joinStraight(points) : points,
-    text: label.text,
-  });
-  return at === undefined
-    ? `<span class="map-axis-wire-label${dim}" aria-hidden="true" style="left:${String(label.x - 28)}px;top:${String(label.y - wireLabelHeight(label.text))}px">${escapeHtml(label.text)}</span>`
-    : `<span class="map-axis-wire-label${dim}" data-beside aria-hidden="true" style="left:${String(at[0])}px;top:${String(at[1])}px">${escapeHtml(label.text)}</span>`;
+  const dim = axisGridDim({ context, keys: [from, to] });
+  return `<span class="map-axis-wire-label${dim}" aria-hidden="true" style="left:${String(label.x)}px;top:${String(label.y)}px">${escapeHtml(label.text)}</span>`;
 };
 
 /** ブロック図の線のラベルと、ガントチャートの今日の文字 */

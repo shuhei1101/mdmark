@@ -27,6 +27,7 @@ import {
   type BandStep,
   createFollow,
 } from "./band.ts";
+import { BLOCK_LABEL } from "./block-labels.ts";
 import { type MapData, noteTexts, parseMapData } from "./data.ts";
 import {
   documentFontsReady,
@@ -53,6 +54,7 @@ import {
   readMapState,
   writeMapState,
 } from "./state.ts";
+import { type TextMeasurer, textMeasurerOf } from "./text-measurer.ts";
 import { measureWrappedLines } from "./wrapped-lines.ts";
 
 /** `attachMapAxisGrid` の戻り値 */
@@ -366,7 +368,7 @@ const focusKeys = ({
     return target;
   });
 
-/** 長い文字を収めるための、計測と再描画の回数の上限（見出しと項目の行の数・省略した文字・折り返した後の行の数の減少の 3 回に、1 回の余裕を加えた値） */
+/** 長い文字を収めるための、計測と再描画の回数の上限（見出しと項目の行の数とパンくずの範囲・省略した文字・折り返した後の行の数の減少の 3 回に、1 回の余裕を加えた値） */
 const TEXT_MEASURE_LIMIT = 4;
 
 /** 描いて測った、長い文字の収め方 */
@@ -429,6 +431,16 @@ const measureFrameTitle = (
   };
 };
 
+/** 中へ入った図の、上端のパンくずの右端と下端（パンくずが無い図は undefined） */
+const measureTrail = (stage: HTMLElement): TextFit["trail"] => {
+  const trail = stage.querySelector<HTMLElement>(".map-axis-trail");
+  if (!trail) return undefined;
+  return {
+    right: trail.offsetLeft + trail.offsetWidth,
+    bottom: trail.offsetTop + trail.offsetHeight,
+  };
+};
+
 /** 描いた文字から、収め方を決める */
 const measureFit = ({
   stage,
@@ -441,7 +453,7 @@ const measureFit = ({
   /** 収まらない見出しをボタンの下に配置する図か（ガントチャートの見出しは 1 行のまま） */
   wraps: boolean;
 }): TextFit => {
-  const fit = emptyFit();
+  const fit = { ...emptyFit(), trail: measureTrail(stage) };
   Object.assign(fit.itemLines, previous.itemLines);
   for (const { key, used, drawn } of measureWrappedLines({ stage, known: {} }))
     if (used !== drawn) fit.itemLines[key] = drawn;
@@ -550,6 +562,8 @@ type ViewSource = {
   terms: Record<string, string> | undefined;
   hints: boolean;
   today: string;
+  /** ブロック図の線のラベルの幅の計測（ほかの種類の図は undefined） */
+  labels: TextMeasurer | undefined;
 };
 
 /** 状態の配置 */
@@ -571,6 +585,8 @@ const placeOf = ({
     titleLines: fit.titleLines,
     itemLines: fit.itemLines,
     branchColors: source.branchColors,
+    measureLabel: source.labels?.measureText,
+    trail: fit.trail,
   });
 
 /** 案内か再生で強調する項目とブランチ名 */
@@ -675,6 +691,15 @@ export const attachMapAxisGrid = function* ({
   const { index, grid, data } = readAxisGridRange(range);
   const layout = layoutOf({ grid, data });
   const notes = notesOf({ grid, data });
+  yield "read";
+  const labels =
+    grid.kind === "block"
+      ? textMeasurerOf({
+          range,
+          text: { size: BLOCK_LABEL.size, weight: 400 },
+        })
+      : undefined;
+  yield "write";
   const source: ViewSource = {
     grid,
     colors: layout.colors,
@@ -689,6 +714,7 @@ export const attachMapAxisGrid = function* ({
     terms: termsOf(range),
     hints: config.features["hints"] === true,
     today: (options.today ?? localToday)(),
+    labels,
   };
   const focusKey =
     args.focus === undefined || grid.kind === "gitGraph"
@@ -1053,9 +1079,9 @@ export const attachMapAxisGrid = function* ({
   };
   // 書体を読み込み終えて文字の大きさが変わったら測り直す
   void fontsReady?.then(() => {
-    if (destroyed || fitView === undefined || textSizesIn(stage) === textSizes)
-      return;
-    refit();
+    if (destroyed || fitView === undefined) return;
+    const labelsChanged = source.labels?.remeasure() === true;
+    if (labelsChanged || textSizesIn(stage) !== textSizes) refit();
   });
   // 幅が 0 の間に描いた図（閉じた折りたたみの中など）は、見えたときに測る
   const observer = resizeObserverOf(() => {

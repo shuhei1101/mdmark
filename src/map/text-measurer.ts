@@ -9,9 +9,37 @@ export type TextMeasurer = {
 };
 
 /** 範囲の書体と、指定した文字の大きさ・太さで、1 行の幅を canvas で測る関数の組を作る */
-export const textMeasurerOf: (args: {
+export const textMeasurerOf = ({
+  range,
+  text: { size, weight },
+}: {
   range: HTMLElement;
   text: { size: number; weight: number };
-}) => TextMeasurer = () => {
-  throw new Error("未実装: textMeasurerOf");
+}): TextMeasurer => {
+  const context = document.createElement("canvas").getContext("2d");
+  if (!context)
+    throw new Error("名前の幅を測る canvas の 2D の描画を使えません");
+  /** 範囲の書体を canvas の書体にする */
+  const readFont = (): void => {
+    context.font = `${String(weight)} ${String(size)}px ${getComputedStyle(range).fontFamily}`;
+  };
+  let widths = new Map<string, number>();
+  readFont();
+  return {
+    measureText: (text) => {
+      const known = widths.get(text);
+      if (known !== undefined) return known;
+      const width = context.measureText(text).width;
+      widths.set(text, width);
+      return width;
+    },
+    remeasure: () => {
+      const before = widths;
+      widths = new Map();
+      readFont();
+      return [...before].some(
+        ([text, width]) => context.measureText(text).width !== width,
+      );
+    },
+  };
 };
