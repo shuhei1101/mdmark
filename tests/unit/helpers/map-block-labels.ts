@@ -7,6 +7,20 @@ export const LONG_NEST_ID = "application_receipt_and_review";
 
 /** 線のラベルが、広げる前の配置ではブロックか線に重なるブロック図 */
 export const BLOCK_WIRE_LABELS = {
+  /** `space` を挟む 1 本の線の長いラベル */
+  single: `block-beta
+  columns 3
+  a["甲"] space b["乙"]
+  a -- "${LONG_WIRE_LABEL}" --> b
+`,
+  /** `space` を挟む、7 文字と 11 文字のラベル */
+  spaced: `block-beta
+  columns 3
+  a["甲"] space b["乙"]
+  c["丙"] space d["丁"]
+  a -- "受付を完了する" --> b
+  c -- "本人の確認の書類を照合" --> d
+`,
   /** 同じ行に続く 2 本の線の長いラベル */
   long: `block-beta
   columns 5

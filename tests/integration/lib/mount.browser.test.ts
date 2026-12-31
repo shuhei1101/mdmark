@@ -97,6 +97,13 @@ import {
   mapRange,
 } from "../../unit/helpers/map.ts";
 import {
+  BLOCK_CLEAR_LABELS,
+  BLOCK_WIRE_LABELS,
+  boxesMeet,
+  LONG_NEST_ID,
+  pathBoxes,
+} from "../../unit/helpers/map-block-labels.ts";
+import {
   MAP_LINE_BREAKS,
   MINDMAP_LINE_BREAKS_DATA,
 } from "../../unit/helpers/map-line-breaks.ts";
@@ -25932,12 +25939,18 @@ test("test_normal_when_map_wire_label_and_packets", async () => {
     selector: 'path.mdmark-diagram-wire[data-wire="d->e"]',
   }).getBoundingClientRect();
   expect(besideDown.left).toBeGreaterThanOrEqual(down.right);
+  // 検証: ブロック図の線のラベルも、線の上に配置する
   const blockLabel = find({
     type: HTMLElement,
     el: block as HTMLElement,
     selector: ".map-axis-wire-label",
-  });
-  expect(blockLabel.hasAttribute("data-beside")).toBe(true);
+  }).getBoundingClientRect();
+  const blockLine = find({
+    type: SVGPathElement,
+    el: block as HTMLElement,
+    selector: "path.map-axis-wire",
+  }).getBoundingClientRect();
+  expect(blockLabel.bottom).toBeLessThanOrEqual(blockLine.top);
   // 実行: 3 本の線を持つノードを選ぶ
   const select = ({ figure, id }: { figure: HTMLElement; id: string }) => {
     pressMap({
@@ -34556,7 +34569,7 @@ const MAP_OVERFLOWS: Array<{
   { name: "state", sides: ["right"] },
   { name: "c4", sides: ["right"] },
   { name: "sequence", sides: ["left"] },
-  { name: "block", sides: ["left"] },
+  { name: "block", sides: ["right"] },
   { name: "manyBranches", sides: ["left", "right", "top"] },
 ];
 
@@ -34848,6 +34861,520 @@ test("test_normal_when_map_overflowing_labels_included", async () => {
       expectOverflowIncluded({ figure, sides: ["left", "right"] });
     });
     expectLabelStartShown(figure);
+  });
+});
+
+/** 図の中身の左上を原点とした矩形 */
+type StageBox = { x: number; y: number; w: number; h: number };
+
+/** 図の中の要素の、図の中身の左上を原点とした矩形（100% の倍率の図で使用する） */
+const stageBoxesOf = ({
+  figure,
+  selector,
+}: {
+  figure: Element;
+  selector: string;
+}): Array<{ element: HTMLElement; box: StageBox }> => {
+  const stage = mapStage(figure).getBoundingClientRect();
+  return [...figure.querySelectorAll<HTMLElement>(selector)].map((element) => {
+    const { left, top, width, height } = element.getBoundingClientRect();
+    const box = {
+      x: left - stage.left,
+      y: top - stage.top,
+      w: width,
+      h: height,
+    };
+    return { element, box };
+  });
+};
+
+/** ブロック図の線の `d`（線の順） */
+const blockWirePaths = (figure: Element): string[] =>
+  [...figure.querySelectorAll("path.map-axis-wire")].map(
+    (path) => path.getAttribute("d") ?? "",
+  );
+
+/** 線の終点の、線の向きに 12px・幅 12px の矢じりの矩形 */
+const arrowBox = (d: string): StageBox => {
+  const points = [{ x: 0, y: 0 }];
+  for (const [, command, first, second] of d.matchAll(
+    /([MHV])(-?[\d.]+)(?: (-?[\d.]+))?/g,
+  )) {
+    const at = defined(points.at(-1));
+    const value = Number(first);
+    if (command === "M") points.push({ x: value, y: Number(second) });
+    else if (command === "H") points.push({ x: value, y: at.y });
+    else points.push({ x: at.x, y: value });
+  }
+  const end = defined(points.at(-1));
+  const from = defined(
+    [...points].reverse().find(({ x, y }) => x !== end.x || y !== end.y),
+  );
+  const back = {
+    x: end.x - Math.sign(end.x - from.x) * 12,
+    y: end.y - Math.sign(end.y - from.y) * 12,
+  };
+  const half = { x: end.x === from.x ? 6 : 0, y: end.y === from.y ? 6 : 0 };
+  return {
+    x: Math.min(end.x, back.x) - half.x,
+    y: Math.min(end.y, back.y) - half.y,
+    w: Math.abs(end.x - back.x) + half.x * 2,
+    h: Math.abs(end.y - back.y) + half.y * 2,
+  };
+};
+
+/** 枠線の 4 辺の、幅 1px の矩形 */
+const borderBoxes = ({ x, y, w, h }: StageBox): StageBox[] => [
+  { x, y, w, h: 1 },
+  { x, y: y + h - 1, w, h: 1 },
+  { x, y, w: 1, h },
+  { x: x + w - 1, y, w: 1, h },
+];
+
+/** ブロック図の線のラベルが、ブロック・ほかのラベル・線・矢じり・入れ子の見出しと枠線・閉じた入れ子のボタン・パンくずに重ならず、全文を描き、線の上か右にあることを確かめる */
+const expectBlockLabelsClear = ({
+  figure,
+  label,
+}: {
+  figure: Element;
+  label: string;
+}): void => {
+  const labels = stageBoxesOf({ figure, selector: ".map-axis-wire-label" });
+  const paths = blockWirePaths(figure);
+  const wires = paths.map(pathBoxes);
+  // 見本の線は、全てラベルを持つ
+  expect(labels, label).toHaveLength(wires.length);
+  expect(labels.length, label).toBeGreaterThan(0);
+  const others = [
+    ...stageBoxesOf({
+      figure,
+      selector:
+        ".map-axis-item, .map-axis-frame-head, .map-axis-grip, .map-axis-trail",
+    }).map(({ box }) => box),
+    ...stageBoxesOf({ figure, selector: ".map-axis-frame" }).flatMap(
+      ({ box }) => borderBoxes(box),
+    ),
+    // 幅の無い区間は、線の太さの分を広げて比べる
+    ...wires.flat().map(({ x, y, w, h }) => ({
+      x: x - 0.5,
+      y: y - 0.5,
+      w: w + 1,
+      h: h + 1,
+    })),
+    ...paths.map(arrowBox),
+  ];
+  for (const [index, { element, box }] of labels.entries()) {
+    const text = `${label}: ${element.textContent}`;
+    expect(element.scrollWidth, text).toBeLessThanOrEqual(element.clientWidth);
+    const later = labels.slice(index + 1).map((other) => other.box);
+    expect(
+      [...others, ...later].filter((other) => boxesMeet({ a: box, b: other })),
+      text,
+    ).toEqual([]);
+    const wire = itemAt({ items: wires, index });
+    if (defined(wire[0]).h === 0)
+      expect(box.y + box.h, text).toBeLessThanOrEqual(
+        Math.min(...wire.map(({ y }) => y)),
+      );
+    else
+      expect(box.x, text).toBeGreaterThanOrEqual(
+        Math.max(...wire.map(({ x, w }) => x + w)),
+      );
+  }
+};
+
+/** ブロックの `data-node` ごとの矩形 */
+const blockBoxes = (figure: Element): Record<string, StageBox> =>
+  Object.fromEntries(
+    stageBoxesOf({ figure, selector: ".map-axis-item" }).map(
+      ({ element, box }) => [element.dataset["node"] ?? "", box],
+    ),
+  );
+
+/** 名前で指した 2 つのブロックの間（左右か上下） */
+const blockGap = ({
+  figure,
+  from,
+  to,
+}: {
+  figure: Element;
+  from: string;
+  to: string;
+}): { x: number; y: number } => {
+  const boxes = blockBoxes(figure);
+  const [a, b] = [defined(boxes[from]), defined(boxes[to])];
+  return { x: b.x - (a.x + a.w), y: b.y - (a.y + a.h) };
+};
+
+/** 線のラベルの文字（改行を含む） */
+const blockLabelTexts = (figure: Element): string[] =>
+  stageBoxesOf({ figure, selector: ".map-axis-wire-label" }).map(
+    ({ element }) => element.textContent,
+  );
+
+/** 書き出した SVG をページに描き、線のラベルとブロックの位置が、画面の図と同じ（±1px）ことを確かめる */
+const expectBlocksExported = ({
+  svg,
+  figure,
+}: {
+  svg: string;
+  figure: Element;
+}): void => {
+  const holder = createElement();
+  holder.innerHTML = svg;
+  const drawn = find({ type: SVGSVGElement, el: holder, selector: "svg" });
+  const base = drawn.getBoundingClientRect();
+  const outer = mapSizer(figure).getBoundingClientRect();
+  const leaves = [...drawn.querySelectorAll("span")].filter(
+    (item) => item.children.length === 0,
+  );
+  const elements = [
+    ...figure.querySelectorAll(".map-axis-wire-label"),
+    ...figure.querySelectorAll(".map-axis-item .mdmark-diagram-node-name"),
+  ];
+  expect(elements.length).toBeGreaterThan(0);
+  const taken = new Set<Element>();
+  for (const element of elements) {
+    const text = element.textContent;
+    const found = defined(
+      leaves.find((leaf) => leaf.textContent === text && !taken.has(leaf)),
+    );
+    taken.add(found);
+    const isLabel = element.matches(".map-axis-wire-label");
+    // ブロックは、名前を囲む要素の矩形で比べる
+    const pair = [element, found].map((item) =>
+      isLabel ? item : defined(item.parentElement ?? undefined),
+    );
+    const [shown, exported] = pair.map((item) => item.getBoundingClientRect());
+    if (shown === undefined || exported === undefined)
+      throw new Error("矩形が無い");
+    for (const [a, b] of [
+      [shown.left - outer.left, exported.left - base.left],
+      [shown.top - outer.top, exported.top - base.top],
+      [shown.width, exported.width],
+      [shown.height, exported.height],
+    ] as const)
+      expect(Math.abs(a - b), text).toBeLessThanOrEqual(1);
+  }
+  holder.remove();
+};
+
+/** 書き出した PNG が図の 2 倍の大きさで、線のラベルの範囲に文字の色の点を持つことを確かめる */
+const expectLabelsInPng = async ({
+  png,
+  figure,
+}: {
+  png: Blob;
+  figure: Element;
+}): Promise<void> => {
+  const bitmap = await createImageBitmap(png);
+  const sizer = mapSizer(figure);
+  expect([bitmap.width, bitmap.height]).toEqual([
+    sizer.offsetWidth * 2,
+    sizer.offsetHeight * 2,
+  ]);
+  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+  const context = defined(canvas.getContext("2d") ?? undefined);
+  context.drawImage(bitmap, 0, 0);
+  const outer = sizer.getBoundingClientRect();
+  for (const label of figure.querySelectorAll(".map-axis-wire-label")) {
+    const box = label.getBoundingClientRect();
+    const { data } = context.getImageData(
+      Math.round((box.left - outer.left) * 2),
+      Math.round((box.top - outer.top) * 2),
+      Math.round(box.width * 2),
+      Math.round(box.height * 2),
+    );
+    const dark = data.filter(
+      (...[value, index]) => index % 4 === 0 && value < 128,
+    );
+    expect(dark.length, label.textContent).toBeGreaterThan(0);
+  }
+};
+
+// map のブロック図の線のラベルを重ねずに描く（正常系）
+test("test_normal_when_map_block_wire_labels_clear", async () => {
+  await withWidePage(async () => {
+    // 準備
+    const saved = captureMapDownloads();
+    const overlapping = Object.entries(BLOCK_WIRE_LABELS);
+    const clear = Object.entries(BLOCK_CLEAR_LABELS);
+    // 実行
+    const { figures } = await mountMap({
+      markdown: [...overlapping, ...clear]
+        .map(([, mermaid]) => mapRange({ mermaid }))
+        .join("\n"),
+    });
+    await vi.waitFor(() => {
+      expect(figures()).toHaveLength(overlapping.length + clear.length);
+    });
+    const drawn = Object.fromEntries(
+      [...overlapping, ...clear].map((...[[name], index]) => [
+        name,
+        itemAt({ items: figures(), index }),
+      ]),
+    );
+    const figureOf = (name: string) => defined(drawn[name]);
+    for (const [name] of overlapping) {
+      const figure = figureOf(name);
+      // 検証: 描く書体で測り終えた配置で、ラベルがどこにも重ならない
+      await vi.waitFor(() => {
+        expectBlockLabelsClear({ figure, label: name });
+      });
+      // 実行・検証: SVG と PNG
+      const svg = await exportMap({ figure, kind: "svg", saved });
+      expectBlocksExported({ svg: await svg.text(), figure });
+      const png = await exportMap({ figure, kind: "png", saved });
+      await expectLabelsInPng({ png, figure });
+    }
+    // 検証: 記載した位置の改行と、幅の上限で折り返した長いラベル
+    expect(blockLabelTexts(figureOf("places"))).toContain(
+      "申し込みの\n内容を確認",
+    );
+    for (const name of ["single", "long"])
+      for (const { element, box } of stageBoxesOf({
+        figure: figureOf(name),
+        selector: ".map-axis-wire-label",
+      })) {
+        expect(box.w, name).toBeLessThanOrEqual(260);
+        expect(
+          element.textContent.split("\n").length,
+          name,
+        ).toBeGreaterThanOrEqual(2);
+      }
+    // 検証: 収まるラベルは折り返さず、列の間 16px と行の間 36px のまま
+    for (const [name, from, to, gap] of [
+      ["wideAcross", "a", "b", { x: 16 * 4 + 156 * 3 }],
+      ["wideDown", "a", "b", { y: 36 }],
+      ["short", "c", "d", { x: 16 }],
+      ["short", "a", "c", { y: 36 }],
+    ] as const) {
+      const figure = figureOf(name);
+      const found = blockGap({ figure, from, to });
+      for (const [axis, size] of Object.entries(gap))
+        expect(found[axis === "x" ? "x" : "y"], name).toBeCloseTo(size, 0);
+    }
+    for (const name of ["wideAcross", "wideDown"]) {
+      const [wide] = stageBoxesOf({
+        figure: figureOf(name),
+        selector: ".map-axis-wire-label",
+      });
+      expect(defined(wide).box.w, name).toBeGreaterThan(260);
+      expect(defined(wide).element.textContent, name).not.toContain("\n");
+    }
+    // 実行・検証: 入れ子を閉じる・開く・中へ入る
+    const nested = figureOf("nested");
+    const press = (name: string) => {
+      find({
+        type: HTMLButtonElement,
+        el: nested,
+        selector: `[${name}="${LONG_NEST_ID}"]`,
+      }).click();
+    };
+    const lefts = () => {
+      const boxes = blockBoxes(nested);
+      return ["a", "d", "e"].map((key) => defined(boxes[key]).x);
+    };
+    const before = lefts();
+    press("data-map-section-toggle");
+    expect(nested.querySelector(".map-axis-grip")).not.toBeNull();
+    expectBlockLabelsClear({ figure: nested, label: "閉じた図" });
+    expect(lefts()).toEqual(before);
+    press("data-map-section-toggle");
+    expect(nested.querySelector(".map-axis-grip")).toBeNull();
+    expectBlockLabelsClear({ figure: nested, label: "開いた図" });
+    expect(lefts()).toEqual(before);
+    press("data-map-section-enter");
+    expect(nested.querySelector(".map-axis-trail")).not.toBeNull();
+    expectBlockLabelsClear({ figure: nested, label: "中へ入った図" });
+  });
+});
+
+/** 参加者 2 人とメッセージ 14 通を持つシーケンス図（`text` は 4 通目の文） */
+const scrolledSequence = (text: string): string =>
+  [
+    "sequenceDiagram",
+    "  participant A as 利用者",
+    "  participant B as 受付",
+    ...Array.from(
+      { length: 14 },
+      (...[, index]) =>
+        `  A->>B: ${index === 3 ? text : `通知 ${String(index + 1)}`}`,
+    ),
+    "",
+  ].join("\n");
+
+/** 印刷の媒体で計測した、図 1 つの参加者の行 */
+type PrintedHeads = {
+  /** 図の上端から、行の上端と下端までの距離 */
+  top: number;
+  bottom: number;
+  /** メッセージのラベルと線のうち、最も上のもの */
+  firstMessage: number;
+  /** 境目の線の太さ */
+  border: number;
+  /** 行の背景と、メッセージのラベルの左右の端 */
+  background: { left: number; right: number };
+  labels: { left: number; right: number };
+};
+
+/** 今の媒体で、図の参加者の行を計測する */
+const measureHeads = (figure: HTMLElement): PrintedHeads => {
+  const heads = find({
+    type: HTMLElement,
+    el: figure,
+    selector: ".mdmark-diagram-seq-heads",
+  });
+  const stage = mapStage(figure).getBoundingClientRect();
+  const row = heads.getBoundingClientRect();
+  const before = getComputedStyle(heads, "::before");
+  const scale = mapScale(figure);
+  const labels = unionBox(
+    mapDrawnLabels(figure).map((label) => label.getBoundingClientRect()),
+  );
+  const wires = [
+    ...figure.querySelectorAll("path.mdmark-diagram-wire[data-message]"),
+  ].map((wire) => wire.getBoundingClientRect().top);
+  return {
+    top: row.top - stage.top,
+    bottom: row.bottom - stage.top,
+    firstMessage: Math.min(labels.top, ...wires) - stage.top,
+    border: Number.parseFloat(before.borderBottomWidth),
+    background: {
+      left: row.left + Number.parseFloat(before.left) * scale,
+      right: row.right - Number.parseFloat(before.right) * scale,
+    },
+    labels: { left: labels.left, right: labels.right },
+  };
+};
+
+/** 実際の印刷を 1 回し、印刷の媒体に切り替わった時点の、図ごとの参加者の行を返却する */
+const printHeads = async (figures: HTMLElement[]): Promise<PrintedHeads[]> => {
+  const media = matchMedia("print");
+  const printed: PrintedHeads[][] = [];
+  const record = ({ matches }: MediaQueryListEvent): void => {
+    if (matches) printed.push(figures.map(measureHeads));
+  };
+  media.addEventListener("change", record);
+  try {
+    await commands.printPage();
+    await vi.waitFor(() => {
+      expect(printed.length).toBeGreaterThan(0);
+      expect(media.matches).toBe(false);
+    });
+  } finally {
+    media.removeEventListener("change", record);
+  }
+  return defined(printed[0]);
+};
+
+/** 文書と図の枠のスクロールの位置と、参加者の行の位置と、留まっているか */
+const headsState = (figures: HTMLElement[]) => ({
+  page: window.scrollY,
+  figures: figures.map((figure) => {
+    const heads = find({
+      type: HTMLElement,
+      el: figure,
+      selector: ".mdmark-diagram-seq-heads",
+    });
+    return {
+      scroll: mapViewport(figure).scrollTop,
+      top: Math.round(heads.getBoundingClientRect().top),
+      stuck: heads.classList.contains("is-stuck"),
+    };
+  }),
+});
+
+/** 図の参加者の行が留まるのを待つ */
+const waitForStuck = (figures: HTMLElement[]) =>
+  vi.waitFor(() => {
+    for (const figure of figures)
+      expect(
+        figure.querySelector(".mdmark-diagram-seq-heads.is-stuck"),
+      ).not.toBeNull();
+  });
+
+/** 印刷し、全ての図で参加者の行を図の上端に出すことと、印刷の後の位置が印刷の前と同じことを確かめる */
+const expectHeadsPrinted = async ({
+  figures,
+  label,
+}: {
+  figures: HTMLElement[];
+  label: string;
+}): Promise<void> => {
+  await nextFrames();
+  const before = headsState(figures);
+  const printed = await printHeads(figures);
+  for (const [index, heads] of printed.entries()) {
+    const name = `${label}: 図 ${String(index + 1)}`;
+    expect(Math.abs(heads.top), name).toBeLessThanOrEqual(0.5);
+    expect(heads.bottom, name).toBeLessThanOrEqual(heads.firstMessage);
+    expect(heads.border, name).toBe(0);
+    expect(heads.background.left, name).toBeLessThan(heads.labels.left);
+    expect(heads.background.right, name).toBeGreaterThan(heads.labels.right);
+  }
+  await nextFrames();
+  expect(headsState(figures), label).toEqual(before);
+};
+
+// スクロールしたシーケンス図を印刷する（正常系）
+test("test_normal_when_scrolled_sequence_printed", async () => {
+  await withWidePage(async () => {
+    // 準備: map の範囲の図・範囲の外の図・図の外へはみ出すラベルを持つ図
+    const plain = scrolledSequence("通知 4");
+    const { el, figures: drawn } = await mountMap({
+      markdown: [
+        mapRange({ mermaid: plain }),
+        `\`\`\`mermaid\n${plain}\`\`\`\n`,
+        mapRange({ mermaid: scrolledSequence(LONG_WIRE_LABEL.repeat(2)) }),
+      ].join("\n"),
+    });
+    const spacer = document.createElement("div");
+    spacer.style.height = "3000px";
+    el.after(spacer);
+    onTestFinished(() => {
+      spacer.remove();
+      window.scrollTo(0, 0);
+    });
+    await vi.waitFor(() => {
+      expect(drawn()).toHaveLength(3);
+    });
+    const figures = drawn();
+    const scrollFrames = (top: number) => {
+      for (const figure of figures) mapViewport(figure).scrollTop = top;
+    };
+    // 実行・検証: 枠の中のスクロール
+    scrollFrames(120);
+    await waitForStuck(figures);
+    await expectHeadsPrinted({ figures, label: "枠の中" });
+    // 実行・検証: 図ごとの、文書のスクロール
+    scrollFrames(0);
+    for (const [index, figure] of figures.entries()) {
+      window.scrollTo(
+        0,
+        mapViewport(figure).getBoundingClientRect().top + window.scrollY + 150,
+      );
+      await waitForStuck([figure]);
+      await expectHeadsPrinted({
+        figures,
+        label: `文書のスクロール ${String(index + 1)}`,
+      });
+    }
+    // 実行・検証: 拡大した図の、枠の中のスクロール
+    window.scrollTo(0, 0);
+    for (const figure of figures) {
+      const zoomIn = find({
+        type: HTMLButtonElement,
+        el: figure,
+        selector: '[data-tool="in"]',
+      });
+      zoomIn.click();
+      zoomIn.click();
+      expect(zoomButton(figure).textContent).toBe("156%");
+    }
+    scrollFrames(120);
+    await waitForStuck(figures);
+    await expectHeadsPrinted({ figures, label: "拡大した図" });
   });
 });
 

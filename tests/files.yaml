@@ -208,7 +208,7 @@ files:
     description: 結合テストの画面から呼ぶ、止めたモジュールとフォントの応答の解除を Node.js から送信する処理を受け持ち、応答を止める結合テストの準備を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:ブラウザ, topic:モック]
   - path: integration/media-commands.ts
-    description: 結合テストの画面から呼ぶ、印刷の媒体への切り替えを Playwright で送信する処理を受け持ち、Chromium と WebKit で切り替える媒体を変える際に参照する。
+    description: 結合テストの画面から呼ぶ、印刷の媒体への切り替えと実際の印刷を Playwright で実行する処理を受け持ち、切り替える媒体や印刷の方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:ブラウザ, topic:印刷]
   - path: integration/pointer.ts
     description: 結合テストで、本物のマウスで要素を押す・離す処理と、プロジェクトごとにマウスとタップを切り替える処理を受け持ち、押下を確認する結合テストの準備を変える際に参照する。

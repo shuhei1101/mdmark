@@ -11,11 +11,17 @@ const emulateMedia: BrowserCommand<[media: PageMedia]> = async (
   await page.emulateMedia({ media });
 };
 
-/** テストの画面から呼ぶ、媒体の切り替え（CDP の無い WebKit でも切り替える） */
-export const mediaCommands = { emulateMedia };
+/** ページを PDF に印刷する（実際の印刷の処理。Chromium のみ） */
+const printPage: BrowserCommand = async (...[{ page }]) => {
+  await page.pdf();
+};
+
+/** テストの画面から呼ぶ、媒体の切り替え（CDP の無い WebKit でも切り替える）と、実際の印刷 */
+export const mediaCommands = { emulateMedia, printPage };
 
 declare module "vitest/browser" {
   interface BrowserCommands {
     emulateMedia: (media: PageMedia) => Promise<void>;
+    printPage: () => Promise<void>;
   }
 }
