@@ -1,0 +1,23 @@
+==> 一時の常駐サーバー
+$ PROJECT_INDEX_CONFIG=/tmp/tmp.VsVwMSVQpB/config/settings.yaml PROJECT_INDEX_PORT=18786 PROJECT_INDEX_STATE_DIR=/tmp/tmp.VsVwMSVQpB/state .venv/bin/python -m project_index serve（端末の設定は、本物の mdmark の行のみを複製）
+==> 置き換えた箇所
+127.0.0.1:8786 -> 127.0.0.1:18786
+develop の project-index.yaml -> 作業ブランチの project-index.yaml
+==> 実行
+前提確認: ok
+mdmark の write_api_kinds: ['data', 'architecture', 'scenario', 'interface', 'module', 'component', 'screen', 'config', 'er', 'external_api', 'library', 'test_procedure', 'dev_command', 'nonfunctional', 'layout', 'agent', 'mcp_server', 'launch', 'agent_flow', 'llm_call', 'evaluation', 'eval_criterion', 'eval_case', 'terms', 'files_top', 'mock', 'docs', 'src', 'tests', 'scripts', 'init_templates', 'schemas', 'migrations', 'vscode', 'plugin', 'storybook', 'workflows', 'prompts', 'rule_index'] → ['data', 'architecture', 'scenario', 'interface', 'component', 'screen', 'config', 'er', 'external_api', 'library', 'test_procedure', 'dev_command', 'nonfunctional', 'layout', 'agent', 'mcp_server', 'launch', 'agent_flow', 'llm_call', 'evaluation', 'eval_criterion', 'eval_case', 'terms', 'files_top', 'mock', 'docs', 'src', 'tests', 'scripts', 'init_templates', 'schemas', 'migrations', 'vscode', 'plugin', 'storybook', 'workflows', 'prompts', 'rule_index']
+直コミットできる種類の削除: changed
+終了コード: 0
+==> 確認
+mdmark の writeApiKinds: ok（['data', 'architecture', 'scenario', 'interface', 'component', 'screen', 'config', 'er', 'external_api', 'library', 'test_procedure', 'dev_command', 'nonfunctional', 'layout', 'agent', 'mcp_server', 'launch', 'agent_flow', 'llm_call', 'evaluation', 'eval_criterion', 'eval_case', 'terms', 'files_top', 'mock', 'docs', 'src', 'tests', 'scripts', 'init_templates', 'schemas', 'migrations', 'vscode', 'plugin', 'storybook', 'workflows', 'prompts', 'rule_index']）
+mdmark の状態: ok（serving）
+終了コード: 0
+==> 切り戻し
+直コミットできる種類の戻し: changed
+終了コード: 0
+==> 切り戻しの後の比較
+write_api_kinds: ok
+==> 実行後の片付け
+一時の常駐サーバー: 停止済み
+/tmp/tmp.VsVwMSVQpB: 削除済み
+本物の端末の設定: 変更なし
