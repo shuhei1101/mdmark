@@ -1058,13 +1058,13 @@ const zLayout = (): ReturnType<typeof lLayout> => {
 test.each([
   {
     name: "始めの区間を上へ",
-    move: { segment: 0, path: [[0, -57]] as Array<[number, number]> },
+    move: { segment: 0, path: [[0, -57]] satisfies Array<[number, number]> },
     end: { side: "top", node: "A", at: 0 },
     moved: { axis: 1, value: -3 },
   },
   {
     name: "終わりの区間を下へ",
-    move: { segment: 2, path: [[0, 60]] as Array<[number, number]> },
+    move: { segment: 2, path: [[0, 60]] satisfies Array<[number, number]> },
     end: { side: "bottom", node: "C", at: -1 },
     moved: { axis: 1, value: 290 },
   },
@@ -1077,7 +1077,7 @@ test.each([
     // 実行: 端の区間を端の外へ動かし、続けて縦の区間を右へ 20px 動かす
     const first = await dragWires({ layout, moves: [move] });
     const vertical = first.points.findIndex(
-      ([x], index) =>
+      (...[[x], index]) =>
         x === 222 && index > 0 && first.points[index + 1]?.[0] === 222,
     );
     const second = await dragWires({
@@ -1172,7 +1172,7 @@ const pressKeys = async ({
       applyWireShifts({ layout, state }).wires[0]?.points,
     );
     expect(orthogonal(points)).toBe(true);
-    return points.find(([x], index) => x === points[index + 1]?.[0])?.[0];
+    return points.find((...[[x], index]) => x === points[index + 1]?.[0])?.[0];
   });
 };
 
