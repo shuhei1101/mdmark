@@ -1232,3 +1232,38 @@ test("test_move_by_key_when_l_wire", async () => {
     { segment: 0, offset: 8, count: 3 },
   ]);
 });
+
+// 動かした端の区間のもう一方の端が、相手のノードの高さに入る（正常系）
+test("test_start_drag_when_end_segment_reaches_other_node", async () => {
+  // 準備: A の左の辺から出て、左下の C の上の辺に入る線
+  const base = zLayout();
+  const [a, c] = [defined(base.nodes[0]), defined(base.nodes[1])];
+  const layout = {
+    ...base,
+    nodes: [
+      { ...a, x: 108, y: 24 },
+      { ...c, x: 24, y: 150, w: 120, h: 62 },
+    ],
+    wires: [
+      {
+        ...defined(base.wires[0]),
+        points: [
+          [108, 43],
+          [99, 43],
+          [99, 150],
+        ] satisfies Array<[number, number]>,
+      },
+    ],
+  };
+  // 実行: 端の区間を C の高さの中（190）まで下へ動かす
+  const { points } = await dragWires({
+    layout,
+    moves: [{ segment: 0, path: [[0, 147]] }],
+  });
+  // 検証: A の下の辺の中央から出て、C の右の辺に入る
+  expect(points).toEqual([
+    [168, 84],
+    [168, 190],
+    [144, 190],
+  ]);
+});
