@@ -253,7 +253,7 @@ states:
       - name: fill
         value: "'true'"
   - name: MapLabelOverflow
-    description: 図の左右へはみ出す長いラベルを持つ map の図。図の全体が右へずれ、ラベルを先頭から表示する
+    description: 左右へはみ出すラベルを先頭から表示する。図は SC-472-8 のはみ出すラベルのシナリオの `TD` の分岐
     args:
       - name: kind
         value: map

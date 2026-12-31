@@ -19,7 +19,7 @@ export type MapState = {
   entered: string | undefined;
   selected: string[];
   positions: Record<string, { x: number; y: number }>;
-  /** 動かした線の区間のずらし。count は動かしたときの線の点の数（配置し直して変わったら捨てる） */
+  /** 動かした線の区間のずらし。動かした順に並べ、自動配置の経路へ同じ順に適用する。count は動かし始めたときに描いていた線の点の数（1 つでも合わなければ、その線のずらしを全て使用しない） */
   wireShifts: Record<
     string,
     Array<{ segment: number; offset: number; count?: number }>

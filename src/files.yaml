@@ -274,6 +274,9 @@ files:
   - path: diagram/diagram.interact.ts
     description: 「拡大・縮小・移動・全画面」を受け持ち、図の部品の描き方や操作を変える際に参照する。
     tags: [topic:図, tool:svg]
+  - path: diagram/label-overflow.interact.ts
+    description: 図の端より外へはみ出すラベルの長さの計測と、図の大きさへの追加を受け持ち、はみ出すラベルの表示と書き出す範囲を変える際に参照する。
+    tags: [topic:図, topic:map, topic:ラベル]
   - path: embedded-html/embedded-html.interact.ts
     description: 埋め込んだ HTML が列より広い間だけ、その中で横にスクロールさせる処理を受け持ち、埋め込んだ HTML の幅の扱いを変える際に参照する。
     tags: [topic:dom, topic:横スクロール, tool:html]

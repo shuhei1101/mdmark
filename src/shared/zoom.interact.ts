@@ -76,6 +76,14 @@ export type ZoomChange = (args: {
   fit: number;
 }) => LayoutSteps<void> | void;
 
+/** 中身の上下左右に加える長さ（倍率を掛ける前の px）。中身の座標は変えず、加えた長さも含めて、スクロールの範囲と全体が収まる倍率を求める */
+export type ZoomInset = {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+};
+
 /** `attachZoom` が返却する操作 */
 export type ZoomControl = {
   /** 全体が収まる倍率と位置に戻す */
@@ -95,6 +103,8 @@ export type ZoomControl = {
   resize(next: { width: number; height: number }): void;
   /** `resize` と同じ処理を、工程に区切って返却する */
   resizeSteps(next: { width: number; height: number }): LayoutSteps<void>;
+  /** 中身の上下左右に加える長さを差し替える処理。`keep` が真なら、今の倍率と、中身の画面上の位置を保つ（スクロールの範囲が足りない分は動く）。偽なら `resize` と同じく倍率の比を保つ */
+  setInsetSteps(args: { inset: ZoomInset; keep: boolean }): LayoutSteps<void>;
   /** 全体が収まる倍率に対する今の倍率の比を返却する */
   ratio(): number;
   /** 倍率を「全体が収まる倍率 × `ratio`」（下限・上限に収める）にし、表示する枠の中央にあった中身の座標を中央に保つ */
@@ -820,6 +830,9 @@ export const attachZoomSteps = function* ({
       runLayoutSteps([resizeSteps(next)]);
     },
     resizeSteps,
+    setInsetSteps: () => {
+      throw new Error("setInsetSteps は未実装です");
+    },
     ratio: () => state.scale / state.fit,
     setRatio,
     detach: () => {
