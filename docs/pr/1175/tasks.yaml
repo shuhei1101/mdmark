@@ -35,7 +35,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-31T05:27:43.628631+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-31T05:32:10.287233+00:00'
   - process: モック作成
     status: todo
     note: ブロック図の線のラベルの配置のみ（判定フローチャート『モック要否』の q3 YES）。シーケンス図の印刷は、行を図の上端に描く結果が要望に記載されているため対象外
