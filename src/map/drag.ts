@@ -15,8 +15,8 @@ export const DRAG_THRESHOLD_PX = 4;
 export const KEY_MOVE_PX = 8;
 /** Alt + Shift + 矢印キー 1 回で動かす量（px） */
 export const KEY_MOVE_PX_LARGE = 32;
-/** 端の区間を動かしたとき、ノードの辺の端から内側に取る余白（px） */
-const EDGE_INSET = 8;
+/** ノードの角の丸みの半径の上限（px）。角の近くにつなぐ線の端を、この丸みの内側まで延ばす */
+const CORNER_RADIUS = 8;
 
 type Item = (PlacedNode | PlacedGroup) & { ancestors: string[] };
 
@@ -198,97 +198,120 @@ export const resizeGroup = ({
   return { w: Math.max(least.w, group.w), h: Math.max(least.h, group.h) };
 };
 
-/** 点が矩形の内側（辺を除く）か */
+/** 値が範囲の中（両端を含む）か */
+const isWithin = ({
+  value,
+  start,
+  length,
+}: {
+  value: number;
+  start: number;
+  length: number;
+}): boolean => value >= start && value <= start + length;
+
+/** 点が矩形の中（辺の上を含む）か */
 const inside = ({
   rect,
   point: [x, y],
 }: {
   rect: Rect;
   point: [number, number];
-}) => x > rect.x && x < rect.x + rect.w && y > rect.y && y < rect.y + rect.h;
+}): boolean =>
+  isWithin({ value: x, start: rect.x, length: rect.w }) &&
+  isWithin({ value: y, start: rect.y, length: rect.h });
 
-/** ノードの上か下の点から、ノードの上下の辺へまっすぐ入れる点 */
-const enterVertically = ({
-  rect,
-  point: [x, y],
+/** 辺の上の位置で、角の丸みにより辺が内側へ下がる長さ（px の整数） */
+const cornerDepth = ({
+  value,
+  start,
+  length,
 }: {
-  rect: Rect;
-  point: [number, number];
-}): [number, number] | undefined => {
-  if (x < rect.x + EDGE_INSET || x > rect.x + rect.w - EDGE_INSET)
-    return undefined;
-  if (y >= rect.y + rect.h) return [x, rect.y + rect.h];
-  if (y <= rect.y) return [x, rect.y];
-  return undefined;
+  value: number;
+  start: number;
+  length: number;
+}): number => {
+  const rest = CORNER_RADIUS - Math.min(value - start, start + length - value);
+  return rest <= 0
+    ? 0
+    : Math.round(CORNER_RADIUS - Math.sqrt(CORNER_RADIUS ** 2 - rest ** 2));
 };
 
-/** ノードの左か右の点から、ノードの左右の辺へまっすぐ入れる点 */
-const enterHorizontally = ({
-  rect,
-  point: [x, y],
-}: {
-  rect: Rect;
-  point: [number, number];
-}): [number, number] | undefined => {
-  if (y < rect.y + EDGE_INSET || y > rect.y + rect.h - EDGE_INSET)
-    return undefined;
-  if (x >= rect.x + rect.w) return [rect.x + rect.w, y];
-  if (x <= rect.x) return [rect.x, y];
-  return undefined;
-};
-
-/** ノードの外の点から、ノードのどの辺へまっすぐ入れるか */
+/** ノードの外の点から、ノードの辺へまっすぐ入れる点（まっすぐ入れなければ `undefined`） */
 const enterFrom = ({
   rect,
-  point,
+  point: [x, y],
 }: {
   rect: Rect;
   point: [number, number];
-}): [number, number] | undefined =>
-  enterVertically({ rect, point }) ?? enterHorizontally({ rect, point });
+}): [number, number] | undefined => {
+  const across = { value: x, start: rect.x, length: rect.w };
+  const down = { value: y, start: rect.y, length: rect.h };
+  if (isWithin(across)) {
+    const depth = cornerDepth(across);
+    return [x, y <= rect.y ? rect.y + depth : rect.y + rect.h - depth];
+  }
+  if (!isWithin(down)) return undefined;
+  const depth = cornerDepth(down);
+  return [x <= rect.x ? rect.x + depth : rect.x + rect.w - depth, y];
+};
 
-/** 端の区間を決め直す: ノードの中に入った折れ点を捨て、ノードの外の一番近い折れ点からつなぐ辺を決める */
-const fixEnd = ({
+/** 動かした端の区間の端を決め直す。ノードの辺の端の中なら同じ辺に付け、越えたら、越えた側の辺の中央へ直角に曲げて入れる */
+const fixMovedEnd = ({
+  points,
+  rect,
+  axis,
+}: {
+  points: Array<[number, number]>;
+  rect: Rect;
+  /** 区間を動かした軸（0 は x、1 は y） */
+  axis: 0 | 1;
+}): Array<[number, number]> => {
+  const rest = points.slice(0, -1);
+  const [x, y] = defined(points.at(-1));
+  const span =
+    axis === 0
+      ? { value: x, start: rect.x, length: rect.w }
+      : { value: y, start: rect.y, length: rect.h };
+  if (isWithin(span)) {
+    const end = enterFrom({ rect, point: defined(rest.at(-1)) });
+    return end ? [...rest, end] : points;
+  }
+  const edge = span.value < span.start ? span.start : span.start + span.length;
+  const center: [number, number] = [rect.x + rect.w / 2, rect.y + rect.h / 2];
+  return axis === 0
+    ? [...rest, [x, center[1]], [edge, center[1]]]
+    : [...rest, [center[0], y], [center[0], edge]];
+};
+
+/** 端の隣の区間を動かした線の端を決め直す。ノードの中に入った折れ点を捨て、ノードの外の一番近い折れ点からまっすぐ入れる */
+const fixNextEnd = ({
   points,
   rect,
 }: {
   points: Array<[number, number]>;
-  rect: Rect | undefined;
+  rect: Rect;
 }): Array<[number, number]> => {
-  if (!rect || points.length < 3) return points;
   let body = points.slice(0, -1);
   while (body.length > 1 && inside({ rect, point: defined(body.at(-1)) }))
     body = body.slice(0, -1);
-  const last = defined(body.at(-1));
-  const end = enterFrom({ rect, point: last });
-  return [...body, ...(end ? [end] : enterAround({ rect, point: last }))];
+  const end = enterFrom({ rect, point: defined(body.at(-1)) });
+  return end ? [...body, end] : points;
 };
 
-/** まっすぐ入れない点から、越えた側の辺の中央へ縦横に曲げて入れる点（左右を越えたら左右の辺、それ以外は上下の辺） */
-const enterAround = ({
+/** 区間を動かした線の終点がつなぐ辺を決め直す。`distance` は、終点の区間から動かした区間までの区間の数で、2 つ以上離れた端は変わらない */
+const fixEnd = ({
+  points,
   rect,
-  point: [x, y],
+  moved: { distance, axis },
 }: {
-  rect: Rect;
-  point: [number, number];
+  points: Array<[number, number]>;
+  rect: Rect | undefined;
+  moved: { distance: number; axis: 0 | 1 };
 }): Array<[number, number]> => {
-  const cx = rect.x + rect.w / 2;
-  const cy = rect.y + rect.h / 2;
-  if (x >= rect.x + rect.w)
-    return [
-      [x, cy],
-      [rect.x + rect.w, cy],
-    ];
-  if (x <= rect.x)
-    return [
-      [x, cy],
-      [rect.x, cy],
-    ];
-  const edge = y <= rect.y ? rect.y : rect.y + rect.h;
-  return [
-    [cx, y],
-    [cx, edge],
-  ];
+  if (!rect || distance > 1) return points;
+  return distance === 0
+    ? fixMovedEnd({ points, rect, axis })
+    : fixNextEnd({ points, rect });
 };
 
 /** 線の区間のずらし */
@@ -311,7 +334,7 @@ const shiftAxisOf = ({
   return from[1] === to[1] ? 0 : 1;
 };
 
-/** 同じ向きに一直線に並ぶ区間を 1 つにまとめる（残すと、片方の区間だけを動かしたときに線が斜めになる）。長さ 0 の区間は残す */
+/** 一直線に並ぶ区間を 1 つにまとめ、往復する区間を除く（残すと、片方の区間だけを動かしたときに線が斜めになる）。長さ 0 の区間は残す */
 const mergeStraight = (
   points: Array<[number, number]>,
 ): Array<[number, number]> =>
@@ -321,57 +344,30 @@ const mergeStraight = (
     if (!before || !after) return true;
     const [inX, inY] = [x - before[0], y - before[1]];
     const [outX, outY] = [after[0] - x, after[1] - y];
-    return inX * outY !== inY * outX || inX * outX + inY * outY <= 0;
+    const isEmpty = (inX === 0 && inY === 0) || (outX === 0 && outY === 0);
+    return isEmpty || inX * outY !== inY * outX;
   });
-
-/** 値が範囲の外にあるとき、越えた側の端（範囲の中なら `undefined`） */
-const crossedEdge = ({
-  value,
-  start,
-  length,
-}: {
-  value: number;
-  start: number;
-  length: number;
-}): number | undefined => {
-  if (value < start) return start;
-  return value > start + length ? start + length : undefined;
-};
-
-/** 端のノードの上下（左右）の端より外へ動かしたまっすぐな線の端に、越えた側の辺の中央へ直角に曲げて入れる点を加える */
-const bendStraightEnd = ({
-  points,
-  rect,
-}: {
-  points: Array<[number, number]>;
-  rect: Rect | undefined;
-}): Array<[number, number]> => {
-  const last = points.at(-1);
-  if (!rect || !last) return points;
-  const [x, y] = last;
-  const rest = points.slice(0, -1);
-  if (points.at(-2)?.[1] === y) {
-    const edge = crossedEdge({ value: y, start: rect.y, length: rect.h });
-    const cx = rect.x + rect.w / 2;
-    return edge === undefined ? points : [...rest, [cx, y], [cx, edge]];
-  }
-  const edge = crossedEdge({ value: x, start: rect.x, length: rect.w });
-  const cy = rect.y + rect.h / 2;
-  return edge === undefined ? points : [...rest, [x, cy], [edge, cy]];
-};
 
 /** 区間を動かした線の両端の、つなぐ辺を決め直す */
 const fixEnds = ({
   points,
   ends,
+  moved: { segment, axis },
 }: {
   points: Array<[number, number]>;
   ends: { from: Rect | undefined; to: Rect | undefined };
+  moved: { segment: number; axis: 0 | 1 };
 }): Array<[number, number]> => {
-  // 折れ点を持たない線は、捨てる折れ点が無いため、端に点を加えるのみにする
-  const fix = points.length < 3 ? bendStraightEnd : fixEnd;
-  const toFixed = fix({ points, rect: ends.to }).reverse();
-  return fix({ points: toFixed, rect: ends.from }).reverse();
+  const toFixed = fixEnd({
+    points,
+    rect: ends.to,
+    moved: { distance: points.length - 2 - segment, axis },
+  });
+  return fixEnd({
+    points: toFixed.reverse(),
+    rect: ends.from,
+    moved: { distance: segment, axis },
+  }).reverse();
 };
 
 /** ずらしを動かした順に線の点に適用し、1 つ適用するたびに、両端がつなぐ辺を決め直す。点の数が合わないか、区間が無いずらしが 1 つでもあれば `undefined` */
@@ -393,7 +389,9 @@ const shiftPoints = ({
       if (index !== segment && index !== segment + 1) return [x, y];
       return axis === 0 ? [x + offset, y] : [x, y + offset];
     });
-    points = mergeStraight(fixEnds({ points: moved, ends }));
+    points = mergeStraight(
+      fixEnds({ points: moved, ends, moved: { segment, axis } }),
+    );
   }
   return points;
 };
@@ -754,7 +752,50 @@ export const startDrag = ({
   window.addEventListener("pointercancel", cancel);
 };
 
-/** フォーカスしたノード・グループを (dx, dy) だけ、線は真ん中の区間を区間と直角の向きへ動かした状態を返す。動かせないときは undefined */
+/** 軸の向きに動かせる区間のうち、線の真ん中に最も近い区間の番号（無ければ `undefined`） */
+const middleSegment = ({
+  points,
+  axis,
+}: {
+  points: Array<[number, number]>;
+  axis: 0 | 1;
+}): number | undefined => {
+  const middle = (points.length - 2) / 2;
+  const distanceOf = (segment: number): number => Math.abs(segment - middle);
+  const [nearest] = points
+    .map((...[, segment]) => segment)
+    .filter((segment) => shiftAxisOf({ points, segment }) === axis)
+    .sort((...[a, b]) => distanceOf(a) - distanceOf(b));
+  return nearest;
+};
+
+/** 端のノードの中に入って描かなくなった区間を、直前のずらしに加算して続けて動かした状態（直前のずらしの軸が違えば `undefined`） */
+const moveHiddenSegment = ({
+  state,
+  layout,
+  move: { id, axis, offset },
+}: {
+  state: MapState;
+  layout: MapLayout;
+  move: { id: string; axis: 0 | 1; offset: number };
+}): MapState | undefined => {
+  const wire = layout.wires.find((item) => item.id === id);
+  const shifts = applyWireShifts({ layout, state }).wireShifts[id] ?? [];
+  const last = shifts.at(-1);
+  if (!wire || !last) return undefined;
+  const before = shifts.slice(0, -1);
+  const points = shiftPoints({
+    points: wire.points,
+    shifts: before,
+    ends: endRectsOf({ layout, wire }),
+  });
+  if (!points || shiftAxisOf({ points, segment: last.segment }) !== axis)
+    return undefined;
+  const next = [...before, { ...last, offset: last.offset + offset }];
+  return { ...state, wireShifts: { ...state.wireShifts, [id]: next } };
+};
+
+/** フォーカスしたノード・グループを (dx, dy) だけ、線は、その向きに動かせる真ん中に最も近い区間を動かした状態を返す。動かせないときは undefined */
 export const moveByKey = ({
   layout,
   target,
@@ -765,7 +806,7 @@ export const moveByKey = ({
   /** 線の区間のずらしを適用する前の配置 */
   layout: MapLayout;
   state: MapState;
-  /** 動かすノード・グループ・線（線は真ん中の区間を動かす） */
+  /** 動かすノード・グループ・線（線は、向きに動かせる真ん中に最も近い区間を動かす） */
   target: { node?: string; group?: string; wire?: string };
   dx: number;
   dy: number;
@@ -788,12 +829,19 @@ export const moveByKey = ({
     (one) => one.id === target.wire,
   );
   if (!wire || wire.points.length < 2) return undefined;
-  const next = moveSegment({
+  const axis = dx === 0 ? 1 : 0;
+  const segment = middleSegment({ points: wire.points, axis });
+  if (segment === undefined)
+    return moveHiddenSegment({
+      state: stateOption,
+      layout,
+      move: { id: wire.id, axis, offset: axis === 0 ? dx : dy },
+    });
+  return moveSegment({
     state: stateOption,
     layout,
-    move: { wire, segment: Math.floor((wire.points.length - 2) / 2), dx, dy },
+    move: { wire, segment, dx, dy },
   });
-  return next?.wireShifts === stateOption.wireShifts ? undefined : next;
 };
 
 /** 区間から点までの直角の向きの距離（点が区間の範囲の外なら `undefined`） */
