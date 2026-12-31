@@ -236,15 +236,6 @@ test("test_move_by_key_when_blocked", async () => {
       dy: -8,
     }),
   ).toBeUndefined();
-  expect(
-    moveByKey({
-      layout: LAYOUT,
-      state: STATE,
-      target: { wire: "A->C" },
-      dx: 0,
-      dy: 8,
-    }),
-  ).toBeUndefined();
 });
 
 // pointercancel で動かした分を戻し、その後の移動で動かさない（正常系）
@@ -854,6 +845,7 @@ test("test_start_drag_when_wire_near_corner_moved_again", async () => {
   // 検証
   expect(orthogonal(points)).toBe(true);
   expect(points[0]).toEqual([144, 240]);
+  expect(points[1]).toEqual([304, 240]);
 });
 
 // 使用できない古い記録を引き継がない（正常系）
@@ -1035,5 +1027,208 @@ test("test_start_drag_when_straight_wire_returned_inside", async () => {
   expect(points).toEqual([
     [a.x + a.w, a.y + 25],
     [c.x, a.y + 25],
+  ]);
+});
+
+/** 左上の A の右の辺から、右下の C の左の辺へ、2 回折れてつなぐ線の配置 */
+const zLayout = (): ReturnType<typeof lLayout> => {
+  const layout = lLayout();
+  const [a, c] = [defined(layout.nodes[0]), defined(layout.nodes[1])];
+  return {
+    ...layout,
+    nodes: [
+      { ...a, x: 24, y: 24, w: 120, h: 60 },
+      { ...c, x: 300, y: 200, w: 200, h: 60 },
+    ],
+    wires: [
+      {
+        ...defined(layout.wires[0]),
+        points: [
+          [144, 54],
+          [222, 54],
+          [222, 230],
+          [300, 230],
+        ],
+      },
+    ],
+  };
+};
+
+// 端の区間をノードの端の外へ動かした後に、隣の区間を動かす（正常系）
+test.each([
+  {
+    name: "始めの区間を上へ",
+    move: { segment: 0, path: [[0, -57]] as Array<[number, number]> },
+    end: { side: "top", node: "A", at: 0 },
+    moved: { axis: 1, value: -3 },
+  },
+  {
+    name: "終わりの区間を下へ",
+    move: { segment: 2, path: [[0, 60]] as Array<[number, number]> },
+    end: { side: "bottom", node: "C", at: -1 },
+    moved: { axis: 1, value: 290 },
+  },
+])(
+  "test_start_drag_when_end_segment_beyond_edge ($name)",
+  async ({ move, end, moved }) => {
+    // 準備
+    const layout = zLayout();
+    const rect = defined(layout.nodes.find(({ id }) => id === end.node));
+    // 実行: 端の区間を端の外へ動かし、続けて縦の区間を右へ 20px 動かす
+    const first = await dragWires({ layout, moves: [move] });
+    const vertical = first.points.findIndex(
+      ([x], index) =>
+        x === 222 && index > 0 && first.points[index + 1]?.[0] === 222,
+    );
+    const second = await dragWires({
+      layout,
+      state: first.state,
+      moves: [{ segment: vertical, path: [[20, 0]] }],
+    });
+    // 検証: 越えた側の辺の中央からつなぎ、動かした区間は離した位置に残る
+    for (const { points } of [first, second]) {
+      expect(orthogonal(points)).toBe(true);
+      expect(sideOn({ rect, point: defined(points.at(end.at)) })).toBe(
+        end.side,
+      );
+      expect(defined(points.at(end.at))[0]).toBe(rect.x + rect.w / 2);
+      expect(points.some((point) => point[moved.axis] === moved.value)).toBe(
+        true,
+      );
+    }
+    expect(second.points.filter(([x]) => x === 242)).toHaveLength(2);
+  },
+);
+
+// ノードの幅の中へ動かした区間は、端の近くでも離した位置に残る（正常系）
+test.each([300, 301, 304, 307, 308, 400, 492, 493, 499, 500])(
+  "test_start_drag_when_wire_inside_width (%i)",
+  async (x) => {
+    // 準備・実行
+    const { points } = await dragWires({
+      layout: zLayout(),
+      moves: [{ segment: 1, path: [[x - 222, 0]] }],
+    });
+    // 検証: 上の辺に入る。角の丸みの分だけ、内側まで延ばす
+    expect(points.slice(0, -1)).toEqual([
+      [144, 54],
+      [x, 54],
+    ]);
+    const [endX, endY] = defined(points.at(-1));
+    expect(endX).toBe(x);
+    expect(endY).toBeGreaterThanOrEqual(200);
+    expect(endY).toBeLessThanOrEqual(208);
+    if (x >= 308 && x <= 492) expect(endY).toBe(200);
+  },
+);
+
+// 端のノードと離れた区間を動かしても、動かしていない端の位置は変わらない（正常系）
+test("test_start_drag_when_far_end_kept", async () => {
+  // 準備: C の下の端から 3px の位置につながる線
+  const layout = zLayout();
+  const wire = defined(layout.wires[0]);
+  // 実行
+  const { points } = await dragWires({
+    layout: {
+      ...layout,
+      wires: [
+        {
+          ...wire,
+          points: [
+            [144, 54],
+            [180, 54],
+            [180, 120],
+            [260, 120],
+            [260, 257],
+            [300, 257],
+          ],
+        },
+      ],
+    },
+    moves: [{ segment: 1, path: [[10, 0]] }],
+  });
+  // 検証
+  expect(points.slice(-2)).toEqual([
+    [260, 257],
+    [300, 257],
+  ]);
+});
+
+/** Alt + 矢印キーを続けて押し、押すたびの縦の区間の x を返却する */
+const pressKeys = async ({
+  layout,
+  steps,
+}: {
+  layout: ReturnType<typeof lLayout>;
+  steps: number[];
+}): Promise<Array<number | undefined>> => {
+  const { moveByKey, applyWireShifts } = await loadDrag();
+  let state: MapState = STATE;
+  return steps.map((dx) => {
+    state = defined(
+      moveByKey({ layout, state, target: { wire: "A->C" }, dx, dy: 0 }),
+    );
+    const points: Array<[number, number]> = defined(
+      applyWireShifts({ layout, state }).wires[0]?.points,
+    );
+    expect(orthogonal(points)).toBe(true);
+    return points.find(([x], index) => x === points[index + 1]?.[0])?.[0];
+  });
+};
+
+// キーで区間をノードの幅の中へ動かした後も、続けて動かし、戻せる（正常系）
+test("test_move_by_key_when_wire_enters_node", async () => {
+  // 準備・実行: 右へ 14 回、左へ 14 回
+  const xs = await pressKeys({
+    layout: zLayout(),
+    steps: [...Array<number>(14).fill(8), ...Array<number>(14).fill(-8)],
+  });
+  // 検証
+  expect(xs).toEqual([
+    ...Array.from({ length: 14 }, (...[, index]) => 230 + index * 8),
+    ...Array.from({ length: 14 }, (...[, index]) => 326 - index * 8),
+  ]);
+});
+
+// キーで動かした区間がノードの中に隠れた後も、戻せる（正常系）
+test("test_move_by_key_when_wire_hidden_in_node", async () => {
+  // 準備: 高さが重なる 2 つのノードの間で、縦の区間が C の中に隠れる配置
+  const base = zLayout();
+  const [a, c] = [defined(base.nodes[0]), defined(base.nodes[1])];
+  const layout = {
+    ...base,
+    nodes: [a, { ...c, y: 44 }],
+    wires: [
+      {
+        ...defined(base.wires[0]),
+        points: [
+          [144, 54],
+          [290, 54],
+          [290, 74],
+          [300, 74],
+        ] satisfies Array<[number, number]>,
+      },
+    ],
+  };
+  // 実行
+  const xs = await pressKeys({ layout, steps: [8, 8, 8, -8, -8, -8] });
+  // 検証: 隠れている間は、まっすぐな線になる
+  expect(xs).toEqual([298, undefined, undefined, undefined, 298, 290]);
+});
+
+// 押した矢印の向きへ動かせる区間を選ぶ（正常系）
+test("test_move_by_key_when_l_wire", async () => {
+  // 準備: 横の区間と縦の区間を 1 つずつ持つ線
+  const { moveByKey } = await loadDrag();
+  const layout = lLayout();
+  const press = (delta: { dx: number; dy: number }) =>
+    moveByKey({ layout, state: STATE, target: { wire: "A->C" }, ...delta })
+      ?.wireShifts["A->C"];
+  // 実行・検証
+  expect(press({ dx: 8, dy: 0 })).toEqual([
+    { segment: 1, offset: 8, count: 3 },
+  ]);
+  expect(press({ dx: 0, dy: 8 })).toEqual([
+    { segment: 0, offset: 8, count: 3 },
   ]);
 });
