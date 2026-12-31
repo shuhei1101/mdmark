@@ -63,11 +63,15 @@ docs:
   - page: docs/guide/図を描く/Mermaidと補足で図を描く.md
     new: false
     change: 線より長いラベルの表示の説明に、ブロック図のラベルの配置を合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-31T06:58:04.130848+00:00'
   - page: docs/guide/カスタマイズ/印刷する.mark.md
     new: false
     change: 「見え方」の表に、シーケンス図の参加者の行をスクロールの位置によらず図の上端に出すことを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-31T06:58:04.130848+00:00'
   - page: docs/mock/components/index.md
     new: false
     change: 追加するモックの行を記載する

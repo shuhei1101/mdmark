@@ -80,8 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-31T06:52:13.798507+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: ガイド『Mermaidと補足で図を描く』『印刷する』
+    updated_by: planner
+    updated_at: '2026-12-31T06:58:05.270277+00:00'
   - process: 単体テスト作成
     status: todo
   - process: 実装
