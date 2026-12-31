@@ -53,7 +53,10 @@ verification:
     - `page.pdf()` は、Chromium 156 で、出力の始めと終わりに `matchMedia("print")` の `change` を 1 回ずつ発生させる。
       始めの処理の中で参照した `getComputedStyle` は、印刷の媒体の計算値になる
     - `page.pdf()` の後も、`scrollY` と、スクロールに合わせて書き込んだ `style` は変わらない
-    - 配布物で描いたシーケンス図で、画面を 0px と 500px スクロールした状態の印刷を確認した（2026-12-31）
+    - 最小の HTML と、配布物で描いたシーケンス図を、ページに直接配置して確認した
+    - Vitest のブラウザモードと同じく iframe の中に配置した最小の HTML でも、始めの `change`・計算値・印刷の後の `scrollY` は同じ結果になる
+    - 印刷の処理中の `scrollY` は、ページに直接配置した場合は変わり、iframe の中では変わらない
+    - 実際の構成との差は、iframe の中で配布物を使用していないこと（2026-12-31）
 license: Apache-2.0（商用利用可）
 docs_url: https://playwright.dev/docs/api/class-page
 install: |-

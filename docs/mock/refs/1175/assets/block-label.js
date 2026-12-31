@@ -75,8 +75,8 @@ const assignCells = (grid) => {
   grid.rows = row + 1;
 };
 
-/** 描いた図の今の開閉と中へ入った範囲に合わせて、ブロックとラベルを配置し直す */
-const relayout = ({ stage, source }) => {
+/** 描いた図の今の開閉と中へ入った範囲に合わせて、ブロックとラベルを配置し直す。`openWidths` は、入れ子のブロックを開いた状態の格子の幅 */
+const relayout = ({ stage, source, openWidths }) => {
   const { root, links } = parse(source);
   const elementOf = (key) => stage.querySelector(`.mdmark-diagram-node[data-node="${key}"]`);
   const frameOf = (key) => stage.querySelector(`.map-axis-frame[data-section="${key}"]`);
@@ -189,9 +189,11 @@ const relayout = ({ stage, source }) => {
   // 内側の格子から、ラベルの幅と、広がった入れ子の枠の幅を反映する
   for (const grid of grids) {
     for (const child of grid.children)
-      if (isGrid(child) && !child.closed) {
+      if (isGrid(child) && (!child.closed || openWidths.has(child.key))) {
+        // 閉じても、ほかのブロックの列の位置を変えない
+        if (!child.closed) openWidths.set(child.key, widthOf(child));
         const [from, to] = [child.column, spanEnd(child)];
-        widen({ grid, from, to, lack: widthOf(child) + SIZE.pad * 2 - (runLength(grid, { from, to }) + 2 * grid.cell) });
+        widen({ grid, from, to, lack: openWidths.get(child.key) + SIZE.pad * 2 - (runLength(grid, { from, to }) + 2 * grid.cell) });
       }
     if (scene.plan !== "a") continue;
     for (const wire of labeled.filter((entry) => entry.side && entry.grid === grid)) {
@@ -268,6 +270,17 @@ const relayout = ({ stage, source }) => {
       grid.extra[row] = Math.max(grid.extra[row], above - room);
     } else grid.extra[row] = Math.max(grid.extra[row], size.height + SIZE.clear * 2 - rowGap);
   }
+  // 中へ入った図の 1 行目のラベルは、上端のパンくずより下に配置する
+  const trail = only && stage.querySelector(".map-axis-trail");
+  if (trail) {
+    const [outer, inner] = [stage.getBoundingClientRect(), trail.getBoundingClientRect()];
+    const scale = outer.width / stage.offsetWidth;
+    const [right, bottom] = [(inner.right - outer.left) / scale, (inner.bottom - outer.top) / scale];
+    for (const wire of labeled.filter(({ side, grid, la, lb }) => side && grid === view && Math.min(la.row, lb.row) === 0)) {
+      const { x, y } = spot(wire);
+      if (x - wire.size.width / 2 < right + SIZE.clear) view.extra[0] = Math.max(view.extra[0], bottom - (y - wire.size.height / 2));
+    }
+  }
   const height = place(view, start) + SIZE.margin * 2;
   const width = widthOf(view) + SIZE.margin * 2;
 
@@ -320,10 +333,11 @@ for (const [title, source] of FIGURES) {
     config: { colorScheme: scene.scheme, features: { "side-toc": false, "back-to-top": false } },
   });
   if (scene.plan === "now") continue;
+  const openWidths = new Map();
   const update = () => {
     const stage = host.querySelector(".mdmark-diagram-stage");
     // 開閉と中へ入る操作で描き直された図にも適用する
-    if (stage?.querySelector(".map-axis-item") && !stage.querySelector(".mock-extent")) relayout({ stage, source });
+    if (stage?.querySelector(".map-axis-item") && !stage.querySelector(".mock-extent")) relayout({ stage, source, openWidths });
   };
   new MutationObserver(update).observe(host, { childList: true, subtree: true });
   update();
