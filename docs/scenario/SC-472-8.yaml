@@ -1948,7 +1948,7 @@ scenarios:
         description: 正常シナリオと同じ
       - name: はみ出すラベルを持つ map の Markdown
         description: 補足『はみ出すラベルを持つ図のソース』の 7 つの図と、はみ出す要素が無い『図のソース』の `LR` と `TB` の図
-        notes: 分岐の図・シーケンス図・ブロック図は、左にもはみ出す
+        notes: 分岐の図・シーケンス図は、左にもはみ出す
       - name: Mock
         description: 正常シナリオ（図を SVG・PNG に書き出す）と同じ
       - name: 上へはみ出すラベルを持つ map の Markdown
@@ -1983,7 +1983,7 @@ scenarios:
       - name: 図を描くページ
         description: 正常シナリオと同じ
       - name: 線より長いラベルを持つブロック図
-        description: 補足『はみ出すラベルを持つ図のソース』のブロック図と、同じ行に `{長い文字}` の線が 2 本続く図
+        description: '`space` を挟む `{長い文字}`（補足『はみ出すラベルを持つ図のソース』）の線が、1 本の図と、同じ行に 2 本続く図'
       - name: 短いラベルを持つブロック図
         description: '`space` を挟む 7 文字と 11 文字・隣り合う列の 4 文字・縦の線の 7 文字のラベルを持つ図'
       - name: 改行と入れ子を持つブロック図
@@ -2156,7 +2156,8 @@ notes:
 
     ```text
     block-beta
-      columns 3
-      a["甲"] space b["乙"]
+      columns 1
+      a["甲"]
+      b["乙"]
       a -- "{長い文字}" --> b
     ```
