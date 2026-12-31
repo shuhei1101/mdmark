@@ -358,16 +358,20 @@ const fixEnds = ({
   ends: { from: Rect | undefined; to: Rect | undefined };
   moved: { segment: number; axis: 0 | 1 };
 }): Array<[number, number]> => {
-  const toFixed = fixEnd({
-    points,
-    rect: ends.to,
-    moved: { distance: points.length - 2 - segment, axis },
-  });
-  return fixEnd({
-    points: toFixed.reverse(),
-    rect: ends.from,
-    moved: { distance: segment, axis },
-  }).reverse();
+  const fixTo = (line: Array<[number, number]>): Array<[number, number]> =>
+    fixEnd({
+      points: line,
+      rect: ends.to,
+      moved: { distance: points.length - 2 - segment, axis },
+    });
+  const fixFrom = (line: Array<[number, number]>): Array<[number, number]> =>
+    fixEnd({
+      points: [...line].reverse(),
+      rect: ends.from,
+      moved: { distance: segment, axis },
+    }).reverse();
+  // 動かした端の区間の側を先につなぎ直す（もう一方の端は、つなぎ直した後の線からノードに入れる）
+  return segment === 0 ? fixTo(fixFrom(points)) : fixFrom(fixTo(points));
 };
 
 /** ずらしを動かした順に線の点に適用し、1 つ適用するたびに、両端がつなぐ辺を決め直す。点の数が合わないか、区間が無いずらしが 1 つでもあれば `undefined` */
