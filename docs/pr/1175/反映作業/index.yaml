@@ -1,16 +1,16 @@
 MCP の常駐サーバーの再起動:
-  説明: 'systemd --user の unit `mdmark-mcp` を再起動し、MCP の `export_html`・`build_site` が書き出す HTML へ、シーケンス図の印刷とブロック図の線のラベルの修正を有効にする。常駐サーバーはこの端末で `npx -y github:shuhei1101/mdmark#develop serve` を実行しており（`systemctl --user cat mdmark-mcp` と `is-active` で確認）、起動した時点の develop の配布物を使用し続ける。マージの後に develop の配布物の再作成が完了してから実施する。変更する本物の対象は、稼働中の常駐サーバー'
+  説明: 'systemd --user の unit `mdmark-mcp` を再起動し、MCP の `export_html`・`build_site` が書き出す HTML へ、シーケンス図の印刷とブロック図の線のラベルの修正を有効にする。常駐サーバーはこの端末で `npx -y github:shuhei1101/mdmark#develop serve` を実行しており（`systemctl --user cat mdmark-mcp` で確認）、起動した時点の develop の配布物を使用し続ける。マージの後に develop の配布物の再作成が完了してから実施する。稼働中のサーバーが変更を含むかは、書き出した HTML の CSS が、印刷で参加者の行の位置を戻す規則 `-diagram-seq-heads{transform:none!important}` を持つかで判定する。変更前（稼働中のサーバーの書き出し）には無く、変更後（作業ブランチの配布物の書き出し）にはあり、判別できることを確認した。ブロック図の線のラベルの修正は、同じ配布物に含まれる。複製での実行は、状態を変える API・MCP のツールを呼ばず、バックアップも取得しないため対象外。実行の待ちの上限は、停止の 100 秒と起動の 240 秒に読み取りの余裕を加えた 420 秒。切り戻しは、再起動の前に稼働していた commit を unit の上書き `mdmark-mcp.service.d/rollback-pr1175.conf` で固定する（再度の実行で上書きを削除する）。変更する本物の対象は、この端末で稼働中の unit `mdmark-mcp`'
   タグ: [再起動, MCP]
   実行者: planner
   時期: マージの後
   回数: 1 回限り
   起動し直す対象: mdmark-mcp
   可逆: true
-  疎通確認: null
-  実行: null
-  確認: null
-  切り戻し: null
+  疎通確認: MCP の常駐サーバーの再起動/疎通確認.py
+  実行: MCP の常駐サーバーの再起動/実行.py
+  確認: MCP の常駐サーバーの再起動/確認.py
+  切り戻し: MCP の常駐サーバーの再起動/切り戻し.py
   失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返却する
-  確認方法: '`systemctl --user is-active mdmark-mcp` が `active` で、`http://127.0.0.1:8782/mcp` の `export_html` で書き出したシーケンス図の HTML に、参加者の行の `transform` を印刷で打ち消す CSS が埋まっている'
+  確認方法: '`systemctl --user is-active mdmark-mcp` が `active` で、`http://127.0.0.1:8782/mcp` の `export_html` で書き出したシーケンス図の HTML に、`-diagram-seq-heads{transform:none!important}` の CSS が埋まっている'
   事前の実行: 対象外
   状態: skipped
