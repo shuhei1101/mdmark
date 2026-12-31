@@ -49,7 +49,7 @@ export type BlockLabelWire = {
   label: string | undefined;
 };
 
-/** 線と、その折れる点（始点から順） */
+/** 線と、その折れる点の座標（px。始点から順） */
 export type BlockDrawnWire = BlockLabelWire & {
   points: Array<[number, number]>;
 };
@@ -63,7 +63,7 @@ export type BlockColumnSizes = ReadonlyMap<
 /** 列か行 1 つの始まりと終わり（px） */
 export type BlockTrack = { start: number; end: number };
 
-/** 描いた格子 1 つの、直下のブロックの場所と、列ごとの左右の端と、行ごとの上下の端（px） */
+/** 描いた格子 1 つの、直下のブロックの場所と、列ごとの左右の端と、行ごとの上下の端（px。図の左上を原点とする） */
 export type BlockGridTracks = {
   cells: BlockCellPlace[];
   columns: BlockTrack[];
@@ -80,7 +80,7 @@ export type BlockLabelPlace = { text: string; x: number; y: number };
 export const blockColumnSizes: (args: {
   /** 開閉によらず、描く範囲の全ての格子 */
   grids: BlockGridShape[];
-  /** 描く範囲の線（折れる点は、ラベルのために広げる前の、全ての入れ子を開いた配置のもの） */
+  /** 描く範囲の線。折れる点は、ラベルのために広げる前の、全ての入れ子を開いた配置のもので、x 座標は `grid` の格子の左端、y 座標は図の上端を原点とする */
   wires: BlockDrawnWire[];
   /** 広げる前の列の間（px） */
   gap: number;
@@ -94,7 +94,7 @@ export const blockColumnSizes: (args: {
 
 /** 配置したブロックに合わせて線のラベルを折り返して配置し、行の間に収まらないラベルのために行の前に加える高さを求める */
 export const placeBlockLabels: (args: {
-  /** 描く線 */
+  /** 描く線（折れる点は、図の左上を原点とする） */
   wires: BlockDrawnWire[];
   /** 描く格子のキーごとの、ブロックの場所と、列と行の端 */
   grids: ReadonlyMap<string | undefined, BlockGridTracks>;
@@ -109,4 +109,25 @@ export const placeBlockLabels: (args: {
   rowGrowth: BlockRowGrowth;
 } = () => {
   throw new Error("未実装: placeBlockLabels");
+};
+
+/** 入れ子のブロックとその中のブロックをつなぐ線のラベルを、線の中央から上下に動かして、`avoid` とほかのラベルに重ならない最も近い位置に配置する */
+export const placeInnerLabels: (args: {
+  /** ラベルの文字と、線の中央の座標 */
+  labels: BlockLabelPlace[];
+  /** ラベルを重ねない矩形（`placeBlockLabels` の `avoid` と、`placeBlockLabels` が配置したラベル） */
+  avoid: Rect[];
+  /** 左右の余白を除いた 1 行の幅を測る関数 */
+  measure: MeasureText;
+}) => BlockLabelPlace[] = () => {
+  throw new Error("未実装: placeInnerLabels");
+};
+
+/** 配置したラベルの矩形（左右の余白を含む） */
+export const labelRect: (args: {
+  label: BlockLabelPlace;
+  /** 左右の余白を除いた 1 行の幅を測る関数 */
+  measure: MeasureText;
+}) => Rect = () => {
+  throw new Error("未実装: labelRect");
 };
