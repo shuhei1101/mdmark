@@ -1879,7 +1879,7 @@ files:
       - to: src/inline/highlight.part.ts
         type: tests
   - path: unit/src/diagram/label-overflow.interact.browser.test.ts
-    description: 「図の端より外へはみ出すラベルの計測と、図の大きさへの反映」を確認する単体テストで、label-overflow.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    description: 「図の端より外へはみ出すラベルの計測」を確認する単体テストで、label-overflow.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:ラベル]
     related:
       - to: src/diagram/label-overflow.interact.ts
