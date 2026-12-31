@@ -11,6 +11,8 @@ export const BLOCK_LABEL = {
   maxWidth: MAP_LAYOUT.wireLabelMax,
   /** 文字の大きさ */
   size: WIRE_LABEL.size,
+  /** 1 行の高さ */
+  line: 16,
   /** 左右の余白の和（枠線を持たないため、`WIRE_LABEL.inset` から枠線の幅の 2px を除いた値） */
   inset: WIRE_LABEL.inset - 2,
   /** 線との間 */
@@ -47,11 +49,26 @@ export type BlockLabelWire = {
   label: string | undefined;
 };
 
-/** 格子のキーごとの、列の間（px。左から順） */
-export type BlockColumnGaps = ReadonlyMap<
+/** 線と、その折れる点（始点から順） */
+export type BlockDrawnWire = BlockLabelWire & {
+  points: Array<[number, number]>;
+};
+
+/** 格子のキーごとの、列の幅と列の間（px。左から順。`gaps` は `widths` より 1 つ少ない） */
+export type BlockColumnSizes = ReadonlyMap<
   string | undefined,
-  readonly number[]
+  { widths: readonly number[]; gaps: readonly number[] }
 >;
+
+/** 列か行 1 つの始まりと終わり（px） */
+export type BlockTrack = { start: number; end: number };
+
+/** 描いた格子 1 つの、直下のブロックの場所と、列ごとの左右の端と、行ごとの上下の端（px） */
+export type BlockGridTracks = {
+  cells: BlockCellPlace[];
+  columns: BlockTrack[];
+  rows: BlockTrack[];
+};
 
 /** 格子のキーごとの、行の前に加える高さ（px。上から順） */
 export type BlockRowGrowth = ReadonlyMap<string | undefined, readonly number[]>;
@@ -59,33 +76,28 @@ export type BlockRowGrowth = ReadonlyMap<string | undefined, readonly number[]>;
 /** 線のラベルの、折り返した位置に改行を持つ文字と、中心の座標（px） */
 export type BlockLabelPlace = { text: string; x: number; y: number };
 
-/** ラベルが横の区間に収まる列の間を、全ての入れ子を開いた格子から決める。収まるラベルのみの格子の列の間は変えない */
-export const blockColumnGaps: (args: {
+/** ラベルが横の区間に収まる列の幅と列の間を、全ての入れ子を開いた格子から決める。収まるラベルのみの格子は変えない */
+export const blockColumnSizes: (args: {
   /** 開閉によらず、描く範囲の全ての格子 */
   grids: BlockGridShape[];
-  wires: BlockLabelWire[];
+  /** 描く範囲の線（折れる点は、ラベルのために広げる前の、全ての入れ子を開いた配置のもの） */
+  wires: BlockDrawnWire[];
   /** 広げる前の列の間（px） */
   gap: number;
   /** 入れ子のブロックの枠と、中の格子との左右それぞれの間（px） */
   framePad: number;
   /** 左右の余白を除いた 1 行の幅を測る関数 */
   measure: MeasureText;
-}) => BlockColumnGaps = () => {
-  throw new Error("未実装: blockColumnGaps");
+}) => BlockColumnSizes = () => {
+  throw new Error("未実装: blockColumnSizes");
 };
 
 /** 配置したブロックに合わせて線のラベルを折り返して配置し、行の間に収まらないラベルのために行の前に加える高さを求める */
 export const placeBlockLabels: (args: {
-  /** 描く線と、その折れる点（始点から順） */
-  wires: Array<BlockLabelWire & { points: Array<[number, number]> }>;
-  /** 描く格子の、列ごとの左右の端と、行ごとの上下の端（px） */
-  tracks: ReadonlyMap<
-    string | undefined,
-    {
-      columns: Array<{ start: number; end: number }>;
-      rows: Array<{ start: number; end: number }>;
-    }
-  >;
+  /** 描く線 */
+  wires: BlockDrawnWire[];
+  /** 描く格子のキーごとの、ブロックの場所と、列と行の端 */
+  grids: ReadonlyMap<string | undefined, BlockGridTracks>;
   /** ラベルを重ねない矩形（ブロック・入れ子の見出しと枠線・閉じた入れ子のボタン・パンくず） */
   avoid: Rect[];
   /** 左右の余白を除いた 1 行の幅を測る関数 */
@@ -93,7 +105,7 @@ export const placeBlockLabels: (args: {
 }) => {
   /** `wires` と同じ順のラベル（ラベルの無い線は `undefined`） */
   labels: Array<BlockLabelPlace | undefined>;
-  /** 全て 0 なら、`labels` はどの矩形・ラベル・線にも重ならない */
+  /** 全て 0 なら、`labels` のために加える高さは無い */
   rowGrowth: BlockRowGrowth;
 } = () => {
   throw new Error("未実装: placeBlockLabels");
