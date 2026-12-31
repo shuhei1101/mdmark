@@ -108,6 +108,7 @@ import {
   OTHER_LONG_ID,
   shortenLabels,
 } from "../../unit/helpers/map-long-labels.ts";
+import { MAP_OVERFLOW_LABELS } from "../../unit/helpers/map-overflow-labels.ts";
 import {
   ACYCLIC_MAPS,
   BUSY_ROUND_TRIPS_LIMIT,
@@ -25667,6 +25668,227 @@ test("test_normal_when_map_items_moved", async () => {
   await expectWireRoutedAround(points);
 });
 
+/** 直角に折れる線の図と、1 本にまとめた往復の線・ひし形のノードにつなぐ線を持つ図 */
+const MAP_REPEATED_MOVES = [
+  mapRange({
+    mermaid: `flowchart LR
+  a[A] -->|長いラベルを持つ線の説明| b[B]
+  a --> c[C]
+`,
+  }),
+  mapRange({
+    mermaid: `flowchart LR
+  a[受付] --> c[控え]
+  a -->|依頼| b{判定}
+  b -->|回答| a
+  b --> d[完了]
+`,
+  }),
+].join("\n");
+
+/** 線の区間を動かす向き（x は縦の区間を左右へ、y は横の区間を上下へ） */
+type MapWireAxis = "x" | "y";
+
+/** 線の区間のうち、指定した向きへ動かせるもの（長さ 0 の区間は除く） */
+const mapWireSegments = ({
+  figure,
+  id,
+  axis,
+}: {
+  figure: Element;
+  id: string;
+  axis: MapWireAxis;
+}): Array<{ at: number; from: number; to: number; length: number }> => {
+  const [along, across] = axis === "x" ? ([0, 1] as const) : ([1, 0] as const);
+  const points = mapWirePoints({ figure, id });
+  return points.slice(1).flatMap((...[end, index]) => {
+    const start = defined(points[index]);
+    const from = start[across];
+    const to = end[across];
+    return start[along] === end[along] && from !== to
+      ? [{ at: end[along], from, to, length: Math.abs(to - from) }]
+      : [];
+  });
+};
+
+/** 指定した向きへ動かせる区間のうち、最も長い区間の真ん中を押す。`move` は押した位置からの距離へポインターを動かし、`release` は最後に動かした位置で離す */
+const grabWire = ({
+  figure,
+  id,
+  axis,
+}: {
+  figure: Element;
+  id: string;
+  axis: MapWireAxis;
+}): {
+  /** 押した区間の位置（図の本体の座標） */
+  at: number;
+  move: (distance: number) => void;
+  release: () => void;
+} => {
+  const [segment] = mapWireSegments({ figure, id, axis }).sort(
+    (...[a, b]) => b.length - a.length,
+  );
+  const { at, from, to } = defined(segment);
+  const stage = find({
+    type: HTMLElement,
+    el: figure,
+    selector: ".mdmark-diagram-stage",
+  }).getBoundingClientRect();
+  const scale = mapScale(figure);
+  const across = (from + to) / 2;
+  const start = {
+    x: stage.left + (axis === "x" ? at : across) * scale,
+    y: stage.top + (axis === "x" ? across : at) * scale,
+  };
+  let moved = 0;
+  const eventOf = (type: string): PointerEvent =>
+    new PointerEvent(type, {
+      bubbles: true,
+      pointerId: 1,
+      button: 0,
+      clientX: start.x + (axis === "x" ? moved : 0),
+      clientY: start.y + (axis === "y" ? moved : 0),
+    });
+  find({
+    type: SVGGElement,
+    el: figure,
+    selector: `.map-wire-hit[data-wire="${id}"]`,
+  }).dispatchEvent(eventOf("pointerdown"));
+  return {
+    at,
+    move: (distance) => {
+      moved = distance;
+      window.dispatchEvent(eventOf("pointermove"));
+    },
+    release: () => {
+      window.dispatchEvent(eventOf("pointerup"));
+    },
+  };
+};
+
+/** 図の全ての線のパス */
+const mapWirePaths = (figure: Element): Array<string | null> =>
+  [...figure.querySelectorAll("path.mdmark-diagram-wire[data-wire]")].map(
+    (wire) => wire.getAttribute("d"),
+  );
+
+// map の線の区間を続けて動かす（正常系）
+test("test_normal_when_map_wire_moved_repeatedly", async () => {
+  // 準備
+  const { el, figures } = await mountMap({ markdown: MAP_REPEATED_MOVES });
+  await vi.waitFor(() => {
+    expect(figures()).toHaveLength(2);
+  });
+  const figureAt = (index: number) => itemAt({ items: figures(), index });
+  const positions = (target: {
+    index: number;
+    id: string;
+    axis: MapWireAxis;
+  }): number[] =>
+    mapWireSegments({ ...target, figure: figureAt(target.index) }).map(
+      ({ at }) => at,
+    );
+  /** 区間を押し、`distances` の順にポインターを動かして離す。離した位置に区間があり、線の端がノードの輪郭にあることを確かめ、区間の位置を返却する */
+  const drag = ({
+    distances,
+    ...target
+  }: {
+    index: number;
+    id: string;
+    axis: MapWireAxis;
+    distances: number[];
+  }): number => {
+    const { at, move, release } = grabWire({
+      ...target,
+      figure: figureAt(target.index),
+    });
+    for (const distance of distances) move(distance);
+    release();
+    const expected = at + defined(distances.at(-1));
+    expect(
+      positions(target).some((position) => Math.abs(position - expected) < 0.5),
+      `${target.id} の ${target.axis} を ${distances.join("・")} 動かした後`,
+    ).toBe(true);
+    expectEndsOnOutline(figureAt(target.index));
+    return expected;
+  };
+  const vertical = { index: 0, id: "a->b", axis: "x" } as const;
+  const horizontal = { index: 0, id: "a->b", axis: "y" } as const;
+  const [start] = positions(vertical);
+  // 実行・検証: 同じ区間を右へ 5px ずつ 2 回動かす
+  const first = drag({ ...vertical, distances: [5] });
+  const second = drag({ ...vertical, distances: [5] });
+  expect(second - first).toBeCloseTo(5);
+  expect(second - defined(start)).toBeCloseTo(10);
+  // 実行・検証: 1 回のドラッグの間に何度も動かす
+  const repeated = drag({ ...vertical, distances: [3, 9, -4, -6] });
+  expect(repeated - second).toBeCloseTo(-6);
+  // 実行・検証: 逆向き、続けて別の区間を動かすと、先に動かした区間も残る
+  const back = drag({ ...vertical, distances: [-8] });
+  expect(back - repeated).toBeCloseTo(-8);
+  const side = drag({ ...horizontal, distances: [7] });
+  expect(positions(vertical)).toEqual([back]);
+  // 実行・検証: Alt + 矢印キーは 1 回につき 8px 動かす
+  for (const [key, expected] of [
+    ["ArrowRight", back + 8],
+    ["ArrowLeft", back],
+    ["ArrowLeft", back - 8],
+  ] as const) {
+    find({
+      type: SVGGElement,
+      el: figureAt(0),
+      selector: '.map-wire-hit[data-wire="a->b"]',
+    }).dispatchEvent(
+      new KeyboardEvent("keydown", { key, altKey: true, bubbles: true }),
+    );
+    expect(positions(vertical)).toEqual([expected]);
+    expect(positions(horizontal)).toContain(side);
+    expectEndsOnOutline(figureAt(0));
+  }
+  // 実行・検証: ノードの右の外へ動かして回り込んだ線を、続けて動かす
+  const around = { index: 0, id: "a->c", axis: "x" } as const;
+  const target = mapStageRect({ figure: figureAt(0), id: "c" });
+  const [from] = positions(around);
+  const outside = drag({
+    ...around,
+    distances: [target.x + target.w + 40 - defined(from)],
+  });
+  expect(outside).toBeGreaterThan(target.x + target.w);
+  drag({ ...around, distances: [-10] });
+  // 実行・検証: ノードの幅の中へ動かし、上下の辺につなぎ替わった線を、続けて動かす
+  const inside = drag({ ...around, distances: [-100] });
+  expect(inside).toBeGreaterThan(target.x);
+  expect(inside).toBeLessThan(target.x + target.w);
+  drag({ ...around, distances: [-10] });
+  // 実行・検証: 1 本にまとめた往復の線は、続けて動かしても 1 本のまま
+  const roundTrips = () =>
+    [
+      ...figureAt(1).querySelectorAll<SVGPathElement>(
+        "path.mdmark-diagram-wire[data-wire]",
+      ),
+    ].filter((wire) => ["a->b", "b->a"].includes(wire.dataset["wire"] ?? ""));
+  expect(roundTrips()).toHaveLength(1);
+  for (const distance of [6, 6, -4]) {
+    drag({ index: 1, id: "a->b", axis: "x", distances: [distance] });
+    expect(roundTrips()).toHaveLength(1);
+  }
+  // 実行・検証: ひし形のノードに入る線と、ひし形のノードから出る線を、続けて動かす
+  for (const id of ["a->b", "b->d"]) {
+    drag({ index: 1, id, axis: "y", distances: [9] });
+    drag({ index: 1, id, axis: "y", distances: [9] });
+  }
+  drag({ index: 1, id: "b->d", axis: "x", distances: [-6] });
+  drag({ index: 1, id: "b->d", axis: "x", distances: [-6] });
+  // 実行・検証: もう一度 mount しても、動かした後と同じ経路で描く
+  const kept = figures().map(mapWirePaths);
+  await remountMap({ el, markdown: MAP_REPEATED_MOVES });
+  await vi.waitFor(() => {
+    expect(figures()).toHaveLength(2);
+  });
+  expect(figures().map(mapWirePaths)).toEqual(kept);
+});
+
 // map の線の長い文字とデータの印（正常系）
 test("test_normal_when_map_wire_label_and_packets", async () => {
   // 準備: 設定の map.packets を指定せずに描く
@@ -34289,6 +34511,315 @@ test("test_normal_when_map_exported", async () => {
   // 検証: 倍率・位置・選択が変わらず、ページの外へ要求しない
   expect(mapViewState(figure())).toBe(before);
   expect(performance.getEntriesByType("resource").length).toBe(requests);
+});
+
+/** 図の端より外へはみ出す側 */
+type MapSideName = "left" | "right" | "top" | "bottom";
+
+/** はみ出すラベルを持つ図と、ラベルがはみ出す側 */
+const MAP_OVERFLOWS: Array<{
+  name: keyof typeof MAP_OVERFLOW_LABELS;
+  sides: MapSideName[];
+}> = [
+  { name: "wire", sides: ["right"] },
+  { name: "branch", sides: ["left", "right"] },
+  { name: "roundTrip", sides: ["right"] },
+  { name: "state", sides: ["right"] },
+  { name: "c4", sides: ["right"] },
+  { name: "sequence", sides: ["left"] },
+  { name: "block", sides: ["left"] },
+  { name: "manyBranches", sides: ["left", "right", "top"] },
+];
+
+/** 図の中のスクロールの範囲（はみ出すラベルを含む図の大きさの箱） */
+const mapSizer = (figure: Element): HTMLElement =>
+  find({ type: HTMLElement, el: figure, selector: ".mdmark-diagram-sizer" });
+
+/** 図の表示する枠 */
+const mapViewport = (figure: Element): HTMLElement =>
+  find({ type: HTMLElement, el: figure, selector: ".mdmark-diagram-viewport" });
+
+/** 図に描いた線とメッセージのラベル（配置の軸の線のラベルを含む） */
+const mapDrawnLabels = (figure: Element): Element[] => {
+  const labels = [
+    ...figure.querySelectorAll(".mdmark-diagram-label, .map-axis-wire-label"),
+  ];
+  expect(labels.length).toBeGreaterThan(0);
+  return labels;
+};
+
+/** 矩形の辺から、中の要素を全て囲む矩形の辺までの距離（はみ出す側は負の値） */
+const mapGapsWithin = ({
+  outer,
+  items,
+}: {
+  outer: Element;
+  items: Element[];
+}): Record<MapSideName, number> => {
+  const frame = outer.getBoundingClientRect();
+  const box = unionBox(items.map((item) => item.getBoundingClientRect()));
+  return {
+    left: box.left - frame.left,
+    right: frame.right - box.right,
+    top: box.top - frame.top,
+    bottom: frame.bottom - box.bottom,
+  };
+};
+
+/** はみ出すラベルの全体がスクロールの範囲に入り、はみ出す側の端から 24px 内側にあることを確かめる */
+const expectOverflowIncluded = ({
+  figure,
+  sides,
+}: {
+  figure: Element;
+  sides: MapSideName[];
+}): void => {
+  const items = mapDrawnLabels(figure);
+  const outside = mapGapsWithin({ outer: mapStage(figure), items });
+  const within = mapGapsWithin({ outer: mapSizer(figure), items });
+  for (const side of ["left", "right", "top", "bottom"] as const) {
+    if (sides.includes(side)) {
+      expect(outside[side], side).toBeLessThan(0);
+      expect(Math.abs(within[side] - 24), side).toBeLessThanOrEqual(1);
+    } else {
+      expect(outside[side], side).toBeGreaterThanOrEqual(-0.5);
+      expect(within[side], side).toBeGreaterThanOrEqual(-0.5);
+    }
+  }
+};
+
+/** 開いた時点で、表示する枠が左端にあり、最も左のラベルの先頭が枠の中にあることを確かめる */
+const expectLabelStartShown = (figure: Element): void => {
+  const viewport = mapViewport(figure);
+  expect(viewport.scrollLeft).toBe(0);
+  const { left } = mapGapsWithin({
+    outer: viewport,
+    items: mapDrawnLabels(figure),
+  });
+  expect(left).toBeGreaterThanOrEqual(0);
+  expect(left).toBeLessThan(viewport.clientWidth);
+};
+
+/** 図の書き出すボタンから保存した Blob */
+const exportMap = async ({
+  figure,
+  kind,
+  saved,
+}: {
+  figure: HTMLElement;
+  kind: "svg" | "png";
+  saved: ReturnType<typeof captureMapDownloads>;
+}): Promise<Blob> => {
+  const count = saved.length;
+  find({
+    type: HTMLButtonElement,
+    el: figure,
+    selector: `[data-export="${kind}"]`,
+  }).click();
+  await vi.waitFor(() => {
+    expect(saved).toHaveLength(count + 1);
+  });
+  return defined(saved.at(-1)).blob;
+};
+
+/** 書き出した SVG をページに描き、大きさと、文字を持つ要素の全体が描画の範囲に入ることを確かめる */
+const expectExportedWhole = ({
+  svg,
+  figure,
+  size,
+}: {
+  svg: string;
+  figure: Element;
+  size: { width: number; height: number };
+}): void => {
+  const holder = createElement();
+  holder.innerHTML = svg;
+  const drawn = find({ type: SVGSVGElement, el: holder, selector: "svg" });
+  expect({
+    width: Number(drawn.getAttribute("width")),
+    height: Number(drawn.getAttribute("height")),
+  }).toEqual(size);
+  const texts = mapDrawnLabels(figure).map(({ textContent }) => textContent);
+  for (const text of texts) expect(drawn.textContent).toContain(text);
+  const items = [...drawn.querySelectorAll("*")].filter(
+    (item) => item.children.length === 0 && item.textContent.trim() !== "",
+  );
+  for (const gap of Object.values(mapGapsWithin({ outer: drawn, items })))
+    expect(gap).toBeGreaterThanOrEqual(-0.5);
+  holder.remove();
+};
+
+/** 左右へはみ出すラベルを持つ線の区間を左へ動かし、動かしている間と離した後の区間の位置を確かめる */
+const expectOverflowingWireMoved = async (figure: HTMLElement) => {
+  const viewport = mapViewport(figure);
+  const target = { figure, id: "a1->a2", axis: "x" } as const;
+  const longest = () =>
+    defined(mapWireSegments(target).sort((...[a, b]) => b.length - a.length)[0])
+      .at;
+  /** 区間の画面上の位置 */
+  const onScreen = () =>
+    mapStage(figure).getBoundingClientRect().left + longest();
+  const apart = () => mapStageRect({ figure, id: "a3" }).x - longest();
+  const inset = () =>
+    mapStage(figure).getBoundingClientRect().left -
+    mapSizer(figure).getBoundingClientRect().left;
+  const before = {
+    screen: onScreen(),
+    apart: apart(),
+    inset: inset(),
+    scroll: viewport.scrollLeft,
+  };
+  expect(viewport.scrollWidth).toBeGreaterThan(viewport.clientWidth);
+  const { move, release } = grabWire(target);
+  for (const distance of [-5, -10]) {
+    move(distance);
+    expect(Math.abs(onScreen() - before.screen - distance)).toBeLessThanOrEqual(
+      1,
+    );
+  }
+  release();
+  await vi.waitFor(() => {
+    expect(inset()).toBeGreaterThan(before.inset);
+  });
+  // 検証: ほかのノードとの距離と、画面上の位置が、ポインターを動かした長さの分だけ変わる
+  expect(apart() - before.apart).toBeCloseTo(10);
+  expect(Math.abs(onScreen() - before.screen + 10)).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(viewport.scrollLeft - before.scroll - (inset() - before.inset)),
+  ).toBeLessThanOrEqual(1);
+  expectOverflowIncluded({ figure, sides: ["left", "right"] });
+};
+
+/** シーケンス図の表示する枠の中を縦に動かし、留まった参加者の行の背景が、はみ出すラベルの左右の端より外まで広がることを確かめる */
+const expectHeadsCoverLabels = async (figure: HTMLElement) => {
+  const viewport = mapViewport(figure);
+  viewport.style.height = "120px";
+  viewport.scrollTop = 60;
+  const heads = find({
+    type: HTMLElement,
+    el: figure,
+    selector: ".mdmark-diagram-seq-heads",
+  });
+  await vi.waitFor(() => {
+    expect(heads.classList.contains("is-stuck")).toBe(true);
+  });
+  const row = heads.getBoundingClientRect();
+  const background = getComputedStyle(heads, "::before");
+  const scale = mapScale(figure);
+  const left = row.left + Number.parseFloat(background.left) * scale;
+  const right = row.right - Number.parseFloat(background.right) * scale;
+  const labels = unionBox(
+    mapDrawnLabels(figure).map((label) => label.getBoundingClientRect()),
+  );
+  expect(left).toBeLessThan(labels.left);
+  expect(right).toBeGreaterThan(labels.right);
+  expect(colorChannels(background.backgroundColor)[3]).toBe(1);
+};
+
+// map の図の外へはみ出すラベルを含めて描く（正常系）
+test("test_normal_when_map_overflowing_labels_included", async () => {
+  await withWidePage(async () => {
+    // 準備
+    const saved = captureMapDownloads();
+    const plain = ["LR", "TB"].map((direction) =>
+      crossingFlow({ direction, label: "|検査の結果|" }),
+    );
+    // 実行
+    const { el, figures } = await mountMap({
+      markdown: [
+        ...MAP_OVERFLOWS.map(({ name }) => MAP_OVERFLOW_LABELS[name]),
+        ...plain,
+      ]
+        .map((mermaid) => mapRange({ mermaid }))
+        .join("\n"),
+    });
+    await vi.waitFor(() => {
+      expect(figures()).toHaveLength(MAP_OVERFLOWS.length + plain.length);
+    });
+    const overflowing = MAP_OVERFLOWS.map((...[{ sides }, index]) => ({
+      sides,
+      figure: itemAt({ items: figures(), index }),
+    }));
+    for (const { figure, sides } of overflowing) {
+      // 検証: ラベルの全体がスクロールの範囲に入り、先頭から表示する
+      await vi.waitFor(() => {
+        expectOverflowIncluded({ figure, sides });
+      });
+      expectLabelStartShown(figure);
+      // 実行・検証: 100% と、拡大のボタンを 2 回押した倍率の SVG が同じ大きさで、ラベルの全体が入る
+      expect(zoomButton(figure).textContent).toBe("100%");
+      const size = {
+        width: mapSizer(figure).offsetWidth,
+        height: mapSizer(figure).offsetHeight,
+      };
+      const natural = await exportMap({ figure, kind: "svg", saved });
+      expectExportedWhole({ svg: await natural.text(), figure, size });
+      const zoomIn = find({
+        type: HTMLButtonElement,
+        el: figure,
+        selector: '[data-tool="in"]',
+      });
+      zoomIn.click();
+      zoomIn.click();
+      expect(zoomButton(figure).textContent).toBe("156%");
+      const zoomed = await exportMap({ figure, kind: "svg", saved });
+      expectExportedWhole({ svg: await zoomed.text(), figure, size });
+      // 実行・検証: PNG は 2 倍の大きさ
+      const png = await createImageBitmap(
+        await exportMap({ figure, kind: "png", saved }),
+      );
+      expect([png.width, png.height]).toEqual([
+        size.width * 2,
+        size.height * 2,
+      ]);
+    }
+    // 検証: はみ出すラベルが無い図は、端の余白が変わらない
+    for (const figure of figures().slice(MAP_OVERFLOWS.length)) {
+      const gaps = mapGapsWithin({
+        outer: mapSizer(figure),
+        items: [
+          ...figure.querySelectorAll(
+            ".mdmark-diagram-stage :is([data-node], .map-group)",
+          ),
+        ],
+      });
+      for (const gap of Object.values(gaps))
+        expect(Math.abs(gap - 24)).toBeLessThanOrEqual(0.5);
+    }
+    // 実行・検証: 留まった参加者の行
+    await expectHeadsCoverLabels(
+      itemAt({
+        items: figures(),
+        index: MAP_OVERFLOWS.findIndex(({ name }) => name === "sequence"),
+      }),
+    );
+    el.remove();
+    // 実行・検証: スクロールの範囲が足りる幅の図の枠で、左へはみ出すラベルを持つ線を動かす
+    const branch = mapRange({ mermaid: MAP_OVERFLOW_LABELS.branch });
+    const narrow = await mountMap({ markdown: branch });
+    narrow.el.style.width = "500px";
+    await nextFrames();
+    await expectOverflowingWireMoved(
+      itemAt({ items: narrow.figures(), index: 0 }),
+    );
+    narrow.el.remove();
+    // 実行・検証: 閉じた折りたたみを開く
+    const folded = await mountMap({
+      markdown: `<!-- details: {"title": "詳細"} -->\n\n${branch}\n<!-- /details -->`,
+    });
+    const figure = itemAt({ items: folded.figures(), index: 0 });
+    const details = find({
+      type: HTMLDetailsElement,
+      el: folded.el,
+      selector: "details",
+    });
+    expect(details.open).toBe(false);
+    details.open = true;
+    await vi.waitFor(() => {
+      expectOverflowIncluded({ figure, sides: ["left", "right"] });
+    });
+    expectLabelStartShown(figure);
+  });
 });
 
 // map の一覧の表示に切り替える（正常系）

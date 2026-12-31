@@ -727,3 +727,53 @@ test("test_long_participants", async () => {
     Math.min(...labels.map((label) => label.top)),
   );
 });
+
+// 図の左へはみ出すラベルの全体を図の中に入れ、縦に動かすと、留まる参加者の行の背景がラベルの左右の端まで覆う（LabelOverflow）
+test("test_label_overflow", async () => {
+  // 準備・実行
+  const page = await openSequence("label-overflow");
+  const read = () =>
+    page.locator(".mdmark-diagram-viewport").evaluate((viewport) => {
+      const sizer = viewport.querySelector(".mdmark-diagram-sizer");
+      const stage = viewport.querySelector(".mdmark-diagram-stage");
+      const heads = viewport.querySelector(".mdmark-diagram-seq-heads");
+      const label = viewport.querySelector(".mdmark-diagram-label");
+      if (!sizer || !stage || !heads || !label)
+        throw new Error("図の要素が無い");
+      const edgesOf = (element: Element) => {
+        const { left, right } = element.getBoundingClientRect();
+        return { left, right };
+      };
+      const row = edgesOf(heads);
+      const background = getComputedStyle(heads, "::before");
+      return {
+        sizer: edgesOf(sizer),
+        stage: edgesOf(stage),
+        label: edgesOf(label),
+        background: {
+          left: row.left + Number.parseFloat(background.left),
+          right: row.right - Number.parseFloat(background.right),
+        },
+      };
+    });
+  // 検証
+  await expect(page.locator(".mdmark-diagram-label").count()).resolves.toBe(1);
+  const opened = await read();
+  expect(opened.label.left).toBeLessThan(opened.stage.left);
+  expect(opened.label.left).toBeGreaterThan(opened.sizer.left);
+  expect(opened.label.right).toBeLessThan(opened.sizer.right);
+  // 実行: 表示する枠の中を縦に動かす
+  await page.locator(".mdmark-diagram-viewport").evaluate((viewport) => {
+    (viewport as HTMLElement).style.height = "120px";
+    viewport.scrollTop = 60;
+  });
+  await page.waitForFunction(() =>
+    document
+      .querySelector(".mdmark-diagram-seq-heads")
+      ?.classList.contains("is-stuck"),
+  );
+  // 検証
+  const { background, label } = await read();
+  expect(background.left).toBeLessThan(label.left);
+  expect(background.right).toBeGreaterThan(label.right);
+});
