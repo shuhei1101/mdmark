@@ -324,6 +324,20 @@ const mergeStraight = (
     return inX * outY !== inY * outX || inX * outX + inY * outY <= 0;
   });
 
+/** 値が範囲の外にあるとき、越えた側の端（範囲の中なら `undefined`） */
+const crossedEdge = ({
+  value,
+  start,
+  length,
+}: {
+  value: number;
+  start: number;
+  length: number;
+}): number | undefined => {
+  if (value < start) return start;
+  return value > start + length ? start + length : undefined;
+};
+
 /** 端のノードの上下（左右）の端より外へ動かしたまっすぐな線の端に、越えた側の辺の中央へ直角に曲げて入れる点を加える */
 const bendStraightEnd = ({
   points,
@@ -332,19 +346,18 @@ const bendStraightEnd = ({
   points: Array<[number, number]>;
   rect: Rect | undefined;
 }): Array<[number, number]> => {
-  const [before, last] = points.slice(-2);
-  if (!rect || !before || !last) return points;
+  const last = points.at(-1);
+  if (!rect || !last) return points;
   const [x, y] = last;
-  if (before[1] === y) {
-    if (y >= rect.y && y <= rect.y + rect.h) return points;
+  const rest = points.slice(0, -1);
+  if (points.at(-2)?.[1] === y) {
+    const edge = crossedEdge({ value: y, start: rect.y, length: rect.h });
     const cx = rect.x + rect.w / 2;
-    const edge = y < rect.y ? rect.y : rect.y + rect.h;
-    return [...points.slice(0, -1), [cx, y], [cx, edge]];
+    return edge === undefined ? points : [...rest, [cx, y], [cx, edge]];
   }
-  if (x >= rect.x && x <= rect.x + rect.w) return points;
+  const edge = crossedEdge({ value: x, start: rect.x, length: rect.w });
   const cy = rect.y + rect.h / 2;
-  const edge = x < rect.x ? rect.x : rect.x + rect.w;
-  return [...points.slice(0, -1), [x, cy], [edge, cy]];
+  return edge === undefined ? points : [...rest, [x, cy], [edge, cy]];
 };
 
 /** 区間を動かした線の両端の、つなぐ辺を決め直す */
