@@ -377,6 +377,8 @@ type TextFit = {
   itemLines: Record<string, number>;
   /** 省略した文字 */
   truncated: AxisGridText[];
+  /** 中へ入ったブロック図の、上端のパンくずの右端と下端（px） */
+  trail?: { right: number; bottom: number } | undefined;
 };
 
 /** 全ての文字が収まるときの収め方 */

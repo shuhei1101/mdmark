@@ -76,7 +76,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-31T06:43:52.421929+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-31T06:52:13.798507+00:00'
   - process: ドキュメント修正
     status: todo
     note: ガイド『Mermaidと補足で図を描く』『印刷する』

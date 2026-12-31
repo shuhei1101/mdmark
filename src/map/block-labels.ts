@@ -1,0 +1,85 @@
+import { MAP_LAYOUT, type MeasureText, type Rect } from "./layout.ts";
+
+/** ブロック図の線のラベルの寸法（px） */
+export const BLOCK_LABEL = {
+  /** 折り返す幅の上限（左右の余白を含む） */
+  maxWidth: MAP_LAYOUT.wireLabelMax,
+  /** 線との間 */
+  beside: 6,
+  /** ほかの要素との間 */
+  clear: 8,
+  /** 矢じりを隠さないために、横の区間の左右に空ける長さ */
+  head: 16,
+} as const;
+
+/** 格子の中のブロック 1 つの場所（行と列は 0 から数え、`span` は占める列の数） */
+export type BlockCell = { row: number; column: number; span: number };
+
+/** ブロックを並べる格子 1 つ（最上位か、入れ子のブロック） */
+export type BlockGridShape = {
+  /** 入れ子のブロックの `stateKey`（最上位は `undefined`） */
+  key: string | undefined;
+  /** 入れ子のブロックが入る格子のキーと、その中の場所（描く範囲の最上位は `undefined`） */
+  parent: { key: string | undefined; cell: BlockCell } | undefined;
+  columns: number;
+  /** 広げる前の 1 列の幅（px） */
+  columnWidth: number;
+  /** 直下のブロックの場所（`space` は含まない） */
+  cells: BlockCell[];
+};
+
+/** ブロック図の線 1 本。両端は、両方のブロックを含む最も内側の格子の、直下のブロックの場所で表す */
+export type BlockLabelWire = {
+  /** 両端を含む最も内側の格子のキー */
+  grid: string | undefined;
+  from: BlockCell;
+  to: BlockCell;
+  /** Mermaid に記載したラベル（`<br>` は改行。無い線は `undefined`） */
+  label: string | undefined;
+};
+
+/** 格子のキーごとの、列の間（px。左から順） */
+export type BlockColumnGaps = ReadonlyMap<
+  string | undefined,
+  readonly number[]
+>;
+
+/** 格子のキーごとの、行の前に加える高さ（px。上から順） */
+export type BlockRowGrowth = ReadonlyMap<string | undefined, readonly number[]>;
+
+/** 線のラベルの、折り返した位置に改行を持つ文字と、中心の座標（px） */
+export type BlockLabelPlace = { text: string; x: number; y: number };
+
+/** ラベルが横の区間に収まる列の間を、全ての入れ子を開いた格子から決める。収まるラベルのみの格子の列の間は変えない */
+export const blockColumnGaps: (args: {
+  /** 開閉によらず、描く範囲の全ての格子 */
+  grids: BlockGridShape[];
+  wires: BlockLabelWire[];
+  measure: MeasureText;
+}) => BlockColumnGaps = () => {
+  throw new Error("未実装: blockColumnGaps");
+};
+
+/** 配置したブロックに合わせて線のラベルを折り返して配置し、行の間に収まらないラベルのために行の前に加える高さを求める */
+export const placeBlockLabels: (args: {
+  /** 描く線と、その折れる点（始点から順） */
+  wires: Array<BlockLabelWire & { points: Array<[number, number]> }>;
+  /** 描く格子の、列ごとの左右の端と、行ごとの上下の端（px） */
+  tracks: ReadonlyMap<
+    string | undefined,
+    {
+      columns: Array<{ start: number; end: number }>;
+      rows: Array<{ start: number; end: number }>;
+    }
+  >;
+  /** ラベルを重ねない矩形（ブロック・入れ子の見出しと枠線・閉じた入れ子のボタン・パンくず） */
+  avoid: Rect[];
+  measure: MeasureText;
+}) => {
+  /** `wires` と同じ順のラベル（ラベルの無い線は `undefined`） */
+  labels: Array<BlockLabelPlace | undefined>;
+  /** 全て 0 なら、`labels` はどの矩形・ラベル・線にも重ならない */
+  rowGrowth: BlockRowGrowth;
+} = () => {
+  throw new Error("未実装: placeBlockLabels");
+};

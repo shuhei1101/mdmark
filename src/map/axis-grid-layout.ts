@@ -14,6 +14,7 @@ import {
 import {
   estimateTextWidth,
   LABEL_METRICS,
+  type MeasureText,
   wrappedLineCount,
 } from "./layout.ts";
 import { MINDMAP_BRANCH_COLORS } from "./mindmap-layout.ts";
@@ -96,7 +97,7 @@ export type AxisGridWire = {
   kind: AxisGridLink["kind"] | "stem" | "step";
   d: string;
   color: string | undefined;
-  /** ブロック図の線のラベル */
+  /** ブロック図の線のラベル。文字は `<br>` と折り返した位置に改行を持ち、座標は描く位置の中心 */
   label: { text: string; x: number; y: number } | undefined;
   /** 終点に矢じりを描くか */
   head: boolean;
@@ -128,6 +129,10 @@ type LayoutOptions = {
   titleLines?: Readonly<Record<string, 1 | 2>> | undefined;
   /** 描いて測った、項目の `stateKey` ごとの文字の行の数（無い項目は見積もる） */
   itemLines?: Readonly<Record<string, number>> | undefined;
+  /** ブロック図の線のラベルの、左右の余白を除いた 1 行の幅を測る関数（省くと、文字の幅の見積もりで決める） */
+  measureLabel?: MeasureText | undefined;
+  /** 描いて測った、中へ入った図の上端のパンくずの右端と下端（px。パンくずが無い図は `undefined`） */
+  trail?: { right: number; bottom: number } | undefined;
   /** Git グラフのブランチ名ごとの、補足の `layout` の `color` の色の名前（無いブランチは順で割り当てる） */
   branchColors?: Readonly<Record<string, string>> | undefined;
 };
