@@ -952,3 +952,88 @@ test("test_apply_wire_shifts_when_unknown_segment", async () => {
   expect(wires[0]?.points).toEqual(layout.wires[0]?.points);
   expect(wireShifts["A->C"]).toBeUndefined();
 });
+
+/** 左の A の右の辺から、右の C の左の辺へまっすぐつなぐ線の配置 */
+const straightLayout = (): ReturnType<typeof lLayout> => {
+  const layout = lLayout();
+  const [a, c] = [defined(layout.nodes[0]), defined(layout.nodes[1])];
+  const wire = defined(layout.wires[0]);
+  return {
+    ...layout,
+    nodes: [a, { ...c, y: a.y, h: a.h }],
+    wires: [
+      {
+        ...wire,
+        points: [
+          [a.x + a.w, a.y + 20],
+          [c.x, a.y + 20],
+        ],
+      },
+    ],
+  };
+};
+
+// まっすぐな線をノードの端の内側で動かす（正常系）
+test("test_start_drag_when_straight_wire_inside", async () => {
+  // 準備
+  const layout = straightLayout();
+  const [a, c] = [defined(layout.nodes[0]), defined(layout.nodes[1])];
+  // 実行
+  const { points } = await dragWires({
+    layout,
+    moves: [{ segment: 0, path: [[0, 10]] }],
+  });
+  // 検証
+  expect(points).toEqual([
+    [a.x + a.w, a.y + 30],
+    [c.x, a.y + 30],
+  ]);
+});
+
+// まっすぐな線をノードの端の外へ動かすと、両端を上下の辺につなぐ（正常系）
+test("test_start_drag_when_straight_wire_beyond_edge", async () => {
+  // 準備
+  const layout = straightLayout();
+  const [a, c] = [defined(layout.nodes[0]), defined(layout.nodes[1])];
+  const bottom = a.y + a.h;
+  // 実行: 下の端より 30px 下へ動かし、続けて 10px 下へ動かす
+  const beyond = bottom + 30 - (a.y + 20);
+  const first = await dragWires({
+    layout,
+    moves: [{ segment: 0, path: [[0, beyond]] }],
+  });
+  const second = await dragWires({
+    layout,
+    state: first.state,
+    moves: [{ segment: 1, path: [[0, 10]] }],
+  });
+  // 検証: 動かした区間は離した位置に残る
+  const pathAt = (y: number): Array<[number, number]> => [
+    [a.x + a.w / 2, bottom],
+    [a.x + a.w / 2, y],
+    [c.x + c.w / 2, y],
+    [c.x + c.w / 2, bottom],
+  ];
+  expect(first.points).toEqual(pathAt(bottom + 30));
+  expect(second.points).toEqual(pathAt(bottom + 40));
+});
+
+// 端の外へ動かしたまっすぐな線を、端の内側へ戻す（正常系）
+test("test_start_drag_when_straight_wire_returned_inside", async () => {
+  // 準備
+  const layout = straightLayout();
+  const [a, c] = [defined(layout.nodes[0]), defined(layout.nodes[1])];
+  // 実行: 上の端より 20px 上へ動かし、始めの位置より 5px 下へ戻す
+  const { points } = await dragWires({
+    layout,
+    moves: [
+      { segment: 0, path: [[0, -40]] },
+      { segment: 1, path: [[0, 45]] },
+    ],
+  });
+  // 検証
+  expect(points).toEqual([
+    [a.x + a.w, a.y + 25],
+    [c.x, a.y + 25],
+  ]);
+});
