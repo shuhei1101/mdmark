@@ -81,7 +81,7 @@ docs:
     status: todo
   - page: docs/guide/API.mark.md
     new: false
-    change: map の線の区間を動かした後の経路・図の書き出し・線のラベルの置き場所の制約を、設計書から再度生成する
+    change: map の線の区間を動かした後の経路・要素のドラッグとスクロール・図の書き出し・線のラベルの置き場所・往復する線・シーケンス図の参加者の行・図の外へはみ出すラベルの制約を、設計書から再度生成する
     status: todo
   - page: docs/mock/components/index.md
     new: false
