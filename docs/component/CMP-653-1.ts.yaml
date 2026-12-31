@@ -388,6 +388,7 @@ tags:
   - name: topic:文字
   - name: topic:折り返し
   - name: topic:線
+  - name: topic:ブロック図
 notes:
   引数の詳細: |-
     - `grid`: 項目ごとの位置と大きさ・キー（補足の `notes` と同じ）・名前・section のキー・色の名前と、軸の目盛り（ガントチャートの日付・ジャーニーの点数）・ブランチの線・つながりの線の始点と終点
