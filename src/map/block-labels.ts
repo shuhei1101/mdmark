@@ -485,7 +485,7 @@ const inflate = ({
   h: rect.h + y * 2,
 });
 
-/** 重ねない矩形。`soft` は、上へずらして避けられるラベル */
+/** ラベルを重ねない矩形（`soft` は、配置済みのほかのラベル） */
 type Obstacle = Rect & { soft: boolean };
 
 /** 線の両端を含む格子 */
@@ -518,7 +518,7 @@ type Placing = {
 /** ラベルの置き場所と、その行の前に加える高さ */
 type Placement = { label: SizedLabel; x: number; y: number; growth: number };
 
-/** 横の線のラベルが避ける矩形（自分の線の横の区間には、下端を離して重ねない） */
+/** 線のラベルを重ねない矩形（自分の線は含まない） */
 const obstaclesOf = ({
   placing,
   wire,
@@ -654,9 +654,6 @@ const placeAcross = ({
   return { label, x, y: bottom - label.h / 2, growth };
 };
 
-/** 縦の線が行の間を通る帯と、その下の行 */
-type Band = Span & { row: number };
-
 /** 帯の中の、左端が決まったラベルの置き場所と、不足する高さ（高さを加えても避けられない場合は無限大） */
 const placeInBand = ({
   band,
@@ -664,7 +661,8 @@ const placeInBand = ({
   label,
   obstacles,
 }: {
-  band: Band;
+  /** 縦の線が通る、行の間の上下の端 */
+  band: Span;
   left: number;
   label: SizedLabel;
   obstacles: Obstacle[];
@@ -692,13 +690,14 @@ const placeInBand = ({
   };
 };
 
-/** 縦の線のラベルの、右にある線・ボタン・枠線に届かない幅の上限（狭い順。1 文字も収まらない幅は除く） */
+/** 縦の線のラベルの、右にある線・ボタン・枠線に届かない幅の上限（狭い順。`MIN_WIDTH` に届かない幅は除く） */
 const limitsBeside = ({
   band,
   left,
   obstacles,
 }: {
-  band: Band;
+  /** 縦の線が通る、行の間の上下の端 */
+  band: Span;
   left: number;
   obstacles: Obstacle[];
 }): number[] =>
@@ -729,7 +728,6 @@ const placeBeside = ({
   const band = {
     from: itemAt({ items: rows, index: row - 1 }).end,
     to: itemAt({ items: rows, index: row }).start,
-    row,
   };
   const left =
     Math.max(
@@ -751,7 +749,7 @@ const placeBeside = ({
       x: from + label.w / 2,
       ...placeInBand({ band, left: from, label, obstacles }),
     }));
-  // 隣の縦の線との間に 1 文字も入らない場合は、その線の右に配置する
+  // 隣の縦の線との間が `MIN_WIDTH` に届かない場合は、その線の右に配置する
   const lefts = [
     left,
     ...obstacles
