@@ -150,6 +150,57 @@ const SIDE_DIRECTION: Record<MapSide, number> = {
 
 export type Rect = { x: number; y: number; w: number; h: number };
 
+/** 矩形が、`avoid` の矩形のどれにも重ならないか（辺が接する矩形は重ならない） */
+export const isClearOf = ({
+  rect,
+  avoid,
+}: {
+  rect: Rect;
+  avoid: Rect[];
+}): boolean =>
+  avoid.every(
+    (other) =>
+      rect.x + rect.w <= other.x ||
+      other.x + other.w <= rect.x ||
+      rect.y + rect.h <= other.y ||
+      other.y + other.h <= rect.y,
+  );
+
+/** 今の位置に最も近い、`avoid` の矩形のどれにも重ならない矩形の位置（`axis` の座標）。`allows` を満たす位置に無ければ undefined */
+export const nearestClear = ({
+  rect,
+  axis,
+  avoid,
+  allows,
+}: {
+  /** 動かす前の矩形 */
+  rect: Rect;
+  axis: "x" | "y";
+  avoid: Rect[];
+  allows: (at: number) => boolean;
+}): number | undefined => {
+  const start = rect[axis];
+  const size = axis === "x" ? "w" : "h";
+  const [cross, depth] =
+    axis === "x" ? (["y", "h"] as const) : (["x", "w"] as const);
+  // 動かす向きと直交する向きで離れた矩形には、どこへ動かしても重ならない
+  const near = avoid.filter(
+    (other) =>
+      rect[cross] < other[cross] + other[depth] &&
+      other[cross] < rect[cross] + rect[depth],
+  );
+  return [
+    start,
+    ...near.flatMap((other) => [
+      other[axis] - rect[size],
+      other[axis] + other[size],
+    ]),
+  ]
+    .filter(allows)
+    .sort((...[a, b]) => Math.abs(a - start) - Math.abs(b - start))
+    .find((at) => isClearOf({ rect: { ...rect, [axis]: at }, avoid: near }));
+};
+
 type ViewLeaf = {
   kind: "leaf";
   id: string;
@@ -395,8 +446,11 @@ export const groupTitleHeight = ({
     : Math.max(groupTitle, groupTitlePad + groupTitleLine * count);
 };
 
+/** 線の横に配置するラベルと線の間（px） */
+export const LABEL_BESIDE_GAP = 6;
+
 /** 線のラベルの文字の大きさと、左右の余白と枠線の幅の和 */
-const WIRE_LABEL = { size: 12, inset: 14 } as const;
+export const WIRE_LABEL = { size: 12, inset: 14 } as const;
 
 /** 線のラベルの、最も広い行の幅の見積もり（px）。段の間に使用しても要素の座標が整数のままになるよう、切り上げる */
 export const wireLabelWidth = (text: string): number =>

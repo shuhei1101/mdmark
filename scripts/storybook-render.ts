@@ -282,6 +282,7 @@ import {
   TIMELINE as MAP_TIMELINE,
   TIMELINE_DATA as MAP_TIMELINE_DATA,
 } from "../tests/unit/helpers/map.ts";
+import { BLOCK_WIRE_LABELS } from "../tests/unit/helpers/map-block-labels.ts";
 import {
   FLOW_LABEL_LINE_BREAKS,
   MAP_LINE_BREAKS,
@@ -2002,6 +2003,13 @@ const axisGridStoryFit = ({
   };
 };
 
+/** 線のラベルを持つブロック図の見本の名前と図 */
+const BLOCK_WIRE_SAMPLES: Record<string, string> = {
+  "wire-long": BLOCK_WIRE_LABELS.long,
+  "wire-places": BLOCK_WIRE_LABELS.places,
+  "wire-nested": BLOCK_WIRE_LABELS.nested,
+};
+
 /** 軸と格子の配置の図のストーリーの Mermaid（引数 `sample` で選ぶ） */
 const axisGridStorySource = ({
   kind,
@@ -2010,6 +2018,9 @@ const axisGridStorySource = ({
   kind: AxisGridKind;
   sample: unknown;
 }): string => {
+  const wired =
+    typeof sample === "string" ? BLOCK_WIRE_SAMPLES[sample] : undefined;
+  if (wired !== undefined) return wired;
   if (sample === "line-breaks") return MAP_LINE_BREAKS[kind];
   if (sample === "long-items" && kind !== "gantt") return MAP_LONG_LABELS[kind];
   if (sample === "long") return AXIS_GRID_LONG[kind].source;
@@ -2225,6 +2236,11 @@ const mapAxisGridStory = (args: PartArgs): string => {
         return color === undefined ? [] : [[branch, color]];
       }),
     ),
+    // 中へ入った図の、パンくずの右端と下端（`mount` が描いて測った範囲）
+    trail: jsonObject({
+      value: args["trail"],
+      is: objectOf({ required: { right: isNumber, bottom: isNumber } }),
+    }),
   });
   const part = renderMapAxisGrid({
     grid,

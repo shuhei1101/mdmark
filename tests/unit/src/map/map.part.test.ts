@@ -3129,9 +3129,9 @@ test("test_render_map_flow_when_drag_owner", async () => {
   }
 });
 
-// 線より長いラベルを線の横に置く（軸と格子の配置の図）（正常系）
-test("test_render_map_axis_grid_when_long_label", async () => {
-  // 準備: ブロック図の線に線より長いラベル
+// 配置が決めた位置に線のラベルを描く（軸と格子の配置の図）（正常系）
+test("test_render_map_axis_grid_when_wire_label", async () => {
+  // 準備: ブロック図の、折り返したラベルを持つ線
   const { renderMapAxisGrid } = await loadParts();
   const { parseAxisGrid } = await import("../../../../src/map/axis-grid.ts");
   const { layoutAxisGrid } = await import(
@@ -3143,21 +3143,30 @@ test("test_render_map_axis_grid_when_long_label", async () => {
     source: `block-beta
   columns 3
   a["入力"] space b["点検"]
-  a -- "設定ファイルと索引を読み込んで検査する" --> b`,
+  a -- "読み込む" --> b`,
   });
-  const layout = layoutAxisGrid({
+  const placed = layoutAxisGrid({
     grid,
     entered: undefined,
     collapsed: new Set(),
     today: "2026-11-12",
     selected: undefined,
   });
+  const label = { text: "設定ファイルと\n索引を読み込む", x: 274, y: 18 };
+  const layout = {
+    ...placed,
+    links: placed.links.map((wire) => ({ ...wire, label })),
+  };
   // 実行
   const { html } = renderMapAxisGrid({ ...base, grid, layout });
   // 検証
-  const labels = findTags({ html, needle: "map-axis-wire-label" });
-  expect(labels.length).toBeGreaterThan(0);
-  for (const label of labels) expect(label).toContain("data-beside");
+  const [tag = "", ...others] = findTags({
+    html,
+    needle: "map-axis-wire-label",
+  });
+  expect(others).toEqual([]);
+  expect(tag).toContain("left:274px;top:18px");
+  expect(innerHtml({ html, needle: "map-axis-wire-label" })).toBe(label.text);
 });
 
 // メッセージの印の見た目（正常系）

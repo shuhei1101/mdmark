@@ -12,8 +12,24 @@ import {
   isWeekend,
 } from "./axis-grid.ts";
 import {
+  BLOCK_LABEL,
+  type BlockCellPlace,
+  type BlockColumnSizes,
+  type BlockDrawnWire,
+  type BlockGridShape,
+  type BlockGridTracks,
+  type BlockLabelWire,
+  type BlockTrack,
+  blockColumnSizes,
+  labelRect,
+  placeBlockLabels,
+  placeInnerLabels,
+} from "./block-labels.ts";
+import {
   estimateTextWidth,
   LABEL_METRICS,
+  type MeasureText,
+  type Rect,
   wrappedLineCount,
 } from "./layout.ts";
 import { MINDMAP_BRANCH_COLORS } from "./mindmap-layout.ts";
@@ -96,7 +112,7 @@ export type AxisGridWire = {
   kind: AxisGridLink["kind"] | "stem" | "step";
   d: string;
   color: string | undefined;
-  /** ブロック図の線のラベル */
+  /** ブロック図の線のラベル。文字は `<br>` と折り返した位置に改行を持ち、座標は描く位置の中心 */
   label: { text: string; x: number; y: number } | undefined;
   /** 終点に矢じりを描くか */
   head: boolean;
@@ -128,6 +144,10 @@ type LayoutOptions = {
   titleLines?: Readonly<Record<string, 1 | 2>> | undefined;
   /** 描いて測った、項目の `stateKey` ごとの文字の行の数（無い項目は見積もる） */
   itemLines?: Readonly<Record<string, number>> | undefined;
+  /** ブロック図の線のラベルの、左右の余白を除いた 1 行の幅を測る関数（省くと、文字の幅の見積もりで決める） */
+  measureLabel?: MeasureText | undefined;
+  /** 描いて測った、中へ入った図の上端のパンくずの右端と下端（px。パンくずが無い図は `undefined`） */
+  trail?: { right: number; bottom: number } | undefined;
   /** Git グラフのブランチ名ごとの、補足の `layout` の `color` の色の名前（無いブランチは順で割り当てる） */
   branchColors?: Readonly<Record<string, string>> | undefined;
 };
@@ -163,9 +183,6 @@ const CAPTION = { width: 88, size: 11, line: 15 } as const;
 
 /** ジャーニーのタスク名の、幅・文字の大きさ・1 行の高さ（CSS の `.map-axis-task`） */
 const TASK = { width: step, size: 12, line: 16 } as const;
-
-/** ブロック図の線のラベルの 1 行の高さ */
-const WIRE_LABEL_LINE = 16;
 
 /** 文字の行の数（`size` は文字の大きさ、`drawn` は描いて測った行の数） */
 const lineCount = ({
@@ -1050,6 +1067,12 @@ type BlockContext = {
   layout: AxisGridLayout;
   /** 描いた項目と入れ子の `stateKey` から箱 */
   boxes: Map<string, { x: number; y: number; width: number; height: number }>;
+  /** 格子ごとの、列の幅と列の間 */
+  sizes: BlockColumnSizes;
+  /** 格子ごとの、ラベルのために行の前に加える高さ */
+  growth: ReadonlyMap<string | undefined, readonly number[]>;
+  /** 描いた格子ごとの、ブロックの場所と、列と行の端 */
+  tracks: Map<string | undefined, BlockGridTracks>;
 };
 
 /** 入れ子の見出しの高さと内側の余白 */
@@ -1186,6 +1209,59 @@ const blockRowGrowth = ({
     ),
   });
 
+/** 格子の列の数 */
+const blockColumnCount = ({
+  grid,
+  container,
+}: {
+  grid: AxisGrid;
+  container: AxisGridSection | undefined;
+}): number => Math.max(container?.columns ?? grid.options.columns ?? 1, 1);
+
+/** 格子の列ごとの左右の端。ラベルに合わせて決めた幅が `width` より狭ければ、列の幅を均等に広げる */
+const blockColumnTracks = ({
+  sizes: { widths, gaps },
+  left,
+  width,
+}: {
+  sizes: { widths: readonly number[]; gaps: readonly number[] };
+  left: number;
+  width: number | undefined;
+}): BlockTrack[] => {
+  const total = [...widths, ...gaps].reduce((...[sum, value]) => sum + value);
+  const rest = ((width ?? total) - total) / widths.length;
+  let start = left;
+  return widths.map((...[column, index]) => {
+    const track = { start, end: start + column + rest };
+    start = track.end + (gaps[index] ?? 0);
+    return track;
+  });
+};
+
+/** 番号の列の端 */
+const columnAt = ({
+  columns,
+  index,
+}: {
+  columns: BlockTrack[];
+  index: number;
+}): BlockTrack => {
+  const track = columns[index];
+  if (track === undefined)
+    throw new Error(`格子の範囲の外の列です: ${String(index)}`);
+  return track;
+};
+
+/** 格子に並べたもののうち、描くブロックの場所（`space` は含まない） */
+const blockCellPlaces = (rows: BlockCell[][]): BlockCellPlace[] =>
+  rows.flatMap((...[cells, row]) =>
+    cells
+      .filter(
+        ({ child }) => child.kind === "section" || child.item.shape !== "space",
+      )
+      .map(({ column, span }) => ({ row, column, span })),
+  );
+
 /** 入れ子の中を `columns` の格子に並べ、占めた高さを返却する */
 const placeBlockGrid = ({
   context,
@@ -1200,46 +1276,53 @@ const placeBlockGrid = ({
   };
 }): number => {
   const { grid } = context.options;
+  const key = area.container?.stateKey;
   // 行の間は、線のラベルの 2 行目からの高さを加える
   const labelLines = grid.links.map(
     (link) => (link.label ?? "").split("\n").length,
   );
-  const gapY = rowGap + (Math.max(1, ...labelLines) - 1) * WIRE_LABEL_LINE;
-  const columns = Math.max(
-    area.container?.columns ?? grid.options.columns ?? 1,
-    1,
-  );
-  const columnWidth =
-    area.width === undefined
-      ? cellWidth
-      : (area.width - (columns - 1) * gap) / columns;
-  const rows = blockRows({
-    children: blockChildren({ grid, container: area.container?.stateKey }),
-    columns,
+  const gapY = rowGap + (Math.max(1, ...labelLines) - 1) * BLOCK_LABEL.line;
+  const sizes = context.sizes.get(key);
+  if (sizes === undefined)
+    throw new Error(`格子の列の幅がありません: ${key ?? "最上位"}`);
+  const columns = blockColumnTracks({
+    sizes,
+    left: area.left,
+    width: area.width,
   });
+  const rows = blockRows({
+    children: blockChildren({ grid, container: key }),
+    columns: columns.length,
+  });
+  const rowTracks: BlockTrack[] = [];
   let y = area.top;
-  for (const cells of rows) {
+  for (const [index, cells] of rows.entries()) {
+    y += context.growth.get(key)?.[index] ?? 0;
     const growth = blockRowGrowth({ options: context.options, cells });
-    const heights = cells.map(({ child, column, span }) =>
-      placeBlockChild({
+    const heights = cells.map(({ child, column, span }) => {
+      const x = columnAt({ columns, index: column }).start;
+      const { end } = columnAt({ columns, index: column + span - 1 });
+      return placeBlockChild({
         context,
         child,
-        box: {
-          x: area.left + column * (columnWidth + gap),
-          y,
-          width: span * columnWidth + (span - 1) * gap,
-          growth,
-        },
-      }),
-    );
+        box: { x, y, width: end - x, growth },
+      });
+    });
     alignBlockRow({
       context,
       keys: cells.flatMap(({ child }) =>
         child.kind === "item" ? [child.item.stateKey] : [],
       ),
     });
-    y += Math.max(0, ...heights) + gapY;
+    const end = y + Math.max(0, ...heights);
+    rowTracks.push({ start: y, end });
+    y = end + gapY;
   }
+  context.tracks.set(key, {
+    cells: blockCellPlaces(rows),
+    columns,
+    rows: rowTracks,
+  });
   return y - gapY - area.top;
 };
 
@@ -1267,107 +1350,391 @@ const visibleBox = ({
 /** 箱の位置と大きさ */
 type Box = { x: number; y: number; width: number; height: number };
 
+/** 線の折れる点の座標 */
+type LinePoint = [number, number];
+
 /** 横に離れた 2 つの箱の左右の辺をつなぐ、縦に折れる線 */
-const sideToSide = ({ a, b }: { a: Box; b: Box }): string => {
+const sideToSide = ({ a, b }: { a: Box; b: Box }): LinePoint[] => {
   const ay = a.y + a.height / 2;
   const by = b.y + b.height / 2;
   const right = a.x < b.x;
   const x1 = right ? a.x + a.width : a.x;
   const x2 = right ? b.x : b.x + b.width;
-  return `M${String(x1)} ${String(ay)} H${String((x1 + x2) / 2)} V${String(by)} H${String(x2)}`;
+  const bend = (x1 + x2) / 2;
+  return [
+    [x1, ay],
+    [bend, ay],
+    [bend, by],
+    [x2, by],
+  ];
 };
 
 /** 縦に並んだ 2 つの箱の上下の辺をつなぐ、横に折れる線 */
-const topToBottom = ({ a, b }: { a: Box; b: Box }): string => {
+const topToBottom = ({ a, b }: { a: Box; b: Box }): LinePoint[] => {
   const ax = a.x + a.width / 2;
   const bx = b.x + b.width / 2;
   const down = a.y < b.y;
   const y1 = down ? a.y + a.height : a.y;
   const y2 = down ? b.y : b.y + b.height;
-  return `M${String(ax)} ${String(y1)} V${String((y1 + y2) / 2)} H${String(bx)} V${String(y2)}`;
+  const bend = (y1 + y2) / 2;
+  return [
+    [ax, y1],
+    [ax, bend],
+    [bx, bend],
+    [bx, y2],
+  ];
 };
 
-/** 2 つの箱の辺から辺へ、横か縦に折れる線 */
-const blockWirePath = ({ a, b }: { a: Box; b: Box }): string =>
-  b.x >= a.x + a.width || a.x >= b.x + b.width
-    ? sideToSide({ a, b })
-    : topToBottom({ a, b });
+/** 縦と横に交互に折れる線の `d`（`first` は最初の区間の向き） */
+const pathOf = ({
+  points,
+  first,
+}: {
+  points: LinePoint[];
+  first: "H" | "V";
+}): string =>
+  points
+    .map((...[[x, y], index]) => {
+      if (index === 0) return `M${String(x)} ${String(y)}`;
+      return (index % 2 === 1) === (first === "H")
+        ? `H${String(x)}`
+        : `V${String(y)}`;
+    })
+    .join(" ");
+
+/** 描く範囲の外側から順の、項目か入れ子のブロックを含む入れ子のブロックと、それ自身の `stateKey` */
+const blockChain = ({
+  options: { grid, entered },
+  key,
+}: {
+  options: LayoutOptions;
+  key: string;
+}): string[] => {
+  const chain = [key];
+  let section =
+    grid.items.find((item) => item.stateKey === key)?.section ??
+    grid.sections.find((entry) => entry.stateKey === key)?.parent;
+  while (section !== undefined && section !== entered) {
+    chain.unshift(section);
+    section = grid.sections.find((entry) => entry.stateKey === section)?.parent;
+  }
+  return chain;
+};
+
+/** 両端を含む最も内側の格子と、その格子に並ぶ両端の `stateKey`（片方がもう片方を含む線は undefined） */
+const blockWireEnds = ({
+  options,
+  from,
+  to,
+}: {
+  options: LayoutOptions;
+  from: string;
+  to: string;
+}): { grid: string | undefined; from: string; to: string } | undefined => {
+  const [a, b] = [from, to].map((key) => blockChain({ options, key }));
+  const depth = a?.findIndex((...[key, index]) => key !== b?.[index]) ?? -1;
+  const [outerFrom, outerTo] = [a?.[depth], b?.[depth]];
+  if (outerFrom === undefined || outerTo === undefined) return undefined;
+  return {
+    grid: depth === 0 ? options.entered : a?.[depth - 1],
+    from: outerFrom,
+    to: outerTo,
+  };
+};
+
+/** 描く範囲の全ての格子の形と、並ぶものの `stateKey` ごとの場所 */
+const blockShapes = (
+  options: LayoutOptions,
+): { shapes: BlockGridShape[]; places: Map<string, BlockCellPlace> } => {
+  const { grid, entered } = options;
+  const shapes: BlockGridShape[] = [];
+  const places = new Map<string, BlockCellPlace>();
+  const add = ({
+    container,
+    parent,
+    width,
+  }: {
+    container: AxisGridSection | undefined;
+    parent: BlockGridShape["parent"];
+    width: number | undefined;
+  }): void => {
+    const columns = blockColumnCount({ grid, container });
+    const columnWidth =
+      width === undefined ? cellWidth : (width - (columns - 1) * gap) / columns;
+    const key = container?.stateKey;
+    const rows = blockRows({
+      children: blockChildren({ grid, container: key }),
+      columns,
+    });
+    const cells = blockCellPlaces(rows);
+    shapes.push({ key, parent, columns, columnWidth, cells });
+    for (const [row, line] of rows.entries())
+      for (const { child, column, span } of line) {
+        const cell = { row, column, span };
+        if (child.kind === "item") {
+          places.set(child.item.stateKey, cell);
+          continue;
+        }
+        places.set(child.section.stateKey, cell);
+        add({
+          container: child.section,
+          parent: { key, cell },
+          width: span * columnWidth + (span - 1) * gap - BLOCK_PAD * 2,
+        });
+      }
+  };
+  add({
+    container: grid.sections.find((section) => section.stateKey === entered),
+    parent: undefined,
+    width: undefined,
+  });
+  return { shapes, places };
+};
+
+/** ブロック図の線 1 本と、ラベルを配置する格子の中の場所と折れる点（片方がもう片方を含む線は `drawn` が undefined） */
+type BlockWire = { wire: AxisGridWire; drawn: BlockDrawnWire | undefined };
+
+/** 折れる点の x 座標を、両端を含む格子の左端からの距離にする */
+const relativeToGrid = ({
+  wire,
+  tracks,
+}: {
+  wire: BlockDrawnWire;
+  tracks: BlockContext["tracks"];
+}): BlockDrawnWire => {
+  const left = tracks.get(wire.grid)?.columns[0]?.start ?? 0;
+  return {
+    ...wire,
+    points: wire.points.map(([x, y]) => [x - left, y]),
+  };
+};
+
+/** ブロックと線の配置 */
+type PlacedBlocks = {
+  context: BlockContext;
+  height: number;
+  wires: BlockWire[];
+};
+
+/** 2 つの箱の中央の間の、ちょうど真ん中 */
+const middleOf = ({ a, b }: { a: Box; b: Box }): { x: number; y: number } => ({
+  x: (a.x + a.width / 2 + b.x + b.width / 2) / 2,
+  y: (a.y + a.height / 2 + b.y + b.height / 2) / 2,
+});
+
+/** 線の両端の、ラベルを配置する格子の中の場所（片方がもう片方を含む線は undefined） */
+const blockLabelWire = ({
+  options,
+  places,
+  wire,
+}: {
+  options: LayoutOptions;
+  places: ReadonlyMap<string, BlockCellPlace>;
+  wire: { from: string; to: string; label: string | undefined };
+}): BlockLabelWire | undefined => {
+  const ends = blockWireEnds({ options, from: wire.from, to: wire.to });
+  if (ends === undefined) return undefined;
+  const [from, to] = [places.get(ends.from), places.get(ends.to)];
+  return from && to
+    ? { grid: ends.grid, from, to, label: wire.label }
+    : undefined;
+};
 
 /** ブロック図の線（両端の箱の辺から辺へ、横か縦に折れる線） */
 const blockWire = ({
   context,
+  places,
   link,
 }: {
   context: BlockContext;
+  places: ReadonlyMap<string, BlockCellPlace>;
   link: AxisGridLink;
-}): AxisGridWire[] => {
-  const a = visibleBox({ context, key: link.from });
-  const b = visibleBox({ context, key: link.to });
-  if (!a || !b || a.key === b.key) return [];
-  const ac = { x: a.box.x + a.box.width / 2, y: a.box.y + a.box.height / 2 };
-  const bc = { x: b.box.x + b.box.width / 2, y: b.box.y + b.box.height / 2 };
-  const d = blockWirePath({ a: a.box, b: b.box });
-  const label =
-    link.label === undefined
-      ? undefined
-      : { text: link.label, x: (ac.x + bc.x) / 2, y: (ac.y + bc.y) / 2 };
+}): BlockWire[] => {
+  const from = visibleBox({ context, key: link.from });
+  const to = visibleBox({ context, key: link.to });
+  if (!from || !to || from.key === to.key) return [];
+  const [a, b] = [from.box, to.box];
+  const beside = b.x >= a.x + a.width || a.x >= b.x + b.width;
+  const points = beside ? sideToSide({ a, b }) : topToBottom({ a, b });
+  const { label: text } = link;
+  const place = blockLabelWire({
+    options: context.options,
+    places,
+    wire: { from: from.key, to: to.key, label: text },
+  });
   return [
     {
-      from: a.key,
-      to: b.key,
-      kind: "arrow",
-      d,
-      color: undefined,
-      label,
-      head: link.head,
+      wire: {
+        from: from.key,
+        to: to.key,
+        kind: "arrow",
+        d: pathOf({ points, first: beside ? "H" : "V" }),
+        color: undefined,
+        label: text === undefined ? undefined : { text, ...middleOf({ a, b }) },
+        head: link.head,
+      },
+      drawn: place && { ...place, points },
     },
   ];
 };
 
-/** ブロック図: `columns` の列の数の格子に記載順に左から右へ並べ、入れ子は中の `columns` で格子を作り直す */
-const layoutBlock = ({
-  grid,
-  entered: enteredOption,
-  collapsed,
-  today,
-  selected,
-  titleLines,
-  itemLines,
-}: LayoutOptions): AxisGridLayout => {
-  const layout = emptyLayout();
-  const context: BlockContext = {
-    options: {
-      grid,
-      entered: enteredOption,
-      collapsed,
-      today,
-      selected,
-      titleLines,
-      itemLines,
-    },
-    layout,
-    boxes: new Map(),
-  };
-  const entered = grid.sections.find(
-    (section) => section.stateKey === enteredOption,
+/** 閉じた入れ子のブロックの、項目の上のボタンの大きさと、項目の上端からの離れ（CSS の `.map-axis-grip` と `src/map/map.part.ts` の位置） */
+const BLOCK_GRIP = { width: 60, height: 28, above: 30 } as const;
+
+/** 線のラベルを重ねない矩形（ブロック・入れ子の見出しと枠線・閉じた入れ子のボタン・パンくず） */
+const blockAvoids = ({ layout, options }: BlockContext): Rect[] => [
+  ...layout.items.map(({ x, y, width, height }) => ({
+    x,
+    y,
+    w: width,
+    h: height,
+  })),
+  ...layout.items
+    .filter(({ shape }) => shape === "collapsed")
+    .map(({ x, y }) => ({
+      x,
+      y: y - BLOCK_GRIP.above,
+      w: BLOCK_GRIP.width,
+      h: BLOCK_GRIP.height,
+    })),
+  ...layout.frames.flatMap(({ x, y, width, height, titleLines }) => [
+    { x, y, w: width, h: BLOCK_HEAD + titleLines * titleLine },
+    { x, y, w: 1, h: height },
+    { x: x + width - 1, y, w: 1, h: height },
+    { x, y: y + height - 1, w: width, h: 1 },
+  ]),
+  ...(options.trail === undefined
+    ? []
+    : [
+        {
+          x: 0,
+          y: 0,
+          w: options.trail.right + BLOCK_LABEL.clear,
+          h: options.trail.bottom,
+        },
+      ]),
+];
+
+/** ラベルのために行の間を広げ直す回数の上限（折れる線の位置は広げた高さの半分だけ動くため、不足は 1 回ごとに半分以下になる） */
+const GROWTH_LIMIT = 32;
+
+/** 行の前に加える高さの合計 */
+const addGrowth = ({
+  growth,
+  added,
+}: {
+  growth: BlockContext["growth"];
+  added: BlockContext["growth"];
+}): BlockContext["growth"] =>
+  new Map(
+    [...added].map(([key, rows]) => [
+      key,
+      rows.map((...[value, row]) => value + (growth.get(key)?.[row] ?? 0)),
+    ]),
   );
-  const height = placeBlockGrid({
-    context,
-    area: {
-      container: entered,
-      left: margin,
-      top: margin,
-      width: undefined,
-    },
+
+/** ブロック図: `columns` の列の数の格子に記載順に左から右へ並べ、入れ子は中の `columns` で格子を作り直す。線のラベルが重なる場合は、列と行の間を広げる */
+const layoutBlock = (options: LayoutOptions): AxisGridLayout => {
+  const { grid } = options;
+  const measure: MeasureText =
+    options.measureLabel ??
+    ((text) =>
+      (estimateTextWidth(text) * BLOCK_LABEL.size) / LABEL_METRICS.nameSize);
+  const { shapes, places } = blockShapes(options);
+  const container = grid.sections.find(
+    (section) => section.stateKey === options.entered,
+  );
+  /** ブロックと線を配置する */
+  const place = (
+    given: Pick<BlockContext, "options" | "sizes" | "growth">,
+  ): PlacedBlocks => {
+    const context: BlockContext = {
+      ...given,
+      layout: emptyLayout(),
+      boxes: new Map(),
+      tracks: new Map(),
+    };
+    const height = placeBlockGrid({
+      context,
+      area: { container, left: margin, top: margin, width: undefined },
+    });
+    const wires = grid.links.flatMap((link) =>
+      blockWire({ context, places, link }),
+    );
+    return { context, height, wires };
+  };
+  const base = {
+    grids: shapes,
+    gap,
+    framePad: BLOCK_PAD,
+    measure,
+  };
+  // 列の間は、開閉によらず、全ての入れ子を開いた配置のラベルから決める
+  const open = place({
+    options: { ...options, collapsed: new Set(), trail: undefined },
+    sizes: blockColumnSizes({ ...base, wires: [] }),
+    growth: new Map(),
   });
-  layout.links = grid.links.flatMap((link) => blockWire({ context, link }));
+  const sizes = blockColumnSizes({
+    ...base,
+    wires: open.wires.flatMap(({ drawn }) =>
+      drawn === undefined
+        ? []
+        : [relativeToGrid({ wire: drawn, tracks: open.context.tracks })],
+    ),
+  });
+  /** 行の前に高さを加えて、ブロックと線とラベルを配置する */
+  const placeLabeled = (growth: BlockContext["growth"]) => {
+    const placed = place({ options, sizes, growth });
+    const { context, wires } = placed;
+    const labeled = wires.flatMap(({ wire, drawn }) =>
+      drawn === undefined ? [] : [{ wire, drawn }],
+    );
+    const avoid = blockAvoids(context);
+    const { labels, rowGrowth } = placeBlockLabels({
+      wires: labeled.map(({ drawn }) => drawn),
+      grids: context.tracks,
+      avoid,
+      measure,
+    });
+    for (const [index, { wire }] of labeled.entries())
+      wire.label = labels[index];
+    const inner = wires.flatMap(({ wire, drawn }) =>
+      drawn === undefined && wire.label !== undefined
+        ? [{ wire, label: wire.label }]
+        : [],
+    );
+    const innerPlaces = placeInnerLabels({
+      labels: inner.map(({ label }) => label),
+      avoid: [
+        ...avoid,
+        ...labels.flatMap((label) =>
+          label === undefined ? [] : [labelRect({ label, measure })],
+        ),
+      ],
+      measure,
+    });
+    for (const [index, { wire }] of inner.entries())
+      wire.label = innerPlaces[index];
+    context.layout.links = wires.map(({ wire }) => wire);
+    return { ...placed, rowGrowth };
+  };
+  let growth: BlockContext["growth"] = new Map();
+  let placed = placeLabeled(growth);
+  for (let count = 0; count < GROWTH_LIMIT; count += 1) {
+    if ([...placed.rowGrowth.values()].flat().every((value) => value === 0))
+      break;
+    growth = addGrowth({ growth, added: placed.rowGrowth });
+    placed = placeLabeled(growth);
+  }
+  const { layout, boxes } = placed.context;
   const right = Math.max(
     margin,
-    ...[...context.boxes.values()].map((box) => box.x + box.width),
+    ...[...boxes.values()].map((box) => box.x + box.width),
   );
   layout.baseline = margin;
   layout.width = right + margin;
-  layout.height = margin * 2 + height;
+  layout.height = margin * 2 + placed.height;
   return layout;
 };
 
@@ -1381,6 +1748,8 @@ export const layoutAxisGrid = ({
   titleLines,
   itemLines,
   branchColors,
+  measureLabel,
+  trail,
 }: LayoutOptions): AxisGridLayout => {
   const options = {
     grid,
@@ -1391,6 +1760,8 @@ export const layoutAxisGrid = ({
     titleLines,
     itemLines,
     branchColors,
+    measureLabel,
+    trail,
   };
   switch (grid.kind) {
     case "gantt":

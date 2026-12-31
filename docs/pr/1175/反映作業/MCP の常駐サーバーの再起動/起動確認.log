@@ -1,0 +1,15 @@
+$ python3 docs/pr/1175/反映作業/MCP の常駐サーバーの再起動/疎通確認.py
+systemd の unit: ok（mdmark-mcp は active）
+MCP の応答: ok（v0.17.2+develop.9d8bcbe。変更は更新前）
+稼働中の commit: ok（05cea0c3e512ff6d9e0f10e08bd0d7fa2e6f73ba）
+develop の配布物: failed
+develop の dist/index.css に変更が入っていません。develop-dist の完了を確認してください
+終了コード: 1
+
+$ python3 docs/pr/1175/反映作業/MCP の常駐サーバーの再起動/確認.py
+unit の状態: ok（active）
+印刷で参加者の行を戻す CSS: failed（更新前）
+終了コード: 1
+
+$ python3 docs/pr/1175/反映作業/MCP の常駐サーバーの再起動/切り戻し-import.py
+終了コード: 0

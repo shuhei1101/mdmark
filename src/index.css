@@ -7188,6 +7188,17 @@
         cursor: auto;
       }
 
+      /* シーケンス図の相手の名前の行: スクロールに合わせて下げた位置をやめて図の上端に出し、境目の線を描かない */
+      .mdmark-diagram-seq-heads {
+        /* biome-ignore lint/complexity/noImportantStyles: インラインの style より強くする */
+        transform: none !important;
+
+        &.is-stuck::before {
+          inset-block-end: 0;
+          border-bottom: 0;
+        }
+      }
+
       :is(.mdmark-diagram, .mdmark-param) {
         break-inside: avoid;
       }
@@ -15070,22 +15081,16 @@
       background: var(--mdmark-color-accent-green-text);
     }
   }
+  /* ブロック図の線のラベル: 位置はラベルの中心で、改行は src/map/block-labels.ts が決める（文字の大きさと余白は BLOCK_LABEL と合わせる） */
   .map-axis-wire-label {
-    width: 56px;
+    padding: 0 6px;
     border-radius: 4px;
     background: var(--mdmark-color-bg-opaque);
     font-size: 12px;
     text-align: center;
-    white-space: pre-line;
-  }
-  /* 線より長いラベル: 線の横に置き、幅を文字に合わせる（位置はラベルの中心） */
-  .map-axis-wire-label[data-beside] {
-    width: auto;
-    padding: 0 6px;
     transform: translate(-50%, -50%);
     white-space: pre;
   }
-
   .map-axis-today-label {
     width: 32px;
     color: var(--mdmark-color-accent-red-text);

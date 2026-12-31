@@ -1,6 +1,11 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { LONG_BLOCK_NAME, LONG_NAME } from "../../unit/helpers/map.ts";
+import {
+  boxesMeet,
+  LONG_NEST_ID,
+  pathBoxes,
+} from "../../unit/helpers/map-block-labels.ts";
 import { LONG_ID, OTHER_LONG_ID } from "../../unit/helpers/map-long-labels.ts";
 import {
   AXIS_ITEM_TEXTS,
@@ -1073,4 +1078,141 @@ test("test_block_long_items", async () => {
   }));
   expect(b).toEqual(a);
   expect(d).toEqual(c);
+});
+
+/** 図の中身の左上を原点とした、要素の矩形と文字 */
+const stageBoxes = ({ page, selector }: { page: Page; selector: string }) =>
+  page.locator(".mdmark-diagram-stage").evaluate((...[stage, target]) => {
+    const base = stage.getBoundingClientRect();
+    return [...stage.querySelectorAll(target)].map((element) => {
+      const box = element.getBoundingClientRect();
+      return {
+        text: element.textContent,
+        x: box.left - base.left,
+        y: box.top - base.top,
+        w: box.width,
+        h: box.height,
+      };
+    });
+  }, selector);
+
+/** 線のラベルが、ブロック・見出し・ボタン・パンくず・線・ほかのラベルに重ならず、横の線の上か、縦の線の右にあることを確かめ、ラベルを返却する */
+const expectWireLabelsClear = async (page: Page) => {
+  const labels = await stageBoxes({ page, selector: ".map-axis-wire-label" });
+  const paths = await page
+    .locator("path.map-axis-wire")
+    .evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute("d") ?? ""),
+    );
+  // 見本の線は、全てラベルを持つ
+  expect(labels).toHaveLength(paths.length);
+  expect(labels.length).toBeGreaterThan(0);
+  const wires = paths.map(pathBoxes);
+  const others = [
+    ...(await stageBoxes({
+      page,
+      selector:
+        ".map-axis-item, .map-axis-frame-head, .map-axis-grip, .map-axis-trail",
+    })),
+    // 幅の無い区間は、線の太さの分を広げて比べる
+    ...wires.flat().map(({ x, y, w, h }) => ({
+      x: x - 0.5,
+      y: y - 0.5,
+      w: w + 1,
+      h: h + 1,
+    })),
+  ];
+  for (const [index, label] of labels.entries()) {
+    const wire = wires[index] ?? [];
+    expect(
+      [...others, ...labels.slice(index + 1)].filter((other) =>
+        boxesMeet({ a: label, b: other }),
+      ),
+      label.text,
+    ).toEqual([]);
+    if (wire[0]?.h === 0)
+      expect(label.y + label.h, label.text).toBeLessThanOrEqual(
+        Math.min(...wire.map(({ y }) => y)),
+      );
+    else
+      expect(label.x, label.text).toBeGreaterThanOrEqual(
+        Math.max(...wire.map(({ x, w }) => x + w)),
+      );
+  }
+  return labels;
+};
+
+// 同じ行に続く 2 本の線の長いラベルを、どちらも折り返して線の上に出し、列の間をラベルの幅まで広げる（BlockLongWireLabels）
+test("test_block_long_wire_labels", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "block-long-wire-labels" });
+  // 検証
+  const labels = await expectWireLabelsClear(page);
+  expect(labels).toHaveLength(2);
+  const [a, b, c] = await itemsOf(page);
+  if (!a || !b || !c) throw new Error("ブロックが無い");
+  const gaps = [b.left - a.right, c.left - b.right];
+  for (const [index, { text, w }] of labels.entries()) {
+    expect(text.split("\n").length).toBeGreaterThanOrEqual(2);
+    expect(w).toBeLessThanOrEqual(260);
+    expect(gaps[index]).toBeGreaterThanOrEqual(w);
+  }
+});
+
+// 隣り合う列の線・縦の線・改行を持つラベルを、横の線は上、縦の線は右に出す（BlockWireLabelPlaces）
+test("test_block_wire_label_places", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "block-wire-label-places" });
+  // 検証
+  const labels = await expectWireLabelsClear(page);
+  expect(labels.map(({ text }) => text)).toEqual([
+    "申込書類",
+    "申し込みの\n内容を確認",
+    "控えを保存する",
+    "申し込みの内容と本人の確認の書類を照合",
+  ]);
+});
+
+// 入れ子の中の線と、内外をつなぐ線のラベルに合わせて、入れ子の枠と外側の列を広げる（BlockNestedWireLabels）
+test("test_block_nested_wire_labels", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "block-nested-wire-labels" });
+  // 検証
+  expect(await expectWireLabelsClear(page)).toHaveLength(4);
+  const [frame] = await stageBoxes({ page, selector: ".map-axis-frame" });
+  if (!frame) throw new Error("入れ子の枠が無い");
+  // 広げる前の、2 列分の幅より広い
+  expect(frame.w).toBeGreaterThan(156 * 2 + 16);
+  const items = await stageBoxes({ page, selector: ".map-axis-item" });
+  for (const { x, w } of items.filter(({ text }) => /乙|丙/.test(text))) {
+    expect(x).toBeGreaterThan(frame.x);
+    expect(x + w).toBeLessThan(frame.x + frame.w);
+  }
+});
+
+// 入れ子を閉じても、ほかのブロックの列の位置が変わらず、ラベルがボタンに重ならない（BlockNestedWireLabelsCollapsed）
+test("test_block_nested_wire_labels_collapsed", async () => {
+  // 準備・実行
+  const open = await openStory({ id: "block-nested-wire-labels" });
+  const lefts = async (page: Page) =>
+    Promise.all(
+      ["a", "d", "e"].map(async (id) => (await itemOf({ page, id })).left),
+    );
+  const before = await lefts(open);
+  const page = await openStory({ id: "block-nested-wire-labels-collapsed" });
+  // 検証
+  await expect(page.locator(".map-axis-grip").count()).resolves.toBe(1);
+  await expectWireLabelsClear(page);
+  expect(await lefts(page)).toEqual(before);
+});
+
+// 入れ子の中へ入ると、ラベルを上端の長いパンくずに重ねない（BlockNestedWireLabelsEntered）
+test("test_block_nested_wire_labels_entered", async () => {
+  // 準備・実行
+  const page = await openStory({ id: "block-nested-wire-labels-entered" });
+  // 検証
+  const trail = await page.locator(".map-axis-trail").innerText();
+  expect(trail).toContain(LONG_NEST_ID);
+  const labels = await expectWireLabelsClear(page);
+  expect(labels.map(({ text }) => text)).toEqual(["照合の結果"]);
 });

@@ -1401,6 +1401,12 @@ files:
   - path: map/architecture.ts
     description: 'Mermaid の architecture-beta の読み取りと構成図の入力への変換を受け持ち、map のアーキテクチャ図の読み取りを変えるときに参照する。'
     tags: [topic:図, topic:map]
+  - path: map/block-labels.ts
+    description: 'ブロック図の線のラベルの折り返しと位置、ラベルに合わせて広げる列と行の間の計算を受け持ち、ブロック図の線のラベルの配置を変えるときに参照する。'
+    tags: [topic:図, topic:map, topic:ラベル, topic:ブロック図]
+  - path: map/text-measurer.ts
+    description: '図の文字の 1 行の幅を、描く書体で canvas で測る関数を受け持ち、文字の幅の計測を変えるときに参照する。'
+    tags: [topic:図, topic:map, topic:文字, topic:幅]
   - path: map/axis-grid-layout.ts
     description: 'ガントチャート・タイムライン・Git グラフ・ジャーニーの軸に沿った配置と、ブロック図の格子の配置を受け持ち、map の軸と格子の配置の図の配置を変えるときに参照する。'
     tags: [topic:図, topic:map]

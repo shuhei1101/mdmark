@@ -2639,6 +2639,22 @@ files:
     visibility: internal
     description: 'はみ出すラベルのモックで、書き出した画像を等倍で表示する枠の規則を持ち、画像の枠の外観を変える際に参照する。'
     tags: [topic:モック, topic:図, tool:css]
+  - path: components/map-block-label/index.html
+    visibility: internal
+    description: '部品『mapの軸と格子の配置の図』のモック: ブロック図の線のラベルとブロックの重なりの避け方を、案・枠の幅・データの量ごとに並べ、線のラベルの配置を決める際に参照する。'
+    tags: [topic:モック, topic:図, topic:ラベル, topic:ブロック図]
+  - path: refs/1175/index.md
+    visibility: internal
+    description: 'ブロック図の線のラベルのモックへのリンクを場面ごとに並べ、案ごとの表示を開く際に参照する。'
+    tags: [topic:モック, topic:図, topic:ブロック図]
+  - path: refs/1175/assets/block-label.js
+    visibility: internal
+    description: '配布物の mount で描いたブロック図のブロックと線のラベルを案ごとに配置し直し、ブロック図の線のラベルのモックの場面を増やす際に参照する。'
+    tags: [topic:モック, topic:図, topic:ラベル, topic:ブロック図, tool:javascript]
+  - path: refs/1175/assets/block-label.css
+    visibility: internal
+    description: 'ブロック図の線のラベルのモックで、ラベルの折り返しと背景の規則を持ち、ラベルの外観を変える際に参照する。'
+    tags: [topic:モック, topic:図, topic:ブロック図, tool:css]
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166
   reviewed: []

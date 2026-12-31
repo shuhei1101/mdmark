@@ -21,6 +21,9 @@ catalogs:
       - name: page.evaluate
         kind: 関数
         purpose: ページの中で `getComputedStyle` を呼ぶ
+      - name: page.pdf
+        kind: 関数
+        purpose: 画面をスクロールした状態から、実際の印刷の処理で PDF を出力する
   - name: コマンド
     version: 1.64.0
     entries:
@@ -47,6 +50,13 @@ verification:
     - Chromium 156 と WebKit 27.2 は、既定の設定で指定に従う
     - Chromium では、CDP の `Input.dispatchTouchEvent` で再現したスワイプも指定に従う
     - 実際の構成との差は、カスタム要素と配布物の CSS を使用していないこと（2026-12-27）
+    - `page.pdf()` は、Chromium 156 で、出力の始めと終わりに `matchMedia("print")` の `change` を 1 回ずつ発生させる。
+      始めの処理の中で参照した `getComputedStyle` は、印刷の媒体の計算値になる
+    - `page.pdf()` の後も、`scrollY` と、スクロールに合わせて書き込んだ `style` は変わらない
+    - 最小の HTML と、配布物で描いたシーケンス図を、ページに直接配置して確認した
+    - Vitest のブラウザモードと同じく iframe の中に配置した最小の HTML でも、始めの `change`・計算値・印刷の後の `scrollY` は同じ結果になる
+    - 印刷の処理中の `scrollY` は、ページに直接配置した場合は変わり、iframe の中では変わらない
+    - 実際の構成との差は、iframe の中で配布物を使用していないこと（2026-12-31）
 license: Apache-2.0（商用利用可）
 docs_url: https://playwright.dev/docs/api/class-page
 install: |-
@@ -58,3 +68,4 @@ tags:
   - name: tool:playwright
     main: true
   - name: topic:テスト
+  - name: topic:印刷

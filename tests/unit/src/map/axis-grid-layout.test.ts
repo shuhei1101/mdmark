@@ -6,6 +6,13 @@ import {
   JOURNEY,
   TIMELINE,
 } from "../../helpers/map.ts";
+import {
+  BLOCK_CLEAR_LABELS,
+  BLOCK_WIRE_LABELS,
+  LONG_NEST_ID,
+  labelOverlaps,
+  pathBoxes,
+} from "../../helpers/map-block-labels.ts";
 
 /** 軸と格子の配置を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadLayout = () => import("../../../../src/map/axis-grid-layout.ts");
@@ -27,6 +34,8 @@ const layOut = async ({
   titleLines,
   itemLines,
   branchColors,
+  measureLabel,
+  trail,
 }: {
   kind: "gantt" | "timeline" | "gitGraph" | "journey" | "block";
   source: string;
@@ -36,6 +45,8 @@ const layOut = async ({
   titleLines?: Record<string, 1 | 2>;
   itemLines?: Record<string, number>;
   branchColors?: Record<string, string>;
+  measureLabel?: (text: string) => number;
+  trail?: { right: number; bottom: number };
 }) => {
   const { parseAxisGrid } = await loadAxisGrid();
   const { layoutAxisGrid } = await loadLayout();
@@ -49,6 +60,8 @@ const layOut = async ({
     ...(titleLines === undefined ? {} : { titleLines }),
     ...(itemLines === undefined ? {} : { itemLines }),
     ...(branchColors === undefined ? {} : { branchColors }),
+    measureLabel,
+    trail,
   });
   const keyOf = (label: string) =>
     grid.items.find((item) => item.label === label || item.id === label)
@@ -478,4 +491,203 @@ test("test_layout_axis_grid_when_item_lines", async () => {
   ).toBe(15 * 2);
   const journey = at("journey");
   expect(journey.three.layout.height - journey.one.layout.height).toBe(16 * 2);
+});
+
+/** 1 文字 12px の幅 */
+const measureLabel = (text: string): number => Array.from(text).length * 12;
+
+/** ラベルの無い図と、重なりの無い図の、広げない配置（図の大きさ・ブロックの矩形・線の経路） */
+const CLEAR_LAYOUTS = [
+  {
+    name: "short",
+    source: BLOCK_CLEAR_LABELS.short,
+    size: [548, 148],
+    items: [
+      [24, 24, 156, 32],
+      [368, 24, 156, 32],
+      [24, 92, 156, 32],
+      [196, 92, 156, 32],
+      [368, 92, 156, 32],
+    ],
+    wires: [
+      "M180 40 H274 V40 H368",
+      "M102 56 V74 H102 V92",
+      "M352 108 H360 V108 H368",
+    ],
+  },
+  {
+    name: "wideDown",
+    source: BLOCK_CLEAR_LABELS.wideDown,
+    size: [204, 148],
+    items: [
+      [24, 24, 156, 32],
+      [24, 92, 156, 32],
+    ],
+    wires: ["M102 56 V74 H102 V92"],
+  },
+  {
+    name: "wideAcross",
+    source: BLOCK_CLEAR_LABELS.wideAcross,
+    size: [892, 80],
+    items: [
+      [24, 24, 156, 32],
+      [712, 24, 156, 32],
+    ],
+    wires: ["M180 40 H446 V40 H712"],
+  },
+  {
+    name: "breaks",
+    source: BLOCK_CLEAR_LABELS.breaks,
+    size: [548, 164],
+    items: [
+      [24, 24, 156, 32],
+      [368, 24, 156, 32],
+      [24, 108, 156, 32],
+    ],
+    wires: ["M180 40 H274 V40 H368", "M102 56 V82 H102 V108"],
+  },
+  {
+    name: "plainNest",
+    source: BLOCK_CLEAR_LABELS.plainNest,
+    size: [548, 188],
+    items: [
+      [24, 24, 156, 32],
+      [204, 56, 148, 32],
+      [368, 56, 148, 32],
+      [24, 132, 156, 32],
+      [368, 132, 156, 32],
+    ],
+    wires: [
+      "M180 40 H192 V72 H204",
+      "M368 72 H274 V148 H180",
+      "M352 72 H360 V148 H368",
+    ],
+  },
+];
+
+// 重なりの無いブロック図は配置を変えない（正常系）
+test("test_layout_axis_grid_when_block_labels_already_clear", async () => {
+  for (const { name, source, ...expected } of CLEAR_LAYOUTS) {
+    // 準備・実行
+    const { layout } = await layOut({ kind: "block", source, measureLabel });
+    // 検証
+    expect([layout.width, layout.height], name).toEqual(expected.size);
+    expect(
+      layout.items.map(({ x, y, width, height }) => [x, y, width, height]),
+      name,
+    ).toEqual(expected.items);
+    expect(
+      layout.links.map(({ d }) => d),
+      name,
+    ).toEqual(expected.wires);
+    expect(labelOverlaps({ layout, measure: measureLabel }), name).toEqual([]);
+    // 折り返さず、記載した改行のみを持つ
+    const written = [...source.matchAll(/-- "(.*)" -->/g)].map(([, text]) =>
+      (text ?? "").replaceAll("<br>", "\n"),
+    );
+    expect(
+      layout.links.flatMap(({ label }) => (label ? [label.text] : [])),
+      name,
+    ).toEqual(written);
+  }
+});
+
+// 線のラベルをブロック・ほかのラベル・線に重ねない（正常系）
+test("test_layout_axis_grid_when_block_labels_overlap", async () => {
+  for (const [name, source] of Object.entries(BLOCK_WIRE_LABELS)) {
+    // 準備・実行
+    const { layout } = await layOut({ kind: "block", source, measureLabel });
+    // 検証
+    expect(labelOverlaps({ layout, measure: measureLabel }), name).toEqual([]);
+    const texts = layout.links.map(({ label }) =>
+      label?.text.replaceAll("\n", ""),
+    );
+    expect(texts, name).toEqual(
+      [...source.matchAll(/-- "(.*)" -->/g)].map(([, text]) =>
+        (text ?? "").replaceAll("<br>", ""),
+      ),
+    );
+    // 横の線のラベルは線の上、縦の線のラベルは線の右
+    for (const { d, label } of layout.links) {
+      const [first] = pathBoxes(d);
+      const boxes = pathBoxes(d);
+      if (label === undefined || first === undefined) continue;
+      if (first.h === 0)
+        expect(label.y, name).toBeLessThan(
+          Math.min(...boxes.map(({ y }) => y)),
+        );
+      else
+        expect(label.x, name).toBeGreaterThan(
+          Math.max(...boxes.map(({ x, w }) => x + w)),
+        );
+    }
+  }
+});
+
+// 入れ子を閉じた図と、中へ入った図の線のラベル（正常系）
+test("test_layout_axis_grid_when_block_labels_nested", async () => {
+  // 準備
+  const source = BLOCK_WIRE_LABELS.nested;
+  const trail = { right: 260, bottom: 22 };
+  const base = { kind: "block", source, measureLabel } as const;
+  // 実行
+  const open = await layOut(base);
+  const closed = await layOut({ ...base, collapsed: [LONG_NEST_ID] });
+  const inside = await layOut({ ...base, entered: LONG_NEST_ID, trail });
+  // 検証
+  for (const { layout } of [closed, inside])
+    expect(labelOverlaps({ layout, measure: measureLabel })).toEqual([]);
+  expect(
+    labelOverlaps({ layout: inside.layout, measure: measureLabel, trail }),
+  ).toEqual([]);
+  // 閉じても、ほかのブロックの列の位置は変わらない
+  for (const key of ["a", "d", "e"])
+    expect(closed.placed(key)?.x).toBe(open.placed(key)?.x);
+  expect(closed.placed(LONG_NEST_ID)?.width).toBe(
+    open.layout.frames.find(({ key }) => key === LONG_NEST_ID)?.width,
+  );
+});
+
+// 描く書体で測った幅で広げる（正常系）
+test("test_layout_axis_grid_when_block_label_measured", async () => {
+  // 準備
+  const source = 'block-beta\n  columns 2\n  a b\n  a -- "申込書類" --> b\n';
+  const gapOf = async (measure: (text: string) => number) => {
+    const { placed } = await layOut({
+      kind: "block",
+      source,
+      measureLabel: measure,
+    });
+    const [a, b] = [present(placed("a")), present(placed("b"))];
+    return b.x - (a.x + a.width);
+  };
+  // 実行・検証: 文字の幅に、余白 12px と、矢じりを隠さない左右 16px を加える
+  expect(await gapOf(measureLabel)).toBe(48 + 12 + 32);
+  expect(await gapOf((text) => measureLabel(text) * 2)).toBe(96 + 12 + 32);
+});
+
+// 入れ子とその中のブロックをつなぐ線のラベル（正常系）
+test("test_layout_axis_grid_when_block_label_joins_own_nest", async () => {
+  // 準備・実行
+  const { layout } = await layOut({
+    kind: "block",
+    source: [
+      "block-beta",
+      "  columns 2",
+      "  block:g1:2",
+      "    columns 2",
+      '    a["甲"] b["乙"]',
+      "  end",
+      '  c["丙"]',
+      '  g1 -- "本人の確認" --> a',
+      '  g1 -- "控え" --> c',
+    ].join("\n"),
+    measureLabel,
+  });
+  // 検証: 重なる相手は線のみ
+  const others = labelOverlaps({ layout, measure: measureLabel }).filter(
+    (entry) => !entry.includes(": 線 "),
+  );
+  expect(others).toEqual([]);
+  expect(layout.links[0]?.label?.text).toBe("本人の確認");
 });
