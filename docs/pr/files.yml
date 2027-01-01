@@ -5126,7 +5126,7 @@ files:
   - topic:pr
 - path: 887/mdmark-style.mark.md
   name: 'PR #887 mdmark-style の計画書'
-  description: 'PR #887「ビューの列の並べ替えの順・浮く部品の背景色・ブラウザの単体テストと設計書・map の部品の読み込みの失敗の通知・表の状態のピン止め・画面設計書と部品設計書の v12.0.0 への追従」のmdmark-style の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  description: 'PR #887「ビューの列の並べ替えの順・浮く部品の背景色・ブラウザの単体テストと設計書・map の部品の読み込みの失敗の通知・表の状態のピン止め・画面設計書と部品設計書の v12.0.0 への追従」の mdmark-style の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
   tags:
   - topic:pr
 - path: 887/要件.mark.md
@@ -5370,7 +5370,7 @@ files:
   - pr:931
 - path: 931/mdmark-style.mark.md
   name: 'PR #931 mdmark-style の計画書'
-  description: 'PR #931「記法・機能の一覧と既定値を 1 か所の定義にまとめ、定義と実装のずれをテストで検知する」のmdmark-style の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  description: 'PR #931「記法・機能の一覧と既定値を 1 か所の定義にまとめ、定義と実装のずれをテストで検知する」の mdmark-style の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
   tags:
   - topic:pr
   - pr:931
@@ -5766,7 +5766,7 @@ files:
   - pr:989
 - path: 989/mdmark-style.mark.md
   name: 'PR #989 mdmark-style の計画書'
-  description: 'PR #989「設計書の行に対応していない結合テストのテスト関数を、設計書の行に対応させる」のmdmark-style の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  description: 'PR #989「設計書の行に対応していない結合テストのテスト関数を、設計書の行に対応させる」の mdmark-style の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
   tags:
   - topic:pr
   - pr:989
@@ -6865,6 +6865,36 @@ files:
 - path: 1178/README.md
   name: 'PR #1178 目次と概要'
   description: 'PR #1178「テストの直前のコメントの末尾に正常系・異常系の記載を追加し、ESLint で検査する」の目次と概要を記載し、その変更の経緯や判断を調べる場合に参照する。'
+  tags:
+  - topic:pr
+  - pr:1178
+- path: 1178/README.md
+  name: 'PR #1178 目次と概要'
+  description: 'PR #1178「テストの直前のコメントの末尾に正常系・異常系の記載を追加し、ESLint で検査する」の目次と概要を記載し、その変更の経緯や判断を調べる場合に参照する。'
+  tags:
+  - topic:pr
+  - pr:1178
+- path: 1178/要件.mark.md
+  name: 'PR #1178 要件'
+  description: 'PR #1178「テストの直前のコメントの末尾に正常系・異常系の記載を追加し、ESLint で検査する」の要件を記載し、その変更の経緯や判断を調べる場合に参照する。'
+  tags:
+  - topic:pr
+  - pr:1178
+- path: 1178/ライブラリ本体.mark.md
+  name: 'PR #1178 ライブラリ本体の計画書'
+  description: 'PR #1178「テストの直前のコメントの末尾に正常系・異常系の記載を追加し、ESLint で検査する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べる場合に参照する。'
+  tags:
+  - topic:pr
+  - pr:1178
+- path: 1178/VS Code 拡張機能.mark.md
+  name: 'PR #1178 VS Code 拡張機能の計画書'
+  description: 'PR #1178「テストの直前のコメントの末尾に正常系・異常系の記載を追加し、ESLint で検査する」の VS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べる場合に参照する。'
+  tags:
+  - topic:pr
+  - pr:1178
+- path: 1178/mdmark-style.mark.md
+  name: 'PR #1178 mdmark-style の計画書'
+  description: 'PR #1178「テストの直前のコメントの末尾に正常系・異常系の記載を追加し、ESLint で検査する」の mdmark-style の計画書を記載し、その変更の経緯や判断を調べる場合に参照する。'
   tags:
   - topic:pr
   - pr:1178
