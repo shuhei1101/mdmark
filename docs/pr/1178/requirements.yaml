@@ -21,6 +21,12 @@ docs:
     new: false
     change: 規則の単体テストのファイルの行を追加する
     status: todo
+  - page: docs/library/LIB-472-12.yaml
+    new: false
+    change: 使用箇所に scripts/test-comment-rule.ts、API に Rule.RuleModule と SourceCode.getCommentsBefore、動作確認に独自の規則の実測を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2027-01-01T14:01:47.973438+00:00'
 scope_out:
   - item: 期待する結果の記載が無い既存のコメントの一括修正
     reason: 論点の記録 DP-4062 で、一括では修正せず、該当するテストの変更時に修正すると決定済みのため

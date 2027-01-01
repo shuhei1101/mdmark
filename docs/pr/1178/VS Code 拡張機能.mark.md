@@ -4,7 +4,7 @@
 
 | 分類 | ページ / ファイル | 概要 | 補足 |
 | --- | --- | --- | --- |
-| テスト | [vscode/tests/integration](https://github.com/shuhei1101/mdmark/tree/develop/vscode/tests/integration) | 拡張機能の結合テスト | 末尾に括弧が無い 104 件と、`（表示条件）` などの 11 件 |
+| テスト | [vscode/tests/integration](https://github.com/shuhei1101/mdmark/tree/develop/vscode/tests/integration) | 拡張機能の結合テスト | 末尾に括弧が無い 104 件と、画面設計の項目・フローの名前の括弧の 10 件と、配置の注記の括弧の 1 件 |
 
 ## 変更方針
 
