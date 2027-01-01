@@ -12,8 +12,6 @@
 | ドキュメント | [docs/interface/IF-472-7.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-7.ts.yaml?rev=develop) | インターフェース定義『常駐サーバーを起動する』 | 値を変更する場合のみ更新 |
 | ドキュメント | [docs/interface/IF-472-6.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-6.ts.yaml?rev=develop) | インターフェース定義『常駐サーバーの状態を伝える』 | 値を変更する場合のみ更新 |
 | ドキュメント | [docs/interface/IF-472-11.ts.yaml](https://docs.shuhdev.com/mdmark/docs/interface/IF-472-11.ts.yaml?rev=develop) | インターフェース定義『端末の状態を調べる』 | 値を変更する場合のみ更新 |
-| ドキュメント | [docs/module/MOD-472-7.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-7.ts.yaml?rev=develop) | モジュール構成『paths.ts』 | 値を変更する場合のみ更新 |
-| ドキュメント | [docs/module/MOD-472-12.ts.yaml](https://docs.shuhdev.com/mdmark/docs/module/MOD-472-12.ts.yaml?rev=develop) | モジュール構成『server.ts』 | 値を変更する場合のみ更新 |
 | 実装 | [src/plugin/setup/paths.ts](https://github.com/shuhei1101/mdmark/blob/develop/src/plugin/setup/paths.ts) | `serve.timeouts` の既定 | 値を変更する場合のみ更新 |
 | 実装 | [src/plugin/setup/server.ts](https://github.com/shuhei1101/mdmark/blob/develop/src/plugin/setup/server.ts) | 起動と待ち受けの確認 | 計測の対象 |
 | 実装 | [plugin/.mcp.json](https://github.com/shuhei1101/mdmark/blob/develop/plugin/.mcp.json) | MCP のツールの応答の上限 | 値を変更する場合のみ更新 |
