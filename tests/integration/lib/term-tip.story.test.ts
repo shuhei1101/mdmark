@@ -83,7 +83,7 @@ const expectOpenedAbove = async (id: string): Promise<void> => {
   expect(layout.frameBottom).toBeLessThan(rects.termTop - 1);
 };
 
-// 用語だけに一致した単語は、意味だけを持つ role="tooltip" のツールチップを開く（TermOnly）
+// 用語だけに一致した単語は、意味だけを持つ role="tooltip" のツールチップを開く（正常系（TermOnly））
 test("test_term_only", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-termtip--term-only" });
@@ -104,7 +104,7 @@ test("test_term_only", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 文書の別名だけに一致した単語は、関連文書だけを持つ role="group" のツールチップを開く（DocsOnly）
+// 文書の別名だけに一致した単語は、関連文書だけを持つ role="group" のツールチップを開く（正常系（DocsOnly））
 test("test_docs_only", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-termtip--docs-only" });
@@ -133,7 +133,7 @@ test("test_docs_only", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 用語にも文書の別名にも一致した単語は、用語 → 関連文書の順に並ぶ（Both）
+// 用語にも文書の別名にも一致した単語は、用語 → 関連文書の順に並ぶ（正常系（Both））
 test("test_both", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-termtip--both" });
@@ -154,7 +154,7 @@ test("test_both", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 上に収まらず単語の下に開いた状態は、is-below が付き、ツールチップが単語の下、内側の枠の 4 辺に枠線が出て、単語との間の余白が上側にある（Below）
+// 上に収まらず単語の下に開いた状態は、is-below が付き、ツールチップが単語の下、内側の枠の 4 辺に枠線が出て、単語との間の余白が上側にある（正常系（Below））
 test("test_below", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -174,7 +174,7 @@ test("test_below", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 関連文書が高さの上限を超えるときは、ツールチップの内側の枠の中をスクロールする（ManyDocs）
+// 関連文書が高さの上限を超えるときは、ツールチップの内側の枠の中をスクロールする（正常系（ManyDocs））
 test("test_many_docs", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-termtip--many-docs" });
@@ -193,7 +193,7 @@ test("test_many_docs", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 意味が長いときは、幅の上限で折り返す（LongMeaning）
+// 意味が長いときは、幅の上限で折り返す（正常系（LongMeaning））
 test("test_long_meaning", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-termtip--long-meaning" });
@@ -218,7 +218,7 @@ test("test_long_meaning", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 開く前は破線の下線だけが出て、ツールチップは隠れ、ポインターとフォーカスで開く（Closed）
+// 開く前は破線の下線だけが出て、ツールチップは隠れ、ポインターとフォーカスで開く（正常系（Closed））
 test("test_closed", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-termtip--closed" });
@@ -242,7 +242,7 @@ test("test_closed", async () => {
   await expect(tip.isVisible()).resolves.toBe(true);
 });
 
-// やめた言い方は、波線のマーカーと、見出し「代わりの用語」だけの role="tooltip" のツールチップを開く（Avoided）
+// やめた言い方は、波線のマーカーと、見出し「代わりの用語」だけの role="tooltip" のツールチップを開く（正常系（Avoided））
 test("test_avoided", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-termtip--avoided" });
@@ -276,7 +276,7 @@ test("test_avoided", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 開く前は波線の下線だけが出て、ツールチップは隠れ、ポインターとフォーカスで開く（AvoidedClosed）
+// 開く前は波線の下線だけが出て、ツールチップは隠れ、ポインターとフォーカスで開く（正常系（AvoidedClosed））
 test("test_avoided_closed", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-termtip--avoided-closed" });
@@ -307,7 +307,7 @@ const tipHeadings = (page: Page): Promise<string[]> => {
     .allInnerTexts();
 };
 
-// term のエイリアスは、「用語」の区分に名前と説明を持つ role="tooltip" のツールチップを開く（AliasTerm）
+// term のエイリアスは、「用語」の区分に名前と説明を持つ role="tooltip" のツールチップを開く（正常系（AliasTerm））
 test("test_alias_term", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-termtip--alias-term" });
@@ -334,7 +334,7 @@ test("test_alias_term", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// doc のエイリアスは、「文書」の区分に名前と概要を持つ role="tooltip" のツールチップを開く（AliasDoc）
+// doc のエイリアスは、「文書」の区分に名前と概要を持つ role="tooltip" のツールチップを開く（正常系（AliasDoc））
 test("test_alias_doc", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-termtip--alias-doc" });
@@ -351,7 +351,7 @@ test("test_alias_doc", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// command のエイリアスは、「コマンド」の区分に名前・説明・コマンドとコピーのボタン・実行場所を持つ role="group" のツールチップを開く（AliasCommand）
+// command のエイリアスは、「コマンド」の区分に名前・説明・コマンドとコピーのボタン・実行場所を持つ role="group" のツールチップを開く（正常系（AliasCommand））
 test("test_alias_command", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-termtip--alias-command" });
@@ -387,7 +387,7 @@ test("test_alias_command", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// コマンドをコピーした状態は、ボタンが「コピーしました」とスクリーンリーダー向けの要素の文を持つ（AliasCommandCopied）
+// コマンドをコピーした状態は、ボタンが「コピーしました」とスクリーンリーダー向けの要素の文を持つ（正常系（AliasCommandCopied））
 test("test_alias_command_copied", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -403,7 +403,7 @@ test("test_alias_command_copied", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// コマンドをコピーできなかった状態は、ボタンが「コピーできませんでした」とスクリーンリーダー向けの要素の文を持つ（AliasCommandFailed）
+// コマンドをコピーできなかった状態は、ボタンが「コピーできませんでした」とスクリーンリーダー向けの要素の文を持つ（異常系（AliasCommandFailed））
 test("test_alias_command_failed", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -419,7 +419,7 @@ test("test_alias_command_failed", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 長いコマンドは、コマンドの面の幅で折り返し、ツールチップの幅の上限を超えない（AliasCommandLong）
+// 長いコマンドは、コマンドの面の幅で折り返し、ツールチップの幅の上限を超えない（正常系（AliasCommandLong））
 test("test_alias_command_long", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -450,7 +450,7 @@ test("test_alias_command_long", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// url のエイリアスは、「URL」の区分に名前・説明・URL の文字のリンクを持つ role="group" のツールチップを開く（AliasUrl）
+// url のエイリアスは、「URL」の区分に名前・説明・URL の文字のリンクを持つ role="group" のツールチップを開く（正常系（AliasUrl））
 test("test_alias_url", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-termtip--alias-url" });
@@ -474,7 +474,7 @@ test("test_alias_url", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 長い URL は、リンクの文字を 1 行に収めて末尾を「...」で省略する（AliasUrlLong）
+// 長い URL は、リンクの文字を 1 行に収めて末尾を「...」で省略する（正常系（AliasUrlLong））
 test("test_alias_url_long", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-termtip--alias-url-long" });
@@ -502,7 +502,7 @@ test("test_alias_url_long", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// http・https でない URL は、リンクにせず文字で出し、role="tooltip" になる（AliasUrlNotHttp）
+// http・https でない URL は、リンクにせず文字で出し、role="tooltip" になる（正常系（AliasUrlNotHttp））
 test("test_alias_url_not_http", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -518,7 +518,7 @@ test("test_alias_url_not_http", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 説明が空の skill のエイリアスは、説明を出さず、名前とスキル名の等幅の 1 行だけを出す（AliasSkill）
+// 説明が空の skill のエイリアスは、説明を出さず、名前とスキル名の等幅の 1 行だけを出す（正常系（AliasSkill））
 test("test_alias_skill", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-termtip--alias-skill" });
@@ -537,7 +537,7 @@ test("test_alias_skill", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// tool のエイリアスは、「ツール」の区分に名前・説明・ツール名の等幅の 1 行を出す（AliasTool）
+// tool のエイリアスは、「ツール」の区分に名前・説明・ツール名の等幅の 1 行を出す（正常系（AliasTool））
 test("test_alias_tool", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-termtip--alias-tool" });
@@ -553,7 +553,7 @@ test("test_alias_tool", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// path のエイリアスは、「パス」の区分に名前・説明・パスの等幅の 1 行を出す（AliasPath）
+// path のエイリアスは、「パス」の区分に名前・説明・パスの等幅の 1 行を出す（正常系（AliasPath））
 test("test_alias_path", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-termtip--alias-path" });
@@ -569,7 +569,7 @@ test("test_alias_path", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// avoid の種類のエイリアスは、波線の下線を付け、「代わりの用語」の区分に置き換え先の単語だけを出す（AliasAvoid）
+// avoid の種類のエイリアスは、波線の下線を付け、「代わりの用語」の区分に置き換え先の単語だけを出す（正常系（AliasAvoid））
 test("test_alias_avoid", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-termtip--alias-avoid" });
@@ -593,7 +593,7 @@ test("test_alias_avoid", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// リンクを持つ意味のツールチップは role="group" になり、単語の次の Tab でリンクへ移る（MarkdownMeaning）
+// リンクを持つ意味のツールチップは role="group" になり、単語の次の Tab でリンクへ移る（正常系（MarkdownMeaning））
 test("test_markdown_meaning", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -622,7 +622,7 @@ test("test_markdown_meaning", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// コードブロックを、ツールチップの幅の中で横にスクロールさせる（MarkdownBlocks）
+// コードブロックを、ツールチップの幅の中で横にスクロールさせる（正常系（MarkdownBlocks））
 test("test_markdown_blocks", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-termtip--markdown-blocks" });
@@ -649,7 +649,7 @@ test("test_markdown_blocks", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 関連文書の説明の強調と行内のコードを描く（MarkdownDocs）
+// 関連文書の説明の強調と行内のコードを描く（正常系（MarkdownDocs））
 test("test_markdown_docs", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-termtip--markdown-docs" });
@@ -664,7 +664,7 @@ test("test_markdown_docs", async () => {
   );
 });
 
-// リンクを持つ代わりの用語の意味は、波線の下線のまま role="group" にする（MarkdownAvoided）
+// リンクを持つ代わりの用語の意味は、波線の下線のまま role="group" にする（正常系（MarkdownAvoided））
 test("test_markdown_avoided", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -687,7 +687,7 @@ test("test_markdown_avoided", async () => {
   ).resolves.toBe("wavy");
 });
 
-// リンクを持つ term のエイリアスの説明を描く（MarkdownAlias）
+// リンクを持つ term のエイリアスの説明を描く（正常系（MarkdownAlias））
 test("test_markdown_alias", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-termtip--markdown-alias" });

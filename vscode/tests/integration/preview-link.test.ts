@@ -83,7 +83,7 @@ suite("プレビューのリンクを開く", () => {
   });
   teardown(resetEnvironment);
 
-  // 外部の URL を既定のブラウザで開く
+  // 外部の URL を既定のブラウザで開く（正常系）
   test("test_normal_when_external_link", async () => {
     // 準備
     const { record } = await openLinkGuide();
@@ -99,7 +99,7 @@ suite("プレビューのリンクを開く", () => {
     assert.strictEqual(record.sent.length, sentBefore);
   });
 
-  // .md へのリンクを VS Code のエディタで開く
+  // .md へのリンクを VS Code のエディタで開く（正常系）
   test("test_normal_when_markdown_link", async () => {
     // 準備
     const { editor, record } = await openLinkGuide();
@@ -123,7 +123,7 @@ suite("プレビューのリンクを開く", () => {
     await waitForOtherShown(record);
   });
 
-  // `#` で始まるリンクはプレビューの中で移り、拡張機能へは送信しない
+  // `#` で始まるリンクはプレビューの中で移り、拡張機能へは送信しない（正常系）
   test("test_normal_when_anchor_link", async () => {
     // 準備: リンク先の見出しが画面の外にある長い文書。スクロールの同期は切り、リンクの移動だけを確認する
     await setSetting({ key: "preview.scrollPreviewWithEditor", value: false });
@@ -182,7 +182,7 @@ suite("プレビューのリンクを開く", () => {
     assert.deepStrictEqual(opened, []);
   });
 
-  // 右側の目次の項目を押すと、囲む閉じたセクションと見出し自身の閉じたセクションを開いて見出しへ移り、拡張機能へは送信しない
+  // 右側の目次の項目を押すと、囲む閉じたセクションと見出し自身の閉じたセクションを開いて見出しへ移り、拡張機能へは送信しない（正常系）
   test("test_normal_when_side_toc_link", async () => {
     // 準備: 閉じたセクションの中の見出しが画面の外にある長い文書。スクロールの同期は切り、リンクの移動だけを確認する
     await setSetting({ key: "preview.scrollPreviewWithEditor", value: false });
@@ -251,7 +251,7 @@ suite("プレビューのリンクを開く", () => {
     assert.deepStrictEqual(opened, []);
   });
 
-  // 相対パスの先にファイルが無いときは何も開かない
+  // 相対パスの先にファイルが無いときは何も開かない（異常系）
   test("test_error_when_link_target_missing", async () => {
     // 準備
     const { record } = await openLinkGuide();
@@ -272,7 +272,7 @@ suite("プレビューのリンクを開く", () => {
     assert.deepStrictEqual(opened, []);
   });
 
-  // map の図のノードのリンクを、本文のリンクと同じ種類ごとの先で開き、ノードの上のドラッグでは開かない
+  // map の図のノードのリンクを、本文のリンクと同じ種類ごとの先で開き、ノードの上のドラッグでは開かない（正常系）
   test("test_normal_when_map_node_link", async () => {
     // 準備
     await writeFixture({

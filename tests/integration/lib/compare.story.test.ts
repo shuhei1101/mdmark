@@ -150,7 +150,7 @@ const aligned = ({
   );
 };
 
-// render が出した状態: 2 つの文が名前をタイトルにして縦に並び、見せ方のボタンと差分の色が無い（Unmounted）
+// render が出した状態: 2 つの文が名前をタイトルにして縦に並び、見せ方のボタンと差分の色が無い（正常系（Unmounted））
 test("test_unmounted", async () => {
   // 準備・実行
   const page = await openCompare({ name: "unmounted" });
@@ -173,7 +173,7 @@ test("test_unmounted", async () => {
   await expect(page.locator("[data-kind]").count()).resolves.toBe(0);
 });
 
-// タブの見せ方で 1 つ目の文を選んだ: バーの左にタブの並び、右に見せ方のボタンがあり、タブが押した状態（Tabs）
+// タブの見せ方で 1 つ目の文を選んだ: バーの左にタブの並び、右に見せ方のボタンがあり、タブが押した状態（正常系（Tabs））
 test("test_tabs", async () => {
   // 準備・実行
   const page = await openCompare({ name: "tabs" });
@@ -205,7 +205,7 @@ test("test_tabs", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// タブの見せ方で 2 つ目の文を選んだ（TabsSecond）
+// タブの見せ方で 2 つ目の文を選んだ（正常系（TabsSecond））
 test("test_tabs_second", async () => {
   // 準備・実行
   const page = await openCompare({ name: "tabs-second" });
@@ -219,7 +219,7 @@ test("test_tabs_second", async () => {
   });
 });
 
-// 横並び: 左の列の見出しが変更前、右が変更後で、書き換えた項目は向かい合い、削除・追加した項目の反対の列は斜線の空き。左右の色の面の間が空いている（SideBySide）
+// 横並び: 左の列の見出しが変更前、右が変更後で、書き換えた項目は向かい合い、削除・追加した項目の反対の列は斜線の空き。左右の色の面の間が空いている（正常系（SideBySide））
 test("test_side_by_side", async () => {
   // 準備・実行
   const page = await openCompare({ name: "side-by-side" });
@@ -233,7 +233,7 @@ test("test_side_by_side", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// インライン: バーの左に凡例、1 つの並びの中で削除したブロックが削除の色、追加したブロックが追加の色（Inline）
+// インライン: バーの左に凡例、1 つの並びの中で削除したブロックが削除の色、追加したブロックが追加の色（正常系（Inline））
 test("test_inline", async () => {
   // 準備・実行
   const page = await openCompare({ name: "inline" });
@@ -268,7 +268,7 @@ test("test_inline", async () => {
   ).resolves.toEqual(["削除:", "追加:", "削除:", "追加:"]);
 });
 
-// インラインでコードブロックと表を行の単位で比べた: 1 つにまとまり、変えた行だけが追加・削除の色を持つ（CodeAndTable）
+// インラインでコードブロックと表を行の単位で比べた: 1 つにまとまり、変えた行だけが追加・削除の色を持つ（正常系（CodeAndTable））
 test("test_code_and_table", async () => {
   // 準備・実行
   const page = await openCompare({ name: "code-and-table" });
@@ -305,7 +305,7 @@ test("test_code_and_table", async () => {
   expect(backgrounds[0]).not.toBe(backgrounds[1]);
 });
 
-// 横並びでコードブロックと表を比べた: 変えた行だけに色を持ち、反対の列の同じ高さに行の空きを持つ（CodeAndTableSideBySide）
+// 横並びでコードブロックと表を比べた: 変えた行だけに色を持ち、反対の列の同じ高さに行の空きを持つ（正常系（CodeAndTableSideBySide））
 test("test_code_and_table_side_by_side", async () => {
   // 準備・実行
   const page = await openCompare({ name: "code-and-table-side-by-side" });
@@ -325,7 +325,7 @@ test("test_code_and_table_side_by_side", async () => {
   );
 });
 
-// 2 つの文が同じ: インラインで差分なしの文と色を持たない段落を 1 つだけ出す（Identical）
+// 2 つの文が同じ: インラインで差分なしの文と色を持たない段落を 1 つだけ出す（正常系（Identical））
 test("test_identical", async () => {
   // 準備・実行
   const page = await openCompare({ name: "identical" });
@@ -346,7 +346,7 @@ test("test_identical", async () => {
   ).resolves.toBeNull();
 });
 
-// 描く先の幅が 48rem 未満で横並びを選んでいた範囲: 見せ方のボタンはタブ・インラインの 2 つで、インラインが押した状態（Narrow）
+// 描く先の幅が 48rem 未満で横並びを選んでいた範囲: 見せ方のボタンはタブ・インラインの 2 つで、インラインが押した状態（正常系（Narrow））
 test("test_narrow", async () => {
   // 準備・実行
   const page = await openCompare({ name: "narrow", viewport: MOBILE });
@@ -359,7 +359,7 @@ test("test_narrow", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 狭い幅で名前が長いタブ: 見せ方のボタンをタブの並びの上の行に配置し、2 つのタブが並びの幅を分け合って、長い名前はタブの中で折り返す（NarrowLongNames）
+// 狭い幅で名前が長いタブ: 見せ方のボタンをタブの並びの上の行に配置し、2 つのタブが並びの幅を分け合って、長い名前はタブの中で折り返す（正常系（NarrowLongNames））
 test("test_narrow_long_names", async () => {
   // 準備・実行
   const page = await openCompare({
@@ -396,7 +396,7 @@ test("test_narrow_long_names", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 閉じた折り畳み: 見出し 比較（変更前・変更後） だけが見える（Closed）
+// 閉じた折り畳み: 見出し 比較（変更前・変更後） だけが見える（正常系（Closed））
 test("test_closed", async () => {
   // 準備・実行
   const page = await openCompare({ name: "closed" });
@@ -418,7 +418,7 @@ test("test_closed", async () => {
   });
 });
 
-// 開いた折り畳みと collapse.title: 見出し 設定の読み込み の下に見せ方のボタンとタブの見せ方が見える（OpenTitle）
+// 開いた折り畳みと collapse.title: 見出し 設定の読み込み の下に見せ方のボタンとタブの見せ方が見える（正常系（OpenTitle））
 test("test_open_title", async () => {
   // 準備・実行
   const page = await openCompare({ name: "open-title" });
@@ -448,7 +448,7 @@ test("test_open_title", async () => {
   });
 });
 
-// ダークの配色で SideBySide と同じ範囲（Dark）
+// ダークの配色で SideBySide と同じ範囲（正常系（Dark））
 test("test_dark", async () => {
   // 準備・実行
   const page = await openCompare({ name: "dark" });
@@ -463,7 +463,7 @@ test("test_dark", async () => {
   );
 });
 
-// 幅 390px で横並びを選んだ範囲を印刷の媒体で出した: 見せ方のボタンが無く、左の列が変更前、右の列が変更後の 2 列のまま（SideBySidePrintNarrow）
+// 幅 390px で横並びを選んだ範囲を印刷の媒体で出した: 見せ方のボタンが無く、左の列が変更前、右の列が変更後の 2 列のまま（正常系（SideBySidePrintNarrow））
 test("test_side_by_side_print_narrow", async () => {
   // 準備
   const page = await openCompare({

@@ -295,7 +295,7 @@ suite("プレビューを開く", () => {
   });
   teardown(resetEnvironment);
 
-  // registry の dist-tags.latest で最新のバージョンを決め、横の列のパネルに描かせる
+  // registry の dist-tags.latest で最新のバージョンを決め、横の列のパネルに描かせる（正常系）
   test("test_normal", async () => {
     // 準備
     await stub.setDistTags({
@@ -569,7 +569,7 @@ suite("プレビューを開く", () => {
     }
   });
 
-  // 設定の aliases から作ったエイリアスを render で送信し、mount の opts.aliases に指定して下線とツールチップを出す
+  // 設定の aliases から作ったエイリアスを render で送信し、mount の opts.aliases に指定して下線とツールチップを出す（正常系）
   test("test_normal_when_aliases", async () => {
     // 準備
     await writeFixture({
@@ -609,7 +609,7 @@ suite("プレビューを開く", () => {
     );
   });
 
-  // aliases の行の paths に該当するファイルが無いとき、その行を除いたエイリアスで描き、出力チャネルに警告を記載する
+  // aliases の行の paths に該当するファイルが無いとき、その行を除いたエイリアスで描き、出力チャネルに警告を記載する（異常系）
   test("test_error_when_aliases_missing", async () => {
     // 準備
     await writeFixture({
@@ -652,7 +652,7 @@ suite("プレビューを開く", () => {
     assert.ok(!record.sent.some((message) => message.type === "configError"));
   });
 
-  // include のマーカーの取り込み先をワークスペースから読み込んで指定し、プレビューに描かせる
+  // include のマーカーの取り込み先をワークスペースから読み込んで指定し、プレビューに描かせる（正常系）
   test("test_normal_when_includes", async () => {
     // 準備
     await writeFixture({
@@ -685,7 +685,7 @@ suite("プレビューを開く", () => {
     );
   });
 
-  // mdmark.openPreview は同じ列のタブに開く
+  // mdmark.openPreview は同じ列のタブに開く（正常系）
   test("test_normal_when_same_column", async () => {
     // 準備
     await writeFixture({
@@ -702,7 +702,7 @@ suite("プレビューを開く", () => {
     assert.strictEqual(record.panel.viewColumn, editor.viewColumn);
   });
 
-  // 差分でないパネルがあれば、作らずに対象の Markdown を描いて表に出す
+  // 差分でないパネルがあれば、作らずに対象の Markdown を描いて表に出す（正常系）
   test("test_normal_when_already_open", async () => {
     // 準備
     const { record, other } = await openThenHide();
@@ -722,7 +722,7 @@ suite("プレビューを開く", () => {
     assert.notStrictEqual(record.panel.viewColumn, other.viewColumn);
   });
 
-  // 差分でないパネルが横の列にあるとき、mdmark.openPreview はパネルをエディタの列へ移して描く
+  // 差分でないパネルが横の列にあるとき、mdmark.openPreview はパネルをエディタの列へ移して描く（正常系）
   test("test_normal_when_already_open_same_column", async () => {
     // 準備
     const { record, other } = await openThenHide();
@@ -740,7 +740,7 @@ suite("プレビューを開く", () => {
     assert.strictEqual(await registryRequestCount(), 1);
   });
 
-  // mdmark.version に記載したバージョンを、registry を照会せずに読み込む
+  // mdmark.version に記載したバージョンを、registry を照会せずに読み込む（正常系）
   test("test_normal_when_version_pinned", async () => {
     // 準備: 前回のバージョンを v0.7.0 にする
     await stub.setDistTags({ latest: "0.7.0" });
@@ -782,7 +782,7 @@ suite("プレビューを開く", () => {
     );
   });
 
-  // mdmark.version が develop のとき、registry の dist-tags.develop の完全なバージョンの配布物を読み込む
+  // mdmark.version が develop のとき、registry の dist-tags.develop の完全なバージョンの配布物を読み込む（正常系）
   test("test_normal_when_develop", async () => {
     // 準備: 前回のバージョンを v0.6.0 にする
     await stub.setDistTags({
@@ -827,7 +827,7 @@ suite("プレビューを開く", () => {
     );
   });
 
-  // mdmark.version が develop で registry を取れない場合、前回のバージョンで代用せずに理由を出す
+  // mdmark.version が develop で registry を取れない場合、前回のバージョンで代用せずに理由を出す（異常系）
   test("test_error_when_develop_undecidable", async () => {
     // 準備: 前回のバージョンを v0.6.0 にする
     await stub.setDistTags({ latest: "0.6.0" });
@@ -874,7 +874,7 @@ suite("プレビューを開く", () => {
     );
   });
 
-  // 配布物の応答が無い場合、設定した上限で描けない理由に切り替え、上限と設定のキーを出力チャネルに出す
+  // 配布物の応答が無い場合、設定した上限で描けない理由に切り替え、上限と設定のキーを出力チャネルに出す（異常系）
   test("test_error_when_distribution_stalled", async () => {
     // 準備
     await setSetting({ key: "timeouts.responseSec", value: 2 });
@@ -924,7 +924,7 @@ suite("プレビューを開く", () => {
     assert.deepStrictEqual(await stub.headRequests(), []);
   });
 
-  // registry の応答が待ちの上限まで返らない場合、前回のバージョンで描く
+  // registry の応答が待ちの上限まで返らない場合、前回のバージョンで描く（正常系）
   test("test_normal_when_registry_unreachable", async () => {
     // 準備: 前回のバージョンを v0.6.0 にする
     await stub.setDistTags({ latest: "0.6.0" });
@@ -1028,7 +1028,7 @@ suite("プレビューを開く", () => {
     );
   });
 
-  // 配色を固定する設定を、描く先を包む要素の class にし、auto に戻すと削除する
+  // 配色を固定する設定を、描く先を包む要素の class にし、auto に戻すと削除する（正常系）
   test("test_normal_when_theme_fixed", async () => {
     // 準備
     await setSetting({ key: "preview.theme", value: "light" });
@@ -1053,7 +1053,7 @@ suite("プレビューを開く", () => {
     assert.strictEqual(recordedPanels().length, 1);
   });
 
-  // preview.theme が auto のときは設定ファイルの colorScheme を指定し、文書の page のマーカーはどの設定より優先する
+  // preview.theme が auto のときは設定ファイルの colorScheme を指定し、文書の page のマーカーはどの設定より優先する（正常系）
   test("test_normal_when_color_scheme", async () => {
     // 準備
     await writeFixture({
@@ -1118,7 +1118,7 @@ suite("プレビューを開く", () => {
     });
   });
 
-  // Markdown からの相対パスの画像を読み込む
+  // Markdown からの相対パスの画像を読み込む（正常系）
   test("test_normal_when_relative_image", async () => {
     // 準備
     await writeFixture({ relative: "docs/images/figure.png", content: PNG });
@@ -1141,7 +1141,7 @@ suite("プレビューを開く", () => {
     });
   });
 
-  // ワークスペースの外の画像は読み込まず、他の本文は描く
+  // ワークスペースの外の画像は読み込まず、他の本文は描く（異常系）
   test("test_error_when_image_outside_workspace", async () => {
     // 準備: ワークスペースの 1 つ上に画像を配置する
     await writeFixture({ relative: "../mdmark-outside.png", content: PNG });
@@ -1167,7 +1167,7 @@ suite("プレビューを開く", () => {
     );
   });
 
-  // 配布物の配信元が応えないとき、オフラインの理由と「リロード」を出す
+  // 配布物の配信元が応えないとき、オフラインの理由と「リロード」を出す（異常系）
   test("test_error_when_distribution_unreachable", async () => {
     // 準備
     await writeFixture({
@@ -1222,7 +1222,7 @@ suite("プレビューを開く", () => {
     );
   });
 
-  // 1 秒経っても描き終えないとき、読み込み中を出し、描き終えたら削除する
+  // 1 秒経っても描き終えないとき、読み込み中を出し、描き終えたら削除する（正常系）
   test("test_normal_when_loading_shown", async () => {
     // 準備
     await writeFixture({
@@ -1272,7 +1272,7 @@ suite("プレビューを開く", () => {
     assert.ok((await inspect({ selector: "h1" })).length > 0);
   });
 
-  // 配布物の URL が 404 のとき、指定したバージョンが無い理由と「リロード」を出す
+  // 配布物の URL が 404 のとき、指定したバージョンが無い理由と「リロード」を出す（異常系）
   test("test_error_when_version_missing", async () => {
     // 準備
     await setSetting({ key: "version", value: "v9.9.9" });
@@ -1308,7 +1308,7 @@ suite("プレビューを開く", () => {
     );
   });
 
-  // Markdown でない文書でコマンドを呼んでもパネルを開かない
+  // Markdown でない文書でコマンドを呼んでもパネルを開かない（異常系）
   test("test_error_when_not_markdown", async () => {
     // 準備
     await writeFixture({ relative: "notes.txt", content: "メモ\n" });
@@ -1336,7 +1336,7 @@ suite("プレビューを開く", () => {
       ).includes("editorLangId == markdown"),
     );
   });
-  // 動画・音声のパスを、文書のフォルダかアセットのルートにあるファイルの Webview の URL に替える
+  // 動画・音声のパスを、文書のフォルダかアセットのルートにあるファイルの Webview の URL に替える（正常系）
   test("test_normal_when_relative_media", async () => {
     // 準備
     await writeFixture({
@@ -1419,7 +1419,7 @@ suite("プレビューを開く", () => {
     assert.match(csp ?? "", /(?:^|;)\s*media-src /);
   });
 
-  // 再生のボタンが持つ動画のパスを Webview の URL に替え、開いたダイアログでその動画を再生する
+  // 再生のボタンが持つ動画のパスを Webview の URL に替え、開いたダイアログでその動画を再生する（正常系）
   test("test_normal_when_modal_relative_media", async () => {
     // 準備
     const samples = join(REPO_ROOT, "docs/mock/refs/263/assets/media");
@@ -1479,7 +1479,7 @@ suite("プレビューを開く", () => {
     );
   });
 
-  // 再生できない動画・音声を通知ブロックに替え、既定のアプリで開くリンクから開く
+  // 再生できない動画・音声を通知ブロックに替え、既定のアプリで開くリンクから開く（異常系）
   test("test_error_when_unsupported_media", async () => {
     // 準備
     await writeFixture({
@@ -1555,7 +1555,7 @@ suite("プレビューを開く", () => {
     ]);
   });
 
-  // 設定の code と media を mount に指定し、マーカーの無いコードブロックを折り返し、大きさを記載しない動画を設定の幅と高さの上限で描く
+  // 設定の code と media を mount に指定し、マーカーの無いコードブロックを折り返し、大きさを記載しない動画を設定の幅と高さの上限で描く（正常系）
   test("test_normal_when_code_wrap_and_media", async () => {
     // 準備
     await stub.setDistTags({ latest: "0.10.0" });

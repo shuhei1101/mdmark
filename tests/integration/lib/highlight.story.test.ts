@@ -17,7 +17,7 @@ const readMark = async (page: Page) => {
   }));
 };
 
-// 色を指定しない蛍光ペンは、本文の文字の色のまま黄色の面を敷く（Default）
+// 色を指定しない蛍光ペンは、本文の文字の色のまま黄色の面を敷く（正常系（Default））
 test("test_default", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-highlight--default" });
@@ -29,7 +29,7 @@ test("test_default", async () => {
   ).toBeGreaterThanOrEqual(4.5);
 });
 
-// 色の名前の面にする（Colored）
+// 色の名前の面にする（正常系（Colored））
 test("test_colored", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-highlight--colored" });
@@ -45,7 +45,7 @@ test("test_colored", async () => {
   ).toBeGreaterThanOrEqual(4.5);
 });
 
-// 行をまたぐ長い中身は、行ごとに面を敷く（Long）
+// 行をまたぐ長い中身は、行ごとに面を敷く（正常系（Long））
 test("test_long", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-highlight--long" });
@@ -55,7 +55,7 @@ test("test_long", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 暗い配色でも、文字と面のコントラストを保つ（Dark）
+// 暗い配色でも、文字と面のコントラストを保つ（正常系（Dark））
 test("test_dark", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-highlight--dark" });

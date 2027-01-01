@@ -32,7 +32,7 @@ const itemsOf = (page: Page) => {
   );
 };
 
-// 構成図の一覧は、グループを入れ子の項目にし、ノードの項目が名前・種類・説明・出る線を持つ（Flow）
+// 構成図の一覧は、グループを入れ子の項目にし、ノードの項目が名前・種類・説明・出る線を持つ（正常系（Flow））
 test("test_flow", async () => {
   // 準備・実行
   const page = await openList({ id: "flow" });
@@ -56,7 +56,7 @@ test("test_flow", async () => {
   ).resolves.toBe(1);
 });
 
-// 計画した変更を持つ構成図の一覧は、変更の名前のバッジを持ち、削除の項目の名前に取り消し線を引く（WithChanges）
+// 計画した変更を持つ構成図の一覧は、変更の名前のバッジを持ち、削除の項目の名前に取り消し線を引く（正常系（WithChanges））
 test("test_with_changes", async () => {
   // 準備・実行
   const page = await openList({ id: "with-changes" });
@@ -82,7 +82,7 @@ test("test_with_changes", async () => {
   expect(label?.startsWith("mount、変更、処理")).toBe(true);
 });
 
-// シーケンス図の一覧は、メッセージを記載順に並べ、子を持つ項目が無い（Sequence）
+// シーケンス図の一覧は、メッセージを記載順に並べ、子を持つ項目が無い（正常系（Sequence））
 test("test_sequence", async () => {
   // 準備・実行
   const page = await openList({ id: "sequence" });
@@ -101,7 +101,7 @@ test("test_sequence", async () => {
   expect(items[0]?.label).toBe("利用側のページ → mount: 設定と Markdown");
 });
 
-// 閉じた項目は aria-expanded="false" で、中の項目が隠れる（GroupCollapsed）
+// 閉じた項目は aria-expanded="false" で、中の項目が隠れる（正常系（GroupCollapsed））
 test("test_group_collapsed", async () => {
   // 準備・実行
   const page = await openList({ id: "group-collapsed" });
@@ -115,7 +115,7 @@ test("test_group_collapsed", async () => {
   ).resolves.toBe("0");
 });
 
-// 幅 390px では、項目の名前・バッジ・種類が折り返し、横にはみ出さない（Narrow）
+// 幅 390px では、項目の名前・バッジ・種類が折り返し、横にはみ出さない（正常系（Narrow））
 test("test_narrow", async () => {
   // 準備・実行
   // 幅 390px の置き場所（ストーリーの枠）とページの余白が収まる画面で開く
@@ -131,7 +131,7 @@ test("test_narrow", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 項目の名前と出る線の文字を、改行の位置を空白 1 つにして出す（LineBreaks）
+// 項目の名前と出る線の文字を、改行の位置を空白 1 つにして出す（正常系（LineBreaks））
 test("test_line_breaks", async () => {
   // 準備・実行
   const page = await openList({ id: "line-breaks" });

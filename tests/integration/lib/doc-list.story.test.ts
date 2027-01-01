@@ -21,7 +21,7 @@ const currentPaths = (page: Page): Promise<(string | null)[]> => {
     );
 };
 
-// フォルダの無い文書を先に、フォルダごとに 1 階層の見出しでまとめ、開いている文書を示す（Grouped）
+// フォルダの無い文書を先に、フォルダごとに 1 階層の見出しでまとめ、開いている文書を示す（正常系（Grouped））
 test("test_grouped", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-doclist--grouped" });
@@ -60,7 +60,7 @@ test("test_grouped", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// フォルダの無い文書だけのとき、見出しを配置しない（Flat）
+// フォルダの無い文書だけのとき、見出しを配置しない（正常系（Flat））
 test("test_flat", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-doclist--flat" });
@@ -72,7 +72,7 @@ test("test_flat", async () => {
   await expect(currentPaths(page)).resolves.toEqual(["intro.md"]);
 });
 
-// タイトルとフォルダのパスが長くても、一覧の幅で折り返して横にはみ出さない（LongText）
+// タイトルとフォルダのパスが長くても、一覧の幅で折り返して横にはみ出さない（正常系（LongText））
 test("test_long_text", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-doclist--long-text" });
@@ -86,7 +86,7 @@ test("test_long_text", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 文書が多くても、全ての文書をフォルダごとに並べる（Many）
+// 文書が多くても、全ての文書をフォルダごとに並べる（正常系（Many））
 test("test_many", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-doclist--many" });

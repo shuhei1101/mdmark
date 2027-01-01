@@ -111,8 +111,8 @@ const DRAWN: Record<PartName, string> = {
   map: ".mdmark-diagram-node",
 };
 
-// 指定した上限で部品のモジュールの読み込みを時間切れにし、遅れて届いたモジュールを使用しない（正常系）
 // カスタム要素は、ページで最初に読み込んだ配布物のものが登録されるため、このテストを最初に配置する
+// 指定した上限で部品のモジュールの読み込みを時間切れにし、遅れて届いたモジュールを使用しない（正常系）
 test("test_normal", async () => {
   // 準備
   const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});

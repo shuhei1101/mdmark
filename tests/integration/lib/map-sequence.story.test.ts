@@ -86,7 +86,7 @@ const fragmentTabs = (page: Page) => {
   );
 };
 
-// 名前を持つ rect・loop の中の alt / else・注記・活性化・点線・× の矢じりを描く（Default）
+// 名前を持つ rect・loop の中の alt / else・注記・活性化・点線・× の矢じりを描く（正常系（Default））
 test("test_default", async () => {
   // 準備・実行
   const page = await openSequence("default");
@@ -116,7 +116,7 @@ test("test_default", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 参加者ごとに、ライフラインと同じ位置にポインターを合わせられる幅の判定の線を描く（Default）
+// 参加者ごとに、ライフラインと同じ位置にポインターを合わせられる幅の判定の線を描く（正常系（Default））
 test("test_lifeline_hits", async () => {
   // 準備・実行
   const page = await openSequence("default");
@@ -152,7 +152,7 @@ test("test_lifeline_hits", async () => {
   }
 });
 
-// 全ての矢印の種類を、点線・塗った矢じり・× ・非同期の開いた矢じり・両向きの矢じりで描き、ラベルの頭に番号を付ける（Arrows）
+// 全ての矢印の種類を、点線・塗った矢じり・× ・非同期の開いた矢じり・両向きの矢じりで描き、ラベルの頭に番号を付ける（正常系（Arrows））
 test("test_arrows", async () => {
   // 準備・実行
   const page = await openSequence("arrows");
@@ -205,7 +205,7 @@ test("test_arrows", async () => {
   );
 });
 
-// 名前が 2 行の参加者は箱を高くし、最初のメッセージを一番高い箱の下から描く（TallParticipants）
+// 名前が 2 行の参加者は箱を高くし、最初のメッセージを一番高い箱の下から描く（正常系（TallParticipants））
 test("test_tall_participants", async () => {
   // 準備・実行
   const page = await openSequence("tall-participants");
@@ -241,7 +241,7 @@ test("test_tall_participants", async () => {
   expect(first?.y ?? 0).toBeGreaterThan(bottom);
 });
 
-// alt を閉じると「alt と名前・メッセージ 4 件」の 1 行にし、中の活性化の帯をその行から描く（BlockCollapsed）
+// alt を閉じると「alt と名前・メッセージ 4 件」の 1 行にし、中の活性化の帯をその行から描く（正常系（BlockCollapsed））
 test("test_block_collapsed", async () => {
   // 準備・実行
   const page = await openSequence("block-collapsed");
@@ -266,7 +266,7 @@ test("test_block_collapsed", async () => {
   expect(activation.y + activation.height).toBeGreaterThan(row.y);
 });
 
-// ブロックのタブの開閉のボタンは押せる大きさ 24px 四方以上で、名前のボタンは高さ 24px 以上で重ならずに並ぶ（Default・BlockCollapsed）
+// ブロックのタブの開閉のボタンは押せる大きさ 24px 四方以上で、名前のボタンは高さ 24px 以上で重ならずに並ぶ（正常系（Default・BlockCollapsed））
 test.each(["default", "block-collapsed"])(
   "test_block_tab_target_size_%s",
   async (id) => {
@@ -314,7 +314,7 @@ test.each(["default", "block-collapsed"])(
   },
 );
 
-// loop の中だけを描くと、loop の枠とタブを残し、タブの名前を押せず山形も無く、関わる参加者だけを並べる（BlockEntered）
+// loop の中だけを描くと、loop の枠とタブを残し、タブの名前を押せず山形も無く、関わる参加者だけを並べる（正常系（BlockEntered））
 test("test_block_entered", async () => {
   // 準備・実行
   const page = await openSequence("block-entered");
@@ -334,7 +334,7 @@ test("test_block_entered", async () => {
   expect(labels).toHaveLength(5);
 });
 
-// 参加者を 1 人選ぶと、その参加者のメッセージとライフラインのほかを薄くし、その線にデータの印を流す（ParticipantSelected）
+// 参加者を 1 人選ぶと、その参加者のメッセージとライフラインのほかを薄くし、その線にデータの印を流す（正常系（ParticipantSelected））
 test("test_participant_selected", async () => {
   // 準備・実行
   const page = await openSequence("participant-selected");
@@ -372,7 +372,7 @@ test("test_participant_selected", async () => {
   ]);
 });
 
-// 再生の 3 つ目のメッセージは、送り手と受け手とその線のほかを薄くし、その線にデータの印を流す（Playing）
+// 再生の 3 つ目のメッセージは、送り手と受け手とその線のほかを薄くし、その線にデータの印を流す（正常系（Playing））
 test("test_playing", async () => {
   // 準備・実行
   const page = await openSequence("playing");
@@ -394,7 +394,7 @@ test("test_playing", async () => {
   expect(await packetMessages(page)).toEqual(["2"]);
 });
 
-// 並び順を渡すと、参加者をその順に並べる（Reordering）
+// 並び順を渡すと、参加者をその順に並べる（正常系（Reordering））
 test("test_reordering", async () => {
   // 準備・実行
   const page = await openSequence("reordering");
@@ -408,7 +408,7 @@ test("test_reordering", async () => {
   ]);
 });
 
-// 自分へのメッセージのラベルの札は、折り返しの線と重ならず、折り返しの上の辺から 6px 上に描く（SelfMessage）
+// 自分へのメッセージのラベルの札は、折り返しの線と重ならず、折り返しの上の辺から 6px 上に描く（正常系（SelfMessage））
 test("test_self_message", async () => {
   // 準備・実行
   const page = await openSequence("self-message");
@@ -459,7 +459,7 @@ test("test_self_message", async () => {
   ).resolves.toBe("message:2");
 });
 
-// hints が false なら、説明を持つメッセージの線の押せる帯がツールチップを持たず、メッセージのラベルは描く（HintsOff）
+// hints が false なら、説明を持つメッセージの線の押せる帯がツールチップを持たず、メッセージのラベルは描く（正常系（HintsOff））
 test("test_hints_off", async () => {
   // 準備・実行
   const page = await openSequence("hints-off");
@@ -473,7 +473,7 @@ test("test_hints_off", async () => {
   ).resolves.toBe(1);
 });
 
-// ブロックのボタン・参加者の箱は名前とキーを持ち、ブロックの枠線とライフラインは 1px で背景とのコントラスト比 3:1 以上（Default）
+// ブロックのボタン・参加者の箱は名前とキーを持ち、ブロックの枠線とライフラインは 1px で背景とのコントラスト比 3:1 以上（正常系（Default））
 test("test_accessibility", async () => {
   // 準備・実行
   const page = await openSequence("default");
@@ -526,7 +526,7 @@ test("test_accessibility", async () => {
   }
 });
 
-// 参加者の名前の用語は押せる要素の外にあり、押せる要素と別々にフォーカスを受け、意味のツールチップを指す（ParticipantTerms）
+// 参加者の名前の用語は押せる要素の外にあり、押せる要素と別々にフォーカスを受け、意味のツールチップを指す（正常系（ParticipantTerms））
 test("test_participant_terms", async () => {
   // 準備
   const page = await openSequence("participant-terms");
@@ -565,7 +565,7 @@ test("test_participant_terms", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// actor の参加者は、設定に map.kinds.actor が無くても人のアイコンを描く（ActorIcon）
+// actor の参加者は、設定に map.kinds.actor が無くても人のアイコンを描く（正常系（ActorIcon））
 test("test_actor_icon", async () => {
   // 準備・実行
   const page = await openSequence("actor-icon");
@@ -582,7 +582,7 @@ test("test_actor_icon", async () => {
   ).resolves.toBe(0);
 });
 
-// 範囲の外の純粋な Mermaid のシーケンス図は、補足の説明のツールチップを持たず、タイトルが図の種類の名前（Plain）
+// 範囲の外の純粋な Mermaid のシーケンス図は、補足の説明のツールチップを持たず、タイトルが図の種類の名前（正常系（Plain））
 test("test_plain", async () => {
   // 準備・実行
   const page = await openSequence("plain");
@@ -593,7 +593,7 @@ test("test_plain", async () => {
   await expect(page.locator("[aria-describedby]").count()).resolves.toBe(0);
 });
 
-// 参加者の名前・メッセージ・ノート・ブロックのタイトル・else のラベルが 2 行になり、行の間隔が行数の分だけ広がる（LineBreaks）
+// 参加者の名前・メッセージ・ノート・ブロックのタイトル・else のラベルが 2 行になり、行の間隔が行数の分だけ広がる（正常系（LineBreaks））
 test("test_line_breaks", async () => {
   // 準備・実行
   const page = await openSequence("line-breaks");
@@ -621,7 +621,7 @@ test("test_line_breaks", async () => {
   expect(defined(tops[1]) - defined(tops[0])).toBeGreaterThan(plainGap + 10);
 });
 
-// 拡大した図の表示する枠の中を縦に動かしても、参加者の行が表示する枠の上端に留まり、枠線とツールの行を隠さない（HeadsStuck）
+// 拡大した図の表示する枠の中を縦に動かしても、参加者の行が表示する枠の上端に留まり、枠線とツールの行を隠さない（正常系（HeadsStuck））
 test("test_heads_stuck", async () => {
   // 準備
   const page = await openSequence("heads-stuck");
@@ -672,7 +672,7 @@ test("test_heads_stuck", async () => {
   expect(layout.toolOnTop).toBe(true);
 });
 
-// 長いノートを箱の幅で折り返して全文を描き、直後のメッセージに重ねず、2 文字のノートの後の間隔以上を空ける（LongNotes）
+// 長いノートを箱の幅で折り返して全文を描き、直後のメッセージに重ねず、2 文字のノートの後の間隔以上を空ける（正常系（LongNotes））
 test("test_long_notes", async () => {
   // 準備・実行
   const page = await openSequence("long-notes");
@@ -705,7 +705,7 @@ test("test_long_notes", async () => {
   });
 });
 
-// 参加者の長い名前を箱の幅で折り返して全文を描き、最も高い箱の下から最初の行を始める（LongParticipants）
+// 参加者の長い名前を箱の幅で折り返して全文を描き、最も高い箱の下から最初の行を始める（正常系（LongParticipants））
 test("test_long_participants", async () => {
   // 準備・実行
   const page = await openSequence("long-participants");
@@ -728,7 +728,7 @@ test("test_long_participants", async () => {
   );
 });
 
-// 図の左へはみ出すラベルの全体を図の中に入れ、縦に動かすと、留まる参加者の行の背景がラベルの左右の端まで覆う（LabelOverflow）
+// 図の左へはみ出すラベルの全体を図の中に入れ、縦に動かすと、留まる参加者の行の背景がラベルの左右の端まで覆う（正常系（LabelOverflow））
 test("test_label_overflow", async () => {
   // 準備・実行
   const page = await openSequence("label-overflow");

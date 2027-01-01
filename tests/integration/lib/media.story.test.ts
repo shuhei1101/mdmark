@@ -42,7 +42,7 @@ const readMedia = async ({
   }, selector);
 };
 
-// poster と title を持つ動画は、再生バーを出し、下にキャプションを出す（Video）
+// poster と title を持つ動画は、再生バーを出し、下にキャプションを出す（正常系（Video））
 test("test_video", async () => {
   // 準備・実行
   const page = await open("video");
@@ -66,7 +66,7 @@ test("test_video", async () => {
   expect(media.printDisplay).toBe("none");
 });
 
-// autoplay・loop の動画は、muted を追加し、幅 320px で出す（VideoAutoplay）
+// autoplay・loop の動画は、muted を追加し、幅 320px で出す（正常系（VideoAutoplay））
 test("test_video_autoplay", async () => {
   // 準備・実行
   const page = await open("video-autoplay");
@@ -89,7 +89,7 @@ test("test_video_autoplay", async () => {
   ).resolves.toBe(true);
 });
 
-// title を持たない動画は、キャプションを出さない（VideoNoCaption）
+// title を持たない動画は、キャプションを出さない（正常系（VideoNoCaption））
 test("test_video_no_caption", async () => {
   // 準備・実行
   const page = await open("video-no-caption");
@@ -102,7 +102,7 @@ test("test_video_no_caption", async () => {
   expect(media.attributes["aria-label"]).toBe("操作の動画");
 });
 
-// title を持つ音声は、再生バーとキャプションを出す（Audio）
+// title を持つ音声は、再生バーとキャプションを出す（正常系（Audio））
 test("test_audio", async () => {
   // 準備・実行
   const page = await open("audio");
@@ -122,7 +122,7 @@ test("test_audio", async () => {
   expect(media.printDisplay).toBeNull();
 });
 
-// 印刷では、再生バーを出さず、poster の画像とキャプションを出す（VideoPrint）
+// 印刷では、再生バーを出さず、poster の画像とキャプションを出す（正常系（VideoPrint））
 test("test_video_print", async () => {
   // 準備
   const page = await open("video-print");
@@ -181,7 +181,7 @@ const readOpener = async (page: Page) => {
   });
 };
 
-// 表のセルの中の動画は、ラベルと再生のアイコンのボタンにする（OpenButton）
+// 表のセルの中の動画は、ラベルと再生のアイコンのボタンにする（正常系（OpenButton））
 test("test_open_button", async () => {
   // 準備・実行
   const page = await open("open-button");
@@ -205,7 +205,7 @@ test("test_open_button", async () => {
   ).resolves.toBe(true);
 });
 
-// 表のセルの中の音声は、音声のアイコンのボタンにする（OpenButtonAudio）
+// 表のセルの中の音声は、音声のアイコンのボタンにする（正常系（OpenButtonAudio））
 test("test_open_button_audio", async () => {
   // 準備・実行
   const page = await open("open-button-audio");
@@ -216,7 +216,7 @@ test("test_open_button_audio", async () => {
   expect(opener.hasPlayer).toBe(false);
 });
 
-// 段落の動画は、ボタンの後ろにキャプションを置いて包む（OpenButtonCaption）
+// 段落の動画は、ボタンの後ろにキャプションを置いて包む（正常系（OpenButtonCaption））
 test("test_open_button_caption", async () => {
   // 準備・実行
   const page = await open("open-button-caption");
@@ -227,7 +227,7 @@ test("test_open_button_caption", async () => {
   expect(opener.attributes["data-media-caption"]).toBe("保存までの操作");
 });
 
-// 長いラベルはボタンの中で折り返し、はみ出さない（OpenButtonLongLabel）
+// 長いラベルはボタンの中で折り返し、はみ出さない（正常系（OpenButtonLongLabel））
 test("test_open_button_long_label", async () => {
   // 準備・実行
   const page = await open("open-button-long-label");
@@ -236,7 +236,7 @@ test("test_open_button_long_label", async () => {
   expect(opener.buttonRight).toBeLessThanOrEqual(opener.frameRight + 1);
 });
 
-// thumbnail の動画は、poster の画像に再生のアイコンを重ねる（OpenThumbnail）
+// thumbnail の動画は、poster の画像に再生のアイコンを重ねる（正常系（OpenThumbnail））
 test("test_open_thumbnail", async () => {
   // 準備・実行
   const page = await open("open-thumbnail");
@@ -260,7 +260,7 @@ test("test_open_thumbnail", async () => {
   expect(thumb.text).toBeNull();
 });
 
-// 印刷では、枠線と再生のアイコンを出さず、ラベルとキャプションを出す（OpenButtonPrint）
+// 印刷では、枠線と再生のアイコンを出さず、ラベルとキャプションを出す（正常系（OpenButtonPrint））
 test("test_open_button_print", async () => {
   // 準備
   const page = await open("open-button-print");
@@ -308,7 +308,7 @@ const readResize = async (page: Page) => {
   return readHandle(page);
 };
 
-// 動画の右下の角の下に 24×24 の押せる範囲があり、再生バーに重ならず、L 字の線は出さない（VideoResizable）
+// 動画の右下の角の下に 24×24 の押せる範囲があり、再生バーに重ならず、L 字の線は出さない（正常系（VideoResizable））
 test("test_video_resizable", async () => {
   // 準備・実行
   const page = await open("video-resizable");
@@ -332,7 +332,7 @@ test("test_video_resizable", async () => {
   ).resolves.toBeNull();
 });
 
-// 動画にポインターを乗せると、角のすぐ下に L 字の線を出す（VideoResizableHover）
+// 動画にポインターを乗せると、角のすぐ下に L 字の線を出す（正常系（VideoResizableHover））
 test("test_video_resizable_hover", async () => {
   // 準備
   const page = await open("video-resizable-hover");
@@ -345,7 +345,7 @@ test("test_video_resizable_hover", async () => {
   await expect.poll(async () => (await readResize(page)).line).not.toBe("0");
 });
 
-// ハンドルにフォーカスすると、L 字の線とフォーカスの枠線を出す（VideoResizableFocus）
+// ハンドルにフォーカスすると、L 字の線とフォーカスの枠線を出す（正常系（VideoResizableFocus））
 test("test_video_resizable_focus", async () => {
   // 準備・実行
   const page = await open("video-resizable-focus");
@@ -359,7 +359,7 @@ test("test_video_resizable_focus", async () => {
   expect(outline).not.toBe("none");
 });
 
-// 幅 160px（下限）の動画では、ハンドルが画面の中に収まる（VideoResizableNarrow）
+// 幅 160px（下限）の動画では、ハンドルが画面の中に収まる（正常系（VideoResizableNarrow））
 test("test_video_resizable_narrow", async () => {
   // 準備・実行
   const page = await open("video-resizable-narrow");
@@ -372,7 +372,7 @@ test("test_video_resizable_narrow", async () => {
   expect(Math.abs(resize.right - resize.videoRight)).toBeLessThanOrEqual(1);
 });
 
-// 印刷では、ハンドルとメニューを出さず、poster の画像とキャプションを出す（VideoResizablePrint）
+// 印刷では、ハンドルとメニューを出さず、poster の画像とキャプションを出す（正常系（VideoResizablePrint））
 test("test_video_resizable_print", async () => {
   // 準備
   const page = await open("video-resizable-print");
@@ -414,7 +414,7 @@ const readVideoSize = async (page: Page) => {
   });
 };
 
-// 縦の動画は高さが画面の高さの 80% に収まり、幅は縦横の比で縮み、ハンドルが縮んだ動画の角に付く（VideoPortrait）
+// 縦の動画は高さが画面の高さの 80% に収まり、幅は縦横の比で縮み、ハンドルが縮んだ動画の角に付く（正常系（VideoPortrait））
 test("test_video_portrait", async () => {
   // 準備・実行
   const page = await open("video-portrait");
@@ -430,7 +430,7 @@ test("test_video_portrait", async () => {
   expect(Math.abs(resize.right - resize.videoRight)).toBeLessThanOrEqual(1);
 });
 
-// 元の大きさが小さい動画は、引き延ばさずに元の大きさで出す（VideoSmall）
+// 元の大きさが小さい動画は、引き延ばさずに元の大きさで出す（正常系（VideoSmall））
 test("test_video_small", async () => {
   // 準備・実行
   const page = await open("video-small");

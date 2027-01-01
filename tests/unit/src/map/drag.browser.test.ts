@@ -833,7 +833,7 @@ test("test_start_drag_when_added_segment_moved", async () => {
   ]);
 });
 
-// ノードの角の近くへ動かした線を続けて動かす（正常系。一直線に並ぶ区間を残すと、線が斜めになる）
+// ノードの角の近くへ動かした線を続けて動かしても、線が斜めにならない（正常系）
 test("test_start_drag_when_wire_near_corner_moved_again", async () => {
   // 準備・実行: 縦の区間を C の左の端から 4px 内側（304）へ動かし、続けて横の区間を下へ動かす
   const { points } = await dragWires({

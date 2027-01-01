@@ -8,7 +8,7 @@ const holder = createBrowserHolder();
 beforeAll(holder.launch);
 afterAll(holder.close);
 
-// タイトルと行番号を出し、2 行目だけを強調の地と左の線で分ける（TitleAndLineNumbers）
+// タイトルと行番号を出し、2 行目だけを強調の地と左の線で分ける（正常系（TitleAndLineNumbers））
 test("test_title_and_line_numbers", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -47,7 +47,7 @@ test("test_title_and_line_numbers", async () => {
   );
 });
 
-// 追加した行・削除した行・強調を色と行頭のマーカーで分け、マーカーの無い行も文字の頭の位置を合わせる（LineMarks）
+// 追加した行・削除した行・強調を色と行頭のマーカーで分け、マーカーの無い行も文字の頭の位置を合わせる（正常系（LineMarks））
 test("test_line_marks", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-codeblock--line-marks" });
@@ -77,7 +77,7 @@ test("test_line_marks", async () => {
   await expect(page.locator(".mdmark-code-title").count()).resolves.toBe(0);
 });
 
-// タイトルだけなら行に分けず、今の pre のままタイトルの帯の下に配置する（TitleOnly）
+// タイトルだけなら行に分けず、今の pre のままタイトルの帯の下に配置する（正常系（TitleOnly））
 test("test_title_only", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-codeblock--title-only" });
@@ -94,7 +94,7 @@ test("test_title_only", async () => {
   ).resolves.toBe("コード: mdmark.config.yaml");
 });
 
-// 2 桁の行番号を統一し、空の行も 1 行の高さを取り、9〜10 行目を強調する（TwoDigits）
+// 2 桁の行番号を統一し、空の行も 1 行の高さを取り、9〜10 行目を強調する（正常系（TwoDigits））
 test("test_two_digits", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-codeblock--two-digits" });
@@ -127,7 +127,7 @@ test("test_two_digits", async () => {
   );
 });
 
-// lineStart が 10 の行番号を 10〜12 にし、11〜12 行目を強調して、桁の数の幅を 2 桁で取る（LineStart）
+// lineStart が 10 の行番号を 10〜12 にし、11〜12 行目を強調して、桁の数の幅を 2 桁で取る（正常系（LineStart））
 test("test_line_start", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-codeblock--line-start" });
@@ -148,7 +148,7 @@ test("test_line_start", async () => {
   ).resolves.toContain("--mdmark-code-digits: 2");
 });
 
-// 幅を超えるタイトルは帯の中で折り返し、行はブロックの中で横にスクロールして行の地を右端まで敷く（LongLineAndTitle）
+// 幅を超えるタイトルは帯の中で折り返し、行はブロックの中で横にスクロールして行の地を右端まで敷く（正常系（LongLineAndTitle））
 test("test_long_line_and_title", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -219,7 +219,7 @@ const barLayout = (page: Awaited<ReturnType<typeof holder.openStory>>) => {
   });
 };
 
-// 言語のラベルを帯の左端の上端のタブに、コピーのボタンを右端に配置し、帯を本文と同じ地にして間に線を引かない（LanguageLabel）
+// 言語のラベルを帯の左端の上端のタブに、コピーのボタンを右端に配置し、帯を本文と同じ地にして間に線を引かない（正常系（LanguageLabel））
 test("test_language_label", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -268,7 +268,7 @@ test("test_language_label", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// `言語:ファイル名` のコードブロックは、帯の左端に言語と、縦線で区切ったファイル名を出す（FileName）
+// `言語:ファイル名` のコードブロックは、帯の左端に言語と、縦線で区切ったファイル名を出す（正常系（FileName））
 test("test_file_name", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-codeblock--file-name" });
@@ -292,7 +292,7 @@ test("test_file_name", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 帯の幅を超えるファイル名とタイトルは帯の中で折り返し、コピーのボタンは右端に残る（LongFileName）
+// 帯の幅を超えるファイル名とタイトルは帯の中で折り返し、コピーのボタンは右端に残る（正常系（LongFileName））
 test("test_long_file_name", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -332,7 +332,7 @@ test("test_long_file_name", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 言語の無いコードブロックは、言語のラベルを出さず、帯はコピーのボタンだけを持つ（NoLanguage）
+// 言語の無いコードブロックは、言語のラベルを出さず、帯はコピーのボタンだけを持つ（正常系（NoLanguage））
 test("test_no_language", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-codeblock--no-language" });
@@ -347,7 +347,7 @@ test("test_no_language", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// コードをコピーしたとき、ボタンを「コピーしました」と check のアイコンにする（Copied）
+// コードをコピーしたとき、ボタンを「コピーしました」と check のアイコンにする（正常系（Copied））
 test("test_copied", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-codeblock--copied" });
@@ -364,7 +364,7 @@ test("test_copied", async () => {
   );
 });
 
-// コードをコピーできなかったとき、ボタンを「コピーできませんでした」と circle-alert のアイコンにする（CopyFailed）
+// コードをコピーできなかったとき、ボタンを「コピーできませんでした」と circle-alert のアイコンにする（異常系（CopyFailed））
 test("test_copy_failed", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-codeblock--copy-failed" });
@@ -389,7 +389,7 @@ const lineOpacities = (lines: Locator): Promise<number[]> => {
   );
 };
 
-// focus の 3〜4 行目のほかを薄くし、ポインターを乗せると全ての行を戻す（Focus）
+// focus の 3〜4 行目のほかを薄くし、ポインターを乗せると全ての行を戻す（正常系（Focus））
 test("test_focus", async () => {
   // 準備
   const page = await holder.openStory({ id: "parts-codeblock--focus" });
@@ -409,7 +409,7 @@ test("test_focus", async () => {
   await expect.poll(() => lineOpacities(lines)).toEqual(opacities.map(() => 1));
 });
 
-// warning の 2 行目と error の 5 行目を、地と左の線の色と行頭の `!`・`×` で分ける（ErrorWarning）
+// warning の 2 行目と error の 5 行目を、地と左の線の色と行頭の `!`・`×` で分ける（正常系（ErrorWarning））
 test("test_error_warning", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-codeblock--error-warning" });
@@ -432,7 +432,7 @@ test("test_error_warning", async () => {
   expect(new Set([plain, warning, error].map((s) => s?.border)).size).toBe(3);
 });
 
-// 全て開いた畳める行は、インデントの縦線を描き、ポインターを乗せた行だけに開閉のボタンを出す（Foldable）
+// 全て開いた畳める行は、インデントの縦線を描き、ポインターを乗せた行だけに開閉のボタンを出す（正常系（Foldable））
 test("test_foldable", async () => {
   // 準備
   const page = await holder.openStory({ id: "parts-codeblock--foldable" });
@@ -471,7 +471,7 @@ test("test_foldable", async () => {
   await expect(opacity(0)).resolves.toBe(0);
 });
 
-// ポインターが開閉のボタンの列に乗っているときは、畳める全ての行の開閉のボタンを出す（FoldColumnHovered）
+// ポインターが開閉のボタンの列に乗っているときは、畳める全ての行の開閉のボタンを出す（正常系（FoldColumnHovered））
 test("test_fold_column_hovered", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -490,7 +490,7 @@ test("test_fold_column_hovered", async () => {
   ).resolves.toEqual([1, 1, 1, 1]);
 });
 
-// `fold=3` の 3 行目は、開閉のボタンを常に出して `⋯` を配置し、閉じ括弧の 8 行目を残す（Folded）
+// `fold=3` の 3 行目は、開閉のボタンを常に出して `⋯` を配置し、閉じ括弧の 8 行目を残す（正常系（Folded））
 test("test_folded", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-codeblock--folded" });
@@ -528,7 +528,7 @@ test("test_folded", async () => {
   ).resolves.toContain("}");
 });
 
-// Shift で畳んでから 1 行目だけを開いた状態は、内側の 3・4・9 行目を畳んだまま出す（FoldNested）
+// Shift で畳んでから 1 行目だけを開いた状態は、内側の 3・4・9 行目を畳んだまま出す（正常系（FoldNested））
 test("test_fold_nested", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-codeblock--fold-nested" });
@@ -565,7 +565,7 @@ test("test_fold_nested", async () => {
   ).resolves.toBe(2);
 });
 
-// 行番号の無いコードブロックでは、開閉のボタンを行の頭の余白に配置し、文字に重ねない（FoldNoLineNumbers）
+// 行番号の無いコードブロックでは、開閉のボタンを行の頭の余白に配置し、文字に重ねない（正常系（FoldNoLineNumbers））
 test("test_fold_no_line_numbers", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -589,7 +589,7 @@ test("test_fold_no_line_numbers", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// wrap の長い行を枠の幅で折り返し、行番号を折り返した行の 1 行目にだけ出し、横スクロールを出さない（Wrap）
+// wrap の長い行を枠の幅で折り返し、行番号を折り返した行の 1 行目にだけ出し、横スクロールを出さない（正常系（Wrap））
 test("test_wrap", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -640,7 +640,7 @@ const previewState = (page: Awaited<ReturnType<typeof holder.openStory>>) => {
   });
 };
 
-// 言語 markdown のコードブロックで、コピーのボタンの左に Raw のボタンを置き、描いた結果を出して pre を隠す（MarkdownPreview）
+// 言語 markdown のコードブロックで、コピーのボタンの左に Raw のボタンを置き、描いた結果を出して pre を隠す（正常系（MarkdownPreview））
 test("test_markdown_preview", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -663,7 +663,7 @@ test("test_markdown_preview", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// Raw のボタンを押した状態は、ボタンの文字と地の色を変え、元の Markdown の pre を出す（MarkdownRaw）
+// Raw のボタンを押した状態は、ボタンの文字と地の色を変え、元の Markdown の pre を出す（正常系（MarkdownRaw））
 test("test_markdown_raw", async () => {
   // 準備・実行
   const preview = await previewState(
@@ -702,7 +702,7 @@ const metaButtons = (page: Page) => {
   );
 };
 
-// マーカーの wrap を持たないブロックは、コピーのボタンの前にアイコンだけの押していない折り返しのボタンを持ち、長い行を折り返さない（WrapButton）
+// マーカーの wrap を持たないブロックは、コピーのボタンの前にアイコンだけの押していない折り返しのボタンを持ち、長い行を折り返さない（正常系（WrapButton））
 test("test_wrap_button", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-codeblock--wrap-button" });
@@ -742,7 +742,7 @@ test("test_wrap_button", async () => {
   ).resolves.toBe(true);
 });
 
-// ポインターの乗った押していない折り返しのボタンは、灰色の枠線だけを出し、押した状態の面と色を持たない（WrapButtonHovered）
+// ポインターの乗った押していない折り返しのボタンは、灰色の枠線だけを出し、押した状態の面と色を持たない（正常系（WrapButtonHovered））
 test("test_wrap_button_hovered", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -791,7 +791,7 @@ const syntaxColors = (
   }));
 };
 
-// タイトル・行番号・行の種類の無い ts は、行に分けない pre の中身を種類ごとの色に分ける（SyntaxPlain）
+// タイトル・行番号・行の種類の無い ts は、行に分けない pre の中身を種類ごとの色に分ける（正常系（SyntaxPlain））
 test("test_syntax_plain", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-codeblock--syntax-plain" });
@@ -812,7 +812,7 @@ test("test_syntax_plain", async () => {
   expect(new Set([plain, ...colors]).size).toBe(5);
 });
 
-// 行番号・行頭のマーカー・行の地と左の線を変えずに、行の中身のみを色分けする（SyntaxWithLineMarks）
+// 行番号・行頭のマーカー・行の地と左の線を変えずに、行の中身のみを色分けする（正常系（SyntaxWithLineMarks））
 test("test_syntax_with_line_marks", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -855,7 +855,7 @@ test("test_syntax_with_line_marks", async () => {
   expect(lines[2]?.border).not.toBe(lines[3]?.border);
 });
 
-// 行をまたぐコメントと文字列は、どの行も同じ種類の色のまま 1 行ずつ並ぶ（SyntaxMultilineToken）
+// 行をまたぐコメントと文字列は、どの行も同じ種類の色のまま 1 行ずつ並ぶ（正常系（SyntaxMultilineToken））
 test("test_syntax_multiline_token", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -886,7 +886,7 @@ test("test_syntax_multiline_token", async () => {
   expect(new Set(tops).size).toBe(6);
 });
 
-// python のデコレーター・コメント・文字列・数値・組み込みの関数を、それぞれの種類の色にする（SyntaxPython）
+// python のデコレーター・コメント・文字列・数値・組み込みの関数を、それぞれの種類の色にする（正常系（SyntaxPython））
 test("test_syntax_python", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-codeblock--syntax-python" });

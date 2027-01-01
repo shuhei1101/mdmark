@@ -78,7 +78,7 @@ const expectFourBorders = (layout: Awaited<ReturnType<typeof tipLayout>>) => {
   expect(layout.outerBorderWidth).toBe(0);
 };
 
-// 開く前は、番号の色の角括弧付きの上付きの番号だけが出て、ツールチップは隠れている（Closed）
+// 開く前は、番号の色の角括弧付きの上付きの番号だけが出て、ツールチップは隠れている（正常系（Closed））
 test("test_footnote_ref_closed", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -111,7 +111,7 @@ test("test_footnote_ref_closed", async () => {
   expect((await tipLayout(page)).display).toBe("none");
 });
 
-// 開いたツールチップは番号の上にあり、内側の枠の 4 辺に枠線が出て、番号との間の余白が下側にあり、タイトル `脚注 1` と中身を持つ role="tooltip"（Open）
+// 開いたツールチップは番号の上にあり、内側の枠の 4 辺に枠線が出て、番号との間の余白が下側にあり、タイトル `脚注 1` と中身を持つ role="tooltip"（正常系（Open））
 test("test_footnote_ref_open", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -136,7 +136,7 @@ test("test_footnote_ref_open", async () => {
   );
 });
 
-// 下に開いたツールチップは番号の下にあり、内側の枠の 4 辺に枠線が出て、番号との間の余白が上側にある（Below）
+// 下に開いたツールチップは番号の下にあり、内側の枠の 4 辺に枠線が出て、番号との間の余白が上側にある（正常系（Below））
 test("test_footnote_ref_below", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -152,7 +152,7 @@ test("test_footnote_ref_below", async () => {
   expect(layout.frameTop).toBeGreaterThan(layout.linkBottom + 1);
 });
 
-// 中身がリンクを持つと role="group" で、番号が aria-details で指し、中のリンクへ Tab で移れる（WithLink）
+// 中身がリンクを持つと role="group" で、番号が aria-details で指し、中のリンクへ Tab で移れる（正常系（WithLink））
 test("test_footnote_ref_with_link", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -175,7 +175,7 @@ test("test_footnote_ref_with_link", async () => {
   ).resolves.toBe("テーマを選ぶ");
 });
 
-// 2 段落の中身を段落ごとに追加し、幅の上限で折り返す。狭い画面でも横スクロールが出ない（Long）
+// 2 段落の中身を段落ごとに追加し、幅の上限で折り返す。狭い画面でも横スクロールが出ない（正常系（Long））
 test("test_footnote_ref_long", async () => {
   // 準備・実行
   for (const viewport of [WIDE_VIEWPORT, NARROW_VIEWPORT]) {
@@ -205,7 +205,7 @@ test("test_footnote_ref_long", async () => {
   }
 });
 
-// 2 桁の番号と 2 回目の参照の id を持つ（TwoDigits）
+// 2 桁の番号と 2 回目の参照の id を持つ（正常系（TwoDigits））
 test("test_footnote_ref_two_digits", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -221,7 +221,7 @@ test("test_footnote_ref_two_digits", async () => {
   );
 });
 
-// 描いた直後の一覧は閉じていて、見出し `脚注（2 件）` だけが出る（Closed）
+// 描いた直後の一覧は閉じていて、見出し `脚注（2 件）` だけが出る（正常系（Closed））
 test("test_footnotes_closed", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -239,7 +239,7 @@ test("test_footnotes_closed", async () => {
   ).resolves.toBe(false);
 });
 
-// 開いた一覧は、角括弧付きの番号と中身と末尾の戻るリンクを並べる（Open）
+// 開いた一覧は、角括弧付きの番号と中身と末尾の戻るリンクを並べる（正常系（Open））
 test("test_footnotes_open", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -273,7 +273,7 @@ test("test_footnotes_open", async () => {
   ).resolves.toContain("CSS 変数と層の外の CSS で上書きする。");
 });
 
-// 2 回参照した脚注は、項目 1 つに a・b の戻るリンクを並べる（ReferencedTwice）
+// 2 回参照した脚注は、項目 1 つに a・b の戻るリンクを並べる（正常系（ReferencedTwice））
 test("test_footnotes_referenced_twice", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -294,7 +294,7 @@ test("test_footnotes_referenced_twice", async () => {
   ]);
 });
 
-// 2 段落とリンクを持つ中身でも、狭い画面で横スクロールが出ない（Long）
+// 2 段落とリンクを持つ中身でも、狭い画面で横スクロールが出ない（正常系（Long））
 test("test_footnotes_long", async () => {
   // 準備・実行
   for (const viewport of [WIDE_VIEWPORT, NARROW_VIEWPORT]) {
@@ -313,7 +313,7 @@ test("test_footnotes_long", async () => {
   }
 });
 
-// 注記の参照は、注記の色の「※」と番号の上付きのマーカーで、開くとタイトル `注記 1` と本文のツールチップを出す（Annotation）
+// 注記の参照は、注記の色の「※」と番号の上付きのマーカーで、開くとタイトル `注記 1` と本文のツールチップを出す（正常系（Annotation））
 test("test_footnote_ref_annotation", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -349,7 +349,7 @@ test("test_footnote_ref_annotation", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 脚注の番号の直後に続く注記の参照は、押す範囲が重ならないよう 24px 以上空ける（AnnotationAfterRef）
+// 脚注の番号の直後に続く注記の参照は、押す範囲が重ならないよう 24px 以上空ける（正常系（AnnotationAfterRef））
 test("test_footnote_ref_annotation_after_ref", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -372,7 +372,7 @@ test("test_footnote_ref_annotation_after_ref", async () => {
   ).resolves.toContain("is-after-ref");
 });
 
-// 注記の一覧は、見出し `注記（2 件）` と「※」と番号の頭、参照ごとの戻るリンクを並べる（Annotations）
+// 注記の一覧は、見出し `注記（2 件）` と「※」と番号の頭、参照ごとの戻るリンクを並べる（正常系（Annotations））
 test("test_footnotes_annotations", async () => {
   // 準備・実行
   const page = await holder.openStory({

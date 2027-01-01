@@ -84,7 +84,7 @@ const expectNarrow = async (page: Page): Promise<void> => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 };
 
-// 要素の種類の行・説明・外部の要素の灰色の面・破線の境界を描き、ノードが重ならない（Default）
+// 要素の種類の行・説明・外部の要素の灰色の面・破線の境界を描き、ノードが重ならない（正常系（Default））
 test("test_default", async () => {
   // 準備・実行
   const page = await openStory({ id: "default" });
@@ -114,7 +114,7 @@ test("test_default", async () => {
   }
 });
 
-// コンテナ図は、種類の行に技術を出し、Container_Boundary を「{名前}［Container］」の破線の枠にする（Container）
+// コンテナ図は、種類の行に技術を出し、Container_Boundary を「{名前}［Container］」の破線の枠にする（正常系（Container））
 test("test_container", async () => {
   // 準備・実行
   const page = await openStory({ id: "container" });
@@ -135,7 +135,7 @@ test("test_container", async () => {
   ).resolves.toBe("dashed");
 });
 
-// コンポーネント図は、種類の行を [Component: {技術}] にする（Component）
+// コンポーネント図は、種類の行を [Component: {技術}] にする（正常系（Component））
 test("test_component", async () => {
   // 準備・実行
   const page = await openStory({ id: "component" });
@@ -149,7 +149,7 @@ test("test_component", async () => {
   ).resolves.toContain("[External Component: Stripe]");
 });
 
-// 動的図は、関係のラベルの前に記載の順の番号を出し、RelIndex の第 1 引数を番号にしない（Dynamic）
+// 動的図は、関係のラベルの前に記載の順の番号を出し、RelIndex の第 1 引数を番号にしない（正常系（Dynamic））
 test("test_dynamic", async () => {
   // 準備・実行
   const page = await openStory({ id: "dynamic" });
@@ -170,7 +170,7 @@ test("test_dynamic", async () => {
   );
 });
 
-// 配置図は、配置先のノードを「{名前}［{種類}］」の実線の枠にして入れ子にし、Node_L を Node_R の左に置く（Deployment）
+// 配置図は、配置先のノードを「{名前}［{種類}］」の実線の枠にして入れ子にし、Node_L を Node_R の左に置く（正常系（Deployment））
 test("test_deployment", async () => {
   // 準備・実行
   const page = await openStory({ id: "deployment" });
@@ -197,7 +197,7 @@ test("test_deployment", async () => {
   expect(app.right).toBeLessThanOrEqual(db.left);
 });
 
-// 配置先のノード「東京のリージョン」を閉じると、名前の行の下に「要素 2 件」の行を持つ 1 つのノードになる（DeploymentCollapsed）
+// 配置先のノード「東京のリージョン」を閉じると、名前の行の下に「要素 2 件」の行を持つ 1 つのノードになる（正常系（DeploymentCollapsed））
 test("test_deployment_collapsed", async () => {
   // 準備・実行
   const page = await openStory({ id: "deployment-collapsed" });
@@ -212,7 +212,7 @@ test("test_deployment_collapsed", async () => {
   ).resolves.toBe(1);
 });
 
-// 境界「通販」を閉じると、名前の行の下に「要素 3 件」の行を持つ 1 つのノードになり、タイトルが収まる（BoundaryCollapsed）
+// 境界「通販」を閉じると、名前の行の下に「要素 3 件」の行を持つ 1 つのノードになり、タイトルが収まる（正常系（BoundaryCollapsed））
 test("test_boundary_collapsed", async () => {
   // 準備・実行
   const page = await openStory({ id: "boundary-collapsed" });
@@ -230,7 +230,7 @@ test("test_boundary_collapsed", async () => {
   expect(size.scroll).toBeLessThanOrEqual(size.client);
 });
 
-// 境界「通販」の中へ入ると、外の要素が薄い（Entered）
+// 境界「通販」の中へ入ると、外の要素が薄い（正常系（Entered））
 test("test_entered", async () => {
   // 準備・実行
   const page = await openStory({ id: "entered" });
@@ -245,7 +245,7 @@ test("test_entered", async () => {
   expect(shown.sort()).toEqual(["store", "stock", "orders"].sort());
 });
 
-// 「注文のシステム」と「在庫のシステム」を選ぶと、Rel_R の線と両端のほかが薄い（ElementSelected）
+// 「注文のシステム」と「在庫のシステム」を選ぶと、Rel_R の線と両端のほかが薄い（正常系（ElementSelected））
 test("test_element_selected", async () => {
   // 準備・実行
   const page = await openStory({ id: "element-selected" });
@@ -257,7 +257,7 @@ test("test_element_selected", async () => {
     expect(marks.find((mark) => mark.id === id)?.dim, id).toBe(true);
 });
 
-// 幅 390px の置き場所（Narrow）
+// 幅 390px の置き場所（正常系（Narrow））
 test("test_narrow", async () => {
   // 準備・実行
   const page = await openStory({
@@ -268,7 +268,7 @@ test("test_narrow", async () => {
   await expectNarrow(page);
 });
 
-// 要素はフォーカスを受け、外部の要素は種類の行の External でも伝える（Default）
+// 要素はフォーカスを受け、外部の要素は種類の行の External でも伝える（正常系（Default））
 test("test_accessibility", async () => {
   // 準備・実行
   const page = await openStory({ id: "default" });
@@ -295,7 +295,7 @@ const packetsOf = (page: Page) => {
   );
 };
 
-// C4Dynamic の 2 本目の関係の再生（DynamicPlaying）
+// C4Dynamic の 2 本目の関係の再生（正常系（DynamicPlaying））
 test("test_dynamic_playing", async () => {
   // 準備・実行
   const page = await openStory({ id: "dynamic-playing" });
@@ -311,7 +311,7 @@ test("test_dynamic_playing", async () => {
   expect(packets.some((packet) => packet.backward)).toBe(false);
 });
 
-// C4Dynamic の閉じた境界の中の要素への関係の再生（DynamicPlayingBoundary）
+// C4Dynamic の閉じた境界の中の要素への関係の再生（正常系（DynamicPlayingBoundary））
 test("test_dynamic_playing_boundary", async () => {
   // 準備・実行
   const page = await openStory({ id: "dynamic-playing-boundary" });
@@ -330,7 +330,7 @@ test("test_dynamic_playing_boundary", async () => {
   expect(packets.every((packet) => packet.wire === "api->store")).toBe(true);
 });
 
-// C4Dynamic の両向きの関係の再生（DynamicPlayingBiRel）
+// C4Dynamic の両向きの関係の再生（正常系（DynamicPlayingBiRel））
 test("test_dynamic_playing_bi_rel", async () => {
   // 準備・実行
   const page = await openStory({ id: "dynamic-playing-bi-rel" });
@@ -346,7 +346,7 @@ test("test_dynamic_playing_bi_rel", async () => {
   expect(packets.some((packet) => !packet.backward)).toBe(true);
 });
 
-// 要素の名前と説明・関係のラベル・境界のタイトルを改行し、種類の行では技術の名前の改行を空白にする（LineBreaks）
+// 要素の名前と説明・関係のラベル・境界のタイトルを改行し、種類の行では技術の名前の改行を空白にする（正常系（LineBreaks））
 test("test_line_breaks", async () => {
   // 準備・実行
   const page = await openStory({ id: "line-breaks" });
@@ -357,7 +357,7 @@ test("test_line_breaks", async () => {
   await expectFlowApart({ kind: "c4-container", reader });
 });
 
-// 配置先のタイトルを、技術の名前を囲む括弧を含めて 3 行にし、その下に要素が重ならずに並ぶ（DeploymentLineBreaks）
+// 配置先のタイトルを、技術の名前を囲む括弧を含めて 3 行にし、その下に要素が重ならずに並ぶ（正常系（DeploymentLineBreaks））
 test("test_deployment_line_breaks", async () => {
   // 準備・実行
   const page = await openStory({ id: "deployment-line-breaks" });
@@ -368,7 +368,7 @@ test("test_deployment_line_breaks", async () => {
   await expectFlowApart({ kind: "c4-deployment", reader });
 });
 
-// 関係の長いラベルを、要素にもほかのラベルにも重ねずに描く（WireLabelsClear）
+// 関係の長いラベルを、要素にもほかのラベルにも重ねずに描く（正常系（WireLabelsClear））
 test("test_wire_labels_clear", async () => {
   // 準備・実行
   const page = await openStory({ id: "wire-labels-clear" });
@@ -379,7 +379,7 @@ test("test_wire_labels_clear", async () => {
   });
 });
 
-// 置き場所が無くラベルを描かない関係を再生している間、線の中ほどにラベルを出し、重なる薄くしたラベルを隠す（DynamicPlayingUnplacedLabel）
+// 置き場所が無くラベルを描かない関係を再生している間、線の中ほどにラベルを出し、重なる薄くしたラベルを隠す（正常系（DynamicPlayingUnplacedLabel））
 test("test_dynamic_playing_unplaced_label", async () => {
   // 準備・実行
   const page = await openStory({ id: "dynamic-playing-unplaced-label" });

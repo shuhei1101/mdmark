@@ -27,7 +27,7 @@ suite("設定ファイルを開く", () => {
   setup(clearMessages);
   teardown(resetEnvironment);
 
-  // 設定ファイルがあれば、そのままエディタで開く
+  // 設定ファイルがあれば、そのままエディタで開く（正常系）
   test("test_normal", async () => {
     // 準備
     await writeFixture({ relative: "guide.md", content: "# 見出し\n" });
@@ -50,7 +50,7 @@ suite("設定ファイルを開く", () => {
     );
   });
 
-  // 設定ファイルが無いとき、作成と回答すると雛形を書き込んで開く
+  // 設定ファイルが無いとき、作成と回答すると雛形を書き込んで開く（正常系）
   test("test_normal_when_template_created", async () => {
     // 準備
     await writeFixture({ relative: "guide.md", content: "# 見出し\n" });
@@ -88,7 +88,7 @@ suite("設定ファイルを開く", () => {
     );
   });
 
-  // 作らないを選ぶとファイルを書き込まない
+  // 作らないを選ぶとファイルを書き込まない（異常系）
   test("test_error_when_template_declined", async () => {
     // 準備
     await writeFixture({ relative: "guide.md", content: "# 見出し\n" });

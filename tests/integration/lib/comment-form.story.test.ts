@@ -38,7 +38,7 @@ const alertVisible = (page: Page): Promise<boolean> => {
   return page.locator(".mdmark-comment-error").isVisible();
 };
 
-// 開いた直後は、本文の欄が空で通知を出さない（Idle）
+// 開いた直後は、本文の欄が空で通知を出さない（正常系（Idle））
 test("test_idle", async () => {
   // 準備・実行
   const page = await open("idle");
@@ -74,7 +74,7 @@ test("test_idle", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 本文を記載した状態では、本文の欄に記載した文字が入っている（Typed）
+// 本文を記載した状態では、本文の欄に記載した文字が入っている（正常系（Typed））
 test("test_typed", async () => {
   // 準備・実行
   const page = await open("typed");
@@ -86,7 +86,7 @@ test("test_typed", async () => {
   await expect(alertVisible(page)).resolves.toBe(false);
 });
 
-// 保存を待っている間は、保存のボタンを押せなくして枠を処理中にする（Saving）
+// 保存を待っている間は、保存のボタンを押せなくして枠を処理中にする（正常系（Saving））
 test("test_saving", async () => {
   // 準備・実行
   const page = await open("saving");
@@ -99,7 +99,7 @@ test("test_saving", async () => {
   ).resolves.toBe("true");
 });
 
-// 本文が空のまま保存したときは、記載するよう通知する（Empty）
+// 本文が空のまま保存したときは、記載するよう通知する（異常系（Empty））
 test("test_empty", async () => {
   // 準備・実行
   const page = await open("empty");
@@ -119,7 +119,7 @@ test("test_empty", async () => {
   ).resolves.toBe("story-comment-error");
 });
 
-// 保存できなかったときは、本文を残したまま、もう一度押すよう通知する（Failed）
+// 保存できなかったときは、本文を残したまま、もう一度押すよう通知する（異常系（Failed））
 test("test_failed", async () => {
   // 準備・実行
   const page = await open("failed");
@@ -137,7 +137,7 @@ test("test_failed", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 長い文字を選んだときは、タイトルが折り返して横にはみ出さない（LongQuote）
+// 長い文字を選んだときは、タイトルが折り返して横にはみ出さない（正常系（LongQuote））
 test("test_long_quote", async () => {
   // 準備・実行
   const page = await open("long-quote");
@@ -158,7 +158,7 @@ test("test_long_quote", async () => {
   ).resolves.toBe(true);
 });
 
-// 390px の画面でも、全ての状態の入力欄が描く先の要素の内側に収まり、横スクロールを出さない
+// 390px の画面でも、全ての状態の入力欄が描く先の要素の内側に収まり、横スクロールを出さない（正常系）
 test("test_narrow_viewport", async () => {
   for (const id of [
     "idle",

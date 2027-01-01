@@ -217,7 +217,7 @@ const indentedOf = async ({
       allTexts(node).join("").includes(text),
   });
 
-// 表: `parts.table` が true の場合のみ、罫線の表で描く（表示条件）
+// 表: `parts.table` が true の場合のみ、罫線の表で描く（正常系（表示条件））
 test("test_reply_table_visible_when", async (...[$, on]) => {
   const files: Record<string, string> = {};
   installWorld({ on, options: { files } });
@@ -239,7 +239,7 @@ test("test_reply_table_visible_when", async (...[$, on]) => {
   });
 });
 
-// 見出し: `parts.heading` が true の場合のみ、`#` の無い太字で描く（表示条件）
+// 見出し: `parts.heading` が true の場合のみ、`#` の無い太字で描く（正常系（表示条件））
 test("test_reply_heading_visible_when", async (...[$, on]) => {
   const files: Record<string, string> = {};
   installWorld({ on, options: { files } });
@@ -262,7 +262,7 @@ test("test_reply_heading_visible_when", async (...[$, on]) => {
   });
 });
 
-// 注意書き: 5 種のラベルは種類の名前で、タイトルを記載した場合はタイトルになる（表示文言）
+// 注意書き: 5 種のラベルは種類の名前で、タイトルを記載した場合はタイトルになる（正常系（表示文言））
 test("test_reply_callout_label", async (...[$, on]) => {
   installWorld({ on, options: { files: {} } });
   for (const type of ["NOTE", "TIP", "IMPORTANT", "WARNING", "CAUTION"]) {
@@ -284,7 +284,7 @@ test("test_reply_callout_label", async (...[$, on]) => {
   });
 });
 
-// 注意書き: `parts.callout` が true の場合のみ、縦線とラベルで描く（表示条件）
+// 注意書き: `parts.callout` が true の場合のみ、縦線とラベルで描く（正常系（表示条件））
 test("test_reply_callout_visible_when", async (...[$, on]) => {
   const files: Record<string, string> = {};
   installWorld({ on, options: { files } });
@@ -308,7 +308,7 @@ test("test_reply_callout_visible_when", async (...[$, on]) => {
   });
 });
 
-// コードブロック: タイトルの行に言語を出す（表示文言）
+// コードブロック: タイトルの行に言語を出す（正常系（表示文言））
 test("test_reply_code_label", async (...[$, on]) => {
   installWorld({ on, options: { files: {} } });
   await checkOnSurfaces({
@@ -320,7 +320,7 @@ test("test_reply_code_label", async (...[$, on]) => {
   });
 });
 
-// コードブロック: `parts.code` が true の場合のみ、背景の面にコードを描く（表示条件）
+// コードブロック: `parts.code` が true の場合のみ、背景の面にコードを描く（正常系（表示条件））
 test("test_reply_code_visible_when", async (...[$, on]) => {
   const files: Record<string, string> = {};
   installWorld({ on, options: { files } });
@@ -347,7 +347,7 @@ test("test_reply_code_visible_when", async (...[$, on]) => {
   });
 });
 
-// コピーボタン: ラベルは「コピー」（表示文言）
+// コピーボタン: ラベルは「コピー」（正常系（表示文言））
 test("test_reply_code_copy_label", async (...[$, on]) => {
   installWorld({ on, options: { files: {} } });
   await checkOnSurfaces({
@@ -359,7 +359,7 @@ test("test_reply_code_copy_label", async (...[$, on]) => {
   });
 });
 
-// コピーボタン: `parts.code` が true の場合のみ出す（表示条件）
+// コピーボタン: `parts.code` が true の場合のみ出す（正常系（表示条件））
 test("test_reply_code_copy_visible_when", async (...[$, on]) => {
   const files: Record<string, string> = {};
   installWorld({ on, options: { files } });
@@ -380,7 +380,7 @@ test("test_reply_code_copy_visible_when", async (...[$, on]) => {
   });
 });
 
-// コピーボタン: 押すとマーカーを除いたコードをコピーする（アクション）
+// コピーボタン: 押すとマーカーを除いたコードをコピーする（正常系（アクション））
 test("test_reply_code_copy_action", async (...[$, on]) => {
   const recorded = installWorld({ on, options: { files: {} } });
   await checkOnSurfaces({
@@ -394,7 +394,7 @@ test("test_reply_code_copy_action", async (...[$, on]) => {
   });
 });
 
-// 開閉のボタン: 閉じている場合は `▸`、開いている場合は `▾` をタイトルの前に付ける（表示文言）
+// 開閉のボタン: 閉じている場合は `▸`、開いている場合は `▾` をタイトルの前に付ける（正常系（表示文言））
 test("test_reply_fold_toggle_label", async (...[$, on]) => {
   installWorld({ on, options: { files: {} } });
   await checkOnSurfaces({
@@ -408,7 +408,7 @@ test("test_reply_fold_toggle_label", async (...[$, on]) => {
   });
 });
 
-// 開閉のボタン: `parts.fold` が true の場合のみ出し、false の場合は中身をそのまま描く（表示条件）
+// 開閉のボタン: `parts.fold` が true の場合のみ出し、false の場合は中身をそのまま描く（正常系（表示条件））
 test("test_reply_fold_toggle_visible_when", async (...[$, on]) => {
   const files: Record<string, string> = {};
   installWorld({ on, options: { files } });
@@ -430,7 +430,7 @@ test("test_reply_fold_toggle_visible_when", async (...[$, on]) => {
   });
 });
 
-// 開閉のボタン: 描いた直後は閉じていて、中身を描かない（初期値）
+// 開閉のボタン: 描いた直後は閉じていて、中身を描かない（正常系（初期値））
 test("test_reply_fold_toggle_initial_value", async (...[$, on]) => {
   installWorld({ on, options: { files: {} } });
   await checkOnSurfaces({
@@ -442,7 +442,7 @@ test("test_reply_fold_toggle_initial_value", async (...[$, on]) => {
   });
 });
 
-// 開閉のボタン: 押すと中身を描き、もう一度押すと中身を描かない（アクション）
+// 開閉のボタン: 押すと中身を描き、もう一度押すと中身を描かない（正常系（アクション））
 test("test_reply_fold_toggle_action", async (...[$, on]) => {
   installWorld({ on, options: { files: {} } });
   await checkOnSurfaces({
@@ -457,7 +457,7 @@ test("test_reply_fold_toggle_action", async (...[$, on]) => {
   });
 });
 
-// 用語の下線: `parts.terms` が true で、用語集の用語が本文にある場合のみ付ける（表示条件）
+// 用語の下線: `parts.terms` が true で、用語集の用語が本文にある場合のみ付ける（正常系（表示条件））
 test("test_term_underline_visible_when", async (...[$, on]) => {
   const files = glossaryWorld();
   installWorld({ on, options: { files } });
@@ -495,7 +495,7 @@ test("test_term_underline_visible_when", async (...[$, on]) => {
   });
 });
 
-// 用語のカード: 下線の用語に、ポインターを乗せている間のみ出るカードを付け、`parts.hover_card` が false の場合は付けない（表示条件）
+// 用語のカード: 下線の用語に、ポインターを乗せている間のみ出るカードを付け、`parts.hover_card` が false の場合は付けない（正常系（表示条件））
 test("test_term_card_visible_when", async (...[$, on]) => {
   const files = glossaryWorld();
   installWorld({ on, options: { files } });
@@ -533,7 +533,7 @@ test("test_term_card_visible_when", async (...[$, on]) => {
   });
 });
 
-// 脚注の番号: 用語の出た順の番号を `[{番号}]` で出す（表示文言）
+// 脚注の番号: 用語の出た順の番号を `[{番号}]` で出す（正常系（表示文言））
 test("test_term_footnote_ref_label", async (...[$, on]) => {
   installWorld({ on, options: { files: glossaryWorld() } });
   await checkOnSurfaces({
@@ -546,7 +546,7 @@ test("test_term_footnote_ref_label", async (...[$, on]) => {
   });
 });
 
-// 脚注の番号: 下線の用語に付け、`parts.footnote` が false の場合は付けない（表示条件）
+// 脚注の番号: 下線の用語に付け、`parts.footnote` が false の場合は付けない（正常系（表示条件））
 test("test_term_footnote_ref_visible_when", async (...[$, on]) => {
   const files = glossaryWorld();
   installWorld({ on, options: { files } });
@@ -576,7 +576,7 @@ test("test_term_footnote_ref_visible_when", async (...[$, on]) => {
   });
 });
 
-// 脚注の一覧: 番号・名前・意味を `[{番号}] {名前}: {意味}` で並べる（表示文言）
+// 脚注の一覧: 番号・名前・意味を `[{番号}] {名前}: {意味}` で並べる（正常系（表示文言））
 test("test_term_footnotes_label", async (...[$, on]) => {
   installWorld({ on, options: { files: glossaryWorld() } });
   await checkOnSurfaces({
@@ -590,7 +590,7 @@ test("test_term_footnotes_label", async (...[$, on]) => {
   });
 });
 
-// 脚注の一覧: 下線の用語がある場合に並べ、`parts.footnote` が false の場合は並べない（表示条件）
+// 脚注の一覧: 下線の用語がある場合に並べ、`parts.footnote` が false の場合は並べない（正常系（表示条件））
 test("test_term_footnotes_visible_when", async (...[$, on]) => {
   const files = glossaryWorld();
   installWorld({ on, options: { files } });
@@ -620,7 +620,7 @@ test("test_term_footnotes_visible_when", async (...[$, on]) => {
   });
 });
 
-// 発言の背景の帯: 用語のマーカーを付けた発言のみを、配色に合う背景の帯と行頭の `❯` で描く（表示条件）
+// 発言の背景の帯: 用語のマーカーを付けた発言のみを、配色に合う背景の帯と行頭の `❯` で描く（正常系（表示条件））
 test("test_user_band_visible_when", async (...[$, on]) => {
   const options = { files: glossaryWorld(), theme: "dark" };
   installWorld({ on, options });
@@ -649,7 +649,7 @@ test("test_user_band_visible_when", async (...[$, on]) => {
   });
 });
 
-// 行の詳細のボタン: 閉じている場合は `[ ▸ ]`、開いている場合は `[ ▾ ]`（表示文言）
+// 行の詳細のボタン: 閉じている場合は `[ ▸ ]`、開いている場合は `[ ▾ ]`（正常系（表示文言））
 test("test_reply_row_detail_toggle_label", async (...[$, on]) => {
   installWorld({ on, options: { files: {} } });
   await checkOnSurfaces({
@@ -663,7 +663,7 @@ test("test_reply_row_detail_toggle_label", async (...[$, on]) => {
   });
 });
 
-// 行の詳細のボタン: `parts.row_detail` が true の場合のみ出す（表示条件）
+// 行の詳細のボタン: `parts.row_detail` が true の場合のみ出す（正常系（表示条件））
 test("test_reply_row_detail_toggle_visible_when", async (...[$, on]) => {
   const files: Record<string, string> = {};
   installWorld({ on, options: { files } });
@@ -684,7 +684,7 @@ test("test_reply_row_detail_toggle_visible_when", async (...[$, on]) => {
   });
 });
 
-// 行の詳細のボタン: 描いた直後は閉じていて、詳細の中身を描かない（初期値）
+// 行の詳細のボタン: 描いた直後は閉じていて、詳細の中身を描かない（正常系（初期値））
 test("test_reply_row_detail_toggle_initial_value", async (...[$, on]) => {
   installWorld({ on, options: { files: {} } });
   await checkOnSurfaces({
@@ -696,7 +696,7 @@ test("test_reply_row_detail_toggle_initial_value", async (...[$, on]) => {
   });
 });
 
-// 行の詳細のボタン: 押すと行の下に中身を 2 桁字下げして描き、もう一度押すと描かない（アクション）
+// 行の詳細のボタン: 押すと行の下に中身を 2 桁字下げして描き、もう一度押すと描かない（正常系（アクション））
 test("test_reply_row_detail_toggle_action", async (...[$, on]) => {
   installWorld({ on, options: { files: {} } });
   const detail = "りんごは青森県から届く。";
@@ -715,7 +715,7 @@ test("test_reply_row_detail_toggle_action", async (...[$, on]) => {
   });
 });
 
-// ステップ: `parts.steps` が true の場合のみ、太字の番号と項目の間の縦線で描く（表示条件）
+// ステップ: `parts.steps` が true の場合のみ、太字の番号と項目の間の縦線で描く（正常系（表示条件））
 test("test_reply_steps_visible_when", async (...[$, on]) => {
   const files: Record<string, string> = {};
   installWorld({ on, options: { files } });
@@ -738,7 +738,7 @@ test("test_reply_steps_visible_when", async (...[$, on]) => {
   });
 });
 
-// ファイルツリー: `parts.tree` が true で罫線を解釈できる場合のみ、注釈を薄い色で描く。それ以外はコードブロックで描く（表示条件）
+// ファイルツリー: `parts.tree` が true で罫線を解釈できる場合のみ、注釈を薄い色で描く。それ以外はコードブロックで描く（正常系（表示条件））
 test("test_reply_tree_visible_when", async (...[$, on]) => {
   const files: Record<string, string> = {};
   installWorld({ on, options: { files } });
@@ -772,7 +772,7 @@ test("test_reply_tree_visible_when", async (...[$, on]) => {
   });
 });
 
-// バッジ: `parts.inline` が true の場合のみ、前後に空白を付けた文言を背景色で描く（表示条件）
+// バッジ: `parts.inline` が true の場合のみ、前後に空白を付けた文言を背景色で描く（正常系（表示条件））
 test("test_reply_badge_visible_when", async (...[$, on]) => {
   const files: Record<string, string> = {};
   installWorld({ on, options: { files } });
@@ -796,7 +796,7 @@ test("test_reply_badge_visible_when", async (...[$, on]) => {
   });
 });
 
-// 文字の色・蛍光ペン: `parts.inline` が true の場合のみ、文字色の太字と背景色で描く（表示条件）
+// 文字の色・蛍光ペン: `parts.inline` が true の場合のみ、文字色の太字と背景色で描く（正常系（表示条件））
 test("test_reply_text_color_visible_when", async (...[$, on]) => {
   const files: Record<string, string> = {};
   installWorld({ on, options: { files } });
@@ -824,7 +824,7 @@ test("test_reply_text_color_visible_when", async (...[$, on]) => {
   });
 });
 
-// キー: `+` で区切ったキーごとに `[{キー}]` で出す（表示文言）
+// キー: `+` で区切ったキーごとに `[{キー}]` で出す（正常系（表示文言））
 test("test_reply_kbd_label", async (...[$, on]) => {
   installWorld({ on, options: { files: {} } });
   await checkOnSurfaces({
@@ -837,7 +837,7 @@ test("test_reply_kbd_label", async (...[$, on]) => {
   });
 });
 
-// キー: `parts.inline` が true の場合のみ、太字のキーで描く（表示条件）
+// キー: `parts.inline` が true の場合のみ、太字のキーで描く（正常系（表示条件））
 test("test_reply_kbd_visible_when", async (...[$, on]) => {
   const files: Record<string, string> = {};
   installWorld({ on, options: { files } });
@@ -859,7 +859,7 @@ test("test_reply_kbd_visible_when", async (...[$, on]) => {
   });
 });
 
-// タブ名の見出し: `parts.stack` が true の場合のみ、太字のタブ名の下に中身を 2 桁字下げして描く（表示条件）
+// タブ名の見出し: `parts.stack` が true の場合のみ、太字のタブ名の下に中身を 2 桁字下げして描く（正常系（表示条件））
 test("test_reply_stack_heading_visible_when", async (...[$, on]) => {
   const files: Record<string, string> = {};
   installWorld({ on, options: { files } });
@@ -883,7 +883,7 @@ test("test_reply_stack_heading_visible_when", async (...[$, on]) => {
   });
 });
 
-// 表の番号: 通し番号を `表 {番号}` で出す（表示文言）
+// 表の番号: 通し番号を `表 {番号}` で出す（正常系（表示文言））
 test("test_reply_figure_label_label", async (...[$, on]) => {
   installWorld({ on, options: { files: {} } });
   await checkOnSurfaces({
@@ -901,7 +901,7 @@ test("test_reply_figure_label_label", async (...[$, on]) => {
   });
 });
 
-// 表の番号: `parts.figure` が true で、直前に番号のマーカーがある表のみに付ける（表示条件）
+// 表の番号: `parts.figure` が true で、直前に番号のマーカーがある表のみに付ける（正常系（表示条件））
 test("test_reply_figure_label_visible_when", async (...[$, on]) => {
   const files: Record<string, string> = {};
   installWorld({ on, options: { files } });

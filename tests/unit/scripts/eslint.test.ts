@@ -25,7 +25,7 @@ const createRun = (exitCodeOf: (command: string) => number) => {
   return { calls, run };
 };
 
-// ESLint が入っていれば入れずに起動する
+// ESLint が入っていれば入れずに起動する（正常系）
 test("test_run_eslint", async () => {
   // 準備
   const { runEslint } = await loadModule();
@@ -58,7 +58,7 @@ test("test_run_eslint", async () => {
   ]);
 });
 
-// ESLint が無ければ入れてから起動する
+// ESLint が無ければ入れてから起動する（正常系）
 test("test_run_eslint_when_not_installed", async () => {
   // 準備
   const { runEslint } = await loadModule();
@@ -88,7 +88,7 @@ test("test_run_eslint_when_not_installed", async () => {
   expect(calls.map(({ limit }) => limit.sec)).toEqual([1200, 1200]);
 });
 
-// 依存の導入が失敗すると ESLint を起動しない
+// 依存の導入が失敗すると ESLint を起動しない（異常系）
 test("test_run_eslint_when_install_fails", async () => {
   // 準備
   const { runEslint } = await loadModule();

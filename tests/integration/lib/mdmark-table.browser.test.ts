@@ -6443,8 +6443,8 @@ const resizeOnce = async ({
   expect(Math.max(...changes), label).toBeLessThanOrEqual(1);
 };
 
-// 縦のスクロールバーが幅を占める場合も、境目の幅と高さで列の幅の計算を繰り返さず、収まる表に横のスクロールを出さない（正常系（要素の高さに収めた表を境目の幅で描く））
 // スクロールバーを表示する結合テストのプロジェクト（integration-browser-scrollbar）だけで動かす
+// 縦のスクロールバーが幅を占める場合も、境目の幅と高さで列の幅の計算を繰り返さず、収まる表に横のスクロールを出さない（正常系（要素の高さに収めた表を境目の幅で描く））
 test.runIf(scrollbarWidth() > 0)(
   "test_normal_when_filled_table_at_boundary_widths_with_scrollbar",
   async () => {

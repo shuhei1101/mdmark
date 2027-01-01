@@ -17,7 +17,7 @@ const open = async (id: string) => {
   };
 };
 
-// 画像はタイトルを下に配置し、番号の後ろに画像の title を続ける（ImageWithCaption）
+// 画像はタイトルを下に配置し、番号の後ろに画像の title を続ける（正常系（ImageWithCaption））
 test("test_image_with_caption", async () => {
   // 準備・実行
   const { figure, caption } = await open("image-with-caption");
@@ -35,7 +35,7 @@ test("test_image_with_caption", async () => {
   expect(below).toBe(true);
 });
 
-// 画像の title が無いときは、タイトルが番号だけになる（Image）
+// 画像の title が無いときは、タイトルが番号だけになる（正常系（Image））
 test("test_image", async () => {
   // 準備・実行
   const { figure, caption } = await open("image");
@@ -44,7 +44,7 @@ test("test_image", async () => {
   await expect(caption.innerText()).resolves.toBe("図 2");
 });
 
-// 表はタイトルを表の上に配置する（Table）
+// 表はタイトルを表の上に配置する（正常系（Table））
 test("test_table", async () => {
   // 準備・実行
   const { figure, caption } = await open("table");
@@ -61,7 +61,7 @@ test("test_table", async () => {
   expect(above).toBe(true);
 });
 
-// fig のマーカーを付けたギャラリーは、外側の図の下に `図 2` を出し、中の画像にサブ図の番号を出す（Gallery）
+// fig のマーカーを付けたギャラリーは、外側の図の下に `図 2` を出し、中の画像にサブ図の番号を出す（正常系（Gallery））
 test("test_gallery", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-figure--gallery" });

@@ -159,7 +159,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
   });
   teardown(resetEnvironment);
 
-  // エディタを動かすと、その行のブロックをプレビューの先頭に配置し、エディタをもう一度動かさない
+  // エディタを動かすと、その行のブロックをプレビューの先頭に配置し、エディタをもう一度動かさない（正常系）
   test("test_normal", async () => {
     // 準備
     const { editor, record } = await openLong();
@@ -202,7 +202,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
     assert.strictEqual(visibleStart(editor), start);
   });
 
-  // プレビューを動かすと、そのブロックの行をエディタの先頭にする
+  // プレビューを動かすと、そのブロックの行をエディタの先頭にする（正常系）
   test("test_normal_when_from_preview", async () => {
     // 準備
     const { editor, record } = await openLong();
@@ -230,7 +230,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
     );
   });
 
-  // 設定で切った向きは動かさない
+  // 設定で切った向きは動かさない（正常系）
   test("test_normal_when_sync_off", async () => {
     // 準備
     await setSetting({ key: "preview.scrollPreviewWithEditor", value: false });
@@ -263,7 +263,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
     assert.strictEqual(visibleStart(editor), start);
   });
 
-  // エディタを閉じたセクションの中の行へ動かすと、そのセクションの見出しを先頭に配置し、セクションは閉じたまま
+  // エディタを閉じたセクションの中の行へ動かすと、そのセクションの見出しを先頭に配置し、セクションは閉じたまま（正常系）
   test("test_normal_when_in_closed_section", async () => {
     // 準備: 8 番目のセクションを閉じた長い文書をエディタと横の列のプレビューで開く
     const { markdown, heading, lastParagraph, nextHeading } = closedDocument();
@@ -357,7 +357,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
     assert.strictEqual(after, start);
   });
 
-  // 倍率を変えたプレビューでも、両方の向きで同じ箇所に合わせる
+  // 倍率を変えたプレビューでも、両方の向きで同じ箇所に合わせる（正常系）
   test("test_normal_when_zoomed", async () => {
     for (const level of [1.25, 0.8]) {
       // 準備
@@ -427,7 +427,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
     }
   });
 
-  // 同じ列に開いてエディタが隠れているときは、エディタをもう一度開かない
+  // 同じ列に開いてエディタが隠れているときは、エディタをもう一度開かない（異常系）
   test("test_error_when_editor_hidden", async () => {
     // 準備: 長い文書を同じ列に開く
     await writeFixture({ relative: "long.md", content: longDocument() });

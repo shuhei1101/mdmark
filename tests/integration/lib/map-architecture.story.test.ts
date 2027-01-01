@@ -102,7 +102,7 @@ const expectNarrow = async (page: Page): Promise<void> => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 };
 
-// service のアイコン・group のアイコンつきのタイトル・junction の点を描き、ノードが重ならない（Default）
+// service のアイコン・group のアイコンつきのタイトル・junction の点を描き、ノードが重ならない（正常系（Default））
 test("test_default", async () => {
   // 準備・実行
   const page = await openStory({ id: "default" });
@@ -127,7 +127,7 @@ test("test_default", async () => {
   expect(worker.top).toBeGreaterThan(api.bottom);
 });
 
-// group「アプリ」の中へ入ると、外の service が薄い（Entered）
+// group「アプリ」の中へ入ると、外の service が薄い（正常系（Entered））
 test("test_entered", async () => {
   // 準備・実行
   const page = await openStory({ id: "entered" });
@@ -142,7 +142,7 @@ test("test_entered", async () => {
   expect(shown.sort()).toEqual(["api", "worker"].sort());
 });
 
-// group「アプリ」を閉じると、名前の行の下に「service 2 件」の行を持つ 1 つのノードになる（GroupCollapsed）
+// group「アプリ」を閉じると、名前の行の下に「service 2 件」の行を持つ 1 つのノードになる（正常系（GroupCollapsed））
 test("test_group_collapsed", async () => {
   // 準備・実行
   const page = await openStory({ id: "group-collapsed" });
@@ -154,7 +154,7 @@ test("test_group_collapsed", async () => {
   });
 });
 
-// 「API サーバー」を選ぶと、つながる 3 本の線と相手のほかが薄い（ServiceSelected）
+// 「API サーバー」を選ぶと、つながる 3 本の線と相手のほかが薄い（正常系（ServiceSelected））
 test("test_service_selected", async () => {
   // 準備・実行
   const page = await openStory({ id: "service-selected" });
@@ -166,7 +166,7 @@ test("test_service_selected", async () => {
     expect(marks.find((mark) => mark.id === id)?.dim, id).toBe(true);
 });
 
-// 幅 390px の置き場所（Narrow）
+// 幅 390px の置き場所（正常系（Narrow））
 test("test_narrow", async () => {
   // 準備・実行
   const page = await openStory({
@@ -177,7 +177,7 @@ test("test_narrow", async () => {
   await expectNarrow(page);
 });
 
-// service はフォーカスを受け、junction は「分岐点」の名前を持ちフォーカスを持たない（Default）
+// service はフォーカスを受け、junction は「分岐点」の名前を持ちフォーカスを持たない（正常系（Default））
 test("test_accessibility", async () => {
   // 準備・実行
   const page = await openStory({ id: "default" });
@@ -194,7 +194,7 @@ test("test_accessibility", async () => {
   ).resolves.toBe(0);
 });
 
-// 対応表の外部のアイコン集の名前は Lucide のアイコンで、対応の無い名前は既定のアイコンで描き、記載の警告を出す（ExternalIcon）
+// 対応表の外部のアイコン集の名前は Lucide のアイコンで、対応の無い名前は既定のアイコンで描き、記載の警告を出す（異常系（ExternalIcon））
 test("test_external_icon", async () => {
   // 準備・実行
   const page = await openStory({ id: "external-icon" });
@@ -224,7 +224,7 @@ test("test_external_icon", async () => {
   );
 });
 
-// service の名前と group のタイトルが 2 行になり、2 行のタイトルの下に service が重ならずに並ぶ（LineBreaks）
+// service の名前と group のタイトルが 2 行になり、2 行のタイトルの下に service が重ならずに並ぶ（正常系（LineBreaks））
 test("test_line_breaks", async () => {
   // 準備・実行
   const page = await openStory({ id: "line-breaks" });

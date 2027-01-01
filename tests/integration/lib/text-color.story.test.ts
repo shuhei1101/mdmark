@@ -36,7 +36,7 @@ const open = async ({ id, color }: { id: string; color: string }) => {
   return { page, span, style: { ...computed, background }, preset };
 };
 
-// blue の文字は、色のプリセットの文字の色と太字で強調する（Blue）
+// blue の文字は、色のプリセットの文字の色と太字で強調する（正常系（Blue））
 test("test_blue", async () => {
   // 準備・実行
   const { span, style, preset } = await open({ id: "blue", color: "blue" });
@@ -52,7 +52,7 @@ test("test_blue", async () => {
   ).toBeGreaterThanOrEqual(4.5);
 });
 
-// red の文字は、赤の文字の色と太字で強調する（Red）
+// red の文字は、赤の文字の色と太字で強調する（正常系（Red））
 test("test_red", async () => {
   // 準備・実行
   const { style, preset } = await open({ id: "red", color: "red" });
@@ -65,7 +65,7 @@ test("test_red", async () => {
   ).toBeGreaterThanOrEqual(4.5);
 });
 
-// 強調した文字の中のリンクは、下線で見分ける（WithLink）
+// 強調した文字の中のリンクは、下線で見分ける（正常系（WithLink））
 test("test_with_link", async () => {
   // 準備・実行
   const { span, style, preset } = await open({
@@ -81,7 +81,7 @@ test("test_with_link", async () => {
   ).resolves.toContain("underline");
 });
 
-// 暗い配色では、暗い配色の色のプリセットの文字の色にする（Dark）
+// 暗い配色では、暗い配色の色のプリセットの文字の色にする（正常系（Dark））
 test("test_dark", async () => {
   // 準備・実行
   const { page, style, preset } = await open({ id: "dark", color: "orange" });

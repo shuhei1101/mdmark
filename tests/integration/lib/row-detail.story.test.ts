@@ -10,7 +10,7 @@ const holder = createBrowserHolder();
 beforeAll(holder.launch);
 afterAll(holder.close);
 
-// 閉じた行の詳細は、開閉のボタンだけが見える（Closed）
+// 閉じた行の詳細は、開閉のボタンだけが見える（正常系（Closed））
 test("test_closed", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-rowdetail--closed" });
@@ -25,7 +25,7 @@ test("test_closed", async () => {
   await expect(detail.isVisible()).resolves.toBe(false);
 });
 
-// 開いた行の詳細は、行の下に詳細が表の幅いっぱいに出る（Open）
+// 開いた行の詳細は、行の下に詳細が表の幅いっぱいに出る（正常系（Open））
 test("test_open", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-rowdetail--open" });
@@ -55,7 +55,7 @@ test("test_open", async () => {
   expect(layout.sameWidth).toBe(true);
 });
 
-// 装飾とコメントのマーカーを持つ先頭のセルを、装飾の無いセルと同じ行の数で折り返す（InlineMarkup）
+// 装飾とコメントのマーカーを持つ先頭のセルを、装飾の無いセルと同じ行の数で折り返す（正常系（InlineMarkup））
 test("test_inline_markup", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-rowdetail--inline-markup" });

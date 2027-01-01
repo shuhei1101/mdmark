@@ -206,7 +206,7 @@ suite("プレビューを拡大・縮小する", () => {
   });
   teardown(resetEnvironment);
 
-  // プレビューにフォーカスがあるときのショートカットで拡大・縮小し、既定の倍率に戻す。見えている先頭のブロックは変わらない
+  // プレビューにフォーカスがあるときのショートカットで拡大・縮小し、既定の倍率に戻す。見えている先頭のブロックは変わらない（正常系）
   test("test_normal", async () => {
     // 準備
     const { editor, record, start } = await openLong();
@@ -285,7 +285,7 @@ suite("プレビューを拡大・縮小する", () => {
     );
   });
 
-  // エディタにフォーカスがあるまま、コマンドで拡大する
+  // エディタにフォーカスがあるまま、コマンドで拡大する（正常系）
   test("test_normal_when_command_palette", async () => {
     // 準備
     const { editor, record } = await openLong();
@@ -309,7 +309,7 @@ suite("プレビューを拡大・縮小する", () => {
     );
   });
 
-  // 上限で拡大・下限で縮小しても、倍率を変えず zoom を送信しない
+  // 上限で拡大・下限で縮小しても、倍率を変えず zoom を送信しない（正常系）
   test("test_normal_when_at_limit", async () => {
     // 準備
     await writeZoom(3);
@@ -348,7 +348,7 @@ suite("プレビューを拡大・縮小する", () => {
     assert.strictEqual(await readZoom(), 0.5);
   });
 
-  // 描く Markdown を替えても、リロードしても、保持した倍率で描く
+  // 描く Markdown を替えても、リロードしても、保持した倍率で描く（正常系）
   test("test_normal_when_document_switched", async () => {
     // 準備
     await writeZoom(1.1);
@@ -396,7 +396,7 @@ suite("プレビューを拡大・縮小する", () => {
     });
   });
 
-  // mdmark のパネルが無いときは、倍率を変えず何もしない
+  // mdmark のパネルが無いときは、倍率を変えず何もしない（異常系）
   test("test_error_when_no_preview", async () => {
     // 準備
     await writeFixture({ relative: "guide.md", content: "# 案内\n" });
@@ -411,7 +411,7 @@ suite("プレビューを拡大・縮小する", () => {
     assert.strictEqual(recordedPanels().length, 0);
   });
 
-  // mdmark.previewZoom に記載した倍率で新規に開いたパネルを描き、段階に無い値は 1 で描く
+  // mdmark.previewZoom に記載した倍率で新規に開いたパネルを描き、段階に無い値は 1 で描く（正常系）
   test("test_normal_when_reopened", async () => {
     // 準備
     await writeZoom(1.25);

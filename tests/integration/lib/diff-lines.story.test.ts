@@ -49,7 +49,7 @@ const readLines = async (id: string) => {
   return { page, info };
 };
 
-// 削除した行は赤、追加した行は緑で、対の行は変わった単語だけを濃い色にする（Normal）
+// 削除した行は赤、追加した行は緑で、対の行は変わった単語だけを濃い色にする（正常系（Normal））
 test("test_normal", async () => {
   // 準備・実行
   const { page, info } = await readLines("parts-difflines--normal");
@@ -68,7 +68,7 @@ test("test_normal", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 単語の区切りを持たないブラウザの結果は、1 文字ずつ比べた単語が濃い色になる（CharByChar）
+// 単語の区切りを持たないブラウザの結果は、1 文字ずつ比べた単語が濃い色になる（正常系（CharByChar））
 test("test_char_by_char", async () => {
   // 準備・実行
   const { info } = await readLines("parts-difflines--char-by-char");
@@ -77,7 +77,7 @@ test("test_char_by_char", async () => {
   expect(info.insWords.join("")).toBe("変更");
 });
 
-// 長い URL を持つ行は、行の中で折り返し、横スクロールを出さない（LongLine）
+// 長い URL を持つ行は、行の中で折り返し、横スクロールを出さない（正常系（LongLine））
 test("test_long_line", async () => {
   // 準備・実行
   const { page } = await readLines("parts-difflines--long-line");
@@ -93,7 +93,7 @@ test("test_long_line", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 行の塊の間に、変えた埋め込んだ HTML の範囲が 1 つ入る（WithHtml）
+// 行の塊の間に、変えた埋め込んだ HTML の範囲が 1 つ入る（正常系（WithHtml））
 test("test_with_html", async () => {
   // 準備・実行
   const { info, page } = await readLines("parts-difflines--with-html");

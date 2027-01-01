@@ -7,7 +7,7 @@ const holder = createBrowserHolder();
 beforeAll(holder.launch);
 afterAll(holder.close);
 
-// 閉じているツールチップは見えず、持ち主だけが見える（Closed）
+// 閉じているツールチップは見えず、持ち主だけが見える（正常系（Closed））
 test("test_closed", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-diagramtooltip--closed" });
@@ -20,7 +20,7 @@ test("test_closed", async () => {
   ).resolves.toBe(true);
 });
 
-// 線の入力の詳細を開いた状態は、タイトルと詳細を出し、横にはみ出さない（Wire）
+// 線の入力の詳細を開いた状態は、タイトルと詳細を出し、横にはみ出さない（正常系（Wire））
 test("test_wire", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-diagramtooltip--wire" });
@@ -31,7 +31,7 @@ test("test_wire", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 用語を開いた状態は、本文の用語と同じ破線の下線で意味を出し、横にはみ出さない（Term）
+// 用語を開いた状態は、本文の用語と同じ破線の下線で意味を出し、横にはみ出さない（正常系（Term））
 test("test_term", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-diagramtooltip--term" });
@@ -46,7 +46,7 @@ test("test_term", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// ノードの hint を開いた状態は、見出しを持たず文だけを出し、横にはみ出さない（Hint）
+// ノードの hint を開いた状態は、見出しを持たず文だけを出し、横にはみ出さない（正常系（Hint））
 test("test_hint", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-diagramtooltip--hint" });
@@ -76,7 +76,7 @@ test("test_hint", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 折れ線の点のツールチップを開いた状態は、点の下に系列の名前と `{横の目盛り}: {値}` を出す（Item）
+// 折れ線の点のツールチップを開いた状態は、点の下に系列の名前と `{横の目盛り}: {値}` を出す（正常系（Item））
 test("test_item", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-diagramtooltip--item" });
@@ -97,7 +97,7 @@ test("test_item", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// システムの枠のタイトルのマーカーで hint を開いた状態は、マーカーの下に文だけを出す（GroupHint）
+// システムの枠のタイトルのマーカーで hint を開いた状態は、マーカーの下に文だけを出す（正常系（GroupHint））
 test("test_group_hint", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -125,7 +125,7 @@ test("test_group_hint", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// ノードの説明の下に、線で分けた注記の区分（見出し `注記 1` と本文）を出す（Annotation）
+// ノードの説明の下に、線で分けた注記の区分（見出し `注記 1` と本文）を出す（正常系（Annotation））
 test("test_annotation", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -148,7 +148,7 @@ test("test_annotation", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 説明を持たず注記だけを持つ線は、注記の区分だけを出す（AnnotationOnlyWire）
+// 説明を持たず注記だけを持つ線は、注記の区分だけを出す（正常系（AnnotationOnlyWire））
 test("test_annotation_only_wire", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -163,7 +163,7 @@ test("test_annotation_only_wire", async () => {
   );
 });
 
-// 省略した文字の全文を開いた状態は、文字の上に全文だけを出し、横にはみ出さない（FullText）
+// 省略した文字の全文を開いた状態は、文字の上に全文だけを出し、横にはみ出さない（正常系（FullText））
 test("test_full_text", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -186,7 +186,7 @@ test("test_full_text", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// まとめた線を開いた状態は、元の線を 1 行ずつ並べ、横にはみ出さない（Merged）
+// まとめた線を開いた状態は、元の線を 1 行ずつ並べ、横にはみ出さない（正常系（Merged））
 test("test_merged", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-diagramtooltip--merged" });
@@ -201,7 +201,7 @@ test("test_merged", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 往復の線を開いた状態は、見出しを出さず、元の線の向きのアイコン・ラベルの全文・説明を記載した順に並べる（RoundTrip）
+// 往復の線を開いた状態は、見出しを出さず、元の線の向きのアイコン・ラベルの全文・説明を記載した順に並べる（正常系（RoundTrip））
 test("test_round_trip", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -242,7 +242,7 @@ test("test_round_trip", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 名前を図に描かない形状を開いた状態は、種類の名前とアイコン・名前・説明・注記の順に出す（NodeName）
+// 名前を図に描かない形状を開いた状態は、種類の名前とアイコン・名前・説明・注記の順に出す（正常系（NodeName））
 test("test_node_name", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -263,7 +263,7 @@ test("test_node_name", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 図に描かない線のラベルを開いた状態は、見出しのラベルのみを出す（WireLabelOnly）
+// 図に描かない線のラベルを開いた状態は、見出しのラベルのみを出す（正常系（WireLabelOnly））
 test("test_wire_label_only", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -278,7 +278,7 @@ test("test_wire_label_only", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 図に描かない線のラベルを注記のみの線で開いた状態は、見出しのラベルの後ろに注記を並べる（WireLabelWithAnnotation）
+// 図に描かない線のラベルを注記のみの線で開いた状態は、見出しのラベルの後ろに注記を並べる（正常系（WireLabelWithAnnotation））
 test("test_wire_label_with_annotation", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -299,7 +299,7 @@ test("test_wire_label_with_annotation", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// リンクを持つ意味の用語は role="group" のツールチップを開き、次の Tab で中のリンクへ移る（TermMarkdown）
+// リンクを持つ意味の用語は role="group" のツールチップを開き、次の Tab で中のリンクへ移る（正常系（TermMarkdown））
 test("test_term_markdown", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -323,7 +323,7 @@ test("test_term_markdown", async () => {
   await expect(tip.isVisible()).resolves.toBe(true);
 });
 
-// 説明の末尾の「{用語}：{意味}」の行に太字を出し、リンクを文字のみにする（HintWithTermMarkdown）
+// 説明の末尾の「{用語}：{意味}」の行に太字を出し、リンクを文字のみにする（正常系（HintWithTermMarkdown））
 test("test_hint_with_term_markdown", async () => {
   // 準備・実行
   const page = await holder.openStory({

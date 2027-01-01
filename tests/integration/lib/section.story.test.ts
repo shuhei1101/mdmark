@@ -18,7 +18,7 @@ const markTransform = (page: PlaywrightModule.Page): Promise<string> => {
     .evaluate((element) => getComputedStyle(element, "::after").transform);
 };
 
-// 開いたセクションは、開いた向きのマーカーを持ち、見出しを指すとアンカーが出る（Open）
+// 開いたセクションは、開いた向きのマーカーを持ち、見出しを指すとアンカーが出る（正常系（Open））
 test("test_open", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-section--open" });
@@ -39,7 +39,7 @@ test("test_open", async () => {
   ).resolves.toBe("1");
 });
 
-// 閉じたセクションは、中身が隠れ、開閉のマーカーが閉じた向きになる（Closed）
+// 閉じたセクションは、中身が隠れ、開閉のマーカーが閉じた向きになる（正常系（Closed））
 test("test_closed", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-section--closed" });
@@ -55,7 +55,7 @@ test("test_closed", async () => {
   await expect(markTransform(page)).resolves.not.toBe("none");
 });
 
-// h4 のセクションは、h4 の見出しを持つ（Level4）
+// h4 のセクションは、h4 の見出しを持つ（正常系（Level4））
 test("test_level_4", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-section--level-4" });
@@ -63,7 +63,7 @@ test("test_level_4", async () => {
   await expect(page.locator("h4.mdmark-heading").count()).resolves.toBe(1);
 });
 
-// h1 のセクションは、h2 のセクションと同じ開閉のボタンとアンカーを持つ（Level1）
+// h1 のセクションは、h2 のセクションと同じ開閉のボタンとアンカーを持つ（正常系（Level1））
 test("test_level_1", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-section--level-1" });
@@ -76,7 +76,7 @@ test("test_level_1", async () => {
   await expect(markTransform(page)).resolves.toBe("none");
 });
 
-// 見出しが長く折り返しても、開閉のマーカーとアンカーが見出しの文字に重ならない（LongTitle）
+// 見出しが長く折り返しても、開閉のマーカーとアンカーが見出しの文字に重ならない（正常系（LongTitle））
 test("test_long_title", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-section--long-title" });
@@ -102,7 +102,7 @@ test("test_long_title", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// render が出した状態は、開閉のボタンが無く、閉じたセクションの中身も読み込める（Unmounted）
+// render が出した状態は、開閉のボタンが無く、閉じたセクションの中身も読み込める（正常系（Unmounted））
 test("test_unmounted", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-section--unmounted" });
@@ -114,7 +114,7 @@ test("test_unmounted", async () => {
   await expect(body.isVisible()).resolves.toBe(true);
 });
 
-// 見出しに ID を付けないセクションは、見出しを指してもアンカーが出ず、開閉のボタンが中身の id を指す（WithoutHeadingId）
+// 見出しに ID を付けないセクションは、見出しを指してもアンカーが出ず、開閉のボタンが中身の id を指す（正常系（WithoutHeadingId））
 test("test_without_heading_id", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -138,7 +138,7 @@ test("test_without_heading_id", async () => {
   await expect(markTransform(page)).resolves.toBe("none");
 });
 
-// 装飾とコメントのマーカーを持つ長い見出しを、装飾の無い見出しと同じ行の数で折り返す（InlineMarkup）
+// 装飾とコメントのマーカーを持つ長い見出しを、装飾の無い見出しと同じ行の数で折り返す（正常系（InlineMarkup））
 test("test_inline_markup", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-section--inline-markup" });

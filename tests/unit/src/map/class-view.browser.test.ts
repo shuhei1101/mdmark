@@ -226,6 +226,7 @@ test("test_attach_map_class_when_linked", async () => {
   }
 });
 
+// resolveIdLink が URL を返却する id: のリンクのみ、クラスのノードをリンクにする（正常系）
 test("test_attach_map_class_when_id_link", async () => {
   // 準備
   const source = [

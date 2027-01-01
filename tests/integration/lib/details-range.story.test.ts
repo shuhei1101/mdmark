@@ -19,7 +19,7 @@ const titleText = (page: Page): Promise<string> =>
 const bodyVisible = (page: Page): Promise<boolean> =>
   page.locator(".mdmark-fold-body > p").isVisible();
 
-// 閉じた状態は、タイトルだけを出して中身を隠す（Closed）
+// 閉じた状態は、タイトルだけを出して中身を隠す（正常系（Closed））
 test("test_closed", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-detailsrange--closed" });
@@ -37,7 +37,7 @@ test("test_closed", async () => {
   await expect(bodyVisible(page)).resolves.toBe(true);
 });
 
-// open を指定した状態は、中身を出す（Open）
+// open を指定した状態は、中身を出す（正常系（Open））
 test("test_open", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-detailsrange--open" });
@@ -67,7 +67,7 @@ const expectTitleWrapped = async (page: Page): Promise<void> => {
   expect(lines.marked).toBe(lines.plain);
 };
 
-// 装飾・リンク・脚注の参照・コメントのマーカーを持つ長いタイトルを、閉じた状態で折り返す（TitleInlineMarkup）
+// 装飾・リンク・脚注の参照・コメントのマーカーを持つ長いタイトルを、閉じた状態で折り返す（正常系（TitleInlineMarkup））
 test("test_title_inline_markup", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -78,7 +78,7 @@ test("test_title_inline_markup", async () => {
   await expectTitleWrapped(page);
 });
 
-// 同じタイトルの開いた状態は、タイトルの下に中身を並べる（TitleInlineMarkupOpen）
+// 同じタイトルの開いた状態は、タイトルの下に中身を並べる（正常系（TitleInlineMarkupOpen））
 test("test_title_inline_markup_open", async () => {
   // 準備・実行
   const page = await holder.openStory({

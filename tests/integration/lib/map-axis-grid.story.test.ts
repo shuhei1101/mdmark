@@ -199,7 +199,7 @@ const isBelowButtons = async ({
   return text.top >= toggle - 0.5;
 };
 
-// section 4 つ・タスク 8 つのガントチャートで、今日の線と説明のマーカーを描く（Gantt）
+// section 4 つ・タスク 8 つのガントチャートで、今日の線と説明のマーカーを描く（正常系（Gantt））
 test("test_gantt", async () => {
   // 準備・実行
   const page = await openStory({ id: "gantt" });
@@ -217,7 +217,7 @@ test("test_gantt", async () => {
   await expectNoOverlap(page);
 });
 
-// 期間 6 つ・出来事 9 つのタイムラインで、section の枠を 2 つ描く（Timeline）
+// 期間 6 つ・出来事 9 つのタイムラインで、section の枠を 2 つ描く（正常系（Timeline））
 test("test_timeline", async () => {
   // 準備・実行
   const page = await openStory({ id: "timeline" });
@@ -272,7 +272,7 @@ const expectBranchInfoBeside = async ({
   return button;
 };
 
-// ブランチ 3 つ・commit 10 個の Git グラフで、6 個目の commit の下に文字が無く、説明を持つブランチのみに説明のマーカーがある（GitGraph）
+// ブランチ 3 つ・commit 10 個の Git グラフで、6 個目の commit の下に文字が無く、説明を持つブランチのみに説明のマーカーがある（正常系（GitGraph））
 test("test_git_graph", async () => {
   // 準備・実行
   const page = await openStory({ id: "git-graph" });
@@ -296,7 +296,7 @@ test("test_git_graph", async () => {
   await expectBranchInfoBeside({ page, branch: "feat" });
 });
 
-// section 3 つ・タスク 7 つのジャーニーで、図の下に人の凡例がある（Journey）
+// section 3 つ・タスク 7 つのジャーニーで、図の下に人の凡例がある（正常系（Journey））
 test("test_journey", async () => {
   // 準備・実行
   const page = await openStory({ id: "journey" });
@@ -310,7 +310,7 @@ test("test_journey", async () => {
   await expectNoOverlap(page);
 });
 
-// columns 3 の格子のブロック図で、入れ子 core の枠と 3 本の線を描く（Block）
+// columns 3 の格子のブロック図で、入れ子 core の枠と 3 本の線を描く（正常系（Block））
 test("test_block", async () => {
   // 準備・実行
   const page = await openStory({ id: "block" });
@@ -330,7 +330,7 @@ test("test_block", async () => {
   await expectNoOverlap(page);
 });
 
-// 開発を閉じると、見出しの行に名前と件数を出し、文字を持たない 1 本の棒になり、日付の軸は変わらない（GanttCollapsed）
+// 開発を閉じると、見出しの行に名前と件数を出し、文字を持たない 1 本の棒になり、日付の軸は変わらない（正常系（GanttCollapsed））
 test("test_gantt_collapsed", async () => {
   // 準備・実行
   const open = await openStory({ id: "gantt" });
@@ -351,7 +351,7 @@ test("test_gantt_collapsed", async () => {
   ).resolves.toBe("false");
 });
 
-// 記法を作るを閉じると期間 1 つ分の幅になり、後ろの期間が詰まる（TimelineCollapsed）
+// 記法を作るを閉じると期間 1 つ分の幅になり、後ろの期間が詰まる（正常系（TimelineCollapsed））
 test("test_timeline_collapsed", async () => {
   // 準備・実行
   const open = await openStory({ id: "timeline" });
@@ -364,7 +364,7 @@ test("test_timeline_collapsed", async () => {
   await expectNoOverlap(page);
 });
 
-// 点検するを閉じると、点数の平均の高さの破線のマーカー 1 つになり、タスク名の場所に名前と件数を出す（JourneyCollapsed）
+// 点検するを閉じると、点数の平均の高さの破線のマーカー 1 つになり、タスク名の場所に名前と件数を出す（正常系（JourneyCollapsed））
 test("test_journey_collapsed", async () => {
   // 準備・実行
   const page = await openStory({ id: "journey-collapsed" });
@@ -382,7 +382,7 @@ test("test_journey_collapsed", async () => {
   ).resolves.toBe("点検する（タスク 2 件）");
 });
 
-// core を閉じると、記載した幅のまま 1 行の高さになり、ほかのブロックの列は変わらない（BlockCollapsed）
+// core を閉じると、記載した幅のまま 1 行の高さになり、ほかのブロックの列は変わらない（正常系（BlockCollapsed））
 test("test_block_collapsed", async () => {
   // 準備・実行
   const open = await openStory({ id: "block" });
@@ -398,7 +398,7 @@ test("test_block_collapsed", async () => {
   expect((await itemOf({ page, id: "doc" })).left).toBe(doc);
 });
 
-// 2 つ目の準備の中へ入ると、その section の 2 つのタスクと道筋を描き、日付の軸が縮む（GanttEntered）
+// 2 つ目の準備の中へ入ると、その section の 2 つのタスクと道筋を描き、日付の軸が縮む（正常系（GanttEntered））
 test("test_gantt_entered", async () => {
   // 準備・実行
   const page = await openStory({ id: "gantt-entered" });
@@ -416,7 +416,7 @@ test("test_gantt_entered", async () => {
   ).resolves.toBe("9");
 });
 
-// core の中へ入ると、読み取りと配置だけを columns 2 の格子で描く（BlockEntered）
+// core の中へ入ると、読み取りと配置だけを columns 2 の格子で描く（正常系（BlockEntered））
 test("test_block_entered", async () => {
   // 準備・実行
   const page = await openStory({ id: "block-entered" });
@@ -428,7 +428,7 @@ test("test_block_entered", async () => {
   expect(trail.replace(/\s+/g, " ")).toContain("全体 › core");
 });
 
-// 設計するを選ぶと、after の前後のタスクとつながりの線のほかが薄い（GanttSelected）
+// 設計するを選ぶと、after の前後のタスクとつながりの線のほかが薄い（正常系（GanttSelected））
 test("test_gantt_selected", async () => {
   // 準備・実行
   const page = await openStory({ id: "gantt-selected" });
@@ -444,7 +444,7 @@ test("test_gantt_selected", async () => {
   ).resolves.toBe("設計する（選択中）");
 });
 
-// feat を選ぶと、feat の commit のほかが薄く、ブランチ名のボタンが押した状態（GitBranchSelected）
+// feat を選ぶと、feat の commit のほかが薄く、ブランチ名のボタンが押した状態（正常系（GitBranchSelected））
 test("test_git_branch_selected", async () => {
   // 準備・実行
   const page = await openStory({ id: "git-branch-selected" });
@@ -456,7 +456,7 @@ test("test_git_branch_selected", async () => {
   ).resolves.toBe("true");
 });
 
-// AI を選ぶと、AI のタスクのほかが薄く、AI のタスクだけが線でつながる（JourneyActorSelected）
+// AI を選ぶと、AI のタスクのほかが薄く、AI のタスクだけが線でつながる（正常系（JourneyActorSelected））
 test("test_journey_actor_selected", async () => {
   // 準備・実行
   const page = await openStory({ id: "journey-actor-selected" });
@@ -472,7 +472,7 @@ test("test_journey_actor_selected", async () => {
   ).resolves.toBe("true");
 });
 
-// 再生の手順 6 では、6 個目の commit のほかが薄い（Played）
+// 再生の手順 6 では、6 個目の commit のほかが薄い（正常系（Played））
 test("test_played", async () => {
   // 準備・実行
   const page = await openStory({ id: "played" });
@@ -480,7 +480,7 @@ test("test_played", async () => {
   expect(await keptOf(page)).toEqual(["c6"]);
 });
 
-// 補足の layout で、リリース判定が purple で、公開が閉じて描かれる（Colored）
+// 補足の layout で、リリース判定が purple で、公開が閉じて描かれる（正常系（Colored））
 test("test_colored", async () => {
   // 準備・実行
   const page = await openStory({ id: "colored" });
@@ -490,7 +490,7 @@ test("test_colored", async () => {
   expect((await itemsOf(page)).map((item) => item.id)).not.toContain("rel");
 });
 
-// ヒントをオフにすると、説明のマーカーが無い（HintsOff）
+// ヒントをオフにすると、説明のマーカーが無い（正常系（HintsOff））
 test("test_hints_off", async () => {
   // 準備・実行
   const page = await openStory({ id: "hints-off" });
@@ -498,7 +498,7 @@ test("test_hints_off", async () => {
   await expect(page.locator(".mdmark-diagram-info").count()).resolves.toBe(0);
 });
 
-// 幅 390px の置き場所では、等倍のまま図の枠の中を横にスクロールでき、ページははみ出さない（Narrow）
+// 幅 390px の置き場所では、等倍のまま図の枠の中を横にスクロールでき、ページははみ出さない（正常系（Narrow））
 test("test_narrow", async () => {
   // 準備・実行
   const page = await openStory({
@@ -513,7 +513,7 @@ test("test_narrow", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// タスク名と section の見出しを、改行の位置を空白にした 1 行で出す（GanttLineBreaks）
+// タスク名と section の見出しを、改行の位置を空白にした 1 行で出す（正常系（GanttLineBreaks））
 test("test_gantt_line_breaks", async () => {
   // 準備・実行
   const page = await openStory({ id: "gantt-line-breaks" });
@@ -531,7 +531,7 @@ test("test_gantt_line_breaks", async () => {
   expect(await heightOf(page)).toBe(await heightOf(plain));
 });
 
-// 期間と出来事が 2 行になり、下の出来事に重ならず、section の見出しは空白にした 1 行で出す（TimelineLineBreaks）
+// 期間と出来事が 2 行になり、下の出来事に重ならず、section の見出しは空白にした 1 行で出す（正常系（TimelineLineBreaks））
 test("test_timeline_line_breaks", async () => {
   // 準備・実行
   const page = await openStory({ id: "timeline-line-breaks" });
@@ -552,7 +552,7 @@ test("test_timeline_line_breaks", async () => {
   expect(periods[0]).toBe(periods[1]);
 });
 
-// commit の下の文字が 2 行になり、ブランチの線に重ならず、タグとブランチの名前は空白にして出す（GitGraphLineBreaks）
+// commit の下の文字が 2 行になり、ブランチの線に重ならず、タグとブランチの名前は空白にして出す（正常系（GitGraphLineBreaks））
 test("test_git_graph_line_breaks", async () => {
   // 準備・実行
   const page = await openStory({ id: "git-graph-line-breaks" });
@@ -563,7 +563,7 @@ test("test_git_graph_line_breaks", async () => {
   await expectAxisApart({ kind: "gitGraph", reader });
 });
 
-// タスク名が 2 行になり、人の丸に重ならず、見出しと人の名前は空白にした 1 行で出す（JourneyLineBreaks）
+// タスク名が 2 行になり、人の丸に重ならず、見出しと人の名前は空白にした 1 行で出す（正常系（JourneyLineBreaks））
 test("test_journey_line_breaks", async () => {
   // 準備・実行
   const page = await openStory({ id: "journey-line-breaks" });
@@ -574,7 +574,7 @@ test("test_journey_line_breaks", async () => {
   await expectAxisApart({ kind: "journey", reader });
 });
 
-// ブロックの名前と線のラベルが 2 行になり、同じ行のブロックの高さがそろい、下の行に重ならない（BlockLineBreaks）
+// ブロックの名前と線のラベルが 2 行になり、同じ行のブロックの高さがそろい、下の行に重ならない（正常系（BlockLineBreaks））
 test("test_block_line_breaks", async () => {
   // 準備・実行
   const page = await openStory({ id: "block-line-breaks" });
@@ -592,7 +592,7 @@ test("test_block_line_breaks", async () => {
   expect(heights[0]).toBe(heights[1]);
 });
 
-// 長いブランチ名とタグを 1 行で省略し、タグの札が commit の丸に重ならない（GitGraphLongText）
+// 長いブランチ名とタグを 1 行で省略し、タグの札が commit の丸に重ならない（正常系（GitGraphLongText））
 test("test_git_graph_long_text", async () => {
   // 準備・実行
   const page = await openStory({ id: "git-graph-long-text" });
@@ -619,7 +619,7 @@ test("test_git_graph_long_text", async () => {
   expect(noted.right - noted.left).toBeCloseTo(plain.right - plain.left, 1);
 });
 
-// 長い見出しをボタンの下の 2 行で省略し、ほかの見出しはボタンの右の 1 行のまま、目盛りと顔のマーカーが下がる（JourneyLongText）
+// 長い見出しをボタンの下の 2 行で省略し、ほかの見出しはボタンの右の 1 行のまま、目盛りと顔のマーカーが下がる（正常系（JourneyLongText））
 test("test_journey_long_text", async () => {
   // 準備・実行
   const page = await openStory({ id: "journey-long-text" });
@@ -645,7 +645,7 @@ test("test_journey_long_text", async () => {
   await expect(targetSizeViolations(page)).resolves.toEqual([]);
 });
 
-// 長い見出しを図の幅の 1 行で省略し、行の高さは変わらない（GanttLongText）
+// 長い見出しを図の幅の 1 行で省略し、行の高さは変わらない（正常系（GanttLongText））
 test("test_gantt_long_text", async () => {
   // 準備・実行
   const page = await openStory({ id: "gantt-long-text" });
@@ -665,7 +665,7 @@ test("test_gantt_long_text", async () => {
   await expect(targetSizeViolations(page)).resolves.toEqual([]);
 });
 
-// 1 行に収まらない見出しをボタンの下に配置し、40 文字の見出しのみを 2 行で省略し、期間と出来事が下がる（TimelineLongText）
+// 1 行に収まらない見出しをボタンの下に配置し、40 文字の見出しのみを 2 行で省略し、期間と出来事が下がる（正常系（TimelineLongText））
 test("test_timeline_long_text", async () => {
   // 準備・実行
   const page = await openStory({ id: "timeline-long-text" });
@@ -692,7 +692,7 @@ test("test_timeline_long_text", async () => {
   await expect(targetSizeViolations(page)).resolves.toEqual([]);
 });
 
-// 入れ子のブロックの長い見出しを、枠の幅の 2 行で単語の途中でも折り返して省略する（BlockLongText）
+// 入れ子のブロックの長い見出しを、枠の幅の 2 行で単語の途中でも折り返して省略する（正常系（BlockLongText））
 test("test_block_long_text", async () => {
   // 準備・実行
   const page = await openStory({ id: "block-long-text" });
@@ -722,7 +722,7 @@ test("test_block_long_text", async () => {
   await expect(targetSizeViolations(page)).resolves.toEqual([]);
 });
 
-// 長い名前の section と入れ子のブロックを閉じた 4 つの図で、名前を 1 行で省略し、件数を全て出し、ボタンと棒に重ならない（LongTextCollapsed）
+// 長い名前の section と入れ子のブロックを閉じた 4 つの図で、名前を 1 行で省略し、件数を全て出し、ボタンと棒に重ならない（正常系（LongTextCollapsed））
 test("test_long_text_collapsed", async () => {
   // 準備・実行
   const page = await openStory({ id: "long-text-collapsed" });
@@ -803,7 +803,7 @@ test("test_long_text_collapsed", async () => {
   );
 });
 
-// 省略したブランチ名を押した状態で、ブランチを選んだまま全文のツールチップが文字の上に出る（TruncatedTip）
+// 省略したブランチ名を押した状態で、ブランチを選んだまま全文のツールチップが文字の上に出る（正常系（TruncatedTip））
 test("test_truncated_tip", async () => {
   // 準備・実行
   const page = await openStory({ id: "truncated-tip" });
@@ -825,7 +825,7 @@ test("test_truncated_tip", async () => {
   expect(tipBox.y + tipBox.height).toBeLessThanOrEqual(branchBox.y);
 });
 
-// `---` の線は矢じりを持たず、`-->` の線は終点に矢じりを持つ（BlockHeadlessLink）
+// `---` の線は矢じりを持たず、`-->` の線は終点に矢じりを持つ（正常系（BlockHeadlessLink））
 test("test_block_headless_link", async () => {
   // 準備・実行
   const page = await openStory({ id: "block-headless-link" });
@@ -844,7 +844,7 @@ test("test_block_headless_link", async () => {
   ]);
 });
 
-// ブランチの説明のマーカーを開くと、マーカーの近くに説明のツールチップが 1 つ出て、ブランチは選ばれない（GitBranchTip）
+// ブランチの説明のマーカーを開くと、マーカーの近くに説明のツールチップが 1 つ出て、ブランチは選ばれない（正常系（GitBranchTip））
 test("test_git_branch_tip", async () => {
   // 準備・実行
   const page = await openStory({ id: "git-branch-tip" });
@@ -914,7 +914,7 @@ const gitColors = (page: Page) => {
   });
 };
 
-// 補足の layout で feat を red、commit の axis を green にすると、feat の線・名前・commit・合流の線と axis のみの色が変わる（GitBranchColored）
+// 補足の layout で feat を red、commit の axis を green にすると、feat の線・名前・commit・合流の線と axis のみの色が変わる（正常系（GitBranchColored））
 test("test_git_branch_colored", async () => {
   // 準備・実行
   const plain = await gitColors(await openStory({ id: "git-graph" }));
@@ -951,7 +951,7 @@ test("test_git_branch_colored", async () => {
   );
 });
 
-// 案内で feat を強調すると、薄くなる範囲が feat を選んだときと同じで、ブランチは選ばれない（GitBranchWalked）
+// 案内で feat を強調すると、薄くなる範囲が feat を選んだときと同じで、ブランチは選ばれない（正常系（GitBranchWalked））
 test("test_git_branch_walked", async () => {
   // 準備・実行
   const dimmed = (page: Page) =>
@@ -1000,7 +1000,7 @@ const expectLongItems = async ({
   return { reader, texts };
 };
 
-// 長い期間と出来事を項目の幅で折り返し、期間の行の高さを最も行の多い期間にそろえる（TimelineLongItems）
+// 長い期間と出来事を項目の幅で折り返し、期間の行の高さを最も行の多い期間にそろえる（正常系（TimelineLongItems））
 test("test_timeline_long_items", async () => {
   // 準備・実行
   const page = await openStory({ id: "timeline-long-items" });
@@ -1028,7 +1028,7 @@ test("test_timeline_long_items", async () => {
   ).toBe(1);
 });
 
-// commit の下の長い文字を隣の commit との間に収まる幅で折り返し、下のブランチの線を下げる（GitGraphLongItems）
+// commit の下の長い文字を隣の commit との間に収まる幅で折り返し、下のブランチの線を下げる（正常系（GitGraphLongItems））
 test("test_git_graph_long_items", async () => {
   // 準備・実行
   const page = await openStory({ id: "git-graph-long-items" });
@@ -1046,7 +1046,7 @@ test("test_git_graph_long_items", async () => {
   });
 });
 
-// 長いタスク名を隣のタスクとの間に収まる幅で折り返し、人の丸をその下に並べる（JourneyLongItems）
+// 長いタスク名を隣のタスクとの間に収まる幅で折り返し、人の丸をその下に並べる（正常系（JourneyLongItems））
 test("test_journey_long_items", async () => {
   // 準備・実行
   const page = await openStory({ id: "journey-long-items" });
@@ -1062,7 +1062,7 @@ test("test_journey_long_items", async () => {
     expect(dots[index]?.top, content).toBeGreaterThanOrEqual(text.bottom - 1);
 });
 
-// 長い名前をブロックの幅で折り返し、同じ行のブロックの高さをそろえる（BlockLongItems）
+// 長い名前をブロックの幅で折り返し、同じ行のブロックの高さをそろえる（正常系（BlockLongItems））
 test("test_block_long_items", async () => {
   // 準備・実行
   const page = await openStory({ id: "block-long-items" });
@@ -1142,7 +1142,7 @@ const expectWireLabelsClear = async (page: Page) => {
   return labels;
 };
 
-// 同じ行に続く 2 本の線の長いラベルを、どちらも折り返して線の上に出し、列の間をラベルの幅まで広げる（BlockLongWireLabels）
+// 同じ行に続く 2 本の線の長いラベルを、どちらも折り返して線の上に出し、列の間をラベルの幅まで広げる（正常系（BlockLongWireLabels））
 test("test_block_long_wire_labels", async () => {
   // 準備・実行
   const page = await openStory({ id: "block-long-wire-labels" });
@@ -1159,7 +1159,7 @@ test("test_block_long_wire_labels", async () => {
   }
 });
 
-// 隣り合う列の線・縦の線・改行を持つラベルを、横の線は上、縦の線は右に出す（BlockWireLabelPlaces）
+// 隣り合う列の線・縦の線・改行を持つラベルを、横の線は上、縦の線は右に出す（正常系（BlockWireLabelPlaces））
 test("test_block_wire_label_places", async () => {
   // 準備・実行
   const page = await openStory({ id: "block-wire-label-places" });
@@ -1173,7 +1173,7 @@ test("test_block_wire_label_places", async () => {
   ]);
 });
 
-// 入れ子の中の線と、内外をつなぐ線のラベルに合わせて、入れ子の枠と外側の列を広げる（BlockNestedWireLabels）
+// 入れ子の中の線と、内外をつなぐ線のラベルに合わせて、入れ子の枠と外側の列を広げる（正常系（BlockNestedWireLabels））
 test("test_block_nested_wire_labels", async () => {
   // 準備・実行
   const page = await openStory({ id: "block-nested-wire-labels" });
@@ -1190,7 +1190,7 @@ test("test_block_nested_wire_labels", async () => {
   }
 });
 
-// 入れ子を閉じても、ほかのブロックの列の位置が変わらず、ラベルがボタンに重ならない（BlockNestedWireLabelsCollapsed）
+// 入れ子を閉じても、ほかのブロックの列の位置が変わらず、ラベルがボタンに重ならない（正常系（BlockNestedWireLabelsCollapsed））
 test("test_block_nested_wire_labels_collapsed", async () => {
   // 準備・実行
   const open = await openStory({ id: "block-nested-wire-labels" });
@@ -1206,7 +1206,7 @@ test("test_block_nested_wire_labels_collapsed", async () => {
   expect(await lefts(page)).toEqual(before);
 });
 
-// 入れ子の中へ入ると、ラベルを上端の長いパンくずに重ねない（BlockNestedWireLabelsEntered）
+// 入れ子の中へ入ると、ラベルを上端の長いパンくずに重ねない（正常系（BlockNestedWireLabelsEntered））
 test("test_block_nested_wire_labels_entered", async () => {
   // 準備・実行
   const page = await openStory({ id: "block-nested-wire-labels-entered" });

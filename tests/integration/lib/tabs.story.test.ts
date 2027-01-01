@@ -30,7 +30,7 @@ const panelHidden = (page: Page): Promise<boolean[]> => {
     );
 };
 
-// 1 つ目のタブだけが選ばれ、その中身だけが見える（First）
+// 1 つ目のタブだけが選ばれ、その中身だけが見える（正常系（First））
 test("test_first", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-tabs--first" });
@@ -58,7 +58,7 @@ test("test_first", async () => {
   ).resolves.toBe("none");
 });
 
-// 2 つ目のタブだけが選ばれ、その中身だけが見える（Second）
+// 2 つ目のタブだけが選ばれ、その中身だけが見える（正常系（Second））
 test("test_second", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-tabs--second" });
@@ -118,7 +118,7 @@ const tabInView = ({
   }, name);
 };
 
-// タブが多く名前が長くても、並びは折り返さず並びの中で横にスクロールし、右端の › だけが出る（Many）
+// タブが多く名前が長くても、並びは折り返さず並びの中で横にスクロールし、右端の › だけが出る（正常系（Many））
 test("test_many", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-tabs--many" });
@@ -139,7 +139,7 @@ test("test_many", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 右端のタブを選ぶと、並びを横にスクロールしてそのタブの全体を見える範囲に入れ、左端の ‹ だけが出る（ManyLast）
+// 右端のタブを選ぶと、並びを横にスクロールしてそのタブの全体を見える範囲に入れ、左端の ‹ だけが出る（正常系（ManyLast））
 test("test_many_last", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-tabs--many-last" });
@@ -153,7 +153,7 @@ test("test_many_last", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 折り返す指定の多いタブは、並びを折り返して全てのタブを見せ、長いタブ名はボタンの中で折り返し、端のボタンを出さない（ManyWrap）
+// 折り返す指定の多いタブは、並びを折り返して全てのタブを見せ、長いタブ名はボタンの中で折り返し、端のボタンを出さない（正常系（ManyWrap））
 test("test_many_wrap", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-tabs--many-wrap" });
@@ -182,7 +182,7 @@ test("test_many_wrap", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// タブの並びを付けず、全ての中身がタブ名をタイトルにして縦に並ぶ（Unmounted）
+// タブの並びを付けず、全ての中身がタブ名をタイトルにして縦に並ぶ（正常系（Unmounted））
 test("test_unmounted", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-tabs--unmounted" });
@@ -205,7 +205,7 @@ test("test_unmounted", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 閉じたタブは、見出し「タブ（uv・pip）」だけが見え、タブの並びと中身が見えない（Closed）
+// 閉じたタブは、見出し「タブ（uv・pip）」だけが見え、タブの並びと中身が見えない（正常系（Closed））
 test("test_closed", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-tabs--closed" });
@@ -223,7 +223,7 @@ test("test_closed", async () => {
   ).resolves.toBe(false);
 });
 
-// 開いたタブに title= を付けると、見出しの下にタブの並びと 1 つ目の中身が見える（OpenTitle）
+// 開いたタブに title= を付けると、見出しの下にタブの並びと 1 つ目の中身が見える（正常系（OpenTitle））
 test("test_open_title", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-tabs--open-title" });
@@ -243,7 +243,7 @@ test("test_open_title", async () => {
   ]);
 });
 
-// 入れ子のタブは、外側と内側の並びをそれぞれ持ち、選んだ外側の中身の中に内側のタブを出す（Nested）
+// 入れ子のタブは、外側と内側の並びをそれぞれ持ち、選んだ外側の中身の中に内側のタブを出す（正常系（Nested））
 test("test_nested", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-tabs--nested" });
@@ -284,7 +284,7 @@ test("test_nested", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 強調したタブ名は、選んでいないタブでも強調の色と太さで出す（StrongTitle）
+// 強調したタブ名は、選んでいないタブでも強調の色と太さで出す（正常系（StrongTitle））
 test("test_strong_title", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-tabs--strong-title" });
@@ -317,7 +317,7 @@ test("test_strong_title", async () => {
   ).resolves.toBe("案 B Chart.js");
 });
 
-// 組を持つタブは、組の名前を持ち、1 つ目のタブを選んだ外観は組の無いタブと同じ（Grouped）
+// 組を持つタブは、組の名前を持ち、1 つ目のタブを選んだ外観は組の無いタブと同じ（正常系（Grouped））
 test("test_grouped", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-tabs--grouped" });

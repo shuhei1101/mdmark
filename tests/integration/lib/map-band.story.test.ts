@@ -45,7 +45,7 @@ const segmentClasses = (page: Page) => {
     );
 };
 
-// 始める前は帯の枠線と面が無く、4 つの区切りのバーと左右の矢印だけ。帯は名前を持つ region で、文は aria-live（Idle）
+// 始める前は帯の枠線と面が無く、4 つの区切りのバーと左右の矢印だけ。帯は名前を持つ region で、文は aria-live（正常系（Idle））
 test("test_idle", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-mapband--idle" });
@@ -88,7 +88,7 @@ test("test_idle", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 2 つ目の手順を繰り返している途中は、帯の枠線と面・タイトル・3 行の文を出し、済み・今・残りの区切りを描き分ける。矢印の位置は始める前と同じ（Step）
+// 2 つ目の手順を繰り返している途中は、帯の枠線と面・タイトル・3 行の文を出し、済み・今・残りの区切りを描き分ける。矢印の位置は始める前と同じ（正常系（Step））
 test("test_step", async () => {
   // 準備・実行
   const idle = await arrowButtons(
@@ -131,7 +131,7 @@ test("test_step", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// シーケンス図の再生は、タイトルがメッセージの文で、バーと矢印の名前がメッセージ（Playback）
+// シーケンス図の再生は、タイトルがメッセージの文で、バーと矢印の名前がメッセージ（正常系（Playback））
 test("test_playback", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-mapband--playback" });
@@ -151,7 +151,7 @@ test("test_playback", async () => {
   ]);
 });
 
-// 状態遷移図の遷移の再生は、タイトルが「{遷移元} → {遷移先}：{ラベル}」で、バーと矢印の名前が遷移（StatePlayback）
+// 状態遷移図の遷移の再生は、タイトルが「{遷移元} → {遷移先}：{ラベル}」で、バーと矢印の名前が遷移（正常系（StatePlayback））
 test("test_state_playback", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-mapband--state-playback" });
@@ -169,7 +169,7 @@ test("test_state_playback", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// C4Dynamic の関係の再生は、タイトルが「{番号}: {元の要素} → {先の要素}：{ラベル}」で、バーと矢印の名前が関係（RelationPlayback）
+// C4Dynamic の関係の再生は、タイトルが「{番号}: {元の要素} → {先の要素}：{ラベル}」で、バーと矢印の名前が関係（正常系（RelationPlayback））
 test("test_relation_playback", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -192,7 +192,7 @@ test("test_relation_playback", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// Git グラフの commit の再生は、タイトルが「{ブランチ名} · {commit のキー}」で、バーと矢印の名前が commit（CommitPlayback）
+// Git グラフの commit の再生は、タイトルが「{ブランチ名} · {commit のキー}」で、バーと矢印の名前が commit（正常系（CommitPlayback））
 test("test_commit_playback", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-mapband--commit-playback" });
@@ -208,7 +208,7 @@ test("test_commit_playback", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 手順 40 の幅 390px では、40 の区切りが折り返さずに 1 行に並び、左右の矢印が残る（Dense）
+// 手順 40 の幅 390px では、40 の区切りが折り返さずに 1 行に並び、左右の矢印が残る（正常系（Dense））
 test("test_dense", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -230,7 +230,7 @@ test("test_dense", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 幅 390px では、長いタイトルを折り返し、バーと矢印は 1 行のまま（Narrow）
+// 幅 390px では、長いタイトルを折り返し、バーと矢印は 1 行のまま（正常系（Narrow））
 test("test_narrow", async () => {
   // 準備・実行
   const page = await holder.openStory({

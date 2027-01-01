@@ -60,7 +60,7 @@ const shapeStyle = ({
   );
 };
 
-// flowchart のタイトルを図に重ねず、ノードを CSS 変数の色でグラデーションと影なく描く（Flowchart）
+// flowchart のタイトルを図に重ねず、ノードを CSS 変数の色でグラデーションと影なく描く（正常系（Flowchart））
 test("test_flowchart", async () => {
   // 準備・実行
   const page = await openMermaid("flowchart");
@@ -88,7 +88,7 @@ test("test_flowchart", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// actor を lucide の人のアイコンで本文の色の線にし、参加者のノードに影を付けない（Sequence）
+// actor を lucide の人のアイコンで本文の色の線にし、参加者のノードに影を付けない（正常系（Sequence））
 test("test_sequence", async () => {
   // 準備・実行
   const page = await openMermaid("sequence");
@@ -115,7 +115,7 @@ test("test_sequence", async () => {
   ).resolves.toBe("none");
 });
 
-// タイトルが無いクラス図（Class）
+// タイトルが無いクラス図（正常系（Class））
 test("test_class", async () => {
   // 準備・実行
   const page = await openMermaid("class");
@@ -126,7 +126,7 @@ test("test_class", async () => {
   await expect(page.locator(".mdmark-mermaid svg").count()).resolves.toBe(1);
 });
 
-// 状態遷移図の開始と終了のマーカーを本文の色にする（State）
+// 状態遷移図の開始と終了のマーカーを本文の色にする（正常系（State））
 test("test_state", async () => {
   // 準備・実行
   const page = await openMermaid("state");
@@ -149,7 +149,7 @@ test("test_state", async () => {
   ).resolves.toBe(text);
 });
 
-// ER 図（Er）
+// ER 図（正常系（Er））
 test("test_er", async () => {
   // 準備・実行
   const page = await openMermaid("er");
@@ -160,7 +160,7 @@ test("test_er", async () => {
   ).resolves.toBe(1);
 });
 
-// 720px で描いたガントチャートを、狭い枠では倍率の下限 0.75 で止め、収まらない分を枠の中で動かす（Gantt）
+// 720px で描いたガントチャートを、狭い枠では倍率の下限 0.75 で止め、収まらない分を枠の中で動かす（正常系（Gantt））
 test("test_gantt", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -192,7 +192,7 @@ test("test_gantt", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 円グラフの扇形をグラフの系列の色で分け、不透明で塗る（Pie）
+// 円グラフの扇形をグラフの系列の色で分け、不透明で塗る（正常系（Pie））
 test("test_pie", async () => {
   // 準備・実行
   const page = await openMermaid("pie");
@@ -213,7 +213,7 @@ test("test_pie", async () => {
   ).resolves.toBe("1");
 });
 
-// 暗い配色の図と印刷のための明るい配色の図を並べ、画面では暗い配色の図だけを出す（DarkWithPrint）
+// 暗い配色の図と印刷のための明るい配色の図を並べ、画面では暗い配色の図だけを出す（正常系（DarkWithPrint））
 test("test_dark_with_print", async () => {
   // 準備・実行
   const page = await openMermaid("dark-with-print");
@@ -242,7 +242,7 @@ test("test_dark_with_print", async () => {
   expect(printed).toEqual([false, true]);
 });
 
-// click の URL の行のノードを href と class を持つ a にし、文字を本文のリンクの色と下線にして、フォーカスで 2px の枠を出す（NodeLink）
+// click の URL の行のノードを href と class を持つ a にし、文字を本文のリンクの色と下線にして、フォーカスで 2px の枠を出す（正常系（NodeLink））
 test("test_node_link", async () => {
   // 準備・実行
   const page = await openMermaid("node-link");

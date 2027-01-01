@@ -39,7 +39,7 @@ const marks = async (page: Page): Promise<{ name: string; sign: string }> => {
   };
 };
 
-// 単語を書き換えた段落と追加した段落は、追加の地の色と左の余白の + で出し、スクリーンリーダー向けの名前を持つ（AddParagraph）
+// 単語を書き換えた段落と追加した段落は、追加の地の色と左の余白の + で出し、スクリーンリーダー向けの名前を持つ（正常系（AddParagraph））
 test("test_add_paragraph", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -70,7 +70,7 @@ test("test_add_paragraph", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 削除した段落は、削除の地の色と左の余白の − で出し、行番号を持たない（DelParagraph）
+// 削除した段落は、削除の地の色と左の余白の − で出し、行番号を持たない（正常系（DelParagraph））
 test("test_del_paragraph", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -88,7 +88,7 @@ test("test_del_paragraph", async () => {
   ).resolves.toBe(0);
 });
 
-// 追加した見出しは、見出しの文字の大きさのまま追加の色を適用する（AddHeading）
+// 追加した見出しは、見出しの文字の大きさのまま追加の色を適用する（正常系（AddHeading））
 test("test_add_heading", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-diffblocks--add-heading" });
@@ -109,7 +109,7 @@ test("test_add_heading", async () => {
   expect(sizes.heading).toBeGreaterThan(sizes.paragraph);
 });
 
-// 表の削除した行は、tr に class を付け、1 つ目のセルの先頭にスクリーンリーダーの `削除:` と − を配置する（TableRowDel）
+// 表の削除した行は、tr に class を付け、1 つ目のセルの先頭にスクリーンリーダーの `削除:` と − を配置する（正常系（TableRowDel））
 test("test_table_row_del", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -130,7 +130,7 @@ test("test_table_row_del", async () => {
   expect(actual).toBe(expected);
 });
 
-// 番号付きリストの削除した項目は、番号を出さず、後ろの項目の番号を進めない（ListItemDel）
+// 番号付きリストの削除した項目は、番号を出さず、後ろの項目の番号を進めない（正常系（ListItemDel））
 test("test_list_item_del", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -163,7 +163,7 @@ test("test_list_item_del", async () => {
   }
 });
 
-// 2 行目に折り返す追加した項目でも、左の余白の + は項目の 1 行目の高さにある（ListItemAddWrapped）
+// 2 行目に折り返す追加した項目でも、左の余白の + は項目の 1 行目の高さにある（正常系（ListItemAddWrapped））
 test("test_list_item_add_wrapped", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -195,7 +195,7 @@ test("test_list_item_add_wrapped", async () => {
   );
 });
 
-// 追加したコードブロックは、コードブロックの地の色を変えず、外側に追加の色を適用する（CodeBlock）
+// 追加したコードブロックは、コードブロックの地の色を変えず、外側に追加の色を適用する（正常系（CodeBlock））
 test("test_code_block", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-diffblocks--code-block" });
@@ -208,7 +208,7 @@ test("test_code_block", async () => {
   expect(code).not.toBe(expected);
 });
 
-// 削除した注意書きは、注意書きの色を変えず、外側に削除の色を適用する（Callout）
+// 削除した注意書きは、注意書きの色を変えず、外側に削除の色を適用する（正常系（Callout））
 test("test_callout", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-diffblocks--callout" });
@@ -224,7 +224,7 @@ test("test_callout", async () => {
   expect(inner).not.toBe(expected);
 });
 
-// 長い URL を持つ追加の段落は、ブロックの中で折り返し、横スクロールを出さない（LongUrl）
+// 長い URL を持つ追加の段落は、ブロックの中で折り返し、横スクロールを出さない（正常系（LongUrl））
 test("test_long_url", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-diffblocks--long-url" });

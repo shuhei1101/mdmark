@@ -72,7 +72,7 @@ const columnIcons = (page: Page): Promise<string[]> => {
   );
 };
 
-// 状態の列の値ごとの列に、タイトルと残りの列を並べたボードで開く（Board）
+// 状態の列の値ごとの列に、タイトルと残りの列を並べたボードで開く（正常系（Board））
 test("test_board", async () => {
   // 準備・実行
   const page = await open("board");
@@ -95,7 +95,7 @@ test("test_board", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 表形式で開き、担当の列にだけ絞り込みのボタンを出す（Table）
+// 表形式で開き、担当の列にだけ絞り込みのボタンを出す（正常系（Table））
 test("test_table", async () => {
   // 準備・実行
   const page = await open("table");
@@ -110,7 +110,7 @@ test("test_table", async () => {
   ).resolves.toBe(2);
 });
 
-// 表形式で担当を `佐藤` に絞り込む（TableFilteredSelect）
+// 表形式で担当を `佐藤` に絞り込む（正常系（TableFilteredSelect））
 test("test_table_filtered_select", async () => {
   // 準備・実行
   const page = await open("table-filtered-select");
@@ -121,7 +121,7 @@ test("test_table_filtered_select", async () => {
   ).resolves.toContain("is-active");
 });
 
-// 絞り込んだままボードに切り替えても、ボードは全ての項目を出す（BoardAfterFilter）
+// 絞り込んだままボードに切り替えても、ボードは全ての項目を出す（正常系（BoardAfterFilter））
 test("test_board_after_filter", async () => {
   // 準備・実行
   const page = await open("board-after-filter");
@@ -136,7 +136,7 @@ test("test_board_after_filter", async () => {
   ).resolves.toBe(true);
 });
 
-// タイトルを文字 `表` で絞り込み、ドロワーを開く（TableFilteredText）
+// タイトルを文字 `表` で絞り込み、ドロワーを開く（正常系（TableFilteredText））
 test("test_table_filtered_text", async () => {
   // 準備・実行
   const page = await open("table-filtered-text");
@@ -149,7 +149,7 @@ test("test_table_filtered_text", async () => {
   ).resolves.toBe("表");
 });
 
-// タイトルを文字 `山田` で絞り込み、一致する行が無い（TableNoMatch）
+// タイトルを文字 `山田` で絞り込み、一致する行が無い（正常系（TableNoMatch））
 test("test_table_no_match", async () => {
   // 準備・実行
   const page = await open("table-no-match");
@@ -160,7 +160,7 @@ test("test_table_no_match", async () => {
   );
 });
 
-// 既定のアイコンの 5 つの値の列を、値ごとに別のアイコンで出す（DefaultIcons）
+// 既定のアイコンの 5 つの値の列を、値ごとに別のアイコンで出す（正常系（DefaultIcons））
 test("test_default_icons", async () => {
   // 準備・実行
   const page = await open("default-icons");
@@ -183,7 +183,7 @@ test("test_default_icons", async () => {
   ).resolves.toBe("true");
 });
 
-// icons= でアイコンを上書きすると、上書きした値の列だけアイコンが替わる（OverriddenIcons）
+// icons= でアイコンを上書きすると、上書きした値の列だけアイコンが替わる（正常系（OverriddenIcons））
 test("test_overridden_icons", async () => {
   // 準備・実行
   const page = await open("overridden-icons");
@@ -203,7 +203,7 @@ test("test_overridden_icons", async () => {
   expect(overridden[2]).not.toBe(defaults[2]);
 });
 
-// 列が多いときは、ボードの中で横にスクロールする。既定の対応に無い値は circle（ManyColumns）
+// 列が多いときは、ボードの中で横にスクロールする。既定の対応に無い値は circle（正常系（ManyColumns））
 test("test_many_columns", async () => {
   // 準備・実行
   const page = await open("many-columns");
@@ -219,7 +219,7 @@ test("test_many_columns", async () => {
   expect(new Set(icons).size).toBe(1);
 });
 
-// 長いタイトルは折り返し、空の値は項目に出さない（LongTitleEmptyValue）
+// 長いタイトルは折り返し、空の値は項目に出さない（正常系（LongTitleEmptyValue））
 test("test_long_title_empty_value", async () => {
   // 準備・実行
   const page = await open("long-title-empty-value");
@@ -233,7 +233,7 @@ test("test_long_title_empty_value", async () => {
   expect(fields).toEqual([["担当"], ["期限"]]);
 });
 
-// group= の列が表に無いときは、ボードのボタンを押せなくして表形式を出す（BoardDisabled）
+// group= の列が表に無いときは、ボードのボタンを押せなくして表形式を出す（異常系（BoardDisabled））
 test("test_board_disabled", async () => {
   // 準備・実行
   const page = await open("board-disabled");
@@ -247,7 +247,7 @@ test("test_board_disabled", async () => {
   await expect(visibleRows(page)).resolves.toBe(2);
 });
 
-// group が無いときは、切り替えを配置せずに表形式だけを出す（TableOnly）
+// group が無いときは、切り替えを配置せずに表形式だけを出す（正常系（TableOnly））
 test("test_table_only", async () => {
   // 準備・実行
   const page = await open("table-only");
@@ -257,7 +257,7 @@ test("test_table_only", async () => {
   await expect(visibleRows(page)).resolves.toBe(2);
 });
 
-// カードの中身を差し込む場所に、ストーリーがアプリの見本の中身を入れたボードで開く（CardSlots）
+// カードの中身を差し込む場所に、ストーリーがアプリの見本の中身を入れたボードで開く（正常系（CardSlots））
 test("test_card_slots", async () => {
   // 準備・実行
   const page = await open("card-slots");
@@ -279,7 +279,7 @@ test("test_card_slots", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// ボードで T2 の項目が選択中のビューで開く（BoardSelected）
+// ボードで T2 の項目が選択中のビューで開く（正常系（BoardSelected））
 test("test_board_selected", async () => {
   // 準備・実行
   const page = await open("board-selected");
@@ -301,7 +301,7 @@ test("test_board_selected", async () => {
   expect(selected).not.toBe(other);
 });
 
-// 表形式で T2 の項目が選択中のビューで開く（TableSelected）
+// 表形式で T2 の項目が選択中のビューで開く（正常系（TableSelected））
 test("test_table_selected", async () => {
   // 準備・実行
   const page = await open("table-selected");
@@ -333,7 +333,7 @@ const emptyTexts = (page: Page): Promise<Array<string | null>> => {
   );
 };
 
-// order と保留の列の空の文言を指定したボードで開く（OrderedWithEmpty）
+// order と保留の列の空の文言を指定したボードで開く（正常系（OrderedWithEmpty））
 test("test_ordered_with_empty", async () => {
   // 準備・実行
   const page = await open("ordered-with-empty");
@@ -360,7 +360,7 @@ test("test_ordered_with_empty", async () => {
   expect(borders).toEqual(["dashed", "dashed"]);
 });
 
-// order に無い値の項目を持つボードで開く（OrderedWithExtra）
+// order に無い値の項目を持つボードで開く（正常系（OrderedWithExtra））
 test("test_ordered_with_extra", async () => {
   // 準備・実行
   const page = await open("ordered-with-extra");
@@ -372,7 +372,7 @@ test("test_ordered_with_extra", async () => {
   ]);
 });
 
-// 切り替えと絞り込みのボタンを持たない表形式で開く（NoControls）
+// 切り替えと絞り込みのボタンを持たない表形式で開く（正常系（NoControls））
 test("test_no_controls", async () => {
   // 準備・実行
   const page = await open("no-controls");
@@ -392,7 +392,7 @@ test("test_no_controls", async () => {
 /** 狭い幅の画面 */
 const NARROW_VIEW = { width: 390, height: 844 };
 
-// stacked のボードを幅 390px で開く（Stacked）
+// stacked のボードを幅 390px で開く（正常系（Stacked））
 test("test_stacked", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -426,7 +426,7 @@ test("test_stacked", async () => {
   }
 });
 
-// dragScroll の、幅からはみ出す 6 列のボードを幅 800px で開く（DragScroll）
+// dragScroll の、幅からはみ出す 6 列のボードを幅 800px で開く（正常系（DragScroll））
 test("test_drag_scroll", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -485,7 +485,7 @@ const measureFill = (
     };
   });
 
-// 高さに収めたボードを幅 800px で開く（FillBoard）
+// 高さに収めたボードを幅 800px で開く（正常系（FillBoard））
 test("test_fill_board", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -506,7 +506,7 @@ test("test_fill_board", async () => {
   ).resolves.toBe("grab");
 });
 
-// 高さに収めた、縦に並べたボードを幅 390px で開く（FillStacked）
+// 高さに収めた、縦に並べたボードを幅 390px で開く（正常系（FillStacked））
 test("test_fill_stacked", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -524,7 +524,7 @@ test("test_fill_stacked", async () => {
   expect(fill.hiddenWidth).toBeLessThanOrEqual(0);
 });
 
-// 高さに収めた表形式を幅 800px で開く（FillTable）
+// 高さに収めた表形式を幅 800px で開く（正常系（FillTable））
 test("test_fill_table", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -552,7 +552,7 @@ test("test_fill_table", async () => {
   expect(Math.abs(headOffset)).toBeLessThanOrEqual(1);
 });
 
-// 表形式の表が、状態の列の位置と値ごとの並べ替えの順を持つ（TableSortOrder）
+// 表形式の表が、状態の列の位置と値ごとの並べ替えの順を持つ（正常系（TableSortOrder））
 test("test_table_sort_order", async () => {
   // 準備・実行
   const page = await open("table-sort-order");
@@ -596,7 +596,7 @@ const tabbedOutline = async ({
   });
 };
 
-// 押せる項目は、ポインターを重ねると面の色を変え、キーボードでフォーカスすると枠線を出す（BoardPressable）
+// 押せる項目は、ポインターを重ねると面の色を変え、キーボードでフォーカスすると枠線を出す（正常系（BoardPressable））
 test("test_board_pressable", async () => {
   // 準備・実行
   const page = await open("board-pressable");
@@ -623,7 +623,7 @@ test("test_board_pressable", async () => {
   expect(await settledBackground(card)).toBe(surface);
 });
 
-// 表形式の押せる行は、表のカスタム要素の押せる行と同じく、ポインターで面の色を変え、キーボードのフォーカスで内側に枠線を出す（TablePressable）
+// 表形式の押せる行は、表のカスタム要素の押せる行と同じく、ポインターで面の色を変え、キーボードのフォーカスで内側に枠線を出す（正常系（TablePressable））
 test("test_table_pressable", async () => {
   // 準備・実行
   const page = await open("table-pressable");
@@ -715,7 +715,7 @@ const expectClose = ({
   expect(Math.abs((actual ?? Number.NaN) - expected)).toBeLessThanOrEqual(1);
 };
 
-// 指定した件数を桁区切りで出し、指定の無い列はカードの数を出す（BoardColumnCounts）
+// 指定した件数を桁区切りで出し、指定の無い列はカードの数を出す（正常系（BoardColumnCounts））
 test("test_board_column_counts", async () => {
   // 準備・実行
   const page = await open("board-column-counts");
@@ -731,7 +731,7 @@ test("test_board_column_counts", async () => {
   ).resolves.toBe(0);
 });
 
-// 末尾の要素を、カードの一覧か 0 件の枠線の後に、カードどうしと同じ間隔で出す（BoardColumnFooters）
+// 末尾の要素を、カードの一覧か 0 件の枠線の後に、カードどうしと同じ間隔で出す（正常系（BoardColumnFooters））
 test("test_board_column_footers", async () => {
   // 準備・実行
   const page = await open("board-column-footers");
@@ -755,7 +755,7 @@ test("test_board_column_footers", async () => {
   ).resolves.toBe("grab");
 });
 
-// 高さに収まらない列の末尾の要素をボードの下端に留め、収まる列ではカードか枠線の直後に出す（FillBoardColumnFooters）
+// 高さに収まらない列の末尾の要素をボードの下端に留め、収まる列ではカードか枠線の直後に出す（正常系（FillBoardColumnFooters））
 test("test_fill_board_column_footers", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -774,7 +774,7 @@ test("test_fill_board_column_footers", async () => {
   }
 });
 
-// 高さに収めて縦に並べたボードで、表示している列の末尾の要素をボードの下端に留める（FillStackedColumnFooters）
+// 高さに収めて縦に並べたボードで、表示している列の末尾の要素をボードの下端に留める（正常系（FillStackedColumnFooters））
 test("test_fill_stacked_column_footers", async () => {
   // 準備・実行
   const page = await holder.openStory({

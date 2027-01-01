@@ -172,7 +172,7 @@ const rightEdgeWidths = async ({
 const BODY_ROW =
   "#storybook-root tbody tr:not([hidden]):not(.mdmark-table-empty)";
 
-// data の種類は、並べ替え・ピン止め・絞り込みの機能を持ち、並べていない（Data）
+// data の種類は、並べ替え・ピン止め・絞り込みの機能を持ち、並べていない（正常系（Data））
 test("test_data", async () => {
   // 準備・実行
   const page = await open({ id: "data" });
@@ -220,7 +220,7 @@ test("test_data", async () => {
   );
 });
 
-// 増分の列で昇順に並べる（SortedAscending）
+// 増分の列で昇順に並べる（正常系（SortedAscending））
 test("test_sorted_ascending", async () => {
   // 準備・実行
   const page = await open({ id: "sorted-ascending" });
@@ -235,7 +235,7 @@ test("test_sorted_ascending", async () => {
   ]);
 });
 
-// 長文の説明の列の見出しは並べ替えのボタンにせず、ほかの列は並べ替えのボタンを持つ（LongColumnNotSortable）
+// 長文の説明の列の見出しは並べ替えのボタンにせず、ほかの列は並べ替えのボタンを持つ（正常系（LongColumnNotSortable））
 test("test_long_column_not_sortable", async () => {
   // 準備・実行
   const page = await open({ id: "long-column-not-sortable" });
@@ -262,7 +262,7 @@ test("test_long_column_not_sortable", async () => {
   ).resolves.toBe(2);
 });
 
-// 増分の列で降順に並べる（SortedDescending）
+// 増分の列で降順に並べる（正常系（SortedDescending））
 test("test_sorted_descending", async () => {
   // 準備・実行
   const page = await open({ id: "sorted-descending" });
@@ -277,7 +277,7 @@ test("test_sorted_descending", async () => {
   ]);
 });
 
-// 状態の列を値ごとの並べ替えの順の降順に並べ、番号の無い 保留 を末尾にする（SortOrderDescending）
+// 状態の列を値ごとの並べ替えの順の降順に並べ、番号の無い 保留 を末尾にする（正常系（SortOrderDescending））
 test("test_sort_order_descending", async () => {
   // 準備・実行
   const page = await open({ id: "sort-order-descending" });
@@ -298,7 +298,7 @@ test("test_sort_order_descending", async () => {
   ]);
 });
 
-// 状態の列を値ごとの並べ替えの順の昇順に並べ、番号の無い 保留 を昇順でも末尾にする（SortOrderAscending）
+// 状態の列を値ごとの並べ替えの順の昇順に並べ、番号の無い 保留 を昇順でも末尾にする（正常系（SortOrderAscending））
 test("test_sort_order_ascending", async () => {
   // 準備・実行
   const page = await open({ id: "sort-order-ascending" });
@@ -331,7 +331,7 @@ const checkboxCursors = (
   );
 };
 
-// 値を選ぶドロワーを開くと、候補の検索欄とチェックボックスが出る（FilterSelectOpen）
+// 値を選ぶドロワーを開くと、候補の検索欄とチェックボックスが出る（正常系（FilterSelectOpen））
 test("test_filter_select_open", async () => {
   // 準備・実行
   const page = await open({ id: "filter-select-open" });
@@ -356,7 +356,7 @@ test("test_filter_select_open", async () => {
   ).resolves.toBe(1);
 });
 
-// 文字で絞るドロワーを開いて「描画」を入れると、含まない行が隠れる（FilterTextOpen）
+// 文字で絞るドロワーを開いて「描画」を入れると、含まない行が隠れる（正常系（FilterTextOpen））
 test("test_filter_text_open", async () => {
   // 準備・実行
   const page = await open({ id: "filter-text-open" });
@@ -367,7 +367,7 @@ test("test_filter_text_open", async () => {
   await expect(visibleRows(page)).resolves.toBe(2);
 });
 
-// 日付で絞るドロワーを開くと、開始日と終了日を縦に並べる（FilterDateOpen）
+// 日付で絞るドロワーを開くと、開始日と終了日を縦に並べる（正常系（FilterDateOpen））
 test("test_filter_date_open", async () => {
   // 準備・実行
   const page = await open({ id: "filter-date-open" });
@@ -409,7 +409,7 @@ const toolLook = ({
 
 const TRANSPARENT = "rgba(0, 0, 0, 0)";
 
-// 名前の列を絞り込むと、ボタンが絞り込み中の外観になる（Filtered）
+// 名前の列を絞り込むと、ボタンが絞り込み中の外観になる（正常系（Filtered））
 test("test_filtered", async () => {
   // 準備・実行
   const page = await open({ id: "filtered" });
@@ -442,7 +442,7 @@ test("test_filtered", async () => {
   await expect(bottomLineWidth(page)).resolves.toBe(1);
 });
 
-// 絞り込みに一致する行が無いときは、「一致する行がありません」の行を出す（NoMatch）
+// 絞り込みに一致する行が無いときは、「一致する行がありません」の行を出す（正常系（NoMatch））
 test("test_no_match", async () => {
   // 準備・実行
   const page = await open({ id: "no-match" });
@@ -453,7 +453,7 @@ test("test_no_match", async () => {
   await expect(empty.innerText()).resolves.toBe("一致する行がありません");
 });
 
-// 幅からはみ出す既定の種類の表は、各列に並べ替えとピン止めのボタンが出て、表の中で横にスクロールする（DefaultOverflow）
+// 幅からはみ出す既定の種類の表は、各列に並べ替えとピン止めのボタンが出て、表の中で横にスクロールする（正常系（DefaultOverflow））
 test("test_default_overflow", async () => {
   // 準備・実行
   const page = await open({ id: "default-overflow" });
@@ -486,7 +486,7 @@ test("test_default_overflow", async () => {
   });
 });
 
-// -pin ではみ出す表は、ピン止めのボタンを出さず、どの列も留めない（NoPin）
+// -pin ではみ出す表は、ピン止めのボタンを出さず、どの列も留めない（正常系（NoPin））
 test("test_no_pin", async () => {
   // 準備・実行
   const page = await open({ id: "no-pin" });
@@ -500,7 +500,7 @@ test("test_no_pin", async () => {
   ).resolves.toBe(true);
 });
 
-// pin=担当 wide=概要 は、担当の列だけを留め、概要の列を折り返さずに広く取る（PinAndWide）
+// pin=担当 wide=概要 は、担当の列だけを留め、概要の列を折り返さずに広く取る（正常系（PinAndWide））
 test("test_pin_and_wide", async () => {
   // 準備・実行
   const page = await open({ id: "pin-and-wide" });
@@ -523,7 +523,7 @@ test("test_pin_and_wide", async () => {
   ).resolves.toBe(true);
 });
 
-// check=必須 は、true を ✓、false を空欄で出し、既定の列は文字のまま（Check）
+// check=必須 は、true を ✓、false を空欄で出し、既定の列は文字のまま（正常系（Check））
 test("test_check", async () => {
   // 準備・実行
   const page = await open({ id: "check" });
@@ -591,7 +591,7 @@ test("test_check", async () => {
   ]);
 });
 
-// pinMode: through で 2 列目までピン止めすると、2 列目のボタンだけが押され、留めた最後の列の右に境目の線がある（Pinned）
+// pinMode: through で 2 列目までピン止めすると、2 列目のボタンだけが押され、留めた最後の列の右に境目の線がある（正常系（Pinned））
 test("test_pinned", async () => {
   // 準備・実行
   const page = await open({ id: "pinned" });
@@ -631,7 +631,7 @@ test("test_pinned", async () => {
   );
 });
 
-// pinMode: each で 1・3 列目だけを留め、1・3 列目のボタンを押した状態にする（PinnedEach）
+// pinMode: each で 1・3 列目だけを留め、1・3 列目のボタンを押した状態にする（正常系（PinnedEach））
 test("test_pinned_each", async () => {
   // 準備・実行
   const page = await open({ id: "pinned-each" });
@@ -686,7 +686,7 @@ const pinStates = (
     );
 };
 
-// pinMode: each で 1・3・9 列目を選び、unpinned の 9 列目を留めず、ボタンを押したまま破線のピンにする（PinnedOverflowEach）
+// pinMode: each で 1・3・9 列目を選び、unpinned の 9 列目を留めず、ボタンを押したまま破線のピンにする（正常系（PinnedOverflowEach））
 test("test_pinned_overflow_each", async () => {
   // 準備・実行
   const page = await open({ id: "pinned-overflow-each" });
@@ -737,7 +737,7 @@ test("test_pinned_overflow_each", async () => {
   });
 });
 
-// pinMode: through で 3 列目までを押し、unpinned の 3 列目を留めず、押した 3 列目のボタンだけを破線のピンにする（PinnedOverflowThrough）
+// pinMode: through で 3 列目までを押し、unpinned の 3 列目を留めず、押した 3 列目のボタンだけを破線のピンにする（正常系（PinnedOverflowThrough））
 test("test_pinned_overflow_through", async () => {
   // 準備・実行
   const page = await open({ id: "pinned-overflow-through" });
@@ -761,7 +761,7 @@ test("test_pinned_overflow_through", async () => {
   );
 });
 
-// pinMode: each で結合した見出しの下の既定だけを名前と一緒に留め、結合した設定のセルは留めない（PinnedUnderMergedHeader）
+// pinMode: each で結合した見出しの下の既定だけを名前と一緒に留め、結合した設定のセルは留めない（正常系（PinnedUnderMergedHeader））
 test("test_pinned_under_merged_header", async () => {
   // 準備・実行
   const page = await open({ id: "pinned-under-merged-header" });
@@ -801,7 +801,7 @@ test("test_pinned_under_merged_header", async () => {
   });
 });
 
-// 幅に収まる既定の種類の表は、並べ替えのボタンを出し、ピン止めのボタンを出さず、列の幅を中身から決める（DefaultFits）
+// 幅に収まる既定の種類の表は、並べ替えのボタンを出し、ピン止めのボタンを出さず、列の幅を中身から決める（正常系（DefaultFits））
 test("test_default_fits", async () => {
   // 準備・実行
   const page = await open({ id: "default-fits" });
@@ -819,7 +819,7 @@ test("test_default_fits", async () => {
   await waitForAutoWidths(page);
 });
 
-// plain の種類は、機能を付けず、縦の罫線と面を削除する（Plain）
+// plain の種類は、機能を付けず、縦の罫線と面を削除する（正常系（Plain））
 test("test_plain", async () => {
   // 準備・実行
   const page = await open({ id: "plain" });
@@ -837,7 +837,7 @@ test("test_plain", async () => {
   expect(border).toBe("0px");
 });
 
-// 閉じた表は、本文の行の数の見出し「表（1 行）」だけが見える（Closed）
+// 閉じた表は、本文の行の数の見出し「表（1 行）」だけが見える（正常系（Closed））
 test("test_closed", async () => {
   // 準備・実行
   const page = await open({ id: "closed" });
@@ -852,7 +852,7 @@ test("test_closed", async () => {
   await expect(details.locator("table").isVisible()).resolves.toBe(false);
 });
 
-// 閉じた表に title= を付けると、その文字が見出しになり、表が見えない（ClosedTitle）
+// 閉じた表に title= を付けると、その文字が見出しになり、表が見えない（正常系（ClosedTitle））
 test("test_closed_title", async () => {
   // 準備・実行
   const page = await open({ id: "closed-title" });
@@ -867,7 +867,7 @@ test("test_closed_title", async () => {
   await expect(details.locator("table").isVisible()).resolves.toBe(false);
 });
 
-// 開いた表に title= を付けると、見出しの下に表が見える（OpenTitle）
+// 開いた表に title= を付けると、見出しの下に表が見える（正常系（OpenTitle））
 test("test_open_title", async () => {
   // 準備・実行
   const page = await open({ id: "open-title" });
@@ -885,7 +885,7 @@ test("test_open_title", async () => {
   ).resolves.toBe(2);
 });
 
-// 長い列名と値は、セルの中で折り返し、見出しのボタンが文字に重ならない（LongCells）
+// 長い列名と値は、セルの中で折り返し、見出しのボタンが文字に重ならない（正常系（LongCells））
 test("test_long_cells", async () => {
   // 準備・実行
   const page = await open({ id: "long-cells" });
@@ -967,7 +967,7 @@ const menuIconPaths = (page: Page): Promise<string[]> => {
     .evaluateAll((paths) => paths.map((path) => path.getAttribute("d") ?? ""));
 };
 
-// 件数を表のメニューのボタンの名前に出し、表の上にバーを配置しない（Count）
+// 件数を表のメニューのボタンの名前に出し、表の上にバーを配置しない（正常系（Count））
 test("test_count", async () => {
   // 準備・実行
   const page = await open({ id: "count" });
@@ -979,7 +979,7 @@ test("test_count", async () => {
   await expect(countText(page)).resolves.toBe("3 / 3 件");
 });
 
-// 絞り込んだ後の件数を表のメニューのボタンの名前に出す（CountFiltered）
+// 絞り込んだ後の件数を表のメニューのボタンの名前に出す（正常系（CountFiltered））
 test("test_count_filtered", async () => {
   // 準備・実行
   const page = await open({ id: "count-filtered" });
@@ -990,7 +990,7 @@ test("test_count_filtered", async () => {
   await expect(visibleRows(page)).resolves.toBe(2);
 });
 
-// 説明の列を隠し、表のメニューのボタンに隠した列の数のバッジを出す（ColumnsHidden）
+// 説明の列を隠し、表のメニューのボタンに隠した列の数のバッジを出す（正常系（ColumnsHidden））
 test("test_columns_hidden", async () => {
   // 準備・実行
   const page = await open({ id: "columns-hidden" });
@@ -1011,7 +1011,7 @@ test("test_columns_hidden", async () => {
   expect((await hiddenCells({ page, column: 0 })).some(Boolean)).toBe(false);
 });
 
-// テーブル設定のパネルを開くと、各行に目のアイコンがあり、先頭の列は隠せず理由が出る（ColumnsMenuOpen）
+// テーブル設定のパネルを開くと、各行に目のアイコンがあり、先頭の列は隠せず理由が出る（正常系（ColumnsMenuOpen））
 test("test_columns_menu_open", async () => {
   // 準備・実行
   const page = await open({ id: "columns-menu-open" });
@@ -1040,7 +1040,7 @@ test("test_columns_menu_open", async () => {
   ).resolves.toEqual([1, 1]);
 });
 
-// 集計の行を表の末尾に出す（Totals）
+// 集計の行を表の末尾に出す（正常系（Totals））
 test("test_totals", async () => {
   // 準備・実行: 表が画面に収まる高さにする（集計の行を画面の下端に留めず、元の位置で線を測る）
   const page = await holder.openStory({
@@ -1068,7 +1068,7 @@ test("test_totals", async () => {
   ).resolves.toEqual([1, 1, 1]);
 });
 
-// 絞り込んだ行で集計する（TotalsFiltered）
+// 絞り込んだ行で集計する（正常系（TotalsFiltered））
 test("test_totals_filtered", async () => {
   // 準備・実行
   const page = await open({ id: "totals-filtered" });
@@ -1080,7 +1080,7 @@ test("test_totals_filtered", async () => {
   ]);
 });
 
-// 一致する行が無い集計の行を出す（TotalsEmpty）
+// 一致する行が無い集計の行を出す（正常系（TotalsEmpty））
 test("test_totals_empty", async () => {
   // 準備・実行
   const page = await open({ id: "totals-empty" });
@@ -1093,7 +1093,7 @@ test("test_totals_empty", async () => {
   await expect(countText(page)).resolves.toBe("0 / 4 件");
 });
 
-// コピーしたことを表のメニューのボタンのアイコンと role="status" の要素で伝える（Copied）
+// コピーしたことを表のメニューのボタンのアイコンと role="status" の要素で伝える（正常系（Copied））
 test("test_copied", async () => {
   // 準備・実行
   const page = await open({ id: "copied" });
@@ -1106,7 +1106,7 @@ test("test_copied", async () => {
   );
 });
 
-// コピーできなかったことを表のメニューのボタンのアイコンで伝える（CopyFailed）
+// コピーできなかったことを表のメニューのボタンのアイコンで伝える（異常系（CopyFailed））
 test("test_copy_failed", async () => {
   // 準備・実行
   const page = await open({ id: "copy-failed" });
@@ -1116,7 +1116,7 @@ test("test_copy_failed", async () => {
   await expect(menuIconPaths(page)).resolves.toEqual(iconPaths("circle-alert"));
 });
 
-// 行へのリンクを持ち、指している行を強調する（RowLinkTarget）
+// 行へのリンクを持ち、指している行を強調する（正常系（RowLinkTarget））
 test("test_row_link_target", async () => {
   // 準備・実行
   const page = await open({ id: "row-link-target" });
@@ -1152,7 +1152,7 @@ test("test_row_link_target", async () => {
   ]);
 });
 
-// 5 つの機能を全て付けた表を出す（AllFeatures）
+// 5 つの機能を全て付けた表を出す（正常系（AllFeatures））
 test("test_all_features", async () => {
   // 準備・実行
   const page = await open({ id: "all-features" });
@@ -1172,7 +1172,7 @@ test("test_all_features", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 数として読み込めないセルを持つ列は、合計の行のセルを空にし、平均の行のセルは読み込めた値で出す（TotalsUnreadable）
+// 数として読み込めないセルを持つ列は、合計の行のセルを空にし、平均の行のセルは読み込めた値で出す（異常系（TotalsUnreadable））
 test("test_totals_unreadable", async () => {
   // 準備・実行
   const page = await open({ id: "totals-unreadable" });
@@ -1183,7 +1183,7 @@ test("test_totals_unreadable", async () => {
   ]);
 });
 
-// 表のメニューの中の集計のメニューを開くと、合計・平均・件数のチェックボックスに全てチェックが入っている（TotalsMenuOpen）
+// 表のメニューの中の集計のメニューを開くと、合計・平均・件数のチェックボックスに全てチェックが入っている（正常系（TotalsMenuOpen））
 test("test_totals_menu_open", async () => {
   // 準備・実行
   const page = await open({ id: "totals-menu-open" });
@@ -1223,7 +1223,7 @@ test("test_totals_menu_open", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 平均と件数のチェックを解除すると、合計の行だけを出し、表のメニューの「集計」の項目が隠していることを示す（TotalsHidden）
+// 平均と件数のチェックを解除すると、合計の行だけを出し、表のメニューの「集計」の項目が隠していることを示す（正常系（TotalsHidden））
 test("test_totals_hidden", async () => {
   // 準備・実行
   const page = await open({ id: "totals-hidden" });
@@ -1253,7 +1253,7 @@ test("test_totals_hidden", async () => {
   ).resolves.toBe("（2 件を非表示にしています）");
 });
 
-// 表のメニューの中のコピーの形式のメニューを開くと、Markdown の表と TSV の 2 つを用途と並べて出す（CopyMenuOpen）
+// 表のメニューの中のコピーの形式のメニューを開くと、Markdown の表と TSV の 2 つを用途と並べて出す（正常系（CopyMenuOpen））
 test("test_copy_menu_open", async () => {
   // 準備・実行
   const page = await open({ id: "copy-menu-open" });
@@ -1293,7 +1293,7 @@ test("test_copy_menu_open", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// クリップボードに書き込めないときは、手動でコピーするパネルを表を包む要素の直前に出し、中身を読み取り専用で並べる（CopyFallback）
+// クリップボードに書き込めないときは、手動でコピーするパネルを表を包む要素の直前に出し、中身を読み取り専用で並べる（異常系（CopyFallback））
 test("test_copy_fallback", async () => {
   // 準備・実行
   const page = await open({ id: "copy-fallback" });
@@ -1351,7 +1351,7 @@ const rowLinkNotice = (
   });
 };
 
-// 2 行目の行へのリンクの URL をコピーすると、マーカーの横に「リンクをコピーしました」を出す（RowLinkCopied）
+// 2 行目の行へのリンクの URL をコピーすると、マーカーの横に「リンクをコピーしました」を出す（正常系（RowLinkCopied））
 test("test_row_link_copied", async () => {
   // 準備・実行
   const page = await open({ id: "row-link-copied" });
@@ -1365,7 +1365,7 @@ test("test_row_link_copied", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 2 行目の行へのリンクの URL をコピーできないと、マーカーの横に「リンクをコピーできませんでした」を出す（RowLinkFailed）
+// 2 行目の行へのリンクの URL をコピーできないと、マーカーの横に「リンクをコピーできませんでした」を出す（異常系（RowLinkFailed））
 test("test_row_link_failed", async () => {
   // 準備・実行
   const page = await open({ id: "row-link-failed" });
@@ -1439,7 +1439,7 @@ const expectWidths = ({
   });
 };
 
-// 列の少ない表を、本文の幅まで広げず列の幅の合計で描き、横にスクロールしない（FitsContent）
+// 列の少ない表を、本文の幅まで広げず列の幅の合計で描き、横にスクロールしない（正常系（FitsContent））
 test("test_fits_content", async () => {
   // 準備・実行
   const page = await open({ id: "fits-content" });
@@ -1452,7 +1452,7 @@ test("test_fits_content", async () => {
   expect(layout.lines).toEqual([1, 1]);
 });
 
-// 長文の説明の列だけを折り返し、ほかの列は最も長い行の幅で 1 行に収める（AutoWidth）
+// 長文の説明の列だけを折り返し、ほかの列は最も長い行の幅で 1 行に収める（正常系（AutoWidth））
 test("test_auto_width", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -1471,7 +1471,7 @@ test("test_auto_width", async () => {
   ).resolves.toBe("5");
 });
 
-// 長文の列が 2 つある表は、1 行で収まる備考の列を 1 行のまま、説明の列を折り返す（TwoLongColumns）
+// 長文の列が 2 つある表は、1 行で収まる備考の列を 1 行のまま、説明の列を折り返す（正常系（TwoLongColumns））
 test("test_two_long_columns", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -1487,7 +1487,7 @@ test("test_two_long_columns", async () => {
   expect(layout.scrollWidth).toBeLessThanOrEqual(layout.clientWidth);
 });
 
-// 狭い画面では長文の列を最小の幅（45em）で折り返し、表の中で横にスクロールする（NarrowScroll）
+// 狭い画面では長文の列を最小の幅（45em）で折り返し、表の中で横にスクロールする（正常系（NarrowScroll））
 test("test_narrow_scroll", async () => {
   // 準備・実行
   const page = await open({ id: "narrow-scroll" });
@@ -1499,7 +1499,7 @@ test("test_narrow_scroll", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// width.min・width.max を記載した説明の列を、記載した範囲の幅で折り返す（WidthRange）
+// width.min・width.max を記載した説明の列を、記載した範囲の幅で折り返す（正常系（WidthRange））
 test("test_width_range", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -1517,7 +1517,7 @@ test("test_width_range", async () => {
   expect(layout.lines[2]).toBe(1);
 });
 
-// filter.type を省いた長文の説明の列は、文字で絞り込むドロワーを開く（LongColumnTextFilter）
+// filter.type を省いた長文の説明の列は、文字で絞り込むドロワーを開く（正常系（LongColumnTextFilter））
 test("test_long_column_text_filter", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -1536,7 +1536,7 @@ test("test_long_column_text_filter", async () => {
   );
 });
 
-// 30 行と集計の行を持つ表は、枠を縦にスクロールすると、表が枠に残っている間、見出し行が上端に、集計の行が下端に留まる（StickyRows）
+// 30 行と集計の行を持つ表は、枠を縦にスクロールすると、表が枠に残っている間、見出し行が上端に、集計の行が下端に留まる（正常系（StickyRows））
 test("test_sticky_rows", async () => {
   // 準備
   const page = await open({ id: "sticky-rows" });
@@ -1659,7 +1659,7 @@ const expectThirdHighlighted = ({
   ).toBeGreaterThanOrEqual(4.5);
 };
 
-// highlight= の列は、セルを面の薄い色にし、見出しのセルの下端に線を付ける（Highlighted）
+// highlight= の列は、セルを面の薄い色にし、見出しのセルの下端に線を付ける（正常系（Highlighted））
 test("test_highlighted", async () => {
   // 準備・実行
   const page = await open({ id: "highlighted" });
@@ -1685,7 +1685,7 @@ test("test_highlighted", async () => {
   }
 });
 
-// row-color= の行は、面の薄い色にし、行の上下に線を付ける（RowColors）
+// row-color= の行は、面の薄い色にし、行の上下に線を付ける（正常系（RowColors））
 test("test_row_colors", async () => {
   // 準備・実行
   const page = await open({ id: "row-colors" });
@@ -1726,7 +1726,7 @@ test("test_row_colors", async () => {
   }
 });
 
-// 並べ替えた後も、値で付けた色は行に付いたまま動く（RowColorsSorted）
+// 並べ替えた後も、値で付けた色は行に付いたまま動く（正常系（RowColorsSorted））
 test("test_row_colors_sorted", async () => {
   // 準備・実行
   const page = await open({ id: "row-colors-sorted" });
@@ -1742,7 +1742,7 @@ test("test_row_colors_sorted", async () => {
   expect(rows[0]?.cells[0]?.background).toBe(green.bg);
 });
 
-// 列の強調と行の色が重なるセルは、行の色にする（HighlightAndRowColors）
+// 列の強調と行の色が重なるセルは、行の色にする（正常系（HighlightAndRowColors））
 test("test_highlight_and_row_colors", async () => {
   // 準備・実行
   const page = await open({ id: "highlight-and-row-colors" });
@@ -1761,7 +1761,7 @@ test("test_highlight_and_row_colors", async () => {
   }
 });
 
-// 暗い配色では、暗い配色の色のプリセットで列と行を描く（RowColorsDark）
+// 暗い配色では、暗い配色の色のプリセットで列と行を描く（正常系（RowColorsDark））
 test("test_row_colors_dark", async () => {
   // 準備・実行
   const page = await open({ id: "row-colors-dark" });
@@ -1809,7 +1809,7 @@ const rowHeaders = (
   );
 };
 
-// 多段の見出しと行見出しは、上期・下期を 2 列にまたいで中央に配置し、同じ地域を縦に結合して上に配置する（Merged）
+// 多段の見出しと行見出しは、上期・下期を 2 列にまたいで中央に配置し、同じ地域を縦に結合して上に配置する（正常系（Merged））
 test("test_merged", async () => {
   // 準備・実行
   const page = await open({ id: "merged" });
@@ -1847,7 +1847,7 @@ test("test_merged", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 降順に並べ替えた後は、隣り合う同じ地域だけをもう一度結合する（MergedSorted）
+// 降順に並べ替えた後は、隣り合う同じ地域だけをもう一度結合する（正常系（MergedSorted））
 test("test_merged_sorted", async () => {
   // 準備・実行
   const page = await open({ id: "merged-sorted" });
@@ -1871,7 +1871,7 @@ test("test_merged_sorted", async () => {
   ]);
 });
 
-// 東日本で絞り込んだ後は、表示している 3 行の地域をもう一度結合する（MergedFiltered）
+// 東日本で絞り込んだ後は、表示している 3 行の地域をもう一度結合する（正常系（MergedFiltered））
 test("test_merged_filtered", async () => {
   // 準備・実行
   const page = await open({ id: "merged-filtered" });
@@ -1885,7 +1885,7 @@ test("test_merged_filtered", async () => {
   expect(headers.slice(1, 3).every((header) => header.hidden)).toBe(true);
 });
 
-// row-header=2 のはみ出す表は、描いた直後に 1・2 列目を留め、1・2 列目のピン止めのボタンが押された状態（RowHeaderPinned）
+// row-header=2 のはみ出す表は、描いた直後に 1・2 列目を留め、1・2 列目のピン止めのボタンが押された状態（正常系（RowHeaderPinned））
 test("test_row_header_pinned", async () => {
   // 準備・実行
   const page = await open({ id: "row-header-pinned" });
@@ -1925,7 +1925,7 @@ test("test_row_header_pinned", async () => {
   ).resolves.toBe(true);
 });
 
-// 結合する相手の無い ^^・<< は、表の前に記載の警告を配置し、セルを記載した文字のまま描く（MergeInvalid）
+// 結合する相手の無い ^^・<< は、表の前に記載の警告を配置し、セルを記載した文字のまま描く（異常系（MergeInvalid））
 test("test_merge_invalid", async () => {
   // 準備・実行
   const page = await open({ id: "merge-invalid" });
@@ -1953,7 +1953,7 @@ test("test_merge_invalid", async () => {
   expect(order).toBeGreaterThan(0);
 });
 
-// CSV の表は、表のメニューの最後に「元の CSV を表示」の項目を持ち、元の CSV と「表で表示」のボタンを隠す（CsvTable）
+// CSV の表は、表のメニューの最後に「元の CSV を表示」の項目を持ち、元の CSV と「表で表示」のボタンを隠す（正常系（CsvTable））
 test("test_csv_table", async () => {
   // 準備・実行
   const page = await open({ id: "csv-table" });
@@ -1972,7 +1972,7 @@ test("test_csv_table", async () => {
   ).resolves.toBe("hidden");
 });
 
-// 元の CSV を出した状態は、表と表のメニューのボタンを隠して記載したとおりの CSV を出し、右上に「表で表示」のボタンを重ねる（CsvRaw）
+// 元の CSV を出した状態は、表と表のメニューのボタンを隠して記載したとおりの CSV を出し、右上に「表で表示」のボタンを重ねる（正常系（CsvRaw））
 test("test_csv_raw", async () => {
   // 準備・実行
   const page = await open({ id: "csv-raw" });
@@ -2010,7 +2010,7 @@ const settingsNames = (page: Page): Promise<string[]> => {
     );
 };
 
-// `+reorder +columns` の表でパネルを開くと、各行につまみと目のアイコンがある（SettingsOpenReorder）
+// `+reorder +columns` の表でパネルを開くと、各行につまみと目のアイコンがある（正常系（SettingsOpenReorder））
 test("test_settings_open_reorder", async () => {
   // 準備・実行
   const page = await open({ id: "settings-open-reorder" });
@@ -2040,7 +2040,7 @@ test("test_settings_open_reorder", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 12 列の表でテーブル設定を開くと、48rem 未満の画面ではパネルが画面の高さの 25% 以下で、列の一覧がパネルの中で縦にスクロールする（SettingsOpenPhone）
+// 12 列の表でテーブル設定を開くと、48rem 未満の画面ではパネルが画面の高さの 25% 以下で、列の一覧がパネルの中で縦にスクロールする（正常系（SettingsOpenPhone））
 test("test_settings_open_phone", async () => {
   // 準備・実行
   const page = await open({
@@ -2064,7 +2064,7 @@ test("test_settings_open_phone", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// テーブル設定のパネルを閉じた 12 列の表は、48rem 未満の画面でもパネルを出さず、見出しと先頭の行がパネルに隠れない（SettingsClosedPhone）
+// テーブル設定のパネルを閉じた 12 列の表は、48rem 未満の画面でもパネルを出さず、見出しと先頭の行がパネルに隠れない（正常系（SettingsClosedPhone））
 test("test_settings_closed_phone", async () => {
   // 準備・実行
   const page = await open({
@@ -2092,7 +2092,7 @@ test("test_settings_closed_phone", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 候補が 12 件の値を選ぶドロワーは、48rem 未満の画面では高さが画面の高さの 25% 以下で、中で縦にスクロールし、画面の外にはみ出さない（FilterSelectOpenPhone）
+// 候補が 12 件の値を選ぶドロワーは、48rem 未満の画面では高さが画面の高さの 25% 以下で、中で縦にスクロールし、画面の外にはみ出さない（正常系（FilterSelectOpenPhone））
 test("test_filter_select_open_phone", async () => {
   // 準備・実行
   const page = await open({
@@ -2122,7 +2122,7 @@ test("test_filter_select_open_phone", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 表のメニューのパネルは、48rem 未満の画面では高さが画面の高さの 25% 以下で、中で縦にスクロールし、画面の外にはみ出さない（TableMenuOpenPhone）
+// 表のメニューのパネルは、48rem 未満の画面では高さが画面の高さの 25% 以下で、中で縦にスクロールし、画面の外にはみ出さない（正常系（TableMenuOpenPhone））
 test("test_table_menu_open_phone", async () => {
   // 準備・実行
   const page = await open({
@@ -2147,7 +2147,7 @@ test("test_table_menu_open_phone", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// `+reorder` だけの表のパネルはタイトルが `並び順` で、目のアイコンを出さない（SettingsReorderOnly）
+// `+reorder` だけの表のパネルはタイトルが `並び順` で、目のアイコンを出さない（正常系（SettingsReorderOnly））
 test("test_settings_reorder_only", async () => {
   // 準備・実行
   const page = await open({ id: "settings-reorder-only" });
@@ -2164,7 +2164,7 @@ test("test_settings_reorder_only", async () => {
   ).resolves.toBe(4);
 });
 
-// 説明を名前の上へドラッグしている間、説明の行を薄くし、名前の上の境に線を出す（ReorderDragging）
+// 説明を名前の上へドラッグしている間、説明の行を薄くし、名前の上の境に線を出す（正常系（ReorderDragging））
 test("test_reorder_dragging", async () => {
   // 準備・実行
   const page = await open({ id: "reorder-dragging" });
@@ -2191,7 +2191,7 @@ test("test_reorder_dragging", async () => {
   ).resolves.toBe("none");
 });
 
-// 説明・名前・既定・型の順に並べ、説明を隠し、ボタンにバッジ `1` を出す（Reordered）
+// 説明・名前・既定・型の順に並べ、説明を隠し、ボタンにバッジ `1` を出す（正常系（Reordered））
 test("test_reordered", async () => {
   // 準備・実行
   const page = await open({ id: "reordered" });
@@ -2217,7 +2217,7 @@ test("test_reordered", async () => {
   ).resolves.toBe("1");
 });
 
-// pinMode: through で、2 行の見出しで名前をピン止めした表のパネルを、ピン止めの列・設定の範囲・範囲の外の列に分ける（ReorderGroups）
+// pinMode: through で、2 行の見出しで名前をピン止めした表のパネルを、ピン止めの列・設定の範囲・範囲の外の列に分ける（正常系（ReorderGroups））
 test("test_reorder_groups", async () => {
   // 準備・実行
   const page = await open({ id: "reorder-groups" });
@@ -2246,7 +2246,7 @@ const shownTreePaths = (page: Page): Promise<string[]> => {
     );
 };
 
-// 表に無い親を薄い斜体で補い、型のバッジとチップ・必須の *・既定を出す（Tree）
+// 表に無い親を薄い斜体で補い、型のバッジとチップ・必須の *・既定を出す（正常系（Tree））
 test("test_tree", async () => {
   // 準備・実行
   const page = await open({ id: "tree" });
@@ -2284,7 +2284,7 @@ test("test_tree", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// aliases[] を畳むと、ボタンが閉じた向きになり子孫を隠す（TreeFolded）
+// aliases[] を畳むと、ボタンが閉じた向きになり子孫を隠す（正常系（TreeFolded））
 test("test_tree_folded", async () => {
   // 準備・実行
   const page = await open({ id: "tree-folded" });
@@ -2302,7 +2302,7 @@ test("test_tree_folded", async () => {
   ).resolves.toBe("false");
 });
 
-// キーの列を id で絞り込むと、aliases[] と aliases[].id だけを出し、id に色を付ける（TreeFiltered）
+// キーの列を id で絞り込むと、aliases[] と aliases[].id だけを出し、id に色を付ける（正常系（TreeFiltered））
 test("test_tree_filtered", async () => {
   // 準備・実行
   const page = await open({ id: "tree-filtered" });
@@ -2319,7 +2319,7 @@ test("test_tree_filtered", async () => {
   expect(color).not.toBe("rgba(0, 0, 0, 0)");
 });
 
-// features.html の行を選ぶと、同じ親の範囲の縦線を濃くする（TreeSelected）
+// features.html の行を選ぶと、同じ親の範囲の縦線を濃くする（正常系（TreeSelected））
 test("test_tree_selected", async () => {
   // 準備・実行
   const page = await open({ id: "tree-selected" });
@@ -2352,7 +2352,7 @@ test("test_tree_selected", async () => {
   expect(activeColor).not.toBe(otherColor);
 });
 
-// 見本を結んだ表で選んだパスの行に、開いているタブの見本で色を付ける（TreeExample）
+// 見本を結んだ表で選んだパスの行に、開いているタブの見本で色を付ける（正常系（TreeExample））
 test("test_tree_example", async () => {
   // 準備・実行
   const page = await open({ id: "tree-example" });
@@ -2371,7 +2371,7 @@ test("test_tree_example", async () => {
   ).resolves.toContain("エイリアス");
 });
 
-// 選んだキーが開いているタブの見本に無いときは、見本に色を付けない（TreeExampleMissing）
+// 選んだキーが開いているタブの見本に無いときは、見本に色を付けない（正常系（TreeExampleMissing））
 test("test_tree_example_missing", async () => {
   // 準備・実行
   const page = await open({ id: "tree-example-missing" });
@@ -2386,7 +2386,7 @@ test("test_tree_example_missing", async () => {
   ).resolves.toContain("最小");
 });
 
-// 見本を隠すと、ボタンの文言が `見本を表示` で `aria-expanded="false"`（TreeExampleHidden）
+// 見本を隠すと、ボタンの文言が `見本を表示` で `aria-expanded="false"`（正常系（TreeExampleHidden））
 test("test_tree_example_hidden", async () => {
   // 準備・実行
   const page = await open({ id: "tree-example-hidden" });
@@ -2423,7 +2423,7 @@ const toolBoxes = (page: Page) => {
     );
 };
 
-// 表のメニューのボタンはアイコンだけで、隠した列の数のバッジを持つ（ColumnsButtonA）
+// 表のメニューのボタンはアイコンだけで、隠した列の数のバッジを持つ（正常系（ColumnsButtonA））
 test("test_columns_button_a", async () => {
   // 準備・実行
   const page = await open({ id: "columns-button-a" });
@@ -2527,7 +2527,7 @@ const resizeHandles = (
   );
 };
 
-// resize の表の最下段の各列の見出しの右端に、線を出していないつまみがあり、操作を付けない描画でも値の属性を持ち、axe-core の aria-required-attr が出ない（Resizable）
+// resize の表の最下段の各列の見出しの右端に、線を出していないつまみがあり、操作を付けない描画でも値の属性を持ち、axe-core の aria-required-attr が出ない（正常系（Resizable））
 test("test_resizable", async () => {
   // 準備・実行
   const page = await open({ id: "resizable" });
@@ -2556,7 +2556,7 @@ test("test_resizable", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// ドラッグしている列のつまみだけが線を出したままにする（ResizeDragging）
+// ドラッグしている列のつまみだけが線を出したままにする（正常系（ResizeDragging））
 test("test_resize_dragging", async () => {
   // 準備・実行
   const page = await open({ id: "resize-dragging" });
@@ -2571,7 +2571,7 @@ test("test_resize_dragging", async () => {
   expect(handles[1]?.lineOpacity).toBe(0);
 });
 
-// 名前の列だけが指定した幅を持つ（ColumnResized）
+// 名前の列だけが指定した幅を持つ（正常系（ColumnResized））
 test("test_column_resized", async () => {
   // 準備・実行
   const page = await open({ id: "column-resized" });
@@ -2581,7 +2581,7 @@ test("test_column_resized", async () => {
   expect(handles[0]?.width).toBeGreaterThanOrEqual(200);
 });
 
-// 一番長い行の幅より狭い幅を指定した wide= の列は、一番長い行の幅より狭くならず、折り返さず、隣の列に重ならない（WideResized）
+// 一番長い行の幅より狭い幅を指定した wide= の列は、一番長い行の幅より狭くならず、折り返さず、隣の列に重ならない（正常系（WideResized））
 test("test_wide_resized", async () => {
   // 準備・実行
   const page = await open({ id: "wide-resized" });
@@ -2654,7 +2654,7 @@ const boxesOverlap = ({
   );
 };
 
-// 見出し行の右上の表のメニューを開くと、件数と「テーブル設定」「集計」「表をコピー」の項目を並べ、ボタンは最後の列のつまみの左にある（TableMenuOpen）
+// 見出し行の右上の表のメニューを開くと、件数と「テーブル設定」「集計」「表をコピー」の項目を並べ、ボタンは最後の列のつまみの左にある（正常系（TableMenuOpen））
 test("test_table_menu_open", async () => {
   // 準備・実行: 表がはみ出さない幅で開く（はみ出す表は TableMenuOverflow）
   const page = await holder.openStory({
@@ -2696,7 +2696,7 @@ test("test_table_menu_open", async () => {
   );
 });
 
-// 件数だけの表のメニューは件数の文字だけを持ち、メニューそのものがフォーカスを受ける（TableMenuCountOnly）
+// 件数だけの表のメニューは件数の文字だけを持ち、メニューそのものがフォーカスを受ける（正常系（TableMenuCountOnly））
 test("test_table_menu_count_only", async () => {
   // 準備・実行
   const page = await open({ id: "table-menu-count-only" });
@@ -2746,7 +2746,7 @@ const expectMenuBesideTable = async (page: Page): Promise<void> => {
   }
 };
 
-// はみ出す表のメニューのボタンは、表の右に取った場所にあり、表を横にスクロールしても見出しに重ならずに残る（TableMenuOverflow）
+// はみ出す表のメニューのボタンは、表の右に取った場所にあり、表を横にスクロールしても見出しに重ならずに残る（正常系（TableMenuOverflow））
 test("test_table_menu_overflow", async () => {
   // 準備・実行
   const page = await open({ id: "table-menu-overflow" });
@@ -2785,7 +2785,7 @@ test("test_table_menu_overflow", async () => {
   ).resolves.toBe(true);
 });
 
-// 空白を持たない行内のコードの列と区切りの無い英数字の列は、一番長い行の幅以上で描き、セルの中身が隣の列に重ならず、表の中で横にスクロールする（LongCodeCells）
+// 空白を持たない行内のコードの列と区切りの無い英数字の列は、一番長い行の幅以上で描き、セルの中身が隣の列に重ならず、表の中で横にスクロールする（正常系（LongCodeCells））
 test("test_long_code_cells", async () => {
   // 準備・実行
   const page = await open({ id: "long-code-cells" });
@@ -2841,7 +2841,7 @@ const bodyRowLocator = (page: Page): Locator => {
   return page.locator("#storybook-root tbody tr:not(.mdmark-table-empty)");
 };
 
-// 行ごとの指定を持つ表で開く（RowOptions）
+// 行ごとの指定を持つ表で開く（正常系（RowOptions））
 test("test_row_options", async () => {
   // 準備・実行
   const page = await open({ id: "row-options" });
@@ -2868,7 +2868,7 @@ test("test_row_options", async () => {
   expect(rows.filter((row) => row.classes.length > 0)).toHaveLength(1);
 });
 
-// 2 行目が選択中の表で開く（RowSelected）
+// 2 行目が選択中の表で開く（正常系（RowSelected））
 test("test_row_selected", async () => {
   // 準備・実行
   const page = await open({ id: "row-selected" });
@@ -2897,7 +2897,7 @@ const addFields = (
   );
 };
 
-// 行の追加の入力行を開いた表で開く（AddInput）
+// 行の追加の入力行を開いた表で開く（正常系（AddInput））
 test("test_add_input", async () => {
   // 準備・実行
   const page = await open({ id: "add-input" });
@@ -2933,7 +2933,7 @@ const keyError = (
   });
 };
 
-// 既にある行のキーで追加を押した表で開く（AddInputDuplicateKey）
+// 既にある行のキーで追加を押した表で開く（異常系（AddInputDuplicateKey））
 test("test_add_input_duplicate_key", async () => {
   // 準備・実行
   const page = await open({ id: "add-input-duplicate-key" });
@@ -2952,7 +2952,7 @@ test("test_add_input_duplicate_key", async () => {
   ).resolves.toBe("t-2");
 });
 
-// 行のキーを空のまま追加を押した表で開く（AddInputEmptyKey）
+// 行のキーを空のまま追加を押した表で開く（異常系（AddInputEmptyKey））
 test("test_add_input_empty_key", async () => {
   // 準備・実行
   const page = await open({ id: "add-input-empty-key" });
@@ -2964,7 +2964,7 @@ test("test_add_input_empty_key", async () => {
   });
 });
 
-// 値の配列のタグの列を全てを含むで絞った表で開く（ArrayValues）
+// 値の配列のタグの列を全てを含むで絞った表で開く（正常系（ArrayValues））
 test("test_array_values", async () => {
   // 準備・実行
   const page = await open({ id: "array-values" });
@@ -3004,7 +3004,7 @@ test("test_array_values", async () => {
   ).resolves.toBe("true");
 });
 
-// チップの代わりに使用する側の中身を描いたタグの列を、行の値で全てを含むで絞った表で開く（ArrayValuesRendered）
+// チップの代わりに使用する側の中身を描いたタグの列を、行の値で全てを含むで絞った表で開く（正常系（ArrayValuesRendered））
 test("test_array_values_rendered", async () => {
   // 準備・実行
   const page = await open({ id: "array-values-rendered" });
@@ -3036,7 +3036,7 @@ test("test_array_values_rendered", async () => {
   ).resolves.toEqual(["設計", "表", "図"]);
 });
 
-// 状態の列に options を持つ表で、状態の絞り込みのドロワーを開く（FilterOptionsOrder）
+// 状態の列に options を持つ表で、状態の絞り込みのドロワーを開く（正常系（FilterOptionsOrder））
 test("test_filter_options_order", async () => {
   // 準備・実行
   const page = await open({ id: "filter-options-order" });
@@ -3052,7 +3052,7 @@ test("test_filter_options_order", async () => {
   ).resolves.toEqual(["未着手", "進行中", "完了", "archived", "blocked"]);
 });
 
-// セルが入力欄・選択欄の列で、見積もった幅の表で開く（InputCells）
+// セルが入力欄・選択欄の列で、見積もった幅の表で開く（正常系（InputCells））
 test("test_input_cells", async () => {
   // 準備・実行
   const page = await open({ id: "input-cells" });
@@ -3102,7 +3102,7 @@ const visibleHeadTexts = (page: Page): Promise<string[]> => {
   );
 };
 
-// 狭い幅で担当と更新日の列を隠し、タイトルと状態の 2 列が幅に収まる（NarrowHidden）
+// 狭い幅で担当と更新日の列を隠し、タイトルと状態の 2 列が幅に収まる（正常系（NarrowHidden））
 test("test_narrow_hidden", async () => {
   // 準備・実行
   const page = await open({
@@ -3129,7 +3129,7 @@ test("test_narrow_hidden", async () => {
   ).resolves.toBe(true);
 });
 
-// テーブル設定のパネルで、狭い幅で隠した列の目のアイコンを押せなくし、案内を別の行に出す（NarrowHiddenSettingsOpen）
+// テーブル設定のパネルで、狭い幅で隠した列の目のアイコンを押せなくし、案内を別の行に出す（正常系（NarrowHiddenSettingsOpen））
 test("test_narrow_hidden_settings_open", async () => {
   // 準備・実行
   const page = await open({ id: "narrow-hidden-settings-open" });
@@ -3164,7 +3164,7 @@ test("test_narrow_hidden_settings_open", async () => {
   ).resolves.toBe("block");
 });
 
-// 全ての列を上揃えにし、長いタイトルが折り返しても他の列の中身が行の上端に並ぶ（CellsTop）
+// 全ての列を上揃えにし、長いタイトルが折り返しても他の列の中身が行の上端に並ぶ（正常系（CellsTop））
 test("test_cells_top", async () => {
   // 準備・実行
   const page = await open({ id: "cells-top" });
@@ -3252,7 +3252,7 @@ const expectOpaque = async ({
   }
 };
 
-// --mdmark-color-bg を透明にした表でテーブル設定を開く（TransparentPageBg）
+// --mdmark-color-bg を透明にした表でテーブル設定を開く（正常系（TransparentPageBg））
 test("test_transparent_page_bg", async () => {
   // 準備・実行
   const page = await open({ id: "transparent-page-bg" });
@@ -3263,7 +3263,7 @@ test("test_transparent_page_bg", async () => {
   });
 });
 
-// --mdmark-color-bg を透明にした表で表のメニューを開く（TransparentPageBgMenu）
+// --mdmark-color-bg を透明にした表で表のメニューを開く（正常系（TransparentPageBgMenu））
 test("test_transparent_page_bg_menu", async () => {
   // 準備・実行
   const page = await open({ id: "transparent-page-bg-menu" });
@@ -3274,7 +3274,7 @@ test("test_transparent_page_bg_menu", async () => {
   });
 });
 
-// --mdmark-color-bg を透明にした表で絞り込みのドロワーを開く（TransparentPageBgFilter）
+// --mdmark-color-bg を透明にした表で絞り込みのドロワーを開く（正常系（TransparentPageBgFilter））
 test("test_transparent_page_bg_filter", async () => {
   // 準備・実行
   const page = await open({ id: "transparent-page-bg-filter" });
@@ -3282,7 +3282,7 @@ test("test_transparent_page_bg_filter", async () => {
   await expectOpaque({ page, floating: ".mdmark-filter-drawer:not([hidden])" });
 });
 
-// ピン止めした列を持つ表を横にスクロールし、用語の下線をピン止めした列の後ろへ回す（PinnedOverTerms）
+// ピン止めした列を持つ表を横にスクロールし、用語の下線をピン止めした列の後ろへ回す（正常系（PinnedOverTerms））
 test("test_pinned_over_terms", async () => {
   // 準備・実行
   const page = await open({ id: "pinned-over-terms" });
@@ -3329,7 +3329,7 @@ test("test_pinned_over_terms", async () => {
   ).resolves.toEqual([{ color: textMatching(/^rgb\(/), image: "none" }]);
 });
 
-// 32 文字を超える行内のコードは <wbr> の位置だけで折り返し、区切った部分の中では折り返さず、選んだ文字は元の文字列のまま（LongCodeWrapped）
+// 32 文字を超える行内のコードは <wbr> の位置だけで折り返し、区切った部分の中では折り返さず、選んだ文字は元の文字列のまま（正常系（LongCodeWrapped））
 test("test_long_code_wrapped", async () => {
   // 準備・実行
   const page = await open({
@@ -3425,7 +3425,7 @@ const cappedTable = (page: Page) =>
 /** 画面の幅 390px */
 const PHONE = { width: 390, height: 844 };
 
-// 説明・参照先・補足の 3 列を上限の幅まで狭めて折り返し、参照先の URL も隣の列へはみ出さず、表は横にスクロールする（CappedColumns）
+// 説明・参照先・補足の 3 列を上限の幅まで狭めて折り返し、参照先の URL も隣の列へはみ出さず、表は横にスクロールする（正常系（CappedColumns））
 test("test_capped_columns", async () => {
   // 準備・実行
   const page = await open({ id: "capped-columns", viewport: PHONE });
@@ -3450,7 +3450,7 @@ test("test_capped_columns", async () => {
   expect(table.scrollWidth).toBeGreaterThan(table.clientWidth);
 });
 
-// 説明の列を狭めると収まる表は、横にスクロールせず、ピン止めのボタンを出さない（CappedFits）
+// 説明の列を狭めると収まる表は、横にスクロールせず、ピン止めのボタンを出さない（正常系（CappedFits））
 test("test_capped_fits", async () => {
   // 準備・実行
   const page = await open({
@@ -3466,7 +3466,7 @@ test("test_capped_fits", async () => {
   expect(table.pins).toBe(0);
 });
 
-// 狭めた説明の列をつまみで見える幅より広い 480px にしても、折り返しと is-capped を保つ（CappedWidened）
+// 狭めた説明の列をつまみで見える幅より広い 480px にしても、折り返しと is-capped を保つ（正常系（CappedWidened））
 test("test_capped_widened", async () => {
   // 準備・実行
   const page = await open({ id: "capped-widened", viewport: PHONE });
@@ -3545,7 +3545,7 @@ const labeledTexts = (
 ): string[][][] =>
   table.rows.map((row) => row.map(({ label, text }) => [label, text]));
 
-// 必要な幅より狭い紙では「列名: 値」を段に並べ、広い紙と画面では表の組みのまま出す（PrintStacked）
+// 必要な幅より狭い紙では「列名: 値」を段に並べ、広い紙と画面では表の組みのまま出す（正常系（PrintStacked））
 test("test_print_stacked", async () => {
   // 準備・実行
   const page = await openPrinted({ id: "print-stacked" });
@@ -3578,7 +3578,7 @@ test("test_print_stacked", async () => {
   expect(screen.headShown).toBe(true);
 });
 
-// 収まる表は表の組みのまま、折り返す列のみを 10em 以上の幅で折り返し、つまみの幅を適用しない（PrintFits）
+// 収まる表は表の組みのまま、折り返す列のみを 10em 以上の幅で折り返し、つまみの幅を適用しない（正常系（PrintFits））
 test("test_print_fits", async () => {
   // 準備・実行
   const page = await openPrinted({ id: "print-fits" });
@@ -3617,7 +3617,7 @@ test("test_print_fits", async () => {
   }
 });
 
-// 行見出し・結合・長文・隠した列・集計・絞り込みを持つ表を段に並べる（PrintStackedMixed）
+// 行見出し・結合・長文・隠した列・集計・絞り込みを持つ表を段に並べる（正常系（PrintStackedMixed））
 test("test_print_stacked_mixed", async () => {
   // 準備・実行
   const page = await openPrinted({ id: "print-stacked-mixed" });
@@ -3647,7 +3647,7 @@ test("test_print_stacked_mixed", async () => {
   expect(note?.width).toBeGreaterThan((region?.width ?? 0) * 3);
 });
 
-// 本文の行が無い表は、列名のみを折り返して並べる（PrintStackedEmpty）
+// 本文の行が無い表は、列名のみを折り返して並べる（正常系（PrintStackedEmpty））
 test("test_print_stacked_empty", async () => {
   // 準備・実行
   const page = await openPrinted({ id: "print-stacked-empty" });
@@ -3671,7 +3671,7 @@ test("test_print_stacked_empty", async () => {
   expect(table.overflow).toBeLessThanOrEqual(1);
 });
 
-// 狭い紙では必要な幅によらず縦 1 列に並べ、行見出しの列名と結合したセルの値を出す（PrintNarrow）
+// 狭い紙では必要な幅によらず縦 1 列に並べ、行見出しの列名と結合したセルの値を出す（正常系（PrintNarrow））
 test("test_print_narrow", async () => {
   // 準備・実行
   const page = await openPrinted({ id: "print-narrow", viewport: PHONE });
@@ -3696,7 +3696,7 @@ test("test_print_narrow", async () => {
   }
 });
 
-// 必要な幅を測っていない表は、表の組みのまま全てのセルを折り返して紙の幅に収める（PrintUnmeasured）
+// 必要な幅を測っていない表は、表の組みのまま全てのセルを折り返して紙の幅に収める（正常系（PrintUnmeasured））
 test("test_print_unmeasured", async () => {
   // 準備・実行
   const page = await openPrinted({ id: "print-unmeasured" });
@@ -3708,7 +3708,7 @@ test("test_print_unmeasured", async () => {
   expect(table.rows[0]?.some(({ overflows }) => overflows)).toBe(false);
 });
 
-// 上期の件数と下期の売上を隠すと、上期・下期の見出しが、表示している 1 列ずつの上にある（MergedHeaderHidden）
+// 上期の件数と下期の売上を隠すと、上期・下期の見出しが、表示している 1 列ずつの上にある（正常系（MergedHeaderHidden））
 test("test_merged_header_hidden", async () => {
   // 準備・実行
   const page = await open({ id: "merged-header-hidden" });
@@ -3767,7 +3767,7 @@ const laidOut = ({
       elements.map((element) => element.getClientRects().length > 0),
     );
 
-// 印刷の媒体では、表のメニュー・絞り込み・ピン止め・つまみを出さず、件数と集計の行を出す（PrintControlsHidden）
+// 印刷の媒体では、表のメニュー・絞り込み・ピン止め・つまみを出さず、件数と集計の行を出す（正常系（PrintControlsHidden））
 test("test_print_controls_hidden", async () => {
   // 準備・実行
   const page = await openPrinted({ id: "print-controls-hidden" });
@@ -3793,7 +3793,7 @@ test("test_print_controls_hidden", async () => {
   }
 });
 
-// 印刷の媒体では、絞り込みに一致した行と祖先の行のみを出し、隠した見本を出さない（PrintTreeFiltered）
+// 印刷の媒体では、絞り込みに一致した行と祖先の行のみを出し、隠した見本を出さない（正常系（PrintTreeFiltered））
 test("test_print_tree_filtered", async () => {
   // 準備・実行
   const page = await openPrinted({ id: "print-tree-filtered" });
@@ -3823,7 +3823,7 @@ const COLOR_THEMES = [
   "theme-contrast",
 ];
 
-// 4 つの型のバッジの色が互いに違い、選んだ行でも、どのテーマと配色でも文字と面のコントラストが足りる（TreeTypes）
+// 4 つの型のバッジの色が互いに違い、選んだ行でも、どのテーマと配色でも文字と面のコントラストが足りる（正常系（TreeTypes））
 test("test_tree_types", async () => {
   // 準備・実行
   const page = await open({ id: "tree-types" });
@@ -3869,7 +3869,7 @@ test("test_tree_types", async () => {
     }
 });
 
-// 型のバッジを持つほかの状態でも、axe-core の color-contrast の違反が無い（Tree・TreeFiltered・PrintTreeFiltered）
+// 型のバッジを持つほかの状態でも、axe-core の color-contrast の違反が無い（正常系（Tree・TreeFiltered・PrintTreeFiltered））
 test.each(["tree", "tree-filtered", "print-tree-filtered"])(
   "test_tree_type_badge_contrast_%s",
   async (id) => {
@@ -3885,7 +3885,7 @@ test.each(["tree", "tree-filtered", "print-tree-filtered"])(
   },
 );
 
-// 場所を取ると収まる表は、場所を取ったまま、余った幅を説明の列へ戻してスクロールする要素の幅に合わせ、横にスクロールせず、ピン止めのボタンを出さない（TableMenuSpaceFits）
+// 場所を取ると収まる表は、場所を取ったまま、余った幅を説明の列へ戻してスクロールする要素の幅に合わせ、横にスクロールせず、ピン止めのボタンを出さない（正常系（TableMenuSpaceFits））
 test("test_table_menu_space_fits", async () => {
   // 準備・実行
   const page = await open({
@@ -3913,7 +3913,7 @@ test("test_table_menu_space_fits", async () => {
     await expect(pin.isVisible()).resolves.toBe(false);
 });
 
-// ピン止めを既定にしない表は、どの列も留めず、押していないピン止めのボタンを見出しにポインターがある間のみ見せる（OverflowUnpinned）
+// ピン止めを既定にしない表は、どの列も留めず、押していないピン止めのボタンを見出しにポインターがある間のみ見せる（正常系（OverflowUnpinned））
 test("test_overflow_unpinned", async () => {
   // 準備・実行
   const page = await open({ id: "overflow-unpinned" });
@@ -3942,7 +3942,7 @@ test("test_overflow_unpinned", async () => {
   await expect.poll(opacity).toBe("1");
 });
 
-// 行を押せる表は、Tab で届く行が 4 行目の 1 つのみで、フォーカスすると内側に枠を出す（RowPressable）
+// 行を押せる表は、Tab で届く行が 4 行目の 1 つのみで、フォーカスすると内側に枠を出す（正常系（RowPressable））
 test("test_row_pressable", async () => {
   // 準備・実行
   const page = await open({ id: "row-pressable" });
@@ -3976,7 +3976,7 @@ test("test_row_pressable", async () => {
   });
 });
 
-// 編集できる担当の列のセルのみに、破線の下線を引く（CellEditable）
+// 編集できる担当の列のセルのみに、破線の下線を引く（正常系（CellEditable））
 test("test_cell_editable", async () => {
   // 準備・実行
   const page = await open({ id: "cell-editable" });
@@ -4000,7 +4000,7 @@ test("test_cell_editable", async () => {
   }
 });
 
-// 行を押せない表は、Tab で届く本文のセルが 2 行目の担当の 1 つのみで、フォーカスすると内側に枠を出し、編集できない行と行自体は押せる見た目を持たない（CellFocusable）
+// 行を押せない表は、Tab で届く本文のセルが 2 行目の担当の 1 つのみで、フォーカスすると内側に枠を出し、編集できない行と行自体は押せる見た目を持たない（正常系（CellFocusable））
 test("test_cell_focusable", async () => {
   // 準備・実行
   const page = await open({ id: "cell-focusable" });
@@ -4054,7 +4054,7 @@ test("test_cell_focusable", async () => {
   });
 });
 
-// 編集中の 2 行目の担当のセルのみが、今の値の入力欄と操作の案内になる（CellEditing）
+// 編集中の 2 行目の担当のセルのみが、今の値の入力欄と操作の案内になる（正常系（CellEditing））
 test("test_cell_editing", async () => {
   // 準備・実行
   const page = await open({ id: "cell-editing" });
@@ -4084,7 +4084,7 @@ test("test_cell_editing", async () => {
   );
 });
 
-// 行の追加を許可した表の、下の左端に「行追加」のボタンがある（AddRow）
+// 行の追加を許可した表の、下の左端に「行追加」のボタンがある（正常系（AddRow））
 test("test_add_row", async () => {
   // 準備・実行
   const page = await open({ id: "add-row" });
@@ -4097,7 +4097,7 @@ test("test_add_row", async () => {
   expect(Math.abs(box.x - scroller.x)).toBeLessThanOrEqual(1);
 });
 
-// 操作の列に入力欄を出さない入力行は、表の 5 列のうち操作を除いた 4 列と行のキーの欄のみを並べる（AddInputSkippedColumn）
+// 操作の列に入力欄を出さない入力行は、表の 5 列のうち操作を除いた 4 列と行のキーの欄のみを並べる（正常系（AddInputSkippedColumn））
 test("test_add_input_skipped_column", async () => {
   // 準備・実行
   const page = await open({ id: "add-input-skipped-column" });
@@ -4130,7 +4130,7 @@ const pagerOf = (page: Page) => {
   }));
 };
 
-// 1 ページ目は、件数と前へ・ページ番号・次へを 1 行に並べ、前へを押せない外観にする（Paged）
+// 1 ページ目は、件数と前へ・ページ番号・次へを 1 行に並べ、前へを押せない外観にする（正常系（Paged））
 test("test_paged", async () => {
   // 準備・実行
   const page = await open({
@@ -4157,7 +4157,7 @@ test("test_paged", async () => {
   expect(nav.y).toBeLessThan(range.y + range.height);
 });
 
-// 最後のページは、次へのみを押せない外観にする（PagedLast）
+// 最後のページは、次へのみを押せない外観にする（正常系（PagedLast））
 test("test_paged_last", async () => {
   // 準備・実行
   const page = await open({ id: "paged-last" });
@@ -4172,7 +4172,7 @@ test("test_paged_last", async () => {
   });
 });
 
-// 行が 0 件の表は、空の表と、前へ・次へのどちらも押せないページの操作を出す（PagedEmpty）
+// 行が 0 件の表は、空の表と、前へ・次へのどちらも押せないページの操作を出す（正常系（PagedEmpty））
 test("test_paged_empty", async () => {
   // 準備・実行
   const page = await open({ id: "paged-empty" });
@@ -4188,7 +4188,7 @@ test("test_paged_empty", async () => {
   });
 });
 
-// 幅 390px では、表が横にスクロールし、アイコンのみの前へ・次へと件数が折り返さずに要素の幅に収まる（PagedPhone）
+// 幅 390px では、表が横にスクロールし、アイコンのみの前へ・次へと件数が折り返さずに要素の幅に収まる（正常系（PagedPhone））
 test("test_paged_phone", async () => {
   // 準備・実行
   const page = await open({
@@ -4271,7 +4271,7 @@ const measureFill = (
     };
   });
 
-// 要素の高さに収めた表は、表の中で縦と横にスクロールし、見出し行とピン止めの列が留まり、表の外の操作が要素の中に残る（Fill）
+// 要素の高さに収めた表は、表の中で縦と横にスクロールし、見出し行とピン止めの列が留まり、表の外の操作が要素の中に残る（正常系（Fill））
 test("test_fill", async () => {
   // 準備・実行
   const page = await open({
@@ -4308,7 +4308,7 @@ test("test_fill", async () => {
   expect(Math.abs(offsets.left)).toBeLessThanOrEqual(1);
 });
 
-// 要素の高さより行が少ない表は、縦にスクロールせず、「行追加」のボタンが最後の行のすぐ下に出る（FillFewRows）
+// 要素の高さより行が少ない表は、縦にスクロールせず、「行追加」のボタンが最後の行のすぐ下に出る（正常系（FillFewRows））
 test("test_fill_few_rows", async () => {
   // 準備・実行
   const page = await open({
@@ -4324,7 +4324,7 @@ test("test_fill_few_rows", async () => {
   expect(fill.addTop - fill.scrollerBottom).toBeLessThan(40);
 });
 
-// 入力行が要素の高さに収まらない場合は、見出し行と本文の 1 行を残し、表と入力行の全体が要素の中で縦にスクロールする（FillAddInputPhone）
+// 入力行が要素の高さに収まらない場合は、見出し行と本文の 1 行を残し、表と入力行の全体が要素の中で縦にスクロールする（正常系（FillAddInputPhone））
 test("test_fill_add_input_phone", async () => {
   // 準備・実行
   const page = await open({ id: "fill-add-input-phone", viewport: PHONE });
@@ -4367,7 +4367,7 @@ test("test_fill_add_input_phone", async () => {
   expect(fill.height).toBe(FILL_HEIGHT);
 });
 
-// 列名のマーカーの前後に間隔を空けず、装飾を持つ先頭のセルを装飾の無いセルと同じ行の数で折り返す（InlineMarkup）
+// 列名のマーカーの前後に間隔を空けず、装飾を持つ先頭のセルを装飾の無いセルと同じ行の数で折り返す（正常系（InlineMarkup））
 test("test_inline_markup", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-table--inline-markup" });

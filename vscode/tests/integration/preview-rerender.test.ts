@@ -408,7 +408,7 @@ suite("プレビューを再描画する", () => {
     await resetEnvironment();
   });
 
-  // 打つたびに待ち、最後の全文だけを送信する
+  // 打つたびに待ち、最後の全文だけを送信する（正常系）
   test("test_normal", async () => {
     // 準備
     const { editor, record } = await openGuide();
@@ -450,7 +450,7 @@ suite("プレビューを再描画する", () => {
     });
   });
 
-  // liveUpdate が false のときは保存でだけ送信する
+  // liveUpdate が false のときは保存でだけ送信する（正常系）
   test("test_normal_when_live_update_off", async () => {
     // 準備
     await setSetting({ key: "preview.liveUpdate", value: false });
@@ -472,7 +472,7 @@ suite("プレビューを再描画する", () => {
     });
   });
 
-  // 設定ファイルの保存で、新しい features で再描画する
+  // 設定ファイルの保存で、新しい features で再描画する（正常系）
   test("test_normal_when_config_saved", async () => {
     // 準備
     const { record } = await openGuide({ config: "# 設定\n" });
@@ -500,7 +500,7 @@ suite("プレビューを再描画する", () => {
     assert.ok((await inspect({ selector: "blockquote" })).length > 0);
   });
 
-  // 設定ファイルの labels を config に入れ、操作できる部品のボタンを設定の文言で再描画する
+  // 設定ファイルの labels を config に入れ、操作できる部品のボタンを設定の文言で再描画する（正常系）
   test("test_normal_when_param_copy_label_configured", async () => {
     // 準備
     await writeFixture({
@@ -536,7 +536,7 @@ suite("プレビューを再描画する", () => {
     });
   });
 
-  // 設定ファイルの map を config に入れ、map の図を設定の種類と線で再描画する
+  // 設定ファイルの map を config に入れ、map の図を設定の種類と線で再描画する（正常系）
   test("test_normal_when_map_configured", async () => {
     // 準備
     await writeFixture({
@@ -635,7 +635,7 @@ suite("プレビューを再描画する", () => {
     });
   });
 
-  // aliases の行が指す YAML を保存すると、再作成したエイリアスで再描画する
+  // aliases の行が指す YAML を保存すると、再作成したエイリアスで再描画する（正常系）
   test("test_normal_when_aliases_yaml_saved", async () => {
     // 準備
     await writeFixture({
@@ -691,7 +691,7 @@ suite("プレビューを再描画する", () => {
     });
   });
 
-  // 取り込んでいるファイルを保存すると、再読み込みした取り込む文書で再描画する
+  // 取り込んでいるファイルを保存すると、再読み込みした取り込む文書で再描画する（正常系）
   test("test_normal_when_include_target_saved", async () => {
     // 準備
     await writeFixture({
@@ -749,7 +749,7 @@ suite("プレビューを再描画する", () => {
     });
   });
 
-  // 設定ファイルが無ければ設定なしで描き、通知を出さない
+  // 設定ファイルが無ければ設定なしで描き、通知を出さない（正常系）
   test("test_normal_when_config_missing", async () => {
     // 準備・実行
     const { record } = await openGuide();
@@ -762,7 +762,7 @@ suite("プレビューを再描画する", () => {
     );
   });
 
-  // 背面の間は送信せず、ready を受けて最後の全文を送信し、再作成した Webview を背面に回す前の位置へ戻す
+  // 背面の間は送信せず、ready を受けて最後の全文を送信し、再作成した Webview を背面に回す前の位置へ戻す（正常系）
   test("test_normal_when_revealed", async () => {
     // 準備: 左の列のエディタと右の列のプレビューで長い文書を開き、プレビューを見えている範囲の先頭が見出し A の途中に該当するまでスクロールして位置を記録する
     await writeFixture({ relative: "long.md", content: longMarkdown() });
@@ -822,7 +822,7 @@ suite("プレビューを再描画する", () => {
     assert.strictEqual(editor.visibleRanges[0]?.start.line, editorStart);
   });
 
-  // 差分のパネルも、再作成した Webview を背面に回す前の位置へ戻す
+  // 差分のパネルも、再作成した Webview を背面に回す前の位置へ戻す（正常系）
   test("test_normal_when_diff_revealed", async () => {
     // 準備: 最初の段落だけを書き換えた長い文書の差分ビューから差分のプレビューを開き、見えている範囲の先頭が見出し A の途中に該当するまでスクロールして位置を記録する
     const dir = await createRepo({
@@ -877,7 +877,7 @@ suite("プレビューを再描画する", () => {
     });
   });
 
-  // アクティブなエディタを別のフォルダの Markdown に替えると、その文書のフォルダを <base> にした HTML をもう一度入れて、その文書と設定で描き、エディタの見えている行へ合わせる
+  // アクティブなエディタを別のフォルダの Markdown に替えると、その文書のフォルダを <base> にした HTML をもう一度入れて、その文書と設定で描き、エディタの見えている行へ合わせる（正常系）
   test("test_normal_when_editor_switched", async () => {
     // 準備
     const { b, bStart: start, record } = await openTwoFolders();
@@ -944,7 +944,7 @@ suite("プレビューを再描画する", () => {
     });
   });
 
-  // Markdown でないエディタがアクティブになっても、最後に描いた Markdown を出し続ける
+  // Markdown でないエディタがアクティブになっても、最後に描いた Markdown を出し続ける（正常系）
   test("test_normal_when_non_markdown_editor", async () => {
     // 準備
     await writeFixture({ relative: "a.md", content: "# A の文書\n\n段落\n" });
@@ -968,7 +968,7 @@ suite("プレビューを再描画する", () => {
     );
   });
 
-  // 差分ビューの変更後の側がアクティブになると、差分でないパネルに色分けせずに描き、変更前の側では替えない
+  // 差分ビューの変更後の側がアクティブになると、差分でないパネルに色分けせずに描き、変更前の側では替えない（正常系）
   test("test_normal_when_diff_modified_side", async () => {
     // 準備
     const dir = await createRepo({
@@ -1040,7 +1040,7 @@ suite("プレビューを再描画する", () => {
     assert.strictEqual(renders(record).length, before);
   });
 
-  // パネルが背面の間にアクティブなエディタを替えると、表に戻したときに替えた文書を描き、替えた先のエディタの行へ合わせる
+  // パネルが背面の間にアクティブなエディタを替えると、表に戻したときに替えた文書を描き、替えた先のエディタの行へ合わせる（正常系）
   test("test_normal_when_switched_while_hidden", async () => {
     // 準備: プレビューを a.md の 3 番目のセクションまでスクロールしてから、右の列で notes.txt を開いてパネルを背面に回す
     const { b, bStart: start, record } = await openTwoFolders();
@@ -1084,7 +1084,7 @@ suite("プレビューを再描画する", () => {
     });
   });
 
-  // アクティブなエディタを同じフォルダの別の Markdown に替えると、HTML を入れずに render だけで描き、エディタの見えている行へ合わせる
+  // アクティブなエディタを同じフォルダの別の Markdown に替えると、HTML を入れずに render だけで描き、エディタの見えている行へ合わせる（正常系）
   test("test_normal_when_editor_switched_in_same_folder", async () => {
     // 準備
     const cMarkdown = sectionLines("C セクション").join("\n");
@@ -1136,7 +1136,7 @@ suite("プレビューを再描画する", () => {
     );
   });
 
-  // Markdown の uri を文書のキーにして描き、別の Markdown へ切り替えて戻ると、読者が変えた部品の状態で描く
+  // Markdown の uri を文書のキーにして描き、別の Markdown へ切り替えて戻ると、読者が変えた部品の状態で描く（正常系）
   test("test_normal_when_switched_back", async () => {
     // 準備
     const doc = (title: string) =>
@@ -1229,7 +1229,7 @@ suite("プレビューを再描画する", () => {
     });
   });
 
-  // 設定ファイルからの相対パスの libraries を Webview で読み込める URL にして指定する
+  // 設定ファイルからの相対パスの libraries を Webview で読み込める URL にして指定する（正常系）
   test("test_normal_when_relative_library", async () => {
     // 準備
     await writeFixture({
@@ -1275,7 +1275,7 @@ suite("プレビューを再描画する", () => {
     );
   });
 
-  // 読み込めない YAML を保存すると、前の設定で描いたまま読み込めない行を通知する
+  // 読み込めない YAML を保存すると、前の設定で描いたまま読み込めない行を通知する（異常系）
   test("test_error_when_config_unreadable", async () => {
     // 準備
     const { record } = await openGuide({
@@ -1323,7 +1323,7 @@ suite("プレビューを再描画する", () => {
     assert.deepStrictEqual(await audit(), []);
   });
 
-  // 読み込めない設定ファイルを修正して保存すると、新しい設定で描き帯を削除する
+  // 読み込めない設定ファイルを修正して保存すると、新しい設定で描き帯を削除する（正常系）
   test("test_normal_when_config_fixed", async () => {
     // 準備: 読み込めない設定ファイルで開いている
     const { record } = await openGuide({
@@ -1354,7 +1354,7 @@ suite("プレビューを再描画する", () => {
     });
   });
 
-  // 開いたまま設定ファイルにまだ CSP に無い origin の libraries を追加して保存すると、HTML をもう一度入れてそのモジュールを読み込む
+  // 開いたまま設定ファイルにまだ CSP に無い origin の libraries を追加して保存すると、HTML をもう一度入れてそのモジュールを読み込む（正常系）
   test("test_normal_when_library_origin_added", async () => {
     // 準備: 別の配信元
     const requested: string[] = [];
@@ -1412,7 +1412,7 @@ suite("プレビューを再描画する", () => {
     }
   });
 
-  // mdmark.colorTheme を変えると設定ファイルの colorTheme を上書きして再描画し、空に戻すと設定ファイルのテーマで描く
+  // mdmark.colorTheme を変えると設定ファイルの colorTheme を上書きして再描画し、空に戻すと設定ファイルのテーマで描く（正常系）
   test("test_normal_when_color_theme_changed", async () => {
     // 準備
     const config = "colorTheme: theme-paper\n";
@@ -1462,7 +1462,7 @@ suite("プレビューを再描画する", () => {
     assert.strictEqual(await readFixture("mdmark.config.yaml"), config);
   });
 
-  // アクティブなエディタの Markdown へ替える処理が失敗すると、ログに出力し、同じ Markdown へ戻ったときも替える処理をやり直す
+  // アクティブなエディタの Markdown へ替える処理が失敗すると、ログに出力し、同じ Markdown へ戻ったときも替える処理をやり直す（異常系）
   test("test_error_when_switch_fails", async () => {
     // 準備
     await writeFixture({ relative: "a.md", content: "# A の文書\n" });
@@ -1532,7 +1532,7 @@ suite("プレビューを再描画する", () => {
     });
   });
 
-  // render を送信する処理が失敗すると、ログに出力し、次の書き換えで再描画する
+  // render を送信する処理が失敗すると、ログに出力し、次の書き換えで再描画する（異常系）
   test("test_error_when_render_fails", async () => {
     // 準備
     const { editor, record } = await openGuide();
@@ -1551,7 +1551,7 @@ suite("プレビューを再描画する", () => {
     await waitForTitle("2 回目");
   });
 
-  // 同じフォルダの Markdown へ替えた直後の render の送信が失敗すると、同じ Markdown へ戻ったときに HTML をもう一度入れてやり直す
+  // 同じフォルダの Markdown へ替えた直後の render の送信が失敗すると、同じ Markdown へ戻ったときに HTML をもう一度入れてやり直す（異常系）
   test("test_error_when_switch_render_fails", async () => {
     // 準備
     await writeFixture({ relative: "a.md", content: "# A の文書\n" });

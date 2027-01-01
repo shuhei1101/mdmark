@@ -12,7 +12,7 @@ const open = async (id: string) => {
   return { page, notice: page.locator(".mdmark-notice") };
 };
 
-// 再生できない音声は、音声のタイトルと形式・「既定のアプリで開く」とパスを出す（Audio）
+// 再生できない音声は、音声のタイトルと形式・「既定のアプリで開く」とパスを出す（異常系（Audio））
 test("test_audio", async () => {
   // 準備・実行
   const { notice } = await open("audio");
@@ -33,7 +33,7 @@ test("test_audio", async () => {
   );
 });
 
-// 再生できない動画は、動画のタイトルを出す（Video）
+// 再生できない動画は、動画のタイトルを出す（異常系（Video））
 test("test_video", async () => {
   // 準備・実行
   const { notice } = await open("video");
@@ -47,7 +47,7 @@ test("test_video", async () => {
   ]);
 });
 
-// 長いパスは、枠の中で折り返す（LongPath）
+// 長いパスは、枠の中で折り返す（異常系（LongPath））
 test("test_long_path", async () => {
   // 準備・実行
   const { page, notice } = await open("long-path");

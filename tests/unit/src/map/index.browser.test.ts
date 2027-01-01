@@ -346,6 +346,7 @@ test("test_attach_map_when_id_link", async () => {
   expect(warning?.textContent).toContain("id:unknown");
 });
 
+// クラス図の id: のリンクは、解決できた場合のみ URL のリンクにし、解決できない場合は記載の警告を出す（正常系）
 test("test_attach_map_when_class_id_link", async () => {
   // 準備
   const { attachMap } = await loadMap();

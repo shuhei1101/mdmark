@@ -46,7 +46,7 @@ const readState = (page: Page) => {
   });
 };
 
-// 再生している GIF は、画像の右上に停止のボタンを出す（Playing）
+// 再生している GIF は、画像の右上に停止のボタンを出す（正常系（Playing））
 test("test_playing", async () => {
   // 準備・実行
   const { page, state } = await open("playing");
@@ -69,7 +69,7 @@ test("test_playing", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 止めた GIF は、最初のフレームを重ね、再生のボタンを押された状態で出す（Paused）
+// 止めた GIF は、最初のフレームを重ね、再生のボタンを押された状態で出す（正常系（Paused））
 test("test_paused", async () => {
   // 準備・実行
   const { page, state } = await open("paused");
@@ -97,7 +97,7 @@ test("test_paused", async () => {
     .toBe(true);
 });
 
-// nolightbox の GIF は、拡大のボタンで包まず、止める・再生するボタンだけを出す（NoLightbox）
+// nolightbox の GIF は、拡大のボタンで包まず、止める・再生するボタンだけを出す（正常系（NoLightbox））
 test("test_no_lightbox", async () => {
   // 準備・実行
   const { state } = await open("no-lightbox");

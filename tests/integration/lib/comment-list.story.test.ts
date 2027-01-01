@@ -68,7 +68,7 @@ const selectedIds = (page: Page): Promise<string[]> => {
     );
 };
 
-// 2 つの文書の 3 件の一覧で開く（Default）
+// 2 つの文書の 3 件の一覧で開く（正常系（Default））
 test("test_default", async () => {
   // 準備・実行
   const page = await open({ id: "default" });
@@ -117,7 +117,7 @@ test("test_default", async () => {
   }
 });
 
-// 1 件目と 3 件目を選んだ一覧で開く（Selected）
+// 1 件目と 3 件目を選んだ一覧で開く（正常系（Selected））
 test("test_selected", async () => {
   // 準備・実行
   const page = await open({ id: "selected" });
@@ -146,7 +146,7 @@ test("test_selected", async () => {
   expect(selected[0]?.background).not.toBe(other[0]?.background);
 });
 
-// 2 件目を修正している一覧で開く（Editing）
+// 2 件目を修正している一覧で開く（正常系（Editing））
 test("test_editing", async () => {
   // 準備・実行
   const page = await open({ id: "editing" });
@@ -173,7 +173,7 @@ test("test_editing", async () => {
   expect(fontSize).toBeGreaterThanOrEqual(16);
 });
 
-// コメントが 0 件の一覧で開く（Empty）
+// コメントが 0 件の一覧で開く（正常系（Empty））
 test("test_empty", async () => {
   // 準備・実行
   const page = await open({ id: "empty" });
@@ -187,7 +187,7 @@ test("test_empty", async () => {
   await expect(page.locator("input[type=checkbox]").count()).resolves.toBe(0);
 });
 
-// 長い値の一覧を幅 390px で開く（LongValues）
+// 長い値の一覧を幅 390px で開く（正常系（LongValues））
 test("test_long_values", async () => {
   // 準備・実行
   const page = await open({ id: "long-values", viewport: NARROW });
@@ -264,7 +264,7 @@ const unanchoredGroup = (
   });
 };
 
-// docId を持たない 2 件と 2 つの文書の 2 件の一覧で開く（Unanchored）
+// docId を持たない 2 件と 2 つの文書の 2 件の一覧で開く（正常系（Unanchored））
 test("test_unanchored", async () => {
   // 準備・実行
   const page = await open({ id: "unanchored" });
@@ -284,7 +284,7 @@ test("test_unanchored", async () => {
   ).resolves.toBe(2);
 });
 
-// docId を持たないまとまりに見出しを指定した一覧で開く（UnanchoredTitled）
+// docId を持たないまとまりに見出しを指定した一覧で開く（正常系（UnanchoredTitled））
 test("test_unanchored_titled", async () => {
   // 準備・実行
   const page = await open({ id: "unanchored-titled" });
@@ -298,7 +298,7 @@ test("test_unanchored_titled", async () => {
   expect(level).toBe("H3");
 });
 
-// docId を持たない長い本文の 1 件を幅 390px で開く（UnanchoredLong）
+// docId を持たない長い本文の 1 件を幅 390px で開く（正常系（UnanchoredLong））
 test("test_unanchored_long", async () => {
   // 準備・実行
   const page = await open({ id: "unanchored-long", viewport: NARROW });
@@ -358,7 +358,7 @@ const removedRow = ({
 /** 押せる高さの最小（px） */
 const MIN_RESTORE_PX = 32;
 
-// 1・2 件目を選び、2 件目を元に戻す行にした一覧で開く（Removed）
+// 1・2 件目を選び、2 件目を元に戻す行にした一覧で開く（正常系（Removed））
 test("test_removed", async () => {
   // 準備・実行
   const page = await open({ id: "removed" });
@@ -423,7 +423,7 @@ const slotRows = (
   });
 };
 
-// 行の頭・本文・本文の下にアプリの見本の中身を入れた一覧で開く（RowSlots）
+// 行の頭・本文・本文の下にアプリの見本の中身を入れた一覧で開く（正常系（RowSlots））
 test("test_row_slots", async () => {
   // 準備・実行
   const page = await open({ id: "row-slots" });
@@ -442,7 +442,7 @@ test("test_row_slots", async () => {
   ]);
 });
 
-// RowSlots で 2 件目を元に戻す行にした一覧で開く（RowSlotsRemoved）
+// RowSlots で 2 件目を元に戻す行にした一覧で開く（正常系（RowSlotsRemoved））
 test("test_row_slots_removed", async () => {
   // 準備・実行
   const page = await open({ id: "row-slots-removed" });
@@ -455,7 +455,7 @@ test("test_row_slots_removed", async () => {
   expect(rows.map((item) => item.id)).toEqual(["c-1"]);
 });
 
-// RowSlots を幅 390px で開く（RowSlotsNarrow）
+// RowSlots を幅 390px で開く（正常系（RowSlotsNarrow））
 test("test_row_slots_narrow", async () => {
   // 準備・実行
   const page = await open({ id: "row-slots-narrow", viewport: NARROW });
@@ -547,7 +547,7 @@ const expectClamped = (quote: QuoteSize | null): void => {
 const mainSelector = (id: string): string =>
   `.mdmark-comment-list-main[data-id="${id}"]`;
 
-// 場所を持つコメントと持たないコメントを、引用を 2 行で切った一覧で開く（LocationQuoteLines）
+// 場所を持つコメントと持たないコメントを、引用を 2 行で切った一覧で開く（正常系（LocationQuoteLines））
 test("test_location_quote_lines", async () => {
   // 準備・実行
   const page = await open({ id: "location-quote-lines" });
@@ -586,7 +586,7 @@ test("test_location_quote_lines", async () => {
   expect(clamp).toEqual({ lines: String(QUOTE_LINES), overflow: "hidden" });
 });
 
-// 場所を持つコメントの修正中の一覧で開く（LocationEditing）
+// 場所を持つコメントの修正中の一覧で開く（正常系（LocationEditing））
 test("test_location_editing", async () => {
   // 準備・実行
   const page = await open({ id: "location-editing" });
@@ -603,7 +603,7 @@ test("test_location_editing", async () => {
   expect(quote.height).toBeGreaterThan(quote.lineHeight * QUOTE_LINES + 1);
 });
 
-// 長い場所のコメントを幅 390px で開く（LocationLongNarrow）
+// 長い場所のコメントを幅 390px で開く（正常系（LocationLongNarrow））
 test("test_location_long_narrow", async () => {
   // 準備・実行
   const page = await open({ id: "location-long-narrow", viewport: NARROW });

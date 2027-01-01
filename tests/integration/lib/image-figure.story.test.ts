@@ -66,7 +66,7 @@ const open = async (id: string) => {
   return { page, layout };
 };
 
-// title をキャプションにして画像の下に出し、画像を拡大のボタンで包んで右上に拡大のアイコンを配置する（Caption）
+// title をキャプションにして画像の下に出し、画像を拡大のボタンで包んで右上に拡大のアイコンを配置する（正常系（Caption））
 test("test_caption", async () => {
   // 準備・実行
   const { page, layout } = await open("caption");
@@ -104,7 +104,7 @@ test("test_caption", async () => {
   expect(iconBox.top).toBeLessThan(image.top + 16);
 });
 
-// title を持たない画像は、キャプションを出さない（NoCaption）
+// title を持たない画像は、キャプションを出さない（正常系（NoCaption））
 test("test_no_caption", async () => {
   // 準備・実行
   const { page } = await open("no-caption");
@@ -117,7 +117,7 @@ test("test_no_caption", async () => {
   ).resolves.toBe(1);
 });
 
-// width=240 の画像は、幅 240px で出す（WidthPx）
+// width=240 の画像は、幅 240px で出す（正常系（WidthPx））
 test("test_width_px", async () => {
   // 準備・実行
   const { layout } = await open("width-px");
@@ -126,7 +126,7 @@ test("test_width_px", async () => {
   expect(layout.image?.width).toBeCloseTo(240, 0);
 });
 
-// width=50% の画像は、本文の幅の 50% で出す（WidthPercent）
+// width=50% の画像は、本文の幅の 50% で出す（正常系（WidthPercent））
 test("test_width_percent", async () => {
   // 準備・実行
   const { layout } = await open("width-percent");
@@ -134,7 +134,7 @@ test("test_width_percent", async () => {
   expect(layout.figure?.width).toBeCloseTo(layout.contentWidth / 2, 0);
 });
 
-// align=left の画像は左に配置し、右を本文が回り込む（AlignLeft）
+// align=left の画像は左に配置し、右を本文が回り込む（正常系（AlignLeft））
 test("test_align_left", async () => {
   // 準備・実行
   const { layout } = await open("align-left");
@@ -147,7 +147,7 @@ test("test_align_left", async () => {
   expect(layout.firstLine?.top ?? 0).toBeLessThan(layout.figure?.bottom ?? 0);
 });
 
-// align=right の画像は右に配置し、左を本文が回り込む（AlignRight）
+// align=right の画像は右に配置し、左を本文が回り込む（正常系（AlignRight））
 test("test_align_right", async () => {
   // 準備・実行
   const { layout } = await open("align-right");
@@ -160,7 +160,7 @@ test("test_align_right", async () => {
   expect(layout.firstLine?.top ?? 0).toBeLessThan(layout.figure?.bottom ?? 0);
 });
 
-// align=center の画像は中央に配置し、回り込まない（AlignCenter）
+// align=center の画像は中央に配置し、回り込まない（正常系（AlignCenter））
 test("test_align_center", async () => {
   // 準備・実行
   const { layout } = await open("align-center");
@@ -172,7 +172,7 @@ test("test_align_center", async () => {
   expect(Math.abs(leftGap - rightGap)).toBeLessThanOrEqual(1);
 });
 
-// nolightbox の画像は拡大のボタンで包まず、アイコンを出さない（NoLightbox）
+// nolightbox の画像は拡大のボタンで包まず、アイコンを出さない（正常系（NoLightbox））
 test("test_no_lightbox", async () => {
   // 準備・実行
   const { page } = await open("no-lightbox");
@@ -188,7 +188,7 @@ test("test_no_lightbox", async () => {
   ).resolves.toBe("");
 });
 
-// #only-light の画像は、明るい配色で出す（OnlyLight）
+// #only-light の画像は、明るい配色で出す（正常系（OnlyLight））
 test("test_only_light", async () => {
   // 準備・実行
   const { page, layout } = await open("only-light");
@@ -200,7 +200,7 @@ test("test_only_light", async () => {
   expect(layout.image?.height ?? 0).toBeGreaterThan(0);
 });
 
-// #only-dark の画像は、暗い配色で出す（OnlyDark）
+// #only-dark の画像は、暗い配色で出す（正常系（OnlyDark））
 test("test_only_dark", async () => {
   // 準備・実行
   const { page, layout } = await open("only-dark");
@@ -212,7 +212,7 @@ test("test_only_dark", async () => {
   expect(layout.image?.height ?? 0).toBeGreaterThan(0);
 });
 
-// ギャラリーの中の画像は、キャプションの頭にサブ図の番号を出す（SubFigure）
+// ギャラリーの中の画像は、キャプションの頭にサブ図の番号を出す（正常系（SubFigure））
 test("test_sub_figure", async () => {
   // 準備・実行
   const { page } = await open("sub-figure");
@@ -227,7 +227,7 @@ test("test_sub_figure", async () => {
   );
 });
 
-// 長いキャプションは、画像の幅の中で折り返す（LongCaption）
+// 長いキャプションは、画像の幅の中で折り返す（正常系（LongCaption））
 test("test_long_caption", async () => {
   // 準備・実行
   const { page, layout } = await open("long-caption");
@@ -274,7 +274,7 @@ const readTallImage = async (id: string) => {
   });
 };
 
-// 縦長の画像は高さが画面の高さの 80% に収まり、幅は縦横の比で縮み、拡大のアイコンが縮んだ画像の右上に付く（TallImage）
+// 縦長の画像は高さが画面の高さの 80% に収まり、幅は縦横の比で縮み、拡大のアイコンが縮んだ画像の右上に付く（正常系（TallImage））
 test("test_tall_image", async () => {
   // 準備・実行
   const size = await readTallImage("tall-image");
@@ -289,7 +289,7 @@ test("test_tall_image", async () => {
   expect(size.iconTop).toBeGreaterThanOrEqual(size.top);
 });
 
-// {max-height=40%} の画像は高さが画面の高さの 40% に収まる（MaxHeightAttr）
+// {max-height=40%} の画像は高さが画面の高さの 40% に収まる（正常系（MaxHeightAttr））
 test("test_max_height_attr", async () => {
   // 準備・実行
   const size = await readTallImage("max-height-attr");

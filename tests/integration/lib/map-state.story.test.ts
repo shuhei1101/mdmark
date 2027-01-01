@@ -92,7 +92,7 @@ const wireEnd = ({ page, wire }: { page: Page; wire: string }) => {
     });
 };
 
-// 開始（黒丸）・終了（二重丸）・分岐（ひし形）の形状・入れ子の状態・同じ状態への遷移・注記を描き、ノードとラベルが重ならない（Default）
+// 開始（黒丸）・終了（二重丸）・分岐（ひし形）の形状・入れ子の状態・同じ状態への遷移・注記を描き、ノードとラベルが重ならない（正常系（Default））
 test("test_default", async () => {
   // 準備・実行
   const page = await openState({ id: "default" });
@@ -221,7 +221,7 @@ test("test_default", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 再生の 6 本目。その遷移と両端の状態のほかが薄く、その線の上をデータのマーカーが流れる（Playing）
+// 再生の 6 本目。その遷移と両端の状態のほかが薄く、その線の上をデータのマーカーが流れる（正常系（Playing））
 test("test_playing", async () => {
   // 準備・実行
   const page = await openState({ id: "playing" });
@@ -241,7 +241,7 @@ test("test_playing", async () => {
   }
 });
 
-// 再生の 2 本目（同じ状態への遷移）。状態から出て戻る線が太く強調される（SelfTransitionPlaying）
+// 再生の 2 本目（同じ状態への遷移）。状態から出て戻る線が太く強調される（正常系（SelfTransitionPlaying））
 test("test_self_transition_playing", async () => {
   // 準備・実行
   const page = await openState({ id: "self-transition-playing" });
@@ -257,7 +257,7 @@ test("test_self_transition_playing", async () => {
   expect(marks.find((mark) => mark.id === "確認待ち")?.dim).toBe(true);
 });
 
-// 「確認待ち」を選ぶと、入る遷移 2 本・出る遷移 2 本と相手の状態のほかが薄い（StateSelected）
+// 「確認待ち」を選ぶと、入る遷移 2 本・出る遷移 2 本と相手の状態のほかが薄い（正常系（StateSelected））
 test("test_state_selected", async () => {
   // 準備・実行
   const page = await openState({ id: "state-selected" });
@@ -276,7 +276,7 @@ test("test_state_selected", async () => {
   ).resolves.toBe("確認待ち（選択中）");
 });
 
-// 「実行中」の中へ入ると、外の状態が薄い（Entered）
+// 「実行中」の中へ入ると、外の状態が薄い（正常系（Entered））
 test("test_entered", async () => {
   // 準備・実行
   const page = await openState({ id: "entered" });
@@ -296,7 +296,7 @@ test("test_entered", async () => {
   ).resolves.toBe("実行中");
 });
 
-// 「実行中」を閉じると、名前の行の下に「状態 2 件」の行を持つ 1 つのノードになる（Collapsed）
+// 「実行中」を閉じると、名前の行の下に「状態 2 件」の行を持つ 1 つのノードになる（正常系（Collapsed））
 test("test_collapsed", async () => {
   // 準備・実行
   const page = await openState({ id: "collapsed" });
@@ -308,7 +308,7 @@ test("test_collapsed", async () => {
   });
 });
 
-// ノードの説明のマーカーは、押せる大きさ 24px 四方以上で描く（Collapsed）
+// ノードの説明のマーカーは、押せる大きさ 24px 四方以上で描く（正常系（Collapsed））
 test("test_collapsed_info_marker_size", async () => {
   // 準備・実行
   const page = await openState({ id: "collapsed" });
@@ -319,7 +319,7 @@ test("test_collapsed_info_marker_size", async () => {
   });
 });
 
-// 幅 390px の置き場所では、倍率 1 のまま表示する枠の中で横にスクロールし、ページははみ出さない（Narrow）
+// 幅 390px の置き場所では、倍率 1 のまま表示する枠の中で横にスクロールし、ページははみ出さない（正常系（Narrow））
 test("test_narrow", async () => {
   // 準備・実行
   const page = await openState({
@@ -337,7 +337,7 @@ test("test_narrow", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 状態のノードと同じ状態への遷移の押せる帯は、スクリーンリーダー向けの名前を持つ（Default）
+// 状態のノードと同じ状態への遷移の押せる帯は、スクリーンリーダー向けの名前を持つ（正常系（Default））
 test("test_accessibility", async () => {
   // 準備・実行
   const page = await openState({ id: "default" });
@@ -382,7 +382,7 @@ const nameFitOf = ({ page, node }: { page: Page; node: string }) => {
     });
 };
 
-// 種類の行を持ち名前が折り返すノードは、名前の行が全て入り、最後の行が下の余白より上にある（WrappedName）
+// 種類の行を持ち名前が折り返すノードは、名前の行が全て入り、最後の行が下の余白より上にある（正常系（WrappedName））
 test("test_wrapped_name", async () => {
   // 準備・実行
   const page = await openState({ id: "wrapped-name" });
@@ -394,7 +394,7 @@ test("test_wrapped_name", async () => {
   expect(first.fits).toBe(true);
 });
 
-// 状態の名前と説明・遷移のラベル・ノート・入れ子の状態のタイトルを改行し、ラベルが状態に重ならない（LineBreaks）
+// 状態の名前と説明・遷移のラベル・ノート・入れ子の状態のタイトルを改行し、ラベルが状態に重ならない（正常系（LineBreaks））
 test("test_line_breaks", async () => {
   // 準備・実行
   const page = await openState({ id: "line-breaks" });
@@ -405,7 +405,7 @@ test("test_line_breaks", async () => {
   await expectFlowApart({ kind: "state", reader });
 });
 
-// 同じ状態への遷移を含む長いラベルを、状態にもほかのラベルにも重ねずに描く（WireLabelsClear）
+// 同じ状態への遷移を含む長いラベルを、状態にもほかのラベルにも重ねずに描く（正常系（WireLabelsClear））
 test("test_wire_labels_clear", async () => {
   // 準備・実行
   const page = await openState({ id: "wire-labels-clear" });

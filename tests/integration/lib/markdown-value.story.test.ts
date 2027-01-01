@@ -22,7 +22,7 @@ const markersOf = (page: Page): Promise<string[]> =>
     }),
   );
 
-// 段落・強調・行内のコード・箇条書き・リンクを描き、段落とリストの間を 0.4em 空ける（Default）
+// 段落・強調・行内のコード・箇条書き・リンクを描き、段落とリストの間を 0.4em 空ける（正常系（Default））
 test("test_default", async () => {
   // 準備・実行
   const page = await open("default");
@@ -52,7 +52,7 @@ test("test_default", async () => {
   }
 });
 
-// 記載した番号から始まる番号付きリストを描き、幅を超えるコードの行をコードブロックの中でスクロールさせる（Blocks）
+// 記載した番号から始まる番号付きリストを描き、幅を超えるコードの行をコードブロックの中でスクロールさせる（正常系（Blocks））
 test("test_blocks", async () => {
   // 準備・実行
   const page = await open("blocks");
@@ -71,7 +71,7 @@ test("test_blocks", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 入れ子の箇条書きを 1 階層ごとに字下げし、2 階層目の記号を白丸にする（Nested）
+// 入れ子の箇条書きを 1 階層ごとに字下げし、2 階層目の記号を白丸にする（正常系（Nested））
 test("test_nested", async () => {
   // 準備・実行
   const page = await open("nested");
@@ -86,7 +86,7 @@ test("test_nested", async () => {
   expect(lefts[2]).toBeGreaterThan(lefts[1] ?? 0);
 });
 
-// 段落の中の改行の後ろを次の行に出す（Breaks）
+// 段落の中の改行の後ろを次の行に出す（正常系（Breaks））
 test("test_breaks", async () => {
   // 準備・実行
   const page = await open("breaks");
@@ -97,7 +97,7 @@ test("test_breaks", async () => {
   await expect(page.locator(".mdmark-value-block").count()).resolves.toBe(1);
 });
 
-// 範囲外の記法と HTML を文字のまま出し、画像を読み込まない（Literal）
+// 範囲外の記法と HTML を文字のまま出し、画像を読み込まない（正常系（Literal））
 test("test_literal", async () => {
   // 準備・実行
   const page = await open("literal");
@@ -115,7 +115,7 @@ test("test_literal", async () => {
   await expect(value.locator("b, h1, table, img").count()).resolves.toBe(0);
 });
 
-// リンクを文字のみにし、フォーカスを受ける要素を出さない（NotInteractive）
+// リンクを文字のみにし、フォーカスを受ける要素を出さない（正常系（NotInteractive））
 test("test_not_interactive", async () => {
   // 準備・実行
   const page = await open("not-interactive");
@@ -126,7 +126,7 @@ test("test_not_interactive", async () => {
   await expect(value.locator("a, [tabindex]").count()).resolves.toBe(0);
 });
 
-// 空白の無い長い URL と行内のコードを折り返し、横にはみ出さない（Long）
+// 空白の無い長い URL と行内のコードを折り返し、横にはみ出さない（正常系（Long））
 test("test_long", async () => {
   // 準備・実行
   const page = await open("long");

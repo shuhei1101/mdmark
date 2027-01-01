@@ -35,7 +35,7 @@ const bodies = (page: Page): Promise<string[]> => {
   return page.locator(".mdmark-comment-list li").allInnerTexts();
 };
 
-// コメントが 1 つのときは、本文を 1 件だけ並べる（Single）
+// コメントが 1 つのときは、本文を 1 件だけ並べる（正常系（Single））
 test("test_single", async () => {
   // 準備・実行
   const page = await open("single");
@@ -45,7 +45,7 @@ test("test_single", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 同じ箇所に複数のコメントがあるときは、保存した順に並べ、改行はそのまま折り返す（Multiple）
+// 同じ箇所に複数のコメントがあるときは、保存した順に並べ、改行はそのまま折り返す（正常系（Multiple））
 test("test_multiple", async () => {
   // 準備・実行
   const page = await open("multiple");
@@ -64,7 +64,7 @@ test("test_multiple", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// HTML に見える本文は、文字のまま出す（EscapedBody）
+// HTML に見える本文は、文字のまま出す（正常系（EscapedBody））
 test("test_escaped_body", async () => {
   // 準備・実行
   const page = await open("escaped-body");
@@ -74,7 +74,7 @@ test("test_escaped_body", async () => {
   await expect(page.locator(".mdmark-comment-list b").count()).resolves.toBe(0);
 });
 
-// 390px の画面でも、全ての状態の吹き出しが描く先の要素の内側に収まり、横スクロールを出さない
+// 390px の画面でも、全ての状態の吹き出しが描く先の要素の内側に収まり、横スクロールを出さない（正常系）
 test("test_narrow_viewport", async () => {
   for (const id of [
     "single",
@@ -107,7 +107,7 @@ test("test_narrow_viewport", async () => {
   }
 });
 
-// Markdown の本文を描き、「編集」「削除」のボタンに重ねない（MarkdownBody）
+// Markdown の本文を描き、「編集」「削除」のボタンに重ねない（正常系（MarkdownBody））
 test("test_markdown_body", async () => {
   // 準備・実行
   const page = await open("markdown-body");
@@ -152,7 +152,7 @@ test("test_markdown_body", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 編集の入力欄に、記号を含む入力した文字のままの本文を入れる（MarkdownEditing）
+// 編集の入力欄に、記号を含む入力した文字のままの本文を入れる（正常系（MarkdownEditing））
 test("test_markdown_editing", async () => {
   // 準備・実行
   const page = await open("markdown-editing");
@@ -180,7 +180,7 @@ const groupsIn = (page: Page) =>
     ),
   }));
 
-// 範囲の異なるコメントは、範囲ごとにまとめ、タイトルに件数を出す（Grouped）
+// 範囲の異なるコメントは、範囲ごとにまとめ、タイトルに件数を出す（正常系（Grouped））
 test("test_grouped", async () => {
   // 準備・実行
   const page = await open("grouped");
@@ -202,7 +202,7 @@ test("test_grouped", async () => {
   ]);
 });
 
-// 2 つ目のまとまりのコメントだけを入力欄に替える（GroupedEditing）
+// 2 つ目のまとまりのコメントだけを入力欄に替える（正常系（GroupedEditing））
 test("test_grouped_editing", async () => {
   // 準備・実行
   const page = await open("grouped-editing");
@@ -214,7 +214,7 @@ test("test_grouped_editing", async () => {
   );
 });
 
-// 2 つ目のまとまりのコメントの下にだけ、削除の確認を出す（GroupedRemoveConfirm）
+// 2 つ目のまとまりのコメントの下にだけ、削除の確認を出す（正常系（GroupedRemoveConfirm））
 test("test_grouped_remove_confirm", async () => {
   // 準備・実行
   const page = await open("grouped-remove-confirm");
@@ -227,7 +227,7 @@ test("test_grouped_remove_confirm", async () => {
   );
 });
 
-// 高さの上限を超えると、タイトルと閉じるボタンを残して並びをスクロールさせ、横にはスクロールしない（Scrolled）
+// 高さの上限を超えると、タイトルと閉じるボタンを残して並びをスクロールさせ、横にはスクロールしない（正常系（Scrolled））
 test("test_scrolled", async () => {
   // 準備・実行
   const page = await open("scrolled");

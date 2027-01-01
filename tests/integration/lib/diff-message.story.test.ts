@@ -6,7 +6,7 @@ const holder = createBrowserHolder();
 beforeAll(holder.launch);
 afterAll(holder.close);
 
-// 選んだ 2 つの本文に変更が無いとき、その文を出す（Same）
+// 選んだ 2 つの本文に変更が無いとき、その文を出す（正常系（Same））
 test("test_same", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-diffmessage--same" });
@@ -16,7 +16,7 @@ test("test_same", async () => {
   );
 });
 
-// リビジョンが 1 つだけのとき、比較対象が無いことを出す（Single）
+// リビジョンが 1 つだけのとき、比較対象が無いことを出す（正常系（Single））
 test("test_single", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-diffmessage--single" });
@@ -49,7 +49,7 @@ const readLoading = async (id: string) => {
   return { page, info };
 };
 
-// 待ちが 1 秒を過ぎたとき、破線の枠に文を出し、スクリーンリーダーの対象にしない（Loading）
+// 待ちが 1 秒を過ぎたとき、破線の枠に文を出し、スクリーンリーダーの対象にしない（正常系（Loading））
 test("test_loading", async () => {
   // 準備・実行
   const { info } = await readLoading("parts-diffmessage--loading");
@@ -61,7 +61,7 @@ test("test_loading", async () => {
   expect(info.spinner).toBeNull();
 });
 
-// 待ちが 2 秒を過ぎたとき、回る表示を追加する。動きを減らす設定では回さない（LoadingSpinner）
+// 待ちが 2 秒を過ぎたとき、回る表示を追加する。動きを減らす設定では回さない（正常系（LoadingSpinner））
 test("test_loading_spinner", async () => {
   // 準備・実行
   const { page, info } = await readLoading(
@@ -78,7 +78,7 @@ test("test_loading_spinner", async () => {
   expect(animation).toBe("none");
 });
 
-// compare の範囲の 2 つの文に変更が無いとき、差分なしを出す（Identical）
+// compare の範囲の 2 つの文に変更が無いとき、差分なしを出す（正常系（Identical））
 test("test_identical", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-diffmessage--identical" });

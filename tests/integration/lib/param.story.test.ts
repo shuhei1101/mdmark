@@ -6,7 +6,7 @@ const holder = createBrowserHolder();
 beforeAll(holder.launch);
 afterAll(holder.close);
 
-// 開いたときは既定の値 5 で、今の値と既定の値の 2 つの系列を描き、グラフの表示するノードは部品の枠の中で線を持たない（Default）
+// 開いたときは既定の値 5 で、今の値と既定の値の 2 つの系列を描き、グラフの表示するノードは部品の枠の中で線を持たない（正常系（Default））
 test("test_default", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-paramcontrol--default" });
@@ -31,7 +31,7 @@ test("test_default", async () => {
   expect(border).toEqual({ width: "1px", style: "solid" });
 });
 
-// 値を 8 に変えると、グラフの今の値の系列が追従する（Changed）
+// 値を 8 に変えると、グラフの今の値の系列が追従する（正常系（Changed））
 test("test_changed", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-paramcontrol--changed" });
@@ -44,7 +44,7 @@ test("test_changed", async () => {
   ).resolves.toContain("今の値（8）: 0・55・80・91・96・98");
 });
 
-// コピーした状態は、ボタンのそばにコピーしたことを出す（Copied）
+// コピーした状態は、ボタンのそばにコピーしたことを出す（正常系（Copied））
 test("test_copied", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-paramcontrol--copied" });
@@ -57,7 +57,7 @@ test("test_copied", async () => {
   ).resolves.toBe(false);
 });
 
-// 写せなかった状態は、記載できなかったことと、選んで写せる JSON を出す（Failed）
+// 写せなかった状態は、記載できなかったことと、選んで写せる JSON を出す（異常系（Failed））
 test("test_failed", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-paramcontrol--failed" });
@@ -72,7 +72,7 @@ test("test_failed", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 写すボタンの文言を替えると、アイコンの後ろの文字とスクリーンリーダー向けの名前が替えた文言になる（CustomCopyLabel）
+// 写すボタンの文言を替えると、アイコンの後ろの文字とスクリーンリーダー向けの名前が替えた文言になる（正常系（CustomCopyLabel））
 test("test_custom_copy_label", async () => {
   // 準備・実行
   const page = await holder.openStory({

@@ -89,7 +89,7 @@ const twoActions = <T>(actions: T[]): [T, T] => {
   return [first, second];
 };
 
-// コメントのボタンの右に 4px 空けて、2rem 四方のアイコンだけのボタンを指定の順に並べ、名前を aria-label と title に入れる（Default）
+// コメントのボタンの右に 4px 空けて、2rem 四方のアイコンだけのボタンを指定の順に並べ、名前を aria-label と title に入れる（正常系（Default））
 test("test_default", async () => {
   // 準備・実行
   const page = await open({ id: "default" });
@@ -129,7 +129,7 @@ test("test_default", async () => {
   ).resolves.toBe(ask.borderColor);
 });
 
-// Tab の順はコメントのボタンの直後で、キーボードのフォーカスに --mdmark-color-link の 2px の輪郭を 2px 離して出す（Default）
+// Tab の順はコメントのボタンの直後で、キーボードのフォーカスに --mdmark-color-link の 2px の輪郭を 2px 離して出す（正常系（Default））
 test("test_default_focus", async () => {
   // 準備
   const page = await open({ id: "default" });
@@ -169,7 +169,7 @@ test("test_default_focus", async () => {
   ).resolves.toBe("translate");
 });
 
-// 1 行に収まらないときは data-wrapped を持ち、コメントのボタンの下に 4px 空けて並べる（Wrapped）
+// 1 行に収まらないときは data-wrapped を持ち、コメントのボタンの下に 4px 空けて並べる（正常系（Wrapped））
 test("test_wrapped", async () => {
   // 準備・実行
   const page = await open({
@@ -186,7 +186,7 @@ test("test_wrapped", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// アイコンが見つからないときは、アイコンの代わりに label の先頭の 1 文字を出す（IconMissing）
+// アイコンが見つからないときは、アイコンの代わりに label の先頭の 1 文字を出す（異常系（IconMissing））
 test("test_icon_missing", async () => {
   // 準備・実行
   const page = await open({ id: "icon-missing" });

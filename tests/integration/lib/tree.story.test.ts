@@ -53,7 +53,7 @@ const nameVisible = ({
     .isVisible();
 };
 
-// フォルダとファイルに、種類ごとのアイコンを付け、全ての項目を開いて並べる。帯と開閉のボタンは持たない（Basic）
+// フォルダとファイルに、種類ごとのアイコンを付け、全ての項目を開いて並べる。帯と開閉のボタンは持たない（正常系（Basic））
 test("test_basic", async () => {
   // 準備・実行
   const page = await open("basic");
@@ -71,7 +71,7 @@ test("test_basic", async () => {
   expect(icons["mdmark/"]?.mask).not.toBe(icons["package.json"]?.mask);
 });
 
-// 指定の無い開き方で、全てのフォルダを開いたアイコンで開く。上に種類 tree とコピーの帯がある（Interactive）
+// 指定の無い開き方で、全てのフォルダを開いたアイコンで開く。上に種類 tree とコピーの帯がある（正常系（Interactive））
 test("test_interactive", async () => {
   // 準備・実行
   const page = await open("interactive");
@@ -92,7 +92,7 @@ test("test_interactive", async () => {
   expect(icons["mdmark/"]?.mask).toBe(icons["src/"]?.mask);
 });
 
-// open=all で、全てのフォルダが開いたアイコンで開いている（OpenAll）
+// open=all で、全てのフォルダが開いたアイコンで開いている（正常系（OpenAll））
 test("test_open_all", async () => {
   // 準備・実行
   const page = await open("open-all");
@@ -103,7 +103,7 @@ test("test_open_all", async () => {
   expect(icons["app/"]?.mask).toBe(icons["parts/"]?.mask);
 });
 
-// depth が 1 で、app/ だけを開き、src/ は閉じたアイコンで中身を隠す（OpenRoot）
+// depth が 1 で、app/ だけを開き、src/ は閉じたアイコンで中身を隠す（正常系（OpenRoot））
 test("test_open_root", async () => {
   // 準備・実行
   const page = await open("open-root");
@@ -119,7 +119,7 @@ test("test_open_root", async () => {
   expect(icons["app/"]?.mask).not.toBe(icons["src/"]?.mask);
 });
 
-// open=2 で、app/ と src/ が開き、parts/ が閉じている（OpenLevels）
+// open=2 で、app/ と src/ が開き、parts/ が閉じている（正常系（OpenLevels））
 test("test_open_levels", async () => {
   // 準備・実行
   const page = await open("open-levels");
@@ -133,7 +133,7 @@ test("test_open_levels", async () => {
   await expect(nameVisible({ page, text: "tree.ts" })).resolves.toBe(false);
 });
 
-// 注釈が全ての行で同じ位置の列に一致し、名前から注釈まで点線でつながり、# を出さない。注釈の中のコード・太字・バッジを描く（Notes）
+// 注釈が全ての行で同じ位置の列に一致し、名前から注釈まで点線でつながり、# を出さない。注釈の中のコード・太字・バッジを描く（正常系（Notes））
 test("test_notes", async () => {
   // 準備・実行
   const page = await open("notes");
@@ -169,7 +169,7 @@ test("test_notes", async () => {
   ).resolves.toBe("新規");
 });
 
-// 拡張子ごとのアイコンを、種類ごとの構造と色で出し、知らない拡張子を汎用のアイコンで出す（FileIcons）
+// 拡張子ごとのアイコンを、種類ごとの構造と色で出し、知らない拡張子を汎用のアイコンで出す（正常系（FileIcons））
 test("test_file_icons", async () => {
   // 準備・実行
   const page = await open("file-icons");
@@ -206,7 +206,7 @@ test("test_file_icons", async () => {
   ]);
 });
 
-// 名前が ... の項目を、省略のアイコンとスクリーンリーダーの文で出す（More）
+// 名前が ... の項目を、省略のアイコンとスクリーンリーダーの文で出す（正常系（More））
 test("test_more", async () => {
   // 準備・実行
   const page = await open("more");
@@ -224,7 +224,7 @@ test("test_more", async () => {
   expect(mask).not.toBe(icons["index.ts"]?.mask);
 });
 
-// 5 階層の深い入れ子を全て開き、階層ごとに字下げして並べる（Deep）
+// 5 階層の深い入れ子を全て開き、階層ごとに字下げして並べる（正常系（Deep））
 test("test_deep", async () => {
   // 準備・実行
   const page = await open("deep");
@@ -244,7 +244,7 @@ test("test_deep", async () => {
   }
 });
 
-// 名前と注釈が長く幅を超えても、折り返さずにツリーの中で横にスクロールし、ページは横にスクロールしない（LongName）
+// 名前と注釈が長く幅を超えても、折り返さずにツリーの中で横にスクロールし、ページは横にスクロールしない（正常系（LongName））
 test("test_long_name", async () => {
   // 準備・実行
   const page = await open("long-name");
@@ -259,7 +259,7 @@ test("test_long_name", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// コピーした。ボタンが check のアイコンと「コピーしました」になる（Copied）
+// コピーした。ボタンが check のアイコンと「コピーしました」になる（正常系（Copied））
 test("test_copied", async () => {
   // 準備・実行
   const page = await open("copied");
@@ -273,7 +273,7 @@ test("test_copied", async () => {
   await expect(button.locator("svg").count()).resolves.toBe(1);
 });
 
-// クリップボードにコピーできなかった。ツリーの下に元の罫線のテキストを入れたパネルを出す（CopyFailed）
+// クリップボードにコピーできなかった。ツリーの下に元の罫線のテキストを入れたパネルを出す（異常系（CopyFailed））
 test("test_copy_failed", async () => {
   // 準備・実行
   const page = await open("copy-failed");
@@ -293,7 +293,7 @@ test("test_copy_failed", async () => {
   expect(order).toBe("mdmark-copy-panel");
 });
 
-// wrap の長い名前を名前の列の中で折り返し、注釈を名前の下の行に名前の頭から出し、横スクロールを出さない（Wrap）
+// wrap の長い名前を名前の列の中で折り返し、注釈を名前の下の行に名前の頭から出し、横スクロールを出さない（正常系（Wrap））
 test("test_wrap", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -370,7 +370,7 @@ const codeBarLayout = async (): Promise<
   });
 };
 
-// 言語 text のコードブロックの罫線から描いた。帯の左端のラベルが text で、帯の高さ・余白・背景・コピーボタンの位置がコードブロックの帯と同じ（PlainLanguage）
+// 言語 text のコードブロックの罫線から描いた。帯の左端のラベルが text で、帯の高さ・余白・背景・コピーボタンの位置がコードブロックの帯と同じ（正常系（PlainLanguage））
 test("test_plain_language", async () => {
   // 準備・実行
   const code = await codeBarLayout();
@@ -397,7 +397,7 @@ test("test_plain_language", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 言語の無いコードブロックの ASCII の罫線から描いた。帯にラベルが無く、右端にコピーボタンだけを持つ（PlainNoLanguage）
+// 言語の無いコードブロックの ASCII の罫線から描いた。帯にラベルが無く、右端にコピーボタンだけを持つ（正常系（PlainNoLanguage））
 test("test_plain_no_language", async () => {
   // 準備・実行
   const page = await open("plain-no-language");
@@ -423,7 +423,7 @@ test("test_plain_no_language", async () => {
   expect(layout.copyRight).toBeLessThan(16);
 });
 
-// wrap を持ち注釈を持つフォルダが続くツリーは、狭い幅でもフォルダの名前を 1 文字ずつに折らず、注釈を名前と重ねない（WrapNotes）
+// wrap を持ち注釈を持つフォルダが続くツリーは、狭い幅でもフォルダの名前を 1 文字ずつに折らず、注釈を名前と重ねない（正常系（WrapNotes））
 test("test_wrap_notes", async () => {
   // 準備・実行
   const page = await holder.openStory({

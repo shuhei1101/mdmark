@@ -22,7 +22,7 @@ const borderStyle = (page: Page): Promise<string> => {
   return marker(page).evaluate((el) => getComputedStyle(el).borderTopStyle);
 };
 
-// 箇所が 1 つの行は、数を出さず、選んだ文字をスクリーンリーダー向けの名前に入れたボタンにする（Default）
+// 箇所が 1 つの行は、数を出さず、選んだ文字をスクリーンリーダー向けの名前に入れたボタンにする（正常系（Default））
 test("test_default", async () => {
   // 準備・実行
   const page = await open("default");
@@ -44,7 +44,7 @@ test("test_default", async () => {
   await expect(borderStyle(page)).resolves.toBe("solid");
 });
 
-// 同じ行の 2 か所は、箇所が 1 つの行と同じ外観で数を出さず、スクリーンリーダー向けの名前とツールチップに件数を入れる（Merged）
+// 同じ行の 2 か所は、箇所が 1 つの行と同じ外観で数を出さず、スクリーンリーダー向けの名前とツールチップに件数を入れる（正常系（Merged））
 test("test_merged", async () => {
   // 準備
   const sizeOf = (page: Page) =>
@@ -69,7 +69,7 @@ test("test_merged", async () => {
   );
 });
 
-// 吹き出しを開いている箇所は data-current を持ち、地と文字の色を反転する（Current）
+// 吹き出しを開いている箇所は data-current を持ち、地と文字の色を反転する（正常系（Current））
 test("test_current", async () => {
   // 準備
   const defaultColors = await marker(await open("default")).evaluate((el) => {
@@ -89,7 +89,7 @@ test("test_current", async () => {
   expect(colors.color).not.toBe(defaultColors.color);
 });
 
-// 閉じた中の箇所は、data-closed に種類を入れ、線を破線にし、スクリーンリーダー向けの名前に閉じた中であることを入れる
+// 閉じた中の箇所は、data-closed に種類を入れ、線を破線にし、スクリーンリーダー向けの名前に閉じた中であることを入れる（正常系）
 test.each([
   {
     name: "test_closed_section",
@@ -124,7 +124,7 @@ test.each([
   await expect(borderStyle(page)).resolves.toBe("dashed");
 });
 
-// 狭い幅では、余白の列を幅 0 にし、マーカーの右端を本文の列の右端にそろえて、下の文字を隠す不透明な背景で本文に重ねる（Overlaid）
+// 狭い幅では、余白の列を幅 0 にし、マーカーの右端を本文の列の右端にそろえて、下の文字を隠す不透明な背景で本文に重ねる（正常系（Overlaid））
 test("test_overlaid", async () => {
   // 準備・実行
   const page = await holder.openStory({

@@ -6,7 +6,7 @@ const holder = createBrowserHolder();
 beforeAll(holder.launch);
 afterAll(holder.close);
 
-// 配布物を読み込み終えていないとき、回るマーカーとタイトル「mdmark を読み込んでいます」を出す（Loading）
+// 配布物を読み込み終えていないとき、回るマーカーとタイトル「mdmark を読み込んでいます」を出す（正常系（Loading））
 test("test_loading", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "vscode-previewstatus--loading" });
@@ -21,7 +21,7 @@ test("test_loading", async () => {
   await expect(page.locator("#storybook-root button").count()).resolves.toBe(0);
 });
 
-// 動きを減らす設定のとき、回るマーカーは 6 秒で 1 回転にゆっくり回す（Loading）
+// 動きを減らす設定のとき、回るマーカーは 6 秒で 1 回転にゆっくり回す（正常系（Loading））
 test("test_loading_when_reduced_motion", async () => {
   // 準備
   const page = await holder.openStory({ id: "vscode-previewstatus--loading" });
@@ -39,7 +39,7 @@ test("test_loading_when_reduced_motion", async () => {
   expect(durations).toBe("6s");
 });
 
-// 配布物を読み込めないとき、理由と「リロード」を出す（Offline）
+// 配布物を読み込めないとき、理由と「リロード」を出す（異常系（Offline））
 test("test_offline", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "vscode-previewstatus--offline" });
@@ -57,7 +57,7 @@ test("test_offline", async () => {
   await expect(button.innerText()).resolves.toBe("リロード");
 });
 
-// 「リロード」は Tab で届き、フォーカスの輪郭を出す（Offline）
+// 「リロード」は Tab で届き、フォーカスの輪郭を出す（異常系（Offline））
 test("test_offline_when_keyboard_focus", async () => {
   // 準備
   const page = await holder.openStory({ id: "vscode-previewstatus--offline" });
@@ -77,7 +77,7 @@ test("test_offline_when_keyboard_focus", async () => {
   expect(focused.outlineWidth).not.toBe("0px");
 });
 
-// 枠の地と文字はエディタの地と文字、線と警告のアイコンは警告の線の色のトークンで変えられる（Offline）
+// 枠の地と文字はエディタの地と文字、線と警告のアイコンは警告の線の色のトークンで変えられる（異常系（Offline））
 test("test_offline_when_color_overridden", async () => {
   // 準備
   const page = await holder.openStory({ id: "vscode-previewstatus--offline" });
@@ -114,7 +114,7 @@ test("test_offline_when_color_overridden", async () => {
   });
 });
 
-// 指定したバージョンが無いとき、設定を修正する文を出す（VersionMissing）
+// 指定したバージョンが無いとき、設定を修正する文を出す（異常系（VersionMissing））
 test("test_version_missing", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -135,7 +135,7 @@ test("test_version_missing", async () => {
   ).resolves.toBe("リロード");
 });
 
-// バージョンの文字が長くても、枠の中で折り返し、横にスクロールしない（VersionMissingLong）
+// バージョンの文字が長くても、枠の中で折り返し、横にスクロールしない（異常系（VersionMissingLong））
 test("test_version_missing_long", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -160,7 +160,7 @@ test("test_version_missing_long", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// バージョンを決められないとき、取得できなかった理由とネットワークの確認を伝える（VersionUndecidable）
+// バージョンを決められないとき、取得できなかった理由とネットワークの確認を伝える（異常系（VersionUndecidable））
 test("test_version_undecidable", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -174,7 +174,7 @@ test("test_version_undecidable", async () => {
   await expect(notice.locator("p code").count()).resolves.toBe(0);
 });
 
-// 差分に対応しないバージョンを読み込んだとき、読み込んだバージョンと修正方法を伝え、「リロード」を出す（DiffUnsupported）
+// 差分に対応しないバージョンを読み込んだとき、読み込んだバージョンと修正方法を伝え、「リロード」を出す（異常系（DiffUnsupported））
 test("test_diff_unsupported", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -200,7 +200,7 @@ test("test_diff_unsupported", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 描画中に例外が出たとき、エラーが発生したことと「リロード」を出す（Unexpected）
+// 描画中に例外が出たとき、エラーが発生したことと「リロード」を出す（異常系（Unexpected））
 test("test_unexpected", async () => {
   // 準備・実行
   const page = await holder.openStory({
