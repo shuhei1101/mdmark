@@ -21,7 +21,7 @@ const readColumns = async (page: Page) => {
   );
 };
 
-// 2 列を等しい幅で横に並べる（Two）
+// 2 列を等しい幅で横に並べる（正常系（Two））
 test("test_two", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -40,7 +40,7 @@ test("test_two", async () => {
   expect(right?.left).toBeGreaterThan(left?.left ?? 0);
 });
 
-// 3 列を等しい幅で横に並べる（Three）
+// 3 列を等しい幅で横に並べる（正常系（Three））
 test("test_three", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -56,7 +56,7 @@ test("test_three", async () => {
   expect(new Set(columns.map((column) => column.top)).size).toBe(1);
 });
 
-// 描く先の要素が 390px のときは縦に並べる（Narrow）
+// 描く先の要素が 390px のときは縦に並べる（正常系（Narrow））
 test("test_narrow", async () => {
   // 準備・実行
   const page = await holder.openStory({

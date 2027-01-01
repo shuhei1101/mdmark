@@ -6,7 +6,7 @@ const holder = createBrowserHolder();
 beforeAll(holder.launch);
 afterAll(holder.close);
 
-// 文字を選んだときに出す「コメント」のボタンを、名前とアイコン付きで出す（Default）
+// 文字を選んだときに出す「コメント」のボタンを、名前とアイコン付きで出す（正常系（Default））
 test("test_default", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-commentbutton--default" });
@@ -22,7 +22,7 @@ test("test_default", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 390px の画面でも、ボタンが描く先の要素の内側に収まり、横スクロールを出さない
+// 390px の画面でも、ボタンが描く先の要素の内側に収まり、横スクロールを出さない（正常系）
 test("test_narrow_viewport", async () => {
   // 準備・実行
   const page = await holder.openStory({

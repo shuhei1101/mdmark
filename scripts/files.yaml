@@ -33,6 +33,9 @@ files:
   - path: eslint.ts
     description: 「tools/eslint/ の ESLint が無ければ入れてから起動する」を受け持ち、Webview の ESLint の起動を変える際に参照する。
     tags: [tool:eslint, topic:lint]
+  - path: test-comment-rule.ts
+    description: テストの直前のコメントの有無と末尾の正常系・異常系の記載を検査する ESLint の規則を受け持ち、テストのコメントの書式や検査の対象を変える際に参照する。
+    tags: [tool:eslint, topic:lint, topic:テスト]
   - path: spawn.ts
     description: 開発用のスクリプトが子プロセスのコマンドを上限つきで実行する処理を受け持ち、スクリプトのコマンドの待ち方を変える際に参照する。
     tags: [topic:タイムアウト]

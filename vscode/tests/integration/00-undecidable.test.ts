@@ -45,7 +45,7 @@ suite("バージョンを決められない（前回のバージョンが空）"
   });
   teardown(resetEnvironment);
 
-  // registry の dist-tags を取れず前回のバージョンも無いとき、配布物を要求せずに理由を出す
+  // registry の dist-tags を取れず前回のバージョンも無いとき、配布物を要求せずに理由を出す（異常系）
   test("test_error_when_version_undecidable", async () => {
     // 準備
     await writeFixture({
@@ -80,7 +80,7 @@ suite("バージョンを決められない（前回のバージョンが空）"
     );
   });
 
-  // 書き出すときも、バージョンを決められなければ記載せずに通知する
+  // 書き出すときも、バージョンを決められなければ記載せずに通知する（異常系）
   test("test_error_when_version_undecidable_on_export", async () => {
     // 準備
     await writeFixture({
@@ -103,7 +103,8 @@ suite("バージョンを決められない（前回のバージョンが空）"
     assert.ok(!existsSync(join(workspaceDir(), "guide.html")));
   });
 
-  // 前回のバージョンが無いときは、registry の遅い応答を長い上限まで待ち、待つ間に読み込み中を出す（前回のバージョンを記録するため、このファイルの最後に配置する）
+  // 前回のバージョンを記録するため、このファイルの最後に配置する
+  // 前回のバージョンが無いときは、registry の遅い応答を長い上限まで待ち、待つ間に読み込み中を出す（正常系）
   test("test_normal_when_registry_slow_without_last_version", async () => {
     // 準備
     await writeFixture({

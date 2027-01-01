@@ -50,7 +50,7 @@ const countPerRow = (boxes: { top: number }[]): number[] => {
   return [...rows.entries()].sort((...[[a], [b]]) => a - b).map(([, n]) => n);
 };
 
-// cols=3 の 4 枚は、3 列で並べて 4 枚目を 2 行目に配置する（ThreeColumns）
+// cols=3 の 4 枚は、3 列で並べて 4 枚目を 2 行目に配置する（正常系（ThreeColumns））
 test("test_three_columns", async () => {
   // 準備・実行
   const { page, layout } = await open({ id: "three-columns" });
@@ -65,7 +65,7 @@ test("test_three_columns", async () => {
   }
 });
 
-// cols を省いた既定は 2 列（TwoColumns）
+// cols を省いた既定は 2 列（正常系（TwoColumns））
 test("test_two_columns", async () => {
   // 準備・実行
   const { layout } = await open({ id: "two-columns" });
@@ -74,7 +74,7 @@ test("test_two_columns", async () => {
   expect(countPerRow(layout.boxes)).toEqual([2, 2]);
 });
 
-// 配置場所が 32rem より狭いと、cols=3 でも 2 列に減らす（NarrowTwo）
+// 配置場所が 32rem より狭いと、cols=3 でも 2 列に減らす（正常系（NarrowTwo））
 test("test_narrow_two", async () => {
   // 準備・実行
   const { page, layout } = await open({ id: "narrow-two" });
@@ -87,7 +87,7 @@ test("test_narrow_two", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 配置場所が 20rem より狭いと、1 列に減らす（NarrowOne）
+// 配置場所が 20rem より狭いと、1 列に減らす（正常系（NarrowOne））
 test("test_narrow_one", async () => {
   // 準備・実行
   const { page, layout } = await open({ id: "narrow-one" });
@@ -97,7 +97,7 @@ test("test_narrow_one", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// fig のマーカーを付けたギャラリーは、外側の図の下に `図 2`、中の画像に `図 2a`・`図 2b` を出す（Numbered）
+// fig のマーカーを付けたギャラリーは、外側の図の下に `図 2`、中の画像に `図 2a`・`図 2b` を出す（正常系（Numbered））
 test("test_numbered", async () => {
   // 準備・実行
   const { page } = await open({ id: "numbered" });

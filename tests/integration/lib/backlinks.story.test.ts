@@ -6,7 +6,7 @@ const holder = createBrowserHolder();
 beforeAll(holder.launch);
 afterAll(holder.close);
 
-// 2 件の関連文書を、タイトル「関連文書」の一覧で並べる（Two）
+// 2 件の関連文書を、タイトル「関連文書」の一覧で並べる（正常系（Two））
 test("test_two", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-backlinks--two" });
@@ -33,7 +33,7 @@ test("test_two", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 1 件の関連文書も、同じ一覧で並べる（One）
+// 1 件の関連文書も、同じ一覧で並べる（正常系（One））
 test("test_one", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-backlinks--one" });
@@ -48,7 +48,7 @@ test("test_one", async () => {
   );
 });
 
-// タイトルが長い文書は折り返し、一覧は枠の中に収まる（Long）
+// タイトルが長い文書は折り返し、一覧は枠の中に収まる（正常系（Long））
 test("test_long", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-backlinks--long" });

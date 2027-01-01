@@ -16,7 +16,7 @@ const tipOf = (page: Page) => {
   return page.locator('[role="tooltip"]');
 };
 
-// ブロックの要素は右上にマーカーがあり、閉じている（Block）
+// ブロックの要素は右上にマーカーがあり、閉じている（正常系（Block））
 test("test_block", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-hint--block" });
@@ -44,7 +44,7 @@ test("test_block", async () => {
   ).resolves.toBe("説明");
 });
 
-// ブロックの要素の右上のマーカーは、押せる大きさ 24px 四方以上で描く（Block）
+// ブロックの要素の右上のマーカーは、押せる大きさ 24px 四方以上で描く（正常系（Block））
 test("test_block_mark_size", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-hint--block" });
@@ -52,7 +52,7 @@ test("test_block_mark_size", async () => {
   await expectTargetSize({ page, selector: ".mdmark-hint-mark" });
 });
 
-// ブロックの要素のマーカーに乗せて開いた状態は、マーカーの上に文を出し、横にはみ出さない（BlockOpen）
+// ブロックの要素のマーカーに乗せて開いた状態は、マーカーの上に文を出し、横にはみ出さない（正常系（BlockOpen））
 test("test_block_open", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-hint--block-open" });
@@ -76,7 +76,7 @@ test("test_block_open", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 行内の要素は、破線の下線を持ち、フォーカスできる（Inline）
+// 行内の要素は、破線の下線を持ち、フォーカスできる（正常系（Inline））
 test("test_inline", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-hint--inline" });
@@ -92,7 +92,7 @@ test("test_inline", async () => {
   await expect(tipOf(page).isVisible()).resolves.toBe(false);
 });
 
-// 行内の要素にフォーカスして開いた状態は、ダークでもツールチップの文字が読み込める（InlineOpen）
+// 行内の要素にフォーカスして開いた状態は、ダークでもツールチップの文字が読み込める（正常系（InlineOpen））
 test("test_inline_open", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-hint--inline-open" });
@@ -116,7 +116,7 @@ test("test_inline_open", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 記載した人が地の色を付けたブロックの要素でも、マーカーが地の色の上で読み込める（Colored）
+// 記載した人が地の色を付けたブロックの要素でも、マーカーが地の色の上で読み込める（正常系（Colored））
 test("test_colored", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-hint--colored" });

@@ -38,6 +38,7 @@ const elementOf = ({
   selector: string;
 }): Element => root.querySelector(selector) ?? missing(selector);
 
+// 自分で操作を付ける範囲の中の要素を、外側の対象にせず、範囲の中を root にした場合のみ対象にする（正常系）
 test("test_owns_element", () => {
   const root = createRootFromHtml(HTML);
   const outer = root.querySelector(".outer") ?? missing(".outer");
@@ -132,6 +133,7 @@ test("test_owns_element_when_compare_side_by_side", () => {
   }
 });
 
+// 自分で操作を付ける範囲の中の要素を除いて選ぶ（正常系）
 test("test_owned_elements", () => {
   const root = createRootFromHtml(HTML);
 

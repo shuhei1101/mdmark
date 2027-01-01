@@ -6,7 +6,7 @@ const holder = createBrowserHolder();
 beforeAll(holder.launch);
 afterAll(holder.close);
 
-// h2 と h3 を入れ子にした目次を、見出しへのリンクで並べる（Nested）
+// h2 と h3 を入れ子にした目次を、見出しへのリンクで並べる（正常系（Nested））
 test("test_nested", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-toc--nested" });
@@ -25,7 +25,7 @@ test("test_nested", async () => {
   ).resolves.toBe("#前提");
 });
 
-// h2 だけの目次は、入れ子を持たない（Flat）
+// h2 だけの目次は、入れ子を持たない（正常系（Flat））
 test("test_flat", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-toc--flat" });
@@ -34,7 +34,7 @@ test("test_flat", async () => {
   await expect(page.locator("nav.mdmark-toc ul ul").count()).resolves.toBe(0);
 });
 
-// 見出しが長く折り返しても、枠の中に収まる（LongHeading）
+// 見出しが長く折り返しても、枠の中に収まる（正常系（LongHeading））
 test("test_long_heading", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-toc--long-heading" });

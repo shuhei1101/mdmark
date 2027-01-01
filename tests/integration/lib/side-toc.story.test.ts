@@ -54,7 +54,7 @@ const panelInViewport = (page: Page): Promise<boolean> => {
   });
 };
 
-// 右端に見出しの数の線だけを出し、目次は隠す（HoverRail）
+// 右端に見出しの数の線だけを出し、目次は隠す（正常系（HoverRail））
 test("test_hover_rail", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -85,7 +85,7 @@ test("test_hover_rail", async () => {
   expect(widths[1]).toBeGreaterThan(defined(widths[3]) satisfies number);
 });
 
-// ポインターを乗せると目次が画面の中に出て、今いるセクションの項目と線がハイライトされる（HoverShown）
+// ポインターを乗せると目次が画面の中に出て、今いるセクションの項目と線がハイライトされる（正常系（HoverShown））
 test("test_hover_shown", async () => {
   // 準備
   const page = await holder.openStory({
@@ -128,7 +128,7 @@ test("test_hover_shown", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// ピン止めすると、線を隠し、目次を同じ位置に出し続け、本文の列を目次の左へ空ける（HoverPinned）
+// ピン止めすると、線を隠し、目次を同じ位置に出し続け、本文の列を目次の左へ空ける（正常系（HoverPinned））
 test("test_hover_pinned", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -180,7 +180,7 @@ test("test_hover_pinned", async () => {
   ).resolves.toBe("rgb(230, 243, 241)");
 });
 
-// fixed でサイドバーを閉じると、目次を出すボタンだけを出す（FixedClosed）
+// fixed でサイドバーを閉じると、目次を出すボタンだけを出す（正常系（FixedClosed））
 test("test_fixed_closed", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -202,7 +202,7 @@ test("test_fixed_closed", async () => {
   ).resolves.toBe("none");
 });
 
-// fixed でサイドバーを開くと、今いるセクションの項目をハイライトする（FixedOpen）
+// fixed でサイドバーを開くと、今いるセクションの項目をハイライトする（正常系（FixedOpen））
 test("test_fixed_open", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -226,7 +226,7 @@ test("test_fixed_open", async () => {
   await expect(panelInViewport(page)).resolves.toBe(true);
 });
 
-// sections がオフなら、すべて展開・すべて折りたたむのボタンが無い（WithoutSections）
+// sections がオフなら、すべて展開・すべて折りたたむのボタンが無い（正常系（WithoutSections））
 test("test_without_sections", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -244,7 +244,7 @@ test("test_without_sections", async () => {
   );
 });
 
-// 見出しが長いと、項目が折り返し、画面から溢れない（LongHeading）
+// 見出しが長いと、項目が折り返し、画面から溢れない（正常系（LongHeading））
 test("test_long_heading", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -277,7 +277,7 @@ const changedIds = (page: Page): Promise<(string | null)[]> => {
     );
 };
 
-// 変わったセクションの項目に変更のマーカー、線に橙を出し、今いるセクションの線は今いるセクションの色を優先する（HoverChanged）
+// 変わったセクションの項目に変更のマーカー、線に橙を出し、今いるセクションの線は今いるセクションの色を優先する（正常系（HoverChanged））
 test("test_hover_changed", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -314,7 +314,7 @@ test("test_hover_changed", async () => {
   expect(bars[4]).toBe(warning);
 });
 
-// fixed のサイドバーの変わったセクションの項目の右端に変更のマーカーを出す（FixedChanged）
+// fixed のサイドバーの変わったセクションの項目の右端に変更のマーカーを出す（正常系（FixedChanged））
 test("test_fixed_changed", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -343,7 +343,7 @@ test("test_fixed_changed", async () => {
   ).resolves.toBeNull();
 });
 
-// 長い見出しが折り返しても、変更のマーカーが文字と重ならず、画面から溢れない（LongHeadingChanged）
+// 長い見出しが折り返しても、変更のマーカーが文字と重ならず、画面から溢れない（正常系（LongHeadingChanged））
 test("test_long_heading_changed", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -382,7 +382,7 @@ const copyIcon = (page: Page): Promise<string> => {
     .evaluate((svg) => svg.innerHTML);
 };
 
-// 頭にすべて展開・すべて折りたたむ・Markdown でコピー・Markdown でエクスポートを並べ、線で囲んだ正方形のボタンにする（MarkdownButtons）
+// 頭にすべて展開・すべて折りたたむ・Markdown でコピー・Markdown でエクスポートを並べ、線で囲んだ正方形のボタンにする（正常系（MarkdownButtons））
 test("test_markdown_buttons", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -421,7 +421,7 @@ test("test_markdown_buttons", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// コピーした後はアイコンだけを変え、見える通知を出さない（MarkdownCopied）
+// コピーした後はアイコンだけを変え、見える通知を出さない（正常系（MarkdownCopied））
 test("test_markdown_copied", async () => {
   // 準備
   const idle = await holder.openStory({
@@ -443,7 +443,7 @@ test("test_markdown_copied", async () => {
   ]);
 });
 
-// コピーできなかった後は、頭の下に理由と Markdown のパネルを出す（MarkdownCopyFailed）
+// コピーできなかった後は、頭の下に理由と Markdown のパネルを出す（異常系（MarkdownCopyFailed））
 test("test_markdown_copy_failed", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -466,7 +466,7 @@ test("test_markdown_copy_failed", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// markdown-buttons がオフなら、頭に Markdown のボタンが無い（WithoutMarkdownButtons）
+// markdown-buttons がオフなら、頭に Markdown のボタンが無い（正常系（WithoutMarkdownButtons））
 test("test_without_markdown_buttons", async () => {
   // 準備・実行
   const page = await holder.openStory({

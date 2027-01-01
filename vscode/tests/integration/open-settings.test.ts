@@ -49,7 +49,7 @@ suite("設定を開く", () => {
     await resetEnvironment();
   });
 
-  // プレビューの歯車のボタンから、mdmark の項目に絞って設定画面を開く
+  // プレビューの歯車のボタンから、mdmark の項目に絞って設定画面を開く（正常系）
   test("test_normal", async () => {
     // 準備
     await writeFixture({ relative: "guide.md", content: "# 見出し\n" });
@@ -68,7 +68,7 @@ suite("設定を開く", () => {
     assert.strictEqual(record.sent.length, sentBefore);
   });
 
-  // プレビューを開いていなくても、コマンドから同じ絞り込みで設定画面を開き、YAML の設定ファイルは開かない
+  // プレビューを開いていなくても、コマンドから同じ絞り込みで設定画面を開き、YAML の設定ファイルは開かない（正常系）
   test("test_normal_when_command_palette", async () => {
     // 準備
     await writeFixture({

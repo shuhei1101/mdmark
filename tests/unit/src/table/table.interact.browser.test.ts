@@ -2824,7 +2824,7 @@ test("test_fit_pinned_columns", async () => {
   });
 });
 
-// 超えた列より右の列は、幅が小さくても留めない（境界）
+// 超えた列より右の列は、幅が小さくても留めない（正常系）
 test("test_fit_pinned_columns_when_later_column_narrow", async () => {
   // 準備
   const { fitPinnedColumns } = await loadLogic();

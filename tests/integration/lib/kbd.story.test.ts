@@ -24,7 +24,7 @@ const readKey = async (page: Page) => {
     });
 };
 
-// キー 1 つを、下端を太くした枠で描く（Single）
+// キー 1 つを、下端を太くした枠で描く（正常系（Single））
 test("test_single", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-kbd--single" });
@@ -37,7 +37,7 @@ test("test_single", async () => {
   expect(key.font).toMatch(/mono|Menlo|Consolas/i);
 });
 
-// キーの組み合わせを + でつなぐ（Combo）
+// キーの組み合わせを + でつなぐ（正常系（Combo））
 test("test_combo", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-kbd--combo" });
@@ -50,7 +50,7 @@ test("test_combo", async () => {
   await expect(page.locator(".mdmark-kbd-join").count()).resolves.toBe(2);
 });
 
-// + のキーを、つなぐ + と分けて描く（PlusKey）
+// + のキーを、つなぐ + と分けて描く（正常系（PlusKey））
 test("test_plus_key", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-kbd--plus-key" });
@@ -62,7 +62,7 @@ test("test_plus_key", async () => {
   await expect(page.locator(".mdmark-kbd-join").count()).resolves.toBe(1);
 });
 
-// 暗い配色でも、キーの文字と面のコントラストを保つ（Dark）
+// 暗い配色でも、キーの文字と面のコントラストを保つ（正常系（Dark））
 test("test_dark", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-kbd--dark" });

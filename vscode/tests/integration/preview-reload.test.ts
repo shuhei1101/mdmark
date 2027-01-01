@@ -31,7 +31,7 @@ suite("プレビューをリロードする", () => {
   });
   teardown(resetEnvironment);
 
-  // 描けないときの「リロード」から、配布物を再読み込みして描く
+  // 描けないときの「リロード」から、配布物を再読み込みして描く（正常系）
   test("test_normal", async () => {
     // 準備: 配布物を読み込めずにオフラインの理由を出している
     await writeFixture({
@@ -77,7 +77,7 @@ suite("プレビューをリロードする", () => {
     );
   });
 
-  // mdmark.refreshPreview で、新しく公開されたバージョンを読み込む
+  // mdmark.refreshPreview で、新しく公開されたバージョンを読み込む（正常系）
   test("test_normal_when_from_command", async () => {
     // 準備
     await writeFixture({
@@ -107,7 +107,7 @@ suite("プレビューをリロードする", () => {
     assert.strictEqual(recordedPanels().length, 1);
   });
 
-  // 応答を待つ間の HTML に入れ替えた後に失敗しても、読み込み中の表示を残さず、直前の描画に戻す
+  // 応答を待つ間の HTML に入れ替えた後に失敗しても、読み込み中の表示を残さず、直前の描画に戻す（異常系）
   test("test_error_when_extension_save_failed", async () => {
     // 準備
     await writeFixture({
@@ -150,7 +150,7 @@ suite("プレビューをリロードする", () => {
     );
   });
 
-  // プレビューを開いていないときは何もしない
+  // プレビューを開いていないときは何もしない（異常系）
   test("test_error_when_no_preview", async () => {
     // 準備
     await writeFixture({

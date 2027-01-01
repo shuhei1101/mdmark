@@ -19,7 +19,7 @@ const underline = (page: Page): Promise<string> => {
     .evaluate((mark) => getComputedStyle(mark).textDecorationLine);
 };
 
-// 段落の中のマーカーは、本文の文字を変えず、押せるマーカーとしてスクリーンリーダーに伝える（Default）
+// 段落の中のマーカーは、本文の文字を変えず、押せるマーカーとしてスクリーンリーダーに伝える（正常系（Default））
 test("test_default", async () => {
   // 準備・実行
   const page = await open("default");
@@ -42,7 +42,7 @@ test("test_default", async () => {
   ).resolves.not.toBe("rgba(0, 0, 0, 0)");
 });
 
-// 吹き出しを開いているときは、aria-expanded を true にしてマーカーのまま出す（Expanded）
+// 吹き出しを開いているときは、aria-expanded を true にしてマーカーのまま出す（正常系（Expanded））
 test("test_expanded", async () => {
   // 準備・実行
   const page = await open("expanded");
@@ -52,7 +52,7 @@ test("test_expanded", async () => {
   await expect(underline(page)).resolves.toContain("underline");
 });
 
-// `focusComment` で移ったマーカーは、下線を保ったまま、地の色を強め、線で囲む（Focused）
+// `focusComment` で移ったマーカーは、下線を保ったまま、地の色を強め、線で囲む（正常系（Focused））
 test("test_focused", async () => {
   // 準備・実行
   const styleOf = (page: Page) =>
@@ -100,7 +100,7 @@ const contrastViolations = (page: Page): Promise<string[]> =>
     rule: "color-contrast",
   });
 
-// 注意書きのタイトルの中のマーカーは、種類の色の文字のまま、背景とのコントラストを保つ（OnCalloutTitle）
+// 注意書きのタイトルの中のマーカーは、種類の色の文字のまま、背景とのコントラストを保つ（正常系（OnCalloutTitle））
 test("test_on_callout_title", async () => {
   // 準備・実行
   const page = await open("on-callout-title");
@@ -111,7 +111,7 @@ test("test_on_callout_title", async () => {
   await expect(contrastViolations(page)).resolves.toEqual([]);
 });
 
-// 注意書きのタイトルの中の強調しているマーカーは、文字を本文の色にし、背景とのコントラストを保つ（FocusedOnCalloutTitle）
+// 注意書きのタイトルの中の強調しているマーカーは、文字を本文の色にし、背景とのコントラストを保つ（正常系（FocusedOnCalloutTitle））
 test("test_focused_on_callout_title", async () => {
   // 準備・実行
   const page = await open("focused-on-callout-title");
@@ -144,7 +144,7 @@ const markStyles = (page: Page) =>
     }),
   );
 
-// 2 件以上のコメントが重なる文字は、背景と文字の色を変えずに、下線を二重にする（Overlap）
+// 2 件以上のコメントが重なる文字は、背景と文字の色を変えずに、下線を二重にする（正常系（Overlap））
 test("test_overlap", async () => {
   // 準備・実行
   const [plain] = await markStyles(await open("default"));
@@ -156,7 +156,7 @@ test("test_overlap", async () => {
   expect(overlap?.color).toBe(plain?.color);
 });
 
-// 強調している、重なる文字のマーカーは、線で囲み、1px の二重の下線を保つ（FocusedOverlap）
+// 強調している、重なる文字のマーカーは、線で囲み、1px の二重の下線を保つ（正常系（FocusedOverlap））
 test("test_focused_overlap", async () => {
   // 準備・実行
   const page = await open("focused-overlap");
@@ -171,7 +171,7 @@ test("test_focused_overlap", async () => {
   expect(hovered?.thickness).toBe("1px");
 });
 
-// 組み合わせが同じ 2 つ目からのマーカーは、外観が最初のマーカーと同じで、操作の属性を持たない（Secondary）
+// 組み合わせが同じ 2 つ目からのマーカーは、外観が最初のマーカーと同じで、操作の属性を持たない（正常系（Secondary））
 test("test_secondary", async () => {
   // 準備・実行
   const page = await open("secondary");
@@ -185,7 +185,7 @@ test("test_secondary", async () => {
   expect(names).toEqual(["class"]);
 });
 
-// 吹き出しを開いた、連続する 2 つのマーカーは、1 つの線で囲む（ExpandedJoined）
+// 吹き出しを開いた、連続する 2 つのマーカーは、1 つの線で囲む（正常系（ExpandedJoined））
 test("test_expanded_joined", async () => {
   // 準備・実行
   const [first, second] = await markStyles(await open("expanded-joined"));
@@ -214,7 +214,7 @@ const codeLayout = (page: Page) =>
     };
   });
 
-// 色分けしたコードの強調は、行ごとに 1 つの線で囲み、文字の位置と行の高さを変えない（FocusedInCode）
+// 色分けしたコードの強調は、行ごとに 1 つの線で囲み、文字の位置と行の高さを変えない（正常系（FocusedInCode））
 test("test_focused_in_code", async () => {
   // 準備・実行
   const page = await open("focused-in-code");

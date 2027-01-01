@@ -218,6 +218,7 @@ layers:
         `src/`・`scripts/`・`vscode/src/`・`vscode/scripts/`・`plugin/`・`tests/`・`vscode/tests/` の TypeScript に複雑さと記載方法の規則、
         同じ範囲（`tests/integration/ClaudeCodeプラグイン/mdmark-style/` を除く）
         に型の情報を使用する規則（typescript-eslint の `strictTypeChecked`・`switch-exhaustiveness-check`・`consistent-type-assertions`）、
+        `tests/`・`vscode/tests/` の `*.test.ts`・`*.test.tsx` にテストの直前のコメントの規則（コメントの有無と、末尾の正常系・異常系の記載）、
         Webview（`vscode/src/webview/`）に React などの規則。除外の一覧 `tools/eslint/eslint-suppressions.json` の件数を超える違反と、
         一覧より違反が減ったファイルで失敗する）と、ルートと VS Code 拡張機能（`vscode/`）の tsc の型検査と、
         `docs/pr/` の Python の ruff の lint（`pyproject.toml` の `per-file-ignores` に記録した規則を除く）と整形の検査と、

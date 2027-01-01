@@ -76,7 +76,7 @@ suite("拡張機能の配布物を作る", () => {
     await rm(vsix, { force: true });
   });
 
-  // バージョンが合うとき、.vsix を作り、ワークフローが Release に添えた後に Marketplace へ公開する構成になっている
+  // バージョンが合うとき、.vsix を作り、ワークフローが Release に添えた後に Marketplace へ公開する構成になっている（正常系）
   test("test_normal", async function () {
     this.timeout(LONG_TEST_TIMEOUT_MS);
     // 準備
@@ -162,7 +162,7 @@ suite("拡張機能の配布物を作る", () => {
     assert.ok(!workflowText.includes("secrets."));
   });
 
-  // タグと package.json のバージョンが違うとき、バージョンの比較で止める
+  // タグと package.json のバージョンが違うとき、バージョンの比較で止める（異常系）
   test("test_error_when_version_mismatch", async () => {
     // 実行
     const mismatch = await runScript({

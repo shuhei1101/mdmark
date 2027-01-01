@@ -56,7 +56,7 @@ const readGrid = (page: Page) => {
   });
 };
 
-// リンクのカードを、アイコン・タイトル・説明で入るだけ横に並べる（Wide）
+// リンクのカードを、アイコン・タイトル・説明で入るだけ横に並べる（正常系（Wide））
 test("test_wide", async () => {
   // 準備・実行
   const page = await open({ id: "wide" });
@@ -104,7 +104,7 @@ test("test_wide", async () => {
   await page.close();
 });
 
-// リンクの無い項目は div のカードにし、タイトルに下線を付けず Tab で止まらない（NoLink）
+// リンクの無い項目は div のカードにし、タイトルに下線を付けず Tab で止まらない（正常系（NoLink））
 test("test_no_link", async () => {
   // 準備・実行
   const page = await open({ id: "no-link" });
@@ -123,7 +123,7 @@ test("test_no_link", async () => {
   await page.close();
 });
 
-// 長いタイトルと説明は折り返し、同じ行のカードの高さを統一する（Long）
+// 長いタイトルと説明は折り返し、同じ行のカードの高さを統一する（正常系（Long））
 test("test_long", async () => {
   // 準備・実行
   const page = await open({ id: "long" });
@@ -145,7 +145,7 @@ test("test_long", async () => {
   await page.close();
 });
 
-// 描く先の要素が 390px のときは 1 列に追加する（Narrow）
+// 描く先の要素が 390px のときは 1 列に追加する（正常系（Narrow））
 test("test_narrow", async () => {
   // 準備・実行
   const page = await open({ id: "narrow" });

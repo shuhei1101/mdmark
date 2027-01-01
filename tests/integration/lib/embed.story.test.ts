@@ -9,7 +9,7 @@ const MIN_HEIGHT_PX = 192;
 beforeAll(holder.launch);
 afterAll(holder.close);
 
-// 外部ライブラリを読み込んでいる間、図の高さを先に取り、破線の枠に「図を読み込んでいます」を出す（Loading）
+// 外部ライブラリを読み込んでいる間、図の高さを先に取り、破線の枠に「図を読み込んでいます」を出す（正常系（Loading））
 test("test_loading", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-embed--loading" });

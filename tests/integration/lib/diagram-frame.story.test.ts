@@ -96,7 +96,7 @@ const viewportState = (page: Page) => {
   }));
 };
 
-// 開いたときは全体が収まる倍率で、右上のパネルは倍率のボタンと開閉のボタンだけに畳み（倍率のボタンは押せるが何も変わらない）、縦にスクロールしない（Fit）
+// 開いたときは全体が収まる倍率で、右上のパネルは倍率のボタンと開閉のボタンだけに畳み（倍率のボタンは押せるが何も変わらない）、縦にスクロールしない（正常系（Fit））
 test("test_fit", async () => {
   // 準備・実行
   const page = await openFrame({ id: "fit", fitted: true });
@@ -132,7 +132,7 @@ test("test_fit", async () => {
   await expect(boxShadow({ page })).resolves.toBe(await defaultBoxShadow(page));
 });
 
-// 縦に長い図は、全体が収まる倍率でも表示する枠に縦に収まらないため、data-at-fit を持たずに縦にもスクロールする（FitTall）
+// 縦に長い図は、全体が収まる倍率でも表示する枠に縦に収まらないため、data-at-fit を持たずに縦にもスクロールする（正常系（FitTall））
 test("test_fit_tall", async () => {
   // 準備・実行
   const page = await openFrame({ id: "fit-tall", fitted: true });
@@ -184,7 +184,7 @@ const fillLayout = (page: Page) => {
   });
 };
 
-// 置き場所の高さいっぱいに広げた図の枠は、上端と下端が置き場所にそろい、縦に長い図の全体が表示する枠に収まり、リサイズハンドルが無い（Fill）
+// 置き場所の高さいっぱいに広げた図の枠は、上端と下端が置き場所にそろい、縦に長い図の全体が表示する枠に収まり、リサイズハンドルが無い（正常系（Fill））
 test("test_fill", async () => {
   // 準備・実行
   const page = await openFrame({ id: "fill", fitted: true });
@@ -205,7 +205,7 @@ test("test_fill", async () => {
   );
 });
 
-// 高さの無い置き場所で fill を指定した図の枠は、表示する枠の高さと倍率が FitTall と同じで、リサイズハンドルが無い（FillNoHeight）
+// 高さの無い置き場所で fill を指定した図の枠は、表示する枠の高さと倍率が FitTall と同じで、リサイズハンドルが無い（正常系（FillNoHeight））
 test("test_fill_no_height", async () => {
   // 準備・実行
   const page = await openFrame({ id: "fill-no-height", fitted: true });
@@ -221,7 +221,7 @@ test("test_fill_no_height", async () => {
   });
 });
 
-// 1 段拡大してパネルを開いた状態は、縮小・倍率・拡大・全画面・開閉のボタンを 1 行に並べ、縦にもスクロールできる（Zoomed）
+// 1 段拡大してパネルを開いた状態は、縮小・倍率・拡大・全画面・開閉のボタンを 1 行に並べ、縦にもスクロールできる（正常系（Zoomed））
 test("test_zoomed", async () => {
   // 準備・実行
   const page = await openFrame({ id: "zoomed", fitted: false });
@@ -249,7 +249,7 @@ test("test_zoomed", async () => {
   await expectResizeValues(page);
 });
 
-// 上限（全体が収まる倍率の 5 倍）では、拡大を押せない（Max）
+// 上限（全体が収まる倍率の 5 倍）では、拡大を押せない（正常系（Max））
 test("test_max", async () => {
   // 準備・実行
   const page = await openFrame({ id: "max", fitted: false });
@@ -261,7 +261,7 @@ test("test_max", async () => {
   await expect(tool({ page, name: "縮小" }).isDisabled()).resolves.toBe(false);
 });
 
-// 下限（全体が収まる倍率の 0.25 倍）では、縮小を押せず、表示する枠は data-at-fit を持つ（Min）
+// 下限（全体が収まる倍率の 0.25 倍）では、縮小を押せず、表示する枠は data-at-fit を持つ（正常系（Min））
 test("test_min", async () => {
   // 準備・実行
   const page = await openFrame({ id: "min", fitted: false });
@@ -277,7 +277,7 @@ test("test_min", async () => {
   });
 });
 
-// 狭い枠では、凡例が折り返し、パネルはボタンを 24px 四方にして 1 行に収め、横にはみ出さない（Narrow）
+// 狭い枠では、凡例が折り返し、パネルはボタンを 24px 四方にして 1 行に収め、横にはみ出さない（正常系（Narrow））
 test("test_narrow", async () => {
   // 準備・実行
   const page = await openFrame({ id: "narrow", fitted: false });
@@ -303,7 +303,7 @@ test("test_narrow", async () => {
   expect(legend).toEqual({ wraps: true, inside: true });
 });
 
-// 全画面のモーダルの中は、全画面のボタンの位置に閉じるボタンがある（Fullscreen）
+// 全画面のモーダルの中は、全画面のボタンの位置に閉じるボタンがある（正常系（Fullscreen））
 test("test_fullscreen", async () => {
   // 準備・実行
   const page = await openFrame({ id: "fullscreen", fitted: true });
@@ -312,7 +312,7 @@ test("test_fullscreen", async () => {
   await expect(tool({ page, name: "全画面で開く" }).count()).resolves.toBe(0);
 });
 
-// 利用側の枠を持つ面で `--mdmark-diagram-box-shadow: none` を指定すると、表示するノードの線が無い（InFramedSurface）
+// 利用側の枠を持つ面で `--mdmark-diagram-box-shadow: none` を指定すると、表示するノードの線が無い（正常系（InFramedSurface））
 test("test_in_framed_surface", async () => {
   // 準備・実行
   const page = await openFrame({ id: "in-framed-surface", fitted: true });
@@ -320,7 +320,7 @@ test("test_in_framed_surface", async () => {
   await expect(boxShadow({ page })).resolves.toBe("none");
 });
 
-// 枠を持つ面の中の図を全画面で開くと、面の値を受け継がず、モーダルの中の表示するノードに既定の線がある（InFramedSurfaceFullscreen）
+// 枠を持つ面の中の図を全画面で開くと、面の値を受け継がず、モーダルの中の表示するノードに既定の線がある（正常系（InFramedSurfaceFullscreen））
 test("test_in_framed_surface_fullscreen", async () => {
   // 準備・実行
   const page = await openFrame({
@@ -347,7 +347,7 @@ const viewportHeights = (page: Page) => {
   });
 };
 
-// 利用側が高さを広げると、36rem を超えて定義の高さ × 倍率まで広がる（Fit から拡大した状態）
+// Fit の状態から拡大し、利用側が高さを広げると、36rem を超えて定義の高さ × 倍率まで広がる（正常系（Fit））
 test("test_fit_when_resized", async () => {
   // 準備: 定義の高さ × 倍率が 36rem を超えるまで拡大する
   const page = await openFrame({ id: "fit", fitted: true });
@@ -373,7 +373,7 @@ test("test_fit_when_resized", async () => {
   expect(Math.abs(client - content)).toBeLessThanOrEqual(1);
 });
 
-// 印刷では、attachDiagrams が適用したインラインの高さと上限を削除し、表示する枠の高さが定義の高さ × 倍率になる（Fit から拡大した状態）
+// Fit の状態から拡大した図を印刷すると、attachDiagrams が適用したインラインの高さと上限を削除し、表示する枠の高さが定義の高さ × 倍率になる（正常系（Fit））
 test("test_fit_when_printed", async () => {
   // 準備: 大きさのノードの高さが、開いたときの枠のインラインの高さを超えるまで拡大する
   const page = await openFrame({ id: "fit", fitted: true });
@@ -415,7 +415,7 @@ const frameSizes = (page: Page) => {
   });
 };
 
-// リサイズハンドルで表示する枠を低くした状態は、全体が収まる倍率を幅と高さで求め、倍率のボタンは 100%（Resized）
+// リサイズハンドルで表示する枠を低くした状態は、全体が収まる倍率を幅と高さで求め、倍率のボタンは 100%（正常系（Resized））
 test("test_resized", async () => {
   // 準備・実行
   const page = await openFrame({ id: "resized", fitted: true });
@@ -465,7 +465,7 @@ test("test_resized", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// リサイズハンドルにフォーカスした状態は、フォーカスの枠が見える（ResizeHandleFocused）
+// リサイズハンドルにフォーカスした状態は、フォーカスの枠が見える（正常系（ResizeHandleFocused））
 test("test_resize_handle_focused", async () => {
   // 準備・実行
   const page = await openFrame({ id: "resize-handle-focused", fitted: false });
@@ -489,7 +489,7 @@ test("test_resize_handle_focused", async () => {
   expect(focus.width).toBeGreaterThanOrEqual(2);
 });
 
-// リサイズハンドルにポインターを乗せると、中央の横棒の色が --mdmark-color-text になる（ResizeHandleHover）
+// リサイズハンドルにポインターを乗せると、中央の横棒の色が --mdmark-color-text になる（正常系（ResizeHandleHover））
 test("test_resize_handle_hover", async () => {
   // 準備
   const page = await openFrame({ id: "resize-handle-hover", fitted: true });
@@ -511,7 +511,7 @@ test("test_resize_handle_hover", async () => {
   await expect(barColor()).resolves.toBe(text);
 });
 
-// 機能 diagram-resize がオフの図は、表示する枠の下端にリサイズハンドルが無い（ResizeOff）
+// 機能 diagram-resize がオフの図は、表示する枠の下端にリサイズハンドルが無い（正常系（ResizeOff））
 test("test_resize_off", async () => {
   // 準備・実行
   const page = await openFrame({ id: "resize-off", fitted: true });
@@ -520,7 +520,7 @@ test("test_resize_off", async () => {
   await expect(tool({ page, name: "拡大" }).count()).resolves.toBe(1);
 });
 
-// 種類 mermaid は題名だけのタイトルで、範囲と更新日を出さず、凡例の場所を取らない（Mermaid）
+// 種類 mermaid は題名だけのタイトルで、範囲と更新日を出さず、凡例の場所を取らない（正常系（Mermaid））
 test("test_mermaid", async () => {
   // 準備・実行
   const page = await openFrame({ id: "mermaid", fitted: true });
@@ -537,7 +537,7 @@ test("test_mermaid", async () => {
   await expect(figure.locator(".mdmark-mermaid svg").count()).resolves.toBe(1);
 });
 
-// 種類 map で開いたパネルは、先頭に外へ戻る（押せない）・全て開く・全て閉じる・配置と選択を元に戻す（押せない）を並べ、1 行に収める（Map）
+// 種類 map で開いたパネルは、先頭に外へ戻る（押せない）・全て開く・全て閉じる・配置と選択を元に戻す（押せない）を並べ、1 行に収める（正常系（Map））
 test("test_map", async () => {
   // 準備・実行
   const page = await openFrame({ id: "map-tools", fitted: false });
@@ -559,7 +559,7 @@ test("test_map", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 種類 map で外のグループの中へ入った状態は、畳んだパネルに外へ戻る（押せる）・倍率・開閉のボタンを並べる（MapInGroup）
+// 種類 map で外のグループの中へ入った状態は、畳んだパネルに外へ戻る（押せる）・倍率・開閉のボタンを並べる（正常系（MapInGroup））
 test("test_map_in_group", async () => {
   // 準備・実行
   const page = await openFrame({ id: "map-in-group", fitted: false });
@@ -575,7 +575,7 @@ test("test_map_in_group", async () => {
   );
 });
 
-// 範囲の外の純粋な Mermaid を描いた map の図は、タイトルが図の種類の名前（PlainMap）
+// 範囲の外の純粋な Mermaid を描いた map の図は、タイトルが図の種類の名前（正常系（PlainMap））
 test("test_plain_map", async () => {
   // 準備・実行
   const page = await openFrame({ id: "plain-map", fitted: false });
@@ -616,7 +616,7 @@ const boxesOverlap = ({
   );
 };
 
-// 種類 map で書き出すボタンを押した状態は、全画面のボタンの隣に開いた書き出すボタンと「SVG」「PNG」の要素を出す（MapExportOpen）
+// 種類 map で書き出すボタンを押した状態は、全画面のボタンの隣に開いた書き出すボタンと「SVG」「PNG」の要素を出す（正常系（MapExportOpen））
 test("test_map_export_open", async () => {
   // 準備・実行
   const page = await openFrame({ id: "map-export-open", fitted: false });
@@ -644,7 +644,7 @@ test("test_map_export_open", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 種類 map で一覧の表示にした状態は、押したボタンと一覧を出し、図を隠す（MapListView）
+// 種類 map で一覧の表示にした状態は、押したボタンと一覧を出し、図を隠す（正常系（MapListView））
 test("test_map_list_view", async () => {
   // 準備・実行
   const page = await openFrame({ id: "map-list-view", fitted: false });
@@ -666,7 +666,7 @@ test("test_map_list_view", async () => {
   expect(boxesOverlap({ a: first, b: tools })).toBe(false);
 });
 
-// 幅 390px で一覧の表示にした状態は、変更のバッジを持つ最初の項目がパネルと重ならず、横にはみ出さない（MapListViewNarrow）
+// 幅 390px で一覧の表示にした状態は、変更のバッジを持つ最初の項目がパネルと重ならず、横にはみ出さない（正常系（MapListViewNarrow））
 test("test_map_list_view_narrow", async () => {
   // 準備・実行
   // 幅 390px の置き場所（ストーリーの枠）とページの余白が収まる画面で開く
@@ -695,7 +695,7 @@ test("test_map_list_view_narrow", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 種類 map のガントチャートは、書き出すボタンがあり、一覧の表示のボタンが無い（MapNoList）
+// 種類 map のガントチャートは、書き出すボタンがあり、一覧の表示のボタンが無い（正常系（MapNoList））
 test("test_map_no_list", async () => {
   // 準備・実行
   const page = await openFrame({ id: "map-no-list", fitted: false });
@@ -705,7 +705,7 @@ test("test_map_no_list", async () => {
   expect(names).not.toContain("一覧で表示");
 });
 
-// PNG にできなかった後の状態は、要素を開いたまま「SVG」「PNG」の下に案内の文を出す（MapExportFailed）
+// PNG にできなかった後の状態は、要素を開いたまま「SVG」「PNG」の下に案内の文を出す（異常系（MapExportFailed））
 test("test_map_export_failed", async () => {
   // 準備・実行
   const page = await openFrame({ id: "map-export-failed", fitted: false });
@@ -748,7 +748,7 @@ const shown = ({
   }, selector);
 };
 
-// 種類 map で Raw を押した図の枠で開く（MapRaw）
+// 種類 map で Raw を押した図の枠で開く（正常系（MapRaw））
 test("test_map_raw", async () => {
   // 準備・実行
   const page = await openFrame({ id: "map-raw", fitted: false });
@@ -774,7 +774,7 @@ test("test_map_raw", async () => {
   ).resolves.toBe(false);
 });
 
-// 種類 map で Raw を押していない図の枠で開く（MapRawOff）
+// 種類 map で Raw を押していない図の枠で開く（正常系（MapRawOff））
 test("test_map_raw_off", async () => {
   // 準備・実行
   const page = await openFrame({ id: "map-raw-off", fitted: false });
@@ -788,7 +788,7 @@ test("test_map_raw_off", async () => {
   ).resolves.toBe(true);
 });
 
-// 種類 map で差分を出した図の枠で開く（MapDiffLegend）
+// 種類 map で差分を出した図の枠で開く（正常系（MapDiffLegend））
 test("test_map_diff_legend", async () => {
   // 準備・実行
   const page = await openFrame({ id: "map-diff-legend", fitted: false });
@@ -810,7 +810,7 @@ test("test_map_diff_legend", async () => {
   expect(items[1]?.style).toBe("dashed");
 });
 
-// リサイズハンドルをダブルクリックした図の枠は、倍率を変えずに、今の倍率の図の全体が収まる高さになる（ResizedToFit）
+// リサイズハンドルをダブルクリックした図の枠は、倍率を変えずに、今の倍率の図の全体が収まる高さになる（正常系（ResizedToFit））
 test("test_resized_to_fit", async () => {
   // 準備・実行
   const page = await openFrame({ id: "resized-to-fit", fitted: false });
@@ -836,7 +836,7 @@ test("test_resized_to_fit", async () => {
   expect(sizes.content).toBeLessThanOrEqual(sizes.visible);
 });
 
-// 文書をスクロールしてシーケンス図の表示する枠の上端が画面より上へ出ても、参加者の行が画面の上端に留まり、枠の左の枠線を隠さない（SequenceHeadsStuck）
+// 文書をスクロールしてシーケンス図の表示する枠の上端が画面より上へ出ても、参加者の行が画面の上端に留まり、枠の左の枠線を隠さない（正常系（SequenceHeadsStuck））
 test("test_sequence_heads_stuck", async () => {
   // 準備
   const page = await openFrame({ id: "sequence-heads-stuck", fitted: true });
@@ -872,7 +872,7 @@ test("test_sequence_heads_stuck", async () => {
   expect(after.lineAbove).toBe("absolute");
 });
 
-// 図の左右へはみ出すラベルを、画面の幅によらず先頭から表示し、枠の中の横のスクロールで終わりまで表示する（MapLabelOverflow）
+// 図の左右へはみ出すラベルを、画面の幅によらず先頭から表示し、枠の中の横のスクロールで終わりまで表示する（正常系（MapLabelOverflow））
 test("test_map_label_overflow", async () => {
   for (const viewport of [
     { width: 1280, height: 800 },

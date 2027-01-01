@@ -6,7 +6,7 @@ const holder = createBrowserHolder();
 beforeAll(holder.launch);
 afterAll(holder.close);
 
-// 色を付けたノード 2 つを横に並べ、押しても何も起きないボタンを持つ。拡大・縮小のボタンは無い（Default）
+// 色を付けたノード 2 つを横に並べ、押しても何も起きないボタンを持つ。拡大・縮小のボタンは無い（正常系（Default））
 test("test_default", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-embeddedhtml--default" });
@@ -28,7 +28,7 @@ test("test_default", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 見出しと段落の間にグラフを配置し、グラフだけに図の枠のボタンがある（WithChart）
+// 見出しと段落の間にグラフを配置し、グラフだけに図の枠のボタンがある（正常系（WithChart））
 test("test_with_chart", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-embeddedhtml--with-chart" });
@@ -49,7 +49,7 @@ test("test_with_chart", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 列より広い HTML は、中で横にスクロールし、キーボードで動かせるようフォーカスできる（Wide）
+// 列より広い HTML は、中で横にスクロールし、キーボードで動かせるようフォーカスできる（正常系（Wide））
 test("test_wide", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-embeddedhtml--wide" });
@@ -64,7 +64,7 @@ test("test_wide", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 範囲の css で範囲のノードだけの背景を変え、ts を実行しない template に入れる（WithRangeCss）
+// 範囲の css で範囲のノードだけの背景を変え、ts を実行しない template に入れる（正常系（WithRangeCss））
 test("test_with_range_css", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -98,7 +98,7 @@ test("test_with_range_css", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 根の要素が class is-open を持つと、範囲の css がノードを出す（RangeScriptOpened）
+// 根の要素が class is-open を持つと、範囲の css がノードを出す（正常系（RangeScriptOpened））
 test("test_range_script_opened", async () => {
   // 準備・実行
   const page = await holder.openStory({

@@ -40,7 +40,7 @@ const readCard = (page: Page) => {
   });
 };
 
-// リンクのカードは、記載した文字・ドメイン・URL を出す（Link）
+// リンクのカードは、記載した文字・ドメイン・URL を出す（正常系（Link））
 test("test_link", async () => {
   // 準備・実行
   const { card } = await open("link");
@@ -60,7 +60,7 @@ test("test_link", async () => {
   ]);
 });
 
-// URL をそのまま記載したリンクのカードは、タイトルにスキームを除いた URL を出す（BareUrl）
+// URL をそのまま記載したリンクのカードは、タイトルにスキームを除いた URL を出す（正常系（BareUrl））
 test("test_bare_url", async () => {
   // 準備・実行
   const { card } = await open("bare-url");
@@ -72,7 +72,7 @@ test("test_bare_url", async () => {
   );
 });
 
-// 長い URL と長いタイトルは、省略せずカードの中で折り返す（Long）
+// 長い URL と長いタイトルは、省略せずカードの中で折り返す（正常系（Long））
 test("test_long", async () => {
   // 準備・実行
   const { page } = await open("long");
@@ -105,7 +105,7 @@ test("test_long", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// PDF の添付のカードは、種類のアイコンと `PDF`・ファイル名を出す（FilePdf）
+// PDF の添付のカードは、種類のアイコンと `PDF`・ファイル名を出す（正常系（FilePdf））
 test("test_file_pdf", async () => {
   // 準備
   const link = await open("link");
@@ -120,7 +120,7 @@ test("test_file_pdf", async () => {
   expect(card.icon).not.toBe(link.card.icon);
 });
 
-// 表計算の添付のカードは、表計算のアイコンと拡張子を出す（FileSheet）
+// 表計算の添付のカードは、表計算のアイコンと拡張子を出す（正常系（FileSheet））
 test("test_file_sheet", async () => {
   // 準備
   const pdf = await open("file-pdf");
@@ -134,7 +134,7 @@ test("test_file_sheet", async () => {
   expect(card.icon).not.toBe(pdf.card.icon);
 });
 
-// 圧縮ファイルの添付のカードは、圧縮ファイルのアイコンと拡張子を出す（FileArchive）
+// 圧縮ファイルの添付のカードは、圧縮ファイルのアイコンと拡張子を出す（正常系（FileArchive））
 test("test_file_archive", async () => {
   // 準備
   const pdf = await open("file-pdf");
@@ -148,7 +148,7 @@ test("test_file_archive", async () => {
   expect(card.icon).not.toBe(pdf.card.icon);
 });
 
-// スライドの添付のカードは、拡張子とファイル名を出す（FileSlide）
+// スライドの添付のカードは、拡張子とファイル名を出す（正常系（FileSlide））
 test("test_file_slide", async () => {
   // 準備・実行
   const { card } = await open("file-slide");
@@ -160,7 +160,7 @@ test("test_file_slide", async () => {
   expect(card.icon).toContain("data:image/svg+xml");
 });
 
-// 印刷では、リンク先の URL を文字で出す（Print）
+// 印刷では、リンク先の URL を文字で出す（正常系（Print））
 test("test_print", async () => {
   // 準備
   const { page } = await open("print");

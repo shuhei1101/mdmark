@@ -6,7 +6,7 @@ const holder = createBrowserHolder();
 beforeAll(holder.launch);
 afterAll(holder.close);
 
-// 3 つの手順に、丸で囲んだ番号を付ける（Basic）
+// 3 つの手順に、丸で囲んだ番号を付ける（正常系（Basic））
 test("test_basic", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-steps--basic" });
@@ -27,7 +27,7 @@ test("test_basic", async () => {
   expect(style.markerRadius).toBe("50%");
 });
 
-// 手順の中のコードブロックと入れ子のリストを持ち、入れ子の番号付きリストは手順にしない（Rich）
+// 手順の中のコードブロックと入れ子のリストを持ち、入れ子の番号付きリストは手順にしない（正常系（Rich））
 test("test_rich", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-steps--rich" });
@@ -43,7 +43,7 @@ test("test_rich", async () => {
   ).resolves.toBe(false);
 });
 
-// 項目の文が長く折り返しても、線が項目の高さに合わせて伸びる（Long）
+// 項目の文が長く折り返しても、線が項目の高さに合わせて伸びる（正常系（Long））
 test("test_long", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-steps--long" });
@@ -62,7 +62,7 @@ test("test_long", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 閉じたステップは、見出し「手順（3 ステップ）」だけが見える（Closed）
+// 閉じたステップは、見出し「手順（3 ステップ）」だけが見える（正常系（Closed））
 test("test_closed", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-steps--closed" });
@@ -79,7 +79,7 @@ test("test_closed", async () => {
   );
 });
 
-// 開いたステップに title= を付けると、見出し「準備」の下に番号と項目が見える（OpenTitle）
+// 開いたステップに title= を付けると、見出し「準備」の下に番号と項目が見える（正常系（OpenTitle））
 test("test_open_title", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-steps--open-title" });

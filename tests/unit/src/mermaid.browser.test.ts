@@ -920,6 +920,7 @@ const linkedSvg = (links: readonly string[]): string =>
     "</svg>",
   ].join("");
 
+// 図のノードのリンクの URL を href にも入れ、リンクの class を付けて target を削除する（正常系）
 test("test_finish_mermaid_node_links", async () => {
   // 準備
   const { finishMermaidNodeLinks } = await loadMermaid();
@@ -949,6 +950,7 @@ test("test_finish_mermaid_node_links", async () => {
   ]);
 });
 
+// URL の無いリンクと許可しない URL のリンクを削除し、中のノードを残す（異常系）
 test("test_finish_mermaid_node_links_when_not_allowed", async () => {
   // 準備
   const { finishMermaidNodeLinks } = await loadMermaid();

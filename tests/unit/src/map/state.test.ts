@@ -172,6 +172,7 @@ test("test_read_map_state_when_layout_collapsed", async () => {
   expect(saved.collapsed).toEqual([]);
 });
 
+// 中へ入ったグループを、保存先と URL のクエリに記載する（正常系）
 test("test_write_map_state", async () => {
   // 準備
   const { writeMapState, readMapState } = await loadState();

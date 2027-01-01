@@ -1005,6 +1005,12 @@ files:
     related:
       - to: scripts/eslint.ts
         type: tests
+  - path: unit/scripts/test-comment-rule.test.ts
+    description: 「テストの直前のコメントの有無と末尾の正常系・異常系の記載を検査する ESLint の規則」を確認する単体テストで、test-comment-rule.ts を変えた場合に、合わせて修正するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, tool:eslint, topic:lint]
+    related:
+      - to: scripts/test-comment-rule.ts
+        type: tests
   - path: unit/scripts/migrations.test.ts
     description: 「スキーマを変えたバージョンに移行の手順があるかの点検」を確認する単体テストで、migrations.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バンドル, tool:esbuild]

@@ -59,22 +59,22 @@ const expectKind = async ({
   expect(icon).toContain("data:image/svg+xml");
 };
 
-// 補足の注意書きは、タイトル「補足」を種類の色で出す（Note）
+// 補足の注意書きは、タイトル「補足」を種類の色で出す（正常系（Note））
 test("test_note", () =>
   expectKind({ id: "note", kind: "note", title: "補足" }));
 
-// ヒントの注意書きは、タイトル「ヒント」を種類の色で出す（Tip）
+// ヒントの注意書きは、タイトル「ヒント」を種類の色で出す（正常系（Tip））
 test("test_tip", () => expectKind({ id: "tip", kind: "tip", title: "ヒント" }));
 
-// 重要の注意書きは、タイトル「重要」を種類の色で出す（Important）
+// 重要の注意書きは、タイトル「重要」を種類の色で出す（正常系（Important））
 test("test_important", () =>
   expectKind({ id: "important", kind: "important", title: "重要" }));
 
-// 警告の注意書きは、タイトル「警告」を種類の色で出す（Warning）
+// 警告の注意書きは、タイトル「警告」を種類の色で出す（正常系（Warning））
 test("test_warning", () =>
   expectKind({ id: "warning", kind: "warning", title: "警告" }));
 
-// 注意の注意書きは、タイトル「注意」を種類の色で出す（Caution）
+// 注意の注意書きは、タイトル「注意」を種類の色で出す（正常系（Caution））
 test("test_caution", () =>
   expectKind({ id: "caution", kind: "caution", title: "注意" }));
 
@@ -89,7 +89,7 @@ const foldState = async (
   body: await page.locator(".mdmark-fold-body > p").first().isVisible(),
 });
 
-// 閉じた注意書きは、タイトルだけが出て、タイトルの末尾に開閉のマーカーがある（Collapsed）
+// 閉じた注意書きは、タイトルだけが出て、タイトルの末尾に開閉のマーカーがある（正常系（Collapsed））
 test("test_collapsed", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-callout--collapsed" });
@@ -109,7 +109,7 @@ test("test_collapsed", async () => {
   expect(mark.visibility).toBe("visible");
 });
 
-// 閉じた注意書きを開くと、本文が出る（CollapsedOpened）
+// 閉じた注意書きを開くと、本文が出る（正常系（CollapsedOpened））
 test("test_collapsed_opened", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -123,7 +123,7 @@ test("test_collapsed_opened", async () => {
   });
 });
 
-// 本文に複数の段落とコードブロックを持っても、枠の中に収まる（Long）
+// 本文に複数の段落とコードブロックを持っても、枠の中に収まる（正常系（Long））
 test("test_long", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-callout--long" });
@@ -140,7 +140,7 @@ test("test_long", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// タイトルを持つ注意書きは、種類の名前の代わりにタイトルを出し、種類はスクリーンリーダーの文字とアイコンで示す（Titled）
+// タイトルを持つ注意書きは、種類の名前の代わりにタイトルを出し、種類はスクリーンリーダーの文字とアイコンで示す（正常系（Titled））
 test("test_titled", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-callout--titled" });
@@ -164,7 +164,7 @@ test("test_titled", async () => {
   expect(icon).toContain("data:image/svg+xml");
 });
 
-// タイトルを持つ閉じた注意書きは、閉じた状態でタイトルだけを出す（TitledCollapsed）
+// タイトルを持つ閉じた注意書きは、閉じた状態でタイトルだけを出す（正常系（TitledCollapsed））
 test("test_titled_collapsed", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -186,7 +186,7 @@ test("test_titled_collapsed", async () => {
   ).resolves.toBe("警告: 古いバージョンの設定");
 });
 
-// `+` の折り畳みは開いた状態で描き、タイトルを押すと閉じる（OpenPlus）
+// `+` の折り畳みは開いた状態で描き、タイトルを押すと閉じる（正常系（OpenPlus））
 test("test_open_plus", async () => {
   // 準備
   const page = await holder.openStory({ id: "parts-callout--open-plus" });
@@ -212,7 +212,7 @@ test("test_open_plus", async () => {
   });
 });
 
-// 入れ子の注意書きは、外側の本文の中に同じ外観の枠で収まる（Nested）
+// 入れ子の注意書きは、外側の本文の中に同じ外観の枠で収まる（正常系（Nested））
 test("test_nested", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-callout--nested" });
@@ -240,7 +240,7 @@ test("test_nested", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 装飾とコメントのマーカーを持つ長いタイトルを、装飾の無いタイトルと同じ行の数で折り返す（TitleInlineMarkup）
+// 装飾とコメントのマーカーを持つ長いタイトルを、装飾の無いタイトルと同じ行の数で折り返す（正常系（TitleInlineMarkup））
 test("test_title_inline_markup", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -255,7 +255,7 @@ test("test_title_inline_markup", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 閉じた注意書きでも同じ行の数で折り返し、開閉のマーカーをタイトルの末尾に残す（CollapsedTitleInlineMarkup）
+// 閉じた注意書きでも同じ行の数で折り返し、開閉のマーカーをタイトルの末尾に残す（正常系（CollapsedTitleInlineMarkup））
 test("test_collapsed_title_inline_markup", async () => {
   // 準備・実行
   const page = await holder.openStory({

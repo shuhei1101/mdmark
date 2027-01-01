@@ -111,7 +111,7 @@ const expectNarrow = async (page: Page): Promise<void> => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 };
 
-// クラスのメンバーの区画・注釈・関係の端の形と多重度・namespace・ノートを描き、ノードが重ならない（Default）
+// クラスのメンバーの区画・注釈・関係の端の形と多重度・namespace・ノートを描き、ノードが重ならない（正常系（Default））
 test("test_default", async () => {
   // 準備・実行
   const page = await openStory({ id: "default" });
@@ -142,7 +142,7 @@ test("test_default", async () => {
   }
 });
 
-// 「基本図形」のメンバーを閉じると、名前と山形だけの開閉のボタンの 1 行になる（MembersCollapsed）
+// 「基本図形」のメンバーを閉じると、名前と山形だけの開閉のボタンの 1 行になる（正常系（MembersCollapsed））
 test("test_members_collapsed", async () => {
   // 準備・実行
   const page = await openStory({ id: "members-collapsed" });
@@ -155,7 +155,7 @@ test("test_members_collapsed", async () => {
   ).resolves.toBe(0);
 });
 
-// namespace「形状」の中へ入ると、外のクラスが薄い（Entered）
+// namespace「形状」の中へ入ると、外のクラスが薄い（正常系（Entered））
 test("test_entered", async () => {
   // 準備・実行
   const page = await openStory({ id: "entered" });
@@ -170,7 +170,7 @@ test("test_entered", async () => {
   expect(shown.sort()).toEqual(["図形", "基本図形", "円"].sort());
 });
 
-// namespace「形状」を閉じると、名前の行の下に「クラス 3 件」の行を持つ 1 つのノードになる（NamespaceCollapsed）
+// namespace「形状」を閉じると、名前の行の下に「クラス 3 件」の行を持つ 1 つのノードになる（正常系（NamespaceCollapsed））
 test("test_namespace_collapsed", async () => {
   // 準備・実行
   const page = await openStory({ id: "namespace-collapsed" });
@@ -182,7 +182,7 @@ test("test_namespace_collapsed", async () => {
   });
 });
 
-// 「図面」と「円」を選ぶと、2 本の最短の経路のクラスと関係のほかが薄い（PathSelected）
+// 「図面」と「円」を選ぶと、2 本の最短の経路のクラスと関係のほかが薄い（正常系（PathSelected））
 test("test_path_selected", async () => {
   // 準備・実行
   const page = await openStory({ id: "path-selected" });
@@ -194,7 +194,7 @@ test("test_path_selected", async () => {
     expect(marks.find((mark) => mark.id === id)?.dim, id).toBe(true);
 });
 
-// ヒントをオフにすると、説明のマーカーとメンバーの説明のボタンが無い（HintsOff）
+// ヒントをオフにすると、説明のマーカーとメンバーの説明のボタンが無い（正常系（HintsOff））
 test("test_hints_off", async () => {
   // 準備・実行
   const page = await openStory({ id: "hints-off" });
@@ -208,7 +208,7 @@ test("test_hints_off", async () => {
   ).resolves.toBe(3);
 });
 
-// 幅 390px の置き場所（Narrow）
+// 幅 390px の置き場所（正常系（Narrow））
 test("test_narrow", async () => {
   // 準備・実行
   const page = await openStory({
@@ -219,7 +219,7 @@ test("test_narrow", async () => {
   await expectNarrow(page);
 });
 
-// クラスのノード・メンバーの区画・開閉のボタンは、スクリーンリーダー向けの名前と役割を持つ（Default）
+// クラスのノード・メンバーの区画・開閉のボタンは、スクリーンリーダー向けの名前と役割を持つ（正常系（Default））
 test("test_accessibility", async () => {
   // 準備・実行
   const page = await openStory({ id: "default" });
@@ -255,7 +255,7 @@ test("test_accessibility", async () => {
   ).resolves.toBe("true");
 });
 
-// click・link の行のクラスは、クラスの全体が本文のリンクになる（LinkedClass）
+// click・link の行のクラスは、クラスの全体が本文のリンクになる（正常系（LinkedClass））
 test("test_linked_class", async () => {
   // 準備・実行
   const page = await openStory({ id: "linked-class" });
@@ -322,7 +322,7 @@ const expectMembersInside = async ({
   }
 };
 
-// 長いメンバー・型の引数・補足の幅・長いラベルを、クラス・ノート・namespace のタイトルと重ねずに描く（LongMembers）
+// 長いメンバー・型の引数・補足の幅・長いラベルを、クラス・ノート・namespace のタイトルと重ねずに描く（正常系（LongMembers））
 test("test_long_members", async () => {
   // 準備・実行
   const page = await openStory({ id: "long-members" });
@@ -355,7 +355,7 @@ test("test_long_members", async () => {
   }
 });
 
-// クラスの名前・メンバー・関係のラベル・ノート・namespace のタイトルを改行し、多重度は空白にした 1 行で出す（LineBreaks）
+// クラスの名前・メンバー・関係のラベル・ノート・namespace のタイトルを改行し、多重度は空白にした 1 行で出す（正常系（LineBreaks））
 test("test_line_breaks", async () => {
   // 準備・実行
   const page = await openStory({ id: "line-breaks" });
@@ -392,7 +392,7 @@ const LONG_CLASS_NAMES = [
   "請求",
 ];
 
-// 長い名前を種類のラベルの左の幅で折り返して全文を描き、区画がその下から始まり、長い種類のラベルのみを 1 行で省略する（LongNames）
+// 長い名前を種類のラベルの左の幅で折り返して全文を描き、区画がその下から始まり、長い種類のラベルのみを 1 行で省略する（正常系（LongNames））
 test("test_long_names", async () => {
   // 準備・実行
   const page = await openStory({ id: "long-names" });
@@ -437,7 +437,7 @@ test("test_long_names", async () => {
   await expect(targetSizeViolations(page)).resolves.toEqual([]);
 });
 
-// 長い名前のクラスのメンバーを閉じると、名前の全文を描いたまま、名前の行のみの高さになる（LongNamesCollapsed）
+// 長い名前のクラスのメンバーを閉じると、名前の全文を描いたまま、名前の行のみの高さになる（正常系（LongNamesCollapsed））
 test("test_long_names_collapsed", async () => {
   // 準備・実行
   const page = await openStory({ id: "long-names-collapsed" });
@@ -469,7 +469,7 @@ test("test_long_names_collapsed", async () => {
   }
 });
 
-// 省略した種類のラベルにフォーカスすると、ラベルの上に全文のツールチップが出る（AnnotationTip）
+// 省略した種類のラベルにフォーカスすると、ラベルの上に全文のツールチップが出る（正常系（AnnotationTip））
 test("test_annotation_tip", async () => {
   // 準備・実行
   const page = await openStory({ id: "annotation-tip" });

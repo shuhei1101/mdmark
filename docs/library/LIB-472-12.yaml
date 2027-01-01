@@ -18,6 +18,21 @@ catalogs:
       - name: Linter.getSourceCode
         kind: 関数
         purpose: 直前の `verify` の構文木と、位置からセクション・祖先・元の文字列を参照する `SourceCode` を返却する
+      - name: Rule.RuleModule
+        kind: 型
+        purpose: 独自の規則（`meta` と `create`）の型
+        description: 型は直下の 10.13.0 から取得し、規則は `tools/eslint/` の 9.39.5 が実行する
+      - name: SourceCode.getCommentsBefore
+        kind: 関数
+        purpose: ノードの直前のコメントを、記載順の配列で返却する
+        description: |-
+          - 間に空行があるコメントと、前の文と同じ行の末尾にあるコメントも返却する。
+            直前の行のコメントに限る場合は、`loc` の行で判定する
+          - コメントが無い場合は空の配列を返却する
+          - ブロックコメントの `value` は、`/*` と `*/` を除いた文字列で、末尾の空白を含む
+      - name: SourceCode.getTokenBefore
+        kind: 関数
+        purpose: ノードの前のトークンを返却する（コメントは含めない）
   - name: コマンド
     version: 9.39.5
     entries:
@@ -70,9 +85,10 @@ upstream: eslint/eslint
 used_in:
   - scripts/baseline.ts
   - tools/eslint/eslint.config.js
+  - scripts/test-comment-rule.ts
 verification:
   state: 済
-  date: '2026-11-06'
+  date: '2027-01-01'
   detail: |-
     - [PoC: minify せずに束ねた JS を eslint-plugin-compat で対応ブラウザの下限と照らす](https://github.com/shuhei1101/mdmark/pull/87) で
       `ESLint` に eslint-plugin-compat を指定してまとめた JS を照らし、
@@ -80,6 +96,15 @@ verification:
       `getText` で報告の位置を囲む `IfStatement` を辿れることを確認した
     - `linterOptions.noInlineConfig: true` で、まとめた依存が持つ他のプラグインの `eslint-disable` のコメントを読み込まない（その通知は `ruleId` が `null`）
     - `tools/eslint/` の 9.39.5 で `npm run lint:eslint` が Webview の 30 ファイルだけを検査し、指摘を修正した後に 0 件になった
+    - `tools/eslint/` の 9.39.5 の `Linter` と typescript-eslint 8.72.1 のパーサーで、
+      独自の規則を TypeScript の文字列に適用し、次を確認した
+      - `context.sourceCode.getCommentsBefore` が、行コメント・ブロックコメント・空行を挟んだコメント・
+        前の文の行末のコメント・`describe` の中のコメントを返却する
+      - `test.each(...)(...)`・`test.skipIf(...)(...)`・`test.runIf(...)(...)` の `callee` を、
+        `CallExpression` と `MemberExpression` をたどって `test` まで特定できる
+      - 実際の構成との差は、ファイルではなく文字列を検査した点と、型の情報を使用しない点である
+    - 同じ構成で、`getCommentsBefore` と `getTokenBefore` を使用する独自の規則を `tests/`・`vscode/tests/` のテストに適用し、
+      別の集計と同じ 1,058 件の違反を検出し、コメントの修正後に 0 件になった
 license: MIT（商用利用可）
 official_url: https://eslint.org/
 docs_url: https://eslint.org/docs/latest/integrate/nodejs-api

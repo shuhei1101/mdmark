@@ -35,7 +35,7 @@ test("test_write_file_atomically", async () => {
   expect(names).toEqual(["guide.html"]);
 });
 
-// 書き込めなければ一時ファイルを削除してもう一度投げる（異常系・置き換えられない）
+// 既にあるフォルダがあり置き換えられなければ、一時ファイルを削除してもう一度投げる（異常系）
 test("test_write_file_atomically_when_not_writable", async () => {
   // 準備
   const { writeFileAtomically } = await loadWrite();

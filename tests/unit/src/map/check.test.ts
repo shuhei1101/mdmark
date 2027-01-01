@@ -585,6 +585,7 @@ test("test_collect_map_problems_when_id_link", async () => {
   );
 });
 
+// クラス図の危険な URL のリンクを問題として返却し、id: のリンクは、確認を省く指定では除き、解決できない指定では問題として返却する（異常系）
 test("test_collect_map_problems_when_class_id_link", async () => {
   // 準備
   const { collectMapProblems } = await loadCheck();

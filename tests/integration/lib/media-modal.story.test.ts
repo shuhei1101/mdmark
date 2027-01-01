@@ -50,7 +50,7 @@ const readModal = async (page: Page) => {
   });
 };
 
-// title を持つ動画は、再生バー・タイトル・キャプションを出す（Video）
+// title を持つ動画は、再生バー・タイトル・キャプションを出す（正常系（Video））
 test("test_video", async () => {
   // 準備・実行
   const page = await open("video");
@@ -70,7 +70,7 @@ test("test_video", async () => {
   expect(modal.nav).toBeNull();
 });
 
-// title を持たない動画は、キャプションを出さない（VideoNoCaption）
+// title を持たない動画は、キャプションを出さない（正常系（VideoNoCaption））
 test("test_video_no_caption", async () => {
   // 準備・実行
   const page = await open("video-no-caption");
@@ -80,7 +80,7 @@ test("test_video_no_caption", async () => {
   expect(modal.title).toBe("素材 1");
 });
 
-// 音声は、再生バーだけを出す（Audio）
+// 音声は、再生バーだけを出す（正常系（Audio））
 test("test_audio", async () => {
   // 準備・実行
   const page = await open("audio");
@@ -91,7 +91,7 @@ test("test_audio", async () => {
   expect(modal.caption).toBe("読み上げの見本");
 });
 
-// 長いラベルとキャプションは折り返し、閉じるボタンを右端に残す（LongLabel）
+// 長いラベルとキャプションは折り返し、閉じるボタンを右端に残す（正常系（LongLabel））
 test("test_long_label", async () => {
   // 準備・実行
   const page = await open("long-label");
@@ -101,7 +101,7 @@ test("test_long_label", async () => {
   expect(modal.dialogRight - modal.closeRight).toBeLessThan(16);
 });
 
-// 幅の狭い画面では、動画を画面の幅に収める（Narrow）
+// 幅の狭い画面では、動画を画面の幅に収める（正常系（Narrow））
 test("test_narrow", async () => {
   // 準備・実行
   const page = await open("narrow");
@@ -111,7 +111,7 @@ test("test_narrow", async () => {
   expect(modal.mediaRight).toBeLessThanOrEqual(modal.dialogRight);
 });
 
-// --mdmark-color-bg を透明にしたページで動画を開く（TransparentPageBg）
+// --mdmark-color-bg を透明にしたページで動画を開く（正常系（TransparentPageBg））
 test("test_transparent_page_bg", async () => {
   // 準備・実行
   const page = await open("transparent-page-bg");
@@ -151,7 +151,7 @@ test("test_transparent_page_bg", async () => {
   }
 });
 
-// 再生を始めない指定の動画は、autoplay を持たず、再生バー・タイトル・キャプションは Video と同じに出す（NoAutoplay）
+// 再生を始めない指定の動画は、autoplay を持たず、再生バー・タイトル・キャプションは Video と同じに出す（正常系（NoAutoplay））
 test("test_no_autoplay", async () => {
   // 準備・実行
   const page = await open("no-autoplay");

@@ -301,7 +301,7 @@ suite("HTML に書き出す", () => {
     await resetEnvironment();
   });
 
-  // Markdown と同じフォルダに書き出し、通知の「ブラウザで開く」から開く
+  // Markdown と同じフォルダに書き出し、通知の「ブラウザで開く」から開く（正常系）
   test("test_normal", async () => {
     // 準備
     await openGuide();
@@ -374,7 +374,7 @@ suite("HTML に書き出す", () => {
     }
   });
 
-  // outputDir のフォルダに書き込み、保存していない書き換えも入れる
+  // outputDir のフォルダに書き込み、保存していない書き換えも入れる（正常系）
   test("test_normal_when_output_dir", async () => {
     // 準備
     await openGuide();
@@ -410,7 +410,7 @@ suite("HTML に書き出す", () => {
     }
   });
 
-  // 書き出す先に書き込めないとき、理由を通知して何も残さない
+  // 書き出す先に書き込めないとき、理由を通知して何も残さない（異常系）
   test("test_error_when_output_unwritable", async () => {
     // 準備
     await openGuide();
@@ -425,7 +425,7 @@ suite("HTML に書き出す", () => {
     assert.deepStrictEqual(await readdir(join(workspaceDir(), "locked")), []);
   });
 
-  // mdmark.version が develop で registry を取れない場合、前回のバージョンで代用せずに書き出さず通知する（バージョンを決められない）
+  // mdmark.version が develop で registry を取れない場合、前回のバージョンで代用せずに書き出さず通知する（異常系（バージョンを決められない））
   test("test_error_when_develop_undecidable", async () => {
     // 準備: latest で書き出して前回のバージョンを v0.10.0 にし、書き出した HTML を削除する
     await openGuide();
@@ -559,7 +559,7 @@ suite("HTML に書き出す", () => {
     );
   });
 
-  // 相対パスの mermaid.url を、本体と chunk をまとめた data: の URL で埋め、Chromium で file:// で開いて描く
+  // 相対パスの mermaid.url を、本体と chunk をまとめた data: の URL で埋め、Chromium で file:// で開いて描く（正常系）
   test("test_normal_when_relative_mermaid", async function () {
     // 5MB の mermaid を esbuild-wasm でまとめる書き出しを最大 120 秒待つ
     this.timeout(LONG_TEST_TIMEOUT_MS);
@@ -707,7 +707,7 @@ suite("HTML に書き出す", () => {
     }
   });
 
-  // 相対パスの libraries と html-scripts.url を data: の URL で埋め、Chromium で file:// で開いて描く
+  // 相対パスの libraries と html-scripts.url を data: の URL で埋め、Chromium で file:// で開いて描く（正常系）
   test("test_normal_when_relative_libraries", async () => {
     // 準備
     await writeLocalLibraries();
@@ -765,7 +765,7 @@ suite("HTML に書き出す", () => {
     }
   });
 
-  // mdmark.preview.theme によらず、設定ファイルの colorScheme を埋めた HTML を書き出す
+  // mdmark.preview.theme によらず、設定ファイルの colorScheme を埋めた HTML を書き出す（正常系）
   test("test_normal_when_config_color_scheme", async () => {
     // 準備
     await writeFixture({
@@ -809,7 +809,7 @@ suite("HTML に書き出す", () => {
     }
   });
 
-  // 設定ファイルの labels を埋めた HTML を書き出し、開いた HTML で操作できる部品のボタンを設定の文言で描く
+  // 設定ファイルの labels を埋めた HTML を書き出し、開いた HTML で操作できる部品のボタンを設定の文言で描く（正常系）
   test("test_normal_when_param_copy_label", async () => {
     // 準備
     await writeFixture({
@@ -839,7 +839,7 @@ suite("HTML に書き出す", () => {
       await exported.close();
     }
   });
-  // 設定の code と media を書き出した HTML に埋め、file:// で開いてマーカーの無いコードブロックを折り返し、大きさを記載しない動画を設定の幅と高さの上限で描く
+  // 設定の code と media を書き出した HTML に埋め、file:// で開いてマーカーの無いコードブロックを折り返し、大きさを記載しない動画を設定の幅と高さの上限で描く（正常系）
   test("test_normal_when_code_wrap_and_media", async () => {
     // 準備
     const samples = join(REPO_ROOT, "docs/mock/refs/263/assets/media");
@@ -925,7 +925,7 @@ suite("ブラウザで開く", () => {
     await resetEnvironment();
   });
 
-  // 書き出した HTML が無くても、書き出してから開く
+  // 書き出した HTML が無くても、書き出してから開く（正常系）
   test("test_normal", async () => {
     // 準備
     await openGuide();
@@ -955,7 +955,7 @@ suite("ブラウザで開く", () => {
     }
   });
 
-  // 書き出せないときはブラウザを開かない
+  // 書き出せないときはブラウザを開かない（異常系）
   test("test_error_when_output_unwritable", async () => {
     // 準備
     await openGuide();
@@ -969,7 +969,7 @@ suite("ブラウザで開く", () => {
     assert.deepStrictEqual(opened, []);
   });
 
-  // 設定ファイルの colorTheme を mdmark.colorTheme で上書きしたテーマで、書き出した HTML を描く
+  // 設定ファイルの colorTheme を mdmark.colorTheme で上書きしたテーマで、書き出した HTML を描く（正常系）
   test("test_normal_when_color_theme_selected", async () => {
     // 準備
     await writeFixture({
@@ -1345,7 +1345,7 @@ suite("PDF に印刷", () => {
     trackFile("docs/guide.html");
   };
 
-  // 描き終えた後に印刷のダイアログを出す HTML を書き出して開く
+  // 描き終えた後に印刷のダイアログを出す HTML を書き出して開く（正常系）
   test("test_normal", async () => {
     // 準備
     await openPrintGuide();
@@ -1421,7 +1421,7 @@ suite("PDF に印刷", () => {
     return warnings;
   };
 
-  // 描き終えたことを確認できないまま待ちの上限（既定は 120 秒）を超えたら、そのまま印刷する
+  // 描き終えたことを確認できないまま待ちの上限（既定は 120 秒）を超えたら、そのまま印刷する（正常系）
   test("test_normal_when_wait_limit_reached", async () => {
     // 準備
     await openPrintGuide();
@@ -1429,7 +1429,7 @@ suite("PDF に印刷", () => {
     await assertPrintedAt(120);
   });
 
-  // 印刷を待つ上限は、モジュールの読み込みの上限に 60 秒を加えた値か、mdmark.timeouts.printSec にする
+  // 印刷を待つ上限は、モジュールの読み込みの上限に 60 秒を加えた値か、mdmark.timeouts.printSec にする（正常系）
   test("test_normal_when_print_limit_configured", async () => {
     // 準備: printSec は既定（null）のまま、モジュールの読み込みの上限のみを変える
     await openPrintGuide({ config: "timeouts:\n  moduleSec: 100\n" });
@@ -1469,7 +1469,7 @@ suite("PDF に印刷", () => {
     return join(workspaceDir(), "docs", "late.html");
   };
 
-  // 読み込み中のブロックを配置しない描画も、全て終わった後に印刷する
+  // 読み込み中のブロックを配置しない描画も、全て終わった後に印刷する（正常系）
   test("test_normal_when_parts_drawn_late", async () => {
     // 準備・実行
     const path = await printLateDocument({
@@ -1517,7 +1517,7 @@ suite("PDF に印刷", () => {
     }
   });
 
-  // 図の描画で始まったフォントの読み込みと、その後の再配置が終わった後に印刷する
+  // 図の描画で始まったフォントの読み込みと、その後の再配置が終わった後に印刷する（正常系）
   test("test_normal_when_font_loaded_after_drawn", async () => {
     // 準備: タイトルは、書体を読み込んだ後の折り返しの見積もりと描いた行の数が違う文字にする
     await writeFixture({
@@ -1588,7 +1588,7 @@ suite("PDF に印刷", () => {
     }
   });
 
-  // mount の戻り値が whenDrawn を持たないバージョンでは、読み込み中のブロックとフォントを待って印刷する
+  // mount の戻り値が whenDrawn を持たないバージョンでは、読み込み中のブロックとフォントを待って印刷する（正常系）
   test("test_normal_when_version_without_drawn_notice", async () => {
     // 準備
     await openPrintGuide();
@@ -1637,7 +1637,7 @@ suite("PDF に印刷", () => {
     }
   });
 
-  // 図の部品を読み込めない場合も、待ちの上限を待たずに印刷する
+  // 図の部品を読み込めない場合も、待ちの上限を待たずに印刷する（異常系）
   test("test_error_when_diagram_part_unavailable", async () => {
     // 準備・実行
     const path = await printLateDocument({
@@ -1678,7 +1678,7 @@ suite("PDF に印刷", () => {
     }
   });
 
-  // mdmark.colorTheme で選んだテーマで書き出し、ブラウザがダークでも印刷の間はそのテーマの明るい配色にする
+  // mdmark.colorTheme で選んだテーマで書き出し、ブラウザがダークでも印刷の間はそのテーマの明るい配色にする（正常系）
   test("test_normal_when_color_theme_selected", async () => {
     // 準備
     await setSetting({ key: "colorTheme", value: "theme-slate" });
@@ -1726,7 +1726,7 @@ suite("PDF に印刷", () => {
     }
   });
 
-  // 書き出せないときはブラウザを開かない
+  // 書き出せないときはブラウザを開かない（異常系）
   test("test_error_when_output_unwritable", async () => {
     // 準備
     await openGuide();

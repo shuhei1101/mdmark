@@ -12,7 +12,7 @@ const GAP_PX = 16;
 /** 押せる大きさの下限（px） */
 const MIN_SIZE_PX = 44;
 
-// 画面の右下から 16px の位置に、44px 以上のアイコンだけのボタンを出し、キーボードのフォーカスで輪郭を出す（Shown）
+// 画面の右下から 16px の位置に、44px 以上のアイコンだけのボタンを出し、キーボードのフォーカスで輪郭を出す（正常系（Shown））
 test("test_shown", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-backtotop--shown" });
@@ -67,7 +67,7 @@ test("test_shown", async () => {
   });
 });
 
-// 先頭の近くにいる間は出さず、Tab でも届かない（Hidden）
+// 先頭の近くにいる間は出さず、Tab でも届かない（正常系（Hidden））
 test("test_hidden", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-backtotop--hidden" });

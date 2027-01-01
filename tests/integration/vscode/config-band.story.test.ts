@@ -34,7 +34,7 @@ const readLayout = async (
   });
 };
 
-// 設定ファイルを読み込めない行を通知し、「設定ファイルを開く」を横に並べる（Default）
+// 設定ファイルを読み込めない行を通知し、「設定ファイルを開く」を横に並べる（異常系（Default））
 test("test_default", async () => {
   // 準備
   const page = await holder.openStory({ id: "vscode-configband--default" });
@@ -62,7 +62,7 @@ test("test_default", async () => {
   expect(layout.position).toBe("static");
 });
 
-// 「設定ファイルを開く」は Tab で届き、Enter で押せる（Default）
+// 「設定ファイルを開く」は Tab で届き、Enter で押せる（異常系（Default））
 test("test_default_when_keyboard", async () => {
   // 準備
   const page = await holder.openStory({ id: "vscode-configband--default" });
@@ -92,7 +92,7 @@ test("test_default_when_keyboard", async () => {
   expect(result.clicks).toBe(1);
 });
 
-// 帯の幅が 30rem 未満でパスが長いとき、ボタンが文の下へ回り、パスが帯の中で折り返す（NarrowLongPath）
+// 帯の幅が 30rem 未満でパスが長いとき、ボタンが文の下へ回り、パスが帯の中で折り返す（異常系（NarrowLongPath））
 test("test_narrow_long_path", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -109,7 +109,7 @@ test("test_narrow_long_path", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 端末の設定を読み込めない行を、ホームを ~ にしたパスで通知する（SettingsUnreadable）
+// 端末の設定を読み込めない行を、ホームを ~ にしたパスで通知する（異常系（SettingsUnreadable））
 test("test_settings_unreadable", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -121,7 +121,7 @@ test("test_settings_unreadable", async () => {
   );
 });
 
-// 近いフォルダの設定を読み込めない行を、ワークスペースからのパスで通知する（NestedConfigUnreadable）
+// 近いフォルダの設定を読み込めない行を、ワークスペースからのパスで通知する（異常系（NestedConfigUnreadable））
 test("test_nested_config_unreadable", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -133,7 +133,7 @@ test("test_nested_config_unreadable", async () => {
   );
 });
 
-// 端末の設定が構造に合わないキーを通知し、行を出さない（SettingsInvalid）
+// 端末の設定が構造に合わないキーを通知し、行を出さない（異常系（SettingsInvalid））
 test("test_settings_invalid", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -150,7 +150,7 @@ test("test_settings_invalid", async () => {
   ]);
 });
 
-// 帯の地と文字はエディタの地と文字、帯と「設定ファイルを開く」の線と警告のアイコンは警告の線の色のトークンで変えられる（Default）
+// 帯の地と文字はエディタの地と文字、帯と「設定ファイルを開く」の線と警告のアイコンは警告の線の色のトークンで変えられる（異常系（Default））
 test("test_default_when_color_overridden", async () => {
   // 準備
   const page = await holder.openStory({ id: "vscode-configband--default" });

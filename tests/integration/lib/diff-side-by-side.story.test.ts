@@ -87,7 +87,7 @@ const expectAligned = async (page: Page): Promise<void> => {
   expect(gaps.map((cell) => cell.gapHidden)).toEqual(gaps.map(() => "true"));
 };
 
-// 広い幅の 2 列に、変えていないブロックと書き換えたブロックを同じ高さで向かい合わせ、対の無い向かいに斜線の空きを入れる（Wide）
+// 広い幅の 2 列に、変えていないブロックと書き換えたブロックを同じ高さで向かい合わせ、対の無い向かいに斜線の空きを入れる（正常系（Wide））
 test("test_wide", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -105,7 +105,7 @@ test("test_wide", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 右の追加した段落が長いと、向かいの空きが段落の高さに合わせて伸びる（LongBlock）
+// 右の追加した段落が長いと、向かいの空きが段落の高さに合わせて伸びる（正常系（LongBlock））
 test("test_long_block", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -122,7 +122,7 @@ test("test_long_block", async () => {
   expect(added.height).toBeGreaterThan(48);
 });
 
-// 幅 390px では 1 列で、変えたブロックだけ前の見出しと削除の色の下に後の見出しと追加の色を並べ、変えていないブロックは 1 回だけ出す（Narrow）
+// 幅 390px では 1 列で、変えたブロックだけ前の見出しと削除の色の下に後の見出しと追加の色を並べ、変えていないブロックは 1 回だけ出す（正常系（Narrow））
 test("test_narrow", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-diffsidebyside--narrow" });
@@ -152,7 +152,7 @@ test("test_narrow", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// ダークの配色でも、Wide と同じ並びで差分のブロックの色を使用する（Dark）
+// ダークの配色でも、Wide と同じ並びで差分のブロックの色を使用する（正常系（Dark））
 test("test_dark", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -170,7 +170,7 @@ test("test_dark", async () => {
   );
 });
 
-// before.heading・after.heading を指定すると、左の列の見出しが変更前、右が変更後になり、中身は Wide と同じ（Headings）
+// before.heading・after.heading を指定すると、左の列の見出しが変更前、右が変更後になり、中身は Wide と同じ（正常系（Headings））
 test("test_headings", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -197,7 +197,7 @@ test("test_headings", async () => {
   ]);
 });
 
-// 描く先の幅 390px で printPair を true にし、印刷の媒体で出すと、狭い幅の並びに切り替わらず 2 列のまま（PrintPairNarrow）
+// 描く先の幅 390px で printPair を true にし、印刷の媒体で出すと、狭い幅の並びに切り替わらず 2 列のまま（正常系（PrintPairNarrow））
 test("test_print_pair_narrow", async () => {
   // 準備
   const page = await holder.openStory({

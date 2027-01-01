@@ -30,7 +30,7 @@ const readWide = async (page: Page) => {
   });
 };
 
-// 広げた状態は、ボタンに縮めるアイコンだけを出す（Wide）
+// 広げた状態は、ボタンに縮めるアイコンだけを出す（正常系（Wide））
 test("test_wide", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -53,7 +53,7 @@ test("test_wide", async () => {
   expect(wide.size).toEqual([28, 28]);
 });
 
-// 本文の幅にした状態は、ボタンに広げるアイコンだけを出す（Narrow）
+// 本文の幅にした状態は、ボタンに広げるアイコンだけを出す（正常系（Narrow））
 test("test_narrow", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -73,7 +73,7 @@ test("test_narrow", async () => {
   });
 });
 
-// render が出す範囲は、ボタンを持たない（NoToggle）
+// render が出す範囲は、ボタンを持たない（正常系（NoToggle））
 test("test_no_toggle", async () => {
   // 準備・実行
   const page = await holder.openStory({
@@ -90,7 +90,7 @@ test("test_no_toggle", async () => {
   );
 });
 
-// 描く先の要素が 390px のときは、入らない分を範囲の中で横にスクロールさせ、文書を広げない（SmallScreen）
+// 描く先の要素が 390px のときは、入らない分を範囲の中で横にスクロールさせ、文書を広げない（正常系（SmallScreen））
 test("test_small_screen", async () => {
   // 準備・実行
   const page = await holder.openStory({

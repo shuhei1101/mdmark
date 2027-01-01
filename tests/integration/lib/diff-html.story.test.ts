@@ -6,7 +6,7 @@ const holder = createBrowserHolder();
 beforeAll(holder.launch);
 afterAll(holder.close);
 
-// 変えた範囲を既定のソースの色分けで出し、右端に「HTML」のラベルを配置する（Source）
+// 変えた範囲を既定のソースの色分けで出し、右端に「HTML」のラベルを配置する（正常系（Source））
 test("test_source", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-diffhtml--source" });
@@ -51,7 +51,7 @@ const sidesOf = async (page: Awaited<ReturnType<typeof holder.openStory>>) => {
   });
 };
 
-// プレビューで前と後を横に並べる（PreviewSide）
+// プレビューで前と後を横に並べる（正常系（PreviewSide））
 test("test_preview_side", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-diffhtml--preview-side" });
@@ -70,7 +70,7 @@ test("test_preview_side", async () => {
   expect(cells).toEqual(["120", "150"]);
 });
 
-// プレビューで前と後を縦に並べる（PreviewStack）
+// プレビューで前と後を縦に並べる（正常系（PreviewStack））
 test("test_preview_stack", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-diffhtml--preview-stack" });
@@ -83,7 +83,7 @@ test("test_preview_stack", async () => {
   ).toBeLessThan(2);
 });
 
-// 後にだけある範囲のプレビューは、前の側にそのことを出す（OneSide）
+// 後にだけある範囲のプレビューは、前の側にそのことを出す（正常系（OneSide））
 test("test_one_side", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-diffhtml--one-side" });
@@ -96,7 +96,7 @@ test("test_one_side", async () => {
   ).resolves.toBe(1);
 });
 
-// 変えていない範囲は、「HTML」のラベルだけの見出しで、切り替えを持たない（Unchanged）
+// 変えていない範囲は、「HTML」のラベルだけの見出しで、切り替えを持たない（正常系（Unchanged））
 test("test_unchanged", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-diffhtml--unchanged" });
@@ -111,7 +111,7 @@ test("test_unchanged", async () => {
   expect(head).toBeLessThan(32);
 });
 
-// スクリプトとイベントの属性を落としたプレビューを出す（ScriptDropped）
+// スクリプトとイベントの属性を落としたプレビューを出す（正常系（ScriptDropped））
 test("test_script_dropped", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-diffhtml--script-dropped" });

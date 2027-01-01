@@ -93,7 +93,7 @@ const rectOf = ({ page, selector }: { page: Page; selector: string }) => {
   });
 };
 
-// 入れ子のグループと色を持つグループを面で重ね、凡例を出さず、全てのノードに高さ 24px の種類の行を置く（Default）
+// 入れ子のグループと色を持つグループを面で重ね、凡例を出さず、全てのノードに高さ 24px の種類の行を置く（正常系（Default））
 test("test_default", async () => {
   // 準備・実行
   const page = await openMap({ id: "default" });
@@ -152,7 +152,7 @@ test("test_default", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 中へ入ると外の要素を薄くし、入ったグループのタイトルをボタンでない文字にする（Entered）
+// 中へ入ると外の要素を薄くし、入ったグループのタイトルをボタンでない文字にする（正常系（Entered））
 test("test_entered", async () => {
   // 準備・実行
   const page = await openMap({ id: "entered" });
@@ -177,7 +177,7 @@ test("test_entered", async () => {
   );
 });
 
-// グループを閉じると、開くボタンを持つ二重の枠線のノードにし、タイトルの行の下に数の行を重ねずに置き、そこへの線を 1 本にまとめて本数とラベルを出さない（Collapsed）
+// グループを閉じると、開くボタンを持つ二重の枠線のノードにし、タイトルの行の下に数の行を重ねずに置き、そこへの線を 1 本にまとめて本数とラベルを出さない（正常系（Collapsed））
 test("test_collapsed", async () => {
   // 準備・実行
   const page = await openMap({ id: "collapsed" });
@@ -216,7 +216,7 @@ test("test_collapsed", async () => {
   expect(labels.filter((id) => (id ?? "").includes("read"))).toEqual([]);
 });
 
-// ノードを 1 つ選ぶと、そのノードとその線のほか（線の相手のノードを含む）を薄くし、その線にデータの印を流す（SelectedOne）
+// ノードを 1 つ選ぶと、そのノードとその線のほか（線の相手のノードを含む）を薄くし、その線にデータの印を流す（正常系（SelectedOne））
 test("test_selected_one", async () => {
   // 準備・実行
   const page = await openMap({ id: "selected-one" });
@@ -254,7 +254,7 @@ test("test_selected_one", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// ノードを 2 つ選ぶと、選んだノードどうしの線だけを残す（SelectedTwo）
+// ノードを 2 つ選ぶと、選んだノードどうしの線だけを残す（正常系（SelectedTwo））
 test("test_selected_two", async () => {
   // 準備・実行
   const page = await openMap({ id: "selected-two" });
@@ -269,7 +269,7 @@ test("test_selected_two", async () => {
   expect(await packetWires(page)).toEqual(["mount->marker"]);
 });
 
-// 案内の手順で強調したノードどうしの線のほかを薄くし、その線にデータの印を流す（Focused）
+// 案内の手順で強調したノードどうしの線のほかを薄くし、その線にデータの印を流す（正常系（Focused））
 test("test_focused", async () => {
   // 準備・実行
   const page = await openMap({ id: "focused" });
@@ -287,7 +287,7 @@ test("test_focused", async () => {
   expect(hidden).toBe("true");
 });
 
-// 線の真ん中の区間をノードの上へ動かすと、線と矢じりがノードの上の辺に付く（WireReattached）
+// 線の真ん中の区間をノードの上へ動かすと、線と矢じりがノードの上の辺に付く（正常系（WireReattached））
 test("test_wire_reattached", async () => {
   // 準備・実行
   const page = await openMap({ id: "wire-reattached" });
@@ -316,7 +316,7 @@ test("test_wire_reattached", async () => {
   expect(end.y).toBeGreaterThanOrEqual(marker.top - 12);
 });
 
-// map.node_fit が width のときは、名前の長いノードを幅 360px まで広げてから折り返す（NodeFitWidth）
+// map.node_fit が width のときは、名前の長いノードを幅 360px まで広げてから折り返す（正常系（NodeFitWidth））
 test("test_node_fit_width", async () => {
   // 準備・実行
   const page = await openMap({ id: "node-fit-width" });
@@ -335,7 +335,7 @@ test("test_node_fit_width", async () => {
   expect(inside).toBe(true);
 });
 
-// 幅 390px の置き場所では、倍率 1 のまま表示する枠の中で横にスクロールし、ページははみ出さない（Narrow）
+// 幅 390px の置き場所では、倍率 1 のまま表示する枠の中で横にスクロールし、ページははみ出さない（正常系（Narrow））
 test("test_narrow", async () => {
   // 準備・実行
   const page = await openMap({
@@ -357,7 +357,7 @@ test("test_narrow", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// リンク先を持つノードは、名前を本文のリンクと同じ色と下線にし、ノードの全体をリンクにして、説明のマーカーをリンクの後ろに置く（LinkedNode）
+// リンク先を持つノードは、名前を本文のリンクと同じ色と下線にし、ノードの全体をリンクにして、説明のマーカーをリンクの後ろに置く（正常系（LinkedNode））
 test("test_linked_node", async () => {
   // 準備・実行
   const page = await openMap({ id: "linked-node" });
@@ -383,7 +383,7 @@ test("test_linked_node", async () => {
   ).resolves.toBe("mdmark-diagram-node-link");
 });
 
-// 説明を持つグループは、タイトルの右にノードと同じマーカーを持ち、説明を持たないグループには無い（GroupNote）
+// 説明を持つグループは、タイトルの右にノードと同じマーカーを持ち、説明を持たないグループには無い（正常系（GroupNote））
 test("test_group_note", async () => {
   // 準備・実行
   const page = await openMap({ id: "group-note" });
@@ -409,7 +409,7 @@ test("test_group_note", async () => {
   expect(mark.left).toBeGreaterThanOrEqual(title.right - 1);
 });
 
-// ノードの右上とグループのタイトルの右の説明のマーカーは、押せる大きさ 24px 四方以上で描く（GroupNote）
+// ノードの右上とグループのタイトルの右の説明のマーカーは、押せる大きさ 24px 四方以上で描く（正常系（GroupNote））
 test("test_group_note_info_marker_size", async () => {
   // 準備・実行
   const page = await openMap({ id: "group-note" });
@@ -425,7 +425,7 @@ test("test_group_note_info_marker_size", async () => {
   });
 });
 
-// 説明を持つノードの右上のマーカーは、ノードの種類の行の文字（アイコンと種類の名前）と名前の文字に重ならない（GroupNote）
+// 説明を持つノードの右上のマーカーは、ノードの種類の行の文字（アイコンと種類の名前）と名前の文字に重ならない（正常系（GroupNote））
 test("test_group_note_info_marker_not_overlapping", async () => {
   // 準備・実行
   const page = await openMap({ id: "group-note" });
@@ -482,7 +482,7 @@ test("test_group_note_info_marker_not_overlapping", async () => {
   }
 });
 
-// hints が false なら、説明を持つノード・グループ・線にマーカーとツールチップが無く、線のラベル・ノードの名前・グループのタイトルは描く（HintsOff）
+// hints が false なら、説明を持つノード・グループ・線にマーカーとツールチップが無く、線のラベル・ノードの名前・グループのタイトルは描く（正常系（HintsOff））
 test("test_hints_off", async () => {
   // 準備・実行
   const page = await openMap({ id: "hints-off" });
@@ -501,7 +501,7 @@ test("test_hints_off", async () => {
   ).resolves.toBe(1);
 });
 
-// 開閉・中へ入るボタン、ノード、線の押せる帯は、スクリーンリーダー向けの名前とキーを持ち、ノードの名前の文字だけを選べる（Default）
+// 開閉・中へ入るボタン、ノード、線の押せる帯は、スクリーンリーダー向けの名前とキーを持ち、ノードの名前の文字だけを選べる（正常系（Default））
 test("test_accessibility", async () => {
   // 準備・実行
   const page = await openMap({ id: "default" });
@@ -628,7 +628,7 @@ test("test_accessibility", async () => {
   ).toBeGreaterThanOrEqual(3);
 });
 
-// 同じ列の 3 つのノードから別のグループへ出る 3 本の線は、同じ向きの区間が同じ直線の上で重ならない（ParallelWires）
+// 同じ列の 3 つのノードから別のグループへ出る 3 本の線は、同じ向きの区間が同じ直線の上で重ならない（正常系（ParallelWires））
 test("test_parallel_wires", async () => {
   // 準備・実行
   const page = await openMap({ id: "parallel-wires" });
@@ -643,7 +643,7 @@ test("test_parallel_wires", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 範囲の外の純粋な Mermaid の構成図は、種類を持たないノードの名前を上下の中央に描く（Plain）
+// 範囲の外の純粋な Mermaid の構成図は、種類を持たないノードの名前を上下の中央に描く（正常系（Plain））
 test("test_plain", async () => {
   // 準備・実行
   const page = await openMap({ id: "plain" });
@@ -691,7 +691,7 @@ const nameFitOf = ({ page, node }: { page: Page; node: string }) => {
     });
 };
 
-// 種類の行を持ち名前が折り返すノードは、名前の行が全て入り、最後の行が下の余白より上にある（WrappedName）
+// 種類の行を持ち名前が折り返すノードは、名前の行が全て入り、最後の行が下の余白より上にある（正常系（WrappedName））
 test("test_wrapped_name", async () => {
   // 準備・実行
   const page = await openMap({ id: "wrapped-name" });
@@ -708,7 +708,7 @@ test("test_wrapped_name", async () => {
   expect(second.fits).toBe(true);
 });
 
-// 補足の changes を持つ構成図は、追加・変更・削除を色・破線・取り消し線・バッジで示す（PlannedChanges）
+// 補足の changes を持つ構成図は、追加・変更・削除を色・破線・取り消し線・バッジで示す（正常系（PlannedChanges））
 test("test_planned_changes", async () => {
   // 準備・実行
   const page = await openMap({ id: "planned-changes" });
@@ -782,7 +782,7 @@ test("test_planned_changes", async () => {
   }
 });
 
-// style・classDef・linkStyle の色を適用した。ノード A の面と枠線が指定の色、D・E の面が classDef の色で文字が黒、2 本目の線が赤。ほかは map の配色（Styled）
+// style・classDef・linkStyle の色を適用した。ノード A の面と枠線が指定の色、D・E の面が classDef の色で文字が黒、2 本目の線が赤。ほかは map の配色（正常系（Styled））
 test("test_styled", async () => {
   // 準備・実行
   const page = await openMap({ id: "styled" });
@@ -838,7 +838,7 @@ test("test_styled", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 端に丸・×を付けた線・見えない線でつないだノード・長さを指定した線と、平行四辺形・台形・二重の円・文書の形状のノード（WireEndsAndShapes）
+// 端に丸・×を付けた線・見えない線でつないだノード・長さを指定した線と、平行四辺形・台形・二重の円・文書の形状のノード（正常系（WireEndsAndShapes））
 test("test_wire_ends_and_shapes", async () => {
   // 準備・実行
   const page = await openMap({ id: "wire-ends-and-shapes" });
@@ -906,7 +906,7 @@ test("test_wire_ends_and_shapes", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 1 つのノードの下の辺から 4 本、上の辺に 2 本の線が出入りし、端は辺の中点に集まらず相手の並びの順に 16px 間隔で並ぶ（SharedSide）
+// 1 つのノードの下の辺から 4 本、上の辺に 2 本の線が出入りし、端は辺の中点に集まらず相手の並びの順に 16px 間隔で並ぶ（正常系（SharedSide））
 test("test_shared_side", async () => {
   // 準備・実行
   const page = await openMap({ id: "shared-side" });
@@ -955,7 +955,7 @@ test("test_shared_side", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 同じ辺から出る線の押せる範囲は区間ごとの帯で、線から離れたノードを含まず、axe の target-size の違反が無い（SharedSide）
+// 同じ辺から出る線の押せる範囲は区間ごとの帯で、線から離れたノードを含まず、axe の target-size の違反が無い（正常系（SharedSide））
 test("test_wire_hit_target_size", async () => {
   // 準備・実行
   const page = await openMap({ id: "shared-side" });
@@ -990,7 +990,7 @@ const packetsOf = (page: Page) => {
 /** 色の計算値のうち、描かれていない（黒・透明・無し）もの */
 const UNPAINTED = ["", "none", "rgb(0, 0, 0)", "rgba(0, 0, 0, 0)"];
 
-// 1 つのノードから出る同じ長さの 3 本の線の印が、形状・色・速さで分かれ、ノードの下を通る（PacketVariety）
+// 1 つのノードから出る同じ長さの 3 本の線の印が、形状・色・速さで分かれ、ノードの下を通る（正常系（PacketVariety））
 test("test_packet_variety", async () => {
   // 準備・実行
   const page = await openMap({ id: "packet-variety" });
@@ -1026,7 +1026,7 @@ test("test_packet_variety", async () => {
   expect(order.node).toBeGreaterThan(order.packets);
 });
 
-// 塗り方ごとの印が、外側の縁・光を含めて形状の大きさに収まる（PacketFills）
+// 塗り方ごとの印が、外側の縁・光を含めて形状の大きさに収まる（正常系（PacketFills））
 test("test_packet_fills", async () => {
   // 準備・実行
   const page = await openMap({ id: "packet-fills" });
@@ -1051,7 +1051,7 @@ test("test_packet_fills", async () => {
   }
 });
 
-// 色合いごとに、印が背景と見分けられる 3 色で描かれる（PacketPalettes）
+// 色合いごとに、印が背景と見分けられる 3 色で描かれる（正常系（PacketPalettes））
 test("test_packet_palettes", async () => {
   // 準備・実行
   const page = await openMap({ id: "packet-palettes" });
@@ -1092,7 +1092,7 @@ test("test_packet_palettes", async () => {
   }
 });
 
-// 色を指定したノードから出る線の印はノードの色で、印は線のラベルの下を通る（PacketSourceColor）
+// 色を指定したノードから出る線の印はノードの色で、印は線のラベルの下を通る（正常系（PacketSourceColor））
 test("test_packet_source_color", async () => {
   // 準備・実行
   const page = await openMap({ id: "packet-source-color" });
@@ -1119,7 +1119,7 @@ test("test_packet_source_color", async () => {
   expect(order.label).toBeGreaterThan(order.packets);
 });
 
-// 線より長いラベルを線の横に置き、線と矢じりを隠さない（LongWireLabel）
+// 線より長いラベルを線の横に置き、線と矢じりを隠さない（正常系（LongWireLabel））
 test("test_long_wire_label", async () => {
   // 準備・実行
   const page = await openMap({ id: "long-wire-label" });
@@ -1161,7 +1161,7 @@ test("test_long_wire_label", async () => {
   });
 });
 
-// L 字の線の縦の区間を右上のノードの右端より右へ動かした線が、そのノードの右の辺へ回り込む（WireRouteAfterDrag）
+// L 字の線の縦の区間を右上のノードの右端より右へ動かした線が、そのノードの右の辺へ回り込む（正常系（WireRouteAfterDrag））
 test("test_wire_route_after_drag", async () => {
   // 準備・実行
   const page = await openMap({ id: "wire-route-after-drag" });
@@ -1242,7 +1242,7 @@ const nodeFacts = (page: Page) => {
     );
 };
 
-// アイコン・画像・円柱のノードと、対応の無いアイコンの名前のノード（IconsAndShapes）
+// アイコン・画像・円柱のノードと、対応の無いアイコンの名前のノード（正常系（IconsAndShapes））
 test("test_icons_and_shapes", async () => {
   // 準備・実行
   const page = await openMap({ id: "icons-and-shapes" });
@@ -1304,7 +1304,7 @@ const contentOffsetOf = ({ page, node }: { page: Page; node: string }) =>
       };
     });
 
-// 分岐のノードを、名前が収まる大きさのひし形で描き、名前を中央に配置する。分岐のアイコンを付けない（DecisionNode）
+// 分岐のノードを、名前が収まる大きさのひし形で描き、名前を中央に配置する。分岐のアイコンを付けない（正常系（DecisionNode））
 test("test_decision_node", async () => {
   // 準備・実行
   const page = await openMap({ id: "decision-node" });
@@ -1355,7 +1355,7 @@ const namePartTops = ({
       return { parts, tops };
     });
 
-// ラベルの `<br>` の位置で名前を改行し、`<br>` を持たない名前は幅で折り返す（NameLineBreaks）
+// ラベルの `<br>` の位置で名前を改行し、`<br>` を持たない名前は幅で折り返す（正常系（NameLineBreaks））
 test("test_name_line_breaks", async () => {
   // 準備・実行
   const page = await openMap({ id: "name-line-breaks" });
@@ -1394,7 +1394,7 @@ test("test_name_line_breaks", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 線のラベルとグループのタイトルが 2 行になり、閉じたグループは空白にした 1 行で出し、改行を持たない長いタイトルはグループの幅で折り返す（LabelLineBreaks）
+// 線のラベルとグループのタイトルが 2 行になり、閉じたグループは空白にした 1 行で出し、改行を持たない長いタイトルはグループの幅で折り返す（正常系（LabelLineBreaks））
 test("test_label_line_breaks", async () => {
   // 準備・実行
   const page = await openMap({ id: "label-line-breaks" });
@@ -1438,7 +1438,7 @@ test("test_label_line_breaks", async () => {
   expect(long.text.left).toBeGreaterThanOrEqual(long.holder.left);
 });
 
-// 矢じりの無い線は両端に矢じりを持たず、対になる矢印と同じ色・模様・太さで描く（HeadlessWires）
+// 矢じりの無い線は両端に矢じりを持たず、対になる矢印と同じ色・模様・太さで描く（正常系（HeadlessWires））
 test("test_headless_wires", async () => {
   // 準備・実行
   const page = await openMap({ id: "headless-wires" });
@@ -1487,7 +1487,7 @@ test("test_headless_wires", async () => {
   expect(labels).toEqual(["線", "文", "点線", "太線"]);
 });
 
-// 長いタイトルをグループの幅で折り返して全文を描き、中のノードと線のラベルに重ならず、2 文字のタイトルは 1 行のまま（LongGroupTitle）
+// 長いタイトルをグループの幅で折り返して全文を描き、中のノードと線のラベルに重ならず、2 文字のタイトルは 1 行のまま（正常系（LongGroupTitle））
 test("test_long_group_title", async () => {
   // 準備・実行
   const page = await openMap({ id: "long-group-title" });
@@ -1545,7 +1545,7 @@ test("test_long_group_title", async () => {
   await expect(targetSizeViolations(page)).resolves.toEqual([]);
 });
 
-// 中のグループを角で広げると、外のグループが中身に合わせて広がり、どちらの右下にも角のボタンがある（GroupResized）
+// 中のグループを角で広げると、外のグループが中身に合わせて広がり、どちらの右下にも角のボタンがある（正常系（GroupResized））
 test("test_group_resized", async () => {
   // 準備・実行
   const page = await openMap({ id: "group-resized" });
@@ -1583,7 +1583,7 @@ test("test_group_resized", async () => {
   }
 });
 
-// 長いラベルを、ノードにもほかのラベルにも重ねずに描き、2 文字のラベルのみの段の間は広げない（WireLabelsClear）
+// 長いラベルを、ノードにもほかのラベルにも重ねずに描き、2 文字のラベルのみの段の間は広げない（正常系（WireLabelsClear））
 test("test_wire_labels_clear", async () => {
   // 準備・実行
   const page = await openMap({ id: "wire-labels-clear" });
@@ -1609,7 +1609,7 @@ test("test_wire_labels_clear", async () => {
   expect(gap).toBeCloseTo(64, 0);
 });
 
-// 置き場所が無いラベルを描かず、線の押せる帯のツールチップに、ラベルと補足の説明を出す（WireLabelInTooltip）
+// 置き場所が無いラベルを描かず、線の押せる帯のツールチップに、ラベルと補足の説明を出す（正常系（WireLabelInTooltip））
 test("test_wire_label_in_tooltip", async () => {
   // 準備・実行
   const page = await openMap({ id: "wire-label-in-tooltip" });
@@ -1651,7 +1651,7 @@ const titleRowsOf = (page: Page) =>
     }),
   );
 
-// 線が 1 行のタイトルの行を通っても、開閉のボタン・タイトル・説明のマーカーの全体が前面にある（WireCrossesTitle）
+// 線が 1 行のタイトルの行を通っても、開閉のボタン・タイトル・説明のマーカーの全体が前面にある（正常系（WireCrossesTitle））
 test("test_wire_crosses_title", async () => {
   // 準備・実行
   const page = await openMap({ id: "wire-crosses-title" });
@@ -1665,7 +1665,7 @@ test("test_wire_crosses_title", async () => {
   await expect(targetSizeViolations(page)).resolves.toEqual([]);
 });
 
-// 1 文字のタイトルを 24px 四方以上にし、動かす範囲が残らない長さのタイトルを 2 行に折り返す（GroupTitleWidths）
+// 1 文字のタイトルを 24px 四方以上にし、動かす範囲が残らない長さのタイトルを 2 行に折り返す（正常系（GroupTitleWidths））
 test("test_group_title_widths", async () => {
   // 準備・実行
   const page = await openMap({ id: "group-title-widths" });
@@ -1683,7 +1683,7 @@ test("test_group_title_widths", async () => {
 /** 名前を図に描かない形状 */
 const UNNAMED_SHAPES = MERMAID_SHAPES.filter(isUnnamedShape);
 
-// Mermaid の形状 53 種類を描き、線の端が輪郭に接し、名前を描く形状の文字が輪郭の内側にある。2 行以上になる名前でも収まる（NodeShapes・NodeShapesLongName）
+// Mermaid の形状 53 種類を描き、線の端が輪郭に接し、名前を描く形状の文字が輪郭の内側にある。2 行以上になる名前でも収まる（正常系（NodeShapes・NodeShapesLongName））
 test.each([
   { id: "node-shapes", shapes: MERMAID_SHAPES },
   {
@@ -1706,7 +1706,7 @@ test.each([
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 種類を持つ分岐は、種類の行と名前を合わせてひし形の中央に配置する（DecisionWithKind）
+// 種類を持つ分岐は、種類の行と名前を合わせてひし形の中央に配置する（正常系（DecisionWithKind））
 test("test_decision_with_kind", async () => {
   // 準備・実行
   const page = await openMap({ id: "decision-with-kind" });
@@ -1721,7 +1721,7 @@ test("test_decision_with_kind", async () => {
   expect(nodes.filter(({ inside }) => !inside)).toEqual([]);
 });
 
-// 短い名前と長い名前の人は、頭と肩の大きさが同じで、その下に種類の行と名前がある（PersonNode）
+// 短い名前と長い名前の人は、頭と肩の大きさが同じで、その下に種類の行と名前がある（正常系（PersonNode））
 test("test_person_node", async () => {
   // 準備・実行
   const page = await openMap({ id: "person-node" });
@@ -1758,7 +1758,7 @@ test("test_person_node", async () => {
   expect(staff.nameHeight).toBeGreaterThan(buyer.nameHeight);
 });
 
-// 名前を描かない 7 種類の形状は、名前もマーカーも図に描かず、押せる範囲を 24px 四方以上にする（UnnamedShapes）
+// 名前を描かない 7 種類の形状は、名前もマーカーも図に描かず、押せる範囲を 24px 四方以上にする（正常系（UnnamedShapes））
 test("test_unnamed_shapes", async () => {
   // 準備・実行
   const page = await openMap({ id: "unnamed-shapes" });
@@ -1775,7 +1775,7 @@ test("test_unnamed_shapes", async () => {
   await expect(targetSizeViolations(page)).resolves.toEqual([]);
 });
 
-// 選んだ形状は、輪郭に沿った強調の線を持ち、形状が変わらない（ShapeSelected）
+// 選んだ形状は、輪郭に沿った強調の線を持ち、形状が変わらない（正常系（ShapeSelected））
 test("test_shape_selected", async () => {
   // 準備・実行
   const page = await openMap({ id: "shape-selected" });
@@ -1808,7 +1808,7 @@ test("test_shape_selected", async () => {
     });
 });
 
-// 計画した変更のバッジと説明のマーカーを、輪郭の右上の外側に重ならずに並べる（ShapeChangesAndNotes）
+// 計画した変更のバッジと説明のマーカーを、輪郭の右上の外側に重ならずに並べる（正常系（ShapeChangesAndNotes））
 test("test_shape_changes_and_notes", async () => {
   // 準備・実行
   const page = await openMap({ id: "shape-changes-and-notes" });
@@ -1853,7 +1853,7 @@ const leftOf = async ({ page, node }: { page: Page; node: string }) =>
     })
   ).left;
 
-// 線が循環する図は、最初に記載した始点を先頭に配置する（CyclicLayout）
+// 線が循環する図は、最初に記載した始点を先頭に配置する（正常系（CyclicLayout））
 test("test_cyclic_layout", async () => {
   // 準備・実行
   const page = await openMap({ id: "cyclic-layout" });
@@ -1893,7 +1893,7 @@ const labelRowsOf = (page: Page) =>
 const iconShape = (name: Parameters<typeof iconSvg>[0]): string =>
   iconSvg(name).replace(/^<svg[^>]*>|<\/svg>$/g, "");
 
-// 往復の線は、両端に矢じりを持つ 1 本の線で、ラベルの行頭に線の向きのアイコンを持つ（RoundTripWires・RoundTripVertical）
+// 往復の線は、両端に矢じりを持つ 1 本の線で、ラベルの行頭に線の向きのアイコンを持つ（正常系（RoundTripWires・RoundTripVertical））
 test.each([
   {
     id: "round-trip-wires",
@@ -1926,7 +1926,7 @@ test.each([
   });
 });
 
-// 長いラベルを行ごとに省略し、6 本の往復は 3 行と残りの件数にまとめる（RoundTripLabels）
+// 長いラベルを行ごとに省略し、6 本の往復は 3 行と残りの件数にまとめる（正常系（RoundTripLabels））
 test("test_round_trip_labels", async () => {
   // 準備・実行
   const page = await openMap({ id: "round-trip-labels" });
@@ -1945,7 +1945,7 @@ test("test_round_trip_labels", async () => {
   });
 });
 
-// 外観が異なる往復の線と、辺を指定した線は、まとめずに 2 本で描く（RoundTripSeparate）
+// 外観が異なる往復の線と、辺を指定した線は、まとめずに 2 本で描く（正常系（RoundTripSeparate））
 test("test_round_trip_separate", async () => {
   // 準備・実行
   const page = await openMap({ id: "round-trip-separate" });
@@ -1960,7 +1960,7 @@ test("test_round_trip_separate", async () => {
   await expect(page.locator(".mdmark-wire-label").count()).resolves.toBe(0);
 });
 
-// 指した往復の線に、データの印を両方の向きに流す（RoundTripFocused）
+// 指した往復の線に、データの印を両方の向きに流す（正常系（RoundTripFocused））
 test("test_round_trip_focused", async () => {
   // 準備・実行
   const page = await openMap({ id: "round-trip-focused" });
@@ -1979,7 +1979,7 @@ test("test_round_trip_focused", async () => {
   ]);
 });
 
-// グループを閉じて往復になった線は、両端に矢じりを持つ 1 本で、ラベルを出さない（RoundTripCollapsed）
+// グループを閉じて往復になった線は、両端に矢じりを持つ 1 本で、ラベルを出さない（正常系（RoundTripCollapsed））
 test("test_round_trip_collapsed", async () => {
   // 準備・実行
   const page = await openMap({ id: "round-trip-collapsed" });
@@ -1990,7 +1990,7 @@ test("test_round_trip_collapsed", async () => {
   await expect(page.locator(".mdmark-diagram-label").count()).resolves.toBe(0);
 });
 
-// ラベルの置き場所が無い往復の線は、ラベルを描かず、ツールチップに全ての行を出す（RoundTripLabelInTooltip）
+// ラベルの置き場所が無い往復の線は、ラベルを描かず、ツールチップに全ての行を出す（正常系（RoundTripLabelInTooltip））
 test("test_round_trip_label_in_tooltip", async () => {
   // 準備・実行
   const page = await openMap({ id: "round-trip-label-in-tooltip" });

@@ -152,7 +152,7 @@ const rowBox = async ({
   return box;
 };
 
-// テーブル 5 つ・分類「記録」・関連 5 本。列の行・関連の端・両端の多重度・ラベルを描き、ノード・ラベル・多重度が重ならない（Default）
+// テーブル 5 つ・分類「記録」・関連 5 本。列の行・関連の端・両端の多重度・ラベルを描き、ノード・ラベル・多重度が重ならない（正常系（Default））
 test("test_default", async () => {
   // 準備・実行
   const page = await openEr({ id: "default" });
@@ -276,7 +276,7 @@ test("test_default", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 「注文」の列を閉じると、テーブル名と山形だけの開閉のボタンの 1 行になり、関連はノードの辺の中ほどにつながる（ColumnsCollapsed）
+// 「注文」の列を閉じると、テーブル名と山形だけの開閉のボタンの 1 行になり、関連はノードの辺の中ほどにつながる（正常系（ColumnsCollapsed））
 test("test_columns_collapsed", async () => {
   // 準備・実行
   const page = await openEr({ id: "columns-collapsed" });
@@ -306,7 +306,7 @@ test("test_columns_collapsed", async () => {
   ).resolves.toBe("明細の列を閉じる");
 });
 
-// 分類「記録」を閉じると、名前の行の下に「テーブル 3 件」の行を持つ 1 つのノードになり、中への関連が相手ごとに 1 本にまとまる（GroupCollapsed）
+// 分類「記録」を閉じると、名前の行の下に「テーブル 3 件」の行を持つ 1 つのノードになり、中への関連が相手ごとに 1 本にまとまる（正常系（GroupCollapsed））
 test("test_group_collapsed", async () => {
   // 準備・実行
   const page = await openEr({ id: "group-collapsed" });
@@ -325,7 +325,7 @@ test("test_group_collapsed", async () => {
   expect(into.sort()).toEqual(["記録->商品", "顧客->記録"].sort());
 });
 
-// subgraph「外の枠」を閉じると、入れ子の「中の枠」の中を含む「テーブル 3 件」の行を出し、開いた分類「記録」は変わらない（SubgraphCollapsed）
+// subgraph「外の枠」を閉じると、入れ子の「中の枠」の中を含む「テーブル 3 件」の行を出し、開いた分類「記録」は変わらない（正常系（SubgraphCollapsed））
 test("test_subgraph_collapsed", async () => {
   // 準備・実行
   const page = await openEr({ id: "subgraph-collapsed" });
@@ -346,7 +346,7 @@ test("test_subgraph_collapsed", async () => {
   ).resolves.toBe("true");
 });
 
-// 分類「記録」の中へ入ると、外のテーブルが薄い（Entered）
+// 分類「記録」の中へ入ると、外のテーブルが薄い（正常系（Entered））
 test("test_entered", async () => {
   // 準備・実行
   const page = await openEr({ id: "entered" });
@@ -368,7 +368,7 @@ test("test_entered", async () => {
   ).resolves.toBe("記録");
 });
 
-// 「明細」を選ぶと、その関連と相手のテーブルのほかが薄い（TableSelected）
+// 「明細」を選ぶと、その関連と相手のテーブルのほかが薄い（正常系（TableSelected））
 test("test_table_selected", async () => {
   // 準備・実行
   const page = await openEr({ id: "table-selected" });
@@ -394,7 +394,7 @@ test("test_table_selected", async () => {
   }
 });
 
-// 「顧客」と「明細」を選ぶと、最短の経路 2 本のテーブルと関連が残り、行が増える関連 3 本にマーカーがある。マーカーはノード・ラベル・多重度と重ならない（PathSelected）
+// 「顧客」と「明細」を選ぶと、最短の経路 2 本のテーブルと関連が残り、行が増える関連 3 本にマーカーがある。マーカーはノード・ラベル・多重度と重ならない（正常系（PathSelected））
 test("test_path_selected", async () => {
   // 準備・実行
   const page = await openEr({ id: "path-selected" });
@@ -450,7 +450,7 @@ test("test_path_selected", async () => {
   ).resolves.toBe("×n");
 });
 
-// 行が増える関連のマーカーにフォーカスすると、図のツールチップに行が増える旨が出る（FanoutTip）
+// 行が増える関連のマーカーにフォーカスすると、図のツールチップに行が増える旨が出る（正常系（FanoutTip））
 test("test_fanout_tip", async () => {
   // 準備（ストーリーが図の操作を付ける）
   const page = await openEr({ id: "fanout-tip" });
@@ -487,7 +487,7 @@ test("test_fanout_tip", async () => {
   );
 });
 
-// 幅 390px の置き場所では、倍率 1 のまま表示する枠の中で横にスクロールし、ページははみ出さない（Narrow）
+// 幅 390px の置き場所では、倍率 1 のまま表示する枠の中で横にスクロールし、ページははみ出さない（正常系（Narrow））
 test("test_narrow", async () => {
   // 準備・実行
   const page = await openEr({
@@ -509,7 +509,7 @@ test("test_narrow", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 列の開閉と説明のボタン、テーブルのノードは、スクリーンリーダー向けの名前を持ち、列の名前の文字を選べる（Default）
+// 列の開閉と説明のボタン、テーブルのノードは、スクリーンリーダー向けの名前を持ち、列の名前の文字を選べる（正常系（Default））
 test("test_accessibility", async () => {
   // 準備・実行
   const page = await openEr({ id: "default" });
@@ -541,7 +541,7 @@ test("test_accessibility", async () => {
   ).resolves.toBe("pointer");
 });
 
-// 関連の線の押せる範囲は区間ごとの帯で、線から離れたテーブル・ボタンを含まず、axe の target-size の違反が無い（Default）
+// 関連の線の押せる範囲は区間ごとの帯で、線から離れたテーブル・ボタンを含まず、axe の target-size の違反が無い（正常系（Default））
 test("test_wire_hit_target_size", async () => {
   // 準備・実行
   const page = await openEr({ id: "default" });
@@ -553,7 +553,7 @@ test("test_wire_hit_target_size", async () => {
   expect(bands).toBeGreaterThan(1);
 });
 
-// テーブル名の行が 2 行の高さになり、列の行がその下から始まり、関連の線の端が列の行の中ほどにつながる（LineBreaks）
+// テーブル名の行が 2 行の高さになり、列の行がその下から始まり、関連の線の端が列の行の中ほどにつながる（正常系（LineBreaks））
 test("test_line_breaks", async () => {
   // 準備・実行
   const page = await openEr({ id: "line-breaks" });
@@ -581,7 +581,7 @@ test("test_line_breaks", async () => {
   expect(Math.abs(end.y - (row.top + row.bottom) / 2)).toBeLessThan(2);
 });
 
-// 注文を選ぶと、データの印が多重度の多い側から少ない側へ流れる（PacketDirection）
+// 注文を選ぶと、データの印が多重度の多い側から少ない側へ流れる（正常系（PacketDirection））
 test("test_packet_direction", async () => {
   // 準備・実行
   const page = await openEr({ id: "packet-direction" });
@@ -640,7 +640,7 @@ test("test_packet_direction", async () => {
   ]);
 });
 
-// 関連の長いラベルを、テーブル・多重度・ほかのラベルに重ねずに描く（WireLabelsClear）
+// 関連の長いラベルを、テーブル・多重度・ほかのラベルに重ねずに描く（正常系（WireLabelsClear））
 test("test_wire_labels_clear", async () => {
   // 準備・実行
   const page = await openEr({ id: "wire-labels-clear" });
@@ -651,7 +651,7 @@ test("test_wire_labels_clear", async () => {
   });
 });
 
-// 置き場所が無い関連のラベルを描かず、ツールチップに出す（WireLabelInTooltip）
+// 置き場所が無い関連のラベルを描かず、ツールチップに出す（正常系（WireLabelInTooltip））
 test("test_wire_label_in_tooltip", async () => {
   // 準備・実行
   const page = await openEr({ id: "wire-label-in-tooltip" });
@@ -662,7 +662,7 @@ test("test_wire_label_in_tooltip", async () => {
   });
 });
 
-// 長いテーブル名を開閉のボタンの左の幅で折り返して全文を描き、列の行がその下から始まり、線の端が列の行の中ほどにつながる（LongNames）
+// 長いテーブル名を開閉のボタンの左の幅で折り返して全文を描き、列の行がその下から始まり、線の端が列の行の中ほどにつながる（正常系（LongNames））
 test("test_long_names", async () => {
   // 準備・実行
   const page = await openEr({ id: "long-names" });
@@ -704,7 +704,7 @@ test("test_long_names", async () => {
   await expect(targetSizeViolations(page)).resolves.toEqual([]);
 });
 
-// 長い名前のテーブルの列を閉じると、名前の全文を描いたまま、テーブル名の行のみの高さになる（LongNamesCollapsed）
+// 長い名前のテーブルの列を閉じると、名前の全文を描いたまま、テーブル名の行のみの高さになる（正常系（LongNamesCollapsed））
 test("test_long_names_collapsed", async () => {
   // 準備・実行
   const page = await openEr({ id: "long-names-collapsed" });

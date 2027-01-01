@@ -6,7 +6,7 @@ const holder = createBrowserHolder();
 beforeAll(holder.launch);
 afterAll(holder.close);
 
-// 図のマーカーの外部ライブラリを読み込めない通知ブロックは、タイトルが「この図を表示できません」になる（Figure）
+// 図のマーカーの外部ライブラリを読み込めない通知ブロックは、タイトルが「この図を表示できません」になる（異常系（Figure））
 test("test_figure", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-notice--figure" });
@@ -22,7 +22,7 @@ test("test_figure", async () => {
   );
 });
 
-// 図でないマーカーの通知ブロックは、タイトルが「この箇所を表示できません」になる（Block）
+// 図でないマーカーの通知ブロックは、タイトルが「この箇所を表示できません」になる（異常系（Block））
 test("test_block", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-notice--block" });
@@ -35,7 +35,7 @@ test("test_block", async () => {
   );
 });
 
-// マーカーの名前が枠の幅を超えても、名前が枠の中で折り返し、横スクロールが出ない（LongName）
+// マーカーの名前が枠の幅を超えても、名前が枠の中で折り返し、横スクロールが出ない（異常系（LongName））
 test("test_long_name", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-notice--long-name" });
@@ -63,7 +63,7 @@ test("test_long_name", async () => {
   expect(layout.pageOverflows).toBe(false);
 });
 
-// 拡張のモジュールを読み込めない通知ブロックは、本文が「表示に使用する拡張（greet）」で始まる（Extension）
+// 拡張のモジュールを読み込めない通知ブロックは、本文が「表示に使用する拡張（greet）」で始まる（異常系（Extension））
 test("test_extension", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-notice--extension" });
@@ -79,7 +79,7 @@ test("test_extension", async () => {
   );
 });
 
-// 差分の取り出し元がリビジョンの一覧を返却できない通知ブロックは、タイトルが「変更の履歴を表示できません」になる（DiffRevisions）
+// 差分の取り出し元がリビジョンの一覧を返却できない通知ブロックは、タイトルが「変更の履歴を表示できません」になる（異常系（DiffRevisions））
 test("test_diff_revisions", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-notice--diff-revisions" });
@@ -93,7 +93,7 @@ test("test_diff_revisions", async () => {
   await expect(page.locator(".mdmark-notice code").count()).resolves.toBe(0);
 });
 
-// 1 つのリビジョンの本文を返却できない通知ブロックは、タイトルが「このリビジョンの本文を表示できません」になる（DiffContent）
+// 1 つのリビジョンの本文を返却できない通知ブロックは、タイトルが「このリビジョンの本文を表示できません」になる（異常系（DiffContent））
 test("test_diff_content", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-notice--diff-content" });
@@ -106,7 +106,7 @@ test("test_diff_content", async () => {
   );
 });
 
-// 描いた文書のブロックを色分けできない通知ブロックは、タイトルが「変更を表示できません」になる（DiffBlocks）
+// 描いた文書のブロックを色分けできない通知ブロックは、タイトルが「変更を表示できません」になる（異常系（DiffBlocks））
 test("test_diff_blocks", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-notice--diff-blocks" });
@@ -122,7 +122,7 @@ test("test_diff_blocks", async () => {
   await expect(page.locator(".mdmark-notice code").count()).resolves.toBe(0);
 });
 
-// まとめていないアイコンを読み込めない通知ブロックは、タイトルが「アイコンを表示できません」になる（Icons）
+// まとめていないアイコンを読み込めない通知ブロックは、タイトルが「アイコンを表示できません」になる（異常系（Icons））
 test("test_icons", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-notice--icons" });
@@ -138,7 +138,7 @@ test("test_icons", async () => {
   );
 });
 
-// <mdmark-comments> の selectionActions の誤りの通知ブロックは、タイトルが「選んだ箇所のボタンを表示できません」で、誤りの名前を code で持つ（SelectionActions）
+// <mdmark-comments> の selectionActions の誤りの通知ブロックは、タイトルが「選んだ箇所のボタンを表示できません」で、誤りの名前を code で持つ（異常系（SelectionActions））
 test("test_selection_actions", async () => {
   // 準備・実行
   const page = await holder.openStory({

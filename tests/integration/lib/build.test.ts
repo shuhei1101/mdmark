@@ -332,8 +332,8 @@ test("test_error_when_version_format_invalid", async () => {
   expect(stderr).toContain("v{MAJOR}.{MINOR}.{PATCH}");
 });
 
-// 上限を超えた配布ファイルがあると、記載した配布物を削除して終わる（異常系）
 // コマンドに上限を差し替えるインターフェースが無いため、main に maxBytes: 1 を指定する
+// 上限を超えた配布ファイルがあると、記載した配布物を削除して終わる（異常系）
 test("test_error_when_dist_file_too_large", {
   timeout: LONG_TEST_TIMEOUT_MS,
 }, async () => {

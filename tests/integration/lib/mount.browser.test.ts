@@ -592,8 +592,8 @@ test("test_normal_when_script_in_markdown", async () => {
   expect(el.querySelector("summary")).not.toBeNull();
 });
 
-// マーカーの無い文書では外部ライブラリを読み込まない（正常系）
 // 注: 同じページで読み込んだモジュールは再読み込みされないため、外部ライブラリを読み込むテストより前に配置する
+// マーカーの無い文書では外部ライブラリを読み込まない（正常系）
 test("test_normal_when_no_library_mark", async () => {
   // 準備
   const el = createElement();
@@ -21312,6 +21312,7 @@ const expectTableRunGaps = ({
   });
 };
 
+// ブロックどうしの間隔を、ブロックの種類の組み合わせと、セクション・タブなどの中によらず統一する（正常系）
 test("test_normal_when_block_spacing", async () => {
   const config = { features: { "side-toc": false } };
   // 本文の直下: 2 つずつの全ての組み合わせ
@@ -23462,8 +23463,8 @@ test("test_normal_when_unmarked_table_sorted", async () => {
   expect(plain.querySelector(".mdmark-pin")).toBeNull();
 });
 
-// タッチの端末では、マーカーの無い表の押していないピン止めのボタンも描いた直後から見える（正常系（マーカーの無い表を並べ替え、ピン止めのボタンをポインターとフォーカスで出す））
 // タッチの点がある結合テストのプロジェクト（integration-browser-touch）だけで動かす
+// タッチの端末では、マーカーの無い表の押していないピン止めのボタンも描いた直後から見える（正常系（マーカーの無い表を並べ替え、ピン止めのボタンをポインターとフォーカスで出す））
 test.runIf(navigator.maxTouchPoints > 0)(
   "test_normal_when_unmarked_table_sorted_by_touch",
   async () => {
@@ -23487,8 +23488,8 @@ test.runIf(navigator.maxTouchPoints > 0)(
   },
 );
 
-// タッチのドラッグで幅を変え、ダブルタップで描いた直後の幅に戻し、ポインターが粗い画面ではつまみを常に出す（正常系（タッチで列の幅を変える））
 // タッチの点がある結合テストのプロジェクト（integration-browser-touch）だけで動かす
+// タッチのドラッグで幅を変え、ダブルタップで描いた直後の幅に戻し、ポインターが粗い画面ではつまみを常に出す（正常系（タッチで列の幅を変える））
 test.runIf(navigator.maxTouchPoints > 0)(
   "test_normal_when_column_resized_by_touch",
   async () => {
@@ -33464,7 +33465,7 @@ test("test_normal_when_map_node_id_link_resolved", async () => {
     expect(warning).toContain(text);
 });
 
-// 正常系（map のクラス図のクラスの id: のリンク先を URL に変える）
+// map のクラス図のクラスの id: のリンク先を、resolveIdLink が返却する URL に変えてリンクにする（正常系（map のクラス図のクラスの id: のリンク先を URL に変える））
 test("test_normal_when_class_node_id_link_resolved", async () => {
   // 準備
   const received: string[] = [];
@@ -47608,8 +47609,8 @@ test("test_normal_when_row_link_notice_hidden_until_copied_across_browsers", asy
   }
 });
 
-// タッチの端末では、通知が無い間も、全ての行へのリンクのマーカーを薄く出す（正常系（タッチの端末で行へのリンクを表示する））
 // タッチの点がある結合テストのプロジェクト（integration-browser-touch）だけで動かす
+// タッチの端末では、通知が無い間も、全ての行へのリンクのマーカーを薄く出す（正常系（タッチの端末で行へのリンクを表示する））
 test.runIf(navigator.maxTouchPoints > 0)(
   "test_normal_when_row_link_shown_by_touch",
   async () => {

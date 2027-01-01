@@ -56,7 +56,7 @@ const readTools = async (page: Page) => {
   });
 };
 
-// 15 枚の 3 枚目は、全体が収まる倍率で前後のボタンと縮小を押せ、移動のボタンを出さない（Middle）
+// 15 枚の 3 枚目は、全体が収まる倍率で前後のボタンと縮小を押せ、移動のボタンを出さない（正常系（Middle））
 test("test_middle", async () => {
   // 準備・実行
   const page = await open({ id: "middle" });
@@ -95,7 +95,7 @@ test("test_middle", async () => {
   expect(order).toEqual([...order].sort((...[a, b]) => a - b));
 });
 
-// 1 枚目は、前の画像のボタンを押せない（First）
+// 1 枚目は、前の画像のボタンを押せない（正常系（First））
 test("test_first", async () => {
   // 準備・実行
   const tools = await readTools(await open({ id: "first" }));
@@ -105,7 +105,7 @@ test("test_first", async () => {
   expect(tools.nextDisabled).toBe(false);
 });
 
-// 最後の画像は、次の画像のボタンを押せない（Last）
+// 最後の画像は、次の画像のボタンを押せない（正常系（Last））
 test("test_last", async () => {
   // 準備・実行
   const tools = await readTools(await open({ id: "last" }));
@@ -115,7 +115,7 @@ test("test_last", async () => {
   expect(tools.nextDisabled).toBe(true);
 });
 
-// 画像が 1 枚のときは、前後のボタンと枚数を出さない（Single）
+// 画像が 1 枚のときは、前後のボタンと枚数を出さない（正常系（Single））
 test("test_single", async () => {
   // 準備・実行
   const tools = await readTools(await open({ id: "single" }));
@@ -125,7 +125,7 @@ test("test_single", async () => {
   expect(tools.caption).toBe("中央に配置した画面");
 });
 
-// 250% に拡大したときは、上の帯のボタンの並びを Middle と同じにし、画像の場所にスクリーンリーダー向けの名前を付ける（Zoomed）
+// 250% に拡大したときは、上の帯のボタンの並びを Middle と同じにし、画像の場所にスクリーンリーダー向けの名前を付ける（正常系（Zoomed））
 test("test_zoomed", async () => {
   // 準備・実行
   const page = await open({ id: "zoomed" });
@@ -155,7 +155,7 @@ test("test_zoomed", async () => {
   ).resolves.toBe("0");
 });
 
-// 上限（全体が収まる倍率の 5 倍）の 500% では、拡大を押せない（Max）
+// 上限（全体が収まる倍率の 5 倍）の 500% では、拡大を押せない（正常系（Max））
 test("test_max", async () => {
   // 準備・実行
   const tools = await readTools(await open({ id: "max" }));
@@ -166,7 +166,7 @@ test("test_max", async () => {
   expect(tools.panCount).toBe(0);
 });
 
-// 長いキャプションは、画面の幅の中で折り返す（LongCaption）
+// 長いキャプションは、画面の幅の中で折り返す（正常系（LongCaption））
 test("test_long_caption", async () => {
   // 準備・実行
   const page = await open({
@@ -196,7 +196,7 @@ test("test_long_caption", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 幅の狭い画面では、帯を折り返し、切り替えと閉じるのボタンを両端に残す（Narrow）
+// 幅の狭い画面では、帯を折り返し、切り替えと閉じるのボタンを両端に残す（正常系（Narrow））
 test("test_narrow", async () => {
   // 準備・実行
   // ストーリーは幅 390px の枠で描くため、描く先の要素の余白を加算した幅の画面で開く

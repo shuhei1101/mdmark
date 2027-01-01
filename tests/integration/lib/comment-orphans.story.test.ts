@@ -6,7 +6,7 @@ const holder = createBrowserHolder();
 beforeAll(holder.launch);
 afterAll(holder.close);
 
-// 見つからないコメントを、選んだ文字と本文の組で並べ、HTML に見える本文は文字のまま出す（Default）
+// 見つからないコメントを、選んだ文字と本文の組で並べ、HTML に見える本文は文字のまま出す（正常系（Default））
 test("test_default", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-commentorphans--default" });
@@ -37,7 +37,7 @@ test("test_default", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// コメントが空のときは、何も出さない（Empty）
+// コメントが空のときは、何も出さない（正常系（Empty））
 test("test_empty", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-commentorphans--empty" });
@@ -48,7 +48,7 @@ test("test_empty", async () => {
   await expect(page.locator("#storybook-root").innerText()).resolves.toBe("");
 });
 
-// 本文を、吹き出しと同じ Markdown の表示で出す（MarkdownBody）
+// 本文を、吹き出しと同じ Markdown の表示で出す（正常系（MarkdownBody））
 test("test_markdown_body", async () => {
   // 準備・実行
   const page = await holder.openStory({

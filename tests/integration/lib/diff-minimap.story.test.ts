@@ -44,7 +44,7 @@ const readBand = async (id: string) => {
   return { page, info };
 };
 
-// 長い文書を開いた直後は、枠が帯の上端にあり、前半と後半にマーカーが並ぶ（Top）
+// 長い文書を開いた直後は、枠が帯の上端にあり、前半と後半にマーカーが並ぶ（正常系（Top））
 test("test_top", async () => {
   // 準備・実行
   const { page, info } = await readBand("parts-diffminimap--top");
@@ -68,7 +68,7 @@ test("test_top", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 帯を押して中ほどへスクロールした後は、枠が中ほどにある（Middle）
+// 帯を押して中ほどへスクロールした後は、枠が中ほどにある（正常系（Middle））
 test("test_middle", async () => {
   // 準備・実行
   const { info } = await readBand("parts-diffminimap--middle");

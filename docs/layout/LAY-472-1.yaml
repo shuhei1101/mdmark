@@ -1100,6 +1100,11 @@ entries:
         contents: develop-dist の workflow をテストで動かす際に起動する、キャッシュの削除の代役
         content_types:
           - script
+      - type: file
+        name: test-comment-rule.ts
+        contents: テストの直前のコメントの有無と、末尾の正常系・異常系の記載を検査する ESLint の規則
+        content_types:
+          - script
   - type: folder
     name: src
     contents: ライブラリ本体・CLI・Claude Code プラグインのフックのコード。記法は機能ごとのフォルダに分け、直下は公開関数の起点と、複数のフォルダが使用する処理

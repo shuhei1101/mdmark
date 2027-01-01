@@ -183,7 +183,7 @@ suite("コマンドと通知の入口", () => {
   });
   teardown(resetEnvironment);
 
-  // プレビューを横に開くボタン: Markdown のエディタのタイトルにのみ、アイコンで出す（表示条件）
+  // プレビューを横に開くボタン: Markdown のエディタのタイトルにのみ、アイコンで出す（正常系（表示条件））
   test("test_editor_title_open_preview_visible_when", () => {
     const { menus, commands } = contributes();
     assert.deepStrictEqual(
@@ -205,7 +205,7 @@ suite("コマンドと通知の入口", () => {
     );
   });
 
-  // 設定を開くボタン: プレビューがアクティブな場合のみ、エディタのタイトルにアイコンで出す（表示条件）
+  // 設定を開くボタン: プレビューがアクティブな場合のみ、エディタのタイトルにアイコンで出す（正常系（表示条件））
   test("test_editor_title_open_settings_visible_when", () => {
     const { menus, commands } = contributes();
     assert.deepStrictEqual(
@@ -226,7 +226,7 @@ suite("コマンドと通知の入口", () => {
     );
   });
 
-  // コマンドの表示名: 全てのコマンドを決めた表示名・カテゴリ・既定のショートカットで登録し、ほかのボタンを追加しない（表示文言）
+  // コマンドの表示名: 全てのコマンドを決めた表示名・カテゴリ・既定のショートカットで登録し、ほかのボタンを追加しない（正常系（表示文言））
   test("test_command_titles_label", async () => {
     // 準備
     await vscode.extensions.getExtension(EXTENSION_ID)?.activate();
@@ -261,7 +261,7 @@ suite("コマンドと通知の入口", () => {
     assert.strictEqual(menus["editor/title"]?.length, 2);
   });
 
-  // コマンドの表示名: コマンドパレットに出す条件（表示条件）
+  // コマンドの表示名: コマンドパレットに出す条件（正常系（表示条件））
   test("test_command_titles_visible_when", () => {
     const palette = contributes().menus["commandPalette"] ?? [];
     const conditions = Object.fromEntries(
@@ -282,7 +282,7 @@ suite("コマンドと通知の入口", () => {
     });
   });
 
-  // 雛形の中身: 「作成」で、キーを記載せずに記載方法をコメントで示す YAML を書き込む（表示文言）
+  // 雛形の中身: 「作成」で、キーを記載せずに記載方法をコメントで示す YAML を書き込む（正常系（表示文言））
   test("test_config_template_label", async () => {
     // 準備
     await writeFixture({ relative: "guide.md", content: "# 見出し\n" });
@@ -298,7 +298,7 @@ suite("コマンドと通知の入口", () => {
     );
   });
 
-  // 配布物を取得できない通知: バージョンと理由と対処を示す（表示文言）
+  // 配布物を取得できない通知: バージョンと理由と対処を示す（異常系（表示文言））
   test("test_notify_dist_unavailable_label", async () => {
     // 実行
     const errors = await exportWith(UNAVAILABLE_VERSION);
@@ -308,7 +308,7 @@ suite("コマンドと通知の入口", () => {
     ]);
   });
 
-  // 配布物を取得できない通知: 取得できない場合に出して書き出さず、取得できる場合と、リリースバージョンが保存先にある場合は出さない。develop は保存先にあっても出す（表示条件）
+  // 配布物を取得できない通知: 取得できない場合に出して書き出さず、取得できる場合と、リリースバージョンが保存先にある場合は出さない。develop は保存先にあっても出す（異常系（表示条件））
   test("test_notify_dist_unavailable_visible_when", async () => {
     assert.strictEqual((await exportWith(UNAVAILABLE_VERSION)).length, 1);
     assert.ok(!isExported());
@@ -326,7 +326,7 @@ suite("コマンドと通知の入口", () => {
     assert.ok(!isExported());
   });
 
-  // 描いた HTML から起動できないバージョンの通知: バージョンと対処を示す（表示文言）
+  // 描いた HTML から起動できないバージョンの通知: バージョンと対処を示す（異常系（表示文言））
   test("test_notify_version_unsupported_label", async () => {
     // 実行
     const errors = await exportWith(UNSUPPORTED_VERSION);
@@ -336,7 +336,7 @@ suite("コマンドと通知の入口", () => {
     ]);
   });
 
-  // 描いた HTML から起動できないバージョンの通知: 配布物が描く処理を公開していない場合に出して書き出さず、公開している場合は出さない（表示条件）
+  // 描いた HTML から起動できないバージョンの通知: 配布物が描く処理を公開していない場合に出して書き出さず、公開している場合は出さない（異常系（表示条件））
   test("test_notify_version_unsupported_visible_when", async () => {
     assert.strictEqual((await exportWith(UNSUPPORTED_VERSION)).length, 1);
     assert.ok(!isExported());

@@ -6862,3 +6862,33 @@ files:
   tags:
   - topic:pr
   - pr:1147
+- path: 1178/README.md
+  name: 'PR #1178 目次と概要'
+  description: 'PR #1178「テストの直前のコメントの末尾に正常系・異常系の記載を追加し、ESLint で検査する」の目次と概要を記載し、その変更の経緯や判断を調べる場合に参照する。'
+  tags:
+  - topic:pr
+  - pr:1178
+- path: 1178/要件.mark.md
+  name: 'PR #1178 要件'
+  description: 'PR #1178「テストの直前のコメントの末尾に正常系・異常系の記載を追加し、ESLint で検査する」の要件を記載し、その変更の経緯や判断を調べる場合に参照する。'
+  tags:
+  - topic:pr
+  - pr:1178
+- path: 1178/ライブラリ本体.mark.md
+  name: 'PR #1178 ライブラリ本体の計画書'
+  description: 'PR #1178「テストの直前のコメントの末尾に正常系・異常系の記載を追加し、ESLint で検査する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べる場合に参照する。'
+  tags:
+  - topic:pr
+  - pr:1178
+- path: 1178/VS Code 拡張機能.mark.md
+  name: 'PR #1178 VS Code 拡張機能の計画書'
+  description: 'PR #1178「テストの直前のコメントの末尾に正常系・異常系の記載を追加し、ESLint で検査する」の VS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べる場合に参照する。'
+  tags:
+  - topic:pr
+  - pr:1178
+- path: 1178/mdmark-style.mark.md
+  name: 'PR #1178 mdmark-style の計画書'
+  description: 'PR #1178「テストの直前のコメントの末尾に正常系・異常系の記載を追加し、ESLint で検査する」の mdmark-style の計画書を記載し、その変更の経緯や判断を調べる場合に参照する。'
+  tags:
+  - topic:pr
+  - pr:1178

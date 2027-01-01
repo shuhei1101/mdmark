@@ -13,7 +13,7 @@ const holder = createBrowserHolder();
 beforeAll(holder.launch);
 afterAll(holder.close);
 
-// 文中の札は、線で囲んだ角丸の札で、文言をそのまま出す（Inline）
+// 文中の札は、線で囲んだ角丸の札で、文言をそのまま出す（正常系（Inline））
 test("test_inline", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-badge--inline" });
@@ -33,7 +33,7 @@ test("test_inline", async () => {
   expect(style.radius).toBeGreaterThan(8);
 });
 
-// 文言が長く行の幅を超えても、札の中で折り返し、横スクロールが出ない（Long）
+// 文言が長く行の幅を超えても、札の中で折り返し、横スクロールが出ない（正常系（Long））
 test("test_long", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-badge--long" });
@@ -73,7 +73,7 @@ const readColored = async ({ page, color }: { page: Page; color: string }) => {
   return { badge, preset };
 };
 
-// 色のバッジは、面の薄い色と文字の色で描く（Colored）
+// 色のバッジは、面の薄い色と文字の色で描く（正常系（Colored））
 test("test_colored", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-badge--colored" });
@@ -90,7 +90,7 @@ test("test_colored", async () => {
   ).toBeGreaterThanOrEqual(4.5);
 });
 
-// 暗い配色の色のバッジは、暗い配色の色のプリセットで描く（ColoredDark）
+// 暗い配色の色のバッジは、暗い配色の色のプリセットで描く（正常系（ColoredDark））
 test("test_colored_dark", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-badge--colored-dark" });
@@ -112,7 +112,7 @@ test("test_colored_dark", async () => {
   expect(badge.background).not.toBe(light);
 });
 
-// 色のバッジの文言が長いときも、札の中で折り返し、横スクロールが出ない（ColoredLong）
+// 色のバッジの文言が長いときも、札の中で折り返し、横スクロールが出ない（正常系（ColoredLong））
 test("test_colored_long", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-badge--colored-long" });

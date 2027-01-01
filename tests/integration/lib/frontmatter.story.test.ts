@@ -10,7 +10,7 @@ const holder = createBrowserHolder();
 beforeAll(holder.launch);
 afterAll(holder.close);
 
-// 閉じた状態は、控えめな文字の色の見出し `フロントマター` だけを出し、押すと中身を出す（Closed）
+// 閉じた状態は、控えめな文字の色の見出し `フロントマター` だけを出し、押すと中身を出す（正常系（Closed））
 test("test_closed", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-frontmatter--closed" });
@@ -43,7 +43,7 @@ test("test_closed", async () => {
   await expect(details.locator("pre").isVisible()).resolves.toBe(true);
 });
 
-// open を指定した状態は、yaml のコードブロックの中身を出す（Open）
+// open を指定した状態は、yaml のコードブロックの中身を出す（正常系（Open））
 test("test_open", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-frontmatter--open" });
@@ -54,7 +54,7 @@ test("test_open", async () => {
   await expect(code.innerText()).resolves.toContain("tags: [サポート, 手順]");
 });
 
-// 入れ子のオブジェクトとリストは、字下げを保ったまま出す（Nested）
+// 入れ子のオブジェクトとリストは、字下げを保ったまま出す（正常系（Nested））
 test("test_nested", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-frontmatter--nested" });
@@ -66,7 +66,7 @@ test("test_nested", async () => {
   expect(text).toContain("steps:\n  - 受け付ける\n  - 振り分ける");
 });
 
-// 区切りの無い長い値は、390px の画面幅でもページを横にはみ出させない（LongValue）
+// 区切りの無い長い値は、390px の画面幅でもページを横にはみ出させない（正常系（LongValue））
 test("test_long_value", async () => {
   // 準備・実行
   const page = await holder.openStory({

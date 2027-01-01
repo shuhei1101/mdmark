@@ -53,7 +53,7 @@ const itemsOf = (page: Page) => {
 /** 「課題」のうち記載順の番号が num の項目の data-node */
 const issue = (num: number) => `n${String(num)}`;
 
-// 根を左端に置き、子を右へ並べ、形状と枝の色で描き、項目が重ならない（Default）
+// 根を左端に置き、子を右へ並べ、形状と枝の色で描き、項目が重ならない（正常系（Default））
 test("test_default", async () => {
   // 準備・実行
   const page = await openStory({ id: "default" });
@@ -82,7 +82,7 @@ test("test_default", async () => {
   ).resolves.toBe(2);
 });
 
-// 根を中央に置き、1 レイヤー目の枝を左右に分けて外へ広げる（Radial）
+// 根を中央に置き、1 レイヤー目の枝を左右に分けて外へ広げる（正常系（Radial））
 test("test_radial", async () => {
   // 準備・実行
   const page = await openStory({ id: "radial" });
@@ -119,7 +119,7 @@ test("test_radial", async () => {
   expect(inside).toBe(true);
 });
 
-// 「体制」を閉じると、項目の右上に子孫の数のバッジが出て、子孫が無い（Collapsed）
+// 「体制」を閉じると、項目の右上に子孫の数のバッジが出て、子孫が無い（正常系（Collapsed））
 test("test_collapsed", async () => {
   // 準備・実行
   const page = await openStory({ id: "collapsed" });
@@ -142,7 +142,7 @@ test("test_collapsed", async () => {
   expect(ids).not.toContain("人手が足りない");
 });
 
-// 「体制」を選ぶと、根からの道筋と子孫のほかが薄い（Selected）
+// 「体制」を選ぶと、根からの道筋と子孫のほかが薄い（正常系（Selected））
 test("test_selected", async () => {
   // 準備・実行
   const page = await openStory({ id: "selected" });
@@ -159,7 +159,7 @@ test("test_selected", async () => {
   ).resolves.toBe("体制（選択中）");
 });
 
-// 形状の指定の無い「利用者を増やす」を選ぶと、根と「目的」と自身だけが残る（PlainSelected）
+// 形状の指定の無い「利用者を増やす」を選ぶと、根と「目的」と自身だけが残る（正常系（PlainSelected））
 test("test_plain_selected", async () => {
   // 準備・実行
   const page = await openStory({ id: "plain-selected" });
@@ -170,7 +170,7 @@ test("test_plain_selected", async () => {
   expect(kept.sort()).toEqual(["root", "a1", "利用者を増やす"].sort());
 });
 
-// 補足の layout の色の面と閉じた状態（Colored）
+// 補足の layout の色の面と閉じた状態（正常系（Colored））
 test("test_colored", async () => {
   // 準備・実行
   const page = await openStory({ id: "colored" });
@@ -208,7 +208,7 @@ test("test_colored", async () => {
   ).resolves.toBe("false");
 });
 
-// 案内の手順 2: 全体の図のまま「人手が足りない」と根からそこまでの道筋のほかが薄い（Walked）
+// 案内の手順 2: 全体の図のまま「人手が足りない」と根からそこまでの道筋のほかが薄い（正常系（Walked））
 test("test_walked", async () => {
   // 準備・実行
   const page = await openStory({ id: "walked" });
@@ -221,7 +221,7 @@ test("test_walked", async () => {
   );
 });
 
-// ヒントをオフにすると、説明のマーカーが無い（HintsOff）
+// ヒントをオフにすると、説明のマーカーが無い（正常系（HintsOff））
 test("test_hints_off", async () => {
   // 準備・実行
   const page = await openStory({ id: "hints-off" });
@@ -232,7 +232,7 @@ test("test_hints_off", async () => {
   await expect(page.locator(".map-mindmap-item").count()).resolves.toBe(14);
 });
 
-// 幅 390px の置き場所では、等倍のまま表示する枠の中で横にスクロールし、ページははみ出さない（Narrow）
+// 幅 390px の置き場所では、等倍のまま表示する枠の中で横にスクロールし、ページははみ出さない（正常系（Narrow））
 test("test_narrow", async () => {
   // 準備・実行
   const page = await openStory({
@@ -250,7 +250,7 @@ test("test_narrow", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 項目の押せる要素は名前と役割を持ち、項目の中にフォーカスできる要素を入れ子にしない（Default）
+// 項目の押せる要素は名前と役割を持ち、項目の中にフォーカスできる要素を入れ子にしない（正常系（Default））
 test("test_accessibility", async () => {
   // 準備・実行
   const page = await openStory({ id: "default" });
@@ -275,7 +275,7 @@ test("test_accessibility", async () => {
   ).resolves.toBe("true");
 });
 
-// 項目の文字と形状の指定の無い項目の枠線、ポインターを重ねた項目と選んだ項目の面（Default・Selected）
+// 項目の文字と形状の指定の無い項目の枠線、ポインターを重ねた項目と選んだ項目の面（正常系（Default・Selected））
 test("test_item_appearance", async () => {
   // 準備・実行
   const page = await openStory({ id: "default" });
@@ -326,7 +326,7 @@ test("test_item_appearance", async () => {
   expect(chosen).not.toBe(unselected);
 });
 
-// 根・子を持つ項目・末端の項目の名前が 2 行になり、兄弟に重ならず、開閉のボタンが名前の縦の中央にある（LineBreaks）
+// 根・子を持つ項目・末端の項目の名前が 2 行になり、兄弟に重ならず、開閉のボタンが名前の縦の中央にある（正常系（LineBreaks））
 test("test_line_breaks", async () => {
   // 準備・実行
   const page = await openStory({ id: "line-breaks" });

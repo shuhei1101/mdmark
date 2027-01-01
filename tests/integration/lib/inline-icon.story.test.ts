@@ -6,7 +6,7 @@ const holder = createBrowserHolder();
 beforeAll(holder.launch);
 afterAll(holder.close);
 
-// まとめた名前のアイコンを、文字の高さにそろえて段落の文字の間に描く（Bundled）
+// まとめた名前のアイコンを、文字の高さにそろえて段落の文字の間に描く（正常系（Bundled））
 test("test_bundled", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-inlineicon--bundled" });
@@ -25,7 +25,7 @@ test("test_bundled", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 見出しの前のアイコンは、見出しの文字の大きさにそろう（InHeading）
+// 見出しの前のアイコンは、見出しの文字の大きさにそろう（正常系（InHeading））
 test("test_in_heading", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-inlineicon--in-heading" });
@@ -38,7 +38,7 @@ test("test_in_heading", async () => {
   await expect(page.locator("h2").innerText()).resolves.toBe("はじめに");
 });
 
-// まとめていない名前は、mount が読み込む前は中が空の要素になる（Pending）
+// まとめていない名前は、mount が読み込む前は中が空の要素になる（正常系（Pending））
 test("test_pending", async () => {
   // 準備・実行
   const page = await holder.openStory({ id: "parts-inlineicon--pending" });

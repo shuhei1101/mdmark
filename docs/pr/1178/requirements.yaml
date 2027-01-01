@@ -1,0 +1,41 @@
+docs:
+  - page: docs/test-procedure/TP-472-1.yaml
+    new: false
+    change: lint の説明に、テストの直前のコメントの有無と末尾の正常系・異常系の記載を検査する規則を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2027-01-01T13:51:24.057490+00:00'
+  - page: docs/layout/LAY-472-1.yaml
+    new: false
+    change: scripts/ にテストの直前のコメントを検査する規則のファイルを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2027-01-01T13:51:24.057490+00:00'
+  - page: scripts/files.yaml
+    new: false
+    change: テストの直前のコメントを検査する規則のファイルの行を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2027-01-01T13:51:24.057490+00:00'
+  - page: tests/files.yaml
+    new: false
+    change: 規則の単体テストのファイルの行を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2027-01-01T14:05:24.290355+00:00'
+  - page: docs/library/LIB-472-12.yaml
+    new: false
+    change: 使用箇所に scripts/test-comment-rule.ts、API に Rule.RuleModule と SourceCode.getCommentsBefore、動作確認に独自の規則の実測を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2027-01-01T14:01:47.973438+00:00'
+scope_out:
+  - item: 期待する結果の記載が無い既存のコメントの一括修正
+    reason: 論点の記録 DP-4062 で、一括では修正せず、該当するテストの変更時に修正すると決定済みのため
+    plan: none
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-5.yaml
+    impact: none
+    detail: テストのコメントと開発の検査のみを変え、配布物と依存は変えないため、配布物を入れて起動する流れは変わらない
+    depends_on: []

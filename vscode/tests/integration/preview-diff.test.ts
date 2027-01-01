@@ -164,7 +164,7 @@ suite("差分ビューの変更をプレビューで確認する", () => {
     await resetEnvironment();
   });
 
-  // 作業ツリーの差分ビューから開くと、変更後の文書のブロックを色分けした差分のパネルを開く
+  // 作業ツリーの差分ビューから開くと、変更後の文書のブロックを色分けした差分のパネルを開く（正常系）
   test("test_normal_when_opened_from_diff_view", async () => {
     // 準備
     const view = await createDiffRepo({
@@ -202,7 +202,7 @@ suite("差分ビューの変更をプレビューで確認する", () => {
     assert.strictEqual(lastPanel().options.title, "プレビュー guide.md");
   });
 
-  // 両側が Git の URI のコミットの差分でも、両方の内容を読み込んで差分のパネルを開く
+  // 両側が Git の URI のコミットの差分でも、両方の内容を読み込んで差分のパネルを開く（正常系）
   test("test_normal_when_commit_diff", async () => {
     // 準備
     const view = await createDiffRepo({
@@ -241,7 +241,7 @@ suite("差分ビューの変更をプレビューで確認する", () => {
     }
   });
 
-  // 差分に対応しないバージョンを読み込んだときは、変更後の文書だけを描かず、理由とリロードを出す
+  // 差分に対応しないバージョンを読み込んだときは、変更後の文書だけを描かず、理由とリロードを出す（異常系）
   test("test_error_when_version_without_diff", async () => {
     // 準備
     await setSetting({ key: "version", value: "v0.8.0" });
@@ -298,7 +298,7 @@ suite("差分ビューの変更をプレビューで確認する", () => {
     );
   });
 
-  // 変更後の側を書き換えると、待ってから同じパネルを再描画し、色を適用したブロックは同じまま出る
+  // 変更後の側を書き換えると、待ってから同じパネルを再描画し、色を適用したブロックは同じまま出る（正常系）
   test("test_normal_when_diff_modified_side_edited", async () => {
     // 準備
     const view = await createDiffRepo({
@@ -342,7 +342,7 @@ suite("差分ビューの変更をプレビューで確認する", () => {
     assert.strictEqual(recordedPanels().length, 1);
   });
 
-  // 差分のパネルは変更後の側のエディタと合わせ、削除したブロックを飛ばしてその行のブロックを先頭に配置する
+  // 差分のパネルは変更後の側のエディタと合わせ、削除したブロックを飛ばしてその行のブロックを先頭に配置する（正常系）
   test("test_normal_when_diff_preview", async () => {
     // 準備
     const after = longDocument(true);

@@ -17,7 +17,7 @@ const FRAMED_STORIES = [
   "parts-gallery--narrow-one",
 ];
 
-// `frameWidth` の枠は、390px の画面幅でも横にはみ出さない
+// `frameWidth` の枠は、390px の画面幅でも横にはみ出さない（正常系）
 test.each(FRAMED_STORIES)(
   "test_frame_width_fits_small_screen %s",
   async (id) => {

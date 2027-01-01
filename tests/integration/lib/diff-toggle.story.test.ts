@@ -24,7 +24,7 @@ const readToggle = async (id: string) => {
   return { page, button, info };
 };
 
-// 差分を閉じている間は、アイコンと「変更表示」を出す（Closed）
+// 差分を閉じている間は、アイコンと「変更表示」を出す（正常系（Closed））
 test("test_closed", async () => {
   // 準備・実行
   const { page, button, info } = await readToggle("parts-difftoggle--closed");
@@ -37,7 +37,7 @@ test("test_closed", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 差分を開いている間は、押された外観にする（Open）
+// 差分を開いている間は、押された外観にする（正常系（Open））
 test("test_open", async () => {
   // 準備・実行
   const closed = await readToggle("parts-difftoggle--closed");
