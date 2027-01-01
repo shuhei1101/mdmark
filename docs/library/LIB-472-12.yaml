@@ -30,6 +30,9 @@ catalogs:
             直前の行のコメントに限る場合は、`loc` の行で判定する
           - コメントが無い場合は空の配列を返却する
           - ブロックコメントの `value` は、`/*` と `*/` を除いた文字列で、末尾の空白を含む
+      - name: SourceCode.getTokenBefore
+        kind: 関数
+        purpose: ノードの前のトークンを返却する（コメントは含めない）
   - name: コマンド
     version: 9.39.5
     entries:
@@ -100,6 +103,8 @@ verification:
       - `test.each(...)(...)`・`test.skipIf(...)(...)`・`test.runIf(...)(...)` の `callee` を、
         `CallExpression` と `MemberExpression` をたどって `test` まで特定できる
       - 実際の構成との差は、ファイルではなく文字列を検査した点と、型の情報を使用しない点である
+    - 同じ構成で、`getCommentsBefore` と `getTokenBefore` を使用する独自の規則を `tests/`・`vscode/tests/` のテストに適用し、
+      別の集計と同じ 1,058 件の違反を検出し、コメントの修正後に 0 件になった
 license: MIT（商用利用可）
 official_url: https://eslint.org/
 docs_url: https://eslint.org/docs/latest/integrate/nodejs-api
