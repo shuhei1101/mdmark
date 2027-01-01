@@ -15,52 +15,70 @@ const lint = (code: string): (string | undefined)[] =>
 
 // 直前のコメントの末尾が書式に合うテストは、違反にしない（正常系）
 test.each([
-  ["normal", '// 概要（正常系）\ntest("a", () => {});'],
-  ["abnormal", '// 概要（異常系）\ntest("a", () => {});'],
-  ["normal_with_name", '// 概要（正常系（First））\ntest("a", () => {});'],
-  [
-    "abnormal_with_nested_name",
-    '// 概要（異常系（値（数）・終了コード 1））\ntest("a", () => {});',
-  ],
-  ["note_before_summary", '// 注記\n// 概要（正常系）\ntest("a", () => {});'],
-  ["block_comment", '/** 概要（正常系） */\ntest("a", () => {});'],
-  ["it", '// 概要（正常系）\nit("a", () => {});'],
-  [
-    "in_describe",
-    'describe("a", () => {\n  // 概要（正常系）\n  test("b", () => {});\n});',
-  ],
-])("test_test_comment_rule_when_%s", (_, code) => {
+  { name: "normal", code: '// 概要（正常系）\ntest("a", () => {});' },
+  { name: "abnormal", code: '// 概要（異常系）\ntest("a", () => {});' },
+  {
+    name: "normal_with_name",
+    code: '// 概要（正常系（First））\ntest("a", () => {});',
+  },
+  {
+    name: "abnormal_with_nested_name",
+    code: '// 概要（異常系（値（数）・終了コード 1））\ntest("a", () => {});',
+  },
+  {
+    name: "note_before_summary",
+    code: '// 注記\n// 概要（正常系）\ntest("a", () => {});',
+  },
+  {
+    name: "block_comment",
+    code: '/** 概要（正常系） */\ntest("a", () => {});',
+  },
+  { name: "it", code: '// 概要（正常系）\nit("a", () => {});' },
+  {
+    name: "in_describe",
+    code: 'describe("a", () => {\n  // 概要（正常系）\n  test("b", () => {});\n});',
+  },
+])("test_test_comment_rule_when_$name", ({ code }) => {
   // 実行・検証
   expect(lint(code)).toEqual([]);
 });
 
 // 直前のコメントの末尾が書式に合わないテストは、書式の違反にする（異常系）
 test.each([
-  ["no_suffix", '// 概要\ntest("a", () => {});'],
-  ["story_name_only", '// 概要（First）\ntest("a", () => {});'],
-  ["note_after_summary", '// 概要（正常系）\n// 注記\ntest("a", () => {});'],
-  ["not_parenthesized_name", '// 概要（異常系・名前）\ntest("a", () => {});'],
-  ["empty_name", '// 概要（正常系（））\ntest("a", () => {});'],
-  ["no_summary", '// （正常系）\ntest("a", () => {});'],
-  ["it_no_suffix", '// 概要\nit("a", () => {});'],
-  [
-    "in_describe_no_suffix",
-    'describe("a", () => {\n  // 概要\n  test("b", () => {});\n});',
-  ],
-])("test_test_comment_rule_when_%s", (_, code) => {
+  { name: "no_suffix", code: '// 概要\ntest("a", () => {});' },
+  { name: "story_name_only", code: '// 概要（First）\ntest("a", () => {});' },
+  {
+    name: "note_after_summary",
+    code: '// 概要（正常系）\n// 注記\ntest("a", () => {});',
+  },
+  {
+    name: "not_parenthesized_name",
+    code: '// 概要（異常系・名前）\ntest("a", () => {});',
+  },
+  { name: "empty_name", code: '// 概要（正常系（））\ntest("a", () => {});' },
+  { name: "no_summary", code: '// （正常系）\ntest("a", () => {});' },
+  { name: "it_no_suffix", code: '// 概要\nit("a", () => {});' },
+  {
+    name: "in_describe_no_suffix",
+    code: 'describe("a", () => {\n  // 概要\n  test("b", () => {});\n});',
+  },
+])("test_test_comment_rule_when_$name", ({ code }) => {
   // 実行・検証
   expect(lint(code)).toEqual(["invalidSuffix"]);
 });
 
 // 直前の行で終わるコメントが無いテストは、コメントが無い違反にする（異常系）
 test.each([
-  ["no_comment", 'test("a", () => {});'],
-  ["blank_line_after_comment", '// 概要（正常系）\n\ntest("a", () => {});'],
-  [
-    "trailing_comment_of_previous_statement",
-    'setup(); // 概要（正常系）\ntest("a", () => {});',
-  ],
-])("test_test_comment_rule_when_%s", (_, code) => {
+  { name: "no_comment", code: 'test("a", () => {});' },
+  {
+    name: "blank_line_after_comment",
+    code: '// 概要（正常系）\n\ntest("a", () => {});',
+  },
+  {
+    name: "trailing_comment_of_previous_statement",
+    code: 'setup(); // 概要（正常系）\ntest("a", () => {});',
+  },
+])("test_test_comment_rule_when_$name", ({ code }) => {
   // 実行・検証
   expect(lint(code)).toEqual(["missing"]);
 });
@@ -81,12 +99,12 @@ test.each([
 
 // テストの呼び出しではない文は、コメントが無くても違反にしない（正常系）
 test.each([
-  ["describe", 'describe("a", () => {});'],
-  ["hook", "beforeEach(() => {});"],
-  ["hook_of_test", "test.beforeEach(() => {});"],
-  ["method_of_other_object", 'pattern.test("a");'],
-  ["test_in_expression", "const result = test(value);"],
-])("test_test_comment_rule_when_not_test_%s", (_, code) => {
+  { name: "describe", code: 'describe("a", () => {});' },
+  { name: "hook", code: "beforeEach(() => {});" },
+  { name: "hook_of_test", code: "test.beforeEach(() => {});" },
+  { name: "method_of_other_object", code: 'pattern.test("a");' },
+  { name: "test_in_expression", code: "const result = test(value);" },
+])("test_test_comment_rule_when_not_test_$name", ({ code }) => {
   // 実行・検証
   expect(lint(code)).toEqual([]);
 });
