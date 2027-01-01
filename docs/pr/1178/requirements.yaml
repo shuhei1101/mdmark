@@ -20,7 +20,9 @@ docs:
   - page: tests/files.yaml
     new: false
     change: 規則の単体テストのファイルの行を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2027-01-01T14:05:24.290355+00:00'
   - page: docs/library/LIB-472-12.yaml
     new: false
     change: 使用箇所に scripts/test-comment-rule.ts、API に Rule.RuleModule と SourceCode.getCommentsBefore、動作確認に独自の規則の実測を追加する
