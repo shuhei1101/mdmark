@@ -22,7 +22,7 @@ tables:
         title: 種類の機能に追加する・削除する機能
         source: DATA-472-25#fields[features]
         type: object
-        description: 種類の機能に追加する・削除する機能。キーは `sort`・`pin`・`filter`・`resize`・`count`・`columns`・`reorder`・`total`・`copy`・`rowlink`。列の設定を記載した機能は、記載しなくても付く
+        description: 種類の機能に追加する・削除する機能
         example: '{"count": {}, "sort": {"enabled": false}}'
       - name: features.{機能}
         title: キーを記載すると機能を追加する
@@ -101,7 +101,7 @@ tables:
         title: 最小の幅
         source: DATA-472-25#fields[columns.{列名}.width.min]
         type: number
-        description: 最小の幅（em）。記載した列は文字数によらず折り返す。省くと、部品設計『表』の注記「列の幅」の判定フローチャートで自動で計算する（長文の列は既定 45em）
+        description: 最小の幅（em）。記載した列は文字数によらず折り返す
         example: '8'
       - name: columns.{列名}.width.max
         title: 最大の幅
@@ -166,7 +166,7 @@ tables:
         title: 行に色を付ける条件
         source: DATA-472-25#fields[rows.colors]
         type: array
-        description: 行に色を付ける条件。複数の要素が該当する行は、後ろの要素の色にする。要素は `column` と `value` の組か `at` のどちらかを記載する。両方を記載すると、両方に該当する行に適用する。`column` と `value` は両方を記載する。片方だけの要素と、`column`・`at` のどちらも無い要素は適用せず、点検が通知する
+        description: 行に色を付ける条件。複数の要素が該当する行は、後ろの要素の色にする。要素は `column` と `value` の組か `at` のどちらかを記載する
       - name: rows.colors[].column
         title: 値を比べる列
         source: DATA-472-25#fields[rows.colors_.column]
@@ -282,7 +282,13 @@ tables:
         type: integer
         description: その値の並べ替えの順の番号
         example: '1'
-    description: 列の設定（`filter`・`hidden`・`pinned`・`total`）を記載すると、その機能が付く。`hidden`・`pinned` は `true` のときだけ機能が付く。
+    description: |-
+      列の設定（`filter`・`hidden`・`pinned`・`total`）を記載すると、その機能が付く。`hidden`・`pinned` は `true` のときだけ機能が付く。
+
+      - `features`: キーは `sort`・`pin`・`filter`・`resize`・`count`・`columns`・`reorder`・`total`・`copy`・`rowlink`。
+        列の設定を記載した機能は、記載しなくても付く
+      - `columns.{列名}.width.min`: 省くと、インターフェース定義『文書を描く』の制約「列の幅の計算」の判定フローチャートで自動で計算する（長文の列は既定 45em）
+      - `rows.colors`: 両方を記載すると、両方に該当する行に適用する。`column` と `value` は両方を記載する。片方だけの要素と、`column`・`at` のどちらも無い要素は適用せず、点検が通知する
 notes:
   見本: |-
     ```html
@@ -316,6 +322,9 @@ notes:
     | `check=列名` | `columns.{列名}.format.type` の `"check"` |
     | `highlight=列名:色` | `columns.{列名}.highlight.color`。色を省いた列は `"highlight": {}` |
     | `row-color=列名:値=色` | `rows.colors[]` の `column`・`value`・`color` |
+  今の引数との対応（2）: |-
+    | 今の引数 | JSON のキー |
+    | --- | --- |
     | `row-at=位置=色` | `rows.colors[]` の `at`・`color`。`2-4` は `{"from": 2, "to": 4}`。`row-color=` から移した要素の後ろに並べる |
     | `header-rows=N`・`row-header=N` | `header.rows`・`header.columns` |
     | `tree=`・`type=`・`required=`・`default=` | `tree.key.column`・`tree.type.column`・`tree.required.column`・`tree.default.column` |

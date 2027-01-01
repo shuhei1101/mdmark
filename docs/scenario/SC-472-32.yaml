@@ -5,7 +5,8 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: ライトのテーマで開いたプレビュー
-        description: VS Code のテーマが Default Light Modern で、プレビューを開いた状態。`mdmark.preview.theme` は既定の `auto`
+        description: VS Code のテーマが Default Light Modern で、プレビューを開いた状態
+        notes: '`mdmark.preview.theme` は既定の `auto`'
       - name: Mock
         description: VSCodeでプレビューを開くの正常シナリオと同じ
     flow: |-
@@ -35,7 +36,7 @@ scenarios:
   - name: 正常シナリオ（配色を固定する）
     setup:
       - name: ダークのテーマで開いたプレビュー
-        description: VS Code のテーマが Default Dark Modern で、`mdmark.preview.theme` を `light` にしてプレビューを開いた状態
+        description: 'テーマが Default Dark Modern の VS Code で、`preview.theme: light` のプレビューを開いた状態'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -92,7 +93,8 @@ scenarios:
       - name: テーマを選んだ設定ファイル
         description: 正常シナリオ（設定ファイルのテーマで描く）と同じ（theme-paper）
       - name: 明るい配色に固定したプレビュー
-        description: VS Code のテーマが Default Dark Modern で、`mdmark.preview.theme` を `light` にしてプレビューを開き、本文を途中までスクロールした状態
+        description: 'テーマが Default Dark Modern の VS Code で、`preview.theme: light` のプレビューを開いた状態'
+        notes: 本文を途中までスクロールしておく
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -112,7 +114,9 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - プレビューをもう一度開かずリロードもせずに、描く先の要素の背景色の計算値が theme-slate の明るい配色の `--mdmark-color-bg` の値になる（VS Code の設定が設定ファイルに勝ち、明暗は `mdmark.preview.theme` のまま）
+      - |-
+        プレビューをもう一度開かずリロードもせずに、描く先の要素の背景色の計算値が theme-slate の明るい配色の `--mdmark-color-bg` の値になる（VS Code の設定が設定ファイルに勝ち、
+        明暗は `mdmark.preview.theme` のまま）
       - 本文とスクロールの位置は切り替える前と同じ
     test: test_normal_when_setting_theme
   - name: 正常シナリオ（設定ファイルのテーマを書き換える）
@@ -145,7 +149,7 @@ scenarios:
   - name: 正常シナリオ（文書のマーカーで明暗を指定する）
     setup:
       - name: 明るい配色に固定したプレビュー
-        description: VS Code のテーマが Default Light Modern で、`mdmark.preview.theme` を `light` にしてプレビューを開いた状態
+        description: 'テーマが Default Light Modern の VS Code で、`preview.theme: light` のプレビューを開いた状態'
       - name: ダークを指定した Markdown
         description: '先頭の行に `<!-- page: {"scheme": "dark"} -->` を持つ文書をエディタで開いている'
       - name: Mock

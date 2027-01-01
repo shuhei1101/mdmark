@@ -1,5 +1,5 @@
 import { type IconName } from "../shared/icons.part.ts";
-import type { MdmarkChartDefinition, MdmarkFlowDefinition } from "./definition.ts";
+import type { MdmarkChartDefinition, MdmarkFlowDefinition, MdmarkNodeStyle, MdmarkWireDirection } from "./definition.ts";
 /** 開閉のボタンのスクリーンリーダー向けの名前（畳んだとき） */
 export declare const PANEL_OPEN_LABEL = "\u8868\u793A\u306E\u64CD\u4F5C\u3092\u958B\u304F";
 /** 開閉のボタンのスクリーンリーダー向けの名前（開いたとき） */
@@ -88,8 +88,8 @@ export type TermLookup = (word: string) => string | undefined;
 export type DiagramTip = {
     /** ツールチップの `id` */
     id: string;
-    /** 線の詳細か、文だけか（ノード・グループの説明・埋め込んだ HTML の `data-hint`）か、グラフの項目か、用語か */
-    kind: "wire" | "hint" | "item" | "term";
+    /** 線の詳細か、文だけか（ノード・グループの説明・埋め込んだ HTML の `data-hint`）か、グラフの項目か、用語か、1 本にまとめた線（往復の線と、閉じたグループへの線）か、名前を図に描かない形状の名前か */
+    kind: "wire" | "hint" | "item" | "term" | "merged" | "name";
     /** 持ち主の名前。ツールチップのタイトルに出す */
     label: string;
     /** グラフの項目の値の文（`item` のとき） */
@@ -100,6 +100,10 @@ export type DiagramTip = {
     unlabeled?: boolean | undefined;
     /** ノード・グループの説明か `data-hint` の文 */
     hint?: string | undefined;
+    /** まとめた元の線（`merged` のとき。記載した順） */
+    merged?: DiagramTipWire[] | undefined;
+    /** ノードの種類の名前とアイコン（`name` のとき） */
+    nodeKind?: Pick<MdmarkNodeStyle, "label" | "icon"> | undefined;
     /** 用語の描いた意味の HTML（`term` のとき）。エスケープしない */
     meaning?: string | undefined;
     /** 持ち主を参照する名前（線の `id`・`node:{ノードの id}`・`term:{単語}`）。省くとタイトル */
@@ -108,6 +112,17 @@ export type DiagramTip = {
     open?: boolean;
     /** 持ち主が参照する注記（番号の順）。`html` は描いた HTML なのでエスケープしない */
     annotations?: DiagramAnnotation[] | undefined;
+};
+/** ツールチップに並べる、まとめた元の線 1 本 */
+export type DiagramTipWire = {
+    /** 元と先のノードの名前（1 行） */
+    from: string;
+    to: string;
+    label?: string | undefined;
+    /** 往復の線の向き。閉じたグループへの線は持たず、`{元} → {先}：{説明}` の行で描く */
+    direction?: MdmarkWireDirection | undefined;
+    /** 補足の `notes` の説明 */
+    tip?: string | undefined;
 };
 /** 図のツールチップに出す注記 1 つ */
 export type DiagramAnnotation = {
@@ -154,6 +169,8 @@ export declare const renderText: ({ text, context, }: {
 }) => string;
 /** Mermaid で指定した CSS の色のうち、属性と CSS 変数に入れてよい文字（色の名前・`#`・`rgb()` など）だけを返却する */
 export declare const safeCssColor: (value: string | undefined) => string | undefined;
+/** 輪郭の外側に配置する、マーカーとバッジの位置の `style`（位置を持たなければ空） */
+export declare const markStyle: (at: [number, number] | undefined) => string;
 /** 説明を持つグループのタイトルの右のマーカー（説明が無ければ空） */
 export declare const groupInfo: ({ hint, label, owner, tips, annotations, ownerId, }: {
     hint: string | undefined;

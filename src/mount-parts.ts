@@ -163,6 +163,8 @@ export type PartsHandle = {
   reloadComments: () => Promise<void>;
   /** 付けたコメントの `focus` を呼ぶ。コメントを付けていないときは何もしない */
   focusComment: (id: string) => void;
+  /** ビューと map の図を付け終え、呼んだ時点で空の図のアイコンを読み込み終えたら解決する。読み込めない場合と、付けるものが無い場合も解決する。コメントは待たない */
+  whenDrawn: () => Promise<void>;
 };
 
 /** map の部品を読み込めないか、図を描く処理が失敗したとき、コードブロックが残る map の範囲ごとにコードブロック（`code` の機能がオフなら `pre`）の前へ通知ブロックを配置する（コードブロックは残す） */
@@ -227,11 +229,15 @@ export const attachParts = ({
   // 付けたコメントの操作と、それを得るまでの待ち（読み込めない・削除したときは `undefined` で解決する）
   let comments: CommentsController | undefined;
   let commentsReady: Promise<CommentsController | undefined> | undefined;
+  // ビューと map の図を付け終えるまでの待ち
+  const attaching: Array<Promise<void>> = [];
+  // 図のアイコンの読み込みを待つ関数（map の図を付けたときに受け取る）
+  let whenIconsReady: (() => Promise<void>) | undefined;
   const active = (): boolean => !detached && isCurrent();
   const limit = partLimit(config);
 
   if (features["views"] === true && root.querySelector("div.mdmark-view")) {
-    loadPartModule({ name: "view", limit })
+    const attached = loadPartModule({ name: "view", limit })
       .then(({ module }) => {
         if (!active()) {
           return;
@@ -250,13 +256,14 @@ export const attachParts = ({
       .catch((error: unknown) => {
         reportPartFailureOnce({ name: "view", error });
       });
+    attaching.push(attached);
   }
   if (
     features["map"] === true &&
     config !== undefined &&
     root.querySelector("div.mdmark-map")
   ) {
-    loadPartModule({ name: "map", limit })
+    const attached = loadPartModule({ name: "map", limit })
       .then(({ module }) => {
         if (active())
           detachers.push(
@@ -275,6 +282,9 @@ export const attachParts = ({
                       placeMapNotices(root);
                       console.error("[mdmark] map の図を描けません", error);
                     },
+                    onIcons: (wait) => {
+                      whenIconsReady = wait;
+                    },
                   },
                 }),
             }),
@@ -286,6 +296,7 @@ export const attachParts = ({
         }
         reportPartFailureOnce({ name: "map", error });
       });
+    attaching.push(attached);
   }
   if (features["comments"] === true) {
     if (commentStore === undefined || docId === undefined) {
@@ -347,6 +358,10 @@ export const attachParts = ({
       if (comments && !detached) {
         comments.focus(id);
       }
+    },
+    whenDrawn: async () => {
+      await Promise.all(attaching);
+      await whenIconsReady?.();
     },
   };
 };

@@ -286,6 +286,7 @@ const readExportConfig = async ({
   };
 };
 
+// registry を照会する場合は照会の直前、照会しない場合は配布物の読み込みの直前に始め、次の処理か失敗の通知へ進む前に終了を待つ
 /** 応答を待つ間の進捗の通知。1 秒経っても終わらない場合のみ出す */
 const startLoadingProgress = () =>
   startSlowProgress({

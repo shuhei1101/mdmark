@@ -22,6 +22,7 @@ import {
   type DiffSource,
   normalizeDiffMode,
 } from "./diff/source.ts";
+import { createDrawnWaits } from "./drawn-waits.ts";
 import { highlightCodeBlocks } from "./highlight.ts";
 import { runHtmlScripts, type Transpiler } from "./html-scripts.ts";
 import { loadInlineIcons } from "./inline-icons.ts";
@@ -142,12 +143,14 @@ export type MountHandle = {
   reloadComments: () => Promise<void>;
   /** その `id` のコメントのマーカーへ移って強調する。マーカーが無い `id` と `destroy` の後は何もしない */
   focusComment: (id: string) => void;
+  /** 完了を待たずに始めた描画の処理が、全て終わったら解決する。reject しない。待つ間に再描画した場合は最後の描画まで待ち、`destroy` の後は解決する */
+  whenDrawn: () => Promise<void>;
 };
 
 /** 描く先の要素に付ける class。本文の CSS はこの class の下に該当する */
 const ROOT_CLASS = "mdmark";
 
-/** 描く先の要素に、既定を適用した設定の `colorTheme` を値にして付ける属性。`src/index.css` は `:root:has()` でこの属性を確認して、テーマの配色の値を `:root` に適用する */
+/** 描く先の要素に、既定を適用した設定の `colorTheme` を値にして付ける属性。`src/index.css` は `:root:has()` でこの属性を確認して、テーマの配色の値を `:root` に適用し、`document.body` の直下の部品にも届ける */
 const COLOR_THEME_ATTRIBUTE = "data-mdmark-color-theme";
 
 /** 描く先の要素に付ける明暗の class。`src/index.css` の `mdmark-theme-light`・`mdmark-theme-dark` と同じ名前 */
@@ -545,6 +548,7 @@ export const mount = ({
     const current = generation;
     const isCurrent = (): boolean => !destroyed && generation === current;
     detachAll(detachers);
+    drawnWaits.start();
     parts = undefined;
     // 比較元があって本文と違うときは、比較元と比べて色分けする
     const from =
@@ -603,27 +607,27 @@ export const mount = ({
       mapStates: mountStates.mapStates,
     });
     parts = attached;
+    drawnWaits.add(attached.whenDrawn);
     detachers.parts = () => {
       attached.detach();
     };
     // 外の文書の操作を付け終えた後に付け、描いた結果の中には入れ子の mount の操作だけが付く
     if (features["code"] === true) {
-      detachers.previews = attachCodePreviews({
+      const previews = attachCodePreviews({
         root: body,
         renderPreview: ({ el: target, markdown: source }) => {
           previewTargets.add(target);
-          const nested = mount({
+          return mount({
             el: target,
             ...previewOptions,
             markdown: source,
             config: previewConfig,
             ...(includes ? { includes } : {}),
           });
-          return () => {
-            nested.destroy();
-          };
         },
       });
+      detachers.previews = previews.detach;
+      drawnWaits.add(previews.whenDrawn);
     }
     startDiff({ body, aside, from, fromUpdate, isCurrent });
     // 描くたびにもう一度付け、スクロールする場所をもう一度決める
@@ -677,6 +681,12 @@ export const mount = ({
   let features = config.features;
   // 今の文書に付けたものを片付ける関数
   const detachers: Detachers = {};
+  // 完了を待たずに始めた描画の処理の記録（`mount` ごとに 1 つ）
+  const drawnWaits = createDrawnWaits();
+  /** 始めた処理を、今の描画の待ちに追加する */
+  const awaitDrawn = (started: Promise<unknown>): void => {
+    drawnWaits.add(() => started);
+  };
   // 今の文書に付けたビューとコメントの部品
   let parts: PartsHandle | undefined;
   // 右側の目次の状態（`mount` ごとに 1 つ。再描画でも保つ）
@@ -827,20 +837,22 @@ export const mount = ({
     body: HTMLElement;
     isCurrent: () => boolean;
   }): void => {
-    void loadInlineIcons({
-      root: body,
-      icons: opts.icons ?? {},
-      isCurrent,
-      limit: moduleLimit(),
-      // 書き出した HTML（外部ライブラリを埋めたとき）は外へ要求せず、表に無い名前を Lucide に無い名前として扱う
-      ...(embeddedLibraries === undefined
-        ? {}
-        : {
-            importModule: () => Promise.reject(new Error("embedded")),
-            fetchHead: () =>
-              Promise.resolve(new Response(null, { status: 404 })),
-          }),
-    });
+    awaitDrawn(
+      loadInlineIcons({
+        root: body,
+        icons: opts.icons ?? {},
+        isCurrent,
+        limit: moduleLimit(),
+        // 書き出した HTML（外部ライブラリを埋めたとき）は外へ要求せず、表に無い名前を Lucide に無い名前として扱う
+        ...(embeddedLibraries === undefined
+          ? {}
+          : {
+              importModule: () => Promise.reject(new Error("embedded")),
+              fetchHead: () =>
+                Promise.resolve(new Response(null, { status: 404 })),
+            }),
+      }),
+    );
   };
   /** 範囲のスクリプトを動かす。読み込みの完了は待たない。解決する前に再描画したときは、解決したときに片付ける */
   const startScripts = ({
@@ -850,19 +862,21 @@ export const mount = ({
     body: HTMLElement;
     isCurrent: () => boolean;
   }): void => {
-    void runHtmlScripts({
-      root: body,
-      url: config.htmlScripts.url,
-      isCurrent,
-      cache: transpilers,
-      limit: moduleLimit(),
-    }).then((destroy) => {
-      if (isCurrent()) {
-        detachers.scripts = destroy;
-      } else {
-        destroy();
-      }
-    });
+    awaitDrawn(
+      runHtmlScripts({
+        root: body,
+        url: config.htmlScripts.url,
+        isCurrent,
+        cache: transpilers,
+        limit: moduleLimit(),
+      }).then((destroy) => {
+        if (isCurrent()) {
+          detachers.scripts = destroy;
+        } else {
+          destroy();
+        }
+      }),
+    );
   };
   /** アイコン・外部ライブラリと拡張・色分け・mermaid・範囲のスクリプトの読み込みを始める */
   const startLoading = (target: {
@@ -876,24 +890,28 @@ export const mount = ({
       loadIcons({ body, isCurrent });
     }
     // 読み込みの完了は待たない
-    void loadLibraries({
-      root: body,
-      libraries: config.libraries,
-      isCurrent,
-      limit: moduleLimit(),
-      definitions: rendered.extensionDefinitions,
-    });
+    awaitDrawn(
+      loadLibraries({
+        root: body,
+        libraries: config.libraries,
+        isCurrent,
+        limit: moduleLimit(),
+        definitions: rendered.extensionDefinitions,
+      }),
+    );
     // 色分けの対象があるときだけ読み込む。読み込みの完了は待たない
-    void highlightCodeBlocks({
-      root: body,
-      url: config.syntax.url,
-      isCurrent,
-      modules: syntaxModules,
-      limit: moduleLimit(),
-    });
+    awaitDrawn(
+      highlightCodeBlocks({
+        root: body,
+        url: config.syntax.url,
+        isCurrent,
+        modules: syntaxModules,
+        limit: moduleLimit(),
+      }),
+    );
     // mermaid のコードブロックがあるときだけ読み込む。マーカーの場所を取得した後に読み込み中のブロックを配置する。描き終えるのは待たない
     if (features["mermaid"] === true) {
-      detachers.mermaid = attachMermaid({
+      const mermaid = attachMermaid({
         root: body,
         scope: el,
         config: drawn,
@@ -903,7 +921,9 @@ export const mount = ({
         placement: config.tooltips.diagramPlacement,
         limit: moduleLimit(),
         heights: mountStates.diagramHeights,
-      }).detach;
+      });
+      detachers.mermaid = mermaid.detach;
+      awaitDrawn(mermaid.ready);
     }
     if (features["html-scripts"] === true) {
       startScripts({ body, isCurrent });
@@ -942,18 +962,20 @@ export const mount = ({
     if (base !== undefined || from !== undefined) {
       return;
     }
-    void loadDiffPair({ source: diffSource, docId }).then((pair) => {
-      if (!isCurrent()) {
-        return;
-      }
-      if (pair.kind === "pair" && pair.before !== pair.after) {
-        draw({ markdown: pair.after, coloredFrom: pair.before, fromUpdate });
-      } else if (pair.kind === "failed") {
-        body.prepend(
-          parseElement(renderNotice({ name: docId, source: "diff-blocks" })),
-        );
-      }
-    });
+    awaitDrawn(
+      loadDiffPair({ source: diffSource, docId }).then((pair) => {
+        if (!isCurrent()) {
+          return;
+        }
+        if (pair.kind === "pair" && pair.before !== pair.after) {
+          draw({ markdown: pair.after, coloredFrom: pair.before, fromUpdate });
+        } else if (pair.kind === "failed") {
+          body.prepend(
+            parseElement(renderNotice({ name: docId, source: "diff-blocks" })),
+          );
+        }
+      }),
+    );
   };
 
   draw({ markdown: opts.rendered === undefined ? opts.markdown : undefined });
@@ -975,6 +997,7 @@ export const mount = ({
       if (destroyed) {
         return;
       }
+      drawnWaits.end();
       mountStates.flush();
       dropReadingPosition(el);
       destroyed = true;
@@ -999,6 +1022,7 @@ export const mount = ({
         parts?.focusComment(id);
       }
     },
+    whenDrawn: drawnWaits.whenDrawn,
   };
   mounted.set(el, handle);
   return handle;

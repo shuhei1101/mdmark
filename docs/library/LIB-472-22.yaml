@@ -34,7 +34,9 @@ used_in:
 verification:
   state: 済
   date: '2026-11-06'
-  detail: '`npm run test:unit` の `unit-browser`（Vitest のブラウザ・Chromium）で `tests/unit/vscode/src/webview/` の 18 ファイルが pass した。`app.browser.test.tsx` で、画面が投げた例外を受けて `Unexpected` の状態の表示を出すことを確認した'
+  detail: |-
+    - `npm run test:unit` の `unit-browser`（Vitest のブラウザ・Chromium）で `tests/unit/vscode/src/webview/` の 18 ファイルが pass した
+    - `app.browser.test.tsx` で、画面が投げた例外を受けて `Unexpected` の状態の表示を出すことを確認した
 license: MIT（商用利用可）
 docs_url: https://github.com/bvaughn/react-error-boundary#readme
 install: '```bash

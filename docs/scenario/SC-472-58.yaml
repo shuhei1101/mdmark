@@ -10,7 +10,8 @@ scenarios:
       - name: 見本の Markdown
         description: 閉じた折り畳み（`details`）とリンクと表を持つ文書
       - name: Mock
-        description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える。印刷は、媒体を `print` にして印刷の前のイベントを送信することで代える
+        description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える
+        notes: 印刷は、媒体を `print` にして印刷の前のイベントを送信することで代える
     flow: |-
       <!-- map -->
 
@@ -63,7 +64,8 @@ scenarios:
       - name: 文書を描いたページ
         description: バージョンを固定した URL で mdmark を読み込み、文書を描いた HTML
       - name: 閉じた記法を持つ Markdown
-        description: '2 つの中身を持つタブの範囲、`<!-- section: {"open": false} -->` のセクション、`<!-- row-detail: {"at": 1} -->` の行の詳細、`<!-- table: {"kind": "data", "collapse": {"open": false}} -->` の表、`> [!NOTE]-` の注意書き、`<!-- tabs: {"collapse": {"open": false}} -->` のタブの範囲、`<!-- steps: {"collapse": {"open": false}} -->` のステップの範囲、`<!-- tree: {"depth": 1} -->` の後ろの、ルートの下に 2 階層の入れ子のフォルダを持つ言語 `tree` のコードブロックを持つ文書'
+        description: 'タブと、閉じたセクション・表・注意書き・手順・ツリー、行の詳細を持つ文書'
+        notes: ツリーは 2 階層の入れ子で、ルートのみを開く
       - name: Mock
         description: 正常シナリオと同じ。印刷の終わりは、媒体を `screen` に戻して印刷の後のイベントを送信することで代える
     flow: |-
@@ -127,7 +129,8 @@ scenarios:
       - name: 文書を描いたページ
         description: バージョンを固定した URL で mdmark を読み込み、文書を描いた HTML
       - name: 表の機能を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "features": {"count": {}, "copy": {}, "rowlink": {}}, "columns": {"名前": {"filter": {}}, "数量": {"total": [{"calc": "sum"}]}, "説明": {"hidden": true}}} -->` 〜 `<!-- /table -->` で、名前・説明・数量の 3 列 3 行の表を囲み、その後ろに言語 `csv` のコードブロックと、`<!-- table: {"kind": "data", "features": {"copy": {}}} -->` で囲んだ 24 列 3 行の表を配置した文書'
+        description: '表の機能・合計・隠す列を持つ 3 行の表と、CSV の表・24 列の表を持つ文書'
+        notes: 機能は、件数・コピー・行へのリンク・絞り込み
       - name: Mock
         description: 正常シナリオ（文字数の多い表を紙の幅に収める）と同じ
     flow: |-
@@ -146,7 +149,9 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - '718px と 600px のどちらでも、3 列の表・CSV の表・「列名: 値」の並びになる 24 列の表の全てに、表のメニューのボタン（隠した列の数のバッジを含む）・表のメニューの件数以外の項目・見出しの絞り込みとピン止めのボタン・列の幅のつまみが出ていない'
+      - |-
+        718px と 600px のどちらでも、3 列の表・CSV の表・「列名: 値」の並びになる 24 列の表の全てに、
+        表のメニューのボタン（隠した列の数のバッジを含む）・表のメニューの件数以外の項目・見出しの絞り込みとピン止めのボタン・列の幅のつまみが出ていない
       - 行へのリンクのマーカーが出ていない
       - 表の上の件数と、表の末尾の `合計` の集計の行が出ている
       - 718px では、3 列の表の見出し行は表の先頭に 1 組だけ出ていて、画面の上端に留めるずれが該当していない
@@ -157,9 +162,10 @@ scenarios:
       - name: 文書を描いたページ
         description: バージョンを固定した URL で mdmark を読み込み、文書を描いた HTML
       - name: 飾ったコードブロックを持つ Markdown
-        description: '`<!-- code: {"title": "app.ts", "lines": {}, "highlight": [1]} -->` の直後に、行末に `// [!code ++]` を付けた行と `// [!code --]` を付けた行を持つ 3 行の言語 `ts` のコードブロックを配置した文書'
+        description: 'タイトル・行番号・強調と、追加・削除の行を持つ、3 行の `ts` のコードブロックの文書'
       - name: Mock
-        description: 正常シナリオと同じ。色分けのライブラリの本体と `typescript` のモジュールも、jsDelivr と同じパスで返却する手元の応答に差し替え、色分けし終えてから印刷を始める
+        description: 正常シナリオと同じ
+        notes: 色分けのライブラリの本体と `typescript` のモジュールも、jsDelivr と同じパスで返却する手元の応答に差し替え、色分けし終えてから印刷を始める
     flow: |-
       <!-- map -->
 
@@ -286,7 +292,8 @@ scenarios:
       - name: 文書を描いたページ
         description: バージョンを固定した URL で mdmark を読み込み、文書を描いた HTML。OS の配色はダーク
       - name: 色・画像・動画・カードを持つ Markdown
-        description: 行に色を付けた表・色の名前を付けたバッジ・色を付けた本文、`#only-dark` と `#only-light` の画像、GIF、`poster` を持つ動画、URL だけの段落、ファイルへのリンクだけの段落を持つ文書
+        description: 行の色・バッジ・文の色・明暗ごとの画像・GIF・動画・カードになる段落を持つ文書
+        notes: 動画は `poster` を持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -316,7 +323,7 @@ scenarios:
       - name: 文書を描いたページ
         description: 正常シナリオ（記法を開いて出す）と同じ
       - name: 畳んだコードと閉じた注意書きを持つ Markdown
-        description: '`<!-- code: {"fold": [2]} -->` で 2 行目を畳んだ言語 `yaml` のコードブロックと、`> [!NOTE]+` の注意書きの中に `> > [!TIP]-` の閉じた注意書きを入れ子にした文書'
+        description: '2 行目を畳んだ `yaml` と、開いた注意書きの中に閉じた注意書きを持つ文書'
       - name: Mock
         description: 正常シナリオ（記法を開いて出す）と同じ
     flow: |-
@@ -452,7 +459,7 @@ scenarios:
         description: バージョンを固定した URL で mdmark を読み込み、文書を描いた HTML
         notes: 利用側が `--mdmark-content-width` を `640px` にしている
       - name: 改ページと範囲を持つ Markdown
-        description: '段落の間に `<!-- pagebreak -->`、`<!-- details: {"title": "補足"} -->` 〜 `<!-- /details -->` で閉じた範囲、`<!-- wide -->` 〜 `<!-- /wide -->` で 8 列の表を囲んだ範囲を持つ文書'
+        description: '改ページ・閉じた details・8 列の表の `wide` を、段落の間に持つ文書'
       - name: Mock
         description: 正常シナリオと同じ。印刷の終わりは、媒体を `screen` に戻して印刷の後のイベントを送信することで代える
     flow: |-
@@ -485,7 +492,8 @@ scenarios:
       - name: 文書を描いたページ
         description: バージョンを固定した URL で mdmark を読み込み、文書を描いた HTML
       - name: モーダルにする動画を持つ Markdown
-        description: 表のセルの `![素材 1](m1.mp4 "手順 1 の画面")` と、動画だけの段落 `![操作の様子](demo.mp4 "保存までの操作"){modal}` を持つ文書
+        description: 表のセルの動画と、`modal` を指定した動画のみの段落を持つ文書
+        notes: どちらも title を持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -513,7 +521,8 @@ scenarios:
       - name: 文書を描いたページ
         description: バージョンを固定した URL で mdmark を読み込み、文書を描いた HTML
       - name: compare の範囲を持つ Markdown
-        description: '見せ方を記載しない `<!-- compare -->` の範囲と `<!-- compare: {"mode": "side-by-side"} -->` の範囲と `<!-- compare: {"mode": "inline"} -->` の範囲を並べた文書。どれも `### 現状`・`### 今後` の下に、項目を 1 つ書き換えた箇条書きを持つ'
+        description: '同じ箇条書きの比較を、`mode` の省略・`side-by-side`・`inline` で並べた文書'
+        notes: 項目を 1 つ書き換える
       - name: Mock
         description: 正常シナリオと同じ。印刷の終わりは、媒体を `screen` に戻して印刷の後のイベントを送信することで代える
     flow: |-
@@ -550,7 +559,8 @@ scenarios:
       - name: 文書を描いたページ
         description: バージョンを固定した URL で mdmark を読み込み、幅 1280px の画面で文書を描いた HTML
       - name: 文字数の多い表を持つ Markdown
-        description: '最後の列が全角 120 文字の 6 列の表、最後の列が半角 160 文字の単語の 3 列の表、最後の列が半角 160 文字の行内のコードの 3 列の表、`<!-- table: {"kind": "data", "columns": {"説明": {"width": {"mode": "nowrap"}}}} -->` で囲んだ、`説明` の列が全角 120 文字の 6 列の表、最後の列が 100 文字の URL を持つリンク `資料` の 3 列の表を持つ文書'
+        description: '最後の列が、長文・長い単語・長いコード・改行しない長文・長い URL の、5 つの表の文書'
+        notes: 長文は全角 120 文字、単語とコードは半角 160 文字、URL は 100 文字
       - name: Mock
         description: 正常シナリオと同じ。紙の幅は、媒体を `print` にした後の画面の幅で代える
         notes: A4 の余白を除いた幅の 718px と、40rem 以下の 600px
@@ -583,7 +593,8 @@ scenarios:
         description: '`<!-- table: {"kind": "data"} -->` で囲んだ 3 列の表を持つ文書'
         notes: 印刷の前に、1 列目のつまみを右へドラッグして、表の幅を紙の幅より広くする。幅は、ピン止めのボタンを含むと表の見える幅を超え、除くと収まる値にする
       - name: Mock
-        description: 正常シナリオ（文字数の多い表を紙の幅に収める）と同じ。印刷の終わりは、媒体を `screen`、画面の幅を 1280px に戻して印刷の後のイベントを送信することで代える
+        description: 正常シナリオ（文字数の多い表を紙の幅に収める）と同じ
+        notes: 印刷の終わりは、媒体を `screen`、画面の幅を 1280px に戻して印刷の後のイベントを送信することで代える
     flow: |-
       <!-- map -->
 
@@ -614,8 +625,8 @@ scenarios:
       - name: 文書を描いたページ
         description: 正常シナリオ（文字数の多い表を紙の幅に収める）と同じ
       - name: 列の多い表を持つ Markdown
-        description: '`<!-- table: {"kind": "data"} -->` で囲んだ、24 列・12 列・3 列の 3 つの表を持つ文書。どの表も 3 行で、列名は `列1` からの連番、値は `v1` からの連番'
-        notes: 印刷で出さない列の幅のつまみの余白を解除し、短い値の列を折り返さない幅は、24 列の表が約 1,190px で 718px に収まらず、12 列の表は約 550px で収まる
+        description: '24 列・12 列・3 列の、短い値の 3 行の表を持つ文書'
+        notes: 印刷の幅 718px に、12 列の表は収まり、24 列の表は収まらない
       - name: Mock
         description: 正常シナリオ（列の幅を変えた表を紙の幅に収める）と同じ
     flow: |-
@@ -649,8 +660,8 @@ scenarios:
       - name: 文書を描いたページ
         description: 正常シナリオ（文字数の多い表を紙の幅に収める）と同じ
       - name: 絞り込める階層の表を持つ Markdown
-        description: '『表を操作する』の正常シナリオ（キーの列を階層で描く）の表のマーカーに `"columns": {"キー": {"filter": {"type": "text"}}, "説明": {"filter": {"type": "text"}}}` を加えた文書'
-        notes: 説明の列は、`aliases[].id` の行のみが `識別子` を含む
+        description: '『表を操作する』の、キーの列を階層で描く正常シナリオの表に、絞り込みを加えた文書'
+        notes: '`識別子` は、`aliases[].id` の行の説明のみにある'
       - name: Mock
         description: 正常シナリオ（列の幅を変えた表を紙の幅に収める）と同じ
     flow: |
@@ -682,8 +693,12 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - 718px と 600px のどちらでも、キーを `id` で絞り込んだ印刷には、`aliases[].id` の行と親の `aliases[]` の行が出ていて、`features.table`・`features.html`・`aliases[].metadata.alias_type.type` の行が出ていない
-      - どちらの幅でも、`aliases[]` を畳んで説明を `識別子` で絞り込んだ印刷には、`aliases[].id` の行が出ていて、`features.table`・`features.html`・`aliases[].metadata.alias_type.type` の行と「一致する行がありません」の行が出ていない
+      - |-
+        718px と 600px のどちらでも、キーを `id` で絞り込んだ印刷には、`aliases[].id` の行と親の `aliases[]` の行が出ていて、
+        `features.table`・`features.html`・`aliases[].metadata.alias_type.type` の行が出ていない
+      - |-
+        どちらの幅でも、`aliases[]` を畳んで説明を `識別子` で絞り込んだ印刷には、`aliases[].id` の行が出ていて、
+        `features.table`・`features.html`・`aliases[].metadata.alias_type.type` の行と「一致する行がありません」の行が出ていない
       - 印刷の後のイベントの後、表示されている行（「一致する行がありません」の行を含む）が、印刷の前に画面で表示されていた行と等しい
       - どちらの幅でも、どの行にも一致しない絞り込みの印刷には、本文に「一致する行がありません」の行のみが出ている
     test: test_normal_when_filtered_tree_printed
@@ -701,7 +716,7 @@ scenarios:
       - name: 文書を描いたページ
         description: 正常シナリオ（記法を開いて出す）と同じ
       - name: 印刷の機能をオフにした階層の表と見本を持つ Markdown
-        description: '『表を操作する』の正常シナリオ（YAML の見本と連動する）の文書の先頭に `<!-- features: {"print": false} -->` を加えた文書'
+        description: '『表を操作する』の、YAML の見本と連動する正常シナリオの文書で、機能 `print` をオフにしたもの'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |
@@ -734,7 +749,7 @@ scenarios:
       - name: 文書を描いたページ
         description: 正常シナリオ（文字数の多い表を紙の幅に収める）と同じ
       - name: 幅の異なる表を持つ Markdown
-        description: '`<!-- table: {"kind": "data", "collapse": {"open": true, "title": "表"}} -->` で囲んだ 4 列の表、同じ表でタイトルを表より長い文にしたもの、折りたたまない 4 列の表、折りたたまない 9 列の表を持つ文書。列名は `列一の名前` からの連番の日本語'
+        description: '4 列と 9 列の表を、折りたたみ・長いタイトル・折りたたみ無しで並べた文書'
         notes: 値の短い列を折り返さない幅は、9 列の表のみが 718px に収まらない
       - name: Mock
         description: 正常シナリオ（列の幅を変えた表を紙の幅に収める）と同じ。媒体を `print` にした後に、印刷の前のイベントを送信する
@@ -761,7 +776,52 @@ scenarios:
       - '9 列の表は、行ごとの「列名: 値」の並びで出ている。4 列の表は、行と列の表の組みで出ている'
       - どのブラウザで印刷しても同じ
     test: test_normal_when_table_printed_after_media_switched
-lead: '読者が mdmark の描いた文書を印刷・PDF にすると、折り畳みを全て開き、図表を改ページで切らず（「列名: 値」の並びにする列の多い表は、行の間で切る）、ダークの配色を解除し、リンクの URL を併記して出す。印刷を終えると画面の表示に戻る。'
+  - name: 正常シナリオ（スクロールしたシーケンス図を印刷する）
+    setup:
+      - name: 文書を描いたページ
+        description: バージョンを固定した URL で mdmark を読み込み、文書を描いた HTML
+        notes: 表示する枠の高さは、図の全体の高さより低い
+      - name: シーケンス図を持つ Markdown
+        description: map の範囲の図・範囲の外の図・図の外へはみ出すラベルを持つ図を、1 つずつ持つ文書
+        notes: 3 つの図は、どれも参加者 2 人とメッセージ 14 通を持つ
+      - name: Mock
+        description: jsDelivr の差し替えは正常シナリオと同じ。印刷は、実際の印刷の処理（PDF の出力）で行う
+        notes: 媒体の切り替えのみでは、スクロールのイベントで行の位置が変わり、行の重なりを検出できない
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant B as ブラウザ
+        participant M as mdmark
+        U->>B: 3 つの図の全てで、枠の中を下へ 120px スクロールする
+        M-->>U: 3 つの図の参加者の行を、枠の上端に留める
+        U->>B: 印刷する
+        B-->>U: 参加者の行を図の上端に出した印刷の出力
+        U->>B: 3 つの図の枠の中を先頭へ戻す
+        U->>B: 図ごとに、その図の途中が画面の上端に来るまで文書をスクロールして印刷する
+        M-->>U: その図の参加者の行を、画面の上端に留める
+        B-->>U: 参加者の行を図の上端に出した、図ごとの印刷の出力
+        U->>M: 3 つの図の全てで、拡大のボタンを 2 回押し、枠の中を下へ 120px スクロールする
+        M-->>U: 3 つの図の参加者の行を、枠の上端に留める
+        U->>B: 印刷する
+        B-->>U: 参加者の行を図の上端に出した印刷の出力
+      ```
+
+      <!-- /map -->
+    expected:
+      - 5 回のどの印刷でも、始める前は、スクロールした図の参加者の行が、図の上端より下に留まっている（文書のスクロールでは、画面の上端に来た図のみ）
+      - 5 回のどの印刷でも、3 つの図の全てで、参加者の行の上端が図の上端にあり、行がメッセージのラベルと線に重ならない
+      - 5 回のどの印刷でも、参加者の行の下に、留めている間のみ描く境目の線が出ていない
+      - どの印刷の後も、枠の中と文書のスクロールの位置・参加者の行が留まる位置・境目の線が、印刷を始める前と同じ
+    test: test_normal_when_scrolled_sequence_printed
+    refs:
+      - to: SC-472-11
+        item: scenarios[正常シナリオ（シーケンス図の参加者の行を留める）]
+        type: references
+        when: シナリオ「正常シナリオ（スクロールしたシーケンス図を印刷する）」を変えるときに、シナリオ『mermaidの図を描く』の「正常シナリオ（シーケンス図の参加者の行を留める）」の手順と期待値に矛盾しないかを確認する。
+lead: '描いた文書を印刷・PDF にすると、折り畳みを開き、図表を改ページで切らず、明るい配色で出す。終わると画面の表示に戻る'
 primary_actor: 読者
 stakeholders:
   - name: 印刷・PDF を受け取る人
@@ -780,3 +840,6 @@ tags:
   - name: topic:テーブル
   - name: topic:幅
   - name: action:絞り込み
+  - name: topic:図
+  - name: topic:シーケンス
+  - name: topic:スクロール

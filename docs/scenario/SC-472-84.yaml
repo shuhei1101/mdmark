@@ -11,7 +11,8 @@ scenarios:
       - name: リポジトリ B
         description: '`theme` を持たない `mdmark.config.yaml` と、見出しを持つ文書 `guide.md`'
       - name: Mock
-        description: Claude Code の代わりに、プラグインの PreToolUse のフックを経由した引数で常駐サーバーへ HTTP でつなぐ MCP のクライアントを、リポジトリごとに 1 つずつ使用する。モデルは使用しない
+        description: PreToolUse のフックを経由した引数で、常駐サーバーへつなぐ MCP のクライアント
+        notes: リポジトリごとに 1 つ使用する。モデルは使用しない
     flow: |-
       <!-- map -->
 

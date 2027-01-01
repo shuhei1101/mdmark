@@ -27,6 +27,7 @@ import {
   type BandStep,
   createFollow,
 } from "./band.ts";
+import { BLOCK_LABEL } from "./block-labels.ts";
 import { type MapData, noteTexts, parseMapData } from "./data.ts";
 import {
   documentFontsReady,
@@ -53,6 +54,8 @@ import {
   readMapState,
   writeMapState,
 } from "./state.ts";
+import { type TextMeasurer, textMeasurerOf } from "./text-measurer.ts";
+import { measureWrappedLines } from "./wrapped-lines.ts";
 
 /** `attachMapAxisGrid` の戻り値 */
 export type MapAxisGridHandle = {
@@ -365,19 +368,27 @@ const focusKeys = ({
     return target;
   });
 
-/** 長い文字を収めるための、計測と再描画の回数の上限（見出しの行の数・省略した文字・折り返した後の行の数の減少の 3 回に、1 回の余裕を加えた値） */
+/** 長い文字を収めるための、計測と再描画の回数の上限（見出しと項目の行の数とパンくずの範囲・省略した文字・折り返した後の行の数の減少の 3 回に、1 回の余裕を加えた値） */
 const TEXT_MEASURE_LIMIT = 4;
 
 /** 描いて測った、長い文字の収め方 */
 type TextFit = {
   /** ボタンの下に配置する見出しの、section の `stateKey` ごとの行の数 */
   titleLines: Record<string, 1 | 2>;
+  /** 項目の `stateKey` ごとの、描いた文字の行の数（配置に使用した数と違ったもの） */
+  itemLines: Record<string, number>;
   /** 省略した文字 */
   truncated: AxisGridText[];
+  /** 中へ入ったブロック図の、上端のパンくずの右端と下端（px） */
+  trail?: { right: number; bottom: number } | undefined;
 };
 
 /** 全ての文字が収まるときの収め方 */
-const emptyFit = (): TextFit => ({ titleLines: {}, truncated: [] });
+const emptyFit = (): TextFit => ({
+  titleLines: {},
+  itemLines: {},
+  truncated: [],
+});
 
 /** 省略する文字の種類 */
 const AXIS_TEXT_KINDS: ReadonlyArray<AxisGridText["kind"]> = [
@@ -400,34 +411,60 @@ const axisTextsIn = (
     },
   );
 
+/** 見出しの描いた文字から、行の数と省略を決める */
+const measureFrameTitle = (
+  element: HTMLElement,
+): { lines: 1 | 2 | undefined; truncated: boolean } => {
+  const head = element.closest<HTMLElement>(".map-axis-frame-head");
+  if (head?.classList.contains("is-below") !== true)
+    return {
+      lines: element.scrollWidth > element.clientWidth ? 2 : undefined,
+      truncated: false,
+    };
+  const lines = drawnTextLines({
+    element: head,
+    selector: ".map-axis-frame-title",
+  });
+  return {
+    lines: lines === 1 ? 1 : 2,
+    truncated: element.scrollHeight > element.clientHeight + 1,
+  };
+};
+
+/** 中へ入った図の、上端のパンくずの右端と下端（パンくずが無い図は undefined） */
+const measureTrail = (stage: HTMLElement): TextFit["trail"] => {
+  const trail = stage.querySelector<HTMLElement>(".map-axis-trail");
+  if (!trail) return undefined;
+  return {
+    right: trail.offsetLeft + trail.offsetWidth,
+    bottom: trail.offsetTop + trail.offsetHeight,
+  };
+};
+
 /** 描いた文字から、収め方を決める */
 const measureFit = ({
   stage,
   wraps,
+  previous,
 }: {
   stage: HTMLElement;
+  /** 今の配置に使用した収め方 */
+  previous: TextFit;
   /** 収まらない見出しをボタンの下に配置する図か（ガントチャートの見出しは 1 行のまま） */
   wraps: boolean;
 }): TextFit => {
-  const fit = emptyFit();
+  const fit = { ...emptyFit(), trail: measureTrail(stage) };
+  Object.assign(fit.itemLines, previous.itemLines);
+  for (const { key, used, drawn } of measureWrappedLines({ stage, known: {} }))
+    if (used !== drawn) fit.itemLines[key] = drawn;
   for (const { element, text } of axisTextsIn(stage)) {
-    const wide = element.scrollWidth > element.clientWidth;
     if (text.kind !== "frame" || !wraps) {
-      if (wide) fit.truncated.push(text);
+      if (element.scrollWidth > element.clientWidth) fit.truncated.push(text);
       continue;
     }
-    const head = element.closest<HTMLElement>(".map-axis-frame-head");
-    if (head?.classList.contains("is-below") !== true) {
-      if (wide) fit.titleLines[text.key] = 2;
-      continue;
-    }
-    const lines = drawnTextLines({
-      element: head,
-      selector: ".map-axis-frame-title",
-    });
-    fit.titleLines[text.key] = lines === 1 ? 1 : 2;
-    if (element.scrollHeight > element.clientHeight + 1)
-      fit.truncated.push(text);
+    const { lines, truncated } = measureFrameTitle(element);
+    if (lines !== undefined) fit.titleLines[text.key] = lines;
+    if (truncated) fit.truncated.push(text);
   }
   return fit;
 };
@@ -435,8 +472,10 @@ const measureFit = ({
 /** 測る文字の範囲の、図の倍率を除いた幅と高さの並び。書体が変わったかを見分けるために比べる */
 const textSizesIn = (stage: HTMLElement): string => {
   const scale = stage.getBoundingClientRect().width / stage.offsetWidth;
-  return axisTextsIn(stage)
-    .map(({ element }) => {
+  return [
+    ...stage.querySelectorAll<HTMLElement>("[data-axis-text], [data-wrap-key]"),
+  ]
+    .map((element) => {
       const range = document.createRange();
       range.selectNodeContents(element);
       const { width, height } = range.getBoundingClientRect();
@@ -523,6 +562,8 @@ type ViewSource = {
   terms: Record<string, string> | undefined;
   hints: boolean;
   today: string;
+  /** ブロック図の線のラベルの幅の計測（ほかの種類の図は undefined） */
+  labels: TextMeasurer | undefined;
 };
 
 /** 状態の配置 */
@@ -542,7 +583,10 @@ const placeOf = ({
     today: source.today,
     selected: selectionOf(state),
     titleLines: fit.titleLines,
+    itemLines: fit.itemLines,
     branchColors: source.branchColors,
+    measureLabel: source.labels?.measureText,
+    trail: fit.trail,
   });
 
 /** 案内か再生で強調する項目とブランチ名 */
@@ -647,6 +691,15 @@ export const attachMapAxisGrid = function* ({
   const { index, grid, data } = readAxisGridRange(range);
   const layout = layoutOf({ grid, data });
   const notes = notesOf({ grid, data });
+  yield "read";
+  const labels =
+    grid.kind === "block"
+      ? textMeasurerOf({
+          range,
+          text: { size: BLOCK_LABEL.size, weight: 400 },
+        })
+      : undefined;
+  yield "write";
   const source: ViewSource = {
     grid,
     colors: layout.colors,
@@ -661,6 +714,7 @@ export const attachMapAxisGrid = function* ({
     terms: termsOf(range),
     hints: config.features["hints"] === true,
     today: (options.today ?? localToday)(),
+    labels,
   };
   const focusKey =
     args.focus === undefined || grid.kind === "gitGraph"
@@ -793,6 +847,7 @@ export const attachMapAxisGrid = function* ({
       const next = measureFit({
         stage,
         wraps: grid.kind !== "gantt",
+        previous: fit,
       });
       if (JSON.stringify(next) === JSON.stringify(fit)) return;
       fit = next;
@@ -1024,9 +1079,9 @@ export const attachMapAxisGrid = function* ({
   };
   // 書体を読み込み終えて文字の大きさが変わったら測り直す
   void fontsReady?.then(() => {
-    if (destroyed || fitView === undefined || textSizesIn(stage) === textSizes)
-      return;
-    refit();
+    if (destroyed || fitView === undefined) return;
+    const labelsChanged = source.labels?.remeasure() === true;
+    if (labelsChanged || textSizesIn(stage) !== textSizes) refit();
   });
   // 幅が 0 の間に描いた図（閉じた折りたたみの中など）は、見えたときに測る
   const observer = resizeObserverOf(() => {

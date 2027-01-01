@@ -60,7 +60,8 @@ flows:
     summary: 設定で切った向きは動かさない
     setup:
       - name: 長い文書のプレビュー
-        description: 正常系と同じ。`mdmark.preview.scrollPreviewWithEditor` と `mdmark.preview.scrollEditorWithPreview` を `false` にする
+        description: 正常系と同じ。スクロールを合わせる 2 つの設定を `false` にする
+        notes: '`mdmark.preview` の `scrollPreviewWithEditor` と `scrollEditorWithPreview`'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -108,7 +109,8 @@ flows:
     summary: 差分ビューの変更後の側を動かすと、削除したブロックを飛ばしてその行のブロックをプレビューの先頭に配置する
     setup:
       - name: 長い文書の差分のプレビュー
-        description: 正常系と同じ長い文書をコミットし、10 のセクションのうち 5 番目のセクションの段落を削除し、8 番目のセクションに段落を追加した差分ビューと、横の列の差分のプレビューを開いた状態
+        description: 正常系の長い文書の差分ビューと、横の列の差分のプレビューを開いた状態
+        notes: 10 のセクションのうち、5 番目の段落を削除し、8 番目に段落を追加した差分
       - name: Mock
         description: プレビューを開く.ts の正常系（差分ビューから開く）と同じ。拡張機能と Webview の間のメッセージを記録する
     flow: |-
@@ -139,7 +141,8 @@ flows:
     summary: エディタを閉じたセクションの中の行へ動かすと、そのセクションの見出しを先頭に配置し、セクションは閉じたまま
     setup:
       - name: 閉じたセクションを持つ長い文書のプレビュー
-        description: '正常系の長い文書の 8 番目のセクションの見出しの直後に `<!-- section: {"open": false} -->` を配置し、そのセクションに 3 つの段落を持たせた Markdown を、エディタと横の列のプレビューで開いた状態'
+        description: '正常系の長い文書の 8 番目のセクションを閉じ、エディタと横の列のプレビューで開いた状態'
+        notes: '`<!-- section: {"open": false} -->` を配置し、そのセクションに段落を 3 つ持たせる'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -217,28 +220,53 @@ exceptions:
   - name: なし（正常終了）
     condition: もう片方を同じ箇所まで動かす
   - name: なし（エディタが見えていない）
-    condition: プレビューから合わせるとき、その Markdown のエディタがどの列にも見えていない
-    notes: 何もしない（エディタをもう一度開かない）
+    condition: プレビューから合わせるとき、その Markdown のエディタがどの列にも見えていない。何もしない（エディタをもう一度開かない）
 constraints:
   - item: エディタから合わせる
-    constraint: '`mdmark.preview.scrollPreviewWithEditor` が `true` のとき、エディタの `visibleRanges[0].start.line` を `scrollToLine` で送信する。Webview は `data-source-line` がその行以下の最後の要素と次の要素の間を、行の割合で内分した位置を先頭に配置する。狭い幅で右側の目次を文書の上端の帯に留めているときは、帯の下端を先頭とする'
+    constraint: |-
+      - `mdmark.preview.scrollPreviewWithEditor` が `true` のとき、エディタの `visibleRanges[0].start.line` を `scrollToLine` で送信する
+      - Webview は `data-source-line` がその行以下の最後の要素と次の要素の間を、行の割合で内分した位置を先頭に配置する
+      - 狭い幅で右側の目次を文書の上端の帯に留めているときは、帯の下端を先頭とする
   - item: プレビューから合わせる
-    constraint: '`mdmark.preview.scrollEditorWithPreview` が `true` のとき、Webview は見えている先頭の位置（狭い幅で右側の目次を文書の上端の帯に留めているときは帯の下端）を、前後の `data-source-line` の要素の間で内分した行番号（整数に切り捨てる）にして `revealLine` で送信する。拡張機能はその行を `TextEditorRevealType.AtTop` で見せる'
+    constraint: |-
+      - `mdmark.preview.scrollEditorWithPreview` が `true` のとき、Webview は見えている先頭の位置（狭い幅で右側の目次を文書の上端の帯に留めているときは帯の下端）を、
+        前後の `data-source-line` の要素の間で内分した行番号（整数に切り捨てる）にして `revealLine` で送信する
+      - 拡張機能はその行を `TextEditorRevealType.AtTop` で見せる
   - item: 往復の止め方
-    constraint: 動かした側が、自分が発生させたスクロールの通知だけを捨てる。拡張機能は `revealLine` で動かした行を覚え、次に届く `onDidChangeTextEditorVisibleRanges` の `visibleRanges[0]` がその行を含むなら `scrollToLine` を送信せずに覚えを削除する（含まないなら覚えを削除して通常どおり送信する）。動かす前からその行が `visibleRanges[0]` の先頭から 6 行以内にあるときは `revealRange` を呼ばず、覚えも作らない。Webview は `scrollToLine` で動かす `scrollTop` が今の値と違うときだけ動かしてその値を覚え、次に届く `scroll` の通知で `scrollTop` がその値なら `revealLine` を送信せずに覚えを削除する。再作成した Webview が保存した行へ戻すスクロール（プレビューを再描画する.ts の制約「背面のパネル」）も、`scrollToLine` と同じく動かした `scrollTop` を覚えて捨てる
-    notes: 時間で捨てないため、通知が届くまでの間の長さによらず往復しない。`AtTop` は指定した行の 5 行前を先頭に配置し、位置が変わらないときは通知が届かないため、行の一致でなく範囲に含むかで比べ、動かないときは覚えを作らない（外部ライブラリ『vscode』の制限事項）
+    constraint: |-
+      - 動かした側が、自分が発生させたスクロールの通知だけを捨てる。
+        拡張機能は `revealLine` で動かした行を覚え、
+        次に届く `onDidChangeTextEditorVisibleRanges` の `visibleRanges[0]` がその行を含むなら `scrollToLine`
+        を送信せずに覚えを削除する（含まないなら覚えを削除して通常どおり送信する）。動かす前からその行が `visibleRanges[0]` の先頭から 6 行以内にあるときは `revealRange` を呼ばず、覚えも作らない。
+        Webview は `scrollToLine` で動かす `scrollTop` が今の値と違うときだけ動かしてその値を覚え、
+        次に届く `scroll` の通知で `scrollTop` がその値なら `revealLine` を送信せずに覚えを削除する。
+        再作成した Webview が保存した行へ戻すスクロール（プレビューを再描画する.ts の制約「背面のパネル」）も、`scrollToLine` と同じく動かした `scrollTop` を覚えて捨てる
+      - 時間で捨てないため、通知が届くまでの間の長さによらず往復しない。
+        `AtTop` は指定した行の 5 行前を先頭に配置し、位置が変わらないときは通知が届かないため、行の一致でなく範囲に含むかで比べ、動かないときは覚えを作らない（外部ライブラリ『vscode』の制限事項）
   - item: 通知の間引き
     constraint: Webview はスクロールの通知を `requestAnimationFrame` ごとに 1 回にまとめて送信する
   - item: 差分のパネルの合わせ方
-    constraint: 差分のパネルは差分ビューの変更後の側のエディタと合わせる。`data-source-line` は変更後の文書の行番号で、削除したブロックは `data-source-line` を持たないため、内分の前後の要素にならない。変更前の側のエディタのスクロールは送信せず、プレビューからは変更後の側を動かす
-    notes: 差分ビューは両側のスクロールを VS Code が合わせる
+    constraint: |-
+      - 差分のパネルは差分ビューの変更後の側のエディタと合わせる。`data-source-line` は変更後の文書の行番号で、削除したブロックは `data-source-line` を持たないため、内分の前後の要素にならない。
+        変更前の側のエディタのスクロールは送信せず、プレビューからは変更後の側を動かす
+      - 差分ビューは両側のスクロールを VS Code が合わせる
   - item: 閉じたセクションの合わせ方
-    constraint: 閉じたセクション（中身に `hidden` が付いたセクション）の中の `data-source-line` の要素は、両方の向きで内分の前後の要素にならない。エディタから合わせる行が閉じたセクションの中の行（見出しの行より後で、閉じたセクションの後ろの最初の目印の行より前。後ろに目印が無ければ文書の末尾まで）のときは、そのセクションの見出しの上端を先頭に配置する。入れ子のときは最も外側の閉じたセクションの見出しを使用する。プレビューはセクションを開かない
-    notes: '`hidden="until-found"` で隠した中身の要素も、Chromium の `getBoundingClientRect` は高さを持った値を返却し、後ろの見出しが「位置が戻る要素」として目印から除外される'
+    constraint: |-
+      - 閉じたセクション（中身に `hidden` が付いたセクション）の中の `data-source-line` の要素は、両方の向きで内分の前後の要素にならない。
+        エディタから合わせる行が閉じたセクションの中の行（見出しの行より後で、閉じたセクションの後ろの最初の目印の行より前。後ろに目印が無ければ文書の末尾まで）のときは、そのセクションの見出しの上端を先頭に配置する。
+        入れ子のときは最も外側の閉じたセクションの見出しを使用する。プレビューはセクションを開かない
+      - `hidden="until-found"` で隠した中身の要素も、Chromium の `getBoundingClientRect` は高さを持った値を返却し、後ろの見出しが「位置が戻る要素」として目印から除外される
   - item: 倍率と位置
-    constraint: Webview は要素の位置を `getBoundingClientRect` で取り、倍率（描く先を包む要素の CSS の `zoom`）を適用した後の位置で内分と配置を計算する。VS Code の Webview の `getBoundingClientRect` は `zoom` の中の要素に倍率をかける前の値を返却するため、描いた文書の要素の `offsetHeight` に倍率を掛けた高さと `getBoundingClientRect` の高さの比を換算の倍率にし、`getBoundingClientRect` の値に掛けて `scrollTop` の単位にそろえる（倍率をかけた後の値を返却するブラウザでは 1 になる）。倍率を変えたときの位置の保ち方は、プレビューを拡大・縮小する.ts の制約「倍率を変えたときの位置」のとおり
+    constraint: |-
+      - Webview は要素の位置を `getBoundingClientRect` で取り、倍率（描く先を包む要素の CSS の `zoom`）を適用した後の位置で内分と配置を計算する
+      - VS Code の Webview の `getBoundingClientRect` は `zoom` の中の要素に倍率をかける前の値を返却するため、
+        描いた文書の要素の `offsetHeight` に倍率を掛けた高さと `getBoundingClientRect` の高さの比を換算の倍率にし、
+        `getBoundingClientRect` の値に掛けて `scrollTop` の単位にそろえる（倍率をかけた後の値を返却するブラウザでは 1 になる）
+      - 倍率を変えたときの位置の保ち方は、プレビューを拡大・縮小する.ts の制約「倍率を変えたときの位置」のとおり
   - item: 合わせるエディタ
-    constraint: 差分でないパネルは、今描いている Markdown のエディタのうちアクティブなもの、無ければ見えているもの（`window.visibleTextEditors`）の最初と合わせる。描く Markdown を替えた後は、前の Markdown のエディタの見えている範囲の変更を送信しない（プレビューを再描画する.ts の制約「アクティブなエディタへの追従」）
+    constraint: |-
+      - 差分でないパネルは、今描いている Markdown のエディタのうちアクティブなもの、無ければ見えているもの（`window.visibleTextEditors`）の最初と合わせる
+      - 描く Markdown を替えた後は、前の Markdown のエディタの見えている範囲の変更を送信しない（プレビューを再描画する.ts の制約「アクティブなエディタへの追従」）
 tags:
   - name: topic:スクロール
     main: true

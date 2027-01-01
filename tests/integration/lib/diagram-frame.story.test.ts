@@ -871,3 +871,50 @@ test("test_sequence_heads_stuck", async () => {
   expect(after.line).toContain("0px 0px 0px 1px inset");
   expect(after.lineAbove).toBe("absolute");
 });
+
+// 図の左右へはみ出すラベルを、画面の幅によらず先頭から表示し、枠の中の横のスクロールで終わりまで表示する（MapLabelOverflow）
+test("test_map_label_overflow", async () => {
+  for (const viewport of [
+    { width: 1280, height: 800 },
+    { width: 390, height: 844 },
+  ]) {
+    // 準備・実行
+    const page = await holder.openStory({
+      id: "parts-diagramframe--map-label-overflow",
+      viewport,
+    });
+    const read = () =>
+      page.locator(".mdmark-diagram-viewport").evaluate((frame) => {
+        const edgesOf = (element: Element) => {
+          const { left, right } = element.getBoundingClientRect();
+          return { left, right };
+        };
+        const labels = [...frame.querySelectorAll(".mdmark-diagram-label")].map(
+          edgesOf,
+        );
+        const stage = frame.querySelector(".mdmark-diagram-stage");
+        if (!stage) throw new Error("図の本体が無い");
+        return {
+          count: labels.length,
+          frame: edgesOf(frame),
+          stage: edgesOf(stage),
+          left: Math.min(...labels.map(({ left }) => left)),
+          right: Math.max(...labels.map(({ right }) => right)),
+        };
+      });
+    // 検証
+    const opened = await read();
+    expect(opened.count).toBe(2);
+    expect(opened.left).toBeLessThan(opened.stage.left);
+    expect(opened.right).toBeGreaterThan(opened.stage.right);
+    expect(opened.left).toBeGreaterThan(opened.frame.left);
+    expect(opened.left).toBeLessThan(opened.frame.right);
+    await expect(pageOverflows(page)).resolves.toBe(false);
+    // 実行・検証: 右の端までスクロールする
+    await page.locator(".mdmark-diagram-viewport").evaluate((frame) => {
+      frame.scrollLeft = frame.scrollWidth;
+    });
+    const scrolled = await read();
+    expect(scrolled.right).toBeLessThan(scrolled.frame.right);
+  }
+});

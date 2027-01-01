@@ -1,0 +1,78 @@
+/* #1155 のモック: map の図の、折り返した長い文字の収め方。配布物の CSS の後に読み込む */
+
+/* カタログの並び: 図の種類ごとの見出しと図を縦に並べる */
+.map-catalog {
+  box-sizing: border-box;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+  background: var(--mdmark-color-bg);
+
+  & h1 { margin: 0 0 16px; font-size: 28px; }
+  & > h2 { margin: 32px 0 4px; font-size: 18px; }
+}
+
+/* 案 A・B 共通: 右上の種類のラベルは 88px までにして省略し、クラスの名前はラベルを除いた残りの幅にする（幅は wrapped-text.js が測る） */
+:is([data-plan="a"], [data-plan="b"]) .mdmark-diagram-node:has(.map-class-toggle) {
+  & > .mdmark-diagram-node-name { max-width: var(--mock-name-width); }
+  & > .mdmark-diagram-node-kind > span {
+    max-width: 88px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & > .mdmark-diagram-node-kind > span[tabindex] {
+    min-height: 24px;
+    line-height: 24px;
+
+    &:focus-visible {
+      outline: 2px solid var(--mdmark-color-link);
+      outline-offset: -2px;
+    }
+  }
+}
+
+/* 案 B: ノート以外の文字を 1 行で省略する */
+[data-plan="b"] .mdmark-diagram[data-diagram="map"] {
+  & :is(.mdmark-diagram-node-name, .map-axis-caption, .map-axis-task > span) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & :is(.map-axis-item, .map-participant) .mdmark-diagram-node-name { max-width: 100%; }
+  & .map-axis-task > span { max-width: 100%; }
+  /* クラスとテーブルの名前: 縦の中央に配置する flex では省略記号が出ないため、行の高さで中央に配置する */
+  & .mdmark-diagram-node:has(:is(.map-er-toggle, .map-class-toggle)) > .mdmark-diagram-node-name {
+    display: block;
+    line-height: 36px;
+  }
+  /* 省略した commit の下の文字: フォーカスとタップを受ける */
+  & .map-axis-caption[tabindex] {
+    min-height: 24px;
+    pointer-events: auto;
+
+    &:focus-visible {
+      outline: 2px solid var(--mdmark-color-link);
+      outline-offset: -2px;
+    }
+  }
+}
+
+/* 全文のツールチップ: 図のツールチップ（.mdmark-diagram-tip）と同じ見た目 */
+.mock-tip {
+  position: fixed;
+  z-index: 20;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(var(--mdmark-tooltip-max-width, 24rem), calc(100% - 2rem));
+  padding: 0.5em 0.75em;
+  border: 1px solid var(--mdmark-color-muted);
+  border-radius: var(--mdmark-radius);
+  background: var(--mdmark-color-bg-opaque);
+  color: var(--mdmark-color-text);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+
+  &[hidden] { display: none; }
+}

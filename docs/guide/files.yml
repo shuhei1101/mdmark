@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v14.4.0/schemas/knowledge-files.schema.yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v17.0.0/schemas/knowledge-files.schema.yaml
 files:
   - path: コアコンセプト/文書を描く仕組み.md
     id: guide-concept-rendering
@@ -203,7 +203,7 @@ files:
     visibility: public
     category: 使用方法
     description: map のマーカー・Mermaid のブロック・補足の記載方法と、配置と色の上書き・案内・再生の書き方を説明し、map の図を描くときに参照する。
-    tags: [topic:map, topic:図, tool:mermaid, topic:ガイド]
+    tags: [topic:map, topic:図, topic:ノード, topic:線, topic:形状, tool:mermaid, topic:ガイド]
   - path: 図を描く/mermaidの図を描く.md
     id: guide-diagram-mermaid
     name: mermaidの図を描く

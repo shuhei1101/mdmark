@@ -14,7 +14,7 @@ events:
   - name: 選んだ箇所を送信する
     when: '`externalForm` が `true` の `<mdmark-comments>` の中でボタンを押す'
     value: 選んだ文字・前の文字・後ろの文字
-    description: '`<mdmark-comments>` が入力欄を開かずにボタンを隠し、`mdmark-comment-quote` を 1 回送信する。隠すまでの間に続けて押しても送信しない'
+    description: '`<mdmark-comments>` が入力欄を開かずにボタンを隠し、`mdmark-comment-quote` を 1 回送信する'
 accessibility:
   rules:
     - '`button` で、スクリーンリーダー向けの名前は表示の文字 `コメント`。アイコンは `aria-hidden`'
@@ -25,8 +25,11 @@ refs:
     type: references
     when: インターフェース定義『文書を描く』の制約「コメントの操作」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`<button class="mdmark-comment-add" type="button">{message-square-plus のアイコン}コメント</button>`。モックは `docs/mock/components/comment/`'
+  HTML: |-
+    - `<button class="mdmark-comment-add" type="button">{message-square-plus のアイコン}コメント</button>`
+    - モックは `docs/mock/components/comment/`
   印刷: 出さない
+  イベントの詳細: '- `選んだ箇所を送信する`: 隠すまでの間に続けて押しても送信しない'
 test_file: tests/integration/lib/comment-button.story.test.ts
 tags:
   - name: topic:コメント

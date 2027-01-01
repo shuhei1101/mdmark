@@ -7,8 +7,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、設定を指定して文書を描く HTML
       - name: 絞り込む列を指定した Markdown
-        description: '`<!-- view: {"board": {"group": {"column": "状態"}}, "initial": "table", "columns": {"担当": {"filter": {}}}} -->` 〜 `<!-- /view -->` で、タイトル・状態・担当の列と 5 行を持つ表を囲んだ文書'
-        notes: 担当の列の値は上から `佐藤`・`鈴木`・`佐藤`・`田中`・`鈴木`。`filter` に `type` を記載しない列は値を選んで絞り込む（`select`）
+        description: '表形式で始まり、担当に種類を省いた絞り込みを付けた、5 行のビューの文書'
+        notes: 担当は `佐藤`・`鈴木`・`佐藤`・`田中`・`鈴木`。種類を省いた列は、値を選んで絞り込む
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える
     flow: |-
@@ -42,8 +42,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 文字で絞り込む列を指定した Markdown
-        description: '`<!-- view: {"board": {"group": {"column": "状態"}}, "initial": "table", "columns": {"タイトル": {"filter": {"type": "text"}}}} -->` 〜 `<!-- /view -->` で、正常シナリオと同じ表を囲んだ文書'
-        notes: タイトルの列に `配色の変数を洗い出す`・`余白の変数を決める`・`印刷の見え方を確認する` などを持つ
+        description: '正常シナリオと同じ表を、タイトルに文字の絞り込みを付けたビューのマーカーで囲んだ文書'
+        notes: タイトルは、`変数` を含むものと含まないものを持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -67,7 +67,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 知らない種類を指定した Markdown
-        description: '`<!-- view: {"board": {"group": {"column": "状態"}}, "initial": "table", "columns": {"担当": {"filter": {"type": "range"}}}} -->` 〜 `<!-- /view -->` で、正常シナリオと同じ表を囲んだ文書'
+        description: '正常シナリオと同じ表に、知らない絞り込みの種類 `range` を指定した文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-

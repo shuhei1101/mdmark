@@ -7,8 +7,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、設定を指定して文書を描く HTML
       - name: 色の名前を記載した Markdown
-        description: '`<!-- table: {"kind": "data", "columns": {"金額": {"highlight": {}}}, "rows": {"colors": [{"column": "状態", "value": "完了", "color": "green"}, {"column": "状態", "value": "保留", "color": "yellow"}]}} -->` 〜 `<!-- /table -->` で、名前・状態・金額の 3 列 3 行（状態は 完了・保留・未着手）の表を囲み、行内のコード `` `badge:red:要確認` `` と、本文の `[決め手の 1 文]{color=blue}` を持つ文書'
-        notes: 本文の記載方法は参考（インターフェース定義で決める）
+        description: '列の強調・行の色を指定した 3 列 3 行の表と、色のバッジ・文の色を持つ文書'
+        notes: 行の色は、状態の `完了` と `保留` に指定し、`未着手` には指定しない
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える
     flow: |-
@@ -121,7 +121,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 知らない色の名前を記載した Markdown
-        description: '`<!-- table: {"kind": "data", "rows": {"colors": [{"column": "状態", "value": "完了", "color": "pink"}]}} -->` で囲んだ表と、本文の `[決め手の 1 文]{color=pink}` を持つ文書'
+        description: '知らない色 `pink` を、表の行の色と本文の文に指定した文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-

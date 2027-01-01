@@ -24,7 +24,16 @@ export declare const scrollParentOf: (element: HTMLElement) => Element;
 export type ZoomChange = (args: {
     zoom: number;
     fit: number;
+    /** 中身の上下左右に加えた長さ */
+    inset: ZoomInset;
 }) => LayoutSteps<void> | void;
+/** 中身の上下左右に加える長さ（倍率を掛ける前の px）。中身の座標は変えず、加えた長さも含めて、スクロールの範囲と全体が収まる倍率を求める */
+export type ZoomInset = {
+    left: number;
+    right: number;
+    top: number;
+    bottom: number;
+};
 /** `attachZoom` が返却する操作 */
 export type ZoomControl = {
     /** 全体が収まる倍率と位置に戻す */
@@ -57,6 +66,11 @@ export type ZoomControl = {
     resizeSteps(next: {
         width: number;
         height: number;
+    }): LayoutSteps<void>;
+    /** 中身の上下左右に加える長さを差し替える処理。`keep` が真なら、今の倍率と、中身の画面上の位置を保つ（スクロールの範囲が足りない分は動く）。偽なら `resize` と同じく倍率の比を保つ */
+    setInsetSteps(args: {
+        inset: ZoomInset;
+        keep: boolean;
     }): LayoutSteps<void>;
     /** 全体が収まる倍率に対する今の倍率の比を返却する */
     ratio(): number;

@@ -74,12 +74,15 @@ exceptions:
   - name: なし（正常終了）
     condition: もう一度書き出した HTML をブラウザで開く
   - name: なし（書き出せない）
-    condition: HTMLに書き出す.ts が書き出せない（書き出す先に書き込めない・バージョンを決められない）
-    notes: HTMLに書き出す.ts と同じ通知を出し、ブラウザを開かない
+    condition: HTMLに書き出す.ts が書き出せない（書き出す先に書き込めない・バージョンを決められない）。HTMLに書き出す.ts と同じ通知を出し、ブラウザを開かない
 constraints:
   - item: 書き出し
-    constraint: 呼ぶたびに HTMLに書き出す.ts と同じものをもう一度書き出す。既にある HTML をそのまま開かない
-    notes: 確認ログ「ブラウザで開く・PDF に印刷で開く HTML」
+    constraint: |-
+      呼ぶたびに HTMLに書き出す.ts と同じものをもう一度書き出す。既にある HTML をそのまま開かない。
+
+      <!-- 公開しない補足 -->
+
+      確認ログ「ブラウザで開く・PDF に印刷で開く HTML」
   - item: コマンドの表示
     constraint: "コマンドパレットの表示は「mdmark: ブラウザで開く」で、`when` は `editorLangId == markdown || activeWebviewPanelId == 'mdmark.preview'`"
 tags:

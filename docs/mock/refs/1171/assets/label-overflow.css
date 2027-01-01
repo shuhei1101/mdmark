@@ -1,0 +1,31 @@
+/* #1171 のモックの、書き出した画像の枠。配布物の CSS の後に読み込む */
+
+/* 等倍の画像を、枠の中で横にスクロールする */
+.mock-export {
+  overflow-x: auto;
+  border: 1px solid var(--mdmark-color-border);
+  border-radius: var(--mdmark-radius);
+
+  & img { display: block; max-width: none; }
+
+  &:focus-visible { outline: 2px solid var(--mdmark-color-link); outline-offset: 2px; }
+}
+
+/* 画像の見出し: 図の枠のタイトルと同じ大きさ */
+.mock-export-title { margin: 0 0 8px; font-size: 14px; }
+
+/* 留まる参加者の行の背景: はみ出すラベルを含む幅を覆う */
+.mock-wide-heads {
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(-1 * var(--mock-extra-right)) 0 calc(-1 * var(--mock-extra-left));
+    background: inherit;
+  }
+
+  /* 留まっている間の境目の線も、同じ幅まで延ばす */
+  &.is-stuck::before { bottom: -1px; border-bottom: 1px solid var(--mdmark-color-border); }
+}

@@ -1,4 +1,6 @@
 import { expect, test } from "vitest";
+import type { FlowEdge } from "../../../../src/map/flowchart.ts";
+import type { FlowchartRules } from "../../../../src/map/layout.ts";
 import { defined } from "../../../../src/shared/narrow.logic.ts";
 import { itemsOf } from "../../../checked.ts";
 import {
@@ -1756,6 +1758,7 @@ const classArgs = async (hints?: boolean) => {
       widths: {},
       maxWidth: 220,
       measureText: estimateTextWidth,
+      measureLabel: estimateTextWidth,
     },
   });
   const layout = layoutMap({
@@ -1850,11 +1853,44 @@ test("test_render_map_class_diagram_when_linked", async () => {
   ).toHaveLength(1);
 });
 
+// 省略した種類のラベル（正常系）
+test("test_render_map_class_diagram_when_label_truncated", async () => {
+  // 準備
+  const { renderMapClassDiagram } = await loadParts();
+  const args = {
+    ...(await classArgs(false)),
+    links: { 図形: "./shape.md" },
+    truncated: ["図形"],
+  };
+  // 実行
+  const { html, tips } = renderMapClassDiagram(args);
+  // 検証
+  const labels = findTags({ html, needle: 'class="map-class-annotation' });
+  expect(labels.length).toBeGreaterThan(0);
+  const truncated = labels.filter((tag) => tag.includes("is-truncated"));
+  expect(truncated).toHaveLength(1);
+  expect(labels.filter((tag) => tag.includes('tabindex="0"'))).toEqual(
+    truncated,
+  );
+  const id = /aria-describedby="([^"]+)"/.exec(truncated[0] ?? "")?.[1] ?? "";
+  expect(plainText(outerHtml({ html: tips, needle: `id="${id}"` }))).toContain(
+    "«interface»",
+  );
+  const node = outerHtml({ html, needle: 'data-node="図形"' });
+  const link = /<a class="mdmark-diagram-node-link"[^>]*>([\s\S]*?)<\/a>/.exec(
+    node,
+  )?.[1];
+  expect(link).toBeDefined();
+  expect(link).not.toContain("map-class-annotation");
+});
+
 /** モックの「基本図形」 */
 const BASE_SHAPE = {
   id: "基本図形",
   annotation: undefined,
   head: 36,
+  nameWidth: 128,
+  nameLines: 1,
   members: [
     {
       visibility: "#",
@@ -2952,19 +2988,13 @@ test("test_render_map_flow_when_styles", async () => {
   expect(changedD).not.toContain("--map-node-stroke");
 });
 
-// 線の端の丸・×、見えない線、追加した形状を描く（正常系）
-test("test_render_map_flow_when_wire_ends_and_shapes", async () => {
+// 線の端の丸・×と、見えない線を描く（正常系）
+test("test_render_map_flow_when_wire_ends", async () => {
   // 準備
   const { renderMapFlow } = await loadParts();
-  const source = [
-    "flowchart LR",
-    "  A --o B",
-    "  A --x C",
-    "  H ~~~ I",
-    "  L[/入力/] --> M[\\出力\\]",
-    "  N[/台形\\] --> O(((終了)))",
-    '  P@{ shape: doc, label: "文書" }',
-  ].join("\n");
+  const source = ["flowchart LR", "  A --o B", "  A --x C", "  H ~~~ I"].join(
+    "\n",
+  );
   const args = await mermaidFlowArgs(source);
   // 実行
   const { html } = renderMapFlow(args);
@@ -2972,16 +3002,6 @@ test("test_render_map_flow_when_wire_ends_and_shapes", async () => {
   expect(html).toMatch(/data-wire="A-&gt;B"[^>]*marker-end="url\([^)]*circle/);
   expect(html).toMatch(/data-wire="A-&gt;C"[^>]*marker-end="url\([^)]*cross/);
   expect(html).not.toContain('data-wire="H-&gt;I"');
-  const shapes = ["L", "M", "N", "O", "P"].map(
-    (id) => nodeTag({ html, id }).match(/data-shape="([^"]+)"/)?.[1],
-  );
-  expect(shapes).toEqual([
-    "lean-right",
-    "lean-left",
-    "trapezoid",
-    "double-circle",
-    "doc",
-  ]);
 });
 
 /** Mermaid の flowchart から、部品『mapの構成図』の引数を作る（色を指定したノードを持たない） */
@@ -3109,9 +3129,9 @@ test("test_render_map_flow_when_drag_owner", async () => {
   }
 });
 
-// 線より長いラベルを線の横に置く（軸と格子の配置の図）（正常系）
-test("test_render_map_axis_grid_when_long_label", async () => {
-  // 準備: ブロック図の線に線より長いラベル
+// 配置が決めた位置に線のラベルを描く（軸と格子の配置の図）（正常系）
+test("test_render_map_axis_grid_when_wire_label", async () => {
+  // 準備: ブロック図の、折り返したラベルを持つ線
   const { renderMapAxisGrid } = await loadParts();
   const { parseAxisGrid } = await import("../../../../src/map/axis-grid.ts");
   const { layoutAxisGrid } = await import(
@@ -3123,21 +3143,30 @@ test("test_render_map_axis_grid_when_long_label", async () => {
     source: `block-beta
   columns 3
   a["入力"] space b["点検"]
-  a -- "設定ファイルと索引を読み込んで検査する" --> b`,
+  a -- "読み込む" --> b`,
   });
-  const layout = layoutAxisGrid({
+  const placed = layoutAxisGrid({
     grid,
     entered: undefined,
     collapsed: new Set(),
     today: "2026-11-12",
     selected: undefined,
   });
+  const label = { text: "設定ファイルと\n索引を読み込む", x: 274, y: 18 };
+  const layout = {
+    ...placed,
+    links: placed.links.map((wire) => ({ ...wire, label })),
+  };
   // 実行
   const { html } = renderMapAxisGrid({ ...base, grid, layout });
   // 検証
-  const labels = findTags({ html, needle: "map-axis-wire-label" });
-  expect(labels.length).toBeGreaterThan(0);
-  for (const label of labels) expect(label).toContain("data-beside");
+  const [tag = "", ...others] = findTags({
+    html,
+    needle: "map-axis-wire-label",
+  });
+  expect(others).toEqual([]);
+  expect(tag).toContain("left:274px;top:18px");
+  expect(innerHtml({ html, needle: "map-axis-wire-label" })).toBe(label.text);
 });
 
 // メッセージの印の見た目（正常系）
@@ -3424,7 +3453,7 @@ test("test_render_map_sequence_when_line_breaks", async () => {
     rows,
     firstY: MAP_SEQ.firstY + 18,
     rowH: MAP_SEQ.rowH,
-    noteWidthOf: () => 282,
+    noteLinesOf: () => 2,
   });
   const topOf = (kind: string) =>
     tops.filter((...[, index]) => rows[index]?.kind === kind);
@@ -3447,6 +3476,43 @@ test("test_render_map_sequence_when_line_breaks", async () => {
   expect(numberOf({ tag: activation, name: "height" })).toBe(
     (topOf("message")[2] ?? Number.NaN) - (topOf("message")[0] ?? Number.NaN),
   );
+});
+
+// 測った行の数（正常系）
+test("test_render_map_sequence_when_text_lines", async () => {
+  // 準備
+  const { renderMapSequence } = await loadParts();
+  const { parseSequence } = await loadSequence();
+  const { sequenceRows } = await loadRows();
+  const sequence = parseSequence(
+    "sequenceDiagram\n  a->>b: 送る\n  Note over a,b: 短い注\n  a->>b: 返す\n  Note over a,b: 注の一<br>注の二\n",
+  );
+  const { rows, participants, headRows } = sequenceRows({
+    sequence,
+    view: { order: ["a", "b"], collapsed: [], entered: undefined },
+  });
+  // 実行
+  const { html } = renderMapSequence({
+    sequence,
+    rows,
+    participants,
+    headRows,
+    textLines: { participants: {}, notes: { 0: 3 } },
+    collapsed: [],
+    entered: undefined,
+    selected: [],
+    focus: undefined,
+  });
+  // 検証
+  const [first = "", second = ""] = findTags({
+    html,
+    needle: 'class="map-seq-note',
+  });
+  expect(first).toContain("is-multiline");
+  expect(first).toContain('data-wrap-key="note:0"');
+  expect(first).toContain('data-wrap-lines="3"');
+  expect(second).toContain("is-multiline");
+  expect(second).not.toContain("data-wrap-key");
 });
 
 // 名前の行が 2 行のテーブル（正常系）
@@ -3582,6 +3648,7 @@ test("test_render_map_er_diagram_when_name_has_term_and_line_break", async () =>
     id: "er",
     tables,
     heads: { 注文: 54 },
+    nameLines: { 注文: 2 },
     relations,
     fanouts: [],
   });
@@ -3606,6 +3673,8 @@ test("test_render_map_class_members_when_line_breaks", async () => {
       id: "名前の一<br>名前の二",
       annotation: undefined,
       head: 54,
+      nameWidth: 128,
+      nameLines: 2,
       members: [
         {
           visibility: "+",
@@ -4363,6 +4432,93 @@ test("test_place_wire_labels_when_same_segment", async () => {
   expect(second.at[1]).toBe(116);
 });
 
+// 往復の線のラベルを、ほかの線と矢じりにも重ならない位置へ優先して配置する（正常系）
+test("test_place_wire_labels_when_round_trip_near_wire", async () => {
+  // 準備（往復の線の中ほどを、別の縦の線が横切る。`narrow` は、避けられる長さが無い）
+  const { placeWireLabels } = await loadParts();
+  const labelRows = [
+    { direction: "right" as const, text: "依頼する" },
+    { direction: "left" as const, text: "回答する" },
+  ];
+  const placeOn = ({ width, trip }: { width: number; trip: boolean }) => {
+    const base = plainWire({
+      id: "a->b",
+      points: [
+        [0, 60],
+        [width, 60],
+      ],
+      label: "依頼する",
+    });
+    const crossing = plainWire({
+      id: "c->d",
+      points: [
+        [width / 2, 0],
+        [width / 2, 120],
+      ],
+      label: undefined,
+    });
+    const wire = trip
+      ? { ...base, roundTrip: { members: [], labelRows, truncated: false } }
+      : base;
+    return defined(
+      placeWireLabels({
+        layout: {
+          width,
+          height: 120,
+          nodes: [],
+          groups: [],
+          wires: [wire, crossing],
+        },
+      }).get("a->b"),
+    );
+  };
+  // 実行
+  const merged = placeOn({ width: 600, trip: true });
+  const narrow = placeOn({ width: 120, trip: true });
+  const single = placeOn({ width: 600, trip: false });
+  // 検証（1 行のラベルは今の位置のまま。避けられない場合は、線に重ねて配置する）
+  const crossingLine = { x: 298, y: 0, w: 4, h: 120 };
+  expect(areasOverlap({ a: merged.rect, b: crossingLine })).toBe(false);
+  expect(merged.at[1]).toBe(60);
+  expect(narrow.at[0]).toBe(60);
+  expect(single.at).toEqual([300, 60]);
+});
+
+// 線の右に別の線がある往復の線のラベルを、線の左に配置する（正常系）
+test("test_place_wire_labels_when_round_trip_beside_wire", async () => {
+  // 準備（縦の往復の線の右 30px に、別の縦の線がある）
+  const { placeWireLabels } = await loadParts();
+  const labelRows = [{ direction: "down" as const, text: "依頼する" }];
+  const lineAt = ({ id, x }: { id: string; x: number }) =>
+    plainWire({
+      id,
+      points: [
+        [x, 0],
+        [x, 200],
+      ],
+      label: undefined,
+    });
+  // 実行
+  const placed = placeWireLabels({
+    layout: {
+      width: 400,
+      height: 200,
+      nodes: [],
+      groups: [],
+      wires: [
+        {
+          ...lineAt({ id: "a->b", x: 200 }),
+          roundTrip: { members: [], labelRows, truncated: false },
+        },
+        lineAt({ id: "c->d", x: 230 }),
+      ],
+    },
+  });
+  // 検証
+  const { rect } = defined(placed.get("a->b"));
+  expect(rect.x + rect.w).toBeLessThan(200);
+});
+
 // 線の上に配置できない往復の線のラベルを、線の反対側に配置する（正常系）
 test("test_place_wire_labels_when_opposite_side", async () => {
   // 準備（ラベルの幅とほぼ同じ長さの、16px の間隔の往復の線）
@@ -5103,4 +5259,309 @@ test("test_render_map_flow_when_term_markdown", async () => {
   expect(matches({ text: tips, pattern: /<span\b/g })).toHaveLength(
     matches({ text: tips, pattern: /<\/span>/g }).length,
   );
+});
+
+/** 構成図の決まり（形状と往復の線）を指定した、部品『mapの構成図』の引数 */
+const ruledFlowArgs = async ({
+  source,
+  collapsed = [],
+  marks = {},
+}: {
+  source: string;
+  collapsed?: string[];
+  marks?: FlowchartRules["marks"];
+}) => {
+  const { wireLookOf } = await loadParts();
+  const { parseFlowchart } = await loadFlowchart();
+  const { layoutMap, estimateTextWidth } = await loadLayout();
+  const layout = layoutMap({
+    chart: parseFlowchart(source),
+    view: { collapsed, entered: undefined },
+    options: {
+      overrides: {},
+      nodeFit: "height",
+      measureText: estimateTextWidth,
+      flowchart: {
+        contents: {},
+        marks,
+        lookOf: wireLookOf({ lines: {} }),
+        apart: new Set(),
+      },
+    },
+  });
+  return { ...(await plainFlowArgs(source)), layout, collapsed };
+};
+
+// 形状の輪郭を SVG で描き、四角は種類の形状の枠線で描く（正常系）
+test("test_render_map_flow_when_shapes", async () => {
+  // 準備
+  const { renderMapFlow } = await loadParts();
+  const args = await ruledFlowArgs({
+    source: `flowchart LR
+  a[四角]:::step --> b{分岐}:::step
+  b --> c[(台帳)]`,
+  });
+  // 実行
+  const { html } = renderMapFlow({
+    ...args,
+    kinds: { step: { label: "処理", icon: "cog", shape: "pill" } },
+    colors: { b: "blue" },
+  });
+  // 検証
+  const nodeOf = (id: string) =>
+    outerHtml({ html, needle: `data-node="${id}"` });
+  expect(nodeTag({ html, id: "a" })).toContain('data-shape="pill"');
+  expect(nodeTag({ html, id: "a" })).toContain('data-mermaid-shape="rect"');
+  expect(nodeOf("a")).not.toContain("mdmark-node-outline");
+  expect(nodeTag({ html, id: "b" })).toContain('data-shape="outline"');
+  expect(nodeTag({ html, id: "b" })).toContain('data-mermaid-shape="diam"');
+  expect(nodeTag({ html, id: "b" })).toContain('data-color="blue"');
+  expect(
+    findTag({ html: nodeOf("b"), needle: "mdmark-node-outline" }),
+  ).toContain('aria-hidden="true"');
+  // 種類の行を持ち、分岐のアイコンを持たない。読み上げでは分岐と伝える
+  expect(plainText(nodeOf("b"))).toContain("処理");
+  expect(nodeOf("b")).toContain('aria-label="分岐、分岐"');
+  expect(nodeOf("c")).toContain("mdmark-node-outline-line");
+});
+
+// 輪郭の外側に、変更のバッジと説明のマーカーを配置する（正常系）
+test("test_render_map_flow_when_marks_outside", async () => {
+  // 準備
+  const { renderMapFlow } = await loadParts();
+  const both = { info: true, badge: true };
+  const args = await ruledFlowArgs({
+    source: "flowchart LR\n  a[四角] --> b{分岐}",
+    marks: { a: both, b: both },
+  });
+  // 実行
+  const { html } = renderMapFlow({
+    ...args,
+    notes: { a: "四角の説明", b: "分岐の説明" },
+    changes: { a: "added", b: "removed" },
+  });
+  // 検証
+  const nodeOf = (id: string) =>
+    outerHtml({ html, needle: `data-node="${id}"` });
+  for (const name of ["mdmark-diagram-info", "mdmark-map-change"]) {
+    expect(findTag({ html: nodeOf("a"), needle: name })).not.toContain(
+      "style=",
+    );
+    expect(findTag({ html: nodeOf("b"), needle: name })).toMatch(
+      /style="[^"]*left:\s*[\d.]+px;\s*top:\s*-?[\d.]+px/,
+    );
+  }
+});
+
+// 名前を描かない形状は、押せる要素が名前と説明のツールチップを指し、マーカーを持たない（正常系）
+test("test_render_map_flow_when_unnamed_shape", async () => {
+  // 準備
+  const { renderMapFlow } = await loadParts();
+  const args = {
+    ...(await ruledFlowArgs({
+      source: `flowchart LR
+  a@{ shape: sm-circ, label: "受付の開始" }:::step --> b[次]
+  c@{ shape: fork, label: "並行" } --> b`,
+    })),
+    kinds: { step: { label: "開始", icon: "cog" } },
+    notes: { a: "窓口で受け付ける" },
+  };
+  // 実行
+  const shown = renderMapFlow(args);
+  const hintless = renderMapFlow({ ...args, hints: false });
+  const linked = renderMapFlow({ ...args, links: { a: "./start.md" } });
+  // 検証
+  const tipOf = (...[tips, owner]: [string, string]) =>
+    outerHtml({ html: tips, needle: `data-tip-for="node:${owner}"` });
+  const text = plainText(tipOf(shown.tips, "a"));
+  expect(text.indexOf("開始")).toBeLessThan(text.indexOf("受付の開始"));
+  expect(text).toContain("窓口で受け付ける");
+  expect(plainText(tipOf(shown.tips, "c"))).toBe("並行");
+  const node = outerHtml({ html: shown.html, needle: 'data-node="a"' });
+  expect(node).not.toContain("mdmark-diagram-info");
+  const hit = findTag({ html: node, needle: "mdmark-diagram-node-hit" });
+  expect(hit).toContain('data-tip-owner="node:a"');
+  expect(hit).toContain("aria-describedby=");
+  expect(hit).toContain('aria-label="受付の開始"');
+  // hints がオフでは名前のみを出す
+  const plain = plainText(tipOf(hintless.tips, "a"));
+  expect(plain).toContain("受付の開始");
+  expect(plain).not.toContain("窓口");
+  // リンク先を持つ形状は、リンクが持ち主になる
+  expect(
+    findTag({
+      html: outerHtml({ html: linked.html, needle: 'data-node="a"' }),
+      needle: "mdmark-diagram-node-link",
+    }),
+  ).toContain('data-tip-owner="node:a"');
+});
+
+const ROUND_TRIP = `flowchart LR
+  a[画面] -->|送る| b[サーバー]
+  b -->|返す| a`;
+
+// 往復の線は 1 本の線で、行ごとに向きのアイコンを持つラベルを描く（正常系）
+test("test_render_map_flow_when_round_trip", async () => {
+  // 準備
+  const { renderMapFlow } = await loadParts();
+  // 実行
+  const { html, tips } = renderMapFlow(
+    await ruledFlowArgs({ source: ROUND_TRIP }),
+  );
+  // 検証
+  const wires = findTags({ html, needle: 'class="mdmark-diagram-wire"' });
+  expect(wires).toHaveLength(1);
+  expect(wires[0]).toContain("marker-start");
+  expect(wires[0]).toContain("marker-end");
+  const label = outerHtml({ html, needle: 'class="mdmark-diagram-label' });
+  const rows = matches({
+    text: label,
+    pattern: /class="mdmark-wire-label-row"/g,
+  });
+  expect(rows).toHaveLength(2);
+  const icons = findTags({ html: label, needle: "<svg" });
+  expect(icons).toHaveLength(2);
+  for (const icon of icons) expect(icon).toContain('aria-hidden="true"');
+  expect(plainText(label)).toBe("送る返す");
+  expect(html).toContain(
+    'aria-label="画面からサーバーへの線「送る」、サーバーから画面への線「返す」"',
+  );
+  // 省略も説明も無い線は、ツールチップを持たない
+  expect(tips).not.toContain('data-tip-for="a-&gt;b"');
+});
+
+// 往復の線の説明は、記載した順に向き・ラベル・説明を並べる（正常系）
+test("test_render_map_flow_when_round_trip_notes", async () => {
+  // 準備
+  const { renderMapFlow } = await loadParts();
+  const args = {
+    ...(await ruledFlowArgs({ source: ROUND_TRIP })),
+    notes: { "b->a": "結果を返す" },
+    annotations: { "b->a": [{ number: 1, html: "失敗した場合を除く" }] },
+  };
+  // 実行
+  const shown = renderMapFlow(args);
+  const hintless = renderMapFlow({ ...args, hints: false });
+  // 検証
+  const tip = outerHtml({ html: shown.tips, needle: 'data-tip-for="a-&gt;b"' });
+  const text = plainText(tip);
+  const at = [
+    "画面からサーバーへ",
+    "送る",
+    "サーバーから画面へ",
+    "返す",
+    "結果を返す",
+    "注記 1",
+    "失敗した場合を除く",
+  ].map((part) => text.indexOf(part));
+  expect(at).not.toContain(-1);
+  expect([...at].sort((...[x, y]) => x - y)).toEqual(at);
+  expect(tip).not.toContain('class="mdmark-term-tip-heading">');
+  const label = findTag({ html: shown.html, needle: "mdmark-diagram-label" });
+  expect(label).toContain('data-tip-owner="a-&gt;b"');
+  expect(label).not.toContain("tabindex");
+  // 注記の持ち主は、まとめた線の帯 1 つにする
+  const owners = findTags({ html: shown.html, needle: "mdmark-note-owner-" });
+  expect(owners).toHaveLength(1);
+  expect(owners[0]).toContain("map-wire-hit-segment");
+  // hints がオフでは、全文がラベルに出ているためツールチップを持たない
+  expect(hintless.tips).not.toContain('data-tip-for="a-&gt;b"');
+});
+
+// 省略した行を持つ往復の線は、hints がオフでも全文をツールチップに出す（正常系）
+test("test_render_map_flow_when_round_trip_truncated", async () => {
+  // 準備
+  const { renderMapFlow } = await loadParts();
+  const long = "利用者が入力した内容を確認して検査へ渡し、結果を記録する処理";
+  const args = await ruledFlowArgs({
+    source: `flowchart LR\n  a -->|${long}| b\n  b --> a`,
+  });
+  // 実行
+  const { html, tips } = renderMapFlow({ ...args, hints: false });
+  // 検証
+  const label = plainText(outerHtml({ html, needle: "mdmark-diagram-label" }));
+  expect(label).toMatch(/…$/);
+  const tip = plainText(
+    outerHtml({ html: tips, needle: 'data-tip-for="a-&gt;b"' }),
+  );
+  expect(tip).toContain(long);
+  // ラベルを持たない線は、元と先の名前を出す
+  expect(tip).toContain("b → a");
+});
+
+// 閉じたグループへまとめた往復の線は、ラベルを出さず、説明を持つ元の線のみを出す（正常系）
+test("test_render_map_flow_when_round_trip_collapsed", async () => {
+  // 準備
+  const { renderMapFlow } = await loadParts();
+  const args = await ruledFlowArgs({
+    source: `flowchart LR
+  subgraph g[処理]
+    b[確認]
+  end
+  a[画面] -->|送る| b
+  b -->|返す| a`,
+    collapsed: ["g"],
+  });
+  // 実行
+  const { html, tips } = renderMapFlow({
+    ...args,
+    notes: { "b->a": "結果を返す" },
+  });
+  // 検証
+  expect(
+    findTags({ html, needle: 'class="mdmark-diagram-wire"' }),
+  ).toHaveLength(1);
+  expect(html).not.toContain('class="mdmark-diagram-label');
+  const tip = plainText(
+    outerHtml({ html: tips, needle: 'data-tip-for="a-&gt;g"' }),
+  );
+  expect(tip).toContain("確認 → 画面：結果を返す");
+  expect(tip).not.toContain("送る");
+  expect(html).toContain('aria-label="画面から処理への線、処理から画面への線"');
+});
+
+// 線の外観: 設定・補足・linkStyle・変更を適用した後の外観で比べる（正常系）
+test("test_wire_look_of", async () => {
+  // 準備
+  const { wireLookOf } = await loadParts();
+  const edge = (...[id, extra = {}]: [string, Partial<FlowEdge>?]) => ({
+    id,
+    from: "a",
+    to: "b",
+    arrow: "-->" as const,
+    both: false,
+    label: undefined,
+    ...extra,
+  });
+  const looks = wireLookOf({
+    lines: {
+      "-.->": { dash: "dashed" },
+      back: { dash: "dashed" },
+      "==>": { width: "thick" },
+    },
+    wireLines: { named: "back" },
+    colors: { colored: "blue" },
+    changes: { changed: "added" },
+    styles: { nodes: {}, wires: { styled: { stroke: "#d33" } } },
+  });
+  const plain = looks(edge("plain"));
+  // 実行・検証
+  expect(plain).toBeDefined();
+  expect(looks(edge("other", { both: true }))).toBe(plain);
+  expect(looks(edge("named"))).toBe(looks(edge("dotted", { arrow: "-.->" })));
+  for (const other of [
+    edge("dotted", { arrow: "-.->" }),
+    edge("thick", { arrow: "==>" }),
+    edge("colored"),
+    edge("changed"),
+    edge("styled"),
+    edge("circle", { ends: { to: "circle" } }),
+  ])
+    expect(looks(other), other.id).not.toBe(plain);
+  expect(looks(edge("x", { ends: { to: "circle" } }))).toBe(
+    looks(edge("y", { ends: { from: "circle", to: "circle" } })),
+  );
+  // 向きを持たない線と見えない線は、まとめる対象にしない
+  expect(looks(edge("headless", { arrow: "---" }))).toBeUndefined();
+  expect(looks(edge("hidden", { invisible: true }))).toBeUndefined();
 });

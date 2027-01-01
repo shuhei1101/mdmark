@@ -462,10 +462,25 @@ test("test_check_table_state_when_invalid", async () => {
   // 実行
   const paths = [
     checkTableState({ sort: { key: "title", direction: "up" } })?.path,
-    checkTableState({ widths: { title: 0 } })?.path,
+    ...[-1, Number.NaN, Number.POSITIVE_INFINITY, "10"].map(
+      (title) => checkTableState({ widths: { title } })?.path,
+    ),
   ];
   // 検証
-  expect(paths).toEqual(["state.sort.direction", "state.widths.title"]);
+  expect(paths).toEqual([
+    "state.sort.direction",
+    ...Array.from({ length: 4 }, () => "state.widths.title"),
+  ]);
+});
+
+// 幅の 0 は誤りにしない（正常系）
+test("test_check_table_state_when_zero_width", async () => {
+  // 準備
+  const { checkTableState } = await loadLogic();
+  // 実行
+  const issue = checkTableState({ widths: { title: 0, owner: 10 } });
+  // 検証
+  expect(issue).toBeUndefined();
 });
 
 /** 絞り込みを持つ 4 列の列の定義 */
@@ -504,6 +519,20 @@ test("test_to_internal_state", async () => {
     { key: "state", value: { values: ["進行中"] } },
   ]);
   expect(state.order).toEqual(["owner", "title", "state", "updated"]);
+});
+
+// 幅が 0 の列を、幅の指定が無い列にする（正常系）
+test("test_to_internal_state_when_zero_width", async () => {
+  // 準備
+  const { toInternalState } = await loadLogic();
+  // 実行
+  const state = toInternalState({
+    state: { widths: { title: 0, owner: 10 } },
+    columns: stateColumns(),
+    emPx: 16,
+  });
+  // 検証
+  expect(state.widths).toEqual([{ key: "owner", width: 160 }]);
 });
 
 // toInternalState と往復して同じ値になる（正常系）

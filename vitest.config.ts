@@ -4,6 +4,7 @@ import { defineConfig } from "vitest/config";
 import manifest from "./package.json" with { type: "json" };
 import { clearGitLocalEnv } from "./tests/git-env.ts";
 import { fixturesPlugin } from "./tests/integration/fixtures-plugin.ts";
+import { gateCommands } from "./tests/integration/gate-commands.ts";
 import { mediaCommands } from "./tests/integration/media-commands.ts";
 import { pointerCommands } from "./tests/integration/pointer-commands.ts";
 import { TEST_TIMEOUT_MS, WAIT_TIMEOUT_MS } from "./tests/timeouts.ts";
@@ -38,7 +39,11 @@ const WAITS = {
 };
 
 /** ブラウザの結合テストの画面から呼ぶ操作 */
-const browserCommands = { ...pointerCommands, ...mediaCommands };
+const browserCommands = {
+  ...pointerCommands,
+  ...mediaCommands,
+  ...gateCommands,
+};
 
 /** ブラウザの結合テストが、アプリの描画の見本に使用する依存。テストの途中で依存を見つけて再読み込みしないよう、先に事前バンドルする */
 const INTEGRATION_OPTIMIZE_DEPS = {
@@ -75,6 +80,7 @@ export default defineConfig({
         },
       },
       {
+        // スクロールの位置と要素の高さを測るため、jsdom は使用しない
         // DOM を使用する単体テストは Chromium の中で実行する。MSW の Service Worker を Storybook と同じフォルダから配る
         publicDir: ".storybook/public",
         // Webview の部品（vscode/）とテストの道具（直下）が同じ React を使用する

@@ -1,4 +1,6 @@
+import { measureLabelOverflow } from "../diagram/label-overflow.interact.ts";
 import { defined } from "../shared/narrow.logic.ts";
+
 /** 書き出す図の形式 */
 export type MapExportFormat = "svg" | "png";
 
@@ -327,10 +329,16 @@ const backgroundOf = (stage: HTMLElement): string => {
   return "#fff";
 };
 
-/** 表示する枠の中の図を、計算したスタイルを書き写した DOM を `foreignObject` に入れた、外部の資源を持たない SVG の文字にする */
+/** 表示する枠の中の図を、図の外へはみ出すラベルを含む大きさで、計算したスタイルを書き写した DOM を `foreignObject` に入れた、外部の資源を持たない SVG の文字にする */
 export const exportMapSvg = (stage: HTMLElement): MapExportImage => {
-  const width = stage.offsetWidth;
-  const height = stage.offsetHeight;
+  const { left, right, top, bottom } = measureLabelOverflow(stage) ?? {
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+  };
+  const width = stage.offsetWidth + left + right;
+  const height = stage.offsetHeight + top + bottom;
   const restore = suspendSelection(stage);
   const defaults = createDefaultStyles();
   let copy: HTMLElement;
@@ -344,8 +352,10 @@ export const exportMapSvg = (stage: HTMLElement): MapExportImage => {
   cleanUp(copy);
   copy.style.transform = "none";
   copy.style.position = "relative";
-  copy.style.left = "0";
-  copy.style.top = "0";
+  copy.style.removeProperty("inset-inline");
+  copy.style.removeProperty("inset-block");
+  copy.style.left = `${String(left)}px`;
+  copy.style.top = `${String(top)}px`;
   copy.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
   const body = new XMLSerializer().serializeToString(copy);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}"><rect width="${String(width)}" height="${String(height)}" fill="${backgroundOf(stage)}"/><foreignObject x="0" y="0" width="${String(width)}" height="${String(height)}">${body}</foreignObject></svg>`;

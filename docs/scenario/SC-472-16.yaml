@@ -7,10 +7,11 @@ scenarios:
       - name: 文書を描くページ
         description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、文書を描く HTML
       - name: HTML のコードブロックを持つ Markdown
-        description: '`<!-- html -->` 〜 `<!-- /html -->` の範囲に `html` のコードブロックを 1 つ配置し、範囲の外にも `html` のコードブロックを 1 つ配置する文書'
-        notes: 範囲の HTML は、文字に色を付けたノード 2 つを横に並べる `div`、動くと `window.__mdmarkScriptRan` を `true` にする `<script>` 1 つ、`onclick` 属性を持つボタン 1 つを持つ
+        description: '`html` のコードブロックを、範囲の中と外に 1 つずつ持つ文書'
+        notes: 範囲の HTML は、横に並ぶノード 2 つと、実行されると分かる `<script>`・`onclick` を持つ
       - name: Mock
-        description: jsDelivr を、ビルドした `dist/` と、色分けのライブラリの本体と言語のモジュールを jsDelivr と同じパスで返却する手元の応答に差し替える。色分けのライブラリへの要求を数える
+        description: jsDelivr を、ビルドした `dist/` と、色分けのライブラリの本体と言語のモジュールを jsDelivr と同じパスで返却する手元の応答に差し替える
+        notes: 色分けのライブラリへの要求を数える
     flow: |-
       <!-- map -->
 
@@ -96,8 +97,8 @@ scenarios:
       - name: 文書を描くページ
         description: 正常シナリオと同じ。設定の `features.html-scripts` を `true` にして指定する
       - name: 範囲に html・css・ts を持つ Markdown
-        description: '`<!-- html -->` の範囲に、`html`・`css`・`ts` のコードブロックを 1 つずつ配置し、範囲の外にも範囲の HTML と同じ class のノードを 1 つ配置する文書'
-        notes: '`html` はノード 1 つと、動くと `window.__mdmarkScriptRan` を `true` にする `<script>` 1 つを持つ。`css` はノードの背景の色を変える。`ts` は型の注釈を持つ既定のエクスポートの関数で、ノードを押すと根の要素に class `is-open` を付与・解除し、`destroy` で `window.__mdmarkDestroyed` を 1 増やす'
+        description: '範囲に `html`・`css`・`ts` を持ち、範囲の外に同じ class のノードを持つ文書'
+        notes: '`ts` は class の切り替えと、破棄の回数の記録を行う。`html` は `<script>` も持つ'
       - name: Mock
         description: 正常シナリオと同じ。加えて、範囲の `ts` の型を削除する変換のライブラリを手元のモジュールに差し替え、要求を数える
     flow: |-
@@ -163,7 +164,7 @@ scenarios:
       - name: 文書を描くページ
         description: 正常シナリオ（範囲のスクリプトと CSS）と同じ
       - name: 動かせないスクリプトの範囲を持つ Markdown
-        description: 既定のエクスポートが関数でない `ts` の範囲・呼ぶと例外を投げる `js` の範囲・`ts` と `js` を両方置いた範囲を 1 つずつ持ち、その後ろに段落を持つ文書
+        description: 関数でないエクスポート・例外・`ts` と `js` の併記の、3 つの範囲と、後ろの段落を持つ文書
       - name: Mock
         description: 正常シナリオ（範囲のスクリプトと CSS）と同じ
     flow: |-
@@ -192,7 +193,7 @@ scenarios:
       - name: 文書を描くページ
         description: 正常シナリオ（範囲のスクリプトと CSS）と同じ
       - name: ts と js の範囲を持つ Markdown
-        description: '`html`・`css`・`ts` のコードブロックを配置した範囲 1 つと、`html`・`js` のコードブロックを配置した範囲 1 つを持ち、その後ろに段落を持つ文書'
+        description: '`ts` を配置した範囲と、`js` を配置した範囲を 1 つずつ持ち、後ろに段落を持つ文書'
       - name: Mock
         description: 正常シナリオと同じ。範囲の `ts` の型を削除する変換のライブラリへの要求を 404 で失敗させる
     flow: |-

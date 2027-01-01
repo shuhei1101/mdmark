@@ -14,8 +14,11 @@ catalogs:
     entries:
       - name: build
         kind: 関数
-        purpose: '`vite.config.ts` の `root` で Webview を `media/preview.js`・`media/preview.css` にまとめる'
-        description: '`build.lib`（`formats: ["es"]`）・`codeSplitting: false`・`cssCodeSplit: false`・`modulePreload: false` で 1 つの JS と 1 つの CSS にする。`define` で `process.env.NODE_ENV` を `"production"` にする'
+        purpose: 'Webview を `media/preview.js`・`media/preview.css` にまとめる'
+        description: |-
+          - `build.lib`（`formats: ["es"]`）・`codeSplitting: false`・`cssCodeSplit: false`・
+            `modulePreload: false` で 1 つの JS と 1 つの CSS にする。`define` で `process.env.NODE_ENV` を `"production"` にする
+          - `vite.config.ts` の `root` で Webview を `media/preview.js`・`media/preview.css` にまとめる
       - name: resolve.alias
         kind: 設定
         purpose: '`@` を `src/webview` に向ける'
@@ -32,7 +35,9 @@ used_in:
 verification:
   state: 済
   date: '2026-11-06'
-  detail: '`npm run build`（vscode/）で `media/preview.js` と `media/preview.css` の 2 つだけが記載され、`import()` の分割・`modulepreload` の差し込みが無いことを確認した'
+  detail: |-
+    `npm run build`（vscode/）で `media/preview.js` と `media/preview.css` の 2 つだけが記載され、
+    `import()` の分割・`modulepreload` の差し込みが無いことを確認した
 license: MIT（商用利用可）
 official_url: https://vite.dev/
 docs_url: https://vite.dev/config/

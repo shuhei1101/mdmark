@@ -7,7 +7,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、設定を指定して文書を描く HTML
       - name: タブの範囲を持つ Markdown
-        description: '`<!-- tabs -->` 〜 `<!-- /tabs -->` で、`### macOS`・`### Windows` の 2 つの見出しと、それぞれの下の段落を囲んだ文書'
+        description: '`### macOS`・`### Windows` のタブを持つ文書'
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える
     flow: |-
@@ -91,8 +91,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 同じ組のタブを持つ Markdown
-        description: '`<!-- tabs: {"group": "os"} -->` 〜 `<!-- /tabs -->` で `### macOS`・`### Windows` を囲んだ範囲を 2 つと、`<!-- tabs: {"group": "os"} -->` で `### macOS`・`### Linux` を囲んだ範囲を 1 つ、`group` の無い `<!-- tabs -->` で `### macOS`・`### Windows` を囲んだ範囲を 1 つ並べた文書'
-        notes: 3 つ目は `Windows` のタブ名を持たない組の仲間、4 つ目は組に入らないタブ
+        description: '組 `os` のタブ 3 つと、組の無いタブ 1 つを並べた文書'
+        notes: 3 つ目は `Windows` を持たず、`### macOS`・`### Linux` を持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -123,7 +123,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 同じ組のタブを持つ Markdown
-        description: '`<!-- tabs: {"group": "os"} -->` で `### macOS`・`### Windows` を囲んだ範囲と、`group` の無い `<!-- tabs -->` で `### macOS`・`### Windows` を囲んだ範囲を並べた文書。`group` が `os` の `macOS` の中身は `#### macOS の注意` と段落を持つ'
+        description: '組 `os` のタブと、組の無い同じタブを並べた文書'
+        notes: 組 `os` の `macOS` は、`#### macOS の注意` を含む
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -154,7 +155,9 @@ scenarios:
     expected:
       - 再読み込みした後、`group` が `os` のタブ群の `Windows` のタブの `aria-selected` が `true` で、`Windows` の段落だけが表示されている
       - '`group` の無いタブ群は、再読み込みした後に `macOS` を選んでいる'
-      - '`#macos-の注意` を付けて再読み込みした後、覚えた `Windows` より URL の ID を優先し、`group` が `os` のタブ群の `macOS` のタブの `aria-selected` が `true` で、`macOS の注意` の見出しが画面に入っている'
+      - |-
+        `#macos-の注意` を付けて再読み込みした後、覚えた `Windows` より URL の ID を優先し、`group` が `os` のタブ群の `macOS` のタブの `aria-selected` が `true` で、
+        `macOS の注意` の見出しが画面に入っている
     test: test_normal_when_reloaded
   - name: 異常シナリオ（選んだタブを覚えられない）
     setup:
@@ -198,7 +201,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 値の無い group を持つ Markdown
-        description: '`<!-- tabs: {"group": ""} -->` で `### macOS`・`### Windows` を囲んだ範囲と、`<!-- tabs -->` で `### macOS`・`### Windows` を囲んだ範囲を並べた文書'
+        description: '`group` が空のタブと、引数の無い同じタブを並べた文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -226,8 +229,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 知らない指定を持つ Markdown
-        description: '`<!-- tabs: {"grop": "os"} -->` で `### macOS`・`### Windows` を囲んだ範囲と、`<!-- tabs: {"group": "os", "fold": true} -->` で `### macOS`・`### Windows` を囲んだ範囲を並べた文書'
-        notes: 1 つ目は `group` の記載を誤ったキー、2 つ目は知らないキー `fold` を持つ。知らないキーは、描くときは無視し、点検（`mdmark check`）が通知する
+        description: '`group` の綴りを誤ったタブと、知らないキー `fold` を持つタブを並べた文書'
+        notes: 知らないキーは、描くときは無視し、点検（`mdmark check`）が通知する
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -256,7 +259,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 折りたたみのタブを持つ Markdown
-        description: '`<!-- tabs: {"collapse": {"open": false}} -->` で `### uv`・`### pip` を囲んだ範囲と、`<!-- tabs: {"collapse": {"open": true, "title": "入れ方"}} -->` で `### macOS`・`### Windows` を囲んだ範囲を並べた文書'
+        description: '閉じた折りたたみのタブと、タイトルを持つ開いた折りたたみのタブを並べた文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -314,7 +317,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 入れ子のタブを持つ Markdown
-        description: '外側の `<!-- tabs -->` 〜 `<!-- /tabs -->` で `### macOS`・`### Windows` を囲み、`### macOS` の下に内側の `<!-- tabs -->` 〜 `<!-- /tabs -->` で `#### zsh`・`#### bash` を囲んだ文書'
+        description: '外側のタブの `### macOS` の中に、`#### zsh`・`#### bash` の内側のタブを持つ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -398,10 +401,11 @@ scenarios:
   - name: 正常シナリオ（高さの違うタブへ切り替えても見出しの位置を保つ）
     setup:
       - name: mdmark を読み込むページ
-        description: 正常シナリオと同じ
-        notes: 画面の高さは 800px。先頭のタブの部品はスクロール位置 0 のまま、中ほどと末尾のタブの部品はタブの見出しが画面の上端から 400px の位置に来るまでスクロールしてから操作する
+        description: 正常シナリオと同じ。画面の高さは 800px。
+        notes: 先頭のタブの部品はスクロール位置 0 のまま、中ほどと末尾のタブの部品はタブの見出しが画面の上端から 400px の位置に来るまでスクロールしてから操作する
       - name: 高さの違うタブを持つ Markdown
-        description: '`<!-- tabs -->` 〜 `<!-- /tabs -->` で、段落を 30 個持つ `### 長文` と段落を 1 つ持つ `### 短文` を囲んだタブを、文書の先頭・中ほど・末尾に 1 つずつ配置し、間を画面の高さの 2 倍を超える段落で埋めた文書'
+        description: '段落 30 個の `### 長文` と 1 個の `### 短文` のタブを、先頭・中ほど・末尾に持つ文書'
+        notes: 間は、画面の高さの 2 倍を超える段落で埋める
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -433,7 +437,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 画面の高さは 800px。2 つ目のタブの部品のタブの見出しが画面の上端から 400px の位置に来るまでスクロールしてから操作する
       - name: 同じ組の高さの違うタブを持つ Markdown
-        description: '`<!-- tabs: {"group": "len"} -->` 〜 `<!-- /tabs -->` で、段落を 30 個持つ `### 長文` と段落を 1 つ持つ `### 短文` を囲んだタブを 2 つ、間と 2 つ目のタブの後ろを画面の高さの 2 倍を超える段落で埋めて並べた文書'
+        description: '段落 30 個の `### 長文` と 1 個の `### 短文` の、同じ組のタブを 2 つ持つ文書'
+        notes: 間と後ろは、画面の高さの 2 倍を超える段落で埋める
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -461,8 +466,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 画面の幅は 390px、高さは 844px
       - name: タブの多い Markdown
-        description: '`<!-- tabs: {"group": "many"} -->` 〜 `<!-- /tabs -->` で `### 1 章 はじめに` から `### 7 章 付録とよくある質問` までの 7 つの見出しとそれぞれの段落を囲み、`### 1 章 はじめに` の中に `<!-- tabs -->` で `#### 前半のセグメント` から `#### 後半のセグメント` までの 5 つの見出しを囲んだタブを入れた範囲（1 つ目）と、その後ろに同じ 7 つの見出しを `<!-- tabs: {"group": "many"} -->` で囲んだ範囲（2 つ目。入れ子のタブは持たない）を並べた文書'
-        notes: 7 つと 5 つのタブ名の幅の合計は、どちらも画面の幅を超える
+        description: '見出し 7 つの同じ組のタブを 2 つ並べ、1 つ目に見出し 5 つのタブを入れ子にした文書'
+        notes: タブ名の幅の合計は、7 つと 5 つのどちらも画面の幅を超える
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -505,8 +510,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 画面の幅は 390px、高さは 844px
       - name: 折り返す指定のタブを持つ Markdown
-        description: '`<!-- tabs: {"wrap": true} -->` で `### 1 章 はじめに` から `### 7 章 付録とよくある質問` までの 7 つの見出しを囲んだ範囲と、同じ 7 つの見出しを指定の無い `<!-- tabs -->` で囲んだ範囲を並べた文書'
-        notes: 7 つのタブ名の幅の合計は画面の幅を超える
+        description: '見出し 7 つのタブを、`wrap: true` と引数無しで並べた文書'
+        notes: タブ名の幅の合計は、画面の幅を超える
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -598,11 +603,11 @@ scenarios:
       - name: mdmark を読み込むページ
         description: '`features.comments` を `true` にした設定と、コメントの読み込みと保存の関数を指定して文書を描く HTML。ほかは正常シナリオと同じ'
       - name: 折りたたみのタブを持つ Markdown
-        description: '`<!-- tabs: {"collapse": {"open": true, "title": "入れ方の一覧"}} -->` で `### macOS`・`### Windows` を囲んだ範囲を持つ文書。`macOS` の中身は段落 `手順を確認する。次に手順を実行する。` と段落 `macOS の設定を開く。`、`Windows` の中身は段落 `設定を開く。`'
+        description: 'タイトルを持つ開いた折りたたみのタブに、`手順` を 2 つ含む段落を持つ文書'
         notes: '`Windows` の文字は、タブ名のみにある'
       - name: コメントの読み込みと保存の関数
-        description: 読み込みで、`macOS`・`Windows`・折りたたみの見出しの `一覧`・段落の 1 つ目の `手順` に付いた 4 件のコメントを返却する手元の関数
-        notes: '`手順` は `prefix` が `入れ方の一覧macOSWindowsmacOS`、`suffix` が `を確認する。`。前のバージョンの配布物で保存した、`prefix` にタブ名を含むコメントに該当する。ほかの 3 件は `prefix`・`suffix` とも空の文字'
+        description: タブ名 2 つ・折りたたみの見出し・段落の `手順` に付いた、4 件のコメントを返却する関数
+        notes: '`手順` は、前のバージョンで保存した、前の文字にタブ名を含むコメント'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -633,7 +638,7 @@ scenarios:
       - 折りたたみの見出しのマーカーでない文字を押すと、折りたたみが閉じる
       - axe が `nested-interactive` を検出しない
     test: test_normal_when_comment_on_tab_name_and_summary
-lead: '文書の作成者が `<!-- tabs -->` 〜 `<!-- /tabs -->` で見出しごとのセクションを囲むと、mdmark が見出しの文字をタブ名にしたタブに描き、読者がタブを切り替えて 1 つの中身を読み込む。`<!-- tabs: {"group": "名前"} -->` で同じ組にしたタブは選択が一致し、選んだタブ名を覚えて再読み込みしても同じタブで開く。`collapse` を記載したタブは、見出し付きの折りたたみに入る。'
+lead: '見出しごとのセクションを、見出しの文字をタブ名にしたタブに描く。同じ組のタブは選択が一致し、再読み込みしても保つ'
 primary_actor: 読者
 stakeholders:
   - name: 文書の作成者
@@ -642,7 +647,13 @@ trigger: 読者が、タブのマーカーを持つ文書を描いたページ�
 preconditions:
   - ページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込み、`mount` で文書を描いている
   - タブの機能（`tabs`）がオン（既定）
-success_guarantee: '範囲の中で最初に出る見出しの階層でタブに区切られ、選んだタブの中身だけが表示される。入れ子のタブは、マーカーの開きと閉じが対応して外側のタブの中に描かれる。`group` を持つタブは、同じページの同じ `group` で同じタブ名を持つタブも同じタブ名に切り替わり、再読み込みしても選んだタブ名のタブで開く。タブを切り替えても、押したタブの見出しは画面の同じ位置に残る。タブ名の並びが横幅に入りきらないときは折り返さず 1 行のまま並びの中で横にスクロールし、選んだタブは並びの見える範囲に入る。`<!-- tabs: {"wrap": true} -->` のタブ群は、並びを折り返して全てのタブ名を並べる。'
+success_guarantee: |-
+  - 範囲の中で最初に出る見出しの階層でタブに区切られ、選んだタブの中身だけが表示される
+  - 入れ子のタブは、マーカーの開きと閉じが対応して外側のタブの中に描かれる
+  - `group` を持つタブは、同じページの同じ `group` で同じタブ名を持つタブも同じタブ名に切り替わり、再読み込みしても選んだタブ名のタブで開く
+  - タブを切り替えても、押したタブの見出しは画面の同じ位置に残る
+  - タブ名の並びが横幅に入りきらないときは折り返さず 1 行のまま並びの中で横にスクロールし、選んだタブは並びの見える範囲に入る
+  - `<!-- tabs: {"wrap": true} -->` のタブ群は、並びを折り返して全てのタブ名を並べる
 minimal_guarantee: タブにできない範囲は、中身をそのまま描き、範囲の上に記載の警告が出る。選んだタブを覚えられないときも、統一する動きと切り替えは続く。
 test_file: tests/e2e/単一ユースケース/タブを切り替える.spec.ts
 tags:

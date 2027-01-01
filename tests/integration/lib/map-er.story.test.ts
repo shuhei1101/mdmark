@@ -1,6 +1,13 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { defined } from "../../../src/shared/narrow.logic.ts";
+import { LONG_NAME } from "../../unit/helpers/map.ts";
+import { LONG_ID } from "../../unit/helpers/map-long-labels.ts";
+import {
+  boxesIn,
+  expectTextsClear,
+  expectWrappedTexts,
+} from "../long-labels.ts";
 import {
   expectFlowApart,
   expectLineTexts,
@@ -246,19 +253,19 @@ test("test_default", async () => {
     boxes: texts,
     nameOf: (text) => `${text.text}(${String(text.wire)})`,
   });
-  // 検証: 同じ辺につながる線どうしの間隔（「注文」の右の辺の 注文する（先の端）と 支払う（元の端）。見える線の、辺の隣の点の x が辺から出た縦の区間の x）
+  // 検証: 同じ辺につながる線どうしの間隔（「注文」の左の辺の 注文する（先の端）と 含む（元の端）。見える線の、辺の隣の点の x が辺から出た縦の区間の x）
   const r1 = await wireEnds({ page, wire: "r1" });
-  const r4 = await wireEnds({ page, wire: "r4" });
-  expect(Math.abs(r1.end.x - r4.start.x)).toBeLessThan(1);
+  const r2 = await wireEnds({ page, wire: "r2" });
+  expect(Math.abs(r1.end.x - r2.start.x)).toBeLessThan(1);
   const stubs = await page
-    .locator('path.mdmark-diagram-wire:is([data-wire="r1"], [data-wire="r4"])')
+    .locator('path.mdmark-diagram-wire:is([data-wire="r1"], [data-wire="r2"])')
     .evaluateAll((paths) =>
       paths.map((path) => {
         const numbers =
           (path.getAttribute("d") ?? "").match(/-?\d+(\.\d+)?/g)?.map(Number) ??
           [];
-        // 支払う は元の端の隣（2 つ目の点）、注文する は先の端の隣（最後から 2 つ目の点）
-        return path.getAttribute("data-wire") === "r4"
+        // 含む は元の端の隣（2 つ目の点）、注文する は先の端の隣（最後から 2 つ目の点）
+        return path.getAttribute("data-wire") === "r2"
           ? (numbers[2] ?? 0)
           : (numbers.at(-4) ?? 0);
       }),
@@ -653,4 +660,76 @@ test("test_wire_label_in_tooltip", async () => {
     page,
     label: "一人の顧客が期間を決めず何度も注文を行う",
   });
+});
+
+// 長いテーブル名を開閉のボタンの左の幅で折り返して全文を描き、列の行がその下から始まり、線の端が列の行の中ほどにつながる（LongNames）
+test("test_long_names", async () => {
+  // 準備・実行
+  const page = await openEr({ id: "long-names" });
+  // 検証
+  const reader = figureReaderOf(page);
+  const names = await expectWrappedTexts({
+    label: "テーブル名",
+    reader,
+    selector: ".mdmark-diagram-node-name",
+    holder: ".mdmark-diagram-node-name",
+    contents: [LONG_NAME, LONG_ID, "注文"],
+  });
+  await expectTextsClear({
+    label: "テーブル名",
+    reader,
+    texts: names,
+    others: ".map-er-toggle, .map-er-column",
+  });
+  const short = defined(names.find((name) => name.content === "注文")).holder;
+  expect(short.bottom - short.top).toBe(36);
+  const [points = []] = await reader.points(
+    'path.mdmark-diagram-wire[data-wire="r1"]',
+  );
+  for (const [table, end] of [
+    ["long_ja", points[0]],
+    [LONG_ID, points.at(-1)],
+  ] as const) {
+    // 相手のテーブルを指す FK が無いため、どちらも主キーの列につなぐ
+    const [row] = await boxesIn({
+      reader,
+      selector: `[data-node="${table}"] .map-er-column[data-column="id"]`,
+    });
+    const { top, bottom } = defined(row);
+    expect(
+      Math.abs((top + bottom) / 2 - defined(end).y),
+      table,
+    ).toBeLessThanOrEqual(1);
+  }
+  await expect(targetSizeViolations(page)).resolves.toEqual([]);
+});
+
+// 長い名前のテーブルの列を閉じると、名前の全文を描いたまま、テーブル名の行のみの高さになる（LongNamesCollapsed）
+test("test_long_names_collapsed", async () => {
+  // 準備・実行
+  const page = await openEr({ id: "long-names-collapsed" });
+  // 検証
+  const reader = figureReaderOf(page);
+  const names = await expectWrappedTexts({
+    label: "テーブル名",
+    reader,
+    selector: ".mdmark-diagram-node-name",
+    holder: ".mdmark-diagram-node-name",
+    contents: [LONG_NAME, LONG_ID, "注文"],
+  });
+  for (const id of ["long_ja", LONG_ID]) {
+    const node = `.mdmark-diagram-node[data-node="${id}"]`;
+    await expect(
+      page.locator(`${node} .map-er-column`).count(),
+      id,
+    ).resolves.toBe(0);
+    const [box] = await boxesIn({ reader, selector: node });
+    const row = defined(
+      names.find((name) => name.content === (id === LONG_ID ? id : LONG_NAME)),
+    ).holder;
+    // ノードの高さは、名前の行と上下の枠線
+    expect(Math.abs(defined(box).bottom - row.bottom), id).toBeLessThanOrEqual(
+      2,
+    );
+  }
 });

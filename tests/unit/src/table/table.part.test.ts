@@ -1518,6 +1518,7 @@ test("test_render_table_when_resized", async () => {
   if (firstHead === undefined) {
     throw new Error("見出しのセルが無い");
   }
+  expect(firstHead).toContain("box-sizing:border-box");
   expect(firstHead).toContain("width:200px");
   expect(firstHead).toContain("min-width:200px");
   expect(firstHead).toContain("--mdmark-column-min-width:200px");

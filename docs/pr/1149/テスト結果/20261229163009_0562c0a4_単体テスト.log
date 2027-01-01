@@ -1,0 +1,16 @@
+# 利用制限により GitHub Actions のジョブが開始されない（2027-01-01 まで）ため、手元で全件を実行した
+$ npm run test:unit
+
+> test:unit
+> vitest run --project 'unit*'
+
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-print-after-drawn
+
+
+ Test Files  408 passed (408)
+      Tests  4416 passed (4416)
+   Start at  16:29:05
+   Duration  60.74s (worker 90%, tests 7%, import 2%)
+
+exit: 0

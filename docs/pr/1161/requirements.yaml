@@ -1,0 +1,140 @@
+docs:
+  - page: docs/interface
+    new: false
+    change: 廃止された notes・字数の超過・長文を修正し、「モジュール構成『…』」の参照を削除か変更する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T08:30:49.212058+00:00'
+  - page: docs/scenario
+    new: false
+    change: 廃止された notes・字数の超過・長文を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T08:30:49.212058+00:00'
+  - page: docs/component
+    new: false
+    change: 廃止された notes・字数の超過・長文を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T08:30:49.212058+00:00'
+  - page: docs/screen
+    new: false
+    change: 廃止された notes・字数の超過・長文を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T08:30:49.212058+00:00'
+  - page: docs/config
+    new: false
+    change: default と廃止された notes を削除し、settings[].file を files[].file と一致させ、字数の超過・長文と削除した設計書への参照を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T08:30:49.212058+00:00'
+  - page: docs/data
+    new: false
+    change: 字数の超過・長文と、先頭のスキーマの URL を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T08:30:49.212058+00:00'
+  - page: docs/er
+    new: false
+    change: 廃止された notes・字数の超過・長文と、削除した設計書への参照を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T08:30:49.212058+00:00'
+  - page: docs/library
+    new: false
+    change: 廃止された notes・字数の超過・長文と、削除した設計書への参照を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T08:30:49.212058+00:00'
+  - page: docs/external-api
+    new: false
+    change: 長文を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T08:30:49.212058+00:00'
+  - page: docs/architecture/ARCH-472-1.yaml
+    new: false
+    change: 廃止された notes・字数の超過・長文を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T08:30:49.212058+00:00'
+  - page: docs/nonfunctional/NFR-472-1.yaml
+    new: false
+    change: 長文を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T08:30:49.212058+00:00'
+  - page: docs/layout/LAY-472-1.yaml
+    new: false
+    change: 字数の超過を修正し、docs/module のフォルダの記載を削除する（削除は済み）
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T08:30:49.212058+00:00'
+  - page: docs/dev-command/CMD-472-1.yaml
+    new: false
+    change: 長文を修正し、docs/module を検索・追加するコマンドを修正する（コマンドは修正済み）
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T08:30:49.212058+00:00'
+  - page: docs/test-procedure/TP-472-1.yaml
+    new: false
+    change: 廃止された notes・長文を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T08:30:49.212058+00:00'
+  - page: docs/agent-flow
+    new: false
+    change: 字数の超過・長文を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T08:30:49.212058+00:00'
+  - page: docs/mcp-server/MCP-775-1.yaml
+    new: false
+    change: v17.0.0 のスキーマで検証し、違反があれば修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T08:30:49.212058+00:00'
+  - page: docs/guide/用語集.yaml
+    new: false
+    change: 先頭のスキーマの URL を変更する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:22:13.087494+00:00'
+  - page: docs/guide/API.mark.md
+    new: false
+    change: 取得元を変更した生成処理で再生成し、記載が失われていないことを確認する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T09:32:17.629847+00:00'
+  - page: docs/guide/CLI.mark.md
+    new: false
+    change: 取得元を変更した生成処理で再生成し、記載が失われていないことを確認する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T09:32:17.629847+00:00'
+  - page: docs/guide/MCP.mark.md
+    new: false
+    change: 取得元を変更した生成処理で再生成し、記載が失われていないことを確認する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T09:32:17.629847+00:00'
+  - page: docs/guide/VSCode拡張機能.mark.md
+    new: false
+    change: 取得元を変更した生成処理で再生成し、記載が失われていないことを確認する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T09:32:17.629847+00:00'
+  - page: docs/index.yaml
+    new: false
+    change: モジュール構成のフォルダの行を削除する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T07:43:02.758373+00:00'
+scope_out:
+  - item: knowledge の rules.yaml の design-schemas/v16.0.2 のエントリへの projects.exclude の追加
+    reason: 変更前のプラグインで動くセッションの確認が必要で、knowledge#815 で扱う
+    plan: none
+  - item: docs/pr の過去の記録にある、削除した設計書への参照の修正
+    reason: 過去の作業の記録で、当時の内容を維持するため対応しない
+    plan: none

@@ -417,7 +417,7 @@ export const stateToFlowchart = (
   const nodes: FlowNode[] = states.map((item) => ({
     id: item.id,
     label: item.label,
-    shape: item.kind === "choice" ? "rhombus" : "round",
+    shape: item.kind === "choice" ? "diam" : "rounded",
     classes: [item.kind],
     parent: item.parent,
   }));

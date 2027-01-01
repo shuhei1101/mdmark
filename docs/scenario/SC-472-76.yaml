@@ -5,7 +5,8 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: 見本の文書群
-        description: 文書 3 つ（起点の純粋な `.md`・用語集の表を持つ `.mark.md`・Chart.js のマーカーと画像を持つ `.mark.md`）と、3 つと用語を記載した索引。起点の文書から他の 2 つへリンクする
+        description: 起点の `.md`・用語集の `.mark.md`・Chart.js と画像の `.mark.md` と、索引の文書群
+        notes: 起点は他の 2 つへリンクする。索引は用語も持つ
       - name: build の設定
         description: '`include` が 3 つに該当し、`glossary` が用語集の文書、`entry` が起点の文書、`out` が出力のパス'
       - name: Mock
@@ -90,7 +91,8 @@ scenarios:
   - name: 正常シナリオ（mermaid のコードブロック）
     setup:
       - name: mermaid を使用する文書を含む文書群
-        description: 文書 2 つ（起点の文書と、言語 `mermaid` の flowchart のコードブロックを持つ文書）と索引。起点の文書から mermaid の文書へリンクする
+        description: 文書 2 つ（起点の文書と、言語 `mermaid` の flowchart のコードブロックを持つ文書）と索引
+        notes: 起点の文書から mermaid の文書へリンクする
       - name: build の設定
         description: '`include` が 2 つに該当する'
       - name: Mock
@@ -123,7 +125,8 @@ scenarios:
       - name: 見本の文書群
         description: 正常シナリオと同じ文書 3 つと索引
       - name: エイリアスを読み込む設定
-        description: 正常シナリオの build の設定に、`alias_type` が `command` で `単体テスト`（コマンド `npm run test:unit`）を持つ YAML を指す行と、`alias_type` が `env` で `開発サーバー`（URL `http://127.0.0.1:8767/`）を持つ YAML を指す行の `aliases` を加えたもの
+        description: 正常シナリオの `build` の設定に、コマンドと環境のエイリアスの 2 行を加えたもの
+        notes: '`単体テスト` と `開発サーバー`'
       - name: Mock
         description: 外部ライブラリは相対パスの手元のモジュール
     flow: |-
@@ -187,7 +190,7 @@ scenarios:
   - name: 正常シナリオ（画像・動画・音声を埋める）
     setup:
       - name: まとめる文書と画像・動画・音声のファイル
-        description: 設定の `build` の 2 つの文書が、同じ `images/chart.png`・`images/flow.svg` と別々の `media/demo.mp4`・`media/voice.mp3` を相対パスで指す。各ファイルは文書からの相対パスにある
+        description: 2 つの文書が、同じ画像 2 つと、別々の動画と音声を相対パスで指すフォルダ
       - name: 設定
         description: '`mdmark.config.yaml` のアセットのルートが `assets` を指す'
       - name: Mock
@@ -218,10 +221,11 @@ scenarios:
   - name: '正常シナリオ（blob: と動的 import を許可しない環境で開く）'
     setup:
       - name: 埋めるモジュールを使用する文書群
-        description: 起点の文書（`extensions` の拡張のマーカーと言語 `ts` のコードブロック）と、起点の文書からリンクする文書（ビューのマーカーと Chart.js のマーカー）の 2 つ。`build` の設定と `extensions` にマーカーを描く拡張のモジュールを記載した設定
-        notes: 拡張のモジュールは `load` の中で同じフォルダの別のファイルを動的 `import()` で読み込む
+        description: 拡張とコードブロックを持つ起点の文書と、ビューと Chart.js を持つ文書のフォルダ
+        notes: 拡張のモジュールは、同じフォルダの別のファイルを動的 `import()` で読み込む
       - name: Mock
-        description: "外部ライブラリと色分けのライブラリは手元のモジュール。まとめた HTML を、`Content-Security-Policy: script-src 'unsafe-inline'` のヘッダーを付けて返却する手元のサーバーから開く（`blob:` と `data:` のスクリプトと、動的 `import()` で読み込むスクリプトを許可しない）"
+        description: "ライブラリは手元のモジュール。HTML は、CSP のヘッダーを付ける手元のサーバーから開く"
+        notes: CSP は `script-src 'unsafe-inline'` で、`blob:`・`data:` と動的 `import()` を許可しない
     flow: |-
       <!-- map -->
 
@@ -249,8 +253,8 @@ scenarios:
   - name: 正常シナリオ（脚注を持つ文書）
     setup:
       - name: 脚注を持つ文書群
-        description: 起点の文書と、起点の文書からリンクする文書の 2 つ。どちらも段落に `[^1]` と定義を持ち、定義の中身は起点の文書が `入口の補足`、もう 1 つが `別の文書の補足`。`build` の設定
-        notes: 2 つの文書で同じラベル `1` を使用し、文書をまたいだ戻るリンクの取り違えを決定的に発生させる
+        description: 同じラベル `1` で、異なる中身の脚注を持つ 2 つの文書と `build` の設定
+        notes: 文書をまたいだ戻るリンクの取り違えを確認する
       - name: Mock
         description: 外部ライブラリは相対パスの手元のモジュール
     flow: |-
@@ -285,8 +289,8 @@ scenarios:
   - name: 正常シナリオ（注記を持つ文書）
     setup:
       - name: 注記を持つ文書群
-        description: 起点の文書と、起点の文書からリンクする文書の 2 つ。どちらも同じ ID `cond` の注記を定義して段落から参照し、注記の本文は起点の文書が `入口の注記`、もう 1 つが `別の文書の注記`。`build` の設定
-        notes: 2 つの文書で同じ ID `cond` を使用し、文書をまたいだ本文と戻るリンクの取り違えを決定的に発生させる
+        description: 同じ ID `cond` で、異なる本文の注記を持つ 2 つの文書と `build` の設定
+        notes: 文書をまたいだ本文と戻るリンクの取り違えを確認する
       - name: Mock
         description: 外部ライブラリは相対パスの手元のモジュール
     flow: |-
@@ -321,8 +325,8 @@ scenarios:
   - name: 正常シナリオ（範囲のスクリプトと CSS）
     setup:
       - name: 範囲のスクリプトを持つ文書
-        description: '`<!-- html -->` の範囲に `html`・`css`・`ts` のコードブロックを 1 つずつ配置した文書と、範囲を持たない文書の 2 つを `build` に指定し、`features.html-scripts` を `true` にした設定'
-        notes: '`ts` はノードを押すと根の要素に class `is-open` を付与・解除し、`destroy` で `window.__mdmarkDestroyed` を 1 増やす'
+        description: '範囲のスクリプトをオンにし、`html` の範囲を持つ文書と持たない文書をまとめる設定'
+        notes: '`ts` は、ノードを押すと class を切り替え、`destroy` の呼び出しを数える'
       - name: Mock
         description: '正常シナリオ（blob: と動的 import を許可しない環境で開く）と同じ'
     flow: |-
@@ -354,7 +358,8 @@ scenarios:
   - name: 正常シナリオ（取り込みとアイコンを埋める）
     setup:
       - name: 取り込みとアイコンを持つ文書群
-        description: 設定の `build` の文書 2 つのうち 1 つが、もう 1 つの文書の見出しを指す include のマーカーと、`build` の対象外の `共通/手順.md` を指す include のマーカーと、配布物にまとめていない名前の `icon:` を持つ
+        description: もう 1 つの文書の見出しと、対象外のファイルの取り込み、アイコンを持つ文書のフォルダ
+        notes: アイコンは、配布物にまとめていない名前。対象外のファイルは `共通/手順.md`
       - name: Mock
         description: 正常シナリオと同じく、書き出しがネットワークを読み込まない
     flow: |-
@@ -384,9 +389,11 @@ scenarios:
   - name: 正常シナリオ（設定を重ねる）
     setup:
       - name: 端末の設定
-        description: '`MDMARK_CONFIG` で指す一時フォルダの `settings.yaml`。`config.cascade: true`・`config.applyToExport: true`・`features.callout: false` を記載する'
+        description: '`MDMARK_CONFIG` が指す、重ねる設定と書き出しへの適用をオンにした `settings.yaml`'
+        notes: '`features.callout` は `false`'
       - name: 重ねる設定を持つフォルダ
-        description: "上のフォルダの `mdmark.config.yaml` に `theme: ./theme.css` を書き込み、その下の `docs/` の `mdmark.config.yaml` に `build`（`include: ['*.md']`・`out: site.html`）を記載する。`docs/` に注意書きを持つ文書を 2 つ配置する"
+        description: "上のフォルダの設定に `theme`、`docs/` の設定に `build` を記載したフォルダ"
+        notes: '`docs/` に、注意書きを持つ文書を 2 つ配置する'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -411,7 +418,8 @@ scenarios:
   - name: 正常シナリオ（mdmark を使用していることを隠す）
     setup:
       - name: mdmark の名前を持つ文書群
-        description: 『文書をHTMLに書き出す』の正常シナリオ（mdmark を使用していることを隠す）の文書（`mdmark-intro.md`）と、その本文からリンクされ、`mdmark-intro.md` へ戻るリンクを持つ文書（`guide.md`）の 2 つ。索引に 2 つと用語 `mdmark` を記載する
+        description: 『文書をHTMLに書き出す』の mdmark の使用を隠す正常シナリオの文書と、`guide.md`
+        notes: 2 つは互いにリンクする。索引に 2 つと用語 `mdmark` を記載する
       - name: 利用側の CSS と拡張
         description: 『文書をHTMLに書き出す』の同じシナリオと同じ `theme.css` と拡張のモジュール。`build` の `include` が 2 つに該当する
       - name: Mock
@@ -436,7 +444,9 @@ scenarios:
       <!-- /map -->
     expected:
       - 終了コードが 0 で、`build.out` に HTML が 1 つある
-      - HTML の文字列と、埋め込みの JSON を復号した中身に、`mdmark`（大文字・小文字を区別しない）が、第三者のライブラリのライセンスの表記と、利用者が記載した値（本文の地の文・文書のタイトル・索引・参照の表・エイリアス・文書のパス）を除いて 0 件
+      - |-
+        HTML の文字列と、埋め込みの JSON を復号した中身に、`mdmark`（大文字・小文字を区別しない）が、第三者のライブラリのライセンスの表記と、
+        利用者が記載した値（本文の地の文・文書のタイトル・索引・参照の表・エイリアス・文書のパス）を除いて 0 件
       - HTML の文字列と、埋め込みの JSON を復号した中身に、`<!--` が 0 件（外部ライブラリと拡張のマーカーの場所に残す引数もコメントにしない）
       - '埋めた文書ごとの本文の HTML と純粋な Markdown に `todo` のコメントが無く、`html` の範囲と `table: data` の表が描かれる'
       - HTML の文字列に、配布物のバージョンの文字列（`version.ini` の先頭行。`v0.12.0` の形）が 0 件
@@ -479,7 +489,8 @@ scenarios:
   - name: 正常シナリオ（フロントマターのメタデータ）
     setup:
       - name: フロントマターを持つ文書群
-        description: 正常シナリオの文書 3 つのうち起点の文書の先頭に、`title`（`はじめに`）・`description`（`mdmark の起点`）・`aliases`（`起点の文書`）を記載したフロントマターを配置し、索引の起点の文書の行を `id`・`path` だけにしたもの。用語集の表を持つ文書の本文に `起点の文書` を記載する
+        description: 正常シナリオの起点の文書の情報を、索引ではなくフロントマターに記載したもの
+        notes: '`title`・`description`・`aliases`。別名 `起点の文書` を、用語集の文書の本文に記載する'
       - name: build の設定
         description: 正常シナリオと同じ
       - name: Mock
@@ -514,7 +525,8 @@ scenarios:
   - name: 正常シナリオ（索引に無い文書がフロントマターを持つ）
     setup:
       - name: 索引に無い文書を含む文書群
-        description: 正常シナリオの文書 3 つと索引に、索引に無く先頭のフロントマターに `title`（`補足`）・`aliases`（`補足の文書`）を持つ文書 `notes.md` を加え、起点の文書の本文に `補足の文書` を記載したもの
+        description: 正常シナリオに、索引に無く、フロントマターを持つ文書 `notes.md` を加えたもの
+        notes: 別名 `補足の文書` を、起点の文書の本文に記載する
       - name: build の設定
         description: '`include` が 4 つに該当する。そのほかは正常シナリオと同じ'
       - name: Mock
@@ -548,7 +560,7 @@ scenarios:
   - name: 正常シナリオ（元の Markdown を埋め込まない）
     setup:
       - name: 目印を持つ文書群
-        description: 正常シナリオの文書群の 3 つの文書に、それぞれ HTML コメント `<!-- 原本だけの目印 1 -->`〜`<!-- 原本だけの目印 3 -->` を加えたもの
+        description: 正常シナリオの 3 つの文書に、原本のみの目印のコメントを 1 つずつ加えたもの
       - name: Mock
         description: 外部ライブラリは相対パスの手元のモジュール
     flow: |-
@@ -582,15 +594,13 @@ trigger: 文書の作成者が、複数の文書を行き来できる構造で�
 preconditions:
   - 文書の作成者の手元に Node 24 以降がある
   - 設定ファイルに `build` がある
-success_guarantee: '`build.out` に 1 枚の HTML ができ、`include` に該当し `exclude` に該当しない文書が、拡張子が `.mark.md` か純粋な `.md` かによらず全て入る。
-
+success_guarantee: |-
+  `build.out` に 1 枚の HTML ができ、`include` に該当し `exclude` に該当しない文書が、拡張子が `.mark.md` か純粋な `.md` かによらず全て入る。
   索引があれば、文書をまたぐ被参照と用語のツールチップが有効になる。
-
   1 枚に含まれる文書へのリンクは 1 枚の中の文書へ移り、含まれない文書へのリンクは記載したままの `href` で残る。
-
   埋めた拡張・部品・色分け・外部ライブラリは 1 つのスクリプトで動き、`blob:` URL と動的 `import()` を許可しない環境でも同じに描かれる。
-
-  隠さない書き出しを指定しなければ、HTML から mdmark を使用していることが読み取れない（mdmark の名前は別名へ置き換わり、HTML のコメント・バージョン・mdmark 自身のライセンスの表記は残らない。利用者が記載した値と第三者のライブラリのライセンスの表記は残る）。'
+  隠さない書き出しを指定しなければ、HTML から mdmark を使用していることが読み取れない（mdmark の名前は別名へ置き換わり、HTML のコメント・バージョン・mdmark 自身のライセンスの表記は残らない。
+  利用者が記載した値と第三者のライブラリのライセンスの表記は残る）。
 minimal_guarantee: 対象の文書が 0 件のときは HTML を書き込まず、原因と修正方法の 1 文を出して 0 以外で終わる。読み込めないモジュール（応答が上限まで返らないものを含む）は、まとめる処理を止めず警告に出す。CLI は文書と索引を書き換えない。
 test_file: tests/e2e/単一ユースケース/複数の文書を1枚のHTMLにまとめる.spec.ts
 tags:

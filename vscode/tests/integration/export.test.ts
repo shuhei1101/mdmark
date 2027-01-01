@@ -1030,6 +1030,270 @@ const recordPrint = async (page: playwright.Page): Promise<void> => {
   });
 };
 
+/** `window.print` を呼ばれた時の本文の状態 */
+type DrawnRecord = {
+  /** 図になっていない map の範囲の数と、描いた図の数 */
+  undrawnMaps: number;
+  maps: number;
+  /** 形状の入っていないアイコンの数と、行内のアイコンに形状が入っているか */
+  emptyIcons: number;
+  inlineIcon: boolean;
+  /** ビューの切り替えのボタンの数 */
+  views: number;
+  /** 言語 `ts` のコードブロックが色分けされているか */
+  colored: boolean;
+  /** 範囲の `.box` の文字 */
+  box: string;
+  /** 通知ブロックの数と、残っている Mermaid のコードブロックの数 */
+  notices: number;
+  mermaidCodes: number;
+  /** `document.fonts.status` */
+  fonts: string;
+  /** 図・グループ・ノードの幅と高さ */
+  sizes: number[][];
+};
+
+/** `window.print` を呼ばれるたびに本文の状態を記録する。同じ状態を `__drawnState` からも参照できるようにする */
+const recordDrawn = async (page: playwright.Page): Promise<void> => {
+  await page.addInitScript(() => {
+    const count = (selector: string): number =>
+      document.querySelectorAll(selector).length;
+    const read = () => ({
+      undrawnMaps: count("div.mdmark-map:not(:has(figure))"),
+      maps: count("div.mdmark-map figure"),
+      emptyIcons: count(
+        "span.mdmark-inline-icon:empty, span.mdmark-map-icon:empty",
+      ),
+      inlineIcon: count("span.mdmark-inline-icon[data-icon] svg") > 0,
+      views: count(".mdmark-view-switch"),
+      colored: count('code.language-ts [class^="hljs-"]') > 0,
+      box: document.querySelector("div.mdmark-html .box")?.textContent ?? "",
+      notices: count(".mdmark-notice"),
+      mermaidCodes: count("div.mdmark-map div.mdmark-code"),
+      fonts: document.fonts.status,
+      sizes: [
+        ...document.querySelectorAll(
+          ".mdmark-diagram-stage, .map-group, .mdmark-diagram-node",
+        ),
+      ].map((element) => {
+        const { width, height } = element.getBoundingClientRect();
+        return [width, height];
+      }),
+    });
+    const records: unknown[] = [];
+    Reflect.set(window, "__drawnState", read);
+    Reflect.set(window, "__drawnPrints", records);
+    window.print = () => {
+      records.push(read());
+    };
+  });
+};
+
+/** `recordDrawn` の記録と、今の本文の状態 */
+const drawnRecords = async (
+  page: playwright.Page,
+): Promise<{ printed: DrawnRecord[]; now: DrawnRecord }> => {
+  const isDrawnRecord = objectOf({
+    required: {
+      undrawnMaps: isNumber,
+      maps: isNumber,
+      emptyIcons: isNumber,
+      inlineIcon: isBoolean,
+      views: isNumber,
+      colored: isBoolean,
+      box: isString,
+      notices: isNumber,
+      mermaidCodes: isNumber,
+      fonts: isString,
+      sizes: arrayOf(arrayOf(isNumber)),
+    },
+  });
+  return checked({
+    value: await page.evaluate((): unknown => {
+      const read: unknown = Reflect.get(window, "__drawnState");
+      const printed: unknown = Reflect.get(window, "__drawnPrints");
+      const now: unknown =
+        typeof read === "function" ? Reflect.apply(read, null, []) : null;
+      return { printed, now };
+    }),
+    is: objectOf({
+      required: { printed: arrayOf(isDrawnRecord), now: isDrawnRecord },
+    }),
+  });
+};
+
+/** `recordDrawn` の記録が 1 件になるまで待ち、`stillMs` の後も 1 件のままであることを確認して返却する */
+const waitPrinted = async ({
+  page,
+  stillMs,
+}: {
+  page: playwright.Page;
+  stillMs: number;
+}): Promise<{ printed: DrawnRecord; now: DrawnRecord }> => {
+  await page.waitForFunction(() => {
+    const records: unknown = Reflect.get(window, "__drawnPrints");
+    return Array.isArray(records) && records.length > 0;
+  });
+  // 発生しないこと・変わらないことの確認のため、固定時間待つ
+  await sleep(stillMs);
+  const { printed, now } = await drawnRecords(page);
+  const [record] = printed;
+  assert.ok(record);
+  assert.strictEqual(printed.length, 1);
+  return { printed: record, now };
+};
+
+/** 書き出した HTML が要求するモジュールとフォントの種類 */
+type LateKind = "map" | "view" | "syntax" | "icons" | "scripts" | "font";
+
+/** Web フォントの URL（`respondLate` が応答する） */
+const LATE_FONT_URL = "https://cdn.jsdelivr.net/late-font/late.woff2";
+
+/** 要求の URL から種類を参照する表 */
+const LATE_KINDS: ReadonlyArray<{ kind: LateKind; pattern: RegExp }> = [
+  { kind: "map", pattern: /\/dist\/map\.js$/ },
+  { kind: "view", pattern: /\/dist\/view\.js$/ },
+  { kind: "syntax", pattern: /\/@highlightjs\/cdn-assets@[^/]+\/es\// },
+  { kind: "icons", pattern: /\/npm\/lucide@/ },
+  { kind: "scripts", pattern: /\/npm\/@babel\/standalone@/ },
+  { kind: "font", pattern: /\/late-font\/late\.woff2$/ },
+];
+
+/** リポジトリの `node_modules/` のファイルを読み込む */
+const readModule = (...path: string[]): Promise<Buffer> =>
+  readFile(join(REPO_ROOT, "node_modules", ...path));
+
+/** 種類ごとの応答の本文。配布物は代役の配信がそのまま応答するため `undefined` */
+const lateBody = async ({
+  kind,
+  url,
+}: {
+  kind: LateKind;
+  url: string;
+}): Promise<string | Buffer | undefined> => {
+  switch (kind) {
+    case "map":
+    case "view":
+      return undefined;
+    case "syntax":
+      return readModule(
+        "@highlightjs",
+        "cdn-assets",
+        "es",
+        ...(url.split("/es/")[1] ?? "").split("/"),
+      );
+    case "icons":
+      return 'export default [["path",{"d":"M3 12h18"}]];';
+    case "scripts": {
+      const babel = await readModule("@babel", "standalone", "babel.min.js");
+      return `const module = { exports: {} };\nconst exports = module.exports;\n${babel.toString("utf8")}\nexport default module.exports;\n`;
+    }
+    case "font":
+      return readModule(
+        "katex",
+        "dist",
+        "fonts",
+        "KaTeX_Typewriter-Regular.woff2",
+      );
+  }
+};
+
+/** モジュールとフォントの要求に、種類ごとの遅れ（ミリ秒）を付けて手元のファイルで応答する。`missing` は 404 を返却する */
+const respondLate = async ({
+  page,
+  delays,
+}: {
+  page: playwright.Page;
+  delays: Partial<Record<LateKind, number | "missing">>;
+}): Promise<void> => {
+  for (const { kind, pattern } of LATE_KINDS) {
+    await page.route(pattern, async (route) => {
+      const delay = delays[kind] ?? 0;
+      const headers = { "Access-Control-Allow-Origin": "*" };
+      if (delay === "missing") {
+        await route.fulfill({ status: 404, headers });
+        return;
+      }
+      await sleep(delay);
+      const body = await lateBody({ kind, url: route.request().url() });
+      if (body === undefined) {
+        await route.continue();
+        return;
+      }
+      await route.fulfill({
+        contentType: kind === "font" ? "font/woff2" : "text/javascript",
+        headers,
+        body,
+      });
+    });
+  }
+};
+
+/** 図・ビュー・色分け・アイコン・範囲のスクリプトを持ち、外部ライブラリのマーカーを持たない文書 */
+const LATE_PARTS_MARKDOWN = [
+  '<!-- features: {"html-scripts": true} -->',
+  "",
+  "# 遅れて描かれる文書",
+  "",
+  "```mermaid",
+  "flowchart LR",
+  "  a[入力]:::boat --> b[出力]",
+  "```",
+  "",
+  "```mermaid",
+  "sequenceDiagram",
+  "  A->>B: 依頼",
+  "```",
+  "",
+  '<!-- view: {"board": {"group": {"column": "状態"}}} -->',
+  "",
+  "| タイトル | 状態 |",
+  "| --- | --- |",
+  "| 配色を修正する | 未着手 |",
+  "",
+  "<!-- /view -->",
+  "",
+  "```ts",
+  "const count: number = 1;",
+  "```",
+  "",
+  "`icon:sailboat` の段落",
+  "",
+  "````markdown",
+  "```mermaid",
+  "flowchart LR",
+  "  c[中の入力] --> d[中の出力]",
+  "```",
+  "````",
+  "",
+  "<!-- html -->",
+  "",
+  "```html",
+  '<div class="box">ノード</div>',
+  "```",
+  "",
+  "```ts",
+  "export default (root: HTMLElement): void => {",
+  '  const box = root.querySelector<HTMLElement>(".box");',
+  '  if (box) box.textContent = "書き換えた文字";',
+  "};",
+  "```",
+  "",
+  "<!-- /html -->",
+  "",
+].join("\n");
+
+/** 種類 `boat` のノードに、まとめていない名前のアイコンを描く map の設定 */
+const BOAT_CONFIG = [
+  "map:",
+  "  kinds:",
+  "    boat:",
+  "      label: 船",
+  "      icon: sailboat",
+  "      shape: rect",
+  "",
+].join("\n");
+
 /** 記録した `window.print` の呼び出し */
 const prints = async (
   page: playwright.Page,
@@ -1186,6 +1450,231 @@ suite("PDF に印刷", () => {
         ),
         `${limit}の警告が無い: ${warnings.join(" / ")}`,
       );
+    }
+  });
+
+  /** 文書と設定を書き込んで「PDF に印刷」を実行し、書き出した HTML のパスを返却する */
+  const printLateDocument = async ({
+    markdown,
+    config,
+  }: {
+    markdown: string;
+    config: string;
+  }): Promise<string> => {
+    await writeFixture({ relative: "mdmark.config.yaml", content: config });
+    await writeFixture({ relative: "docs/late.md", content: markdown });
+    await openMarkdown("docs/late.md");
+    trackFile("docs/late.html");
+    await vscode.commands.executeCommand("mdmark.printToPdf");
+    return join(workspaceDir(), "docs", "late.html");
+  };
+
+  // 読み込み中のブロックを配置しない描画も、全て終わった後に印刷する
+  test("test_normal_when_parts_drawn_late", async () => {
+    // 準備・実行
+    const path = await printLateDocument({
+      markdown: LATE_PARTS_MARKDOWN,
+      config: BOAT_CONFIG,
+    });
+    const exported = await openExported({
+      path,
+      setup: async (page) => {
+        await recordDrawn(page);
+        await respondLate({
+          page,
+          delays: {
+            view: 500,
+            map: 1000,
+            syntax: 1500,
+            scripts: 2000,
+            icons: 2500,
+          },
+        });
+      },
+    });
+    try {
+      // 検証
+      const { printed } = await waitPrinted({
+        page: exported.page,
+        stillMs: 1000,
+      });
+      const { sizes, fonts, mermaidCodes, ...drawn } = printed;
+      assert.ok(sizes.length > 0);
+      assert.strictEqual(fonts, "loaded");
+      assert.strictEqual(mermaidCodes, 0);
+      assert.deepStrictEqual(drawn, {
+        undrawnMaps: 0,
+        maps: 3,
+        emptyIcons: 0,
+        inlineIcon: true,
+        views: 1,
+        colored: true,
+        box: "書き換えた文字",
+        notices: 0,
+      });
+    } finally {
+      await exported.close();
+    }
+  });
+
+  // 図の描画で始まったフォントの読み込みと、その後の再配置が終わった後に印刷する
+  test("test_normal_when_font_loaded_after_drawn", async () => {
+    // 準備: タイトルは、書体を読み込んだ後の折り返しの見積もりと描いた行の数が違う文字にする
+    await writeFixture({
+      relative: "theme.css",
+      content: [
+        `@font-face { font-family: "mdmark-late"; src: url("${LATE_FONT_URL}"); }`,
+        '.mdmark-map { font-family: "mdmark-late", sans-serif; }',
+        "",
+      ].join("\n"),
+    });
+    const path = await printLateDocument({
+      markdown: [
+        "# 書体を遅れて読み込む文書",
+        "",
+        "```mermaid",
+        "flowchart LR",
+        '  subgraph g["Monthly international Notifications ticket"]',
+        "    a[Store]:::boat",
+        "  end",
+        '  subgraph h["Illinois ticket little warehouse"]',
+        "    b[Receive]",
+        "  end",
+        "  a --> b",
+        "  b --> c[Fill all the utility bills]",
+        "```",
+        "",
+      ].join("\n"),
+      config: `theme: ./theme.css\n${BOAT_CONFIG}`,
+    });
+    let respondFont = (): void => undefined;
+    const fontGate = new Promise<void>((resolve) => {
+      respondFont = resolve;
+    });
+    // 実行
+    const exported = await openExported({
+      path,
+      setup: async (page) => {
+        await recordDrawn(page);
+        await respondLate({ page, delays: {} });
+        // 後に登録した応答を先に使用する: 図を描いて配置を記録するまで待たせる
+        await page.route(LATE_FONT_URL, async (route) => {
+          await fontGate;
+          await route.fallback();
+        });
+      },
+    });
+    try {
+      await exported.page.waitForSelector(
+        ".mdmark-diagram-node .mdmark-map-icon svg",
+      );
+      // 図を描いた 500 ms 後に応答する
+      await sleep(500);
+      const { printed: early, now: before } = await drawnRecords(exported.page);
+      assert.deepStrictEqual(early, []);
+      respondFont();
+      // 検証
+      const { printed, now } = await waitPrinted({
+        page: exported.page,
+        stillMs: 1000,
+      });
+      assert.strictEqual(printed.emptyIcons, 0);
+      assert.strictEqual(printed.fonts, "loaded");
+      assert.notDeepStrictEqual(printed.sizes, before.sizes);
+      assert.deepStrictEqual(printed.sizes, now.sizes);
+    } finally {
+      respondFont();
+      await exported.close();
+    }
+  });
+
+  // mount の戻り値が whenDrawn を持たないバージョンでは、読み込み中のブロックとフォントを待って印刷する
+  test("test_normal_when_version_without_drawn_notice", async () => {
+    // 準備
+    await openPrintGuide();
+    await vscode.commands.executeCommand("mdmark.printToPdf");
+    const errors: string[] = [];
+    // 実行
+    const exported = await openExported({
+      path: join(workspaceDir(), "docs", "guide.html"),
+      setup: async (page) => {
+        page.on("pageerror", (error) => {
+          errors.push(error.message);
+        });
+        await recordPrint(page);
+        // `?actual` の付いた要求は代役の配信がそのまま応答する
+        await page.route(/\/dist\/index\.js$/, (route) =>
+          route.fulfill({
+            contentType: "text/javascript",
+            headers: { "Access-Control-Allow-Origin": "*" },
+            body: [
+              'import { mount as actualMount } from "./index.js?actual";',
+              'export * from "./index.js?actual";',
+              "export const mount = (options) => {",
+              "  const { whenDrawn, ...handle } = actualMount(options);",
+              "  return handle;",
+              "};",
+              "",
+            ].join("\n"),
+          }),
+        );
+      },
+    });
+    try {
+      await exported.page.waitForFunction(() => {
+        const prints: unknown = Reflect.get(window, "__prints");
+        return Array.isArray(prints) && prints.length > 0;
+      });
+      // 発生しないこと・変わらないことの確認のため、固定時間待つ
+      await sleep(500);
+      // 検証
+      const calls = await prints(exported.page);
+      assert.deepStrictEqual(errors, []);
+      assert.strictEqual(calls.length, 1);
+      assert.strictEqual(calls[0]?.drawn, 1);
+    } finally {
+      await exported.close();
+    }
+  });
+
+  // 図の部品を読み込めない場合も、待ちの上限を待たずに印刷する
+  test("test_error_when_diagram_part_unavailable", async () => {
+    // 準備・実行
+    const path = await printLateDocument({
+      markdown: [
+        "# 図を描けない文書",
+        "",
+        "```mermaid",
+        "flowchart LR",
+        "  a[入力] --> b[出力]",
+        "```",
+        "",
+        "```ts",
+        "const count: number = 1;",
+        "```",
+        "",
+      ].join("\n"),
+      config: "",
+    });
+    const exported = await openExported({
+      path,
+      setup: async (page) => {
+        await recordDrawn(page);
+        await respondLate({ page, delays: { map: "missing", syntax: 500 } });
+      },
+    });
+    try {
+      // 検証: `waitForFunction` の上限（30 秒）は、待ちの上限の既定（120 秒）より短い
+      const { printed } = await waitPrinted({
+        page: exported.page,
+        stillMs: 1000,
+      });
+      assert.strictEqual(printed.notices, 1);
+      assert.strictEqual(printed.mermaidCodes, 1);
+      assert.strictEqual(printed.maps, 0);
+      assert.strictEqual(printed.colored, true);
+    } finally {
+      await exported.close();
     }
   });
 

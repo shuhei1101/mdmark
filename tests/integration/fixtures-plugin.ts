@@ -53,11 +53,25 @@ const DIST_COPY_PREFIX = "/fixtures/dist/";
 // 配布物をコピーして配るときに、404 を返却する部品のモジュール（名前が `blocked` のとき）
 const BLOCKED_NAME = "blocked";
 const BLOCKED_FILES = ["view.js", "comments.js"];
+// 配布物をコピーして配るときに、全ての部品のモジュールを 404 にする名前
+const BLOCKED_PARTS_NAME = "blocked-parts";
 // 配布物をコピーして配るときに、部品のモジュールの応答を遅らせる名前の頭と、対象のファイル
 const SLOW_PARTS_HEAD = "slow-parts-";
 const SLOW_PART_FILES = ["view.js", "comments.js", "map.js"];
 // 部品のモジュールの応答を遅らせる時間（ミリ秒）
 const SLOW_PART_MS = 3000;
+// 名前が `gated-` で始まるモジュールとフォントの応答を、`/fixtures/gate-open/{名前}` を受けるまで止める。配布物のコピーは、部品のモジュールのみを `{名前}-view`・`{名前}-comments`・`{名前}-map` の名前で止める
+const GATED_NAME = /[/?](gated-[\w-]+)/;
+// 止めている応答を返す経路の頭
+const GATE_OPEN_PREFIX = "/fixtures/gate-open/";
+// 代替のフォントと文字の幅が異なるフォント（等幅の英字）を配る経路の頭。`/fixtures/font/{名前}/late.woff2` で参照する
+const FONT_PREFIX = "/fixtures/font/";
+const FONT_PATH = fileURLToPath(
+  new URL(
+    "../../node_modules/katex/dist/fonts/KaTeX_Typewriter-Regular.woff2",
+    import.meta.url,
+  ),
+);
 // 外部ライブラリの代役を遅らせて配る経路の頭。`/fixtures/slow-lib/{遅らせるミリ秒}/{名前}.js` で参照する。名前ごとに別の URL にして、ページの中のモジュールの読み込み済みを分ける
 const SLOW_LIB_PREFIX = "/fixtures/slow-lib/";
 // 配布物を配置する一時フォルダの頭（`global-setup.ts` が作る）
@@ -234,15 +248,58 @@ const holdHighlight = (server: ViteDevServer): void => {
   });
 };
 
+/** 応答を止める要求の名前。止めない要求は `undefined` */
+const gateNameOf = (url: string | undefined): string | undefined => {
+  if (url === undefined || !url.startsWith("/fixtures/")) {
+    return undefined;
+  }
+  const name = GATED_NAME.exec(url)?.[1];
+  if (name === undefined || !url.startsWith(DIST_COPY_PREFIX)) {
+    return name;
+  }
+  const file = pathSegmentsOf(url).at(-1) ?? "";
+  return SLOW_PART_FILES.includes(file)
+    ? `${name}-${basename(file, ".js")}`
+    : undefined;
+};
+
+/** 開発サーバーに、`gateNameOf` の名前を持つ要求の応答を、`/fixtures/gate-open/{名前}` を受けるまで止める処理を追加する（受けた後の要求は止めない） */
+const gateModules = (server: ViteDevServer): void => {
+  const held = new Map<string, Array<() => void>>();
+  const opened = new Set<string>();
+  server.middlewares.use(GATE_OPEN_PREFIX, (...[request, response]) => {
+    const [, name = ""] = pathSegmentsOf(request.url);
+    opened.add(name);
+    for (const send of held.get(name)?.splice(0) ?? []) {
+      send();
+    }
+    response.end();
+  });
+  server.middlewares.use((...[request, , next]) => {
+    const name = gateNameOf(request.url);
+    if (name === undefined || opened.has(name)) {
+      next();
+      return;
+    }
+    held.set(name, [
+      ...(held.get(name) ?? []),
+      () => {
+        next();
+      },
+    ]);
+  });
+};
+
 /** 要求の URL のパスを `/` で分けた並び（クエリを除く） */
 const pathSegmentsOf = (url: string | undefined): string[] =>
   (url ?? "").split("?")[0]?.split("/") ?? [];
 
-/** 結合テストの開発サーバーに、色分けのライブラリを `/fixtures/highlightjs/{名前}/es/` で配る経路（名前が `no-yaml` のときは `languages/yaml.min.js` を 404 にし、`held-` で始まるときは `/fixtures/highlight-send/{名前}` を受けるまで応答を待たせる）と、404 を返却する `/fixtures/missing/` を追加する。ほかに、外部ライブラリの代役 `/fixtures/test-lib.js`・拡張の代役 `/fixtures/greet.js`・部品の定義を受ける拡張の代役 `/fixtures/definition.js` と、404 を返却する `/fixtures/missing.js` を追加する。mermaid の `dist/` は `/fixtures/mermaid/{名前}/` で配る。範囲の `ts`・`js` の変換のライブラリは `/fixtures/babel.mjs` で配る（クエリが違えば別のモジュールとして読み込ませられる）。ビルドした配布物は `/fixtures/dist/{名前}{絶対パス}` でも配り、名前ごとに別の URL にして、ページの中のモジュールの読み込み済みを分ける（名前が `blocked` のときは部品のモジュール `view.js`・`comments.js` を 404 にし、`slow-parts-` で始まるときは部品のモジュールの応答を 3 秒遅らせる）。外部ライブラリの代役は `/fixtures/slow-lib/{ミリ秒}/{名前}.js` で遅らせて配る。動画と音声の見本は `/fixtures/media/{名前}/` で配り、応答した URL を `/fixtures/media-log/{名前}` で返却する */
+/** 結合テストの開発サーバーに、色分けのライブラリを `/fixtures/highlightjs/{名前}/es/` で配る経路（名前が `no-yaml` のときは `languages/yaml.min.js` を 404 にし、`held-` で始まるときは `/fixtures/highlight-send/{名前}` を受けるまで応答を待たせる）と、404 を返却する `/fixtures/missing/` を追加する。ほかに、外部ライブラリの代役 `/fixtures/test-lib.js`・拡張の代役 `/fixtures/greet.js`・部品の定義を受ける拡張の代役 `/fixtures/definition.js` と、404 を返却する `/fixtures/missing.js` を追加する。mermaid の `dist/` は `/fixtures/mermaid/{名前}/` で配る。範囲の `ts`・`js` の変換のライブラリは `/fixtures/babel.mjs` で配る（クエリが違えば別のモジュールとして読み込ませられる）。ビルドした配布物は `/fixtures/dist/{名前}{絶対パス}` でも配り、名前ごとに別の URL にして、ページの中のモジュールの読み込み済みを分ける（名前が `blocked` のときは部品のモジュール `view.js`・`comments.js` を、`blocked-parts` のときは `map.js` も 404 にし、`slow-parts-` で始まるときは部品のモジュールの応答を 3 秒遅らせる）。外部ライブラリの代役は `/fixtures/slow-lib/{ミリ秒}/{名前}.js` で遅らせて配る。フォントは `/fixtures/font/{名前}/late.woff2` で配る。名前が `gated-` で始まるモジュールとフォントは、`/fixtures/gate-open/{名前}` を受けるまで応答を止める。動画と音声の見本は `/fixtures/media/{名前}/` で配り、応答した URL を `/fixtures/media-log/{名前}` で返却する */
 export const fixturesPlugin = (): Plugin => {
   return {
     name: "mdmark-fixtures",
     configureServer(server) {
+      gateModules(server);
       serveMedia(server);
       holdHighlight(server);
       server.middlewares.use("/fixtures/test-lib.js", (...[, response]) => {
@@ -255,6 +312,18 @@ export const fixturesPlugin = (): Plugin => {
           response.setHeader("Content-Type", "text/javascript; charset=utf-8");
           response.end(TEST_LIB_SOURCE);
         }, Number(delayMs));
+      });
+      server.middlewares.use(FONT_PREFIX, (...[, response]) => {
+        readFile(FONT_PATH).then(
+          (body) => {
+            response.setHeader("Content-Type", "font/woff2");
+            response.end(body);
+          },
+          () => {
+            response.statusCode = 404;
+            response.end();
+          },
+        );
       });
       server.middlewares.use("/fixtures/greet.js", (...[, response]) => {
         response.setHeader("Content-Type", "text/javascript; charset=utf-8");
@@ -346,7 +415,9 @@ export const fixturesPlugin = (): Plugin => {
         const file = resolve(`/${rest.join("/")}`);
         const allowed = file.startsWith(join(tmpdir(), BUILT_ROOT_PREFIX));
         const blocked =
-          name === BLOCKED_NAME && BLOCKED_FILES.includes(basename(file));
+          (name === BLOCKED_NAME && BLOCKED_FILES.includes(basename(file))) ||
+          (name === BLOCKED_PARTS_NAME &&
+            SLOW_PART_FILES.includes(basename(file)));
         if (!allowed || blocked || file.split(sep).includes("..")) {
           response.statusCode = 404;
           response.end();

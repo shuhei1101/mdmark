@@ -28,6 +28,7 @@ import {
   mapViewportOf,
 } from "../../helpers/map.ts";
 import { renderDoc } from "../../helpers/render.ts";
+import { createSignal } from "../../helpers/signal.ts";
 
 // 配置と並べる処理の呼び出しを数えられるようにする（既定は実際の処理を呼ぶ）
 vi.mock("../../../../src/map/layout.ts", async (importOriginal) => {
@@ -620,6 +621,9 @@ test("test_attach_map_flow_when_content_in_bottom_padding", async () => {
   expect(after).toBe((before ?? 0) + 6);
 });
 
+/** 四角のノードだけを持つ図 */
+const RECT_FLOW = "flowchart LR\n  a[受付] --> b[検査]\n";
+
 // 中身が下の余白より上にあるノードは高くしない（正常系）
 test("test_attach_map_flow_when_content_above_bottom_padding", async () => {
   // 準備（全てのノードの中身の下端を、内側の下端より 2px 上にする）
@@ -629,7 +633,7 @@ test("test_attach_map_flow_when_content_above_bottom_padding", async () => {
     margins: { above: 0, below: -2 },
   });
   // 実行
-  await setUp();
+  await setUp({ mermaid: RECT_FLOW });
   // 検証
   const layout = await loadLayout();
   expect(vi.mocked(layout.layoutMap)).toHaveBeenCalledTimes(1);
@@ -637,16 +641,16 @@ test("test_attach_map_flow_when_content_above_bottom_padding", async () => {
 
 // 中身を上下の中央に配置するノードを 1 回で高くする（正常系）
 test("test_attach_map_flow_when_centered_content_overflows", async () => {
-  // 準備（user の名前を、内側の上端と下端からそれぞれ 10px はみ出させる）
+  // 準備（mount の名前を、内側の上端と下端からそれぞれ 10px はみ出させる）
   await clearLayoutCalls();
   placeContent({
-    selector: '[data-node="user"]',
+    selector: '[data-node="mount"]',
     margins: { above: 10, below: 10 },
   });
   // 実行
   await setUp();
   // 検証
-  const { before, after } = await measuredHeights("user");
+  const { before, after } = await measuredHeights("mount");
   expect(before).toBeDefined();
   expect(after).toBe((before ?? 0) + 20);
 });
@@ -719,7 +723,7 @@ test("test_attach_map_flow_when_kind_row_hidden", async () => {
     margins: { above: 0, below: -2 },
   });
   // 実行
-  await setUp();
+  await setUp({ mermaid: RECT_FLOW });
   // 検証
   const layout = await loadLayout();
   expect(vi.mocked(layout.layoutMap)).toHaveBeenCalledTimes(1);
@@ -904,19 +908,65 @@ test("test_attach_map_flow_when_fonts_ready", async () => {
   expect(nodeBox({ root: destroyed.root, id: "short" }).width).toBe(before);
 });
 
+// 書体を読み込み終えた後の再配置は、タイトルの行の数の再計測まで次のフレームを待たずに終える（正常系）
+test("test_attach_map_flow_when_fonts_ready_rewraps_title", async () => {
+  // 準備（書体の読み込みを終えていない状態で、折り返す長いタイトルのグループを描く）
+  const fonts = createSignal<FontFaceSet>();
+  vi.spyOn(document.fonts, "ready", "get").mockReturnValue(fonts.promise);
+  const { root } = await setUpMeasured(
+    `flowchart LR\n  subgraph g["${"長".repeat(40)}"]\n    a[A]\n  end\n`,
+  );
+  const sizes = () =>
+    [
+      ".mdmark-diagram-stage",
+      '.map-group[data-group="g"]',
+      '.mdmark-diagram-node[data-node="a"]',
+    ].map((selector) => {
+      const { width, height } = (
+        root.querySelector(selector) as HTMLElement
+      ).getBoundingClientRect();
+      return { width, height };
+    });
+  const before = sizes();
+  // 実行（名前の幅とタイトルの文字の大きさを変えてから、読み込みを終える）
+  vi.spyOn(
+    CanvasRenderingContext2D.prototype,
+    "measureText",
+  ).mockImplementation((text: string) =>
+    unchecked<TextMetrics>({ width: Array.from(text).length * 20 }),
+  );
+  const style = document.createElement("style");
+  style.textContent = ".map-group-title { font-size: 24px !important; }";
+  document.head.append(style);
+  onTestFinished(() => {
+    style.remove();
+  });
+  const after = fonts.promise.then(sizes);
+  fonts.resolve(document.fonts);
+  const drawn = await after;
+  // 検証
+  for (let frame = 0; frame < 2; frame += 1)
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  expect(drawn).toEqual(sizes());
+  expect(drawn).not.toEqual(before);
+});
+
 /** 補足を指定して構成図を描き、文書と同じく記載の警告とともに付ける */
 const setUpWithData = async ({
   data,
   mermaid = FLOW,
+  after = "",
 }: {
   data: string;
   mermaid?: string;
+  /** 範囲の後ろに記載する文 */
+  after?: string;
 }) => {
   addStyles();
   const { attachMap } = await import("../../../../src/map/index.ts");
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc({ markdown: mapRange({ mermaid, data }) }).html,
+    renderDoc({ markdown: `${mapRange({ mermaid, data })}${after}` }).html,
   );
   const detach = attachMap({
     root,
@@ -1204,8 +1254,7 @@ test("test_attach_map_flow_when_wire_moved_beyond_edge", async () => {
   window.dispatchEvent(new PointerEvent("pointermove", end));
   window.dispatchEvent(new PointerEvent("pointerup", end));
   // 検証
-  // 回り込んだ端は記録せず、動かした区間のずらしを保つ。描いた線の端は c の右の辺
-  expect(saved().attachments?.["a->c"]?.to).toBeUndefined();
+  // 動かした区間のずらしを保つ。描いた線の端は c の右の辺
   expect(saved().wireShifts?.["a->c"]?.length).toBe(1);
   const path = root.querySelector(
     'path.mdmark-diagram-wire[data-wire="a->c"]',
@@ -1742,6 +1791,50 @@ test("test_attach_map_flow_when_wire_crosses_title", async () => {
   expect(titleOf({ root: widths.root, id: "l" }).lines).toBe(2);
 });
 
+// 種類ごとの計測で再配置する（正常系）
+test("test_attach_map_flow_when_extension_measures", async () => {
+  // 準備
+  const { attachMapFlow } = await loadFlowView();
+  const { parseMapArgs } = await loadSpec();
+  const { resolveConfig } = await loadConfig();
+  const { parseFlowchart } = await import("../../../../src/map/flowchart.ts");
+  const root = createRootFromHtml(
+    renderDoc({ markdown: mapRange({ mermaid: FLOW, data: DATA }) }).html,
+  );
+  const overrides = vi.fn(() => ({}));
+  const measure = vi.fn(() => false).mockReturnValueOnce(true);
+  const forget = vi.fn();
+  // 実行
+  handles.push(
+    runSteps(
+      attachMapFlow({
+        range: root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement,
+        config: resolveConfig({ config: { map: CONFIG } }),
+        options: {
+          args: parseMapArgs("").args,
+          states,
+          extension: {
+            chart: parseFlowchart(FLOW),
+            overrides,
+            measure,
+            forget,
+          },
+        },
+      }),
+    ),
+  );
+  // 検証
+  expect(measure).toHaveBeenCalledTimes(2);
+  expect(overrides).toHaveBeenCalledTimes(2);
+  expect(forget).not.toHaveBeenCalled();
+  // 実行: グループを閉じる
+  root
+    .querySelector<HTMLButtonElement>('button[aria-label="データを閉じる"]')
+    ?.click();
+  // 検証
+  expect(forget).toHaveBeenCalled();
+});
+
 // 値の要素を残し、出力しない要素を取り除く（正常系）
 test("test_terms_of", async () => {
   // 準備
@@ -1770,4 +1863,282 @@ test("test_terms_of", async () => {
   expect(terms?.["b"]).toBe("");
   expect(terms).not.toHaveProperty("c");
   expect(termsOf(document.createElement("div"))).toBeUndefined();
+});
+
+const ROUND_TRIP = `flowchart LR
+  a[画面] -->|送る| b[サーバー]
+  b -->|返す| a
+`;
+
+// 往復の線を 1 本で描き、指すと両方の向き、案内では手順が指す線の向きに印を流す（正常系）
+test("test_attach_map_flow_when_round_trip", async () => {
+  // 準備
+  const root = await setUpWithData({
+    mermaid: ROUND_TRIP,
+    data: JSON.stringify({
+      version: 1,
+      walkthroughs: [
+        { title: "返す", text: "返す", nodes: ["a", "b"], edges: ["b->a"] },
+        { title: "両方", text: "両方", nodes: ["a", "b"] },
+      ],
+    }),
+  });
+  // 検証: 1 本の線
+  const wires = root.querySelectorAll("path.mdmark-diagram-wire");
+  expect(wires).toHaveLength(1);
+  const hit = root.querySelector('.map-wire-hit[data-wire="a->b"]') as Element;
+  hit.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+  const packets = root.querySelectorAll('.map-packet[data-wire="a->b"]').length;
+  hit.dispatchEvent(new PointerEvent("pointerout", { bubbles: true }));
+  expect(packets).toBeGreaterThan(0);
+  root.querySelector<HTMLElement>('[data-band="step"][data-dir="1"]')?.click();
+  const directed = root.querySelectorAll(
+    '.map-packet[data-wire="a->b"]',
+  ).length;
+  expect(directed).toBeGreaterThan(0);
+  expect(directed * 2).toBe(packets);
+});
+
+// 線の区間を動かした後も、往復の線をまとめたまま描く（正常系）
+test("test_attach_map_flow_when_round_trip_moved", async () => {
+  // 準備
+  states.set("1", {
+    wireShifts: { "a->b": [{ segment: 0, offset: 6 }] },
+  });
+  // 実行
+  const root = await setUp({ mermaid: ROUND_TRIP });
+  // 検証
+  expect(root.querySelectorAll("path.mdmark-diagram-wire")).toHaveLength(1);
+});
+
+// 補足の ends を指定した往復の線はまとめない（正常系）
+test("test_attach_map_flow_when_round_trip_ends", async () => {
+  // 準備・実行
+  const root = await setUpWithData({
+    mermaid: ROUND_TRIP,
+    data: JSON.stringify({
+      version: 1,
+      layout: { "b->a": { ends: { to: { side: "top" } } } },
+    }),
+  });
+  // 検証
+  expect(root.querySelectorAll("path.mdmark-diagram-wire")).toHaveLength(2);
+});
+
+// 描いて測った文字の範囲に形状を合わせ、線の端を輪郭につなぐ（正常系）
+test("test_attach_map_flow_when_shapes", async () => {
+  // 準備
+  addStyles();
+  const { isInsideOutline } = await import(
+    "../../../../src/map/node-outline.ts"
+  );
+  // 実行
+  const root = await setUp({
+    mermaid: "flowchart LR\n  a[受付] --> b{過去 1 年以内に購入した会員か}\n",
+  });
+  // 検証
+  const node = root.querySelector<HTMLElement>(
+    '[data-node="b"]',
+  ) as HTMLElement;
+  const rect = {
+    x: Number.parseFloat(node.style.left),
+    y: Number.parseFloat(node.style.top),
+    w: Number.parseFloat(node.style.width),
+    h: Number.parseFloat(node.style.height),
+  };
+  const shape = { shape: "diam" as const, w: rect.w, h: rect.h };
+  const name = node.querySelector(".mdmark-diagram-node-name") as HTMLElement;
+  const range = document.createRange();
+  range.selectNodeContents(name);
+  const text = range.getBoundingClientRect();
+  const box = node.getBoundingClientRect();
+  const zoom = box.width / rect.w;
+  const middle = (box.left + box.width / 2 - text.left - text.width / 2) / zoom;
+  expect(Math.abs(middle)).toBeLessThanOrEqual(1);
+  for (const [px, py] of [
+    [text.left, text.top],
+    [text.right, text.top],
+    [text.left, text.bottom],
+    [text.right, text.bottom],
+  ] as const)
+    expect(
+      isInsideOutline({
+        node: shape,
+        point: [(px - box.left) / zoom, (py - box.top) / zoom],
+      }),
+    ).toBe(true);
+  const wire = root.querySelector("path.mdmark-diagram-wire");
+  const last = [
+    ...(wire?.getAttribute("d") ?? "").matchAll(/([\d.]+)[ ,]([\d.]+)/g),
+  ].at(-1);
+  expect(Number(last?.[1])).toBeCloseTo(rect.x, 0);
+  expect(Number(last?.[2])).toBeCloseTo(rect.y + rect.h / 2, 0);
+});
+
+// 往復の線の、後に記載した線の注記の戻るリンクも、まとめた線の帯を指す（正常系）
+test("test_attach_map_flow_when_round_trip_annotation", async () => {
+  // 準備・実行
+  const root = await setUpWithData({
+    mermaid: ROUND_TRIP,
+    data: JSON.stringify({
+      version: 1,
+      notes: { "b->a": { annotations: ["cond"] } },
+    }),
+    after: "\n※[cond]: 失敗した場合を除く。\n",
+  });
+  // 検証
+  const back = root.querySelector(".mdmark-notes .mdmark-fn-back");
+  const id = back?.getAttribute("href")?.slice(1) ?? "";
+  expect(
+    root
+      .querySelector(`#${CSS.escape(id)}`)
+      ?.closest(".map-wire-hit")
+      ?.getAttribute("data-wire"),
+  ).toBe("a->b");
+});
+
+// 形状の内側に入った始めの折れ点を除いた線の、押せる範囲の区間の番号（正常系）
+test("test_attached_wires_when_head_dropped", async () => {
+  // 準備: ひし形の右の辺から出て、輪郭の内側で折れる線
+  const { attachedWires } = await loadFlowView();
+  // 左上が (0, 0)、幅 160・高さ 100 のひし形
+  const node = {
+    id: "a",
+    x: 0,
+    y: 0,
+    w: 160,
+    h: 100,
+    lines: ["判定"],
+    faded: false,
+    ancestors: [],
+    outline: {
+      shape: "diam" as const,
+      marks: { info: false, badge: false },
+      nameWidth: 100,
+      wireAt: 50,
+    },
+  };
+  const layout = { width: 400, height: 100, nodes: [node], groups: [] };
+  const wire = {
+    id: "a->b",
+    from: "a",
+    to: "b",
+    label: undefined,
+    merged: undefined,
+  };
+  const points: Array<[number, number]> = [
+    [160, 52],
+    [140, 52],
+    [140, 46],
+    [200, 46],
+  ];
+  // 実行
+  const [attached] = attachedWires({
+    layout: { ...layout, wires: [] },
+    wires: [{ ...wire, points }],
+  });
+  // 検証: 残った先頭の区間は、動かす処理が参照する線の区間の番号を持つ
+  const dropped = points.length - defined(attached).points.length;
+  expect(dropped).toBeGreaterThan(0);
+  expect(attached?.firstSegment).toBe(dropped);
+});
+
+/** 線の縦の区間の帯を、右へ `dx` px ドラッグする */
+const dragVertical = ({
+  root,
+  wire,
+  dx,
+}: {
+  root: HTMLElement;
+  wire: string;
+  dx: number;
+}): { from: number; to: number } => {
+  const verticalOf = (): Element =>
+    defined(
+      [
+        ...root.querySelectorAll(
+          `.map-wire-hit[data-wire="${wire}"] .map-wire-hit-segment[data-axis="y"]`,
+        ),
+      ].sort(
+        (...[a, b]) =>
+          b.getBoundingClientRect().height - a.getBoundingClientRect().height,
+      )[0],
+    );
+  const centerOf = (): { x: number; y: number } => {
+    const box = verticalOf().getBoundingClientRect();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const { x, y } = centerOf();
+  const base = {
+    bubbles: true,
+    cancelable: true,
+    pointerId: 1,
+    button: 0,
+    pointerType: "mouse",
+    clientY: y,
+  };
+  verticalOf().dispatchEvent(
+    new PointerEvent("pointerdown", { ...base, clientX: x }),
+  );
+  for (const rate of [0.8, 1])
+    window.dispatchEvent(
+      new PointerEvent("pointermove", { ...base, clientX: x + dx * rate }),
+    );
+  window.dispatchEvent(
+    new PointerEvent("pointerup", { ...base, clientX: x + dx }),
+  );
+  return { from: x, to: centerOf().x };
+};
+
+// 同じ区間を続けて動かしても、前に動かした距離を保つ（正常系）
+test("test_attach_map_flow_when_wire_moved_repeatedly", async () => {
+  // 準備
+  vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
+  addStyles();
+  const root = await setUp({
+    mermaid: "flowchart LR\n  a[A] --> b[B]\n  a --> c[C]\n",
+  });
+  // 実行
+  const first = dragVertical({ root, wire: "a->c", dx: 8 });
+  const second = dragVertical({ root, wire: "a->c", dx: 8 });
+  // 検証
+  expect(first.to - first.from).toBeCloseTo(8, 0);
+  expect(second.from).toBeCloseTo(first.to, 0);
+  expect(second.to - second.from).toBeCloseTo(8, 0);
+});
+
+// 線を動かし始めたときと離した後に、図の枠へ通知する（正常系）
+test("test_attach_map_flow_when_move_notified", async () => {
+  // 準備
+  vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
+  addStyles();
+  const { DIAGRAM_MOVE_EVENT } = await import(
+    "../../../../src/diagram/label-overflow.interact.ts"
+  );
+  const root = await setUp({
+    mermaid: "flowchart LR\n  a[A] --> b[B]\n  a --> c[C]\n",
+  });
+  const phases: unknown[] = [];
+  root.addEventListener(
+    DIAGRAM_MOVE_EVENT,
+    (event) => {
+      if (event instanceof CustomEvent) phases.push(event.detail);
+    },
+    { capture: true },
+  );
+  // 実行: ドラッグと、Alt + 矢印キー
+  dragVertical({ root, wire: "a->c", dx: 8 });
+  const dragged = phases.splice(0);
+  root
+    .querySelector<HTMLElement>('[data-node="b"] .mdmark-diagram-node-hit')
+    ?.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "ArrowDown",
+        altKey: true,
+        bubbles: true,
+      }),
+    );
+  // 検証
+  expect(dragged).toEqual([{ phase: "start" }, { phase: "end" }]);
+  expect(phases).toEqual([{ phase: "start" }, { phase: "end" }]);
 });

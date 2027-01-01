@@ -1,7 +1,7 @@
 id: SC-472-11
 visibility: internal
 title: mermaidの図を描く
-lead: mdmark が、言語 `mermaid` のコードブロックを図の枠に入れて描く。map が描ける種類は補足の無い map の図に、それ以外の種類は mdmark の外観のテーマの mermaid の図にする。mermaid のライブラリは、map が描けない種類のコードブロックがある文書のときだけ読み込む。
+lead: 言語 `mermaid` のコードブロックを図の枠に入れて描く。map が描ける種類は map の図に、ほかは mdmark の外観の mermaid の図にする
 test_file: tests/e2e/単一ユースケース/mermaidの図を描く.spec.ts
 primary_actor: mdmark を使用するアプリのページ
 stakeholders:
@@ -14,7 +14,9 @@ stakeholders:
 trigger: 利用側のページが、言語 `mermaid` のコードブロックを持つ文書を描かせる
 preconditions:
   - ページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込んでいる
-success_guarantee: mermaid のコードブロックが、map が描ける種類は map の図、それ以外の種類は mdmark の外観のテーマの mermaid の図として、図の枠に入って描かれる。map の図では、ノードに記載したアイコン・画像と、円柱・分岐のノードの形状が、ほかのノードと見分けられる見せ方で描かれる。
+success_guarantee: |-
+  - mermaid のコードブロックが、map が描ける種類は map の図、それ以外の種類は mdmark の外観のテーマの mermaid の図として、図の枠に入って描かれる
+  - map の図では、ノードに記載したアイコン・画像が描かれ、Mermaid の記法で指定したノードの形状が再現される。分岐は、ひし形で描かれる
 minimal_guarantee: mermaid を読み込めない・記法を解釈できないコードブロックは、コードブロックのまま残り、ほかの本文と図は描かれる。
 scenarios:
   - name: 正常シナリオ
@@ -23,10 +25,11 @@ scenarios:
         description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、設定を指定して文書を描く HTML
         notes: 設定の `mermaid` の読み込み先は既定（jsDelivr のバージョンを固定した URL）のまま
       - name: mermaid のコードブロックを持つ Markdown
-        description: 段落の間に、言語 `mermaid` の flowchart・sequenceDiagram・pie のコードブロックを 1 つずつ持つ文書
-        notes: flowchart は front matter の `title` を持ち、sequenceDiagram は `actor` を持つ。pie は map が描けない種類
+        description: 段落の間に、flowchart・sequenceDiagram・pie の mermaid を 1 つずつ持つ文書
+        notes: flowchart は `title`、sequenceDiagram は `actor` を持つ。pie は map が描けない種類
       - name: Mock
-        description: jsDelivr を、ビルドした `dist/` と mermaid の本体と chunk を jsDelivr と同じパスで返却する手元の応答に差し替える。mermaid への要求を数える
+        description: jsDelivr を、ビルドした `dist/` と mermaid の本体と chunk を jsDelivr と同じパスで返却する手元の応答に差し替える
+        notes: mermaid への要求を数える
     flow: |-
       <!-- map -->
 
@@ -52,7 +55,8 @@ scenarios:
       - 3 つのコードブロックの場所に、それぞれ図の枠があり、コードブロックの文字が出ていない
       - flowchart と sequenceDiagram の図の枠は map の図で、同じ Mermaid を補足の無い map の範囲で囲んだ文書と同じノード・線・参加者とラベルで描かれる
       - flowchart の図の枠のタイトルが front matter の `title` の文字
-      - sequenceDiagram の actor が、設定に `map.kinds.actor` が無くても人のアイコンで描かれる。front matter の `title` を持たない sequenceDiagram の図の枠のタイトルが「シーケンス図」
+      - sequenceDiagram の actor が、設定に `map.kinds.actor` が無くても人のアイコンで描かれる
+      - front matter の `title` を持たない sequenceDiagram の図の枠のタイトルが「シーケンス図」
       - pie の図の枠には mermaid の SVG の図があり、扇形の塗りと凡例の文字の色が、描く先の要素の CSS 変数の値と一致する
       - 図の文字の書体が、描く先の要素の本文の書体と一致する
       - コードブロックの前後の段落が描かれている
@@ -120,7 +124,7 @@ scenarios:
     setup:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
-        notes: 設定の `mermaid` で、テーマを mermaid の `neutral` にし、pie の 1 つ目の扇形の塗り `pie1` を上書きする。キーの構造はインターフェース定義で決める
+        notes: 設定の `mermaid` で、テーマを `neutral` にし、pie の 1 つ目の塗り `pie1` を上書きする
       - name: mermaid のコードブロックを持つ Markdown
         description: 言語 `mermaid` の pie と flowchart のコードブロックを 1 つずつ持つ文書
       - name: Mock
@@ -149,7 +153,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: mermaid の機能を解除する Markdown
-        description: '先頭に `<!-- features: {"mermaid": false} -->` を持ち、言語 `mermaid` の flowchart のコードブロックを 1 つ持つ文書'
+        description: '先頭で機能 `mermaid` をオフにし、mermaid の flowchart を 1 つ持つ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -207,7 +211,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 解釈できない mermaid を持つ Markdown
-        description: 言語 `mermaid` のコードブロックを 2 つ持ち、1 つ目は図の種類の行が無い（mermaid が解釈できない）、2 つ目は map が描けない種類の pie
+        description: 図の種類の行が無い mermaid と、map が描けない pie を 1 つずつ持つ文書
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -242,7 +246,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: map の範囲と mermaid のコードブロックを持つ Markdown
-        description: map の範囲の中に flowchart の mermaid のブロックを 1 つ持ち、範囲の外に flowchart の mermaid のコードブロックを 1 つ持つ文書と、map の範囲の中にだけ mermaid のブロックを持つ文書
+        description: 範囲の中と外に flowchart を持つ文書と、範囲の中のみに mermaid を持つ文書
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -270,8 +274,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: click の行を持つ mermaid のコードブロックの Markdown
-        description: 言語 `mermaid` の flowchart と classDiagram のコードブロックを 1 つずつ持つ文書。flowchart のノードに `click {ノード} href "{URL}"`・`click {ノード} "{URL}"`・`click {ノード} href "{URL}" _blank`・`click {ノード} href "javascript:alert(1)"`・`click {ノード} call show()` の行を、classDiagram のクラスに `click {クラス} href "{URL}"`・`link {クラス} "{URL}"`・`click {クラス} href "{URL}" _blank`・`click {クラス} href "javascript:alert(1)"`・`click {クラス} call show()` の行を 1 つずつ持つ
-        notes: URL は相対パス `./a.md`・`#` のアンカー付きのパス `../b.md#c`・`https://example.com/` を使用する。classDiagram には `click {クラス} "{URL}"` の文法が無く、`href` を省いた形は `link {クラス} "{URL}"` で記載する
+        description: リンク先の種類が異なる `click`・`link` の行を持つ、flowchart と classDiagram の文書
+        notes: 相対パス・アンカー付きのパス・外部・`javascript:`・関数の呼び出し。`click` の 3 通りの記載を含む
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -292,7 +296,9 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - '`href` の形・`href` を持たない形（classDiagram は `link` の行）・後ろに `_blank` を持つ形のノードが、それぞれ `href` が記載した URL の文字のままのリンクの中にあり、リンクは `target` を持たない'
+      - |-
+        `href` の形・`href` を持たない形（classDiagram は `link` の行）・後ろに `_blank` を持つ形のノードが、それぞれ `href` が記載した URL の文字のままのリンクの中にあり、
+        リンクは `target` を持たない
       - '`javascript:` の URL とコールバックの行のノードはリンクの中に無く、ノードとして描かれている'
       - リンクのノードを押すと、同じタブで URL を開く。ページが本文の要素に配置したクリックのイベントの処理が、押したリンクを受け取る
       - リンクのノードは Tab でフォーカスでき、Enter で URL を開く
@@ -303,8 +309,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 縦に長いシーケンス図の mermaid のコードブロックを持つ Markdown
-        description: map の範囲の外に言語 `mermaid` の sequenceDiagram のコードブロックを 1 つ、map の範囲に同じ sequenceDiagram を 1 つ持つ文書。図の下にも段落が続き、文書が縦にスクロールできる
-        notes: 参加者は actor 1 つと participant 3 つ。メッセージは 30 本。拡大のボタンを 2 回押した倍率で、図の高さが表示する枠の高さより大きい
+        description: 同じ縦長のシーケンス図を、map の範囲の外と中に 1 つずつ持つ文書
+        notes: 参加者 4 つ・メッセージ 30 本で、2 段階拡大すると枠より高い。文書は縦にスクロールできる
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -397,7 +403,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: title を持たない mermaid のコードブロックを持つ Markdown
-        description: map の範囲の外に、front matter の `title` を持たない言語 `mermaid` の flowchart・classDiagram・mindmap・pie のコードブロックを 1 つずつ持つ文書
+        description: 範囲の外に、タイトルの無い flowchart・classDiagram・mindmap・pie を 1 つずつ持つ文書
         notes: pie は本文の `title` の行も持たない
       - name: Mock
         description: 正常シナリオと同じ
@@ -423,8 +429,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 設定の行・外観を指定する行を持つ mermaid のコードブロックの Markdown
-        description: map の範囲の外に、言語 `mermaid` の flowchart のコードブロックを 4 つと、mindmap のコードブロックを 2 つ持つ文書
-        notes: '1 つ目は端に丸を付ける線（`A --o B`）を持ち、2 つ目は 1 行目に `%%{init: {"theme": "forest"}}%%` を持ち、3 つ目は front matter に `config` を持ち、4 つ目はノードの塗りを指定する `style A fill:#f9f` の行を持つ。5 つ目（mindmap）は項目の下に `::icon(fa fa-book)` の行を持ち、6 つ目（mindmap）は項目に `:::urgent` を持つ'
+        description: 範囲の外に、線の端・設定・外観の指定を持つ flowchart 4 つと mindmap 2 つを持つ文書
+        notes: '丸の端・`%%{init}%%`・front matter の `config`・`style`・`::icon()`・`:::urgent`'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -457,7 +463,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 軸と格子の配置の種類の mermaid のコードブロックだけを持つ Markdown
-        description: map の範囲の外に、言語 `mermaid` の gantt・timeline・gitGraph・journey・block-beta のコードブロックを 1 つずつ持つ文書
+        description: 範囲の外に、gantt・timeline・gitGraph・journey・block-beta のみを 1 つずつ持つ文書
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -477,7 +483,8 @@ scenarios:
       <!-- /map -->
     expected:
       - mermaid への要求が 0 件
-      - 5 つのコードブロックの場所に、それぞれ map の図の枠があり、コードブロックの文字が出ていない。gantt は日付の軸、timeline・gitGraph・journey は記載順の軸、block-beta は `columns` の格子に沿って描かれる
+      - 5 つのコードブロックの場所に、それぞれ map の図の枠があり、コードブロックの文字が出ていない
+      - gantt は日付の軸、timeline・gitGraph・journey は記載順の軸、block-beta は `columns` の格子に沿って描かれる
       - front matter の `title` を持たない図の枠のタイトルが、それぞれ「ガントチャート」「タイムライン」「Git グラフ」「ジャーニー」「ブロック図」
     test: test_normal_when_only_axis_grid_kinds
   - name: 正常シナリオ（C4 の図のコードブロックだけを持つ）
@@ -485,7 +492,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: C4 の図の mermaid のコードブロックだけを持つ Markdown
-        description: map の範囲の外に、言語 `mermaid` の C4Container・C4Component・C4Dynamic・C4Deployment のコードブロックを 1 つずつ持つ文書
+        description: 範囲の外に、C4 のコンテナ図・コンポーネント図・動的図・配置図のみを 1 つずつ持つ文書
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -512,7 +519,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: map が読み取れない行を持つ mermaid のコードブロックの Markdown
-        description: map の範囲の外に、GitHub の Mermaid でも読み取れない行を 1 行持つ言語 `mermaid` の flowchart のコードブロックを 1 つ持つ文書
+        description: 範囲の外に、GitHub の Mermaid でも読み取れない行を持つ flowchart を 1 つ持つ文書
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -540,7 +547,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: map が描ける種類の mermaid のコードブロックを持つ Markdown
-        description: 言語 `mermaid` の flowchart のコードブロックと、`<!-- map -->` 〜 `<!-- /map -->` の範囲の中の sequenceDiagram のコードブロックを 1 つずつ持ち、それぞれの前後に段落を持つ文書
+        description: 範囲の外の flowchart と、範囲の中の sequenceDiagram を、段落を挟んで持つ文書
       - name: Mock
         description: map の部品のモジュール（`dist/map.js`）への要求が 404 を返却する。ほかは正常シナリオと同じ
     flow: |-
@@ -571,8 +578,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: アイコンと形状を指定した Markdown
-        description: 'map の範囲の外に、言語 `mermaid` の flowchart と architecture-beta のコードブロックを 1 つずつ持つ文書。flowchart は `A@{ icon: "fa:database", label: "顧客" }`・`B@{ img: "https://example.test/logo.png", label: "ロゴ" }`・`C[(保存先)]`・`D@{ shape: cyl, label: "履歴" }`・`G@{ shape: database, label: "台帳" }`・`H@{ shape: db, label: "バックアップ" }`・`E{在庫が足りているか確認する}`・`F[在庫が足りているか確認する]`・`I@{ shape: diamond, label: "承認するか" }`・`J@{ shape: decision, label: "再送するか" }`・`K@{ shape: question, label: "続けるか" }` のノードを持ち、architecture-beta は `service fn(logos:aws-lambda)[関数]` を持つ'
-        notes: '`fa:database`・`logos:aws-lambda` は、外部のアイコン集の名前を Lucide のアイコンへ対応付ける表にある名前。E と F は同じ文字'
+        description: '外部のアイコン集の名前・画像・形状を指定した、flowchart と architecture-beta の文書'
+        notes: '形状は円柱と判断のそれぞれの別名。アイコンの名前は、対応表にあるもの。同じ文字の判断と四角も持つ'
       - name: Mock
         description: 正常シナリオと同じ。`https://example.test/logo.png` は手元の応答で PNG を返却する
     flow: |-
@@ -594,8 +601,8 @@ scenarios:
       - A のノードに、`fa:database` に対応付けた Lucide のアイコンと `顧客` の文字が描かれる
       - B のノードに、`https://example.test/logo.png` の画像と `ロゴ` の文字が描かれる
       - C・D・G・H のノードが円柱の形状で描かれ、四角で描かれていない
-      - E のノードが、分岐を示す見せ方で F と見分けられ、F と同じ幅・同じ行数で文字が欠けずに描かれる
-      - I・J・K のノードが、E と同じ分岐を示す見せ方で描かれる
+      - E のノードが、ひし形で描かれて F の四角と見分けられ、文字の全体がひし形の内側に描かれる
+      - I・J・K のノードが、E と同じひし形で描かれる
       - architecture-beta の `fn` の service に、`logos:aws-lambda` に対応付けた Lucide のアイコンが描かれる
       - mermaid への要求が 0 件で、どの図の前にも記載の警告が無い
     test: test_normal_when_icons_and_shapes
@@ -604,8 +611,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 対応の無いアイコンの名前を持つ Markdown
-        description: 'map の範囲の外に、`A@{ icon: "fa:no-such-icon", label: "外部" }` のノードを持つ言語 `mermaid` の flowchart と、`service x(logos:no-such-icon)[外部]` を持つ architecture-beta のコードブロックを 1 つずつ持つ文書'
-        notes: '`fa:no-such-icon`・`logos:no-such-icon` は、Lucide のアイコンへ対応付ける表に無い名前'
+        description: '対応表に無いアイコンの名前を指定した、flowchart と architecture-beta の文書'
+        notes: '名前は `fa:no-such-icon` と `logos:no-such-icon`'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -628,6 +635,57 @@ scenarios:
       - それぞれの図の枠の上に、対応の無いアイコンの名前（`fa:no-such-icon`・`logos:no-such-icon`）を挙げた記載の警告がある
       - mermaid への要求が 0 件
     test: test_error_when_icon_name_unmapped
+  - name: 正常シナリオ（ノードの形状）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+      - name: 形状ごとのノードを持つ Markdown
+        description: '括弧の記号と `@{ shape: … }` で指定する形状を 1 つずつ持つ flowchart の文書'
+        notes: Mermaid 12.3.0 の資料にある 53 種類と、長い名前・線・色を指定したノードを持つ
+      - name: Mock
+        description: 正常シナリオと同じ
+      - name: 種類の形状の設定
+        description: '`map.kinds` に、`shape` が `rect`・`pill` の種類と、名前とアイコンを持つ種類を記載した設定'
+        notes: '`([ ])` に `rect`、`[ ]` に `pill`、分岐の 1 つに名前とアイコンを持つ種類を指定する'
+    flow: |
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M->>M: 形状の記号と名前を読み取り、名前が収まる大きさを決める
+        M-->>P: mermaid を読み込まずに、形状を再現した map の図を描く
+        P-->>U: 文書を表示
+        U->>P: ノードを選び、動かす
+        P-->>U: 形状を保って強調し、動かした位置に描く
+      ```
+
+      <!-- /map -->
+    expected:
+      - 全ての形状のノードが、指定した形状で描かれ、ほかの形状と見分けられる
+      - 四角（`[ ]`）と角の丸い四角（`( )`）が、角の丸さで見分けられる
+      - 名前を表示する形状では、人を除き、長い名前も形状の内側に収まり、文字が欠けない
+      - 人を除く、輪郭の全体に枠線を持つ形状では、線の端が枠線に接し、枠線から離れず、枠線の内側にも入らない
+      - '`style`・`classDef` で指定した色が、形状の面と、描かれている枠線・括弧の線に適用される'
+      - ノードを選ぶ・フォーカスする・動かす間も、形状が変わらない
+      - 明るい配色と暗い配色のどちらでも、描かれている枠線・括弧の線が背景と見分けられる
+      - mermaid への要求が 0 件で、図の前に記載の警告が無い
+      - '`datastore` は上下の辺のみ、`brace`・`brace-r`・`braces` は括弧のみに線を持ち、ほかの辺に線が無い'
+      - '`text` は枠線を持たず、色を指定した場合のみ面が塗られる'
+      - 枠線の無い辺につなぐ線は、端が、その形状を囲む矩形の辺に接する
+      - '`rect` の種類を指定した `([ ])` のノードは、丸い端で描かれ、種類の名前と色が適用される'
+      - '`pill` の種類を指定した `[ ]` のノードは、種類の形状で描かれる'
+      - 分岐のひし形の中心と、種類の行と名前を合わせた範囲の中心とのずれが、上下・左右とも 1px 以内（長い名前と 2 行の名前を含む）
+      - 名前とアイコンを持つ種類を指定した分岐は、名前の上に種類の名前とアイコンがあり、どの分岐にも分岐のアイコンが無い
+      - 人（`person`）は、頭と肩の大きさが名前の長さによらず同じで、その下に名前の全文が描かれる
+      - 人につなぐ線の端が、頭と肩か名前の範囲に接する
+      - 名前を表示しない 7 種類は、図に名前が無く、ポインターを重ねるかフォーカスすると、ツールチップに名前の全文が出る
+      - 名前を表示しない 7 種類も、スクリーンリーダー向けの名前に、記載した名前を持つ
+      - 色を指定していないノードの枠線が、四角と分岐を含めて、線と同じ色で描かれる
+    test: test_normal_when_node_shapes
 tags:
   - name: tool:mermaid
     main: true

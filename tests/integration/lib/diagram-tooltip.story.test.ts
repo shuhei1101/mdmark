@@ -193,12 +193,72 @@ test("test_merged", async () => {
   // 検証
   const tip = page.locator('[role="tooltip"]');
   await expect(tip.isVisible()).resolves.toBe(true);
-  const lines = (
-    await tip.locator(".mdmark-term-tip-meaning").innerText()
-  ).split("\n");
+  const lines = await tip.locator(".mdmark-term-tip-meaning").allInnerTexts();
   expect(lines).toEqual([
     "Mermaid の記法の読み取り → 入れ子のグループの自動配置：ノードと線",
     "補足の検査 → 入れ子のグループの自動配置：layout の上書き",
+  ]);
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});
+
+// 往復の線を開いた状態は、見出しを出さず、元の線の向きのアイコン・ラベルの全文・説明を記載した順に並べる（RoundTrip）
+test("test_round_trip", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "parts-diagramtooltip--round-trip",
+  });
+  // 検証
+  const tip = page.locator('[role="tooltip"]');
+  await expect(tip.isVisible()).resolves.toBe(true);
+  await expect(tip.locator(".mdmark-term-tip-heading").count()).resolves.toBe(
+    0,
+  );
+  const rows = await tip
+    .locator(".mdmark-wire-tip-row")
+    .evaluateAll((elements) =>
+      elements.map((element) => {
+        const icon = element.querySelector("svg")?.getBoundingClientRect();
+        const text = element.lastElementChild?.getBoundingClientRect();
+        return {
+          text: element.textContent,
+          note: element.querySelector(".mdmark-wire-tip-note")?.textContent,
+          // アイコンが、文字の左に離れてある
+          isApart: icon && text ? icon.right < text.left : false,
+        };
+      }),
+    );
+  expect(rows).toEqual([
+    {
+      text: "画面からサーバーへ注文の内容と届け先と支払いの方法を JSON にまとめて送信する送信の前に入力を検査する",
+      note: "送信の前に入力を検査する",
+      isApart: true,
+    },
+    {
+      text: "サーバーから画面へ受付番号を返却する",
+      note: undefined,
+      isApart: true,
+    },
+  ]);
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});
+
+// 名前を図に描かない形状を開いた状態は、種類の名前とアイコン・名前・説明・注記の順に出す（NodeName）
+test("test_node_name", async () => {
+  // 準備・実行
+  const page = await holder.openStory({
+    id: "parts-diagramtooltip--node-name",
+  });
+  // 検証
+  const tip = page.locator('[role="tooltip"]');
+  await expect(tip.isVisible()).resolves.toBe(true);
+  await expect(tip.locator(".mdmark-node-tip-kind svg").count()).resolves.toBe(
+    1,
+  );
+  await expect(
+    tip.locator(".mdmark-term-tip-section").allTextContents(),
+  ).resolves.toEqual([
+    "処理受付の開始窓口が開いた時点",
+    "注記 1条件を満たさないときは次の工程へ進む。",
   ]);
   await expect(pageOverflows(page)).resolves.toBe(false);
 });

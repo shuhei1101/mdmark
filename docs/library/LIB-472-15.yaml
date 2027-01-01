@@ -167,13 +167,25 @@ catalogs:
 lead: 線で描く 24 の格子の SVG アイコン集。アイコンごとに `path` などの要素の並びを持つ。
 purl: pkg:npm/lucide@1.59.0
 upstream: lucide-icons/lucide
-license: ISC（商用利用可）。Feather 由来のアイコンは MIT（Copyright (c) 2013-present Cole Bemis）。構造をコピーした配布物に、ISC と MIT の両方の著作権表示とライセンスの本文を残す（https://unpkg.com/lucide@1.59.0/LICENSE）
+license: |-
+  - ISC（商用利用可）
+  - Feather 由来のアイコンは MIT（Copyright (c) 2013-present Cole Bemis）
+  - 構造をコピーした配布物に、ISC と MIT の両方の著作権表示とライセンスの本文を残す（https://unpkg.com/lucide@1.59.0/LICENSE）
 official_url: https://lucide.dev/
 docs_url: https://lucide.dev/icons/
 verification:
   state: 済
   date: '2026-11-05'
-  detail: 'lucide 1.59.0 の `maximize-2`・`pause`・`play`・`globe`・`file-text`・`file-spreadsheet`・`file-archive`・`file` を名前付きの import で取り出せることを確認し、`src/shared/icons.part.ts` から import した部品の HTML（拡大のボタン・GIF のボタン）と、構造をコピーした `src/index.css` のカードのアイコンを Storybook のストーリーで描いて確認した。`circle-question-mark`・`wrench`・`flag` も lucide 1.59.0 の名前付きの import（`CircleQuestionMark`・`Wrench`・`Flag`）で取り出せることを確認し、`src/shared/icons.part.ts` から描いた判定フローチャートのノードを Storybook のストーリー `parts-flowdiagram--judgement` で描いて確認した。2026-11-05: まとめていない名前を読み込む `https://cdn.jsdelivr.net/npm/lucide@1.59.0/dist/esm/icons/{名前}.mjs` が、`rocket` で 200（646 バイト・`access-control-allow-origin: *`・IconNode を `export default` する ES モジュール）、無い名前（`no-such-icon-x`）で 404 を返却することを確認した（[記法の新設 8 件（icon:・columns・蛍光ペン・kbd: と ruby・details と pagebreak・include・wide・csv の表）](https://github.com/shuhei1101/mdmark/pull/307) のライブラリ選定）'
+  detail: |-
+    - lucide 1.59.0 の `maximize-2`・`pause`・`play`・`globe`・`file-text`・`file-spreadsheet`・`file-archive`・
+      `file` を名前付きの import で取り出せることを確認し、`src/shared/icons.part.ts` から import した部品の HTML（拡大のボタン・GIF のボタン）と、
+      構造をコピーした `src/index.css` のカードのアイコンを Storybook のストーリーで描いて確認した
+    - `circle-question-mark`・`wrench`・`flag` も lucide 1.59.0 の名前付きの import（`CircleQuestionMark`・`Wrench`・`Flag`）
+      で取り出せることを確認し、`src/shared/icons.part.ts` から描いた判定フローチャートのノードを Storybook のストーリー `parts-flowdiagram--judgement` で描いて確認した
+    - 2026-11-05: まとめていない名前を読み込む `https://cdn.jsdelivr.net/npm/lucide@1.59.0/dist/esm/icons/{名前}.mjs` が、
+      `rocket` で 200（646 バイト・`access-control-allow-origin: *`・IconNode を `export default` する ES モジュール）、
+      無い名前（`no-such-icon-x`）で 404 を返却することを確認した（[記法の新設 8 件（icon:・columns・蛍光ペン・kbd: と ruby・details と pagebreak・include・wide・
+      csv の表）](https://github.com/shuhei1101/mdmark/pull/307) のライブラリ選定）
 used_in:
   - src/shared/icons.part.ts
   - src/index.css

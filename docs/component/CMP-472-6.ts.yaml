@@ -5,57 +5,39 @@ implementation: "src/diagram/mermaid.part.ts#renderMermaidDiagram"
 story: "Parts/MermaidDiagram"
 states:
   - name: Flowchart
-    description: flowchart。front matter の `title` を図の中に重ねない。ノードの塗り・枠線・文字・線の色が CSS 変数の色で、グラデーションと影が無い
-    notes:
-      定義: モックの「通常（flowchart）」（`docs/mock/components/mermaid-diagram/`）
+    description: flowchart。`title` を図の中に重ねず、色は CSS 変数に従い、グラデーションと影が無い
   - name: Sequence
-    description: シーケンス図。actor が lucide の人のアイコンで、本文の色の線で描かれ、参加者のノードに影が無い
-    notes:
-      定義: モックの「シーケンス図・案 A」
+    description: シーケンス図。actor が lucide の人のアイコンで、本文の色の線で描かれ、参加者のノードに影が無い。モックの「シーケンス図・案 A」
   - name: Class
-    description: クラス図
-    notes:
-      定義: モックの「タイトルが無い」
+    description: クラス図。モックの「タイトルが無い」
   - name: State
-    description: 状態遷移図。開始と終了のマーカーが本文の色
-    notes:
-      定義: モックの「そのほかの種類」の stateDiagram-v2
+    description: 状態遷移図。開始と終了のマーカーが本文の色。モックの「そのほかの種類」の stateDiagram-v2
   - name: Er
-    description: ER 図
-    notes:
-      定義: モックの「そのほかの種類」の erDiagram
+    description: ER 図。モックの「そのほかの種類」の erDiagram
   - name: Gantt
     description: ガントチャート。720px の幅で描いた図を、狭い枠では全体が収まる倍率の下限 0.75 で止め、収まらない分を枠の中で動かす
-    notes:
-      定義: モックの「そのほかの種類」の gantt
   - name: Pie
-    description: 円グラフ。扇形をグラフの系列の色で分け、不透明で塗る
-    notes:
-      定義: モックの「そのほかの種類」の pie
+    description: 円グラフ。扇形をグラフの系列の色で分け、不透明で塗る。モックの「そのほかの種類」の pie
   - name: DarkWithPrint
     description: 暗い配色の図と、印刷のための明るい配色の図を並べた。画面では暗い配色の図だけ、`@media print` では明るい配色の図だけが見える
     args:
       - name: printSvg
         value: 明るい配色で描いた Flowchart と同じ図の SVG
-    notes:
-      定義: Flowchart と同じ。ストーリーは描く先の祖先に `mdmark-theme-dark` を付ける
   - name: NodeLink
-    description: mermaid の `click`・`link` の URL の行を持つノードが、`href` と class `mdmark-diagram-node-link` を持つ `a` の中にある。ノードの文字が本文のリンクと同じ色と下線で、フォーカスするとノードの外側に `--mdmark-color-link` の 2px の枠を出す。リンクを持たないノードは今のまま
+    description: リンクを持つノード。文字がリンクの外観になり、フォーカスするとノードの外側に枠を出す
     args:
       - name: svg
         value: '`click A href "./a.md"` の行を持つ Flowchart と同じ図を描いた SVG'
-    notes:
-      定義: 部品設計『mapの構成図』の LinkedNode と同じ外観（モック作成は skipped。作業 PR #618 のタスク一覧）
 lead: 図の枠の表示する枠に入れる、mermaid で描いた SVG。SVG は mdmark の CSS 変数から作ったテーマで描かれる。
 args:
   - name: svg
     type: string
     required: true
-    description: '`mount` が mermaid の `render` で描き、actor のアイコンを替えて SVG の filter の影を削除した SVG。今の配色の図として表示する枠に配置する'
+    description: '`mount` が mermaid の `render` で描き、actor のアイコンを替えて SVG の filter の影を削除した SVG'
   - name: printSvg
     type: string
     required: false
-    description: 暗い配色で描くときに、明るい配色のテーマでも描いた SVG。`svg` の後ろに配置し、画面では隠して `@media print` でだけ出す（`svg` は `@media print` で隠す）。明るい配色で描くときは指定しない
+    description: 暗い配色で描くときに、明るい配色のテーマでも描いた SVG
   - name: width
     type: number
     required: false
@@ -69,7 +51,9 @@ css_properties:
     description: actor の人のアイコンの線と、状態遷移図の開始・終了のマーカーの色
 accessibility:
   rules:
-    - SVG は mermaid が付ける `role="graphics-document document"`・`aria-roledescription`（図の種類）を持ち、`accTitle`・`accDescr` を `title`・`desc` で持つ
+    - |-
+      SVG は mermaid が付ける `role="graphics-document document"`・`aria-roledescription`（図の種類）を持ち、
+      `accTitle`・`accDescr` を `title`・`desc` で持つ
     - '`printSvg` は `aria-hidden="true"` を持ち、同じ図を 2 回スクリーンリーダーに伝えない'
     - ノード・ラベル・メッセージの文字は SVG の文字のままドラッグで選んでコピーでき（ポインターの形状は `text`）、スクリーンリーダーに出る。文字の無い所のドラッグは図を動かす
     - 色だけで意味を伝える図（円グラフ）は、mermaid が描く凡例とラベルに名前と値を出す
@@ -92,7 +76,18 @@ refs:
     type: references
     when: インターフェース定義『文書を描く』の制約「範囲の外の map の図の設定の行と見た目を指定する行」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  ストーリーの SVG: Storybook のストーリーは Node で HTML を返却するため、mermaid をストーリーの中で動かさない。モックと同じソースを `mount` が描いた SVG を、テストの準備で書き出したファイルとして指定する。ストーリーは図の枠（種類 `mermaid`）で包んで出し、題名はモックの場面のタイトル（front matter の `title` か図の種類の名前）にする
+  ストーリーの SVG: |-
+    - Storybook のストーリーは Node で HTML を返却するため、mermaid をストーリーの中で動かさない
+    - モックと同じソースを `mount` が描いた SVG を、テストの準備で書き出したファイルとして指定する
+    - ストーリーは図の枠（種類 `mermaid`）で包んで出し、題名はモックの場面のタイトル（front matter の `title` か図の種類の名前）にする
+  引数の詳細: |-
+    - `svg`: 今の配色の図として表示する枠に配置する
+    - `printSvg`: `svg` の後ろに配置し、画面では隠して `@media print` でだけ出す（`svg` は `@media print` で隠す）。明るい配色で描くときは指定しない
+  状態の補足: |-
+    - `Flowchart`: モックの「通常（flowchart）」（`docs/mock/components/mermaid-diagram/`）
+    - `Gantt`: モックの「そのほかの種類」の gantt
+    - `DarkWithPrint`: Flowchart と同じ。ストーリーは描く先の祖先に `mdmark-theme-dark` を付ける
+    - `NodeLink`: 部品設計『mapの構成図』の LinkedNode と同じ外観（モック作成は skipped。作業 PR
 test_file: tests/integration/lib/mermaid-diagram.story.test.ts
 tags:
   - name: tool:mermaid

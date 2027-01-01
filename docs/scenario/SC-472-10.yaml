@@ -7,7 +7,8 @@ scenarios:
       - name: 見本のワークスペース
         description: 見出し・表・注意書き・map の構成図を持つ Markdown を 1 つ配置したフォルダ。`mdmark.version` は既定の `latest`
       - name: Mock
-        description: jsDelivr の代わりに、このブランチでビルドした配布物を版付きの構造の URL で配る手元のサーバー。npm の registry は `@shuhei_nishikawa/mdmark` の `dist-tags.latest` に `0.7.0`、`dist-tags.develop` に `0.8.0-develop.gabc1234` を返却する代役
+        description: ビルドした配布物を配る手元のサーバーと、npm の registry の代役
+        notes: '`latest` は `0.7.0`、`develop` は `0.8.0-develop.gabc1234`'
     flow: |-
       <!-- map -->
 
@@ -128,7 +129,8 @@ scenarios:
       - name: 見本のワークスペース
         description: 正常シナリオと同じ
       - name: Mock
-        description: 配布物を配る手元のサーバーが配布物の要求に応えない（オフラインの代わり）。registry は正常シナリオと同じ。VS Code の設定で、応答を待つ上限を短くする
+        description: 配布物を配る手元のサーバーが配布物の要求に応えない（オフラインの代わり）。registry は正常シナリオと同じ。
+        notes: VS Code の設定で、応答を待つ上限を短くする
     flow: |-
       <!-- map -->
 
@@ -210,7 +212,7 @@ scenarios:
   - name: 正常シナリオ（範囲のスクリプトと CSS）
     setup:
       - name: 見本のワークスペース
-        description: '`<!-- html -->` の範囲に `html`・`css`・`ts` のコードブロックを 1 つずつ配置した Markdown と、`features.html-scripts` を `true` にした `mdmark.config.yaml` を配置したフォルダ'
+        description: '`html`・`css`・`ts` を持つ `html` の範囲の文書と、範囲のスクリプトをオンにした設定のフォルダ'
       - name: Mock
         description: 正常シナリオと同じ。加えて、範囲の `ts` の型を削除する変換のライブラリを、配布物と同じ手元のサーバーから配る
     flow: |-
@@ -239,9 +241,10 @@ scenarios:
   - name: 正常シナリオ（mermaid のコードブロック）
     setup:
       - name: 見本のワークスペース
-        description: 言語 `mermaid` の pie（map が描けない種類）のコードブロックを 1 つ持つ Markdown と、`mermaid.url` に手元の配信の URL を記載した設定ファイルを配置したフォルダ
+        description: map が描けない pie の mermaid を持つ文書と、`mermaid.url` に手元の配信を指定した設定
       - name: Mock
-        description: 正常シナリオと同じ。加えて、mermaid の本体と chunk を、手元の配信が jsDelivr と同じパス（`/npm/mermaid@12.3.0/dist/`）で配る（既定の URL は jsDelivr の origin のため、手元の代役に差し替えられない）
+        description: 正常シナリオと同じ。加えて、mermaid の本体と chunk を手元で jsDelivr と同じパスで配る
+        notes: 既定の URL の origin は、手元の代役に差し替えられない
     flow: |-
       <!-- map -->
 
@@ -268,7 +271,7 @@ scenarios:
   - name: 正常シナリオ（取り込む文書を描く）
     setup:
       - name: 取り込みを持つワークスペース
-        description: '`<!-- include: {"path": "共通/手順.md", "heading": "実行"} -->` を持つ Markdown と、その Markdown からの相対パスに `共通/手順.md` を配置したフォルダ'
+        description: '見出しを指定した取り込みを持つ文書と、取り込む `共通/手順.md` のフォルダ'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -300,10 +303,11 @@ scenarios:
   - name: 正常シナリオ（設定を重ねる）
     setup:
       - name: 端末の設定
-        description: '`MDMARK_CONFIG` で指す一時フォルダの `settings.yaml`。`config.cascade: true` と `features.callout: false` を記載する'
+        description: '`MDMARK_CONFIG` で指す一時フォルダの `settings.yaml`'
+        notes: '`config.cascade: true` と `features.callout: false` を記載する'
       - name: 重ねる設定を持つワークスペース
-        description: 'ワークスペースのフォルダの `mdmark.config.yaml` に `theme: ./theme.css` と `extensions` の固有の部品 1 つを記載し、その下の `docs/` の `mdmark.config.yaml` に `features.table: false` を記載する。`docs/` に注意書き・表・固有の部品のマーカーを持つ Markdown を 1 つ配置する'
-        notes: '`mdmark.configPath` は既定の空'
+        description: 'ワークスペースの設定にテーマと固有の部品、`docs/` の設定に `features.table: false` を記載する'
+        notes: '`docs/` の文書は、注意書き・表・固有の部品を持つ。`mdmark.configPath` は空'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -395,7 +399,8 @@ scenarios:
   - name: 正常シナリオ（設定の aliases のエイリアス）
     setup:
       - name: エイリアスを持つワークスペース
-        description: '`mdmark.config.yaml` の `aliases` に、`glossary.yaml` の用語の列（名前・別名・意味）を指す用語のエイリアスの行を 1 つ記載したフォルダ。`glossary.yaml` は名前 `描画`・別名 `レンダリング`・意味 1 文の用語を 1 つ持つ。本文に `レンダリング` を含む Markdown を 1 つ配置する'
+        description: '`aliases` に `glossary.yaml` を指す行を持つ設定と、本文に別名を持つ文書のフォルダ'
+        notes: 用語は、名前 `描画`・別名 `レンダリング`・意味 1 文の 1 つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -455,7 +460,8 @@ scenarios:
   - name: 正常シナリオ（ツールチップの位置と相対パスの色分けのライブラリ）
     setup:
       - name: 手元の色分けのライブラリを指すワークスペース
-        description: '`ts` のコードブロックと脚注の参照を 1 つずつ持つ Markdown と、`tooltips.placement: bottom` と、`syntax.url` に同じフォルダの `@highlightjs/cdn-assets` の `es/` フォルダの手元のコピーを相対パスで記載した `mdmark.config.yaml` を配置したフォルダ'
+        description: '`ts` のコードブロックと脚注を持つ文書と、色分けのライブラリの手元のコピーを指す設定のフォルダ'
+        notes: '`tooltips.placement: bottom` も指定する。コピーは配布パッケージの `es/`'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -519,7 +525,8 @@ scenarios:
   - name: 正常シナリオ（既にプレビューを開いている）
     setup:
       - name: 2 つの Markdown のワークスペース
-        description: 見出しの異なる `a.md`・`b.md` と `notes.txt` を配置したフォルダ。左の列のエディタで `a.md` を開き、右の列に `a.md` のプレビューを開いた後、右の列で `notes.txt` を開いてプレビューのタブを背面に回し、左の列で `b.md` を開いた状態
+        description: '`a.md` のプレビューのタブを背面に回し、エディタで `b.md` を開いた状態'
+        notes: 2 つの文書の見出しは異なる。右の列の表には `notes.txt` を開く
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -577,8 +584,8 @@ scenarios:
   - name: 正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）
     setup:
       - name: 折り返しと動画の大きさを記載したワークスペース
-        description: '`wrap` のマーカーの無い、表示する枠より長い 1 行の `ts` のコードブロックと、`{width=…}`・`{max-height=…}` の無い動画を 1 つずつ持つ Markdown と、`code.wrap: true`・`media.width: 50%`・`media.max-height: 40%` を記載した `mdmark.config.yaml` を配置したフォルダ'
-        notes: 動画は同じフォルダの手元のファイル
+        description: '長い 1 行のコードブロックと、大きさを指定しない手元の動画を持つ文書と設定のフォルダ'
+        notes: '設定は `code.wrap: true`・`media.width: 50%`・`media.max-height: 40%`'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -605,7 +612,8 @@ scenarios:
   - name: 正常シナリオ（別の Markdown へ切り替えて戻る）
     setup:
       - name: 2 つの Markdown のワークスペース
-        description: '見出し `## 導入` の直後に `<!-- section: {"open": false} -->` を持ち、グループを持つ map の構成図を持つ `a.md` と、`a.md` と同じ見出し・`section` のマーカーと、同じグループの ID を持つ map の構成図を持つ `b.md` を配置したフォルダ'
+        description: '見出し・閉じたセクション・グループの ID が同じ、`a.md` と `b.md` のフォルダ'
+        notes: どちらも map の構成図を持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -733,7 +741,10 @@ trigger: 文書の作成者が Markdown を開いているときに `Shift+Alt+D
 preconditions:
   - VS Code に mdmark の拡張機能を入れている
   - Markdown のファイルをエディタで開いている
-success_guarantee: Markdown の横の列（`mdmark.openPreview` のときは同じ列）にプレビューのパネルが開き（既にパネルがあるときは新規作成せずにそのパネルを表に出し）、決めたバージョンの mdmark で文書が描かれる。設定に `aliases` があるときは、作ったエイリアスに下線とツールチップが付く。プレビューで変えたセクションの開閉や図の状態は、別の Markdown へ切り替えて戻ると戻る。
+success_guarantee: |-
+  - Markdown の横の列（`mdmark.openPreview` のときは同じ列）にプレビューのパネルが開き（既にパネルがあるときは新規作成せずにそのパネルを表に出し）、決めたバージョンの mdmark で文書が描かれる
+  - 設定に `aliases` があるときは、作ったエイリアスに下線とツールチップが付く
+  - プレビューで変えたセクションの開閉や図の状態は、別の Markdown へ切り替えて戻ると戻る
 minimal_guarantee: 配布物を読み込めないとき・応答が上限まで返らないときは、パネルに描けない理由と「リロード」のボタンを出す。Markdown と設定ファイルは書き換えない。
 test_file: tests/e2e/単一ユースケース/VSCodeでプレビューを開く.spec.ts
 tags:

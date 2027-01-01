@@ -37,9 +37,10 @@ scenarios:
   - name: 正常シナリオ（拡張のモジュールから描く）
     setup:
       - name: mdmark を読み込むページ
-        description: '`registerExtension` で `tasks` のマーカーの拡張を登録してから、`mount` で文書を描く HTML。拡張の `draw` は、マーカーの定義（JSON）の項目の値を、ビューを描く関数でマーカーの場所の要素に描く'
+        description: '`registerExtension` で `tasks` のマーカーの拡張を登録してから、`mount` で文書を描く HTML'
+        notes: 拡張の `draw` は、マーカーの定義（JSON）の項目の値を、ビューを描く関数でマーカーの場所の要素に描く
       - name: 拡張のマーカーを持つ Markdown
-        description: '`<!-- tasks -->` 〜 `<!-- /tasks -->` の範囲に、列名・絞り込む列・3 件の項目の値の `json` のコードブロックを配置した文書'
+        description: '`tasks` の範囲に、列名・絞り込む列・項目 3 件の `json` のコードブロックを配置した文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -93,7 +94,8 @@ scenarios:
   - name: 正常シナリオ（コメントを付ける）
     setup:
       - name: 利用側のページ
-        description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、`導入の手順を整える。` の段落を持つ要素 1 つを持つ HTML。mdmark が描いた文書ではなく、利用側が自分で記載した要素
+        description: 固定のバージョンの配布物を読み込み、利用側が記載した段落の要素を 1 つ持つ HTML
+        notes: 段落は `導入の手順を整える。`。mdmark が描いた文書ではない
       - name: コメントの読み込みと保存の関数
         description: 保存で指定されたコメントを配列に溜め、読み込みでその配列を返却する手元の関数。読み込みは空の配列を返却する
       - name: コメントの本文
@@ -231,7 +233,7 @@ scenarios:
       - ブラウザのコンソールに、上限の時間と、上限の変更方法が記録される
       - モジュールが遅れて届いても、通知ブロックのまま変わらない
     test: test_error_when_part_module_stalled
-lead: 利用側が、配布物から出したビューを描く関数とコメントを付ける関数を、自分のページの JavaScript・TypeScript と、`registerExtension` の拡張のモジュールから呼び、要素の中にビューを描き、要素の中の選んだ箇所にコメントを付ける。
+lead: 利用側が、ビューとコメントの関数を、自分のページと拡張のモジュールから呼び、要素の中にビューを描き、コメントを付ける
 primary_actor: 利用側
 stakeholders:
   - name: 利用側

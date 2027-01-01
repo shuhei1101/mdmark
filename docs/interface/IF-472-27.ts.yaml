@@ -9,7 +9,8 @@ flows:
     summary: 利用側の要素の中の文字を選んでコメントを保存し、マーカーを付け、片付ける
     setup:
       - name: 配布物を読み込んだページ
-        description: ビルドした `dist/index.js` と `dist/index.css` を読み込み、`導入の手順を整える。` の段落を持つ要素と、その外の段落を 1 つずつ持つページ
+        description: 配布物を読み込み、段落を持つ要素と、その外の段落を 1 つずつ持つページ
+        notes: 要素の中の段落は `導入の手順を整える。`
       - name: コメントの読み込みと保存の関数
         description: '`load` は空の配列、`save` は受けた下書きに `id: "c1"` を追加して返却する。受けた引数を記録する'
         notes: '`docId` は `panel-setup`。コメントの本文は `手順の数を <b>3</b> にする`'
@@ -39,7 +40,12 @@ flows:
     expected:
       - '`load` が `{ docId: "panel-setup" }` で 1 回呼ばれる'
       - 要素の外の段落の文字を選んでもコメントのボタンが出ない
-      - '`save` が `{ docId: "panel-setup", comment: { quote: "導入の手順", prefix: "", suffix: "を整える。", body: "手順の数を <b>3</b> にする" } }` で 1 回呼ばれる'
+      - |-
+        `save` が次の値で 1 回呼ばれる
+
+        ```text
+        { docId: "panel-setup", comment: { quote: "導入の手順", prefix: "", suffix: "を整える。", body: "手順の数を <b>3</b> にする" } }
+        ```
       - '`導入の手順` が class `mdmark-comment-mark` のマーカーで包まれ、マーカーから開いた吹き出しの本文に `b` 要素が無い'
       - '`destroy` の後、マーカーが無く、`el` の文字が `導入の手順を整える。` のままで、文字を選んでもボタンが出ない'
     test: test_normal
@@ -75,7 +81,8 @@ flows:
     summary: 表のセルの文字を選んでコメントのボタンを出しても、セルと表の幅と高さが変わらない
     setup:
       - name: 配布物を読み込んだページ
-        description: ビルドした `dist/index.js` と `dist/index.css` を読み込み、見出しの行（`名前`・`説明`）と本文の行（`導入の手順`・`手順を整える`）の 2 列の表を持つ要素を配置したページ
+        description: 配布物を読み込み、2 列の表を持つ要素を配置したページ
+        notes: 見出しは `名前`・`説明`、本文は `導入の手順`・`手順を整える`
       - name: コメントの読み込みと保存の関数
         description: '`load` は空の配列を返却する'
       - name: Mock
@@ -159,12 +166,13 @@ flows:
       - 文字を選ぶとコメントのボタンが出て、保存できる
     test: test_error_when_load_rejected
   - name: 異常系（引数の誤り・TypeError）
-    summary: '`store` が `save` を持たないとき、`docId` が空のとき、`matchIgnore` が文字列でないときに、`el` を書き換えずに TypeError を投げる'
+    summary: '`store`・`docId`・`matchIgnore` が誤っているとき、`el` を書き換えずに TypeError を投げる'
     setup:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ
       - name: 誤った引数
-        description: '`store` に `load` だけを持つオブジェクトを指定するもの、`docId` に空の文字列を指定するもの、`matchIgnore` に数値の `1` を指定するものの 3 通り'
+        description: '型の合わない引数の 3 通り'
+        notes: '`load` のみを持つ `store`・空の `docId`・数値の `matchIgnore`'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -192,7 +200,7 @@ flows:
         description: 正常系と同じ
       - name: Mock
         description: コメントの部品のモジュールの要求を、配信で 404 に差し替える
-        notes: 部品のモジュールを別の配布ファイルに分けないと決定したら、このフローはモジュール構成設計で削除する
+        notes: 配布物から部品のモジュールを分けて配る場合のフロー
     flow: |-
       <!-- map -->
 
@@ -215,10 +223,11 @@ flows:
     summary: '`matchIgnore` を指定すると、前後の文字が空白と指定した文字を除外した値のコメントにも、同じ文が複数ある本文で正しい箇所にマーカーを付ける'
     setup:
       - name: 配布物を読み込んだページ
-        description: ビルドした `dist/index.js` と `dist/index.css` を読み込み、`手順を整える。` の段落と `導入の 手順を「整える」。` の段落をこの順に持つ要素を 2 つ配置したページ
+        description: 配布物を読み込み、同じ 2 つの段落を持つ要素を 2 つ配置したページ
+        notes: 段落は `手順を整える。` と `導入の 手順を「整える」。`
       - name: コメントの読み込みと保存の関数
-        description: '`load` が `quote`: `手順`、`prefix`: `導入の`、`suffix`: `を整える` のコメント 1 件と、`quote`: `「」`（`prefix`・`suffix` は空）のコメント 1 件を返却する'
-        notes: '1 つ目の要素は `matchIgnore: "「」"` で、2 つ目の要素は `matchIgnore` を省いて `mountComments` を呼ぶ'
+        description: '`load` が、文字 `手順` のコメントと、記号 `「」` のみのコメントを返却する'
+        notes: '`matchIgnore` は、1 つ目の要素で `"「」"` にし、2 つ目の要素で省く'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -249,8 +258,8 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。同じ段落を `mount` で描く要素も 1 つ持つ
       - name: コメントの読み込みと保存の関数
-        description: '`load` が、`導入の手順` に付いたコメントと、要素に無い文字 `古い手順` に付いたコメントを返却する。`mountComments` と `mount` の両方に指定する'
-        notes: 本文はどちらも `**3 つ**にする <b>x</b>\n\n- [例](https://example.com/)`
+        description: '`load` が、`導入の手順` のコメントと、要素に無い文字 `古い手順` のコメントを返却する'
+        notes: '`mountComments` と `mount` に指定する。コメントの本文は、強調・HTML・リンクのリストを持つ'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -285,7 +294,8 @@ flows:
     summary: 利用側の要素でも、文書と同じ範囲の文字にコメントを付ける
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じ配布物を読み込み、文中のコードを含む `p`、`pre > code`、2 列の `table`、`button` を含む `p` を持つ要素を 1 つ配置したページ
+        description: 正常系と同じ配布物を読み込み、コードと表とボタンを含む要素を配置したページ
+        notes: 文中のコードを含む `p`・`pre > code`・2 列の `table`・`button` を含む `p`
       - name: コメントの読み込みと保存の関数
         description: 正常系と同じ。保存したコメントは、次の `load` で返却する
         notes: 文中のコードを含む `p` の全体、`p` から `pre` まで、表の 2 つのセル、1 件目のマーカーの中から始まる文字の 4 件を保存する
@@ -324,7 +334,11 @@ flows:
         when: フロー「正常系（コード・複数のブロック・重なる範囲にコメントを付ける）」を変える際に、シナリオ『部品をJavaScriptから使用する』のコメントを付けられる範囲の期待値と一致するかを確認する。
 lead: 利用側のページが、自分で記載した要素とコメントの読み込みと保存の関数を指定し、要素の中の選んだ箇所にコメントを付けられるようにする。文書のコメントと同じ外観と操作になる。
 idempotent: false
-side_effects: '`store.load` を 1 回呼び、読み込んだコメントの箇所をマーカーの要素で包む（`el` の文字は変えない）。`document` の `selectionchange` を受け取り、コメントのボタンを選んだ最後の文字を含むブロックの直後（表のセルのときはセルを含む表の直後、コードブロックのときは帯を含むコードブロックの直後）に、入力欄・吹き出しを `document.body` に配置する。保存で `store.save`、`store` が持つときは吹き出しの修正で `store.update`・削除で `store.remove` を呼ぶ'
+side_effects: |-
+  - `store.load` を 1 回呼び、読み込んだコメントの箇所をマーカーの要素で包む（`el` の文字は変えない）
+  - `document` の `selectionchange` を受け取り、コメントのボタンを選んだ最後の文字を含むブロックの直後（表のセルのときはセルを含む表の直後、コードブロックのときは帯を含むコードブロックの直後）に、
+    入力欄・吹き出しを `document.body` に配置する
+  - 保存で `store.save`、`store` が持つときは吹き出しの修正で `store.update`・削除で `store.remove` を呼ぶ
 callers:
   - SC-472-81#
 exclusivity: 同じ要素へ 2 回目の `mountComments` を呼ぶと、前の `mountComments` の `destroy` を先に行う。保存を待つ間に `destroy` を呼ぶと、保存の結果でマーカーを付けない
@@ -339,7 +353,7 @@ request:
     required: true
     location: argument
     description: コメントの読み込みと保存の関数
-    notes: 構造はインターフェース定義『文書を描く』の制約の「コメントの読み込みと保存の関数」
+    constraints: 構造はインターフェース定義『文書を描く』の制約の「コメントの読み込みと保存の関数」
   - name: docId
     type: string
     required: true
@@ -359,37 +373,58 @@ response:
   - name: (Promise の値).destroy
     type: () => void
     description: マーカーを削除して `el` の文字を呼ぶ前の並びに戻し、コメントのボタン・入力欄・吹き出しと `document` の受け取りを解除する
-    notes: 2 回目以降は何もしない
+    constraints: 2 回目以降は何もしない
 response_notes: 戻り値は `Promise<{ destroy }>`。`load` の結果でマーカーを付けてから解決する。引数の誤りは Promise を返却せずに同期で TypeError を投げる
 exceptions:
   - name: なし（正常終了）
     condition: 読み込んだコメントにマーカーを付け、`{ destroy }` で解決する
   - name: TypeError
-    condition: '`el` が HTMLElement でない、`store` が `load`・`save` の関数を持たないか `update`・`remove` を関数でない値で持つ、`docId` が空か文字列でない、`matchIgnore` を文字列でない値で持つ'
-    notes: 同期で投げ、`el` を書き換えない。メッセージに誤った引数の名前を含める
+    condition: |-
+      - `el` が HTMLElement でない、`store` が `load`・`save` の関数を持たないか `update`・`remove` を関数でない値で持つ、`docId` が空か文字列でない、
+        `matchIgnore` を文字列でない値で持つ
+      - 同期で投げ、`el` を書き換えない。メッセージに誤った引数の名前を含める
   - name: なし（読み込めない）
-    condition: '`load` が reject するか、返却した値がコメントの構造に合わない'
-    notes: 例外を投げず、マーカーを付けずに解決する。新規のコメントは付けられる。`load`・`docId`・元のエラーか合わなかった値を `console.error` に出す
+    condition: |-
+      - `load` が reject するか、返却した値がコメントの構造に合わない
+      - 例外を投げず、マーカーを付けずに解決する。新規のコメントは付けられる。`load`・`docId`・元のエラーか合わなかった値を `console.error` に出す
   - name: なし（保存できない）
-    condition: '`save` が reject するか、返却した値がコメントの構造に合わない'
-    notes: 例外を投げず、入力欄に記載した本文を残して通知を出し、マーカーを付けない。`save`・`docId`・元のエラーを `console.error` に出す
+    condition: '`save` が reject するか、返却した値がコメントの構造に合わない。例外を投げず、入力欄に記載した本文を残して通知を出し、マーカーを付けない。`save`・`docId`・元のエラーを `console.error` に出す'
   - name: なし（修正・削除できない）
-    condition: '`update`・`remove` が reject する'
-    notes: インターフェース定義『文書を描く』の例外の「なし（コメントを修正・削除できない）」と同じ
+    condition: '`update`・`remove` が reject する。インターフェース定義『文書を描く』の例外の「なし（コメントを修正・削除できない）」と同じ'
   - name: なし（読み込みの失敗）
-    condition: コメントの部品のモジュールを読み込めないか、インターフェース定義『文書を描く』の制約「モジュールの読み込みを待つ上限」までに読み込み終わらない
-    notes: '`el` を書き換えず、`load` を呼ばずに、Promise を元のエラーで reject する。部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める'
+    condition: |-
+      - コメントの部品のモジュールを読み込めないか、インターフェース定義『文書を描く』の制約「モジュールの読み込みを待つ上限」までに読み込み終わらない
+      - `el` を書き換えず、`load` を呼ばずに、Promise を元のエラーで reject する。
+        部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める
 constraints:
   - item: コメントの操作
-    constraint: インターフェース定義『文書を描く』の制約の「コメントの操作」「コメントの箇所」「コメントの本文の文字」「コメントの箇所の探し方」「重なる範囲とマーカーの構造」「色分けの後のマーカー」「コメントの修正と削除」と同じ要素と操作にする。範囲は `el` の中。本文は `mount` のコメントと同じ Markdown の表示にする。`resolveIdLink` を受け取らないため、本文の `id:` のリンク先は許可しないリンク先として扱う
-    notes: docs/interface/IF-472-35.ts
+    constraint: |-
+      - インターフェース定義『文書を描く』の制約の「コメントの操作」「コメントの箇所」「コメントの本文の文字」「コメントの箇所の探し方」「重なる範囲とマーカーの構造」「色分けの後のマーカー」「コメントの修正と削除」と同じ要素と操作にする。
+        範囲は `el` の中。本文は `mount` のコメントと同じ Markdown の表示にする。`resolveIdLink` を受け取らないため、本文の `id:` のリンク先は許可しないリンク先として扱う
+
+      <!-- 公開しない補足 -->
+
+      - docs/interface/IF-472-35.ts
   - item: 部品のモジュールの読み込み
-    constraint: コメントの部品のモジュールは、初めて `mountComments` を呼んだときか、`mount` でコメントの機能がオンになったときに 1 回だけ読み込む
-    notes: モジュールは `dist/index.js` の隣の `dist/comments.js`（モジュール構成『ビューとコメント』）。インターフェース定義『部品のモジュールを指定する』で指定したときは、その関数で読み込む。読み込めないときは例外の「なし（読み込みの失敗）」
+    constraint: |-
+      - コメントの部品のモジュールは、初めて `mountComments` を呼んだときか、`mount` でコメントの機能がオンになったときに 1 回だけ読み込む
+
+      <!-- 公開しない補足 -->
+
+      - モジュールは `dist/index.js` の隣の `dist/comments.js`。インターフェース定義『部品のモジュールを指定する』で指定したときは、その関数で読み込む。
+        読み込めないときは例外の「なし（読み込みの失敗）」
   - item: 型の配布
-    constraint: '次の型を `dist/index.d.ts` から import できる: `MdmarkCommentStore`（省略可能な `update`・`remove` を含む）・`MdmarkComment`・`MdmarkCommentDraft`・`MdmarkCommentsHandle`'
+    constraint: |-
+      次の型を `dist/index.d.ts` から import できる: `MdmarkCommentStore`（省略可能な `update`・`remove` を含む）・`MdmarkComment`・
+      `MdmarkCommentDraft`・`MdmarkCommentsHandle`
   - item: 箇所の比べ方
-    constraint: '`matchIgnore` を指定すると、空白（`\s` に該当する文字。ブロックの間とソフト改行の `\n` を含む）と `matchIgnore` に含む文字を、本文の文字とコメントの `quote`・`prefix`・`suffix` の両方から除外してから、インターフェース定義『文書を描く』の制約「コメントの箇所の探し方」と同じ順で箇所を探す（以前の規則の文字からも同じ文字を除外する）。見つけた始まりと終わりは除外する前の本文の文字の位置に戻し、その範囲にマーカーを付ける。`matchIgnore` はコードポイントの単位で文字に分ける。除外した結果 `quote` が空になるコメントは見つからないコメントにする。省くと除外せずに比べる'
+    constraint: |-
+      - `matchIgnore` を指定すると、空白（`\s` に該当する文字。ブロックの間とソフト改行の `\n` を含む）と `matchIgnore` に含む文字を、
+        本文の文字とコメントの `quote`・`prefix`・`suffix` の両方から除外してから、インターフェース定義『文書を描く』の制約「コメントの箇所の探し方」と同じ順で箇所を探す（以前の規則の文字からも同じ文字を除外する）
+      - 見つけた始まりと終わりは除外する前の本文の文字の位置に戻し、その範囲にマーカーを付ける
+      - `matchIgnore` はコードポイントの単位で文字に分ける
+      - 除外した結果 `quote` が空になるコメントは見つからないコメントにする
+      - 省くと除外せずに比べる
 test_file: tests/integration/lib/mount-comments.browser.test.ts
 tags:
   - name: topic:コメント

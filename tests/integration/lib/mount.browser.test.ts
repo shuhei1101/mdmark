@@ -1,5 +1,5 @@
 import { afterEach, expect, inject, onTestFinished, test, vi } from "vitest";
-import { cdp, page, userEvent } from "vitest/browser";
+import { cdp, commands, page, userEvent } from "vitest/browser";
 import { draftFromRange } from "../../../src/comments/anchor.ts";
 import type { MdmarkCommentStore } from "../../../src/comments/spec.ts";
 import type * as IndexModule from "../../../src/index.ts";
@@ -12,6 +12,11 @@ import type {
   MountHandle,
 } from "../../../src/index.ts";
 import { leafHeight } from "../../../src/map/layout.ts";
+import {
+  isUnnamedShape,
+  MERMAID_SHAPES,
+  type MermaidShape,
+} from "../../../src/map/node-outline.ts";
 import { iconSvg } from "../../../src/shared/icons.part.ts";
 import {
   arrayOf,
@@ -92,9 +97,44 @@ import {
   mapRange,
 } from "../../unit/helpers/map.ts";
 import {
+  BLOCK_CLEAR_LABELS,
+  BLOCK_WIRE_LABELS,
+  boxesMeet,
+  LONG_NEST_ID,
+  pathBoxes,
+} from "../../unit/helpers/map-block-labels.ts";
+import {
   MAP_LINE_BREAKS,
   MINDMAP_LINE_BREAKS_DATA,
 } from "../../unit/helpers/map-line-breaks.ts";
+import {
+  LONG_ID,
+  LONG_KIND,
+  LONG_NOTES,
+  MAP_LONG_LABELS,
+  OTHER_LONG_ID,
+  shortenLabels,
+} from "../../unit/helpers/map-long-labels.ts";
+import { MAP_OVERFLOW_LABELS } from "../../unit/helpers/map-overflow-labels.ts";
+import {
+  ACYCLIC_MAPS,
+  BUSY_ROUND_TRIPS_LIMIT,
+  busyRoundTrips,
+  CLOSING_ROUND_TRIPS,
+  CLOSING_ROUND_TRIPS_DATA,
+  cyclicFlow,
+  LONG_WIRE_LABEL,
+  longRoundTrips,
+  OPERATED_ROUND_TRIP,
+  OPERATED_ROUND_TRIP_DATA,
+  OPERATED_ROUND_TRIP_SEQUENCE,
+  ROUND_TRIP_STATE,
+  roundTripKinds,
+  SEPARATE_ROUND_TRIPS,
+  SEPARATE_ROUND_TRIPS_DATA,
+  UNPLACED_ROUND_TRIP,
+  UNPLACED_ROUND_TRIP_DATA,
+} from "../../unit/helpers/map-round-trips.ts";
 import {
   LABELED_C4,
   LABELED_ER,
@@ -112,8 +152,16 @@ import {
   paramTitle,
   setParam,
 } from "../../unit/helpers/params.ts";
+import { createSignal, isSettled } from "../../unit/helpers/signal.ts";
 import { recordAt } from "../../value-at.ts";
 import { toRgb } from "../colors.ts";
+import {
+  AXIS_ITEM_TEXTS,
+  boxesIn,
+  expectPathsClear,
+  expectTextsClear,
+  expectWrappedTexts,
+} from "../long-labels.ts";
 import {
   expectAxisApart,
   expectFlowApart,
@@ -126,6 +174,7 @@ import {
   readFigureTexts,
   readPathPoints,
 } from "../map-lines.ts";
+import { OPEN_SHAPES, outlineFactsOf } from "../map-outlines.ts";
 import { preloadParts } from "../part-modules.ts";
 import {
   commentField,
@@ -24198,22 +24247,22 @@ test("test_normal_when_map_flowchart_drawn", async () => {
   expect(mapWireOverlaps(figure)).toEqual([]);
   // 検証: 中のグループで下の段の 2 つのノードへ出る線は、上のノードの下の辺から出て、下の段のノードの上の辺に入る
   expectMapWiresFacingDown({ figure, from: "f0", targets: ["f1", "f2"] });
-  // 検証: 種類の行と形・色
-  // Mermaid の円柱の記法（`[( )]`）で記載したノードは、設定の種類の形より円柱を優先する
+  // 検証: 種類の行と形状・色
+  // Mermaid の記法で形状を指定したノードは、設定の種類の形状より記法の形状を優先する
   const store = find({
     type: HTMLElement,
     el: figure,
     selector: '[data-node="index"]',
   });
-  expect(store.dataset["shape"]).toBe("cylinder");
+  expect(store.dataset["mermaidShape"]).toBe("cyl");
   expect(store.querySelector(".mdmark-diagram-node-kind")?.textContent).toBe(
     "保存先",
   );
   expect(store.querySelector(".mdmark-diagram-node-kind svg")).not.toBeNull();
   expect(
     find({ type: HTMLElement, el: figure, selector: '[data-node="user"]' })
-      .dataset["shape"],
-  ).toBe("pill");
+      .dataset["mermaidShape"],
+  ).toBe("stadium");
   expect(figure.querySelector(".mdmark-diagram-legend li")).toBeNull();
   // 検証: 線の模様・太さ・矢じり
   const dashed = find({
@@ -24472,6 +24521,9 @@ test("test_normal_when_map_walkthrough_played", async () => {
   const markdown = mapRange({ mermaid: MAP_FLOW, data: MAP_DATA });
   const { el, figures } = await mountMap({ markdown });
   const figure = () => figures()[0] as HTMLElement;
+  // 手順 2 のノードの全体が枠に収まり、始めは右端のノードが枠の外にある幅にする
+  el.style.width = "1114px";
+  await nextFrames();
   const band = () =>
     find({ type: HTMLElement, el: figure(), selector: ".map-band" });
   const viewport = () =>
@@ -25623,6 +25675,227 @@ test("test_normal_when_map_items_moved", async () => {
   await expectWireRoutedAround(points);
 });
 
+/** 直角に折れる線の図と、1 本にまとめた往復の線・ひし形のノードにつなぐ線を持つ図 */
+const MAP_REPEATED_MOVES = [
+  mapRange({
+    mermaid: `flowchart LR
+  a[A] -->|長いラベルを持つ線の説明| b[B]
+  a --> c[C]
+`,
+  }),
+  mapRange({
+    mermaid: `flowchart LR
+  a[受付] --> c[控え]
+  a -->|依頼| b{判定}
+  b -->|回答| a
+  b --> d[完了]
+`,
+  }),
+].join("\n");
+
+/** 線の区間を動かす向き（x は縦の区間を左右へ、y は横の区間を上下へ） */
+type MapWireAxis = "x" | "y";
+
+/** 線の区間のうち、指定した向きへ動かせるもの（長さ 0 の区間は除く） */
+const mapWireSegments = ({
+  figure,
+  id,
+  axis,
+}: {
+  figure: Element;
+  id: string;
+  axis: MapWireAxis;
+}): Array<{ at: number; from: number; to: number; length: number }> => {
+  const [along, across] = axis === "x" ? ([0, 1] as const) : ([1, 0] as const);
+  const points = mapWirePoints({ figure, id });
+  return points.slice(1).flatMap((...[end, index]) => {
+    const start = defined(points[index]);
+    const from = start[across];
+    const to = end[across];
+    return start[along] === end[along] && from !== to
+      ? [{ at: end[along], from, to, length: Math.abs(to - from) }]
+      : [];
+  });
+};
+
+/** 指定した向きへ動かせる区間のうち、最も長い区間の真ん中を押す。`move` は押した位置からの距離へポインターを動かし、`release` は最後に動かした位置で離す */
+const grabWire = ({
+  figure,
+  id,
+  axis,
+}: {
+  figure: Element;
+  id: string;
+  axis: MapWireAxis;
+}): {
+  /** 押した区間の位置（図の本体の座標） */
+  at: number;
+  move: (distance: number) => void;
+  release: () => void;
+} => {
+  const [segment] = mapWireSegments({ figure, id, axis }).sort(
+    (...[a, b]) => b.length - a.length,
+  );
+  const { at, from, to } = defined(segment);
+  const stage = find({
+    type: HTMLElement,
+    el: figure,
+    selector: ".mdmark-diagram-stage",
+  }).getBoundingClientRect();
+  const scale = mapScale(figure);
+  const across = (from + to) / 2;
+  const start = {
+    x: stage.left + (axis === "x" ? at : across) * scale,
+    y: stage.top + (axis === "x" ? across : at) * scale,
+  };
+  let moved = 0;
+  const eventOf = (type: string): PointerEvent =>
+    new PointerEvent(type, {
+      bubbles: true,
+      pointerId: 1,
+      button: 0,
+      clientX: start.x + (axis === "x" ? moved : 0),
+      clientY: start.y + (axis === "y" ? moved : 0),
+    });
+  find({
+    type: SVGGElement,
+    el: figure,
+    selector: `.map-wire-hit[data-wire="${id}"]`,
+  }).dispatchEvent(eventOf("pointerdown"));
+  return {
+    at,
+    move: (distance) => {
+      moved = distance;
+      window.dispatchEvent(eventOf("pointermove"));
+    },
+    release: () => {
+      window.dispatchEvent(eventOf("pointerup"));
+    },
+  };
+};
+
+/** 図の全ての線のパス */
+const mapWirePaths = (figure: Element): Array<string | null> =>
+  [...figure.querySelectorAll("path.mdmark-diagram-wire[data-wire]")].map(
+    (wire) => wire.getAttribute("d"),
+  );
+
+// map の線の区間を続けて動かす（正常系）
+test("test_normal_when_map_wire_moved_repeatedly", async () => {
+  // 準備
+  const { el, figures } = await mountMap({ markdown: MAP_REPEATED_MOVES });
+  await vi.waitFor(() => {
+    expect(figures()).toHaveLength(2);
+  });
+  const figureAt = (index: number) => itemAt({ items: figures(), index });
+  const positions = (target: {
+    index: number;
+    id: string;
+    axis: MapWireAxis;
+  }): number[] =>
+    mapWireSegments({ ...target, figure: figureAt(target.index) }).map(
+      ({ at }) => at,
+    );
+  /** 区間を押し、`distances` の順にポインターを動かして離す。離した位置に区間があり、線の端がノードの輪郭にあることを確かめ、区間の位置を返却する */
+  const drag = ({
+    distances,
+    ...target
+  }: {
+    index: number;
+    id: string;
+    axis: MapWireAxis;
+    distances: number[];
+  }): number => {
+    const { at, move, release } = grabWire({
+      ...target,
+      figure: figureAt(target.index),
+    });
+    for (const distance of distances) move(distance);
+    release();
+    const expected = at + defined(distances.at(-1));
+    expect(
+      positions(target).some((position) => Math.abs(position - expected) < 0.5),
+      `${target.id} の ${target.axis} を ${distances.join("・")} 動かした後`,
+    ).toBe(true);
+    expectEndsOnOutline(figureAt(target.index));
+    return expected;
+  };
+  const vertical = { index: 0, id: "a->b", axis: "x" } as const;
+  const horizontal = { index: 0, id: "a->b", axis: "y" } as const;
+  const [start] = positions(vertical);
+  // 実行・検証: 同じ区間を右へ 5px ずつ 2 回動かす
+  const first = drag({ ...vertical, distances: [5] });
+  const second = drag({ ...vertical, distances: [5] });
+  expect(second - first).toBeCloseTo(5);
+  expect(second - defined(start)).toBeCloseTo(10);
+  // 実行・検証: 1 回のドラッグの間に何度も動かす
+  const repeated = drag({ ...vertical, distances: [3, 9, -4, -6] });
+  expect(repeated - second).toBeCloseTo(-6);
+  // 実行・検証: 逆向き、続けて別の区間を動かすと、先に動かした区間も残る
+  const back = drag({ ...vertical, distances: [-8] });
+  expect(back - repeated).toBeCloseTo(-8);
+  const side = drag({ ...horizontal, distances: [7] });
+  expect(positions(vertical)).toEqual([back]);
+  // 実行・検証: Alt + 矢印キーは 1 回につき 8px 動かす
+  for (const [key, expected] of [
+    ["ArrowRight", back + 8],
+    ["ArrowLeft", back],
+    ["ArrowLeft", back - 8],
+  ] as const) {
+    find({
+      type: SVGGElement,
+      el: figureAt(0),
+      selector: '.map-wire-hit[data-wire="a->b"]',
+    }).dispatchEvent(
+      new KeyboardEvent("keydown", { key, altKey: true, bubbles: true }),
+    );
+    expect(positions(vertical)).toEqual([expected]);
+    expect(positions(horizontal)).toContain(side);
+    expectEndsOnOutline(figureAt(0));
+  }
+  // 実行・検証: ノードの右の外へ動かして回り込んだ線を、続けて動かす
+  const around = { index: 0, id: "a->c", axis: "x" } as const;
+  const target = mapStageRect({ figure: figureAt(0), id: "c" });
+  const [from] = positions(around);
+  const outside = drag({
+    ...around,
+    distances: [target.x + target.w + 40 - defined(from)],
+  });
+  expect(outside).toBeGreaterThan(target.x + target.w);
+  drag({ ...around, distances: [-10] });
+  // 実行・検証: ノードの幅の中へ動かし、上下の辺につなぎ替わった線を、続けて動かす
+  const inside = drag({ ...around, distances: [-100] });
+  expect(inside).toBeGreaterThan(target.x);
+  expect(inside).toBeLessThan(target.x + target.w);
+  drag({ ...around, distances: [-10] });
+  // 実行・検証: 1 本にまとめた往復の線は、続けて動かしても 1 本のまま
+  const roundTrips = () =>
+    [
+      ...figureAt(1).querySelectorAll<SVGPathElement>(
+        "path.mdmark-diagram-wire[data-wire]",
+      ),
+    ].filter((wire) => ["a->b", "b->a"].includes(wire.dataset["wire"] ?? ""));
+  expect(roundTrips()).toHaveLength(1);
+  for (const distance of [6, 6, -4]) {
+    drag({ index: 1, id: "a->b", axis: "x", distances: [distance] });
+    expect(roundTrips()).toHaveLength(1);
+  }
+  // 実行・検証: ひし形のノードに入る線と、ひし形のノードから出る線を、続けて動かす
+  for (const id of ["a->b", "b->d"]) {
+    drag({ index: 1, id, axis: "y", distances: [9] });
+    drag({ index: 1, id, axis: "y", distances: [9] });
+  }
+  drag({ index: 1, id: "b->d", axis: "x", distances: [-6] });
+  drag({ index: 1, id: "b->d", axis: "x", distances: [-6] });
+  // 実行・検証: もう一度 mount しても、動かした後と同じ経路で描く
+  const kept = figures().map(mapWirePaths);
+  await remountMap({ el, markdown: MAP_REPEATED_MOVES });
+  await vi.waitFor(() => {
+    expect(figures()).toHaveLength(2);
+  });
+  expect(figures().map(mapWirePaths)).toEqual(kept);
+});
+
 // map の線の長い文字とデータの印（正常系）
 test("test_normal_when_map_wire_label_and_packets", async () => {
   // 準備: 設定の map.packets を指定せずに描く
@@ -25666,12 +25939,18 @@ test("test_normal_when_map_wire_label_and_packets", async () => {
     selector: 'path.mdmark-diagram-wire[data-wire="d->e"]',
   }).getBoundingClientRect();
   expect(besideDown.left).toBeGreaterThanOrEqual(down.right);
+  // 検証: ブロック図の線のラベルも、線の上に配置する
   const blockLabel = find({
     type: HTMLElement,
     el: block as HTMLElement,
     selector: ".map-axis-wire-label",
-  });
-  expect(blockLabel.hasAttribute("data-beside")).toBe(true);
+  }).getBoundingClientRect();
+  const blockLine = find({
+    type: SVGPathElement,
+    el: block as HTMLElement,
+    selector: "path.map-axis-wire",
+  }).getBoundingClientRect();
+  expect(blockLabel.bottom).toBeLessThanOrEqual(blockLine.top);
   // 実行: 3 本の線を持つノードを選ぶ
   const select = ({ figure, id }: { figure: HTMLElement; id: string }) => {
     pressMap({
@@ -29792,6 +30071,35 @@ test("test_normal_when_all_map_kinds_document", async () => {
           label,
         ).toBeLessThanOrEqual(0.5);
       }
+      // 実行・検証: はみ出すラベルを持つ図を並べても、測り直しの計算の回数を図の数に比例して増やさない
+      const overflows = MAP_OVERFLOWS.map(
+        ({ name }) => MAP_OVERFLOW_LABELS[name],
+      );
+      const drawOverflows = (copies: number) =>
+        drawMapDocument({
+          markdown: mapKindsMarkdown({ mermaids: overflows, copies }),
+          count: overflows.length * copies,
+          read: (figures) => {
+            for (const [index, figure] of figures.entries()) {
+              const { sides } = itemAt({
+                items: MAP_OVERFLOWS,
+                index: Math.floor(index / copies),
+              });
+              expectOverflowIncluded({ figure, sides });
+            }
+            return figures.length;
+          },
+        });
+      const fewOverflows = await drawOverflows(fewCopies);
+      const manyOverflows = await drawOverflows(manyCopies);
+      const addedOverflows = manyOverflows.result - fewOverflows.result;
+      expect(addedOverflows).toBe(16);
+      expect(manyOverflows.layouts - fewOverflows.layouts).toBeLessThan(
+        addedOverflows,
+      );
+      expect(manyOverflows.styles - fewOverflows.styles).toBeLessThan(
+        addedOverflows,
+      );
     },
   });
 });
@@ -30853,9 +31161,9 @@ test("test_normal_when_flowchart_mermaid_syntax", async () => {
   expect(top("K") - top("J")).toBeGreaterThan((top("R") - top("Q")) * 1.5);
   expect(
     ["L", "M", "N", "O", "P"].map(
-      (id) => mapNode({ figure, id }).dataset["shape"],
+      (id) => mapNode({ figure, id }).dataset["mermaidShape"],
     ),
-  ).toEqual(["lean-right", "lean-left", "trapezoid", "double-circle", "doc"]);
+  ).toEqual(["lean-r", "lean-l", "trap-b", "dbl-circ", "doc"]);
 });
 
 /** mermaid の公式ドキュメントの記法の例を、図の種類ごとに集めた見本（`tests/fixtures/mermaid-syntax/`） */
@@ -33582,7 +33890,7 @@ test("test_normal_when_map_node_size_from_measured_name", async () => {
         ),
         node.dataset["node"],
       ).toBeLessThanOrEqual(1);
-    // 検証: pill のノードは左の余白 16px で見積もり、名前の左端がノードの左端から 17px 以上右にある
+    // 検証: 端の丸いノードは左の余白 16px で見積もり、名前の左端がノードの左端から 17px 以上右にある
     expect(
       Math.abs(
         user.getBoundingClientRect().width -
@@ -33591,13 +33899,25 @@ test("test_normal_when_map_node_size_from_measured_name", async () => {
     ).toBeLessThanOrEqual(1);
     const userName = nameBox(user);
     expect(userName.text.left - userName.box.left).toBeGreaterThanOrEqual(17);
-    // 検証: クラスの幅は名前の幅に左右の余白と枠線を加えた幅から 1px 以内で、名前が右の余白より左にある
+    // 検証: クラスの幅は、左の余白 10px・名前・間 8px・種類のラベル・開閉のボタンの分 34px・左右の枠線の和から 2px 以内（ラベルとクラスの幅を切り上げる）で、名前が右の余白より左にある
+    const label = document.createRange();
+    label.selectNodeContents(
+      find({
+        type: HTMLElement,
+        el: renderer,
+        selector: ".mdmark-diagram-node-kind",
+      }),
+    );
+    const rowWidth =
+      10 +
+      nameBox(renderer).text.width +
+      8 +
+      label.getBoundingClientRect().width +
+      34 +
+      3;
     expect(
-      Math.abs(
-        renderer.getBoundingClientRect().width -
-          widthOf({ node: renderer, padLeft: 10 }),
-      ),
-    ).toBeLessThanOrEqual(1);
+      Math.abs(renderer.getBoundingClientRect().width - rowWidth),
+    ).toBeLessThanOrEqual(2);
     const rendererName = nameBox(renderer);
     expect(rendererName.text.right).toBeLessThanOrEqual(
       rendererName.paddingRightLeft + 0.5,
@@ -34004,7 +34324,15 @@ test("test_normal_when_map_planned_changes", async () => {
     value: "var(--mdmark-color-accent-green-text)",
   });
   // 検証: 追加のノードと線が追加の色で、種類のアイコンは種類の色のまま
-  expect(getComputedStyle(node("user")).borderTopColor).toBe(added);
+  expect(
+    getComputedStyle(
+      find({
+        type: Element,
+        el: node("user"),
+        selector: ".mdmark-node-outline-face",
+      }),
+    ).stroke,
+  ).toBe(added);
   for (const path of flow.querySelectorAll<SVGPathElement>(
     '.mdmark-diagram-wires path[data-wire="user->mount"]',
   ))
@@ -34225,6 +34553,852 @@ test("test_normal_when_map_exported", async () => {
   // 検証: 倍率・位置・選択が変わらず、ページの外へ要求しない
   expect(mapViewState(figure())).toBe(before);
   expect(performance.getEntriesByType("resource").length).toBe(requests);
+});
+
+/** 図の端より外へはみ出す側 */
+type MapSideName = "left" | "right" | "top" | "bottom";
+
+/** はみ出すラベルを持つ図と、ラベルがはみ出す側 */
+const MAP_OVERFLOWS: Array<{
+  name: keyof typeof MAP_OVERFLOW_LABELS;
+  sides: MapSideName[];
+}> = [
+  { name: "wire", sides: ["right"] },
+  { name: "branch", sides: ["left", "right"] },
+  { name: "roundTrip", sides: ["right"] },
+  { name: "state", sides: ["right"] },
+  { name: "c4", sides: ["right"] },
+  { name: "sequence", sides: ["left"] },
+  { name: "block", sides: ["right"] },
+  { name: "manyBranches", sides: ["left", "right", "top"] },
+];
+
+/** 図の中のスクロールの範囲（はみ出すラベルを含む図の大きさの箱） */
+const mapSizer = (figure: Element): HTMLElement =>
+  find({ type: HTMLElement, el: figure, selector: ".mdmark-diagram-sizer" });
+
+/** 図の表示する枠 */
+const mapViewport = (figure: Element): HTMLElement =>
+  find({ type: HTMLElement, el: figure, selector: ".mdmark-diagram-viewport" });
+
+/** 図に描いた線とメッセージのラベル（配置の軸の線のラベルを含む） */
+const mapDrawnLabels = (figure: Element): Element[] => {
+  const labels = [
+    ...figure.querySelectorAll(".mdmark-diagram-label, .map-axis-wire-label"),
+  ];
+  expect(labels.length).toBeGreaterThan(0);
+  return labels;
+};
+
+/** 矩形の辺から、中の要素を全て囲む矩形の辺までの距離（はみ出す側は負の値） */
+const mapGapsWithin = ({
+  outer,
+  items,
+}: {
+  outer: Element;
+  items: Element[];
+}): Record<MapSideName, number> => {
+  const frame = outer.getBoundingClientRect();
+  const box = unionBox(items.map((item) => item.getBoundingClientRect()));
+  return {
+    left: box.left - frame.left,
+    right: frame.right - box.right,
+    top: box.top - frame.top,
+    bottom: frame.bottom - box.bottom,
+  };
+};
+
+/** はみ出すラベルの全体がスクロールの範囲に入り、はみ出す側の端から 24px 内側にあることを確かめる */
+const expectOverflowIncluded = ({
+  figure,
+  sides,
+}: {
+  figure: Element;
+  sides: MapSideName[];
+}): void => {
+  const items = mapDrawnLabels(figure);
+  const outside = mapGapsWithin({ outer: mapStage(figure), items });
+  const within = mapGapsWithin({ outer: mapSizer(figure), items });
+  for (const side of ["left", "right", "top", "bottom"] as const) {
+    if (sides.includes(side)) {
+      expect(outside[side], side).toBeLessThan(0);
+      expect(Math.abs(within[side] - 24), side).toBeLessThanOrEqual(1);
+    } else {
+      expect(outside[side], side).toBeGreaterThanOrEqual(-0.5);
+      expect(within[side], side).toBeGreaterThanOrEqual(-0.5);
+    }
+  }
+};
+
+/** 開いた時点で、表示する枠が左端にあり、最も左のラベルの先頭が枠の中にあることを確かめる */
+const expectLabelStartShown = (figure: Element): void => {
+  const viewport = mapViewport(figure);
+  expect(viewport.scrollLeft).toBe(0);
+  const { left } = mapGapsWithin({
+    outer: viewport,
+    items: mapDrawnLabels(figure),
+  });
+  expect(left).toBeGreaterThanOrEqual(0);
+  expect(left).toBeLessThan(viewport.clientWidth);
+};
+
+/** 図の書き出すボタンから保存した Blob */
+const exportMap = async ({
+  figure,
+  kind,
+  saved,
+}: {
+  figure: HTMLElement;
+  kind: "svg" | "png";
+  saved: ReturnType<typeof captureMapDownloads>;
+}): Promise<Blob> => {
+  const count = saved.length;
+  find({
+    type: HTMLButtonElement,
+    el: figure,
+    selector: `[data-export="${kind}"]`,
+  }).click();
+  await vi.waitFor(() => {
+    expect(saved).toHaveLength(count + 1);
+  });
+  return defined(saved.at(-1)).blob;
+};
+
+/** 書き出した SVG をページに描き、大きさと、文字を持つ要素の全体が描画の範囲に入ることを確かめる */
+const expectExportedWhole = ({
+  svg,
+  figure,
+  size,
+}: {
+  svg: string;
+  figure: Element;
+  size: { width: number; height: number };
+}): void => {
+  const holder = createElement();
+  holder.innerHTML = svg;
+  const drawn = find({ type: SVGSVGElement, el: holder, selector: "svg" });
+  expect({
+    width: Number(drawn.getAttribute("width")),
+    height: Number(drawn.getAttribute("height")),
+  }).toEqual(size);
+  const texts = mapDrawnLabels(figure).map(({ textContent }) => textContent);
+  for (const text of texts) expect(drawn.textContent).toContain(text);
+  const items = [...drawn.querySelectorAll("*")].filter(
+    (item) => item.children.length === 0 && item.textContent.trim() !== "",
+  );
+  for (const gap of Object.values(mapGapsWithin({ outer: drawn, items })))
+    expect(gap).toBeGreaterThanOrEqual(-0.5);
+  holder.remove();
+};
+
+/** 左右へはみ出すラベルを持つ線の区間を左へ動かし、動かしている間と離した後の区間の位置を確かめる */
+const expectOverflowingWireMoved = async (figure: HTMLElement) => {
+  const viewport = mapViewport(figure);
+  const target = { figure, id: "a1->a2", axis: "x" } as const;
+  const longest = () =>
+    defined(mapWireSegments(target).sort((...[a, b]) => b.length - a.length)[0])
+      .at;
+  /** 区間の画面上の位置 */
+  const onScreen = () =>
+    mapStage(figure).getBoundingClientRect().left + longest();
+  const apart = () => mapStageRect({ figure, id: "a3" }).x - longest();
+  const inset = () =>
+    mapStage(figure).getBoundingClientRect().left -
+    mapSizer(figure).getBoundingClientRect().left;
+  const before = {
+    screen: onScreen(),
+    apart: apart(),
+    inset: inset(),
+    scroll: viewport.scrollLeft,
+  };
+  expect(viewport.scrollWidth).toBeGreaterThan(viewport.clientWidth);
+  const { move, release } = grabWire(target);
+  for (const distance of [-5, -10]) {
+    move(distance);
+    expect(Math.abs(onScreen() - before.screen - distance)).toBeLessThanOrEqual(
+      1,
+    );
+  }
+  release();
+  await vi.waitFor(() => {
+    expect(inset()).toBeGreaterThan(before.inset);
+  });
+  // 検証: ほかのノードとの距離と、画面上の位置が、ポインターを動かした長さの分だけ変わる
+  expect(apart() - before.apart).toBeCloseTo(10);
+  expect(Math.abs(onScreen() - before.screen + 10)).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(viewport.scrollLeft - before.scroll - (inset() - before.inset)),
+  ).toBeLessThanOrEqual(1);
+  expectOverflowIncluded({ figure, sides: ["left", "right"] });
+};
+
+/** シーケンス図の表示する枠の中を縦に動かし、留まった参加者の行の背景が、はみ出すラベルの左右の端より外まで広がることを確かめる */
+const expectHeadsCoverLabels = async (figure: HTMLElement) => {
+  const viewport = mapViewport(figure);
+  viewport.style.height = "120px";
+  viewport.scrollTop = 60;
+  const heads = find({
+    type: HTMLElement,
+    el: figure,
+    selector: ".mdmark-diagram-seq-heads",
+  });
+  await vi.waitFor(() => {
+    expect(heads.classList.contains("is-stuck")).toBe(true);
+  });
+  const row = heads.getBoundingClientRect();
+  const background = getComputedStyle(heads, "::before");
+  const scale = mapScale(figure);
+  const left = row.left + Number.parseFloat(background.left) * scale;
+  const right = row.right - Number.parseFloat(background.right) * scale;
+  const labels = unionBox(
+    mapDrawnLabels(figure).map((label) => label.getBoundingClientRect()),
+  );
+  expect(left).toBeLessThan(labels.left);
+  expect(right).toBeGreaterThan(labels.right);
+  expect(colorChannels(background.backgroundColor)[3]).toBe(1);
+};
+
+// map の図の外へはみ出すラベルを含めて描く（正常系）
+test("test_normal_when_map_overflowing_labels_included", async () => {
+  await withWidePage(async () => {
+    // 準備
+    const saved = captureMapDownloads();
+    const plain = ["LR", "TB"].map((direction) =>
+      crossingFlow({ direction, label: "|検査の結果|" }),
+    );
+    // 実行
+    const { el, figures } = await mountMap({
+      markdown: [
+        ...MAP_OVERFLOWS.map(({ name }) => MAP_OVERFLOW_LABELS[name]),
+        ...plain,
+      ]
+        .map((mermaid) => mapRange({ mermaid }))
+        .join("\n"),
+    });
+    await vi.waitFor(() => {
+      expect(figures()).toHaveLength(MAP_OVERFLOWS.length + plain.length);
+    });
+    const overflowing = MAP_OVERFLOWS.map((...[{ sides }, index]) => ({
+      sides,
+      figure: itemAt({ items: figures(), index }),
+    }));
+    for (const { figure, sides } of overflowing) {
+      // 検証: ラベルの全体がスクロールの範囲に入り、先頭から表示する
+      await vi.waitFor(() => {
+        expectOverflowIncluded({ figure, sides });
+      });
+      expectLabelStartShown(figure);
+      // 実行・検証: 100% と、拡大のボタンを 2 回押した倍率の SVG が同じ大きさで、ラベルの全体が入る
+      expect(zoomButton(figure).textContent).toBe("100%");
+      const size = {
+        width: mapSizer(figure).offsetWidth,
+        height: mapSizer(figure).offsetHeight,
+      };
+      const natural = await exportMap({ figure, kind: "svg", saved });
+      expectExportedWhole({ svg: await natural.text(), figure, size });
+      const zoomIn = find({
+        type: HTMLButtonElement,
+        el: figure,
+        selector: '[data-tool="in"]',
+      });
+      zoomIn.click();
+      zoomIn.click();
+      expect(zoomButton(figure).textContent).toBe("156%");
+      const zoomed = await exportMap({ figure, kind: "svg", saved });
+      expectExportedWhole({ svg: await zoomed.text(), figure, size });
+      // 実行・検証: PNG は 2 倍の大きさ
+      const png = await createImageBitmap(
+        await exportMap({ figure, kind: "png", saved }),
+      );
+      expect([png.width, png.height]).toEqual([
+        size.width * 2,
+        size.height * 2,
+      ]);
+    }
+    // 検証: はみ出すラベルが無い図は、端の余白が変わらない
+    for (const figure of figures().slice(MAP_OVERFLOWS.length)) {
+      const gaps = mapGapsWithin({
+        outer: mapSizer(figure),
+        items: [
+          ...figure.querySelectorAll(
+            ".mdmark-diagram-stage :is([data-node], .map-group)",
+          ),
+        ],
+      });
+      for (const gap of Object.values(gaps))
+        expect(Math.abs(gap - 24)).toBeLessThanOrEqual(0.5);
+    }
+    // 実行・検証: 留まった参加者の行
+    await expectHeadsCoverLabels(
+      itemAt({
+        items: figures(),
+        index: MAP_OVERFLOWS.findIndex(({ name }) => name === "sequence"),
+      }),
+    );
+    el.remove();
+    // 実行・検証: スクロールの範囲が足りる幅の図の枠で、左へはみ出すラベルを持つ線を動かす
+    const branch = mapRange({ mermaid: MAP_OVERFLOW_LABELS.branch });
+    const narrow = await mountMap({ markdown: branch });
+    narrow.el.style.width = "500px";
+    await nextFrames();
+    await expectOverflowingWireMoved(
+      itemAt({ items: narrow.figures(), index: 0 }),
+    );
+    narrow.el.remove();
+    // 実行・検証: 閉じた折りたたみを開く
+    const folded = await mountMap({
+      markdown: `<!-- details: {"title": "詳細"} -->\n\n${branch}\n<!-- /details -->`,
+    });
+    const figure = itemAt({ items: folded.figures(), index: 0 });
+    const details = find({
+      type: HTMLDetailsElement,
+      el: folded.el,
+      selector: "details",
+    });
+    expect(details.open).toBe(false);
+    details.open = true;
+    await vi.waitFor(() => {
+      expectOverflowIncluded({ figure, sides: ["left", "right"] });
+    });
+    expectLabelStartShown(figure);
+  });
+});
+
+/** 図の中身の左上を原点とした矩形 */
+type StageBox = { x: number; y: number; w: number; h: number };
+
+/** 図の中の要素の、図の中身の左上を原点とした矩形（100% の倍率の図で使用する） */
+const stageBoxesOf = ({
+  figure,
+  selector,
+}: {
+  figure: Element;
+  selector: string;
+}): Array<{ element: HTMLElement; box: StageBox }> => {
+  const stage = mapStage(figure).getBoundingClientRect();
+  return [...figure.querySelectorAll<HTMLElement>(selector)].map((element) => {
+    const { left, top, width, height } = element.getBoundingClientRect();
+    const box = {
+      x: left - stage.left,
+      y: top - stage.top,
+      w: width,
+      h: height,
+    };
+    return { element, box };
+  });
+};
+
+/** ブロック図の線の `d`（線の順） */
+const blockWirePaths = (figure: Element): string[] =>
+  [...figure.querySelectorAll("path.map-axis-wire")].map(
+    (path) => path.getAttribute("d") ?? "",
+  );
+
+/** 線の終点の、線の向きに 12px・幅 12px の矢じりの矩形 */
+const arrowBox = (d: string): StageBox => {
+  const points = [{ x: 0, y: 0 }];
+  for (const [, command, first, second] of d.matchAll(
+    /([MHV])(-?[\d.]+)(?: (-?[\d.]+))?/g,
+  )) {
+    const at = defined(points.at(-1));
+    const value = Number(first);
+    if (command === "M") points.push({ x: value, y: Number(second) });
+    else if (command === "H") points.push({ x: value, y: at.y });
+    else points.push({ x: at.x, y: value });
+  }
+  const end = defined(points.at(-1));
+  const from = defined(
+    [...points].reverse().find(({ x, y }) => x !== end.x || y !== end.y),
+  );
+  const back = {
+    x: end.x - Math.sign(end.x - from.x) * 12,
+    y: end.y - Math.sign(end.y - from.y) * 12,
+  };
+  const half = { x: end.x === from.x ? 6 : 0, y: end.y === from.y ? 6 : 0 };
+  return {
+    x: Math.min(end.x, back.x) - half.x,
+    y: Math.min(end.y, back.y) - half.y,
+    w: Math.abs(end.x - back.x) + half.x * 2,
+    h: Math.abs(end.y - back.y) + half.y * 2,
+  };
+};
+
+/** 枠線の 4 辺の、幅 1px の矩形 */
+const borderBoxes = ({ x, y, w, h }: StageBox): StageBox[] => [
+  { x, y, w, h: 1 },
+  { x, y: y + h - 1, w, h: 1 },
+  { x, y, w: 1, h },
+  { x: x + w - 1, y, w: 1, h },
+];
+
+/** ブロック図のソースの線ごとの、ラベルを持つか（記載した順） */
+const labeledWires = (mermaid: string): boolean[] =>
+  mermaid
+    .split("\n")
+    .filter((line) => line.includes("-->"))
+    .map((line) => line.includes(' -- "'));
+
+/** ブロック図の線のラベルが、ブロック・ほかのラベル・線・矢じり・入れ子の見出しと枠線・閉じた入れ子のボタン・パンくずに重ならず、全文を描き、線の上か右にあることを確かめる */
+const expectBlockLabelsClear = ({
+  figure,
+  label,
+  labeled,
+}: {
+  figure: Element;
+  label: string;
+  /** 描いた線ごとの、ラベルを持つか（線の順） */
+  labeled: boolean[];
+}): void => {
+  const labels = stageBoxesOf({ figure, selector: ".map-axis-wire-label" });
+  const paths = blockWirePaths(figure);
+  expect(paths, label).toHaveLength(labeled.length);
+  const wires = paths.map(pathBoxes);
+  const labelWires = wires.filter((...[, index]) => labeled[index]);
+  expect(labels, label).toHaveLength(labelWires.length);
+  const others = [
+    ...stageBoxesOf({
+      figure,
+      selector:
+        ".map-axis-item, .map-axis-frame-head, .map-axis-grip, .map-axis-trail",
+    }).map(({ box }) => box),
+    ...stageBoxesOf({ figure, selector: ".map-axis-frame" }).flatMap(
+      ({ box }) => borderBoxes(box),
+    ),
+    // 幅の無い区間は、線の太さの分を広げて比べる
+    ...wires.flat().map(({ x, y, w, h }) => ({
+      x: x - 0.5,
+      y: y - 0.5,
+      w: w + 1,
+      h: h + 1,
+    })),
+    ...paths.map(arrowBox),
+  ];
+  for (const [index, { element, box }] of labels.entries()) {
+    const text = `${label}: ${element.textContent}`;
+    expect(element.scrollWidth, text).toBeLessThanOrEqual(element.clientWidth);
+    const later = labels.slice(index + 1).map((other) => other.box);
+    expect(
+      [...others, ...later].filter((other) => boxesMeet({ a: box, b: other })),
+      text,
+    ).toEqual([]);
+    const wire = itemAt({ items: labelWires, index });
+    if (defined(wire[0]).h === 0)
+      expect(box.y + box.h, text).toBeLessThanOrEqual(
+        Math.min(...wire.map(({ y }) => y)),
+      );
+    else
+      expect(box.x, text).toBeGreaterThanOrEqual(
+        Math.max(...wire.map(({ x, w }) => x + w)),
+      );
+  }
+};
+
+/** ブロックの `data-node` ごとの矩形 */
+const blockBoxes = (figure: Element): Record<string, StageBox> =>
+  Object.fromEntries(
+    stageBoxesOf({ figure, selector: ".map-axis-item" }).map(
+      ({ element, box }) => [element.dataset["node"] ?? "", box],
+    ),
+  );
+
+/** 名前で指した 2 つのブロックの間（左右か上下） */
+const blockGap = ({
+  figure,
+  from,
+  to,
+}: {
+  figure: Element;
+  from: string;
+  to: string;
+}): { x: number; y: number } => {
+  const boxes = blockBoxes(figure);
+  const [a, b] = [defined(boxes[from]), defined(boxes[to])];
+  return { x: b.x - (a.x + a.w), y: b.y - (a.y + a.h) };
+};
+
+/** 線のラベルの文字（改行を含む） */
+const blockLabelTexts = (figure: Element): string[] =>
+  stageBoxesOf({ figure, selector: ".map-axis-wire-label" }).map(
+    ({ element }) => element.textContent,
+  );
+
+/** 書き出した SVG をページに描き、線のラベルとブロックの位置が、画面の図と同じ（±1px）ことを確かめる */
+const expectBlocksExported = ({
+  svg,
+  figure,
+}: {
+  svg: string;
+  figure: Element;
+}): void => {
+  const holder = createElement();
+  holder.innerHTML = svg;
+  const drawn = find({ type: SVGSVGElement, el: holder, selector: "svg" });
+  const base = drawn.getBoundingClientRect();
+  const outer = mapSizer(figure).getBoundingClientRect();
+  const leaves = [...drawn.querySelectorAll("span")].filter(
+    (item) => item.children.length === 0,
+  );
+  const elements = [
+    ...figure.querySelectorAll(".map-axis-wire-label"),
+    ...figure.querySelectorAll(".map-axis-item .mdmark-diagram-node-name"),
+  ];
+  expect(elements.length).toBeGreaterThan(0);
+  const taken = new Set<Element>();
+  for (const element of elements) {
+    const text = element.textContent;
+    const found = defined(
+      leaves.find((leaf) => leaf.textContent === text && !taken.has(leaf)),
+    );
+    taken.add(found);
+    const isLabel = element.matches(".map-axis-wire-label");
+    // ブロックは、名前を囲む要素の矩形で比べる
+    const pair = [element, found].map((item) =>
+      isLabel ? item : defined(item.parentElement ?? undefined),
+    );
+    const [shown, exported] = pair.map((item) => item.getBoundingClientRect());
+    if (shown === undefined || exported === undefined)
+      throw new Error("矩形が無い");
+    for (const [a, b] of [
+      [shown.left - outer.left, exported.left - base.left],
+      [shown.top - outer.top, exported.top - base.top],
+      [shown.width, exported.width],
+      [shown.height, exported.height],
+    ] as const)
+      expect(Math.abs(a - b), text).toBeLessThanOrEqual(1);
+  }
+  holder.remove();
+};
+
+/** 書き出した PNG が図の 2 倍の大きさで、線のラベルの範囲に文字の色の点を持つことを確かめる */
+const expectLabelsInPng = async ({
+  png,
+  figure,
+}: {
+  png: Blob;
+  figure: Element;
+}): Promise<void> => {
+  const bitmap = await createImageBitmap(png);
+  const sizer = mapSizer(figure);
+  expect([bitmap.width, bitmap.height]).toEqual([
+    sizer.offsetWidth * 2,
+    sizer.offsetHeight * 2,
+  ]);
+  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+  const context = defined(canvas.getContext("2d") ?? undefined);
+  context.drawImage(bitmap, 0, 0);
+  const outer = sizer.getBoundingClientRect();
+  for (const label of figure.querySelectorAll(".map-axis-wire-label")) {
+    const box = label.getBoundingClientRect();
+    const { data } = context.getImageData(
+      Math.round((box.left - outer.left) * 2),
+      Math.round((box.top - outer.top) * 2),
+      Math.round(box.width * 2),
+      Math.round(box.height * 2),
+    );
+    const dark = data.filter(
+      (...[value, index]) => index % 4 === 0 && value < 128,
+    );
+    expect(dark.length, label.textContent).toBeGreaterThan(0);
+  }
+};
+
+// map のブロック図の線のラベルを重ねずに描く（正常系）
+test("test_normal_when_map_block_wire_labels_clear", async () => {
+  await withWidePage(async () => {
+    // 準備
+    const saved = captureMapDownloads();
+    const overlapping = Object.entries(BLOCK_WIRE_LABELS);
+    const clear = Object.entries(BLOCK_CLEAR_LABELS);
+    // 実行
+    const { figures } = await mountMap({
+      markdown: [...overlapping, ...clear]
+        .map(([, mermaid]) => mapRange({ mermaid }))
+        .join("\n"),
+    });
+    await vi.waitFor(() => {
+      expect(figures()).toHaveLength(overlapping.length + clear.length);
+    });
+    const drawn = Object.fromEntries(
+      [...overlapping, ...clear].map((...[[name], index]) => [
+        name,
+        itemAt({ items: figures(), index }),
+      ]),
+    );
+    const figureOf = (name: string) => defined(drawn[name]);
+    for (const [name, mermaid] of [...overlapping, ...clear]) {
+      const figure = figureOf(name);
+      const labeled = labeledWires(mermaid);
+      // 検証: 描く書体で測り終えた配置で、ラベルがどこにも重ならない
+      await vi.waitFor(() => {
+        expectBlockLabelsClear({ figure, label: name, labeled });
+      });
+      // 実行・検証: SVG と PNG
+      const svg = await exportMap({ figure, kind: "svg", saved });
+      expectBlocksExported({ svg: await svg.text(), figure });
+      const png = await exportMap({ figure, kind: "png", saved });
+      await expectLabelsInPng({ png, figure });
+    }
+    // 検証: 記載した位置の改行と、幅の上限で折り返した長いラベル
+    expect(blockLabelTexts(figureOf("places"))).toContain(
+      "申し込みの\n内容を確認",
+    );
+    for (const name of ["single", "long"])
+      for (const { element, box } of stageBoxesOf({
+        figure: figureOf(name),
+        selector: ".map-axis-wire-label",
+      })) {
+        expect(box.w, name).toBeLessThanOrEqual(260);
+        expect(
+          element.textContent.split("\n").length,
+          name,
+        ).toBeGreaterThanOrEqual(2);
+      }
+    // 検証: 収まるラベルは折り返さず、列の間 16px と行の間 36px のまま
+    for (const [name, from, to, gap] of [
+      ["wideAcross", "a", "b", { x: 16 * 4 + 156 * 3 }],
+      ["wideDown", "a", "b", { y: 36 }],
+      ["short", "c", "d", { x: 16 }],
+      ["short", "a", "c", { y: 36 }],
+    ] as const) {
+      const figure = figureOf(name);
+      const found = blockGap({ figure, from, to });
+      for (const [axis, size] of Object.entries(gap))
+        expect(found[axis === "x" ? "x" : "y"], name).toBeCloseTo(size, 0);
+    }
+    for (const name of ["wideAcross", "wideDown"]) {
+      const [wide] = stageBoxesOf({
+        figure: figureOf(name),
+        selector: ".map-axis-wire-label",
+      });
+      expect(defined(wide).box.w, name).toBeGreaterThan(260);
+      expect(defined(wide).element.textContent, name).not.toContain("\n");
+    }
+    // 実行・検証: 入れ子を閉じる・開く・中へ入る
+    const nested = figureOf("nested");
+    const press = (name: string) => {
+      find({
+        type: HTMLButtonElement,
+        el: nested,
+        selector: `[${name}="${LONG_NEST_ID}"]`,
+      }).click();
+    };
+    const lefts = () => {
+      const boxes = blockBoxes(nested);
+      return ["a", "d", "e"].map((key) => defined(boxes[key]).x);
+    };
+    const before = lefts();
+    press("data-map-section-toggle");
+    expect(nested.querySelector(".map-axis-grip")).not.toBeNull();
+    expectBlockLabelsClear({
+      figure: nested,
+      label: "閉じた図",
+      labeled: [true, true, true],
+    });
+    expect(lefts()).toEqual(before);
+    press("data-map-section-toggle");
+    expect(nested.querySelector(".map-axis-grip")).toBeNull();
+    expectBlockLabelsClear({
+      figure: nested,
+      label: "開いた図",
+      labeled: [true, true, true, true],
+    });
+    expect(lefts()).toEqual(before);
+    press("data-map-section-enter");
+    expect(nested.querySelector(".map-axis-trail")).not.toBeNull();
+    expectBlockLabelsClear({
+      figure: nested,
+      label: "中へ入った図",
+      labeled: [true],
+    });
+  });
+});
+
+/** 参加者 2 人とメッセージ 14 通を持つシーケンス図（`text` は 4 通目の文） */
+const scrolledSequence = (text: string): string =>
+  [
+    "sequenceDiagram",
+    "  participant A as 利用者",
+    "  participant B as 受付",
+    ...Array.from(
+      { length: 14 },
+      (...[, index]) =>
+        `  A->>B: ${index === 3 ? text : `通知 ${String(index + 1)}`}`,
+    ),
+    "",
+  ].join("\n");
+
+/** 印刷の媒体で計測した、図 1 つの参加者の行 */
+type PrintedHeads = {
+  /** 図の上端から、行の上端と下端までの距離 */
+  top: number;
+  bottom: number;
+  /** メッセージのラベルと線のうち、最も上のもの */
+  firstMessage: number;
+  /** 境目の線の太さ */
+  border: number;
+  /** 行の背景と、メッセージのラベルの左右の端 */
+  background: { left: number; right: number };
+  labels: { left: number; right: number };
+};
+
+/** 今の媒体で、図の参加者の行を計測する */
+const measureHeads = (figure: HTMLElement): PrintedHeads => {
+  const heads = find({
+    type: HTMLElement,
+    el: figure,
+    selector: ".mdmark-diagram-seq-heads",
+  });
+  const stage = mapStage(figure).getBoundingClientRect();
+  const row = heads.getBoundingClientRect();
+  const before = getComputedStyle(heads, "::before");
+  const scale = mapScale(figure);
+  const labels = unionBox(
+    mapDrawnLabels(figure).map((label) => label.getBoundingClientRect()),
+  );
+  const wires = [
+    ...figure.querySelectorAll("path.mdmark-diagram-wire[data-message]"),
+  ].map((wire) => wire.getBoundingClientRect().top);
+  return {
+    top: row.top - stage.top,
+    bottom: row.bottom - stage.top,
+    firstMessage: Math.min(labels.top, ...wires) - stage.top,
+    border: Number.parseFloat(before.borderBottomWidth),
+    background: {
+      left: row.left + Number.parseFloat(before.left) * scale,
+      right: row.right - Number.parseFloat(before.right) * scale,
+    },
+    labels: { left: labels.left, right: labels.right },
+  };
+};
+
+/** 実際の印刷を 1 回し、印刷の媒体に切り替わった時点の、図ごとの参加者の行を返却する */
+const printHeads = async (figures: HTMLElement[]): Promise<PrintedHeads[]> => {
+  const media = matchMedia("print");
+  const printed: PrintedHeads[][] = [];
+  const record = ({ matches }: MediaQueryListEvent): void => {
+    if (matches) printed.push(figures.map(measureHeads));
+  };
+  media.addEventListener("change", record);
+  try {
+    await commands.printPage();
+    await vi.waitFor(() => {
+      expect(printed.length).toBeGreaterThan(0);
+      expect(media.matches).toBe(false);
+    });
+  } finally {
+    media.removeEventListener("change", record);
+  }
+  return defined(printed[0]);
+};
+
+/** 文書と図の枠のスクロールの位置と、参加者の行の位置と、留まっているか */
+const headsState = (figures: HTMLElement[]) => ({
+  page: window.scrollY,
+  figures: figures.map((figure) => {
+    const heads = find({
+      type: HTMLElement,
+      el: figure,
+      selector: ".mdmark-diagram-seq-heads",
+    });
+    return {
+      scroll: mapViewport(figure).scrollTop,
+      top: Math.round(heads.getBoundingClientRect().top),
+      stuck: heads.classList.contains("is-stuck"),
+    };
+  }),
+});
+
+/** 図の参加者の行が留まるのを待つ */
+const waitForStuck = (figures: HTMLElement[]) =>
+  vi.waitFor(() => {
+    for (const figure of figures)
+      expect(
+        figure.querySelector(".mdmark-diagram-seq-heads.is-stuck"),
+      ).not.toBeNull();
+  });
+
+/** 印刷し、全ての図で参加者の行を図の上端に出すことと、印刷の後の位置が印刷の前と同じことを確かめる */
+const expectHeadsPrinted = async ({
+  figures,
+  label,
+}: {
+  figures: HTMLElement[];
+  label: string;
+}): Promise<void> => {
+  await nextFrames();
+  const before = headsState(figures);
+  const printed = await printHeads(figures);
+  for (const [index, heads] of printed.entries()) {
+    const name = `${label}: 図 ${String(index + 1)}`;
+    expect(Math.abs(heads.top), name).toBeLessThanOrEqual(0.5);
+    expect(heads.bottom, name).toBeLessThanOrEqual(heads.firstMessage);
+    expect(heads.border, name).toBe(0);
+    expect(heads.background.left, name).toBeLessThan(heads.labels.left);
+    expect(heads.background.right, name).toBeGreaterThan(heads.labels.right);
+  }
+  await nextFrames();
+  expect(headsState(figures), label).toEqual(before);
+};
+
+// スクロールしたシーケンス図を印刷する（正常系）
+test("test_normal_when_scrolled_sequence_printed", async () => {
+  await withWidePage(async () => {
+    // 準備: map の範囲の図・範囲の外の図・図の外へはみ出すラベルを持つ図
+    const plain = scrolledSequence("通知 4");
+    const { el, figures: drawn } = await mountMap({
+      markdown: [
+        mapRange({ mermaid: plain }),
+        `\`\`\`mermaid\n${plain}\`\`\`\n`,
+        mapRange({ mermaid: scrolledSequence(LONG_WIRE_LABEL.repeat(2)) }),
+      ].join("\n"),
+    });
+    const spacer = document.createElement("div");
+    spacer.style.height = "3000px";
+    el.after(spacer);
+    onTestFinished(() => {
+      spacer.remove();
+      window.scrollTo(0, 0);
+    });
+    await vi.waitFor(() => {
+      expect(drawn()).toHaveLength(3);
+    });
+    const figures = drawn();
+    const scrollFrames = (top: number) => {
+      for (const figure of figures) mapViewport(figure).scrollTop = top;
+    };
+    // 実行・検証: 枠の中のスクロール
+    scrollFrames(120);
+    await waitForStuck(figures);
+    await expectHeadsPrinted({ figures, label: "枠の中" });
+    // 実行・検証: 図ごとの、文書のスクロール
+    scrollFrames(0);
+    for (const [index, figure] of figures.entries()) {
+      window.scrollTo(
+        0,
+        mapViewport(figure).getBoundingClientRect().top + window.scrollY + 150,
+      );
+      await waitForStuck([figure]);
+      await expectHeadsPrinted({
+        figures,
+        label: `文書のスクロール ${String(index + 1)}`,
+      });
+    }
+    // 実行・検証: 拡大した図の、枠の中のスクロール
+    window.scrollTo(0, 0);
+    for (const figure of figures) {
+      const zoomIn = find({
+        type: HTMLButtonElement,
+        el: figure,
+        selector: '[data-tool="in"]',
+      });
+      zoomIn.click();
+      zoomIn.click();
+      expect(zoomButton(figure).textContent).toBe("156%");
+    }
+    scrollFrames(120);
+    await waitForStuck(figures);
+    await expectHeadsPrinted({ figures, label: "拡大した図" });
+  });
 });
 
 // map の一覧の表示に切り替える（正常系）
@@ -37605,6 +38779,118 @@ test("test_normal_when_column_width_restored", async () => {
         actual: tableWidths(await mountKeyedTables({ el, ...a })),
         expected: opened,
       });
+      sessionStorage.clear();
+    },
+  });
+});
+
+// 利用側のページが余白を幅に含めても、つまみで変えた列のみを広げ、描き直した後も同じ幅で描く（正常系（余白を幅に含めるページで変えた列の幅を保つ））
+test("test_normal_when_column_width_restored_with_border_box", async () => {
+  await withViewport({
+    width: 1280,
+    run: async () => {
+      // 準備
+      sessionStorage.clear();
+      vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(
+        () => {},
+      );
+      addOuterStyle("* { box-sizing: border-box }");
+      const el = createElement();
+      el.style.width = "1280px";
+      const doc = {
+        el,
+        markdown: resizeTable('{"kind": "data"}'),
+        documentKey: "doc-a",
+      };
+      const [wrapper] = itemsOf({
+        list: await mountKeyedTables(doc),
+        count: 1,
+      });
+      const { heads, handles: columnHandles } = resizeParts(wrapper);
+      const opened = headWidths(heads);
+      // 実行
+      dragResizeHandle({
+        handle: itemAt({ items: columnHandles, index: 0 }),
+        dx: 120,
+      });
+      await nextFrames();
+      const dragged = headWidths(heads);
+      // 検証: 1 列目のみが広がる
+      expectSameWidths({
+        actual: dragged,
+        expected: opened.map((...[width, column]) =>
+          column === 0 ? width + 120 : width,
+        ),
+      });
+      // 実行・検証: 描き直しを 2 回繰り返す
+      for (let count = 0; count < 2; count += 1) {
+        handles.at(-1)?.destroy();
+        expectSameTables({
+          actual: tableWidths(await mountKeyedTables(doc)),
+          expected: [dragged],
+        });
+      }
+      sessionStorage.clear();
+    },
+  });
+});
+
+// 幅を変えた列をテーブル設定で隠した後に状態を記載しても、描き直すと変えた幅で描く（正常系（隠した列の変えた幅を保つ））
+test("test_normal_when_hidden_column_width_kept", async () => {
+  await withViewport({
+    width: 1280,
+    run: async () => {
+      // 準備
+      sessionStorage.clear();
+      vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(
+        () => {},
+      );
+      const el = createElement();
+      el.style.width = "1280px";
+      const doc = {
+        el,
+        markdown: resizeTable('{"kind": "data", "features": {"columns": {}}}'),
+        documentKey: "doc-a",
+      };
+      const names = (): string[] =>
+        [...el.querySelectorAll("tbody tr")].map(
+          (row) => row.querySelector("td")?.textContent ?? "",
+        );
+      const [wrapper] = itemsOf({
+        list: await mountKeyedTables(doc),
+        count: 1,
+      });
+      const { heads, handles: columnHandles } = resizeParts(wrapper);
+      const opened = headWidths(heads);
+      const order = names();
+      // 実行: 説明の列を広げてから隠し、名前の列で並べ替える
+      dragResizeHandle({
+        handle: itemAt({ items: columnHandles, index: 1 }),
+        dx: 80,
+      });
+      await nextFrames();
+      const dragged = itemAt({ items: headWidths(heads), index: 1 });
+      expect(dragged).toBeGreaterThan(itemAt({ items: opened, index: 1 }));
+      openTableSettings(wrapper).eye(1).click();
+      expect(itemAt({ items: heads, index: 1 }).hidden).toBe(true);
+      find({
+        type: HTMLButtonElement,
+        el: itemAt({ items: heads, index: 0 }),
+        selector: ".mdmark-sort",
+      }).click();
+      const sorted = names();
+      expect(sorted).not.toEqual(order);
+      // 実行: 描き直す
+      handles.at(-1)?.destroy();
+      const [restored] = itemsOf({
+        list: await mountKeyedTables(doc),
+        count: 1,
+      });
+      // 検証
+      const note = itemAt({ items: resizeParts(restored).heads, index: 1 });
+      expect(note.hidden).toBe(false);
+      expect(Math.abs(note.offsetWidth - dragged)).toBeLessThanOrEqual(1);
+      expect(names()).toEqual(sorted);
       sessionStorage.clear();
     },
   });
@@ -44508,12 +45794,12 @@ test("test_normal_when_map_wire_labels_clear_of_nodes_across_browsers", async ()
   await vi.waitFor(() => {
     expect(figures()).toHaveLength(5);
   });
-  // 検証: 全てのラベルを描き、重ならない
+  // 検証: 全てのラベルを描き、重ならない（構成図の往復の 2 本は、1 つのラベルにまとまる）
   expect(
     figures().map((...[figure, index]) =>
       expectLabelsClear({ figure, label: `${String(index + 1)} つ目` }),
     ),
-  ).toEqual([8, 8, 5, 5, 4]);
+  ).toEqual([7, 7, 5, 5, 4]);
   // 検証: 段の間
   const flow = () => defined(figures()[0]);
   const rectOf = (id: string) => mapStageRect({ figure: flow(), id });
@@ -46388,6 +47674,7 @@ const CROSSING_MAPS: Record<string, string> = {
     "  check --> store",
     "  urgent --> done",
     "  done --> notice",
+    "  start --> done",
     "",
   ].join("\n"),
   class: [
@@ -47895,4 +49182,2080 @@ test("test_normal_when_comment_on_long_code", async () => {
     expect(document.querySelector(".mdmark-comment-bubble")).toBeNull();
     expect(closing).toBeLessThanOrEqual(MANY_MARKS_LIMIT_MS);
   });
+});
+
+/** 遅れて描かれる箇所の種類（モジュールの応答を別々に止められる単位） */
+const LATE_PARTS = [
+  "library",
+  "mermaid",
+  "map",
+  "view",
+  "syntax",
+  "icons",
+  "scripts",
+] as const;
+type LatePart = (typeof LATE_PARTS)[number];
+
+/** 遅れて描かれる箇所を 1 つずつ持つ文書。`icon` は行内と、種類 `boat` のノードに描く、まとめていないアイコンの名前 */
+const latePartsMarkdown = (icon: string): string =>
+  [
+    '<!-- test-lib: {"items": ["a", "b"]} -->',
+    "",
+    "```mermaid",
+    "pie",
+    '  "表" : 3',
+    '  "図" : 2',
+    "```",
+    "",
+    "```mermaid",
+    "flowchart LR",
+    "  a[入力]:::boat --> b[出力]",
+    "```",
+    "",
+    viewMarkdown('{"board": {"group": {"column": "状態"}}}'),
+    "```ts",
+    "const count: number = 1;",
+    "```",
+    "",
+    `\`icon:${icon}\` の段落`,
+    "",
+    "````markdown",
+    "```mermaid",
+    "flowchart LR",
+    "  c[中の入力] --> d[中の出力]",
+    "```",
+    "````",
+    "",
+    "<!-- html -->",
+    "",
+    "```html",
+    '<div class="box">ノード</div>',
+    "```",
+    "",
+    "```ts",
+    "export default (root: HTMLElement): void => {",
+    '  const box = root.querySelector<HTMLElement>(".box");',
+    '  if (box) box.textContent = "書き換えた文字";',
+    "};",
+    "```",
+    "",
+    "<!-- /html -->",
+    "",
+  ].join("\n");
+
+/** 種類 `boat` のノードに、まとめていない名前のアイコンを描く map の設定 */
+const boatMapConfig = (icon: string) => ({
+  kinds: { boat: { label: "船", icon, shape: "rect" as const } },
+});
+
+/** 遅れて描かれる箇所の種類ごとに、文書の中の全ての箇所が描かれているか */
+const drawnLateParts = (el: Element): Record<LatePart, boolean> => {
+  const maps = [...el.querySelectorAll("div.mdmark-map")];
+  return {
+    library: el.textContent.includes("drawn:a,b"),
+    mermaid: el.querySelector(".mdmark-mermaid svg[id]") !== null,
+    // 外側の文書と、言語 markdown のコードブロックの描いた結果の中の 2 つ
+    map:
+      maps.length === 2 &&
+      maps.every((map) => map.querySelector("figure") !== null),
+    view: el.querySelector(".mdmark-view-switch") !== null,
+    syntax: coloredLanguages(el).includes("language-ts"),
+    icons:
+      el.querySelector(".mdmark-inline-icon[data-icon] svg") !== null &&
+      el.querySelector("[data-icon]:empty") === null,
+    scripts: rangeBox({ el, index: 0 }).textContent === "書き換えた文字",
+  };
+};
+
+/** 開発サーバーが止めている応答を、テストが途中で失敗しても残らないよう、終了時に全て返す */
+const openGatesOnFinish = (names: string[]): void => {
+  onTestFinished(async () => {
+    for (const name of names) {
+      await commands.openGate(name);
+    }
+  });
+};
+
+// 待たずに始めた描画の処理が全て終わった後に、whenDrawn が解決する（正常系（描画完了を待つ））
+test("test_normal_when_drawn_awaited", async () => {
+  openGatesOnFinish(
+    LATE_PARTS.flatMap((last) =>
+      LATE_PARTS.map((part) => `gated-${last}-${part}`),
+    ),
+  );
+  for (const last of LATE_PARTS) {
+    // 準備: 種類ごとに応答を止める。読み込み済みのモジュールを使用しないよう、最後に返却する種類ごとに名前を分ける
+    const name = `gated-${last}`;
+    const icon = `late-${last}`;
+    const icons = createSignal();
+    const stub = await stubLucide(async () => {
+      await icons.promise;
+      return { status: 200, body: LUCIDE_MODULE };
+    });
+    try {
+      const mdmark = await loadNamedBuilt(name);
+      const el = createElement();
+      const handle = mdmark.mount({
+        el,
+        markdown: latePartsMarkdown(icon),
+        config: {
+          features: { "html-scripts": true },
+          libraries: { "test-lib": `/fixtures/slow-lib/0/${name}-library.js` },
+          mermaid: { url: mermaidUrl(`${name}-mermaid`) },
+          syntax: { url: highlightUrl(`${name}-syntax`) },
+          "html-scripts": { url: `/fixtures/babel.mjs?${name}-scripts` },
+          map: boatMapConfig(icon),
+        },
+      });
+      handles.push(handle);
+      // 実行
+      const drawn = handle.whenDrawn();
+      const respond = async (part: LatePart): Promise<void> => {
+        if (part === "icons") {
+          icons.resolve();
+        } else {
+          await commands.openGate(`${name}-${part}`);
+        }
+      };
+      // 返却した種類が描かれるまで待つ（図の中のアイコンは、最後に返却する種類の後に描かれる場合がある）
+      for (const part of LATE_PARTS.filter((item) => item !== last)) {
+        await respond(part);
+        if (part === "icons") {
+          continue;
+        }
+        await vi.waitFor(
+          () => {
+            expect(drawnLateParts(el)[part], `${last}: ${part}`).toBe(true);
+          },
+          { timeout: MERMAID_WAIT_MS },
+        );
+      }
+      // 検証: 最後の 1 種類を返却するまで解決しない
+      expect(drawnLateParts(el)[last], last).toBe(false);
+      expect(await isSettled(drawn), last).toBe(false);
+      await respond(last);
+      await expect(drawn, last).resolves.toBeUndefined();
+      expect(drawnLateParts(el), last).toEqual(
+        Object.fromEntries(LATE_PARTS.map((part) => [part, true])),
+      );
+      await expect(handle.whenDrawn()).resolves.toBeUndefined();
+      handle.destroy();
+    } finally {
+      icons.resolve();
+      await stub.restore();
+    }
+  }
+});
+
+// 待つ処理の無い文書では、モジュールを要求せずに解決する（正常系（待つ処理の無い文書で描画完了を待つ））
+test("test_normal_when_drawn_awaited_without_parts", async () => {
+  // 準備
+  const mdmark = await loadNamedBuilt("drawn-without-parts");
+  performance.clearResourceTimings();
+  const handle = mdmark.mount({
+    el: createElement(),
+    markdown: "# 見出し\n\n段落\n",
+  });
+  handles.push(handle);
+  // 実行・検証
+  await expect(handle.whenDrawn()).resolves.toBeUndefined();
+  const modules = performance
+    .getEntriesByType("resource")
+    .map((entry) => entry.name)
+    .filter((url) => /\.m?js(\?|$)/.test(url));
+  expect(modules).toEqual([]);
+});
+
+// 待つ間に update すると差し替えた本文の描画完了まで待ち、destroy すると解決する（正常系（描画完了を待つ間に差し替える・片付ける））
+test("test_normal_when_drawn_awaited_across_update", async () => {
+  // 準備
+  const name = "gated-across-update";
+  openGatesOnFinish(
+    ["syntax", "map", "removed"].map((part) => `${name}-${part}`),
+  );
+  const mdmark = await loadNamedBuilt(name);
+  const code = "```ts\nconst count: number = 1;\n```\n";
+  const el = createElement();
+  const handle = mdmark.mount({
+    el,
+    markdown: code,
+    config: { syntax: { url: highlightUrl(`${name}-syntax`) } },
+  });
+  handles.push(handle);
+  // 実行: 待つ間に差し替え、差し替える前の文書の応答を返却する
+  const drawn = handle.whenDrawn();
+  handle.update({ markdown: "```mermaid\nflowchart LR\n  a --> b\n```\n" });
+  performance.clearResourceTimings();
+  await commands.openGate(`${name}-syntax`);
+  await vi.waitFor(() => {
+    expect(highlightRequests(`${name}-syntax`).length).toBeGreaterThan(0);
+  });
+  // 検証
+  expect(await isSettled(drawn)).toBe(false);
+  expect(el.querySelector("div.mdmark-map figure")).toBeNull();
+  await commands.openGate(`${name}-map`);
+  await expect(drawn).resolves.toBeUndefined();
+  expect(el.querySelector("div.mdmark-map figure")).not.toBeNull();
+  // 実行: 応答を返却せずに片付ける
+  const removed = mdmark.mount({
+    el: createElement(),
+    markdown: code,
+    config: { syntax: { url: highlightUrl(`${name}-removed`) } },
+  });
+  handles.push(removed);
+  const waiting = removed.whenDrawn();
+  expect(await isSettled(waiting)).toBe(false);
+  removed.destroy();
+  // 検証
+  await expect(waiting).resolves.toBeUndefined();
+  await expect(removed.whenDrawn()).resolves.toBeUndefined();
+});
+
+// 読み込みに失敗した箇所も終わったものとして扱い、reject しない（異常系（読み込めないものがある文書で描画完了を待つ））
+test("test_error_when_drawn_awaited_with_failures", async () => {
+  // 準備
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const icon = "late-missing";
+  const stub = await stubLucide(() => ({ status: 404 }));
+  try {
+    const mdmark = await loadNamedBuilt("blocked-parts");
+    const el = createElement();
+    const handle = mdmark.mount({
+      el,
+      markdown: latePartsMarkdown(icon),
+      config: {
+        features: { "html-scripts": true },
+        libraries: { "test-lib": MISSING_LIB_PATH },
+        mermaid: { url: "/fixtures/missing/mermaid.esm.min.mjs" },
+        syntax: { url: MISSING_HIGHLIGHT_URL },
+        "html-scripts": { url: `${MISSING_LIB_PATH}?drawn` },
+        map: boatMapConfig(icon),
+      },
+    });
+    handles.push(handle);
+    // 実行・検証
+    await expect(handle.whenDrawn()).resolves.toBeUndefined();
+    // 検証: 外部ライブラリ・pie・map（外側と中の 2 つ）・範囲のスクリプトの通知ブロック
+    expect(el.querySelectorAll(".mdmark-notice")).toHaveLength(5);
+    expect(el.querySelectorAll("div.mdmark-map .mdmark-notice")).toHaveLength(
+      2,
+    );
+    for (const map of el.querySelectorAll("div.mdmark-map")) {
+      expect(map.querySelector("div.mdmark-code")).not.toBeNull();
+    }
+    // 検証: 描く前の表示のままのコード・ビュー・範囲と、記載した文字に戻したアイコン
+    expect(coloredLanguages(el)).toEqual([]);
+    expect(el.querySelector("code.language-ts")?.textContent).toBe(
+      "const count: number = 1;\n",
+    );
+    expect(el.querySelector(".mdmark-view-switch")).toBeNull();
+    expect(rangeBox({ el, index: 0 }).textContent).toBe("ノード");
+    expect(fallbackIconNames(el)).toEqual([`icon:${icon}`]);
+  } finally {
+    await stub.restore();
+  }
+});
+
+// diffMode が blocks のとき、取り出し元の応答と、色分けした再描画まで待つ（正常系（ブロックの色分けの取り出しを待つ））
+test("test_normal_when_drawn_awaited_with_diff_blocks", async () => {
+  // 準備
+  const before = "最初の段落です。\n";
+  const after = `${before}\n追加した段落です。\n`;
+  const contents: Record<string, string> = { r1: before, r2: after };
+  const gate = createSignal();
+  const el = createElement();
+  const handle = await mountTracked({
+    el,
+    opts: {
+      markdown: after,
+      docId: "guide",
+      diffMode: "blocks",
+      diffSource: createBlocksSource({
+        contents,
+        override: {
+          content: async ({ revisionId }) => {
+            await gate.promise;
+            return contents[revisionId] ?? "";
+          },
+        },
+      }),
+    },
+  });
+  // 実行
+  const drawn = handle.whenDrawn();
+  // 検証
+  expect(await isSettled(drawn)).toBe(false);
+  expect(addedBlocks(el)).toEqual([]);
+  gate.resolve();
+  await expect(drawn).resolves.toBeUndefined();
+  expect(addedBlocks(el).map(firstParagraph)).toEqual(["追加した段落です。"]);
+});
+
+/** 図の中の全ての要素の、図の左上からの位置と幅と高さ */
+const placedBoxes = (el: Element): number[][][] =>
+  [...el.querySelectorAll(".mdmark-diagram-stage")].map((stage) => {
+    const origin = stage.getBoundingClientRect();
+    return [stage, ...stage.querySelectorAll("*")].map((element) => {
+      const { left, top, width, height } = element.getBoundingClientRect();
+      return [left - origin.left, top - origin.top, width, height];
+    });
+  });
+
+// フォントの読み込みで文字の大きさが変わった図は、その後に待つ whenDrawn が解決した時点で最終の配置になる（正常系（フォント読み込み後に map の図を再配置する））
+test("test_normal_when_map_replaced_after_font_loaded", async () => {
+  // 準備
+  const name = "gated-late-font";
+  openGatesOnFinish([name]);
+  const icon = "late-font";
+  addOuterStyle(
+    [
+      `@font-face { font-family: "mdmark-late"; src: url("/fixtures/font/${name}/late.woff2"); }`,
+      '.mdmark-map { font-family: "mdmark-late", sans-serif; }',
+    ].join("\n"),
+  );
+  const stub = await stubLucide(() => ({ status: 200, body: LUCIDE_MODULE }));
+  try {
+    // タイトルは、書体を読み込んだ後の折り返しの見積もりと描いた行の数が違う文字にする（再配置の後の計測が次のフレームに残ると、配置が後から変わる）
+    const el = createElement();
+    const handle = await mountTracked({
+      el,
+      opts: {
+        markdown: [
+          "```mermaid",
+          "flowchart LR",
+          '  subgraph g["Monthly international Notifications ticket"]',
+          "    a[Store]:::boat",
+          "  end",
+          '  subgraph h["Illinois ticket little warehouse"]',
+          "    b[Receive]",
+          "  end",
+          "  a --> b",
+          "  b --> c[Fill all the utility bills]",
+          "```",
+          "",
+          "```mermaid",
+          "timeline",
+          "  2026-04 : Subscription Notifications Delivery Settings",
+          "  2026-05 : Monthly Billing Statement Archive Operations",
+          "```",
+          "",
+          "```mermaid",
+          "sequenceDiagram",
+          "  participant a as Store",
+          "  participant b as Receive",
+          "  a->>b: Send",
+          "  Note right of b: Illinois ticket little utility bills still fill all till lists and illicit little title bills fill it till it is still full",
+          "  b->>a: Reply",
+          "```",
+          "",
+        ].join("\n"),
+        config: { map: boatMapConfig(icon) },
+      },
+    });
+    await handle.whenDrawn();
+    const [flowBefore] = placedBoxes(el);
+    const note = () =>
+      find({ type: HTMLElement, el, selector: ".map-seq-note" });
+    const linesBefore = drawnLines(note()).length;
+    expect(document.fonts.status).toBe("loading");
+    // 実行
+    await commands.openGate(name);
+    await document.fonts.ready;
+    await handle.whenDrawn();
+    // 検証
+    const drawn = placedBoxes(el);
+    expect(el.querySelectorAll("span.mdmark-map-icon:empty")).toHaveLength(0);
+    expect(drawn).toHaveLength(3);
+    expect(drawn[0]).not.toEqual(flowBefore);
+    expect(drawnLines(note()).length).toBeGreaterThan(linesBefore);
+    const nextLabel = find({
+      type: Element,
+      el,
+      selector: '.mdmark-diagram-label[data-message="1"]',
+    });
+    expect(rectOf(note()).bottom).toBeLessThan(rectOf(nextLabel).top);
+    // 後から変わらないことの確認のため、固定時間待つ
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    expect(placedBoxes(el)).toEqual(drawn);
+  } finally {
+    await stub.restore();
+  }
+});
+
+/** 長い文字の見本を並びの順に描き、文字の大きさから配置し直すまで待つ（`short` が真なら、長い文字を 2 文字以内にした見本） */
+const mountLongLabels = async ({
+  kinds,
+  short = false,
+}: {
+  kinds: ReadonlyArray<keyof typeof MAP_LONG_LABELS>;
+  short?: boolean;
+}): Promise<{ el: HTMLElement; figures: () => HTMLElement[] }> => {
+  const mounted = await mountMap({
+    markdown: kinds
+      .map((kind) =>
+        mapRange({
+          mermaid: short
+            ? shortenLabels(MAP_LONG_LABELS[kind])
+            : MAP_LONG_LABELS[kind],
+        }),
+      )
+      .join("\n"),
+  });
+  await vi.waitFor(() => {
+    expect(mounted.figures()).toHaveLength(kinds.length);
+  });
+  await document.fonts.ready;
+  await nextFrames();
+  expect(mounted.el.querySelector(".mdmark-syntax-warning")).toBeNull();
+  return mounted;
+};
+
+/** 描いた文書を片付ける */
+const removeMounted = (el: HTMLElement): void => {
+  handles.pop()?.destroy();
+  el.remove();
+};
+
+/** 矩形の高さ */
+const heightOf = ({ top, bottom }: { top: number; bottom: number }): number =>
+  bottom - top;
+
+/** シーケンス図のノートと、直後のメッセージのラベルとの間（見本は、どのノートも前後にメッセージを持つ） */
+const noteGaps = async (index: number): Promise<number[]> => {
+  const reader = figureReader(index);
+  const notes = await boxesIn({ reader, selector: ".map-seq-note" });
+  const labels = await boxesIn({
+    reader,
+    selector: ".mdmark-diagram-label[data-message]",
+  });
+  return notes.map(
+    (...[note, at]) => defined(labels[at + 1]).top - note.bottom,
+  );
+};
+
+/** シーケンス図のノートと参加者の箱の高さ */
+const sequenceHeights = async () => ({
+  notes: (
+    await boxesIn({ reader: figureReader(0), selector: ".map-seq-note" })
+  ).map(heightOf),
+  heads: (
+    await boxesIn({ reader: figureReader(1), selector: ".map-participant" })
+  ).map(heightOf),
+});
+
+// 長いノートと参加者の名前を折り返して全文を描き、描いた行数の分だけ後ろの行を下げる（正常系（map のシーケンス図の長い文字を折り返す））
+test("test_normal_when_map_sequence_long_labels_wrapped", async () => {
+  await withWidePage(async () => {
+    // 準備・実行: 長い文字を 2 文字にした文書を描く
+    const kinds = ["sequenceNotes", "sequenceParticipants"] as const;
+    const short = await mountLongLabels({ kinds, short: true });
+    const plain = await sequenceHeights();
+    const shortGap = Math.min(...(await noteGaps(0)));
+    removeMounted(short.el);
+    // 実行: 長い文字を持つ文書を描く
+    await mountLongLabels({ kinds });
+    // 検証: 全文を箱の中に描く
+    await expectWrappedTexts({
+      label: "ノート",
+      reader: figureReader(0),
+      selector: ".map-seq-note",
+      holder: ".map-seq-note",
+      contents: [...LONG_NOTES, "終了"],
+    });
+    await expectWrappedTexts({
+      label: "参加者",
+      reader: figureReader(1),
+      selector: ".map-participant .mdmark-diagram-node-name",
+      holder: ".map-participant",
+      contents: [LONG_NAME, LONG_ID, "画面"],
+    });
+    // 検証: 直後のメッセージとの間が、2 文字のノートの場合以上
+    const gaps = await noteGaps(0);
+    expect(gaps).toHaveLength(5);
+    expect(shortGap).toBeGreaterThan(0);
+    for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(shortGap - 0.5);
+    // 検証: 参加者の箱が、最初のメッセージのラベルより上にある
+    const reader = figureReader(1);
+    const heads = await boxesIn({ reader, selector: ".map-participant" });
+    const labels = await boxesIn({
+      reader,
+      selector: ".mdmark-diagram-label[data-message]",
+    });
+    expect(Math.max(...heads.map((head) => head.bottom))).toBeLessThan(
+      Math.min(...labels.map((label) => label.top)),
+    );
+    // 検証: 2 文字のノートと参加者の箱の高さが変わらない
+    const heights = await sequenceHeights();
+    expect(heights.notes.at(-1)).toBe(plain.notes.at(-1));
+    expect(heights.heads.at(-1)).toBe(plain.heads.at(-1));
+  });
+});
+
+/** 長い名前の見本の、2 文字の名前のクラスとテーブルの ID */
+const SHORT_NODE_IDS = [
+  "Short",
+  "ShortInterface",
+  "ShortEnum",
+  "ShortKind",
+  "short",
+] as const;
+
+/** 長い名前の見本の、長い名前のクラスとテーブルの ID */
+const LONG_NODE_IDS = {
+  class: ["LongJa", LONG_ID, "LongEnum", "LongKind"],
+  er: ["long_ja", LONG_ID],
+} as const;
+
+/** 2 文字の名前のノードの高さと、名前の位置と大きさ */
+const shortNodeLayouts = (el: HTMLElement) =>
+  SHORT_NODE_IDS.map((id) => {
+    const node = find({
+      type: HTMLElement,
+      el,
+      selector: `.mdmark-diagram-node[data-node="${id}"]`,
+    });
+    const name = find({
+      type: HTMLElement,
+      el: node,
+      selector: ".mdmark-diagram-node-name",
+    });
+    return {
+      id,
+      height: node.offsetHeight,
+      name: [name.offsetLeft, name.offsetTop, name.offsetHeight],
+    };
+  });
+
+/** クラス図と ER 図の長い名前が全文を描いて名前の行に収まり、種類の行・開閉のボタン・メンバーと列の行に重ならないことを確かめる */
+const expectLongNames = async (): Promise<void> => {
+  for (const [index, { label, contents, others }] of [
+    {
+      label: "クラス",
+      contents: [
+        LONG_NAME,
+        LONG_ID,
+        LONG_NAME,
+        LONG_NAME,
+        "注文",
+        "在庫",
+        "状態",
+        "請求",
+      ],
+      others: ".mdmark-diagram-node-kind, .map-class-member",
+    },
+    {
+      label: "テーブル",
+      contents: [LONG_NAME, LONG_ID, "注文"],
+      others: ".map-er-toggle, .map-er-column",
+    },
+  ].entries()) {
+    const reader = figureReader(index);
+    const texts = await expectWrappedTexts({
+      label,
+      reader,
+      selector: ".mdmark-diagram-node-name",
+      holder: ".mdmark-diagram-node-name",
+      contents,
+    });
+    await expectTextsClear({ label, reader, texts, others });
+    // 名前の行は、ノードの中に収まる
+    await expectWrappedTexts({
+      label,
+      reader,
+      selector: ".mdmark-diagram-node-name",
+      holder: ".mdmark-diagram-node",
+      contents,
+    });
+  }
+};
+
+/** 種類のラベルの全文を、ポインター・フォーカス・タップのどれでもラベルの上に出すことを確かめる */
+const expectAnnotationTipOpens = (label: HTMLElement): void => {
+  label.scrollIntoView({ block: "center" });
+  for (const [name, open] of [
+    [
+      "ポインター",
+      () => {
+        firePointer({
+          target: label,
+          type: "pointerenter",
+          pointerType: "mouse",
+        });
+      },
+    ],
+    [
+      "フォーカス",
+      () => {
+        label.focus({ preventScroll: true });
+      },
+    ],
+    [
+      "タップ",
+      () => {
+        firePointer({
+          target: label,
+          type: "pointerdown",
+          pointerType: "touch",
+        });
+      },
+    ],
+  ] as const) {
+    open();
+    expectFullTextAbove({ owner: label, label: name });
+    label.blur();
+    pressOutsideText();
+    expect(openTip(label), name).toBeUndefined();
+  }
+};
+
+/** 図の前から Tab で移り、省略した種類のラベルにのみ移ることを確かめる */
+const expectOnlyTruncatedTabbable = async (
+  figure: HTMLElement,
+): Promise<void> => {
+  const start = document.createElement("button");
+  figure.before(start);
+  elements.push(start);
+  start.focus();
+  const visited = new Set<Element>();
+  // 図の外へ出るまで移る
+  for (let count = 0; count < 100; count++) {
+    await userEvent.tab();
+    const active = document.activeElement;
+    if (!active || (visited.size > 0 && !figure.contains(active))) break;
+    visited.add(active);
+  }
+  const labels = [
+    ...figure.querySelectorAll<HTMLElement>(".map-class-annotation"),
+  ];
+  expect(labels).toHaveLength(6);
+  for (const label of labels)
+    expect(visited.has(label), label.textContent).toBe(
+      label.textContent === `«${LONG_KIND}»`,
+    );
+};
+
+// クラスとテーブルの長い名前を折り返して全文を描き、長い種類のラベルのみを省略し、閉じても全文を描く（正常系（map のクラス図と ER 図の長い名前を折り返す））
+test("test_normal_when_map_node_long_names_wrapped", async () => {
+  await withWidePage(async () => {
+    // 準備・実行: 長い名前と長い種類を除いた文書を描く
+    const kinds = ["class", "er"] as const;
+    const short = await mountLongLabels({ kinds, short: true });
+    const plain = shortNodeLayouts(short.el);
+    removeMounted(short.el);
+    // 実行: 長い名前を持つ文書を描く
+    const { el, figures } = await mountLongLabels({ kinds });
+    el.style.paddingBlock = "600px";
+    const classFigure = defined(figures()[0]);
+    // 検証: 名前
+    await expectLongNames();
+    expect(shortNodeLayouts(el)).toEqual(plain);
+    // 検証: 種類のラベル
+    const labels = [
+      ...classFigure.querySelectorAll<HTMLElement>(".map-class-annotation"),
+    ];
+    expect(labels).toHaveLength(6);
+    for (const label of labels) {
+      expect(label.offsetWidth, label.textContent).toBeLessThanOrEqual(88);
+      expect(drawnLines(label), label.textContent).toHaveLength(1);
+      expect(getComputedStyle(label).textOverflow).toBe("ellipsis");
+      expect(label.scrollWidth > label.clientWidth, label.textContent).toBe(
+        label.textContent === `«${LONG_KIND}»`,
+      );
+    }
+    const kindTexts = [
+      ...classFigure.querySelectorAll<HTMLElement>(".mdmark-diagram-node-kind"),
+    ].filter((kind) => kind.textContent === "クラス");
+    expect(kindTexts).toHaveLength(2);
+    for (const kind of kindTexts) {
+      expect(kind.scrollWidth).toBeLessThanOrEqual(kind.clientWidth);
+      expect(drawnLines(kind)).toEqual(["クラス"]);
+    }
+    await expect(targetSizeIssues(el)).resolves.toEqual([]);
+    // 検証: ER 図の線の端が、列の行の縦の中ほどにある
+    const reader = figureReader(1);
+    const [points = []] = await reader.points(
+      'path.mdmark-diagram-wire[data-wire="r1"]',
+    );
+    for (const [table, end] of [
+      ["long_ja", points[0]],
+      [LONG_ID, points.at(-1)],
+    ] as const) {
+      // 相手のテーブルを指す FK が無いため、どちらも主キーの列につなぐ
+      const [row] = await boxesIn({
+        reader,
+        selector: `[data-node="${table}"] .map-er-column[data-column="id"]`,
+      });
+      const { top, bottom } = defined(row);
+      expect(
+        Math.abs((top + bottom) / 2 - defined(end).y),
+        table,
+      ).toBeLessThanOrEqual(1);
+    }
+    // 実行・検証: 省略した種類のラベルの全文を出す
+    const truncated = labels.filter((label) =>
+      label.classList.contains("is-truncated"),
+    );
+    expect(truncated).toHaveLength(2);
+    for (const label of truncated) expectAnnotationTipOpens(label);
+    await expectOnlyTruncatedTabbable(classFigure);
+    pressOutsideText();
+    // 実行・検証: ラベルを押しても、クラスを選ばない
+    const pressed = defined(truncated[0]);
+    pressed.scrollIntoView({ block: "center" });
+    await userEvent.click(pressed);
+    expect(openTip(pressed)?.textContent).toBe(`«${LONG_KIND}»`);
+    expect(classFigure.querySelector("[data-selected]")).toBeNull();
+    pressed.blur();
+    pressOutsideText();
+    // 実行: 長い名前のクラスとテーブルを閉じる
+    for (const [index, kind] of kinds.entries())
+      for (const id of LONG_NODE_IDS[kind]) {
+        find({
+          type: HTMLElement,
+          el: defined(figures()[index]),
+          selector: `[data-node-toggle="${id}"]`,
+        }).click();
+        await nextFrames();
+      }
+    // 検証: 名前の全文を描いたまま、行が無くなる
+    expect(
+      el.querySelectorAll('[data-node-toggle][aria-expanded="false"]'),
+    ).toHaveLength(6);
+    await vi.waitFor(expectLongNames);
+  });
+});
+
+/** 図の表示の範囲の左上からの、要素の位置と大きさ */
+const stageBoxes = ({
+  figure,
+  selector,
+}: {
+  figure: HTMLElement;
+  selector: string;
+}): number[][] => {
+  const stage = rectOf(
+    find({ type: Element, el: figure, selector: ".mdmark-diagram-stage" }),
+  );
+  return [...figure.querySelectorAll(selector)].map((element) => {
+    const { left, top, width, height } = rectOf(element);
+    return [left - stage.left, top - stage.top, width, height].map(Math.round);
+  });
+};
+
+/** 要素の中の長い文字ごとの、描いた行（読み上げのみに使用する 1px の要素を除く。並べ替えた） */
+const longTextLines = (root: Element): string[][] =>
+  [...root.querySelectorAll("*")]
+    .filter(
+      (element) =>
+        element.childElementCount === 0 &&
+        [LONG_NAME, LONG_ID, OTHER_LONG_ID].includes(element.textContent) &&
+        rectOf(element).width > 1,
+    )
+    .map(drawnLines)
+    .sort((...[a, b]) => a.join("\n").localeCompare(b.join("\n")));
+
+/** 図を SVG に書き出し、ページに配置して返却する */
+const exportedSvg = async ({
+  el,
+  figure,
+  saved,
+}: {
+  el: HTMLElement;
+  figure: HTMLElement;
+  saved: Array<{ blob: Blob }>;
+}): Promise<Element> => {
+  const count = saved.length;
+  await openMapExport(figure);
+  await userEvent.click(
+    find({ type: Element, el: figure, selector: '[data-export="svg"]' }),
+  );
+  await vi.waitFor(() => {
+    expect(saved).toHaveLength(count + 1);
+  });
+  const text = await defined(saved.at(-1)).blob.text();
+  const svg = document.importNode(
+    new DOMParser().parseFromString(text, "image/svg+xml").documentElement,
+    true,
+  );
+  el.append(svg);
+  return svg;
+};
+
+/** 長い項目の見本を持つ図の種類ごとの、全ての項目の文字 */
+const LONG_AXIS_ITEMS = {
+  timeline: [
+    LONG_NAME,
+    LONG_NAME,
+    "終了",
+    "準備",
+    LONG_ID,
+    "完了",
+    OTHER_LONG_ID,
+    "開始",
+  ],
+  block: [LONG_NAME, "処理", LONG_ID, "保存"],
+  gitGraph: [LONG_NAME, LONG_ID, "追加"],
+  journey: [LONG_NAME, LONG_ID, "完了"],
+} as const;
+
+/** 全ての文字が 1 行の見本の、項目の位置と大きさ（左・上・幅・高さ）。外周の余白 24px・行の高さ 32px・記載順の軸の 1 歩 104px・格子のセルの幅 156px から求めた値 */
+const FLAT_LONG_ITEMS = {
+  timeline: [
+    [24, 56, 88, 32],
+    [24, 104, 88, 48],
+    [24, 160, 88, 48],
+    [128, 56, 88, 32],
+    [128, 104, 88, 48],
+    [128, 160, 88, 48],
+    [232, 56, 88, 32],
+    [232, 104, 88, 48],
+  ],
+  block: [
+    [24, 24, 156, 32],
+    [196, 24, 156, 32],
+    [24, 92, 156, 32],
+    [196, 92, 156, 32],
+  ],
+} as const;
+
+// タイムライン・ブロック図・Git グラフ・ジャーニーの長い項目を折り返して全文を描き、書き出した SVG でも同じ行数にする（正常系（map の軸と格子の配置の図の長い項目を折り返す））
+test("test_normal_when_map_axis_long_items_wrapped", async () => {
+  await withWidePage(async () => {
+    // 準備・実行: 長い文字を 2 文字にした文書を描く
+    const kinds = ["timeline", "block", "gitGraph", "journey"] as const;
+    const short = await mountLongLabels({ kinds, short: true });
+    // 検証: 項目と線の位置が、行数を反映しない配置と同じ
+    const [timeline, block, gitGraph, journey] = short.figures().map(defined);
+    expect(
+      stageBoxes({
+        figure: defined(timeline),
+        selector: ".map-axis-item",
+      }),
+    ).toEqual(FLAT_LONG_ITEMS.timeline);
+    expect(
+      stageBoxes({ figure: defined(block), selector: ".map-axis-item" }),
+    ).toEqual(FLAT_LONG_ITEMS.block);
+    // 1 行目の左のブロックの下端から、2 行目の左のブロックの上端への線
+    expect(
+      [...defined(block).querySelectorAll('path[data-wire="arrow"]')].map(
+        (wire) => wire.getAttribute("d"),
+      ),
+    ).toEqual(["M102 56 V74 H102 V92"]);
+    const commits = stageBoxes({
+      figure: defined(gitGraph),
+      selector: ".map-axis-item",
+    });
+    expect(
+      commits.map(([left = 0, top = 0, width = 0, height = 0]) => [
+        left + width / 2,
+        top + height / 2,
+      ]),
+    ).toEqual([
+      [180, 56],
+      [284, 56],
+      [388, 120],
+    ]);
+    // ブランチの線は、上のブランチの線の 64px 下を通る
+    const lanes = [
+      ...defined(gitGraph).querySelectorAll(
+        '.map-axis-lane[data-lane="branch"]',
+      ),
+    ].map((lane) => lane.getAttribute("d") ?? "");
+    expect(lanes).toHaveLength(2);
+    expect(lanes[0]).toMatch(/^M180 56 H284$/);
+    expect(lanes[1]).toMatch(/ 120 H388$/);
+    expect(
+      stageBoxes({
+        figure: defined(journey),
+        selector: ".map-axis-task",
+      }).map(([left, top]) => [left, top]),
+    ).toEqual([
+      [72, 232],
+      [176, 232],
+      [280, 232],
+    ]);
+    // 顔のマーカーは点数の高さ、人の丸はタスク名の 1 行の下に並ぶ
+    expect(
+      stageBoxes({ figure: defined(journey), selector: ".map-axis-item" }),
+    ).toEqual([
+      [108, 120, 32, 32],
+      [212, 88, 32, 32],
+      [316, 56, 32, 32],
+    ]);
+    expect(
+      stageBoxes({
+        figure: defined(journey),
+        selector: ".map-axis-actors",
+      }).map(([, top]) => top),
+    ).toEqual([252, 252, 252]);
+    removeMounted(short.el);
+    // 実行: 長い項目を持つ文書を描く
+    const saved = captureMapDownloads();
+    const { el, figures } = await mountLongLabels({ kinds });
+    for (const [index, kind] of kinds.entries()) {
+      // 検証: 全文を枠の中に描き、ほかの要素に重ねない
+      const reader = figureReader(index);
+      const { selector, holder, others } = AXIS_ITEM_TEXTS[kind];
+      const texts = await expectWrappedTexts({
+        label: kind,
+        reader,
+        selector,
+        holder,
+        contents: LONG_AXIS_ITEMS[kind],
+      });
+      await expectTextsClear({ label: kind, reader, texts, others });
+      if (kind === "gitGraph")
+        await expectPathsClear({
+          label: kind,
+          reader,
+          texts,
+          paths: ".map-axis-lane",
+        });
+      // 実行・検証: 書き出した SVG の行が、画面と同じ
+      const figure = defined(figures()[index]);
+      const drawn = longTextLines(
+        find({ type: Element, el: figure, selector: ".mdmark-diagram-stage" }),
+      );
+      expect(drawn, kind).toHaveLength(
+        LONG_AXIS_ITEMS[kind].filter((text) => text.length > 2).length,
+      );
+      const svg = await exportedSvg({ el, figure, saved });
+      expect(longTextLines(svg), kind).toEqual(drawn);
+      svg.remove();
+    }
+  });
+});
+
+/** 構成図の線の、直角に交わる数と長さの合計（px） */
+const mapWireMeasures = (
+  figure: Element,
+): { crossings: number; length: number } => {
+  type Stretch = { wire: string; a: [number, number]; b: [number, number] };
+  const stretches = [
+    ...figure.querySelectorAll<SVGPathElement>(
+      "path.mdmark-diagram-wire[data-wire]",
+    ),
+  ].flatMap((path): Stretch[] => {
+    const wire = path.dataset["wire"] ?? "";
+    const points = mapWirePoints({ figure, id: wire });
+    return points
+      .slice(1)
+      .map((...[b, index]) => ({ wire, a: defined(points[index]), b }));
+  });
+  const isBetween = ({ value, ends }: { value: number; ends: number[] }) =>
+    value > Math.min(...ends) && value < Math.max(...ends);
+  const across = stretches.filter(({ a, b }) => a[1] === b[1]);
+  const down = stretches.filter(({ a, b }) => a[0] === b[0]);
+  const crossings = across.flatMap((h) =>
+    down.filter(
+      (v) =>
+        v.wire !== h.wire &&
+        isBetween({ value: v.a[0], ends: [h.a[0], h.b[0]] }) &&
+        isBetween({ value: h.a[1], ends: [v.a[1], v.b[1]] }),
+    ),
+  ).length;
+  const length = stretches.reduce(
+    (...[sum, { a, b }]) => sum + Math.hypot(b[0] - a[0], b[1] - a[1]),
+    0,
+  );
+  return { crossings, length };
+};
+
+/** 図に描いた線の ID（描いた順） */
+const mapWireIds = (figure: Element): string[] =>
+  [
+    ...figure.querySelectorAll<SVGPathElement>(
+      "path.mdmark-diagram-wire[data-wire]",
+    ),
+  ].map((path) => path.dataset["wire"] ?? "");
+
+/** 図に描いた線のパス */
+const mapWirePath = ({
+  figure,
+  id,
+}: {
+  figure: Element;
+  id: string;
+}): SVGPathElement =>
+  find({
+    type: SVGPathElement,
+    el: figure,
+    selector: `path.mdmark-diagram-wire[data-wire="${id}"]`,
+  });
+
+/** 線の始めと終わりの端の記号（矢じりは `head`、丸・×はその名前、無ければ undefined） */
+const mapWireMarks = ({
+  figure,
+  id,
+}: {
+  figure: Element;
+  id: string;
+}): Array<string | undefined> =>
+  ["marker-start", "marker-end"].map((name) => {
+    const mark = /url\(#([^)]+)\)/.exec(
+      mapWirePath({ figure, id }).getAttribute(name) ?? "",
+    )?.[1];
+    return mark === undefined
+      ? undefined
+      : (figure
+          .querySelector(`marker[id="${mark}"]`)
+          ?.getAttribute("data-end") ?? "head");
+  });
+
+/** 往復の線の行の向きのアイコンの名前 */
+const WIRE_ICONS = [
+  "arrow-right",
+  "arrow-left",
+  "arrow-up",
+  "arrow-down",
+  "move-horizontal",
+  "move-vertical",
+] as const;
+
+/** 要素の中の最初のアイコンの名前（往復の線の向きのアイコンでなければ undefined） */
+const wireIconOf = (element: Element): string | undefined => {
+  const drawn = element.querySelector("svg")?.innerHTML;
+  return WIRE_ICONS.find((name) => {
+    const holder = document.createElement("div");
+    holder.innerHTML = iconSvg(name);
+    return holder.querySelector("svg")?.innerHTML === drawn;
+  });
+};
+
+/** 線のラベル */
+const mapLabelOf = ({
+  figure,
+  id,
+}: {
+  figure: Element;
+  id: string;
+}): HTMLElement =>
+  find({
+    type: HTMLElement,
+    el: figure,
+    selector: `.mdmark-diagram-label[data-wire="${id}"]`,
+  });
+
+/** 往復の線のラベルの行ごとの、向きのアイコンと文字 */
+const mapLabelRows = ({
+  figure,
+  id,
+}: {
+  figure: Element;
+  id: string;
+}): Array<[string | undefined, string]> =>
+  [
+    ...mapLabelOf({ figure, id }).querySelectorAll(".mdmark-wire-label-row"),
+  ].map((row) => [wireIconOf(row), row.textContent]);
+
+/** 線のうち、フォーカスと名前を持つ押せる帯 */
+const mapWireBand = ({
+  figure,
+  id,
+}: {
+  figure: Element;
+  id: string;
+}): SVGElement =>
+  find({
+    type: SVGElement,
+    el: figure,
+    selector: `.map-wire-hit[data-wire="${id}"] [tabindex="0"]`,
+  });
+
+/** 線にフォーカスして開いたツールチップ */
+const openWireTip = async ({
+  figure,
+  id,
+}: {
+  figure: Element;
+  id: string;
+}): Promise<HTMLElement> => {
+  mapWireBand({ figure, id }).focus();
+  return await vi.waitFor(() =>
+    find({
+      type: HTMLElement,
+      el: figure,
+      selector: `.mdmark-diagram-tip[data-tip-for="${id}"]:not([hidden])`,
+    }),
+  );
+};
+
+/** 往復の線のツールチップの行ごとの、向きのアイコンと文字（スクリーンリーダー向けの文を除く） */
+const wireTipRows = (tip: Element): Array<[string | undefined, string]> =>
+  [...tip.querySelectorAll(".mdmark-wire-tip-row")].map((row) => {
+    const shown = row.cloneNode(true) as Element;
+    for (const hidden of shown.querySelectorAll(".mdmark-visually-hidden"))
+      hidden.remove();
+    return [wireIconOf(row), shown.textContent];
+  });
+
+/** グループを開閉のボタンで閉じるか開く */
+const toggleMapGroup = ({
+  figure,
+  id,
+}: {
+  figure: Element;
+  id: string;
+}): void => {
+  find({
+    type: HTMLButtonElement,
+    el: figure,
+    selector: `[data-group="${id}"] button.map-disclosure`,
+  }).click();
+};
+
+// 閉路を持つ構成図の段を記載した順で決め、始点を先頭に配置して線の交差を減らす。閉路を持たない図の配置は変えない（正常系（map の段を記載した順で決める））
+test("test_normal_when_map_ranked_in_written_order", async () => {
+  for (const direction of ["LR", "TD"] as const) {
+    // 準備・実行
+    const { figures } = await mountMap({
+      markdown: [busyRoundTrips(direction), cyclicFlow(direction)]
+        .map((mermaid) => mapRange({ mermaid }))
+        .join("\n"),
+    });
+    await vi.waitFor(() => {
+      expect(figures()).toHaveLength(2);
+    });
+    const [busy, cyclic] = itemsOf({ list: figures(), count: 2 });
+    // 検証: 始点の中心が、LR では左端、TD では上端の段にある
+    const axis = direction === "LR" ? 0 : 1;
+    for (const { figure, start } of [
+      { figure: busy, start: "user" },
+      { figure: cyclic, start: "s" },
+    ]) {
+      const first = mapCenter(mapNode({ figure, id: start }))[axis];
+      for (const node of figure.querySelectorAll<HTMLElement>(
+        ".mdmark-diagram-stage .mdmark-diagram-node[data-node]",
+      ))
+        expect(
+          mapCenter(node)[axis],
+          `${direction} ${String(node.dataset["node"])}`,
+        ).toBeGreaterThanOrEqual(first - 0.5);
+    }
+    // 検証: 交差の数と線の長さの合計が、変更前の値より小さい
+    const { crossings, length } = mapWireMeasures(busy);
+    const limit = BUSY_ROUND_TRIPS_LIMIT[direction];
+    expect(crossings, direction).toBeLessThan(limit.crossings);
+    expect(length, direction).toBeLessThan(limit.length);
+  }
+  // 実行: 閉路を持たない図を描く
+  const { figures } = await mountMap({
+    markdown: ACYCLIC_MAPS.map(({ mermaid }) => mapRange({ mermaid })).join(
+      "\n",
+    ),
+    config: { map: {} },
+  });
+  await vi.waitFor(() => {
+    expect(figures()).toHaveLength(ACYCLIC_MAPS.length);
+  });
+  // 検証: ノード・グループの座標と線の経路が期待値と一致する
+  for (const [index, { boxes, wires }] of ACYCLIC_MAPS.entries()) {
+    const figure = defined(figures()[index]);
+    const drawn = Object.fromEntries(
+      Object.keys(boxes).map((id) => {
+        const box = find({
+          type: HTMLElement,
+          el: figure,
+          selector: `.mdmark-diagram-stage :is([data-node="${id}"], .map-group[data-group="${id}"])`,
+        });
+        return [
+          id,
+          [box.offsetLeft, box.offsetTop, box.offsetWidth, box.offsetHeight],
+        ];
+      }),
+    );
+    expect(drawn).toEqual(boxes);
+    expect(mapWireIds(figure).sort()).toEqual(Object.keys(wires).sort());
+    for (const [id, points] of Object.entries(wires))
+      expect(mapWirePoints({ figure, id }), id).toEqual(points);
+  }
+});
+
+// 往復する線を両端に記号を持つ 1 本の線にまとめ、元の線ごとの行に向きのアイコンを付ける（正常系（map の往復する線を 1 本にまとめる））
+test("test_normal_when_map_round_trip_wires_merged", async () => {
+  for (const { direction, go, back, both } of [
+    {
+      direction: "LR",
+      go: "arrow-right",
+      back: "arrow-left",
+      both: "move-horizontal",
+    },
+    {
+      direction: "TD",
+      go: "arrow-down",
+      back: "arrow-up",
+      both: "move-vertical",
+    },
+  ] as const) {
+    // 準備・実行
+    const { figures } = await mountMap({
+      markdown: `${mapRange({ mermaid: roundTripKinds(direction) })}\n${mapRange({ mermaid: ROUND_TRIP_STATE })}`,
+    });
+    await vi.waitFor(() => {
+      expect(figures()).toHaveLength(2);
+    });
+    const [flow, state] = itemsOf({ list: figures(), count: 2 });
+    // 検証: 2 つのノードの間の線が 1 本で、両端に元の線と同じ記号を持つ
+    const rows: Record<string, Array<[string, string]>> = {
+      "a1->a2": [
+        [go, "依頼"],
+        [back, "回答"],
+      ],
+      // ラベルを持たない 3 本目の行は出さない
+      "b1->b2": [
+        [go, "送信"],
+        [back, "受信"],
+      ],
+      "c1->c2": [
+        [both, "同期"],
+        [go, "通知"],
+      ],
+      "d1->d2": [
+        [go, "登録"],
+        [back, "削除"],
+        [both, "照合"],
+      ],
+      "e1->e2": [
+        [go, "保存"],
+        [back, "結果"],
+      ],
+    };
+    expect(mapWireIds(flow).sort()).toEqual(Object.keys(rows));
+    for (const [id, expected] of Object.entries(rows)) {
+      const mark = id === "d1->d2" ? "circle" : "head";
+      expect(mapWireMarks({ figure: flow, id }), id).toEqual([mark, mark]);
+      expect(mapLabelRows({ figure: flow, id }), id).toEqual(expected);
+    }
+    // 検証: 押せる帯の名前に、全ての元の線がある
+    expect(
+      mapWireBand({ figure: flow, id: "b1->b2" }).getAttribute("aria-label"),
+    ).toBe("丙から丁への線「送信」、丁から丙への線「受信」、丙から丁への線");
+    // 検証: 状態遷移図の往復の遷移は 2 本のまま
+    expect(mapWireIds(state)).toHaveLength(2);
+    for (const id of mapWireIds(state))
+      expect(mapWireMarks({ figure: state, id })).toEqual([undefined, "head"]);
+    // 実行: 一覧の表示に切り替える
+    await userEvent.click(
+      find({ type: Element, el: flow, selector: '[data-tool="more"]' }),
+    );
+    await userEvent.click(
+      find({ type: Element, el: flow, selector: '[data-tool="list"]' }),
+    );
+    // 検証: 元の線が 1 本ずつ出る
+    const outs = (id: string) =>
+      [
+        ...find({
+          type: HTMLElement,
+          el: flow,
+          selector: `[role="treeitem"][data-id="${id}"]`,
+        }).querySelectorAll(".mdmark-map-list-out"),
+      ].map((out) => out.textContent);
+    expect(outs("b1")).toEqual(["→ 丁（送信）", "→ 丁"]);
+    expect(outs("b2")).toEqual(["→ 丙（受信）"]);
+    expect(outs("d1")).toHaveLength(2);
+    expect(outs("d2")).toEqual(["→ 庚（削除）"]);
+  }
+});
+
+// 外観・経路の指定・計画した変更が異なる往復の線と、向きを持たない線をまとめない。グループを閉じると、向きごとに 1 本にしてから外観を比べる（正常系（map のまとめない往復の線））
+test("test_normal_when_map_round_trip_wires_kept_separate", async () => {
+  // 準備
+  const markdown = `${mapRange({ mermaid: SEPARATE_ROUND_TRIPS, data: SEPARATE_ROUND_TRIPS_DATA })}\n${mapRange({ mermaid: CLOSING_ROUND_TRIPS, data: CLOSING_ROUND_TRIPS_DATA })}`;
+  const pairs = [
+    ["b1->b2", "b2->b1"],
+    ["c1->c2", "c2->c1"],
+    ["d1->d2", "d2->d1"],
+    ["e1->e2", "e2->e1"],
+    ["f1->f2", "f2->f1"],
+  ].flat();
+  // 実行: map.lines を持たない設定で描く
+  const plain = await mountMap({ markdown, config: { map: {} } });
+  await vi.waitFor(() => {
+    expect(plain.figures()).toHaveLength(2);
+  });
+  // 検証: 矢印の種類が異なっても、外観が同じ往復は 1 本
+  const merged = defined(plain.figures()[0]);
+  expect(mapWireIds(merged).sort()).toEqual(["a1->a2", ...pairs]);
+  expect(mapWireMarks({ figure: merged, id: "a1->a2" })).toEqual([
+    "head",
+    "head",
+  ]);
+  removeMounted(plain.el);
+  // 実行: `-.->` を破線にした設定で描く
+  const { el, figures } = await mountMap({
+    markdown,
+    config: { map: { lines: { "-.->": { dash: "dashed" } } } },
+  });
+  await vi.waitFor(() => {
+    expect(figures()).toHaveLength(2);
+  });
+  const [separate, closing] = itemsOf({ list: figures(), count: 2 });
+  // 検証: 条件を満たさない組は、どれも 2 本
+  expect(mapWireIds(separate).sort()).toEqual(["a1->a2", "a2->a1", ...pairs]);
+  const dashOf = (path: SVGPathElement) =>
+    path.getAttribute("stroke-dasharray");
+  expect(dashOf(mapWirePath({ figure: separate, id: "a1->a2" }))).toBeNull();
+  expect(
+    dashOf(mapWirePath({ figure: separate, id: "a2->a1" })),
+  ).not.toBeNull();
+  expect(mapWireMarks({ figure: separate, id: "b2->b1" })).toEqual([
+    undefined,
+    undefined,
+  ]);
+  const strokeOf = (id: string) =>
+    getComputedStyle(mapWirePath({ figure: separate, id })).stroke;
+  expect(strokeOf("c2->c1")).toBe("rgb(221, 51, 51)");
+  expect(strokeOf("c1->c2")).not.toBe(strokeOf("c2->c1"));
+  // 検証: 指定した辺と経由点を通る
+  const bottomOf = (id: string) => {
+    const { y, h } = mapStageRect({ figure: separate, id });
+    return y + h;
+  };
+  const turned = mapWirePoints({ figure: separate, id: "d2->d1" });
+  expect(turned[0]?.[1]).toBeCloseTo(bottomOf("d2"), 0);
+  expect(turned.at(-1)?.[1]).toBeCloseTo(bottomOf("d1"), 0);
+  // 経由点は図の余白 24px を加えた座標
+  expect(mapWirePoints({ figure: separate, id: "e2->e1" })).toContainEqual([
+    176, 550,
+  ]);
+  // 検証: 変更を持つ線のみ、追加の色
+  expect(strokeOf("f2->f1")).toBe(
+    mapResolvedColor({ el, value: "var(--mdmark-color-diff-add-sign)" }),
+  );
+  expect(strokeOf("f1->f2")).toBe(strokeOf("c1->c2"));
+  // 実行: グループを閉じる
+  expect(mapWireIds(closing)).toHaveLength(5);
+  toggleMapGroup({ figure: closing, id: "g" });
+  // 検証: 戻りも実線の組は実線 1 本で、経由点を通らない。戻りが破線の組は 2 本
+  await vi.waitFor(() => {
+    expect(mapWireIds(closing)).toEqual(["p->g", "q->g", "g->q"]);
+  });
+  expect(mapWireMarks({ figure: closing, id: "p->g" })).toEqual([
+    "head",
+    "head",
+  ]);
+  expect(
+    ["p->g", "q->g", "g->q"].map(
+      (id) => dashOf(mapWirePath({ figure: closing, id })) !== null,
+    ),
+  ).toEqual([false, false, true]);
+  expect(
+    Math.max(
+      ...mapWirePoints({ figure: closing, id: "p->g" }).map(([, y]) => y),
+    ),
+  ).toBeLessThan(300);
+});
+
+/** データの印ごとの、流れる向き・形状・色 */
+const mapPackets = (figure: Element) =>
+  [...figure.querySelectorAll<SVGGElement>(".map-packet")].map((packet) => ({
+    wire: packet.dataset["wire"],
+    // 終わりから始めへ流れる印は、進む位置を逆に指定する
+    flow:
+      packet.querySelector("animateMotion")?.getAttribute("keyPoints") === "1;0"
+        ? "backward"
+        : "forward",
+    shape: packet.dataset["shape"],
+    color: getComputedStyle(
+      find({
+        type: SVGElement,
+        el: packet,
+        selector: "circle, rect, polygon",
+      }),
+    ).stroke,
+  }));
+
+// まとめた線の説明・選択・移動・開閉・再生と注記の戻るリンクが、1 本のままの線で動く（正常系（map のまとめた線を操作する））
+test("test_normal_when_map_round_trip_wires_operated", async () => {
+  // 準備
+  const markdown = `${mapRange({ mermaid: OPERATED_ROUND_TRIP, data: OPERATED_ROUND_TRIP_DATA })}\n${mapRange({ mermaid: OPERATED_ROUND_TRIP_SEQUENCE, data: '{"version": 1, "plays_over": 1}' })}\n※[go]: 入力の上限は 100 文字。\n\n※[back]: 番号は 8 桁。\n`;
+  const { el, figures } = await mountMap({ markdown });
+  const drawn = async () => {
+    await vi.waitFor(() => {
+      expect(figures()).toHaveLength(2);
+    });
+    return itemsOf({ list: figures(), count: 2 });
+  };
+  const [flow, sequence] = await drawn();
+  const id = "app->api";
+  const labels = [
+    ["arrow-right", "依頼する"],
+    ["arrow-left", "回答する"],
+  ];
+  // 実行: 線にポインターを重ねる
+  const hit = find({
+    type: SVGElement,
+    el: flow,
+    selector: `.map-wire-hit[data-wire="${id}"]`,
+  });
+  hit.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+  hit.dispatchEvent(new PointerEvent("pointerenter", { bubbles: true }));
+  const tip = find({
+    type: HTMLElement,
+    el: flow,
+    selector: `.mdmark-diagram-tip[data-tip-for="${id}"]`,
+  });
+  // 検証: 両方の線の向き・ラベル・説明と、末尾に両方の注記が並ぶ
+  await vi.waitFor(() => {
+    expect(tip.hidden).toBe(false);
+  });
+  expect(wireTipRows(tip)).toEqual([
+    ["arrow-right", "依頼する入力を検査する"],
+    ["arrow-left", "回答する番号を返却する"],
+  ]);
+  expect(
+    [...tip.querySelectorAll(".mdmark-term-tip-section")]
+      .slice(1)
+      .map((section) => section.textContent),
+  ).toEqual(["注記 1入力の上限は 100 文字。", "注記 2番号は 8 桁。"]);
+  hit.dispatchEvent(new PointerEvent("pointerout", { bubbles: true }));
+  hit.dispatchEvent(new PointerEvent("pointerleave", { bubbles: true }));
+  // 実行・検証: どちらの注記の戻るリンクも、まとめた線の帯へフォーカスを移す
+  find({
+    type: HTMLDetailsElement,
+    el,
+    selector: "details.mdmark-notes",
+  }).open = true;
+  const backs = itemsOf({
+    list: el.querySelectorAll<HTMLElement>(
+      "details.mdmark-notes .mdmark-fn-back",
+    ),
+    count: 2,
+  });
+  for (const back of backs) {
+    await userEvent.click(back);
+    expect(document.activeElement).toBe(mapWireBand({ figure: flow, id }));
+    back.focus();
+  }
+  // 実行・検証: 線を押すと、両端の 2 つのノードを選ぶ
+  const selected = () =>
+    [...flow.querySelectorAll<HTMLElement>("[data-node].is-selected")]
+      .map((node) => node.dataset["node"])
+      .sort();
+  const middle = () =>
+    find({
+      type: SVGElement,
+      el: flow,
+      selector: `.map-wire-hit[data-wire="${id}"] [data-axis="y"]`,
+    });
+  pressMap({ target: middle() });
+  expect(selected()).toEqual(["api", "app"]);
+  flow.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+  );
+  expect(selected()).toEqual([]);
+  // 実行: 真ん中の区間を左へ 20px 動かす
+  const bendOf = (figure: Element) =>
+    mapWirePoints({ figure, id }).map(([x]) => x)[1] ?? Number.NaN;
+  const before = bendOf(flow);
+  pressMap({ target: middle(), dx: -20 });
+  // 検証: 1 本のまま、離した位置にある
+  const wires = [id, "api->db"];
+  expect(mapWireIds(flow)).toEqual(wires);
+  expect(bendOf(flow)).toBe(before - 20);
+  const moved = mapWirePoints({ figure: flow, id });
+  // 実行・検証: グループを閉じると、両端に矢じりを持つ 1 本の線でラベルを持たない
+  toggleMapGroup({ figure: flow, id: "g" });
+  await vi.waitFor(() => {
+    expect(mapWireIds(flow)).toEqual(["app->g"]);
+  });
+  expect(mapWireMarks({ figure: flow, id: "app->g" })).toEqual([
+    "head",
+    "head",
+  ]);
+  expect(flow.querySelector(".mdmark-diagram-label[data-wire]")).toBeNull();
+  // 実行・検証: 開くと、閉じる前のラベルと経路に戻る
+  toggleMapGroup({ figure: flow, id: "g" });
+  await vi.waitFor(() => {
+    expect(mapWireIds(flow)).toEqual(wires);
+  });
+  expect(mapLabelRows({ figure: flow, id })).toEqual(labels);
+  expect(mapWirePoints({ figure: flow, id })).toEqual(moved);
+  // 実行・検証: 再生では、メッセージの向きにのみ印が流れ、戻りの印のみ指定の色と形状になる
+  const played = async (step: number) => {
+    pressSegment({ figure: defined(sequence.parentElement), step });
+    await vi.waitFor(() => {
+      expect(mapPackets(flow)).toHaveLength(1);
+      expect(mapPackets(flow)[0]?.flow).toBe(
+        step === 1 ? "forward" : "backward",
+      );
+    });
+    return defined(mapPackets(flow)[0]);
+  };
+  const red = mapResolvedColor({
+    el,
+    value: "var(--mdmark-color-accent-red-text)",
+  });
+  const goes = await played(1);
+  expect(goes.wire).toBe(id);
+  expect(goes.shape).not.toBe("square");
+  expect(goes.color).not.toBe(red);
+  expect(await played(2)).toEqual({
+    wire: id,
+    flow: "backward",
+    shape: "square",
+    color: red,
+  });
+  // 実行・検証: 同じ documentKey で描き直しても、動かした経路の 1 本の線
+  await remountMap({ el, markdown });
+  const [redrawn] = await drawn();
+  await vi.waitFor(() => {
+    expect(mapWirePoints({ figure: redrawn, id })).toEqual(moved);
+  });
+  expect(mapWireIds(redrawn)).toEqual(wires);
+});
+
+// まとめた線の長い行を省略し、5 行以上のラベルを 4 行にまとめる。省略した線と、置き場所が無くラベルを描かない線は、全文をツールチップに出す（正常系（map のまとめた線のラベルが長い・多い））
+test("test_normal_when_map_round_trip_labels_long_or_many", async () => {
+  /** 6 本の往復のツールチップの行（`go` と `back` を交互に持つ） */
+  const rowsOf = ({ go, back }: { go: string; back: string }) =>
+    ["壱", "弐", "参", "肆", "伍", "陸"].map((...[text, index]) => [
+      index % 2 === 0 ? go : back,
+      text,
+    ]);
+  for (const { direction, go, back } of [
+    { direction: "LR", go: "arrow-right", back: "arrow-left" },
+    { direction: "TD", go: "arrow-down", back: "arrow-up" },
+  ] as const) {
+    // 準備・実行
+    const { figures } = await mountMap({
+      markdown: mapRange({ mermaid: longRoundTrips(direction) }),
+    });
+    const figure = defined(figures()[0]);
+    // 検証: 長い行のみを省略し、`<br>` は空白にして 1 行で描く
+    const [long, short] = itemsOf({
+      list: mapLabelOf({ figure, id: "a1->a2" }).querySelectorAll<HTMLElement>(
+        ".mdmark-wire-label-row",
+      ),
+      count: 2,
+    });
+    expect(long.textContent).toMatch(/^申し込みの内容.*…$/);
+    expect(LONG_WIRE_LABEL.startsWith(long.textContent.slice(0, -1))).toBe(
+      true,
+    );
+    expect(short.textContent).toBe("結果 を返却する");
+    const label = mapLabelOf({ figure, id: "a1->a2" });
+    expect(label.getBoundingClientRect().width).toBeLessThanOrEqual(260);
+    expect(short.getBoundingClientRect().height).toBeCloseTo(
+      long.getBoundingClientRect().height,
+      0,
+    );
+    // 検証: 4 本は 4 行、6 本は 3 行と残りの件数
+    expect(mapLabelRows({ figure, id: "b1->b2" })).toEqual([
+      [go, "一"],
+      [back, "二"],
+      [go, "三"],
+      [back, "四"],
+    ]);
+    expect(mapLabelRows({ figure, id: "c1->c2" })).toEqual([
+      [go, "壱"],
+      [back, "弐"],
+      [go, "参"],
+      [undefined, "ほか 3 件"],
+    ]);
+    // 検証: ラベルの全体が、図の枠の中でスクロールして表示できる範囲にあり、ノードともほかのラベルとも重ならない
+    const viewport = find({
+      type: HTMLElement,
+      el: figure,
+      selector: ".mdmark-diagram-viewport",
+    });
+    const origin = viewport.getBoundingClientRect();
+    const area = {
+      left: origin.left - viewport.scrollLeft,
+      top: origin.top - viewport.scrollTop,
+      right: origin.left - viewport.scrollLeft + viewport.scrollWidth,
+      bottom: origin.top - viewport.scrollTop + viewport.scrollHeight,
+    };
+    const boxes = [
+      ...figure.querySelectorAll<HTMLElement>(
+        ".mdmark-diagram-stage :is(.mdmark-diagram-label[data-wire], .mdmark-diagram-node[data-node])",
+      ),
+    ].map((element) => ({
+      name: element.dataset["wire"] ?? element.dataset["node"] ?? "",
+      isLabel: element.dataset["wire"] !== undefined,
+      box: element.getBoundingClientRect(),
+    }));
+    for (const { name, box } of boxes.filter(({ isLabel }) => isLabel)) {
+      expect(box.left, name).toBeGreaterThanOrEqual(area.left);
+      expect(box.top, name).toBeGreaterThanOrEqual(area.top);
+      expect(box.right, name).toBeLessThanOrEqual(area.right + 0.5);
+      expect(box.bottom, name).toBeLessThanOrEqual(area.bottom + 0.5);
+      for (const other of boxes.filter((item) => item.name !== name))
+        expect(
+          mapOverlaps({ a: box, b: other.box }),
+          `${direction} ${name} と ${other.name}`,
+        ).toBe(false);
+    }
+    // 実行・検証: 省略した線の帯にフォーカスすると、全ての行の全文が出る
+    expect(wireTipRows(await openWireTip({ figure, id: "c1->c2" }))).toEqual(
+      rowsOf({ go, back }),
+    );
+    expect(wireTipRows(await openWireTip({ figure, id: "a1->a2" }))).toEqual([
+      [go, LONG_WIRE_LABEL],
+      [back, "結果 を返却する"],
+    ]);
+  }
+  // 実行・検証: hints がオンでもオフでも、省略した線と置き場所が無い線のツールチップが同じ内容で出る
+  for (const hints of [true, false]) {
+    const { figures } = await mountMap({
+      markdown: `${mapRange({ mermaid: UNPLACED_ROUND_TRIP, data: UNPLACED_ROUND_TRIP_DATA })}\n${mapRange({ mermaid: longRoundTrips("LR") })}`,
+      config: { features: { hints } },
+    });
+    await vi.waitFor(() => {
+      expect(figures()).toHaveLength(2);
+    });
+    const [unplaced, long] = itemsOf({ list: figures(), count: 2 });
+    expect(
+      unplaced.querySelector(".mdmark-diagram-label[data-wire]"),
+    ).toBeNull();
+    expect(
+      wireTipRows(await openWireTip({ figure: unplaced, id: "p->q" })),
+    ).toEqual([
+      ["arrow-right", "渡す"],
+      ["arrow-left", "戻す"],
+    ]);
+    expect(
+      wireTipRows(await openWireTip({ figure: long, id: "c1->c2" })),
+    ).toEqual(rowsOf({ go: "arrow-right", back: "arrow-left" }));
+  }
+});
+
+/** 名前を図に描かない形状 */
+const UNNAMED_SHAPES = MERMAID_SHAPES.filter(isUnnamedShape);
+
+/** 形状の見本の 1 行に並べるノードの数 */
+const SHAPE_ROW = 9;
+
+/** 53 種類の形状を 1 つずつ持ち、行ごとに線でつないだ構成図 */
+const shapesFlow = (name: (shape: MermaidShape) => string): string =>
+  [
+    "flowchart LR",
+    ...MERMAID_SHAPES.map(
+      (...[shape, index]) =>
+        `  n${String(index)}@{ shape: ${shape}, label: "${name(shape)}" }`,
+    ),
+    ...MERMAID_SHAPES.flatMap((...[, index]) =>
+      index % SHAPE_ROW === 0
+        ? []
+        : [`  n${String(index - 1)} --> n${String(index)}`],
+    ),
+    "",
+  ].join("\n");
+
+/** 種類を指定した形状の構成図 */
+const KIND_SHAPES = `flowchart TD
+  start([始める]):::boxy --> stock{在庫はあるか}:::judge
+  stock -->|ある| pack[包む]:::pilly
+  stock -->|無い| member{会員か}
+`;
+
+/** `KIND_SHAPES` の設定 */
+const KIND_SHAPES_CONFIG = {
+  map: {
+    kinds: {
+      judge: { label: "判定", icon: "cog", color: "purple" },
+      boxy: { shape: "rect" },
+      pilly: { shape: "pill" },
+    },
+  },
+};
+
+/** 隣り合う 2 つの丸と、グループの右端の丸が、説明と変更の両方を持つ構成図 */
+const MARKED_CIRCLES = `flowchart TD
+  top[受付] -->|確認する| first((確認))
+  top -->|保存する| second((保存))
+  top -->|控える| third
+  subgraph g[右の枠]
+    third((控え))
+  end
+`;
+
+/** 2 行のラベルを線の中央に配置すると、丸のマーカーとバッジに重なる構成図 */
+const MARKED_CIRCLES_NEAR_LABEL = `flowchart TD
+  top[受付] -->|確認| first((確認))
+  top -->|保存| second((保存))
+  top -->|控え| third
+  first -->|申し込みの<br>内容| second
+  subgraph g[右の枠]
+    third((控え))
+  end
+`;
+
+/** `MARKED_CIRCLES` と `MARKED_CIRCLES_NEAR_LABEL` の補足 */
+const MARKED_CIRCLES_DATA = JSON.stringify({
+  version: 1,
+  notes: {
+    first: { text: "担当者が確認する" },
+    second: { text: "台帳へ保存する" },
+    third: { text: "控えを送る" },
+  },
+  changes: {
+    first: { type: "added" },
+    second: { type: "changed" },
+    third: { type: "removed" },
+  },
+});
+
+/** 図の中身 */
+const mapStage = (figure: Element): HTMLElement =>
+  find({ type: HTMLElement, el: figure, selector: ".mdmark-diagram-stage" });
+
+/** 輪郭の全体に枠線を持つ形状につなぐ線の端が、輪郭に接しているか */
+const expectEndsOnOutline = (figure: Element): void => {
+  const ends = outlineFactsOf(mapStage(figure)).ends.filter(
+    ({ shape }) => !OPEN_SHAPES.has(shape),
+  );
+  expect(ends.length).toBeGreaterThan(0);
+  expect(ends.filter(({ gap }) => gap > 1)).toEqual([]);
+};
+
+/** 要素を囲む矩形（矩形を合わせた範囲） */
+const unionBox = (boxes: DOMRect[]) => ({
+  left: Math.min(...boxes.map(({ left }) => left)),
+  right: Math.max(...boxes.map(({ right }) => right)),
+  top: Math.min(...boxes.map(({ top }) => top)),
+  bottom: Math.max(...boxes.map(({ bottom }) => bottom)),
+});
+
+/** ノードの名前の文字の範囲 */
+const nameTextRect = (node: HTMLElement): DOMRect => nameBox(node).text;
+
+/** 丸のマーカーとバッジが、隣のノード・線・線のラベルに重ならず、グループの枠か図の端の内側にあるか */
+const expectMarksClear = (figure: Element): void => {
+  const stage = mapStage(figure).getBoundingClientRect();
+  const group = find({
+    type: HTMLElement,
+    el: figure,
+    selector: '.map-group[data-group="g"]',
+  }).getBoundingClientRect();
+  const nodes = ["top", "first", "second", "third"].map((id) => ({
+    id,
+    box: mapNode({ figure, id }).getBoundingClientRect(),
+  }));
+  const wires = mapWireIds(figure);
+  // ラベルを持つ線は、全て図にラベルを描く
+  const labels = wires.map((id) => ({
+    id,
+    box: mapLabelOf({ figure, id }).getBoundingClientRect(),
+  }));
+  for (const id of ["first", "second", "third"]) {
+    const marks = [
+      ...mapNode({ figure, id }).querySelectorAll(
+        ":scope > .mdmark-map-change, :scope > .mdmark-diagram-info > svg",
+      ),
+    ].map((mark) => mark.getBoundingClientRect());
+    expect(marks, id).toHaveLength(2);
+    const frame = id === "third" ? group : stage;
+    const others = [...nodes.filter((node) => node.id !== id), ...labels];
+    for (const mark of marks) {
+      expect(mark.right, id).toBeLessThanOrEqual(frame.right);
+      expect(mark.top, id).toBeGreaterThanOrEqual(frame.top);
+      expect(
+        others
+          .filter(({ box }) => mapOverlaps({ a: mark, b: box }))
+          .map((other) => other.id),
+        id,
+      ).toEqual([]);
+      const rect = {
+        x: mark.left - stage.left,
+        y: mark.top - stage.top,
+        w: mark.width,
+        h: mark.height,
+      };
+      expect(
+        wires.filter((wire) =>
+          mapPolylineEntersRect({
+            points: mapWirePoints({ figure, id: wire }),
+            rect,
+          }),
+        ),
+        id,
+      ).toEqual([]);
+    }
+  }
+};
+
+// Mermaid の 53 種類の形状を、文字が収まる大きさの輪郭で描き、線の端を輪郭に接して描く（正常系（map のノードの形状を再現する））
+test("test_normal_when_map_node_shapes_drawn", async () => {
+  // 準備
+  const wide = "申し込みの内容と本人の確認書類を照合する担当者";
+  const unbroken = "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJK";
+  // 実行
+  const { el, figures } = await mountMap({
+    markdown: [(shape: MermaidShape) => shape, () => wide, () => unbroken]
+      .map((name) => mapRange({ mermaid: shapesFlow(name) }))
+      .join("\n"),
+  });
+  await vi.waitFor(() => {
+    expect(figures()).toHaveLength(3);
+  });
+  // 検証: 警告が無く、全てのノードが指定した形状で、文字が輪郭の内側にあり、線の端が輪郭に接する
+  expect(el.querySelector(".mdmark-syntax-warning")).toBeNull();
+  for (const figure of figures()) {
+    await vi.waitFor(() => {
+      const { nodes } = outlineFactsOf(mapStage(figure));
+      expect(
+        [...nodes]
+          .sort((...[a, b]) => Number(a.id.slice(1)) - Number(b.id.slice(1)))
+          .map(({ shape }) => shape),
+      ).toEqual([...MERMAID_SHAPES]);
+      expect(
+        nodes.filter(
+          ({ shape, inside }) =>
+            !inside &&
+            shape !== "person" &&
+            !UNNAMED_SHAPES.some((name) => name === shape),
+        ),
+      ).toEqual([]);
+      expectEndsOnOutline(figure);
+    });
+  }
+  removeMounted(el);
+  // 実行: 種類の形状・名前・アイコンを指定して描く
+  const styled = await mountMap({
+    markdown: mapRange({ mermaid: KIND_SHAPES }),
+    config: KIND_SHAPES_CONFIG,
+  });
+  const figure = defined(styled.figures()[0]);
+  const node = (id: string) => mapNode({ figure, id });
+  // 検証: 記法の形状を種類の形状より優先し、四角のノードには種類の形状を適用する
+  expect(node("start").dataset["mermaidShape"]).toBe("stadium");
+  expect(node("start").dataset["shape"]).toBe("outline");
+  expect(node("pack").dataset["mermaidShape"]).toBe("rect");
+  expect(node("pack").dataset["shape"]).toBe("pill");
+  // 検証: 種類を持つ分岐のみ種類の行を持ち、行と名前を合わせた範囲がひし形の中央にある
+  const partsOf = (id: string) => [
+    ...node(id).querySelectorAll(".mdmark-diagram-node-kind > *"),
+  ];
+  await vi.waitFor(() => {
+    expect(partsOf("stock")[0]?.querySelector("svg")).not.toBeNull();
+  });
+  expect(partsOf("stock").map((part) => part.textContent)).toEqual([
+    "",
+    "判定",
+  ]);
+  expect(partsOf("member")).toEqual([]);
+  for (const id of ["stock", "member"]) {
+    const parts = partsOf(id).map((part) => part.getBoundingClientRect());
+    const name = nameTextRect(node(id));
+    for (const part of parts) expect(part.bottom).toBeLessThanOrEqual(name.top);
+    const { left, right, top, bottom } = unionBox([...parts, name]);
+    const [x, y] = [(left + right) / 2, (top + bottom) / 2];
+    const [cx, cy] = mapCenter(node(id));
+    expect(Math.abs(x - cx), id).toBeLessThanOrEqual(1);
+    expect(Math.abs(y - cy), id).toBeLessThanOrEqual(1);
+  }
+  // 検証: 色の指定が無いノードの枠線が、線の色と同じ
+  const faceOf = (id: string) =>
+    find({
+      type: SVGPathElement,
+      el: node(id),
+      selector: ".mdmark-node-outline-face",
+    });
+  const line = getComputedStyle(
+    mapWirePath({ figure, id: "stock->member" }),
+  ).stroke;
+  expect(getComputedStyle(faceOf("member")).stroke).toBe(line);
+  // 検証: 色を持つ種類のノードの枠線は、種類の色
+  expect(getComputedStyle(faceOf("stock")).stroke).toBe(
+    mapResolvedColor({
+      el: styled.el,
+      value: "var(--mdmark-color-accent-purple-text)",
+    }),
+  );
+  // 実行・検証: 選択と移動の後も、形状が変わらず、線の端が輪郭に接する
+  const shapeOf = () => faceOf("stock").getAttribute("d");
+  const drawnShape = shapeOf();
+  const hitOf = (id: string) =>
+    find({
+      type: HTMLElement,
+      el: node(id),
+      selector: ".mdmark-diagram-node-hit",
+    });
+  pressMap({ target: hitOf("stock") });
+  expect(node("stock").classList.contains("is-selected")).toBe(true);
+  expect(shapeOf()).toBe(drawnShape);
+  expectEndsOnOutline(figure);
+  const top = node("stock").offsetTop;
+  pressMap({ target: hitOf("stock"), dy: 20 });
+  expect(node("stock").offsetTop).toBe(top + 20);
+  expect(shapeOf()).toBe(drawnShape);
+  expectEndsOnOutline(figure);
+  removeMounted(styled.el);
+  // 実行: 説明と変更の両方を持つ丸を並べて描く
+  const marked = await mountMap({
+    markdown: [MARKED_CIRCLES, MARKED_CIRCLES_NEAR_LABEL]
+      .map((mermaid) => mapRange({ mermaid, data: MARKED_CIRCLES_DATA }))
+      .join("\n"),
+  });
+  await vi.waitFor(() => {
+    expect(marked.figures()).toHaveLength(2);
+  });
+  // 検証: マーカーとバッジが、隣のノード・線・線のラベルに重ならず、枠の内側にある
+  for (const circles of marked.figures()) expectMarksClear(circles);
+});
+
+/** 短い名前と長い名前の人と、名前を描かない 7 種類の形状を持つ構成図 */
+const peopleAndUnnamed = (direction: "LR" | "TD"): string =>
+  [
+    `flowchart ${direction}`,
+    '  buyer@{ shape: person, label: "購入者" }',
+    '  staff@{ shape: person, label: "申し込みの内容と本人の確認書類を照合する担当者" }',
+    ...UNNAMED_SHAPES.map(
+      (...[shape, index]) =>
+        `  u${String(index)}@{ shape: ${shape}, label: "${shape} の工程" }`,
+    ),
+    "  buyer --> staff",
+    "  staff --> u0",
+    ...UNNAMED_SHAPES.slice(1).map(
+      (...[, index]) => `  u${String(index)} --> u${String(index + 1)}`,
+    ),
+    "",
+  ].join("\n");
+
+/** `peopleAndUnnamed` の補足（説明と注記は 1 つ目の名前を描かない形状に付ける） */
+const PEOPLE_AND_UNNAMED_DATA = JSON.stringify({
+  version: 1,
+  notes: { u0: { text: "窓口が開いた時点", annotations: ["cond"] } },
+});
+
+/** 点と矩形の距離（矩形の中は 0） */
+const distanceToBox = ({
+  point: [x, y],
+  box,
+}: {
+  point: [number, number];
+  box: { left: number; right: number; top: number; bottom: number };
+}): number =>
+  Math.hypot(
+    Math.max(box.left - x, 0, x - box.right),
+    Math.max(box.top - y, 0, y - box.bottom),
+  );
+
+/** 短い名前と長い名前の人の頭と肩が同じ大きさで、その下に名前の全文があり、線の端が頭と肩か名前の範囲に接しているか */
+const expectPeopleDrawn = (figure: Element): void => {
+  const origin = mapStage(figure).getBoundingClientRect();
+  const wire = "buyer->staff";
+  const sizes = [
+    { id: "buyer", at: 0 },
+    { id: "staff", at: -1 },
+  ].map(({ id, at }) => {
+    const node = mapNode({ figure, id });
+    const body = unionBox(
+      [
+        ...node.querySelectorAll(
+          ".mdmark-node-outline-face, .mdmark-node-outline-line, .mdmark-node-outline-solid",
+        ),
+      ].map((path) => path.getBoundingClientRect()),
+    );
+    const name = nameTextRect(node);
+    expect(name.top, id).toBeGreaterThanOrEqual(body.bottom - 1);
+    const [x, y] = defined(mapWirePoints({ figure, id: wire }).at(at));
+    const point: [number, number] = [origin.left + x, origin.top + y];
+    // 名前を配置する範囲は、ノードの矩形のうち頭と肩より下の部分
+    const { left, right, bottom } = node.getBoundingClientRect();
+    const gaps = [body, { left, right, top: body.bottom, bottom }].map((box) =>
+      distanceToBox({ point, box }),
+    );
+    expect(Math.min(...gaps), id).toBeLessThanOrEqual(1);
+    return {
+      width: Math.round(body.right - body.left),
+      height: Math.round(body.bottom - body.top),
+      text: name.height,
+    };
+  });
+  const [buyer, staff] = itemsOf({ list: sizes, count: 2 });
+  expect([staff.width, staff.height]).toEqual([buyer.width, buyer.height]);
+  expect(staff.text).toBeGreaterThan(buyer.text);
+};
+
+/** 名前を描かない形状に名前の文字とマーカーが無く、押せる範囲が 24px 四方以上で、ポインターとフォーカスのどちらでも `text` のツールチップを枠に切られずに出すか */
+const expectNameInTip = async ({
+  figure,
+  id,
+  name,
+  text,
+}: {
+  figure: Element;
+  id: string;
+  name: string;
+  text: string;
+}): Promise<void> => {
+  const owner = mapNode({ figure, id });
+  expect(isShown(owner.querySelector(".mdmark-diagram-node-name"))).toBe(false);
+  expect(owner.querySelector(".mdmark-diagram-info")).toBeNull();
+  // 文字の範囲を測った後に図を描き直すため、要素は使用のたびに参照する
+  const hit = () =>
+    find({
+      type: HTMLElement,
+      el: mapNode({ figure, id }),
+      selector: ".mdmark-diagram-node-hit",
+    });
+  const { width, height } = hit().getBoundingClientRect();
+  expect(Math.min(width, height), name).toBeGreaterThanOrEqual(24);
+  expect(hit().getAttribute("aria-label")).toBe(name);
+  const tip = () =>
+    find({
+      type: HTMLElement,
+      el: figure,
+      selector: `.mdmark-diagram-tip[data-tip-for="node:${id}"]`,
+    });
+  const expectTip = (open: boolean) =>
+    vi.waitFor(() => {
+      expect(tip().hidden, name).toBe(!open);
+      if (open) expect(tip().textContent).toBe(text);
+    });
+  await userEvent.hover(hit());
+  await expectTip(true);
+  // ポインターを、ツールチップと重ならない右上のボタンへ移す
+  await userEvent.hover(
+    find({ type: Element, el: figure, selector: '[data-tool="more"]' }),
+  );
+  await expectTip(false);
+  hit().focus();
+  await expectTip(true);
+  const box = tip().getBoundingClientRect();
+  const corners = [box.left + 4, box.right - 4].flatMap((x) =>
+    [box.top + 4, box.bottom - 4].map((y) => ({ x, y })),
+  );
+  expect(
+    corners.filter(
+      ({ x, y }) => !tip().contains(document.elementFromPoint(x, y)),
+    ),
+    name,
+  ).toEqual([]);
+  hit().blur();
+};
+
+// 人の名前を頭と肩の下に描き、名前を描かない形状の名前をツールチップと読み上げで伝える（正常系（map の人の形状と名前を描かない形状））
+test("test_normal_when_map_person_and_unnamed_shapes_drawn", async () => {
+  const cases = [true, false].flatMap((hints) =>
+    (["LR", "TD"] as const).map((direction) => ({ hints, direction })),
+  );
+  for (const { hints, direction } of cases) {
+    // 準備・実行
+    const { el, figures } = await mountMap({
+      markdown: `${mapRange({ mermaid: peopleAndUnnamed(direction), data: PEOPLE_AND_UNNAMED_DATA })}\n※[cond]: 平日のみ。\n`,
+      config: { features: { hints } },
+    });
+    const figure = defined(figures()[0]);
+    // 検証: 人の大きさ・名前の位置・線の端
+    expectPeopleDrawn(figure);
+    // 検証: 名前を描かない形状の名前。説明と注記は hints がオンの場合のみ、名前の後ろに出る
+    for (const [index, shape] of UNNAMED_SHAPES.entries()) {
+      const id = `u${String(index)}`;
+      const name = `${shape} の工程`;
+      expect(mapNode({ figure, id }).dataset["mermaidShape"]).toBe(shape);
+      const extra =
+        index === 0 && hints ? "窓口が開いた時点注記 1平日のみ。" : "";
+      await expectNameInTip({ figure, id, name, text: `${name}${extra}` });
+    }
+    // 検証: fork が、流れと直角の棒になる
+    const fork = mapNode({
+      figure,
+      id: `u${String(UNNAMED_SHAPES.indexOf("fork"))}`,
+    });
+    expect(fork.offsetHeight > fork.offsetWidth).toBe(direction === "LR");
+    removeMounted(el);
+  }
 });

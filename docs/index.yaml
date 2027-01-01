@@ -9,8 +9,6 @@ items:
   summary: MCP サーバーの接続の仕方と提供するツール
 - page: agent-flow/
   summary: スキルが順に進める工程と工程で呼ぶもの（SKILL.md の生成元）
-- page: module/
-  summary: クラス / 関数 / 定数を物理ファイルごとにまとめる（単体テストの元）
 - page: component/
   summary: 文書の中に mdmark が配置する UI の部品の引数・状態（Storybook のストーリーの元）
 - page: screen/

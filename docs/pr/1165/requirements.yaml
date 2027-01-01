@@ -1,0 +1,153 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-11.yaml
+    impact: changed
+    detail: Mermaid の記法で指定したノードの形状が、map の図で再現されることを追加する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-8.yaml
+    impact: changed
+    detail: 往復の線を持つ構成図で、記載した順と線の向きに沿ってノードが並び、線の迂回と交差が減り、往復の線が 1 本で示されることを追加する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-56.yaml
+    impact: run_only
+    detail: 書き出した HTML の構成図の表示を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: run_only
+    detail: 構成図の印刷の表示を確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-88.yaml
+    impact: run_only
+    detail: プレビューと書き出した HTML の構成図の表示を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-55.yaml
+    impact: run_only
+    detail: 差分の表示の中の図が、描かれることを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-39.yaml
+    impact: changed
+    detail: 線がタイトルの行を通る状態遷移図の見本を、配置の変更の後も前提を満たす図に修正する。あわせて、グループの中へ入る操作と開閉を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-40.yaml
+    impact: run_only
+    detail: 往復の線の示し方を変えるため、図の要素のツールチップを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-41.yaml
+    impact: run_only
+    detail: 配置と線の経路を変えるため、図の巡回を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-18.yaml
+    impact: run_only
+    detail: 往復の線の示し方を変えるため、構成図の上での再生を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: run_only
+    detail: アプリの画面に配置した構成図の表示と操作を確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-87.yaml
+    impact: run_only
+    detail: 構成図を、開閉・巡回・再生で読み取る流れを確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-89.yaml
+    impact: run_only
+    detail: 説明を持つ構成図のツールチップを確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-93.yaml
+    impact: run_only
+    detail: 3 層のグループを持つ構成図の配置と、線の交差の表示を確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-477-2.yaml
+    impact: run_only
+    detail: 移行したフロー図の表示を確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-797-1.yaml
+    impact: run_only
+    detail: アプリの画面の構成図の表示と差分を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-44.yaml
+    impact: run_only
+    detail: ノードの形状の CSS を変えるため、固有の CSS が適用されることを確認する
+    depends_on: []
+docs:
+  - page: docs/guide/図を描く/mermaidの図を描く.md
+    new: false
+    change: ノードの形状を再現することを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T19:49:21.727594+00:00'
+  - page: docs/guide/図を描く/Mermaidと補足で図を描く.md
+    new: false
+    change: 往復の線の表示と、指定できるノードの形状の一覧を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T19:49:21.727594+00:00'
+  - page: docs/guide/コアコンセプト/図を自動配置して辿る仕組み.md
+    new: false
+    change: ノードの並びの決め方と、往復の線のまとめ方を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T19:49:21.727594+00:00'
+  - page: docs/guide/書き方/記法.mark.md
+    new: false
+    change: ノードの形状の記載を修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T19:49:21.727594+00:00'
+  - page: docs/guide/API.mark.md
+    new: false
+    change: map の配置・往復の線・ノードの形状の制約を、設計書から再度生成する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T19:49:21.727594+00:00'
+  - page: docs/mock/components/index.md
+    new: false
+    change: 追加するモックの行を記載する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T17:46:12.927337+00:00'
+  - page: docs/guide/設定.mark.md
+    new: false
+    change: '`map.kinds` の `shape` より Mermaid の記法の形状を優先することを、設計書から再度生成する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T19:49:21.727594+00:00'
+  - page: docs/guide/CLI.mark.md
+    new: false
+    change: 分岐のアイコンの記載を、設計書から再度生成してひし形に修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T19:49:21.727594+00:00'
+  - page: docs/scenario/SC-472-39.yaml
+    change: 線がタイトルの行を通る状態遷移図の見本に、段の並びの変更の後も前提を満たす遷移を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-30T22:02:18.808080+00:00'
+scope_out:
+  - item: フローチャートを Mermaid のライブラリで描く方式・図ごとの切り替え・種類ごとの既定の設定（#1162）
+    reason: 利用者が、モックを確認した後に取りやめと決めたため（DP-3702）。代わりに、map の図でノードの形状を再現する
+    plan: none
+  - item: 過去のモック（`docs/mock/refs/763`・`772`・`782` の `assets/mock.js` を使用するもの。`map-node-shapes` など）が、`mount` の以前の呼び出し方のため図を描けない
+    reason: 今回の要望に含まれない不具合で、develop でも起きる。過去のモックは合意した時点の案の記録で、合意した見せ方は部品設計とストーリーで確認できるため、修正しない
+    plan: none
+  - item: map の構成図で、同じ線の区間を続けて動かすと、前に動かした距離が失われる（`src/map/drag.ts` の `dragWire`）
+    reason: 今回の要望に含まれない不具合で、develop でも起きる。修正には、つなぐ辺の計算の変更も必要なため
+    plan: '#1168'
+  - item: map の図の外へはみ出す位置の線のラベルが、書き出した SVG で途中から切れる（`src/map/export.ts` の `exportMapSvg`）
+    reason: 今回の要望に含まれない不具合で、develop でも起きる
+    plan: '#1169'

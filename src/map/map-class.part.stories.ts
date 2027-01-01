@@ -67,3 +67,30 @@ export const LineBreaks: Story = {
   parameters: { server: { id: "map-class" } },
   args: { sample: "line-breaks" },
 };
+
+export const LongNames: Story = {
+  name: "LongNames",
+  parameters: { server: { id: "map-class" } },
+  args: { sample: "long-names", truncated: '["LongKind", "ShortKind"]' },
+};
+
+export const LongNamesCollapsed: Story = {
+  name: "LongNamesCollapsed",
+  parameters: { server: { id: "map-class" } },
+  args: {
+    sample: "long-names",
+    truncated: '["LongKind", "ShortKind"]',
+    collapsed:
+      '["LongJa", "MarkdownDocumentRendererFactoryProvider1", "LongEnum", "LongKind"]',
+  },
+};
+
+export const AnnotationTip: Story = {
+  name: "AnnotationTip",
+  parameters: { server: { id: "map-class" } },
+  args: {
+    sample: "long-names",
+    truncated: '["LongKind", "ShortKind"]',
+    focusText: ".map-class-annotation.is-truncated",
+  },
+};

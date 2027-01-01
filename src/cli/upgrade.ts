@@ -298,6 +298,7 @@ const stepCommandLimit = async ({
         purpose: "export",
         keepInvalid: true,
       });
+  // 上限は、手順を適用する前の設定から決める。読み込めない場合と範囲外の場合は、既定を使用する
   return configLimit({ config, name: "commandSec" });
 };
 

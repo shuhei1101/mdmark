@@ -20,7 +20,8 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: アプリの画面
-        description: '`https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@0/dist/` の `index.js` と `index.css` を読み込み、`<mdmark-table>` に一覧の列の定義と行のデータを指定する HTML。行の押下のイベントで詳細の区画を開き、セルの編集のイベントで受け取った値を手元の配列に保存する'
+        description: 'jsDelivr の配布物を読み込み、`<mdmark-table>` に一覧の列と行を指定する HTML'
+        notes: 行の押下で詳細を開き、編集した値を手元の配列に保存する
       - name: 一覧のデータ
         description: タイトル・状態・担当・更新日の 4 列と 5 行。担当の列を編集できる列にする
       - name: Mock
@@ -83,7 +84,8 @@ scenarios:
   - name: 正常シナリオ（開き直したときに表の状態を戻す）
     setup:
       - name: アプリの画面
-        description: 正常シナリオと同じ。表の状態が変わったイベントで受け取った状態を URL と保存領域へ保持し、開き直したときに保持した状態を `<mdmark-table>` に指定する
+        description: 正常シナリオと同じ
+        notes: 表の状態が変わったイベントで受け取った状態を URL と保存領域へ保持し、開き直したときに保持した状態を `<mdmark-table>` に指定する
       - name: 一覧のデータ
         description: 正常シナリオと同じ
       - name: Mock
@@ -112,7 +114,8 @@ scenarios:
   - name: 正常シナリオ（行ごとに編集を制限して行へ移る）
     setup:
       - name: アプリの画面
-        description: 正常シナリオと同じ。編集を許可していない行を編集できない行にし、4 行目の担当のセルに class を付ける。画面の別の場所の一覧の行を押すと、表の該当する行へフォーカスを移す
+        description: 正常シナリオと同じ。編集を許可していない行を編集できない行にし、4 行目の担当のセルに class を付ける。
+        notes: 画面の別の場所の一覧の行を押すと、表の該当する行へフォーカスを移す
       - name: 一覧のデータ
         description: 正常シナリオと同じ。2 行目を編集を許可していない行にする
       - name: Mock
@@ -171,7 +174,8 @@ scenarios:
   - name: 正常シナリオ（入力欄の列をどの幅でも操作する）
     setup:
       - name: アプリの画面
-        description: 正常シナリオと同じ配布物を読み込み、`<mdmark-table>` の列の `render` で入力欄と選択欄を返却して一覧をその場で編集させる HTML。列の幅を指定しない
+        description: 正常シナリオと同じ配布物を読み込み、`<mdmark-table>` の列の `render` で入力欄と選択欄を返却して一覧をその場で編集させる HTML
+        notes: 列の幅を指定しない
       - name: 一覧のデータ
         description: 見出し・読み・品詞・優先度・削除の 5 列と 5 行
       - name: Mock

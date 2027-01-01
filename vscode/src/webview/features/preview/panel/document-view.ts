@@ -55,6 +55,7 @@ type AxeGlobal = {
   };
 };
 
+// 描く先の要素の子は mdmark のみが書き換え、React は子を描かない
 /** React の外の DOM として持つ描く先の要素に、mdmark の `mount`・`update` で文書を描き、スクロールの位置と配色の class を持つ */
 export type DocumentView = {
   /** React が描いた描く先の要素を受ける */

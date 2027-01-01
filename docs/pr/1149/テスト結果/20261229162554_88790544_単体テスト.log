@@ -1,0 +1,391 @@
+# 利用制限により GitHub Actions のジョブが開始されない（2027-01-01 まで）ため、手元で全件を実行した
+$ npm run test:unit
+
+> test:unit
+> vitest run --project 'unit*'
+
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-print-after-drawn
+
+ ❯ |unit| tests/unit/vscode/src/export/html.test.ts (10 tests | 1 failed) 38ms
+   × test_build_export_html_when_print 9ms
+ ❯ |unit| tests/unit/src/drawn-waits.test.ts (5 tests | 5 failed) 8ms
+   × test_create_drawn_waits 3ms
+   × test_create_drawn_waits_when_empty 0ms
+   × test_create_drawn_waits_when_restarted 3ms
+   × test_create_drawn_waits_when_ended 0ms
+   × test_create_drawn_waits_when_called_twice 0ms
+ ❯ |unit-browser (chromium)| tests/unit/src/mount-parts.browser.test.ts (22 tests | 2 failed) 2519ms
+   × test_attach_parts_when_drawn_awaited 306ms
+   × test_attach_parts_when_drawn_awaited_unavailable 111ms
+ ❯ |unit-browser (chromium)| tests/unit/src/code-block/code-preview.interact.browser.test.ts (7 tests | 6 failed) 576ms
+   × test_attach_code_previews 49ms
+   × test_attach_code_previews_when_raw 2ms
+   × test_attach_code_previews_when_render_failed 1ms
+   × test_attach_code_previews_when_detached 308ms
+   × test_attach_code_previews_when_drawn_awaited 205ms
+   × test_attach_code_previews_when_nested_raw 8ms
+stderr | tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_fonts_ready_rewraps_title
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ ❯ |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts (42 tests | 1 failed) 4263ms
+   × test_attach_map_flow_when_fonts_ready_rewraps_title 166ms
+ ❯ |unit-browser (chromium)| tests/unit/src/map/index.browser.test.ts (45 tests | 2 failed) 5065ms
+   × test_attach_map_when_icons_awaited 172ms
+   × test_attach_map_when_icons_awaited_unreachable 89ms
+ ❯ |unit-browser (chromium)| tests/unit/src/mount.browser.test.ts (89 tests | 2 failed) 5891ms
+   × test_mount_when_drawn_awaited 162ms
+   × test_mount_when_drawn_awaited_after_destroy 131ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 19 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/src/drawn-waits.test.ts > test_create_drawn_waits
+Error: 実装のファイルがありません
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadDrawnWaits tests/unit/src/drawn-waits.test.ts:8:3
+ ❯ tests/unit/src/drawn-waits.test.ts:18:38
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/21]⎯
+
+ FAIL  |unit| tests/unit/src/drawn-waits.test.ts > test_create_drawn_waits_when_empty
+Error: 実装のファイルがありません
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadDrawnWaits tests/unit/src/drawn-waits.test.ts:8:3
+ ❯ tests/unit/src/drawn-waits.test.ts:37:38
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/21]⎯
+
+ FAIL  |unit| tests/unit/src/drawn-waits.test.ts > test_create_drawn_waits_when_restarted
+Error: 実装のファイルがありません
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadDrawnWaits tests/unit/src/drawn-waits.test.ts:8:3
+ ❯ tests/unit/src/drawn-waits.test.ts:47:38
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/21]⎯
+
+ FAIL  |unit| tests/unit/src/drawn-waits.test.ts > test_create_drawn_waits_when_ended
+Error: 実装のファイルがありません
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadDrawnWaits tests/unit/src/drawn-waits.test.ts:8:3
+ ❯ tests/unit/src/drawn-waits.test.ts:65:38
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/21]⎯
+
+ FAIL  |unit| tests/unit/src/drawn-waits.test.ts > test_create_drawn_waits_when_called_twice
+Error: 実装のファイルがありません
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadDrawnWaits tests/unit/src/drawn-waits.test.ts:8:3
+ ❯ tests/unit/src/drawn-waits.test.ts:80:38
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/21]⎯
+
+ FAIL  |unit| tests/unit/vscode/src/export/html.test.ts > test_build_export_html_when_print
+AssertionError: expected '<!DOCTYPE html>\n<html lang="ja">\n<h…' to contain 'whenDrawn'
+
+- Expected
++ Received
+
+- whenDrawn
++ <!DOCTYPE html>
++ <html lang="ja">
++ <head>
++ <meta charset="UTF-8">
++ <meta name="viewport" content="width=device-width, initial-scale=1.0">
++ <title>guide.md</title>
++ <base href="file:///ws/docs/">
++ <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/x/mdmark@v0.10.0/dist/index.css">
++ </head>
++ <body>
++ <main></main>
++ <script type="application/json" id="mdmark-data">{"rendered":{"html":"\u003ch1>タイトル\u003c/h1>","features":{},"page":{},"paramDefinitions":[],"extensionDefinitions":[]},"pureMarkdown":"# タイトル","config":{},"extensions":[]}</script>
++ <script type="module">
++ import { mount } from "https://cdn.jsdelivr.net/gh/x/mdmark@v0.10.0/dist/index.js";
++ const main = document.querySelector("main");
++ const data = JSON.parse(document.getElementById("mdmark-data").textContent);
++ mount({ el: main, rendered: data.rendered, pureMarkdown: data.pureMarkdown, config: data.config });
++ let printed = false;
++ let fontsReady = false;
++ const placeholders = () => main.querySelector('.mdmark-embed[role="status"]') !== null;
++ const print = () => {
++   if (printed) {
++     return;
++   }
++   printed = true;
++   observer.disconnect();
++   window.print();
++ };
++ const check = () => {
++   if (fontsReady && !placeholders()) {
++     print();
++   }
++ };
++ const observer = new MutationObserver(check);
++ observer.observe(main, { childList: true, subtree: true, attributes: true });
++ document.fonts.ready.then(() => {
++   fontsReady = true;
++   check();
++ });
++ setTimeout(() => {
++   if (!printed) {
++     console.warn("90 秒以内に図の読み込みが終わりませんでした。待つ時間は設定 mdmark.timeouts.printSec で変更できます");
++   }
++   print();
++ }, 90000);
++
++ </script>
++ </body>
++ </html>
++
+
+ ❯ tests/unit/vscode/src/export/html.test.ts:116:16
+    114|   // 検証
+    115|   expect(html).toContain("window.print()");
+    116|   expect(html).toContain("whenDrawn");
+       |                ^
+    117|   expect(html).toContain("document.fonts.ready");
+    118|   expect(html).toContain("90 秒");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/21]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/mount-parts.browser.test.ts > test_attach_parts_when_drawn_awaited
+TypeError: whenDrawn is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mount-parts.browser.test.ts/test_attach_parts_when_drawn_awaited.png
+
+ ❯ tests/unit/src/mount-parts.browser.test.ts:783:17
+    781|   });
+    782|   // 実行
+    783|   const drawn = whenDrawn();
+       |                 ^
+    784|   // 検証
+    785|   map.resolve();
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=48853e97:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/21]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/mount-parts.browser.test.ts > test_attach_parts_when_drawn_awaited_unavailable
+TypeError: whenDrawn is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mount-parts.browser.test.ts/test_attach_parts_when_drawn_awaited_unavailable.png
+
+ ❯ tests/unit/src/mount-parts.browser.test.ts:812:16
+    810|   });
+    811|   // 実行・検証
+    812|   await expect(whenDrawn()).resolves.toBeUndefined();
+       |                ^
+    813|   expect(root.querySelectorAll(".mdmark-map .mdmark-notice")).toHaveLe…
+    814|   detach();
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=48853e97:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/21]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/mount.browser.test.ts > test_mount_when_drawn_awaited
+TypeError: handle.whenDrawn is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mount.browser.test.ts/test_mount_when_drawn_awaited.png
+
+ ❯ run tests/unit/src/mount.browser.test.ts:2026:28
+    2024|       });
+    2025|       // 実行
+    2026|       const drawn = handle.whenDrawn();
+       |                            ^
+    2027|       // 検証
+    2028|       expect(await isSettled(drawn)).toBe(false);
+ ❯ withStubPart tests/unit/src/mount.browser.test.ts:1993:5
+ ❯ tests/unit/src/mount.browser.test.ts:2007:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=48853e97:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/21]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/mount.browser.test.ts > test_mount_when_drawn_awaited_after_destroy
+TypeError: handle.whenDrawn is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mount.browser.test.ts/test_mount_when_drawn_awaited_after_destroy.png
+
+ ❯ run tests/unit/src/mount.browser.test.ts:2053:28
+    2051|         opts: { markdown: VIEW_MARKDOWN },
+    2052|       });
+    2053|       const drawn = handle.whenDrawn();
+       |                            ^
+    2054|       // 実行
+    2055|       handle.destroy();
+ ❯ withStubPart tests/unit/src/mount.browser.test.ts:1993:5
+ ❯ tests/unit/src/mount.browser.test.ts:2043:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=48853e97:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/21]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/code-block/code-preview.interact.browser.test.ts > test_attach_code_previews
+ FAIL  |unit-browser (chromium)| tests/unit/src/code-block/code-preview.interact.browser.test.ts > test_attach_code_previews_when_raw
+ FAIL  |unit-browser (chromium)| tests/unit/src/code-block/code-preview.interact.browser.test.ts > test_attach_code_previews_when_render_failed
+ FAIL  |unit-browser (chromium)| tests/unit/src/code-block/code-preview.interact.browser.test.ts > test_attach_code_previews_when_detached
+ FAIL  |unit-browser (chromium)| tests/unit/src/code-block/code-preview.interact.browser.test.ts > test_attach_code_previews_when_drawn_awaited
+ FAIL  |unit-browser (chromium)| tests/unit/src/code-block/code-preview.interact.browser.test.ts > test_attach_code_previews_when_nested_raw
+TypeError: detach is not a function
+
+Failure screenshots:
+  - .vitest/attachments/failure-screenshots/code-preview.interact.browser.test.ts/test_attach_code_previews_when_detached.png
+  - .vitest/attachments/failure-screenshots/code-preview.interact.browser.test.ts/test_attach_code_previews_when_drawn_awaited.png
+
+ ❯ tests/unit/src/code-block/code-preview.interact.browser.test.ts:24:5
+     22| afterEach(() => {
+     23|   for (const detach of detachers.splice(0)) {
+     24|     detach();
+       |     ^
+     25|   }
+     26|   removeRoots();
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=48853e97:4120:35
+ ❯ wrapper node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=48853e97:4476:37
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=48853e97:5705:20
+ ❯ runWithTimeout node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=48853e97:5669:10
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=48853e97:5976:52
+ ❯ run node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=48853e97:3857:20
+ ❯ limiterFn node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=48853e97:3867:59
+ ❯ runHook node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=48853e97:5975:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/21]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/code-block/code-preview.interact.browser.test.ts > test_attach_code_previews_when_detached
+TypeError: detach is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/code-preview.interact.browser.test.ts/test_attach_code_previews_when_detached.png
+
+ ❯ tests/unit/src/code-block/code-preview.interact.browser.test.ts:187:3
+    185|   });
+    186|   // 実行
+    187|   detach();
+       |   ^
+    188|   // 検証
+    189|   const block = blockAt({ root, index: 0 });
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=48853e97:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/21]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/code-block/code-preview.interact.browser.test.ts > test_attach_code_previews_when_drawn_awaited
+TypeError: whenDrawn is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/code-preview.interact.browser.test.ts/test_attach_code_previews_when_drawn_awaited.png
+
+ ❯ tests/unit/src/code-block/code-preview.interact.browser.test.ts:212:17
+    210|   });
+    211|   // 実行
+    212|   const drawn = whenDrawn();
+       |                 ^
+    213|   // 検証
+    214|   expect([...signals.keys()]).toEqual(["# a", "# b"]);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=48853e97:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/21]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_fonts_ready_rewraps_title
+AssertionError: expected [ { width: 216, height: 314 }, …(2) ] to deeply equal [ { width: 216, height: 368 }, …(2) ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/flow-view.browser.test.ts/test_attach_map_flow_when_fonts_ready_rewraps_title.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,12 +1,12 @@[39m
+[2m  [[22m
+[2m    {[22m
+[32m-     "height": 368,[39m
+[31m+     "height": 314,[39m
+[2m      "width": 216,[22m
+[2m    },[22m
+[2m    {[22m
+[32m-     "height": 320,[39m
+[31m+     "height": 266,[39m
+[2m      "width": 168,[22m
+[2m    },[22m
+[2m    {[22m
+[2m      "height": 62,[22m
+[2m      "width": 120,[22m
+
+ ❯ tests/unit/src/map/flow-view.browser.test.ts:947:17
+    945|   for (let frame = 0; frame < 2; frame += 1)
+    946|     await new Promise((resolve) => requestAnimationFrame(resolve));
+    947|   expect(drawn).toEqual(sizes());
+       |                 ^
+    948|   expect(drawn).not.toEqual(before);
+    949| });
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=48853e97:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/21]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/index.browser.test.ts > test_attach_map_when_icons_awaited
+AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/index.browser.test.ts/test_attach_map_when_icons_awaited.png
+
+ ❯ tests/unit/src/map/index.browser.test.ts:892:19
+    890|     icons: { sailboat: [["path", { d: "M0 0h1" }]] },
+    891|   });
+    892|   expect(onIcons).toHaveBeenCalledTimes(1);
+       |                   ^
+    893|   const whenIconsReady = onIcons.mock.calls[0]?.[0];
+    894|   // 実行・検証
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=48853e97:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/21]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/index.browser.test.ts > test_attach_map_when_icons_awaited_unreachable
+AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/index.browser.test.ts/test_attach_map_when_icons_awaited_unreachable.png
+
+ ❯ tests/unit/src/map/index.browser.test.ts:917:19
+    915|     moduleLimit: SHORT_LIMIT,
+    916|   });
+    917|   expect(onIcons).toHaveBeenCalledTimes(1);
+       |                   ^
+    918|   // 実行・検証
+    919|   await expect(onIcons.mock.calls[0]?.[0]()).resolves.toBeUndefined();
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=48853e97:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/21]⎯
+
+
+ Test Files  7 failed | 401 passed (408)
+      Tests  19 failed | 4397 passed (4416)
+   Start at  16:25:03
+   Duration  53.36s (worker 88%, tests 9%, import 2%)
+
+exit: 1

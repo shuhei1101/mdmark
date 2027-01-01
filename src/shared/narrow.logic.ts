@@ -1,3 +1,4 @@
+// 外部から受ける値は `unknown` で受け、このファイルの判定の関数で絞る。確認した後の型で受けると、`no-unnecessary-condition` が確認を不要と判定する
 /** `null` でも `undefined` でもないことを確認して返却する。どちらかなら、作りの誤りとして例外を投げる */
 export const defined = <T>(value: T | null | undefined): T => {
   if (value === null || value === undefined) {

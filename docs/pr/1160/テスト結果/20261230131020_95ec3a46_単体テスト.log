@@ -1,0 +1,79 @@
+# 実装前（テストコードの commit）の単体テストの全件実行（Red）
+# GitHub Actions が利用制限中（2027-01-01 まで）でジョブが開始されないため、ランナーではなく手元で実行した
+# npm run test:unit（--project 'unit*'）を、プロジェクトで 2 つに分けて同時に実行した。対象は全件実行と同じ
+# 失敗 3 件は、全て実装が無いことによる
+#   test_attach_auto_column_widths_when_collapse_revealed（2 件）: 同じ幅で再び表示した時に、余白を読み取っている
+#   test_attach_auto_column_widths_when_collapse_inset_changed（閉じて付けた後に文字の大きさを変える）: 幅を書き込んだ直後の読み取りが更新前の値を返却し、列の幅が更新前の値に戻る
+# 実装の前から pass したケース: test_attach_auto_column_widths_when_collapse_inset_changed のほかの 7 件
+#   囲みの幅から枠線と今の余白を引いて求める処理が、src/table/table-width.interact.ts の foldOf・innerWidth・resizeSteps に既にある（35302ee4）
+$ npx vitest run --project unit
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-table-collapsed-table-layout-count
+
+
+ Test Files  289 passed (289)
+      Tests  2722 passed (2722)
+   Start at  13:07:57
+   Duration  119.11s (tests 71%, transform 15%, import 10%, setup 3%, worker 1%)
+
+
+$ npx vitest run --project unit-browser --project unit-browser-scrollbar
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-table-collapsed-table-layout-count
+
+ ❯ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts (56 tests | 3 failed) 16708ms
+   × test_attach_auto_column_widths_when_collapse_inset_changed (閉じて付けた後に文字の大きさを変える) 1294ms
+   × test_attach_auto_column_widths_when_collapse_revealed (既定の余白) 709ms
+   × test_attach_auto_column_widths_when_collapse_revealed (固定の余白で文字の大きさを変えた後) 1303ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_collapse_inset_changed (閉じて付けた後に文字の大きさを変える)
+AssertionError: expected 11 to be less than or equal to 2
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_collapse_inset_changed---------------------.png
+
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:2527:7
+    2525|     expect(
+    2526|       Math.abs(total - (inner - tableBorder(table) - headCells.length)…
+    2527|     ).toBeLessThanOrEqual(2);
+       |       ^
+    2528|   },
+    2529| );
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=ab717aeb:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_collapse_revealed (既定の余白)
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_collapse_revealed (固定の余白で文字の大きさを変えた後)
+AssertionError: expected 1 to be +0 // Object.is equality
+
+Failure screenshots:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_collapse_revealed--------.png
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_collapse_revealed--------------------.png
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:2568:25
+    2566|     await hideAndReveal({ root });
+    2567|     // 検証
+    2568|     expect(bodyReads()).toBe(0);
+       |                         ^
+    2569|     expect(onDecided).toHaveBeenCalledTimes(1);
+    2570|     expect(onApply).not.toHaveBeenCalled();
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=ab717aeb:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+ Test Files  1 failed | 121 passed (122)
+      Tests  3 failed | 1752 passed (1755)
+   Start at  13:07:58
+   Duration  133.79s (worker 94%, tests 4%, import 2%)
+
+

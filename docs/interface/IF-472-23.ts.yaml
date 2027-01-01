@@ -11,7 +11,8 @@ flows:
       - name: バージョンを合わせたリポジトリ
         description: '`vscode/package.json` の `version` が `0.2.0` で、最上位の `icon` にアイコンの PNG を記載した作業ツリー'
       - name: Mock
-        description: GitHub と Marketplace へは送信しない。`release:check` と `package` を手元で実行し、ワークフローの YAML を読み取る
+        description: GitHub と Marketplace へは送信しない
+        notes: '`release:check` と `package` を手元で実行し、ワークフローの YAML を読み取る'
     flow: |-
       <!-- map -->
 
@@ -28,10 +29,17 @@ flows:
       <!-- /map -->
     expected:
       - '`release:check` が終了コード 0'
-      - '`mdmark-0.2.0.vsix` が記載され、中の `extension/package.json` の `version` が `0.2.0`、`extension/dist/` にまとめた拡張機能があり `node_modules/` が無い'
-      - '`.vsix` に `extension/package.json` の `icon` が指す PNG があり、`extension.vsixmanifest` に `Type` が `Microsoft.VisualStudio.Services.Icons.Default` でその PNG を指す `Asset` がある。アイコンの原本の SVG は .vsix に無い'
+      - |-
+        `mdmark-0.2.0.vsix` が記載され、中の `extension/package.json` の `version` が `0.2.0`、
+        `extension/dist/` にまとめた拡張機能があり `node_modules/` が無い
+      - |-
+        `.vsix` に `extension/package.json` の `icon` が指す PNG があり、
+        `extension.vsixmanifest` に `Type` が `Microsoft.VisualStudio.Services.Icons.Default` でその PNG を指す `Asset` がある
+      - アイコンの原本の SVG は .vsix に無い
       - ワークフローの YAML の `on.push.tags` が `vscode-v*` だけで、`permissions.contents` が `write`、`permissions.id-token` が `write`
-      - ワークフローの最後の工程が `npm --prefix vscode exec -- vsce publish --oidc --packagePath vscode/mdmark-{バージョン}.vsix` で、Release に添える工程より後にあり、`--skip-duplicate` を持たない
+      - |-
+        ワークフローの最後の工程が `npm --prefix vscode exec -- vsce publish --oidc --packagePath vscode/mdmark-{バージョン}.vsix` で、
+        Release に添える工程より後にあり、`--skip-duplicate` を持たない
       - ワークフローの YAML が `secrets.` を含まない
     test: test_normal
   - name: 異常系（バージョンが合わない・ワークフローの失敗）
@@ -57,10 +65,16 @@ flows:
       - 終了コードが 1 で、標準エラーに `0.3.0` と `0.2.0` が出る
       - '`release:check vscode-0.2.0`（構造に合わないタグ）も終了コード 1'
     test: test_error_when_version_mismatch
-lead: 拡張機能のタグを受けて、タグと `vscode/package.json` のバージョンを比べ、.vsix を作ってそのタグの GitHub Release に添え、同じ .vsix を Visual Studio Marketplace へ公開する。
+lead: 拡張機能のタグを受けて .vsix を作り、GitHub Release に添え、Visual Studio Marketplace へ公開する
 idempotent: false
-permissions: 'ワークフローの `GITHUB_TOKEN` に `contents: write` と `id-token: write`。Marketplace へは、publisher `ShuheiNishikawa` に登録した trusted publishing のポリシー（リポジトリ `shuhei1101/mdmark`・ワークフロー `vscode-release.yml`・Environment なし）で、GitHub Actions の OIDC トークンを交換したトークンで公開する'
-side_effects: タグの GitHub Release を作り（あれば使用する）、`mdmark-{バージョン}.vsix` を添える。同じ .vsix を Marketplace の `ShuheiNishikawa.mdmark-vscode` の新しいバージョンとして公開する（公開したバージョンは上書きできない）。Open VSX へは公開しない
+permissions: |-
+  - ワークフローの `GITHUB_TOKEN` に `contents: write` と `id-token: write`
+  - Marketplace へは、publisher `ShuheiNishikawa` に登録した trusted publishing のポリシー（リポジトリ `shuhei1101/mdmark`・
+    ワークフロー `vscode-release.yml`・Environment なし）で、GitHub Actions の OIDC トークンを交換したトークンで公開する
+side_effects: |-
+  - タグの GitHub Release を作り（あれば使用する）、`mdmark-{バージョン}.vsix` を添える
+  - 同じ .vsix を Marketplace の `ShuheiNishikawa.mdmark-vscode` の新しいバージョンとして公開する（公開したバージョンは上書きできない）
+  - Open VSX へは公開しない
 callers:
   - SC-472-50#
 exclusivity: 同じタグのワークフローは `concurrency` で 1 つずつ実行する
@@ -68,27 +82,40 @@ exceptions:
   - name: なし（正常終了）
     condition: Release に `mdmark-{バージョン}.vsix` を添える
   - name: ワークフローの失敗（バージョンが合わない）
-    condition: タグの `vscode-v` の後ろと `vscode/package.json` の `version` が違う
-    notes: バージョンの比較の工程で終了コード 1 で止め、ログに 2 つのバージョンを出す。.vsix を作らず Release に何も添えず、Marketplace へ公開しない
+    condition: |-
+      - タグの `vscode-v` の後ろと `vscode/package.json` の `version` が違う
+      - バージョンの比較の工程で終了コード 1 で止め、ログに 2 つのバージョンを出す。.vsix を作らず Release に何も添えず、Marketplace へ公開しない
   - name: ワークフローの失敗（公開済みのバージョン）
-    condition: Marketplace の `ShuheiNishikawa.mdmark-vscode` に同じバージョンが公開済み
-    notes: vsce が公開済みのバージョンを問い合わせ、アップロードせずに `ShuheiNishikawa.mdmark-vscode v{バージョン} already exists.` で止める。Release に添えた .vsix は残る
+    condition: |-
+      - Marketplace の `ShuheiNishikawa.mdmark-vscode` に同じバージョンが公開済み
+      - vsce が公開済みのバージョンを問い合わせ、アップロードせずに `ShuheiNishikawa.mdmark-vscode v{バージョン} already exists.` で止める。Release に添えた .vsix は残る
   - name: ワークフローの失敗（認証）
-    condition: 'OIDC トークンを Marketplace のトークンに交換できない（ポリシーが無い・一致しない・`id-token: write` が無い）'
-    notes: 'vsce が `Marketplace OIDC token exchange failed with {status}: {message}` で止める。PAT へは切り替えない。Release に添えた .vsix は残る'
+    condition: |-
+      - OIDC トークンを Marketplace のトークンに交換できない（ポリシーが無い・一致しない・`id-token: write` が無い）
+      - vsce が `Marketplace OIDC token exchange failed with {status}: {message}` で止める。PAT へは切り替えない。Release に添えた .vsix は残る
 constraints:
   - item: 起きるタグ
     constraint: '`on.push.tags` は `vscode-v*` だけ。mdmark の `v*` のタグでは起きない'
   - item: 工程の並び
-    constraint: バージョンの比較（`npm --prefix vscode run release:check -- {タグ}`）→ 依存を入れる（リポジトリの直下の `npm ci` と `npm --prefix vscode ci`。拡張機能のビルドがリポジトリの直下の `src/` を読み込み、その依存を使用する）→ .vsix を作る（`npm --prefix vscode run package`。`vsce package --no-dependencies --out mdmark-{バージョン}.vsix`）→ Release に添える（`gh release upload`。Release が無ければ `gh release create`）→ Marketplace へ公開する（`npm --prefix vscode exec -- vsce publish --oidc --packagePath vscode/mdmark-{バージョン}.vsix`）
-    notes: 結合テストはバージョンの比較と .vsix を作る工程を手元で実行し、公開の工程はワークフローの YAML で確認する。Release に添える工程と公開の工程は GitHub Actions でだけ流れる
+    constraint: |-
+      - バージョンの比較（`npm --prefix vscode run release:check -- {タグ}`）→ 依存を入れる（リポジトリの直下の `npm ci` と `npm --prefix vscode ci`。
+        拡張機能のビルドがリポジトリの直下の `src/` を読み込み、
+        その依存を使用する）→ .vsix を作る（`npm --prefix vscode run package`。
+        `vsce package --no-dependencies --out mdmark-{バージョン}.vsix`）→ Release に添える（`gh release upload`。
+        Release が無ければ `gh release create`）
+        → Marketplace へ公開する（`npm --prefix vscode exec -- vsce publish --oidc --packagePath vscode/mdmark-{バージョン}.vsix`）
+      - 結合テストはバージョンの比較と .vsix を作る工程を手元で実行し、公開の工程はワークフローの YAML で確認する。Release に添える工程と公開の工程は GitHub Actions でだけ流れる
   - item: 公開のツール
-    constraint: '`vscode/package.json` の devDependencies の `@vscode/vsce`（4.1.0 以上。4.0.0 の OIDC の交換は Marketplace の仕様と合わない）を `npm --prefix vscode ci` で入れて使用する'
+    constraint: |-
+      `vscode/package.json` の devDependencies の `@vscode/vsce`（4.1.0 以上。
+      4.0.0 の OIDC の交換は Marketplace の仕様と合わない）を `npm --prefix vscode ci` で入れて使用する
   - item: タグの構造
     constraint: '`vscode-v{X}.{Y}.{Z}`。構造に合わないタグはバージョンの比較でバージョンが合わないときと同じく止める'
   - item: タイムアウト
-    constraint: 'ジョブの `timeout-minutes: 30`'
-    notes: ジョブの実測の最大は 5 回で 56 秒。長い処理の下限値 10 分を、依存の導入と Marketplace への公開の 2 工程に割り当てた合計に、余裕 50% を加えた値。GitHub Actions の既定値（360 分）に頼らず明示する
+    constraint: |-
+      - ジョブの `timeout-minutes: 30`
+      - ジョブの実測の最大は 5 回で 56 秒。長い処理の下限値 10 分を、依存の導入と Marketplace への公開の 2 工程に割り当てた合計に、余裕 50% を加えた値。
+        GitHub Actions の既定値（360 分）に頼らず明示する
 tags:
   - name: topic:配布物
     main: true

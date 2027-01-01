@@ -1512,6 +1512,7 @@ const folderConfigPaths = async ({
   return [path];
 };
 
+// CLI・MCP サーバー・VS Code 拡張機能が呼ぶため、`CliError` など CLI のみの型に依存せず、ファイルの読み取りと有無の確認は引数で受ける。ブラウザの配布物からは import しない
 export const loadLayeredConfig = async ({
   readFile,
   keepInvalid,

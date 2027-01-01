@@ -12,7 +12,7 @@ export declare const mapExportFileName: ({ title, index, format, }: {
     index: number;
     format: MapExportFormat;
 }) => string;
-/** 表示する枠の中の図を、計算したスタイルを書き写した DOM を `foreignObject` に入れた、外部の資源を持たない SVG の文字にする */
+/** 表示する枠の中の図を、図の外へはみ出すラベルを含む大きさで、計算したスタイルを書き写した DOM を `foreignObject` に入れた、外部の資源を持たない SVG の文字にする */
 export declare const exportMapSvg: (stage: HTMLElement) => MapExportImage;
 /** SVG を幅・高さが 2 倍の PNG の Blob にする（作れなければ null） */
 export declare const exportMapPng: (image: MapExportImage) => Promise<Blob | null>;

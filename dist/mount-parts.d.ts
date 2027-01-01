@@ -28,6 +28,8 @@ export type PartsHandle = {
     reloadComments: () => Promise<void>;
     /** 付けたコメントの `focus` を呼ぶ。コメントを付けていないときは何もしない */
     focusComment: (id: string) => void;
+    /** ビューと map の図を付け終え、呼んだ時点で空の図のアイコンを読み込み終えたら解決する。読み込めない場合と、付けるものが無い場合も解決する。コメントは待たない */
+    whenDrawn: () => Promise<void>;
 };
 /** `mount` が描くたびに呼ぶ。ビューのマーカーとコメントの機能があるときだけ部品のモジュールを読み込んで付け、削除する関数と付けたコメントの操作を返却する */
 export declare const attachParts: ({ root, features, commentStore, docId, isCurrent, warned, config, resolveIdLink, icons, mapStates, }: {

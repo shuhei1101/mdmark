@@ -9,7 +9,8 @@ scenarios:
       - name: 登録する CSS を持つ作業のフォルダ
         description: '`mdmark.config.yaml` と、見出しの色を変える規則を持つ CSS `brand.css`'
       - name: Mock
-        description: Claude Code の代わりに、起動した常駐サーバーへ HTTP でつなぐ MCP のクライアントを使用する。ツールの引数には、プラグインの PreToolUse のフックを経由して作業のフォルダの絶対パスを入れる
+        description: Claude Code の代わりに、起動した常駐サーバーへ HTTP でつなぐ MCP のクライアントを使用する
+        notes: ツールの引数には、プラグインの PreToolUse のフックを経由して作業のフォルダの絶対パスを入れる
     flow: |-
       <!-- map -->
 

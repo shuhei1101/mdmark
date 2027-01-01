@@ -5,7 +5,7 @@ implementation: "src/knowledge/term-tip.part.ts#renderTermTip"
 story: "Parts/TermTip"
 states:
   - name: TermOnly
-    description: 用語だけに一致した単語。「用語」の意味だけを持つ `role="tooltip"` のツールチップを単語の上に開いた。単語との間の余白はツールチップの下側にあり、枠線は 4 辺とも出る
+    description: 用語のみに一致した単語。意味のツールチップを、単語の上に開いた
     args:
       - name: text
         value: ワークスペース
@@ -81,7 +81,7 @@ states:
       - name: replacement
         value: '{"term":"ワークスペース","meaning":"話し合いの記録を配置するフォルダ"}'
   - name: Below
-    description: 上に収まらず単語の下に開いた。`mdmark-term-wrap` に `is-below` が付き、ツールチップが単語の下にあり、単語との間の余白はツールチップの上側にあり、枠線は 4 辺とも出る
+    description: 上に収まらず、ツールチップを単語の下に開いた。余白は、ツールチップの上側にある
     args:
       - name: text
         value: ワークスペース
@@ -273,7 +273,7 @@ states:
         value: tip-markdown-alias
       - name: alias
         value: '{"alias_type":"term","id":"review","name":"レビュー","aliases":["査読"],"description":"変更を**別の人**が確認すること。[手順](https://example.com/review)"}'
-lead: 本文の用語と文書の別名に破線の下線を付け、隣に「用語」の意味と「関連文書」の並びを持つツールチップを配置する。エイリアスには種類ごとの区分を持つツールチップを配置する。やめた言い方には波線の下線を付け、「代わりの用語」のツールチップを配置する。HTML 文字列を返却し、ブラウザと Node で同じ出力になる。開閉と配置場所は `mount` の操作が付ける。
+lead: 本文の用語・別名・エイリアス・使用しない言い方に下線を付け、意味か代わりの用語のツールチップを配置する。HTML 文字列を返却し、操作は `mount` が付ける
 args:
   - name: text
     type: string
@@ -290,45 +290,33 @@ args:
   - name: docs
     type: array
     default: '[]'
-    description: 「関連文書」に並べる文書（`{ title, href, description }`。`description` は任意の Markdown で、`drawValue` で描く）。空なら「関連文書」の区分を出さない。`meaning` も `docs` も空なら、下線もツールチップも出さず `text` をそのまま返却する（要素はオブジェクト）
+    description: 「関連文書」に並べる文書（`{ title, href, description }`）。空なら区分を出さない
   - name: replacement
     type: object
-    description: '`text` がやめた言い方のときの代わりの用語（`{ term, meaning }`。`meaning` は任意の Markdown で、`drawValue` で描く。`avoid` の種類のエイリアスでは `term` に `replacement` を指定し `meaning` を指定しない）。指定すると、単語に破線ではなく波線の下線を付け（class `mdmark-term-avoided`）、ツールチップには「代わりの用語」の区分だけを配置して `term` と、あれば `meaning` を出す。指定したときは `meaning`・`docs`・`alias` を使用しない'
+    description: '`text` が使用しない言い方のときの、代わりの用語（`{ term, meaning }`）'
   - name: below
     type: boolean
     default: 'false'
-    description: 単語の下に開いた外観にするか。`true` なら `mdmark-term-wrap` に `is-below` を付ける（`mount` が上に収まらない単語に付けるのと同じ class）。`render` は指定しない
+    description: 単語の下に開いた外観にするか
   - name: alias
     type: object
-    description: '`text` が一致したエイリアス（ER 図『エイリアス』の `MdmarkAlias`）。
-
-      指定すると、種類の見出し（`term` は「用語」、`doc` は「文書」、`command` は「コマンド」、`url` は「URL」、`skill` は「スキル」、`tool` は「ツール」、`path` は「パス」）の区分 1 つだけを配置し、`name` と、あれば `description` を出す。`description` は Markdown で、`drawValue` で描く。
-
-      `command` はコマンドをコードとコピーのボタンで、あれば `cwd` を「実行場所」で出す。
-
-      `url` は http・https の URL だけをリンクにし、ほかは文字で出す。
-
-      `skill`・`tool`・`path` はその値を等幅の 1 行で出す。
-
-      指定したときは `meaning`・`docs` を使用しない。
-
-      `avoid` の種類と `term` の `avoid` はこの引数ではなく `replacement` で指定する。`alias_type` は `term`・`doc`・`command`・`url`・`skill`・`tool`・`path`'
+    description: '`text` が一致したエイリアス（ER 図『エイリアス』の `MdmarkAlias`）'
   - name: copy
     type: enum
     default: '"idle"'
     choices: '`idle`（`コピー`、`copy` のアイコン）・`copied`（`コピーしました`、`check`）・`failed`（`コピーできませんでした`、`circle-alert`）'
     enabled_when: '`alias` の `alias_type` が `command` のとき'
-    description: コマンドのコピーのボタンの状態（`mount` が付けた状態）。ボタンの `data-state` と文言・アイコンを切り替え、`copied`・`failed` のときは `role="status"` の要素に `コマンドを{文言}` を入れる。`render` は指定しない
+    description: コマンドのコピーのボタンの状態（`mount` が付けた状態）
   - name: drawValue
     type: function
     required: false
     default: 部品『Markdownの値』の既定の指定で描く関数
-    description: 意味と説明の Markdown から HTML を返却する関数。`render` は、値の出所ごとの相対パスの基準・`id:` の解決・同じ値の再利用を持つ関数を指定する
+    description: 意味と説明の Markdown から HTML を返却する関数
 events:
   - name: 開く・閉じる
     when: 単語にポインターを乗せるかフォーカスする。離すか Esc を押す。タッチの端末では単語をタップする。もう一度タップするか、ツールチップと単語の外をタップする
     value: '`mdmark-term-wrap` の `is-open`'
-    description: '`mount` が 1 つだけ開き、ツールチップの上と中にフォーカスがある間は閉じず、Esc で閉じてフォーカスを単語に残す。ツールチップの中のリンクとボタンのタップでは閉じない'
+    description: '`mount` が 1 つだけ開き、ツールチップの上と中にフォーカスがある間は閉じず、Esc で閉じてフォーカスを単語に残す'
 css_properties:
   - name: --mdmark-color-bg-opaque
     syntax: <color>
@@ -349,15 +337,23 @@ accessibility:
   rules:
     - 単語は `tabindex="0"` でフォーカスでき、フォーカスの枠を出す
     - 意味だけで、意味にリンクとコードブロックが無いツールチップは `role="tooltip"` で、単語の `aria-describedby` が指す
-    - 関連文書を持つツールチップは `role="group"` と `aria-label`（「{単語}」の用語と関連文書、または「{単語}」の関連文書）で、単語の `aria-details` が指す。意味も持つときは、単語の `aria-describedby` が意味の要素を指す。ツールチップを単語の直後に配置し、単語の次の Tab で中のリンクへ移れる
+    - 関連文書を持つツールチップは `role="group"` と `aria-label`（「{単語}」の用語と関連文書、または「{単語}」の関連文書）で、単語の `aria-details` が指す
+    - 意味も持つときは、単語の `aria-describedby` が意味の要素を指す。ツールチップを単語の直後に配置し、単語の次の Tab で中のリンクへ移れる
     - 関連文書の並びは `role="list"`・`role="listitem"` で件数を伝える
     - 用語であることは破線の下線の形状でも示し、色だけに頼らない（リンクは実線）。単語の上でポインターの形状は変えない
     - やめた言い方であることは波線の下線の形状で示し、用語の破線と色だけで分けない。意味にリンクとコードブロックが無い代わりの用語のツールチップは `role="tooltip"` で、単語の `aria-describedby` が指す
     - スクリプトが動かない HTML 文字列でも、単語にポインターを乗せるかフォーカスすると CSS で単語の上に開く
-    - コマンドとリンクにした URL を持つエイリアスのツールチップは `role="group"` と `aria-label`（「{単語}」のコマンド・「{単語}」の URL）で、単語の `aria-details` が指し、説明を持つときは `aria-describedby` が説明の要素を指す。単語の次の Tab でリンクとコピーのボタンへ移れる。ほかの種類は、説明にリンクとコードブロックが無ければ `role="tooltip"`
-    - コピーのボタンは文言をスクリーンリーダー向けの名前に持ち、結果を `role="status"` の要素で `コマンドをコピーしました`・`コマンドをコピーできませんでした` とスクリーンリーダーに伝える。状態は文言とアイコンで示し、色だけに頼らない
-    - 意味か説明にリンクかコードブロックを持つツールチップは、関連文書を持つ場合と同じく `role="group"` で、単語の `aria-details` が指し、`aria-describedby` は意味か説明の要素を指す。`aria-label` は、用語が「{単語}」の用語、代わりの用語が「{単語}」の代わりの用語、エイリアスが「{単語}」の{区分の見出し}
-    - 高さの上限を超える枠の中に、フォーカスを受ける要素が無い場合は、`mount` が開いている間だけ枠に `tabindex="0"`・`role="group"`・`aria-label`（「{単語}」の説明）を付け、キーボードでスクロールできるようにする
+    - |-
+      コマンドとリンクにした URL を持つエイリアスのツールチップは `role="group"` と `aria-label`（「{単語}」のコマンド・「{単語}」の URL）で、単語の `aria-details` が指し、
+      説明を持つときは `aria-describedby` が説明の要素を指す
+    - 単語の次の Tab でリンクとコピーのボタンへ移れる。ほかの種類は、説明にリンクとコードブロックが無ければ `role="tooltip"`
+    - コピーのボタンは文言をスクリーンリーダー向けの名前に持ち、結果を `role="status"` の要素で `コマンドをコピーしました`・`コマンドをコピーできませんでした` とスクリーンリーダーに伝える
+    - 状態は文言とアイコンで示し、色だけに頼らない
+    - 意味か説明にリンクかコードブロックを持つツールチップは、関連文書を持つ場合と同じく `role="group"` で、単語の `aria-details` が指し、`aria-describedby` は意味か説明の要素を指す
+    - '`aria-label` は、用語が「{単語}」の用語、代わりの用語が「{単語}」の代わりの用語、エイリアスが「{単語}」の{区分の見出し}'
+    - |-
+      高さの上限を超える枠の中に、フォーカスを受ける要素が無い場合は、`mount` が開いている間だけ枠に `tabindex="0"`・`role="group"`・`aria-label`（「{単語}」の説明）を付け、
+      キーボードでスクロールできるようにする
 refs:
   - to: IF-472-35
     item: constraints[ツールチップの操作]
@@ -371,9 +367,36 @@ refs:
     type: references
     when: インターフェース定義『文書をHTML文字列にする』の制約「説明とコメントの本文の描画」を変えるときに、意味と説明の表示を突き合わせる。
 notes:
-  出力の構造: "`<span class=\"mdmark-term-wrap\"><span class=\"mdmark-term\" tabindex=\"0\" aria-describedby=\"{id}-meaning\" aria-details=\"{id}\">{text}</span><span class=\"mdmark-term-tip\" id=\"{id}\" role=\"group\" aria-label=\"「{text}」の用語と関連文書\"><span class=\"mdmark-term-tip-frame\">…</span></span></span>`。\n枠 `mdmark-term-tip-frame` が 4 辺の枠線・角丸・背景・高さの上限を持ち、上限を超える中身は枠の中でスクロールする。`mdmark-term-tip` は枠線も背景も持たず、配置場所と単語の側の余白だけを持つ。\n区分は枠の中の `mdmark-term-tip-section` に見出し `mdmark-term-tip-heading`（「用語」「関連文書」）を配置し、意味は `mdmark-term-tip-meaning`、関連文書は `mdmark-term-tip-docs` の中の `mdmark-term-tip-doc`（タイトルの `a` と `mdmark-term-tip-doc-desc`）。\n意味と関連文書の説明の中身は、部品『Markdownの値』の出力にする。\n意味だけで、意味にリンクとコードブロックが無いときは `role=\"tooltip\"` で `aria-details` を持たない。\n`replacement` を指定したときは、単語が `<span class=\"mdmark-term mdmark-term-avoided\" tabindex=\"0\" aria-describedby=\"{id}\">`、ツールチップが `role=\"tooltip\"` で、見出し「代わりの用語」の区分に代わりの用語の単語 `mdmark-term-tip-replacement` と意味 `mdmark-term-tip-meaning` を配置する。\n開いたツールチップは既定で単語の上に配置し、`mdmark-term-tip` の下側の 0.4em の余白（`padding`）で単語との間を空ける。余白もツールチップの要素の中なので、ポインターが単語から余白を通って枠へ移っても閉じない。\n`mount` が単語の下に配置したときは `mdmark-term-wrap` に `is-below` を付け、余白を上側に移す。\n狭い画面（71rem 以下）でスクリプトが動かないときは、上下とも描く先の要素の左端から単語の直後に出し、余白を上側に配置する。狭い画面でもスクリプトが開いたとき（`is-open`）は、広い画面と同じく `is-below` の有無で余白の側を決める（上に配置したら下側、`is-below` なら上側）。\nモックは `docs/mock/components/term-tooltip/` と `docs/mock/components/term-tooltip-markdown/`"
+  出力の構造: |-
+    次の HTML。
+
+    ```html
+    <span class="mdmark-term-wrap"><span class="mdmark-term" tabindex="0" aria-describedby="{id}-meaning" aria-details="{id}">{text}</span><span class="mdmark-term-tip" id="{id}" role="group" aria-label="「{text}」の用語と関連文書"><span class="mdmark-term-tip-frame">…</span></span></span>
+    ```
+
+    枠 `mdmark-term-tip-frame` が 4 辺の枠線・角丸・背景・高さの上限を持ち、上限を超える中身は枠の中でスクロールする。`mdmark-term-tip` は枠線も背景も持たず、配置場所と単語の側の余白だけを持つ。
+    区分は枠の中の `mdmark-term-tip-section` に見出し `mdmark-term-tip-heading`（「用語」「関連文書」）を配置し、意味は `mdmark-term-tip-meaning`、
+    関連文書は `mdmark-term-tip-docs` の中の `mdmark-term-tip-doc`（タイトルの `a` と `mdmark-term-tip-doc-desc`）。
+    意味と関連文書の説明の中身は、部品『Markdownの値』の出力にする。
+    意味だけで、意味にリンクとコードブロックが無いときは `role="tooltip"` で `aria-details` を持たない。
+  出力の構造（2）: |-
+    `replacement` を指定したときは、単語が `<span class="mdmark-term mdmark-term-avoided" tabindex="0" aria-describedby="{id}">`、
+    ツールチップが `role="tooltip"` で、見出し「代わりの用語」の区分に代わりの用語の単語 `mdmark-term-tip-replacement` と意味 `mdmark-term-tip-meaning` を配置する。
+    開いたツールチップは既定で単語の上に配置し、`mdmark-term-tip` の下側の 0.4em の余白（`padding`）で単語との間を空ける。
+    余白もツールチップの要素の中なので、ポインターが単語から余白を通って枠へ移っても閉じない。
+    `mount` が単語の下に配置したときは `mdmark-term-wrap` に `is-below` を付け、余白を上側に移す。
+    狭い画面（71rem 以下）でスクリプトが動かないときは、上下とも描く先の要素の左端から単語の直後に出し、余白を上側に配置する。
+    狭い画面でもスクリプトが開いたとき（`is-open`）は、広い画面と同じく `is-below` の有無で余白の側を決める（上に配置したら下側、`is-below` なら上側）。
+    モックは `docs/mock/components/term-tooltip/` と `docs/mock/components/term-tooltip-markdown/`
   印刷: 印刷の CSS で破線・波線の下線とツールチップを削除し、単語を本文の文字として出す
-  エイリアスの出力の構造: 区分 `mdmark-term-tip-section` に見出し `mdmark-term-tip-heading`、名前 `mdmark-term-tip-name`、説明 `mdmark-term-tip-meaning`（`id` は `{id}-meaning`）を配置する。`command` は `mdmark-term-tip-command` の中に `code` とコピーのボタン `button.mdmark-term-tip-copy`（`type="button"`・`data-state`）を並べ、`cwd` は `mdmark-term-tip-fields` にラベル `mdmark-term-tip-label`（「実行場所」）と値 `mdmark-term-tip-value` を配置し、スクリーンリーダーの `mdmark-visually-hidden mdmark-term-tip-status`（`role="status"`）を配置する。`url` は http・https なら `a.mdmark-term-tip-link`、ほかは `span.mdmark-term-tip-link` で URL の文字を 1 行に収め、あふれる分を「...」で省略する。`skill`・`tool`・`path` は値を `code.mdmark-term-tip-code` の 1 行で出す
+  エイリアスの出力の構造: |-
+    - 区分 `mdmark-term-tip-section` に見出し `mdmark-term-tip-heading`、名前 `mdmark-term-tip-name`、
+      説明 `mdmark-term-tip-meaning`（`id` は `{id}-meaning`）を配置する
+    - `command` は `mdmark-term-tip-command` の中に `code` とコピーのボタン `button.mdmark-term-tip-copy`（`type="button"`・
+      `data-state`）を並べ、`cwd` は `mdmark-term-tip-fields` にラベル `mdmark-term-tip-label`（「実行場所」）
+      と値 `mdmark-term-tip-value` を配置し、スクリーンリーダーの `mdmark-visually-hidden mdmark-term-tip-status`（`role="status"`）を配置する
+    - `url` は http・https なら `a.mdmark-term-tip-link`、ほかは `span.mdmark-term-tip-link` で URL の文字を 1 行に収め、あふれる分を「...」で省略する
+    - `skill`・`tool`・`path` は値を `code.mdmark-term-tip-code` の 1 行で出す
 test_file: tests/integration/lib/term-tip.story.test.ts
 tags:
   - name: topic:用語

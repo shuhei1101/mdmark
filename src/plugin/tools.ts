@@ -317,6 +317,7 @@ const optionalTexts = ({
     : undefined;
 };
 
+// CLI と同じ処理は、コマンドごとのファイルから呼ぶ。`src/cli/main.ts` は MCP サーバーを起動する側のため、import しない
 /** 登録するツールの定義（どのツールも引数の `project_dir` を必須にし、`project_dir` は `inputSchema` に含めない） */
 export const TOOLS: ToolDefinition[] = [
   {

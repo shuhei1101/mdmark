@@ -15227,7 +15227,7 @@ var mdmark_config_schema_default = {
           description: "\u64CD\u4F5C\u3067\u304D\u308B\u90E8\u54C1\u306E\u4ECA\u306E\u5024\u3092\u30B3\u30D4\u30FC\u3059\u308B\u30DC\u30BF\u30F3\u306E\u3001\u30A2\u30A4\u30B3\u30F3\u306E\u5F8C\u308D\u306B\u63CF\u304F\u6587\u8A00\u3002\u30DC\u30BF\u30F3\u306E\u30B9\u30AF\u30EA\u30FC\u30F3\u30EA\u30FC\u30C0\u30FC\u5411\u3051\u306E\u540D\u524D\u3082\u3053\u306E\u6587\u8A00\u306B\u306A\u308B\u3002`mount` \u306F\u7A7A\u6587\u5B57\u3068\u6587\u5B57\u5217\u3067\u306A\u3044\u5024\u3092\u7121\u8996\u3057\u3066\u65E2\u5B9A\u306E\u6587\u8A00\u3067\u63CF\u304D\u3001CLI \u306F\u7A7A\u3067\u306A\u3044\u6587\u5B57\u5217\u3067\u306A\u3044\u5024\u3092\u8A2D\u5B9A\u30D5\u30A1\u30A4\u30EB\u306E\u8AA4\u308A\u306B\u3059\u308B\u3002",
           type: "string",
           minLength: 1,
-          default: "\u4ECA\u306E\u5024\u3092\u5199\u3059"
+          default: "\u4ECA\u306E\u5024\u3092\u30B3\u30D4\u30FC\u3059\u308B"
         }
       }
     },
@@ -15307,6 +15307,10 @@ var mdmark_config_schema_default = {
           title: "\u30C7\u30FC\u30BF\u306E\u5370\u306E\u898B\u305F\u76EE",
           description: "\u5F37\u8ABF\u3059\u308B\u7DDA\u306E\u4E0A\u3092\u6D41\u308C\u308B\u30C7\u30FC\u30BF\u306E\u5370\u306E\u5857\u308A\u65B9\u3068\u8272\u5408\u3044\u3002\u88DC\u8DB3\u306E `layout` \u306E `packet` \u304C\u7DDA\u3054\u3068\u306B\u512A\u5148\u3059\u308B\u3002",
           type: "object",
+          default: {
+            fill: "tinted",
+            palette: "accent"
+          },
           properties: {
             fill: {
               type: "string",
@@ -15533,7 +15537,8 @@ var mdmark_config_schema_default = {
     aliases: {
       title: "\u30A8\u30A4\u30EA\u30A2\u30B9\u306E\u5143\u306E\u884C",
       description: "\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u306E YAML \u306E\u5217\u304B\u3089\u30A8\u30A4\u30EA\u30A2\u30B9\uFF08\u7528\u8A9E\u30FB\u6587\u66F8\u30FB\u30B3\u30DE\u30F3\u30C9\u30FBURL \u306A\u3069\uFF09\u3092\u4F5C\u308B\u884C\u306E\u4E26\u3073\u3002\u884C\u306E\u69CB\u9020\u306F alias-inject v0.3.0 \u306E `schemas/aliases.schema.yaml` \u3092\u53D6\u308A\u8FBC\u3093\u3060 Schema \u304C\u6C7A\u3081\u308B\u3002CLI \u306E `export`\u30FB`build` \u304C `paths` \u306E YAML \u3092\u8AAD\u307F\u8FBC\u3093\u3067\u66F8\u304D\u51FA\u3059 HTML \u306B\u57CB\u3081\u3001`mdmark check` \u304C\u884C\u3068\u30EC\u30B3\u30FC\u30C9\u306E\u305A\u308C\u3092\u8FD4\u5374\u3059\u308B\u3002`mount`\u30FB`render` \u306F\u3053\u306E\u30AD\u30FC\u3092\u8AAD\u307F\u8FBC\u307E\u306A\u3044\u3002",
-      $ref: "alias-inject/v0.3.0/aliases.schema.json"
+      $ref: "alias-inject/v0.3.0/aliases.schema.json",
+      default: []
     },
     assets: {
       title: "\u30A2\u30BB\u30C3\u30C8\u306E\u8A2D\u5B9A",
@@ -42161,7 +42166,7 @@ if (import.meta.main) {
     argv: process.argv.slice(2),
     env: process.env,
     pluginRoot: join5(import.meta.dirname, ".."),
-    version: localVersionOf("v0.17.2+develop.bcb7cd1"),
+    version: localVersionOf("v0.17.2+develop.6ac6dd3"),
     run: createRunExternal({ commandSec: await readCommandSec(process.env) }),
     stdout: (line) => {
       console.log(line);

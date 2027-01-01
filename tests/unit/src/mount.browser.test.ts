@@ -40,6 +40,7 @@ import {
   readAt,
   topOf,
 } from "../helpers/reading.ts";
+import { createSignal, isSettled } from "../helpers/signal.ts";
 import { widenViewport } from "../helpers/viewport.ts";
 
 /** 描く処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -2000,6 +2001,64 @@ const withStubPart = async ({
     globalThis.__mdmarkMountTest = undefined;
   }
 };
+
+// ビューの部品と、描いた結果の中の入れ子の mount が描き終えるまで whenDrawn が解決しない（正常系）
+test("test_mount_when_drawn_awaited", async () => {
+  await withStubPart({
+    part: { name: "view", code: VIEW_MODULE_CODE },
+    run: async (record) => {
+      // 準備
+      const { partModuleLoaders } = await loadPartModules();
+      const load = partModuleLoaders.get("view");
+      const gate = createSignal();
+      partModuleLoaders.set("view", async () => {
+        await gate.promise;
+        return load?.() ?? {};
+      });
+      const el = createElement();
+      const handle = await mountTracked({
+        el,
+        opts: {
+          markdown: `${VIEW_MARKDOWN}\n\`\`\`\`markdown\n${VIEW_MARKDOWN}\`\`\`\`\n`,
+        },
+      });
+      // 実行
+      const drawn = handle.whenDrawn();
+      // 検証
+      expect(await isSettled(drawn)).toBe(false);
+      gate.resolve();
+      await expect(drawn).resolves.toBeUndefined();
+      const views = [...el.querySelectorAll("div.mdmark-view")];
+      expect(views.map((view) => record.attached.includes(view))).toEqual([
+        true,
+        true,
+      ]);
+      expect(views[1]?.closest(".mdmark-code-preview")).not.toBeNull();
+    },
+  });
+});
+
+// 待つ間に destroy すると whenDrawn が解決する（正常系）
+test("test_mount_when_drawn_awaited_after_destroy", async () => {
+  await withStubPart({
+    part: { name: "view", code: VIEW_MODULE_CODE },
+    run: async () => {
+      // 準備
+      const { partModuleLoaders } = await loadPartModules();
+      partModuleLoaders.set("view", () => new Promise(() => {}));
+      const handle = await mountTracked({
+        el: createElement(),
+        opts: { markdown: VIEW_MARKDOWN },
+      });
+      const drawn = handle.whenDrawn();
+      // 実行
+      handle.destroy();
+      // 検証
+      await expect(drawn).resolves.toBeUndefined();
+      await expect(handle.whenDrawn()).resolves.toBeUndefined();
+    },
+  });
+});
 
 // ビューのマーカーがあると部品を付け、再描画すると前の部品を削除する（正常系）
 test("test_mount_when_view_marked", async () => {

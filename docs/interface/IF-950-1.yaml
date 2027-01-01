@@ -6,11 +6,16 @@ aliases:
 entry:
   kind: trigger
   value: "`.github/workflows/npm-publish.yml`（`push` の `tags: ['v[0-9]+.[0-9]+.[0-9]+']` と、手動の起動 `workflow_dispatch`）"
-lead: バージョンのタグの `dist/` と CLI が実行時に読み込むファイル、既定のブランチの `LICENSE` から公開用のパッケージを作り、npm パッケージ `@shuhei_nishikawa/mdmark` のバージョンとして公開する。失敗したら対応を依頼する Issue を起票する。
+lead: バージョンのタグの配布物と CLI のファイルから公開用のパッケージを作り、npm へ公開する。失敗したら Issue を起票する
 permissions: '`contents: read`・`issues: write`・`id-token: write`'
 idempotent: true
-exclusivity: '全てのタグの実行を直列にし、先に起動した実行が終わるまで待つ（`concurrency` の `group: npm-publish`・`cancel-in-progress: false`）。`dist-tags` を参照してから書き込む判定を、違うタグの実行と競合させない'
-side_effects: 公開先の registry へ、registry に無いバージョンを 1 つ公開し、dist-tag を 1 つ付ける。失敗した場合は失敗の Issue を起票するか、open の失敗の Issue へコメントする。`test_registry` が `none` でない実行は、job の中のテスト用の registry の中身を成果物 `npm-registry-state` に上げ、本物の npm へは公開しない
+exclusivity: |-
+  - 全てのタグの実行を直列にし、先に起動した実行が終わるまで待つ（`concurrency` の `group: npm-publish`・`cancel-in-progress: false`）
+  - `dist-tags` を参照してから書き込む判定を、違うタグの実行と競合させない
+side_effects: |-
+  - 公開先の registry へ、registry に無いバージョンを 1 つ公開し、dist-tag を 1 つ付ける
+  - 失敗した場合は失敗の Issue を起票するか、open の失敗の Issue へコメントする
+  - `test_registry` が `none` でない実行は、job の中のテスト用の registry の中身を成果物 `npm-registry-state` に上げ、本物の npm へは公開しない
 request:
   - name: tag
     type: 文字列
@@ -18,84 +23,117 @@ request:
     location: argument
     default: なし（`push` での起動はその push のタグ `github.ref_name`）
     description: 公開するタグ。そのタグの commit の `dist/` と CLI が実行時に読み込むファイルを公開する
-    notes: '`on.workflow_dispatch.inputs.tag` の `type: string`。手動の起動で空なら失敗にする。テストは `v[0-9]+.[0-9]+.[0-9]+` に該当しない名前のテスト用のタグ（`e2e-npm-{連番}`）を指定する'
+    constraints: |-
+      - `on.workflow_dispatch.inputs.tag` の `type: string`
+      - 手動の起動で空なら失敗にする
+      - テストは `v[0-9]+.[0-9]+.[0-9]+` に該当しない名前のテスト用のタグ（`e2e-npm-{連番}`）を指定する
   - name: version
     type: 文字列
     required: false
     location: argument
     default: なし（`tag` が `v{X.Y.Z}` ならその `{X.Y.Z}`）
     description: 公開するバージョン（`{X.Y.Z}`）。配布物の `--mdmark-version` が `v{version}` と一致することを照合する
-    constraints: semver の `{X.Y.Z}`（プレリリースを持たない）
-    notes: '`on.workflow_dispatch.inputs.version` の `type: string`。`tag` が `v{X.Y.Z}` でない場合（テスト用のタグ）に空なら失敗にする'
+    constraints: |-
+      - semver の `{X.Y.Z}`（プレリリースを持たない）
+      - `on.workflow_dispatch.inputs.version` の `type: string`。`tag` が `v{X.Y.Z}` でない場合（テスト用のタグ）に空なら失敗にする
   - name: failure_label
     type: 文字列
     required: false
     location: argument
     default: '`確認:task-planner`'
     description: 失敗の Issue に付けるラベル。同じ失敗の open の Issue もこのラベルで探す
-    notes: '`on.workflow_dispatch.inputs.failure_label` の `type: string`。テストはテスト用のラベルを指定する'
+    constraints: '`on.workflow_dispatch.inputs.failure_label` の `type: string`。テストはテスト用のラベルを指定する'
   - name: test_registry
     type: '`none` / `accept` / `lagging` / `reject`'
     required: false
     location: argument
     default: '`none`'
-    description: 公開先。`none` は本物の npm（`https://registry.npmjs.org/`）、`accept` は job の中で起動する公開を受け付けるテスト用の registry、`lagging` は公開を受け付けるが `GET` の応答に公開済みのバージョンを返却しない（公開が照会に反映される前を模す。同じバージョンの公開は本物と同じく 403 で拒否する）テスト用の registry、`reject` は全ての公開を 403 で拒否するテスト用の registry
-    notes: '`on.workflow_dispatch.inputs.test_registry` の `type: choice`。テスト用の registry はリポジトリの中のスクリプトで起動し、外部のライブラリを使用しない'
+    description: 公開先
+    constraints: |-
+      - `none` は本物の npm（`https://registry.npmjs.org/`）、`accept` は job の中で起動する公開を受け付けるテスト用の registry、
+        `lagging` は公開を受け付けるが `GET` の応答に公開済みのバージョンを返却しない（公開が照会に反映される前を模す。同じバージョンの公開は本物と同じく 403 で拒否する）テスト用の registry、
+        `reject` は全ての公開を 403 で拒否するテスト用の registry
+      - `on.workflow_dispatch.inputs.test_registry` の `type: choice`。テスト用の registry はリポジトリの中のスクリプトで起動し、外部のライブラリを使用しない
   - name: seed_versions
     type: 文字列
     required: false
     location: argument
     default: なし（テスト用の registry を空で始める）
-    description: '`test_registry` が `none` でない場合に、公開の前にテスト用の registry へ配置するバージョンの並び（`,` 区切り）。最後の値が `dist-tags.latest` になる'
+    description: '`test_registry` が `none` でない場合に、公開の前にテスト用の registry へ配置するバージョンの並び（`,` 区切り）'
+    constraints: |-
+      - 最後の値が `dist-tags.latest` になる
+      - `on.workflow_dispatch.inputs.seed_versions` の `type: string`。`test_registry` が `none` の場合に指定すると失敗にする
     example: 0.0.1,0.0.2
-    notes: '`on.workflow_dispatch.inputs.seed_versions` の `type: string`。`test_registry` が `none` の場合に指定すると失敗にする'
 constraints:
   - item: ランナー
     constraint: '`ubuntu-latest`'
   - item: Node と npm
     constraint: Node 24（`actions/setup-node`）。npm は trusted publishing に対応する 11.5.1 以上にする
   - item: 取得
-    constraint: 'workflow を動かした ref（既定のブランチ）を `fetch-depth: 0` で取得し、`LICENSE` と公開のスクリプトはここから使用する。公開する `dist/` と、制約「CLI が実行時に読み込むファイル」のパスのうちタグにあるものと、依存のバージョンを参照する `package.json` は、`git archive {tag}` で一時フォルダへ取り出す'
+    constraint: |-
+      - workflow を動かした ref（既定のブランチ）を `fetch-depth: 0` で取得し、`LICENSE` と公開のスクリプトはここから使用する
+      - 公開する `dist/` と、制約「CLI が実行時に読み込むファイル」のパスのうちタグにあるものと、依存のバージョンを参照する `package.json` は、`git archive {tag}` で一時フォルダへ取り出す
   - item: バージョンの照合
     constraint: 取り出した `dist/index.css` の `--mdmark-version` が `v{version}` と一致しなければ、公開せずに失敗にする。`version` が semver の `{X.Y.Z}` でなければ失敗にする
   - item: 公開用のパッケージ
-    constraint: '一時フォルダに、取り出した `dist/` と CLI が実行時に読み込むファイルをリポジトリと同じ相対パスで、既定のブランチの `LICENSE` を直下へ配置し、次のキーのみを持つ `package.json` を配置する。`scripts` とほかの依存を持たせない。
-
+    constraint: |-
+      一時フォルダに、取り出した `dist/` と CLI が実行時に読み込むファイルをリポジトリと同じ相対パスで、既定のブランチの `LICENSE` を直下へ配置し、次のキーのみを持つ `package.json` を配置する。
+      `scripts` とほかの依存を持たせない。
 
       - `name: @shuhei_nishikawa/mdmark`・`version`・`license: MIT`・`repository`・`publishConfig: {access: public}`
-
       - `files`: `dist`・`LICENSE` と、制約「CLI が実行時に読み込むファイル」のパス
-
       - `type: module`（`node_modules/` の外へ展開しても、Node が `dist/cli.js` を ES モジュールとして警告無しで読み込むため）
-
       - `bin`: `mdmark` が `dist/cli.js` を指す
+      - `dependencies`: `dist/cli.js` がまとめずに読み込む依存（`yaml`・`esbuild`。インターフェース定義『配布物をビルドする』の制約「CLI の配布物」の一覧と同じ定数）のみを、
+        タグの `package.json` の `dependencies` と同じバージョンで宣言する
 
-      - `dependencies`: `dist/cli.js` がまとめずに読み込む依存（`yaml`・`esbuild`。インターフェース定義『配布物をビルドする』の制約「CLI の配布物」の一覧と同じ定数）のみを、タグの `package.json` の `dependencies` と同じバージョンで宣言する
+      CLI が実行時に読み込むファイルか、宣言する依存のバージョンが 1 つでも無いタグでは、`dist/` と `LICENSE` のみを配置し、`files` を `[dist, LICENSE]` にして、
+      `type`・`bin`・`dependencies` を持たせない（起動できない CLI を宣言しないため）。どちらで作ったかと無いものの名前を、step のログに出す
 
-
-      CLI が実行時に読み込むファイルか、宣言する依存のバージョンが 1 つでも無いタグでは、`dist/` と `LICENSE` のみを配置し、`files` を `[dist, LICENSE]` にして、`type`・`bin`・`dependencies` を持たせない（起動できない CLI を宣言しないため）。どちらで作ったかと無いものの名前を、step のログに出す'
-    notes: 作るスクリプトの名前と置き場所はモジュール構成で決める。unscoped の `mdmark` は registry が既存の `remark` との類似で拒否するため、ユーザーのスコープで公開する。scoped のパッケージは既定で非公開の扱いになるため、`publishConfig.access` を `public` にして `npm publish` の引数に依らず公開にする
+      - unscoped の `mdmark` は registry が既存の `remark` との類似で拒否するため、ユーザーのスコープで公開する。
+        scoped のパッケージは既定で非公開の扱いになるため、`publishConfig.access` を `public` にして `npm publish` の引数に依らず公開にする
   - item: 公開済みの判定
-    constraint: 公開先の `GET /@shuhei_nishikawa/mdmark` に `versions[{version}]` があれば、公開も dist-tag の付け替えもせずに成功で終える。応答が `404`（パッケージが無い）なら、バージョンが無くプレリリースを除いたバージョンも無いとして公開へ進む。`200`・`404` 以外の応答は失敗にする。公開が照会に反映される前は公開済みのバージョンも「無い」と判定されるため、公開で registry が同じバージョンの公開を 403（`npm publish` の出力に `You cannot publish over the previously published versions` を含む）で拒否したら、公開済みとして dist-tag の付け替えをせずに成功で終える。公開を判定するために照会を待たない（最初の公開の前の 404 と反映前の 404 を照会では区別できない）
+    constraint: |-
+      - 公開先の `GET /@shuhei_nishikawa/mdmark` に `versions[{version}]` があれば、公開も dist-tag の付け替えもせずに成功で終える
+      - 応答が `404`（パッケージが無い）なら、バージョンが無くプレリリースを除いたバージョンも無いとして公開へ進む
+      - `200`・`404` 以外の応答は失敗にする
+      - 公開が照会に反映される前は公開済みのバージョンも「無い」と判定されるため、
+        公開で registry が同じバージョンの公開を 403（`npm publish` の出力に `You cannot publish over the previously published versions` を含む）
+        で拒否したら、公開済みとして dist-tag の付け替えをせずに成功で終える
+      - 公開を判定するために照会を待たない（最初の公開の前の 404 と反映前の 404 を照会では区別できない）
     decided_by: API-950-1#endpoints[GET /{package}]
   - item: dist-tag
-    constraint: 公開先の `versions` のうちプレリリースを除いたバージョンの semver の最大より `version` が大きいか、プレリリースを除いたバージョンが無ければ `latest`、それ以外は `previous` で公開する（`npm publish --tag {dist-tag}`）
+    constraint: |-
+      - 公開先の `versions` のうちプレリリースを除いたバージョンの semver の最大より `version` が大きいか、プレリリースを除いたバージョンが無ければ `latest`、
+        それ以外は `previous` で公開する（`npm publish --tag {dist-tag}`）
+      - `npm publish` は dist-tag を省くと `latest` を付けるため、小さいバージョンにも別の dist-tag を指定する
     decided_by: API-950-1#endpoints[PUT /{package}]
-    notes: '`npm publish` は dist-tag を省くと `latest` を付けるため、小さいバージョンにも別の dist-tag を指定する'
   - item: 認証
-    constraint: '`test_registry` が `none` の場合は、npm の trusted publishing（GitHub Actions の OIDC。`id-token: write`）で公開する。リポジトリの secret `NPM_TOKEN` があれば、step の `env` の `NODE_AUTH_TOKEN` に指定し、trusted publishing を登録する前の公開に使用する。`NPM_TOKEN` は、2FA を回避できる（Bypass two-factor authentication を有効にした）Granular Access Token にする'
-    notes: trusted publishing は registry にパッケージがある後でのみ登録できるため、最初の公開（既存のタグの公開）はトークンで行い、登録した後に secret を削除する。Granular Access Token による直接の公開は 2027 年 1 月に廃止されるため（[npm registry](id:API-950-1#endpoints[PUT /{package}])）、トークンでの公開と trusted publishing の登録は廃止の前に済ませる
+    constraint: |-
+      - `test_registry` が `none` の場合は、npm の trusted publishing（GitHub Actions の OIDC。`id-token: write`）で公開する。
+        リポジトリの secret `NPM_TOKEN` があれば、step の `env` の `NODE_AUTH_TOKEN` に指定し、trusted publishing を登録する前の公開に使用する。
+        `NPM_TOKEN` は、2FA を回避できる（Bypass two-factor authentication を有効にした）Granular Access Token にする
+      - trusted publishing は registry にパッケージがある後でのみ登録できるため、最初の公開（既存のタグの公開）はトークンで行い、登録した後に secret を削除する。
+        Granular Access Token による直接の公開は 2027 年 1 月に廃止されるため（[npm registry](id:API-950-1#endpoints[PUT /{package}])）、
+        トークンでの公開と trusted publishing の登録は廃止の前に済ませる
   - item: 失敗の通知
-    constraint: '取得・公開先とタグの検証・照合・公開のどれかが失敗したら（`if: failure()`）、`gh issue list --state open --label {failure_label}` でタイトルが `npm への公開が失敗した（{tag}）` と一致する Issue を探す。無ければそのタイトルと `failure_label` で起票し、あればその Issue へコメントする。本文は失敗した実行の URL・タグ・`version`・配布物の `--mdmark-version`・失敗した step の名前を持つ'
+    constraint: |-
+      - 取得・公開先とタグの検証・照合・公開のどれかが失敗したら（`if: failure()`）、
+        `gh issue list --state open --label {failure_label}` でタイトルが `npm への公開が失敗した（{tag}）` と一致する Issue を探す
+      - 無ければそのタイトルと `failure_label` で起票し、あればその Issue へコメントする
+      - 本文は失敗した実行の URL・タグ・`version`・配布物の `--mdmark-version`・失敗した step の名前を持つ
   - item: テスト用の registry の成果物
-    constraint: '`test_registry` が `none` でない実行は、成功・失敗によらず（`if: always()`）、テスト用の registry の `GET /@shuhei_nishikawa/mdmark` の応答と公開されたパッケージのファイルの一覧を成果物 `npm-registry-state` に上げる'
+    constraint: |-
+      `test_registry` が `none` でない実行は、成功・失敗によらず（`if: always()`）、
+      テスト用の registry の `GET /@shuhei_nishikawa/mdmark` の応答と公開されたパッケージのファイルの一覧を成果物 `npm-registry-state` に上げる
   - item: 入力の受け取り方
     constraint: '`inputs.*` と `github.ref_name` は step の `env` で環境変数にしてから `run` のスクリプトで参照し、`${{ inputs.* }}` を `run` に直接記載しない'
   - item: lint
     constraint: actionlint で検査し、指摘が 0 件
   - item: 公開先とタグの検証
-    constraint: タグの `dist/` を取り出す前に、`test_registry` が `none` で、`tag` が `v{X.Y.Z}` の形式でないか `v{version}` と一致しなければ、取り出しも公開もせずに失敗にする
-    notes: テスト用のタグを、`test_registry` の指定漏れで本物の npm へ公開しないため
+    constraint: |-
+      - タグの `dist/` を取り出す前に、`test_registry` が `none` で、`tag` が `v{X.Y.Z}` の形式でないか `v{version}` と一致しなければ、取り出しも公開もせずに失敗にする
+      - テスト用のタグを、`test_registry` の指定漏れで本物の npm へ公開しないため
   - item: CLI が実行時に読み込むファイル
     constraint: |-
       `dist/cli.js` がパッケージの直下を基準に読み込む次の 4 つのパス。一覧は既定のブランチの公開のスクリプトが持ち、フォルダは中の全てのファイルを含める。
@@ -108,10 +146,21 @@ constraints:
       | `migrations/` | `upgrade` |
 
       `schemas/` は `dist/cli.js` に埋め込まれているため含めない
-    notes: フォルダの中を必要なファイルのみに絞り込まないのは、追加したファイルの漏れを防ぐため。圧縮後のパッケージの増加は、`schemas/` を含む計測で 0.34MB（1.86MB → 2.20MB）。一覧と依存の漏れは、シナリオ『npmのパッケージを取得してCLIを起動する』の E2E で検出する
+
+      - フォルダの中を必要なファイルのみに絞り込まないのは、追加したファイルの漏れを防ぐため。圧縮後のパッケージの増加は、`schemas/` を含む計測で 0.34MB（1.86MB → 2.20MB）。
+        一覧と依存の漏れは、シナリオ『npmのパッケージを取得してCLIを起動する』の E2E で検出する
   - item: タイムアウト
-    constraint: 'ジョブの `timeout-minutes: 30`。registry への照会 1 回は 60 秒、`npm publish` の子プロセスは 10 分。テスト用の registry の起動の待ちは、インターフェース定義『developの配布物を再作成する』の制約「タイムアウト」と同じ'
-    notes: ジョブの実測の最大（31 回で 63 秒）の 10 倍の約 11 分に、内側の `npm publish` と照会の上限を加えた約 22 分を切り上げた値。照会 1 回の 60 秒は、非機能要件『モジュールと配布物の応答を待つ上限』の測り方にある npm の registry の実測（p99.9 が 1.0 秒）の 3 倍が、外部の応答の下限値 60 秒を下回るため、下限値にする
+    constraint: |-
+      - ジョブの `timeout-minutes: 30`。registry への照会 1 回は 60 秒、`npm publish` の子プロセスは 10 分。
+        テスト用の registry の起動の待ちは、インターフェース定義『developの配布物を再作成する』の制約「タイムアウト」と同じ
+      - ジョブの実測の最大（31 回で 63 秒）の 10 倍の約 11 分に、内側の `npm publish` と照会の上限を加えた約 22 分を切り上げた値
+      - 照会 1 回の 60 秒は、非機能要件『モジュールと配布物の応答を待つ上限』の測り方にある npm の registry の実測（p99.9 が 1.0 秒）の 3 倍が、
+        外部の応答の下限値 60 秒を下回るため、下限値にする
+  - item: 確認の方法
+    constraint: |-
+      - フローは、単一ユースケース『配布物をnpmへ公開する』の E2E と同じく、テスト用のタグとテスト用のラベルを用意して手動で起動して確認する
+      - 本物の npm（`test_registry: none`）での公開は、反映作業の既存のタグの公開で確認する
+      - テスト用のタグとラベルは確認の後に削除する
 overall_flow: |-
   <!-- map -->
 
@@ -144,7 +193,8 @@ flows:
     summary: 空の registry へ、タグのバージョンを `latest` で公開する
     setup:
       - name: Mock
-        description: '`test_registry: accept`（`seed_versions` を省き、空の registry で始める）にして、テスト用のタグ・`version: 0.0.2`・テスト用のラベルで手動で起動する'
+        description: '空の registry を使用し、テスト用のタグとラベル、`version: 0.0.2` で手動で起動する'
+        notes: '`test_registry` は `accept` で、`seed_versions` を省く'
       - name: ブランチ
         description: 既定のブランチの commit に、`version` 0.0.2 でビルドした `dist/` を持つテスト用のタグ `e2e-npm-{連番}` を打つ
     flow: |-
@@ -161,16 +211,21 @@ flows:
     expected:
       - 実行の結論が `success`
       - 成果物 `npm-registry-state` の `dist-tags.latest` が `0.0.2` で、`versions` が `0.0.2` のみ
-      - '`0.0.2` のファイルの一覧が、タグの `dist/`・`templates/`・`content/prompts/`・`migrations/` のファイルと `docs/guide/変更履歴.mark.md`・`LICENSE`・`package.json` のみ'
+      - |-
+        `0.0.2` のファイルの一覧が、タグの `dist/`・`templates/`・`content/prompts/`・`migrations/` のファイルと `docs/guide/変更履歴.mark.md`・
+        `LICENSE`・`package.json` のみ
       - 失敗の Issue が起票されない
-      - '`0.0.2` の `package.json` の `bin.mdmark` が `dist/cli.js`、`type` が `module` で、`dependencies` がタグの `package.json` と同じバージョンの `yaml`・`esbuild` のみ'
+      - |-
+        `0.0.2` の `package.json` の `bin.mdmark` が `dist/cli.js`、`type` が `module` で、
+        `dependencies` がタグの `package.json` と同じバージョンの `yaml`・`esbuild` のみ
   - name: 正常系（小さいバージョンを公開する）
     summary: registry の最大より小さいバージョンを、`latest` を動かさずに `previous` で公開する
     setup:
       - name: Mock
-        description: '`test_registry: accept`・`seed_versions: 0.0.1,0.0.3` にして、テスト用のタグ・`version: 0.0.2`・テスト用のラベルで手動で起動する'
+        description: '`seed_versions: 0.0.1,0.0.3` の registry を使用し、`version: 0.0.2` で手動で起動する'
+        notes: '`test_registry` は `accept`。テスト用のタグとラベルを指定する'
       - name: ブランチ
-        description: '`LICENSE` と `content/` を持たない commit に、`version` 0.0.2 でビルドした `dist/` を持つテスト用のタグを打つ'
+        description: '`LICENSE` と `content/` の無い commit に、0.0.2 でビルドした `dist/` のテスト用のタグを打つ'
     flow: |-
       <!-- map -->
 
@@ -192,7 +247,8 @@ flows:
     summary: registry に同じバージョンがあれば、公開せずに成功で終える
     setup:
       - name: Mock
-        description: '`test_registry: accept`・`seed_versions: 0.0.2` にして、テスト用のタグ・`version: 0.0.2`・テスト用のラベルで手動で起動する'
+        description: '`seed_versions: 0.0.2` の registry を使用し、`version: 0.0.2` で手動で起動する'
+        notes: '`test_registry` は `accept`。テスト用のタグとラベルを指定する'
       - name: ブランチ
         description: 正常系と同じテスト用のタグ
     flow: |-
@@ -279,7 +335,8 @@ flows:
     summary: 照会にまだ反映されていない公開済みのバージョンを公開しようとして拒否されたら、公開済みとして成功で終える
     setup:
       - name: Mock
-        description: '`test_registry: lagging`・`seed_versions: 0.0.2` にして、テスト用のタグ・`version: 0.0.2`・テスト用のラベルで手動で起動する'
+        description: '反映の遅い registry を使用し、`version: 0.0.2` で手動で起動する'
+        notes: '`test_registry` は `lagging`、`seed_versions` は `0.0.2`。テスト用のタグとラベルを指定する'
       - name: ブランチ
         description: 正常系と同じテスト用のタグ
     flow: |-
@@ -298,8 +355,6 @@ flows:
       - 実行の結論が `success`
       - 成果物の `0.0.2` の中身と `dist-tags` が、`seed_versions` で配置したものと同じ（成果物は照会に反映した後の状態で上げる）
       - 失敗の Issue が起票されない
-notes:
-  確認の方法: 'フローは、単一ユースケース『配布物をnpmへ公開する』の E2E と同じく、テスト用のタグとテスト用のラベルを用意して手動で起動して確認する。本物の npm（`test_registry: none`）での公開は、反映作業の既存のタグの公開で確認する。テスト用のタグとラベルは確認の後に削除する'
 callers:
   - SC-950-1#scenarios[正常シナリオ]
   - SC-950-1#scenarios[正常シナリオ（既存のタグを手動で公開する）]
@@ -308,9 +363,6 @@ callers:
   - SC-950-1#scenarios[異常シナリオ（公開が失敗する）]
   - SC-950-1#scenarios[正常シナリオ（公開が registry の照会にまだ反映されていない）]
 refs:
-  - to: API-950-1
-    type: references
-    when: この設計書を変えるときに、外部 API『npm registry』のリクエストとレスポンスの形式を確認する。
   - to: IF-805-1
     type: references
     when: この設計書を変えるときに、インターフェース定義『developの配布物を再作成する』と、共通の入出力と制約が矛盾しないかを確認する。

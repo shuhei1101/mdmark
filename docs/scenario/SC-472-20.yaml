@@ -7,7 +7,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、設定を指定して文書を描く HTML
       - name: 3 つの部品を持つ Markdown
-        description: '`<!-- steps -->` 〜 `<!-- /steps -->` で囲んだ 3 項目の番号付きリスト、`src/` の下に `index.ts` と `parts/` を持つ罫線を記載した言語 `tree` のコードブロック、行内のコード `` `badge:v0.1.0` `` を持つ文書'
+        description: '3 項目の手順・罫線のツリー・バッジ `v0.1.0` を持つ文書'
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える。色分けのライブラリへの要求を数える
     flow: |-
@@ -141,7 +141,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 折りたたみのステップを持つ Markdown
-        description: '`<!-- steps: {"collapse": {"open": false}} -->` で 2 項目の番号付きリストを囲んだ範囲と、`<!-- steps: {"collapse": {"open": true, "title": "準備"}} -->` で 3 項目の番号付きリストを囲んだ範囲を並べた文書'
+        description: '閉じた折りたたみの手順と、タイトルを持つ開いた折りたたみの手順を並べた文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -169,7 +169,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 読み込めない指定のステップを持つ Markdown
-        description: '`<!-- steps: {"collapse": {"open": "no"}} -->`・`<!-- steps: {"fold": true} -->`・`<!-- steps: {"collapse": {"title": "準備"}} -->` で、それぞれ 2 項目の番号付きリストを囲んだ範囲を並べた文書'
+        description: '型の合わない値・知らないキー・`open` の無い折りたたみの、3 つの手順の文書'
         notes: 知らないキー `fold` は、描くときは無視し、点検（`mdmark check`）が通知する
       - name: Mock
         description: 正常シナリオと同じ
@@ -198,8 +198,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 注釈を持つファイルツリーの Markdown
-        description: '`<!-- tree: {"depth": "all"} -->` の後ろに、`mdmark/` の下へ `src/ #ソース`・`` index.ts # 入口の `mount` ``・`` README.md # **必読** `badge:新規` ``・`C#/`・`#notes.md`・`...` を罫線で記載した言語 `tree` のコードブロックを持つ文書'
-        notes: '`index.ts` は `src/` の下。そのほかは `mdmark/` の直下'
+        description: '注釈・コード・強調・バッジと、`#` を含む名前・`...` を持つツリーの文書'
+        notes: '全て開く指定を付ける。注釈の `#` は、前後の空白の有無を混ぜる'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -230,7 +230,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 入れ子の深いファイルツリーの Markdown
-        description: 'マーカーの無い言語 `tree` のコードブロックと、`<!-- tree: {"depth": 2} -->` の後ろの言語 `tree` のコードブロックと、`<!-- tree: {"depth": 1} -->` の後ろの言語 `tree` のコードブロックを並べた文書。どれも `app/` の下に `src/`、その下に `parts/`、その下に `tree.ts` を持つ'
+        description: '同じ 4 階層のツリーを、マーカー無し・`depth: 2`・`depth: 1` で並べた文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -265,7 +265,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: ASCII の罫線の Markdown
-        description: '`tree --charset=ascii` の出力のように、`|-- `・`` `-- ``・`|   ` で `src/` の下に `index.ts` と `parts/` を書き込んだ言語 `tree` のコードブロックを持つ文書'
+        description: '`tree --charset=ascii` の出力の記号で記載した、言語 `tree` のコードブロックの文書'
+        notes: '`src/` の下に `index.ts` と `parts/` を持つ'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -354,7 +355,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 読み込めない depth の Markdown
-        description: '`<!-- tree: {"depth": "deep"} -->` の後ろに、正常シナリオ（ファイルツリーのフォルダを開閉する）の 1 つ目と同じコードブロックを持つ文書'
+        description: '知らない `depth` の値を指定したツリーの文書'
+        notes: ツリーは、正常シナリオ（ファイルツリーのフォルダを開閉する）の 1 つ目と同じ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -381,8 +383,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: アイコン・キー・ルビを持つ Markdown
-        description: 見出し ``## `icon:flag` はじめに``、段落の行内のコード `` `icon:check` ``・`` `kbd:Ctrl+C` ``、文書の HTML の `<ruby>漢字<rt>かんじ</rt></ruby>` を持つ文書
-        notes: '`flag`・`check` は配布物にまとめたアイコンの名前。`kbd:` の `+` の区切り方はインターフェース定義で決める'
+        description: 見出しと段落のアイコン・キー・ルビを持つ文書
+        notes: '`flag`・`check` は配布物にまとめた名前'
       - name: Mock
         description: 正常シナリオと同じ。Lucide のアイコンへの要求を数える
     flow: |-
@@ -468,7 +470,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 画面の幅は 390px
       - name: 折り返すマーカーを持つファイルツリーの Markdown
-        description: '`<!-- tree: {"depth": "all", "wrap": true} -->` の直後に、表示の幅より長い名前のファイルを入れ子の中に持つ言語 `tree` のコードブロックと、`<!-- tree: {"depth": "all"} -->` の直後の同じコードブロックを配置した文書'
+        description: '長い名前のファイルを入れ子に持つ同じツリーを、`wrap` の有りと無しで並べた文書'
+        notes: どちらも全て開く
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -495,7 +498,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 罫線を言語 tree でないコードブロックに記載した Markdown
-        description: 正常シナリオの罫線（`├── `・`└── ` の行が 2 行以上）を言語 `text` のコードブロックに、ASCII の罫線（`|-- `・`` `-- `` の行が 2 行以上）を言語の無いコードブロックに記載し、`├── ` の行を 1 行だけ持つ言語 `text` のコードブロックも持つ文書
+        description: 罫線のツリーを `text` に、ASCII の罫線を言語無しに記載したコードブロックの文書
+        notes: 罫線の行を 1 行のみ持つ `text` のコードブロックも持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -524,7 +528,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 罫線をコードブロックのまま見せる Markdown
-        description: 正常シナリオ（罫線のフォルダ構成の言語が tree でない）と同じ文書で、罫線の行を 2 行以上持つ言語 `text` のコードブロックの直前にだけ、ファイルツリーにしない指定を記載したもの
+        description: 正常シナリオ（罫線のフォルダ構成の言語が tree でない）の `text` に、変換しない指定を付けた文書
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -654,7 +658,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: '`features.comments` を `true` にした設定と、コメントの読み込みと保存の関数を指定して文書を描く HTML。ほかは正常シナリオと同じ'
       - name: 折りたたみのステップを持つ Markdown
-        description: '`<!-- steps: {"collapse": {"open": false, "title": "準備の手順"}} -->` で 2 項目の番号付きリストを囲んだ文書'
+        description: 'タイトルを持つ、閉じた折りたたみの手順（2 項目）の文書'
       - name: コメントの読み込みと保存の関数
         description: 読み込みで、折りたたみの見出しの `準備` に付いたコメントを返却する手元の関数
       - name: Mock
@@ -686,8 +690,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 罫線の行を持つコードの Markdown
-        description: 罫線の行を 2 行以上持つ、言語 `python`（文字列の中）・`typescript`（コメントの中）・`bash`（`tree` コマンドとその出力）・`yaml`（値の中）・`console`（コマンドの出力）のコードブロックと、同じ罫線を持つ言語 `txt`・`plaintext`・`TEXT` のコードブロックを持つ文書
-        notes: 'どの言語の罫線の行も、行頭か、空白と縦線の後ろから始まる（`typescript` は行頭に `*` を付けないブロックコメント、`yaml` はブロックスカラーの中）。`python` のコードブロックの罫線は、上の行より 2 段以上深い行を持つ'
+        description: 罫線の行を 2 行以上持つ、5 つの言語のコードブロックと、`txt` などの文書
+        notes: '罫線は、行頭か、空白と縦線の後ろから始まる。`python` は 2 段以上深い行を持つ'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -709,7 +713,7 @@ scenarios:
       - 言語 `txt`・`plaintext`・`TEXT` のコードブロックは、入れ子のツリーで描かれている
       - 文書に記載の警告が無い
     test: test_normal_when_tree_lines_in_code_language
-lead: 文書の作成者が、`<!-- steps -->` 〜 `<!-- /steps -->` で囲んだ番号付きリスト・罫線でフォルダ構成を記載したコードブロック・頭に `badge:` を付けた行内のコードを記載すると、mdmark がそれぞれ手順・ファイルツリー・バッジに描く。手順は `closed`・`open` で見出し付きの折りたたみに入れられ、ファイルツリーは `#` の後ろの注釈を列に統一し、読者がフォルダを開閉して元の罫線のテキストをコピーできる。
+lead: 番号付きリスト・罫線のフォルダ構成・`badge:` のコードを、手順・ファイルツリー・バッジに描く。読者は、開閉とコピーができる
 primary_actor: 文書の作成者
 stakeholders:
   - name: 読者
@@ -718,7 +722,10 @@ trigger: 利用側のページが、ステップ・ファイルツリー・バ�
 preconditions:
   - ページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込んでいる
   - ステップ・ファイルツリー・バッジの機能（`steps`・`tree`・`badge`）がオン（既定）
-success_guarantee: 番号付きリストが番号と線でつないだ手順に、罫線のフォルダ構成が入れ子のツリーに、`badge:` の行内のコードが札になる。利用側のページが本文を再描画しても、`documentKey` を指定して別の文書へ移って戻っても、読者が手で開閉したフォルダは保たれる。GitHub ではリスト・コードブロック・行内のコードとして読み込める。
+success_guarantee: |-
+  - 番号付きリストが番号と線でつないだ手順に、罫線のフォルダ構成が入れ子のツリーに、`badge:` の行内のコードが札になる
+  - 利用側のページが本文を再描画しても、`documentKey` を指定して別の文書へ移って戻っても、読者が手で開閉したフォルダは保たれる
+  - GitHub ではリスト・コードブロック・行内のコードとして読み込める
 minimal_guarantee: 読み込めない記載方法の部品は、記載したとおりのリスト・コードブロックで描かれ、上に記載の警告が出る。
 test_file: tests/e2e/単一ユースケース/ステップ・ファイルツリー・バッジで本文を組む.spec.ts
 refs:

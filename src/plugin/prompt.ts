@@ -316,6 +316,7 @@ const isPromptFile = (value: unknown): value is PromptFile =>
   Array.isArray(value["parts"]) &&
   value["parts"].every(isPromptPart);
 
+// 必須のキー・`vars` の型・知らないキーは、文書の検証（`prompt.schema.yaml`）が検査する。ここでは実行時に要る確認のみをする
 /** `{root}/content/prompts/{id}.yaml` を読み込み、実行時に要る確認をして返却する */
 export const loadPrompt = async ({
   root,

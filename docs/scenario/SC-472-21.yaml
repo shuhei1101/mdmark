@@ -39,7 +39,7 @@ scenarios:
         description: 正常シナリオと同じ
         notes: ページの URL の末尾に `#注意` を付けて開く
       - name: 閉じたセクションの中に見出しを持つ Markdown
-        description: '`## 補足` とその直後の `<!-- section: {"open": false} -->`、そのセクションの中の `### 注意` とその直後の `<!-- section: {"open": false} -->` と段落を持つ文書'
+        description: '閉じた `## 補足` の中に、閉じた `### 注意` と段落を持つ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -65,8 +65,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 行の詳細を持つ Markdown
-        description: '3 行の表と、その直後の `<!-- row-detail: {"at": 2} -->` 〜 `<!-- /row-detail -->` で囲んだ段落とリストを持つ文書'
-        notes: 行の位置は見出し行を除いて 1 から数える
+        description: '3 行の表と、2 行目の行の詳細（段落とリスト）を持つ文書'
+        notes: 行の位置は、見出し行を除いて 1 から数える
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -121,7 +121,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 範囲外の行を指す Markdown
-        description: '3 行の表と、その直後の `<!-- row-detail: {"at": 5} -->` 〜 `<!-- /row-detail -->` で囲んだ段落を持つ文書'
+        description: '3 行の表と、範囲外の 5 行目を指す行の詳細を持つ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -150,8 +150,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 画面と描く先の要素の幅は 390px
       - name: 最終列の長い表と行の詳細を持つ Markdown
-        description: '名前・状態・説明の 3 列 3 行の表と、その直後の `<!-- row-detail: {"at": 2} -->` 〜 `<!-- /row-detail -->` で囲んだ段落を持つ文書'
-        notes: 最終列の説明は、どの行も 390px の幅で 1 行に収まらない長さ
+        description: '最終列が長い 3 列 3 行の表と、2 行目の行の詳細を持つ文書'
+        notes: 最終列は、どの行も 390px の幅で 1 行に収まらない
       - name: Mock
         description: 正常シナリオと同じ
         notes: '-'
@@ -209,7 +209,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 入れ子のセクションを持つ Markdown
-        description: '`# 手引き`、`## 概要` と段落、`## 補足` とその直後の `<!-- section: {"open": false} -->`、そのセクションの中の `### 注意` とその直後の `<!-- section: {"open": false} -->` と段落を持つ文書'
+        description: 'H1 の下に、開いた `## 概要` と、閉じた `### 注意` を含む閉じた `## 補足` を持つ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -232,14 +232,17 @@ scenarios:
     expected:
       - 描いた直後、すべて展開のボタンとすべて折りたたむのボタンがあり、どちらも文字を持たずアイコンとスクリーンリーダー向けの名前だけを持つ
       - すべて展開を押した後、`手引き`・`概要`・`補足`・`注意` の全ての開閉のボタンの `aria-expanded` が `true` で、`注意` の段落が表示されている
-      - すべて折りたたむを押した後、`手引き` の開閉のボタンの `aria-expanded` が `true` のままで、`概要`・`補足`・`注意` の開閉のボタンの `aria-expanded` が `false` で、`概要` の見出しが表示され `概要` の段落が表示されていない
+      - |-
+        すべて折りたたむを押した後、`手引き` の開閉のボタンの `aria-expanded` が `true` のままで、`概要`・`補足`・`注意` の開閉のボタンの `aria-expanded` が `false` で、
+        `概要` の見出しが表示され `概要` の段落が表示されていない
     test: test_normal_when_all_toggled
   - name: 正常シナリオ（Shift で入れ子をまとめて開閉）
     setup:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 入れ子の閉じたセクションを持つ Markdown
-        description: '`## 概要` と段落、`## 補足` とその直後の `<!-- section: {"open": false} -->`、そのセクションの中の `### 注意` とその直後の `<!-- section: {"open": false} -->`、さらにその中の `#### 例` とその直後の `<!-- section: {"open": false} -->` と段落を持つ文書'
+        description: '閉じたセクションを `##`・`###`・`####` の 3 階層で入れ子にした文書'
+        notes: 前に、開いた `## 概要` を持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -268,7 +271,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: details の範囲を持つ Markdown
-        description: '`<!-- details: {"title": "補足の手順"} -->` 〜 `<!-- /details -->` で段落とリストを囲んだ範囲と、開いた状態を指定した `<!-- details: {"title": "実行の例", "open": true} -->` 〜 `<!-- /details -->` で段落を囲んだ範囲を並べた文書'
+        description: '閉じた details（段落とリスト）と、開いた状態を指定した details を並べた文書'
+        notes: タイトルは順に、`補足の手順`・`実行の例`
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -362,9 +366,9 @@ scenarios:
         description: 正常シナリオと同じ
         notes: '`mount` の戻り値の `update` で、本文を差し替えて再描画する'
       - name: 行の詳細と details の範囲を持つ Markdown
-        description: '正常シナリオ（行の詳細）の表と行の詳細、正常シナリオ（details の範囲）の `補足の手順`・`実行の例` の 2 つの範囲と、`<!-- details: {"title": "注意"} -->` 〜 `<!-- /details -->` で段落を囲んだ範囲を並べた文書'
+        description: '正常シナリオの行の詳細と 2 つの details に、details `注意` を加えた文書'
       - name: 再描画する Markdown
-        description: '行の詳細と 3 つの details の範囲の中の段落の文字を書き換え、`注意` の範囲のマーカーに `"open": true` を加え、末尾に `<!-- details: {"title": "付録"} -->` 〜 `<!-- /details -->` で段落を囲んだ範囲を追加した文書'
+        description: '中の文字の書き換えと、`注意` を開く指定・details `付録` の追加をした文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -397,7 +401,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: '`mount` の `documentKey` を `doc-a`・`doc-b` と変えて、`destroy` してから描き直す'
       - name: 文書 A の Markdown
-        description: '`## 概要` と段落、`## 補足` とその直後の `<!-- section: {"open": false} -->` と段落、`<!-- details: {"title": "注意"} -->` 〜 `<!-- /details -->` で囲んだ段落、正常シナリオ（行の詳細）の表と行の詳細を持つ文書'
+        description: '開いたセクション・閉じたセクション・details `注意`・行の詳細を持つ文書'
+        notes: 表と行の詳細は、正常シナリオと同じ
       - name: 文書 B の Markdown
         description: 文書 A と同じ構造で、段落の文字だけを変えた文書
       - name: Mock
@@ -510,7 +515,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: '`features.comments` を `true` にした設定と、コメントの読み込みと保存の関数を指定して文書を描く HTML。ほかは正常シナリオと同じ'
       - name: リンクを持つ details の範囲の Markdown
-        description: '`## 変更履歴` と段落と、`<!-- details: {"title": "設定の [変更履歴](#変更履歴) と確認の手順"} -->` 〜 `<!-- /details -->` で段落を囲んだ範囲を持つ文書'
+        description: '見出し `## 変更履歴` と、その見出しへのリンクをタイトルに持つ details の文書'
       - name: コメントの読み込みと保存の関数
         description: 読み込みで、タイトルの `確認` に付いたコメントを返却する手元の関数
       - name: Mock
@@ -540,7 +545,7 @@ scenarios:
       - 開閉の操作で Enter か Space を押すと開閉し、タイトルのリンクとマーカーでない文字を押しても開閉する
       - axe が `nested-interactive` を検出しない
     test: test_normal_when_link_and_comment_in_details_title
-lead: '読者が、見出し（h1〜h4）のセクションと、表の行の下に出す行の詳細を開閉し、全てのセクションや入れ子のセクションをまとめて開閉する。文書の作成者は見出しの直後の `<!-- section: {"open": false} -->` でセクションを閉じた状態で始め、表の後の `<!-- row-detail: {"at": 行の位置} -->` 〜 `<!-- /row-detail -->` で行の詳細を記載する。'
+lead: '読者が、見出しのセクションと、表の行の詳細を開閉する。文書の作成者は、マーカーで、閉じた状態と行の詳細を指定する'
 primary_actor: 読者
 stakeholders:
   - name: 文書の作成者
@@ -554,7 +559,10 @@ success_guarantee: |-
   利用側のページが本文を再描画しても、読者が手で変えたセクション・行の詳細・details の範囲の開閉は保たれる。`documentKey` を指定して別の文書へ移って戻ったときは、セクションと details の範囲の開閉だけが保たれる。
 
   すべて展開・すべて折りたたむは文書の全てのセクションを、Shift を押しながらの開閉はそのセクションと中の入れ子のセクションを同じ状態にする。
-minimal_guarantee: 読み込めないマーカーを記載しても、セクションは開いた状態、行の詳細は記載した場所の本文として描かれる。行の位置が表に無い行の詳細、型の合わない開閉の指定と、閉じのマーカーが無い details には記載の警告が出る。知らないキーには警告を出さない。
+minimal_guarantee: |-
+  - 読み込めないマーカーを記載しても、セクションは開いた状態、行の詳細は記載した場所の本文として描かれる
+  - 行の位置が表に無い行の詳細、型の合わない開閉の指定と、閉じのマーカーが無い details には記載の警告が出る
+  - 知らないキーには警告を出さない
 test_file: tests/e2e/単一ユースケース/セクションと行の詳細を開閉する.spec.ts
 tags:
   - name: topic:セクション

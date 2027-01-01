@@ -5,11 +5,13 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: 見本のリポジトリ
-        description: 見出し・段落・表を持つ `a.md` をコミットした Git のリポジトリ。作業ツリーで、段落の単語を 1 つ書き換え、表の後に段落を 1 つ追加し、別の段落を 1 つ削除する（ステージしない）
+        description: 見出し・段落・表を持つ `a.md` をコミットした Git のリポジトリ
+        notes: 作業ツリーで、段落の単語を 1 つ書き換え、表の後に段落を 1 つ追加し、別の段落を 1 つ削除する（ステージしない）
       - name: 差分ビュー
         description: Source Control のビューの変更から `a.md` の作業ツリーの変更を開いた状態
       - name: Mock
-        description: jsDelivr の代わりに、このブランチでビルドした配布物をバージョン付きの構造の URL で配る手元のサーバー。npm の registry は、差分に対応するバージョンを `dist-tags.latest` に返却する代役
+        description: jsDelivr の代わりに、このブランチでビルドした配布物をバージョン付きの構造の URL で配る手元のサーバー
+        notes: npm の registry は、差分に対応するバージョンを `dist-tags.latest` に返却する代役
     flow: |-
       <!-- map -->
 

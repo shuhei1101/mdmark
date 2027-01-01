@@ -20,7 +20,7 @@ states:
       - name: selected
         value: '1'
   - name: Many
-    description: タブが多く、タブ名が長い。タブの並びは折り返さず 1 行のままで、入りきらないタブは並びの中で横にスクロールすると見える。並びの右端に、残りのタブへ動かすボタン（›）だけが出る
+    description: 長い名前の多いタブ。1 行のまま横にスクロールし、右端に残りのタブへ動かすボタン（›）を出す
     args:
       - name: titles
         value: '["macOS","Windows","Linux","FreeBSD","とても長いタブ名で並びの幅を超えるもの","Android","iOS"]'
@@ -62,30 +62,28 @@ states:
       - name: title
         value: 入れ方
   - name: Nested
-    description: 入れ子のタブ。外側（macOS・Windows）は Windows を選び、その中身に内側のタブ（PowerShell・WSL）を配置して PowerShell を選んだ。内側も外側と同じ外観で、外側の中身の上と間を空ける
+    description: 入れ子のタブ。外側は Windows、内側は PowerShell を選び、どちらも同じ外観で描く
     args:
       - name: titles
         value: '["macOS","Windows"]'
       - name: selected
         value: '1'
-    notes:
-      中身: 2 つ目の中身に、`titles` が `["PowerShell","WSL"]`・`selected` が `0` のタブを配置する
   - name: StrongTitle
-    description: 見出しの `**` の強調を持つタブ名。選んでいないタブでも `strong` を `--mdmark-tab-strong-color` と `--mdmark-tab-strong-weight` で強調する
+    description: 見出しの強調を持つタブ名。選んでいないタブでも、`strong` の色と太さで強調する
     args:
       - name: titles
         value: '["<strong>案 A</strong> SVG のまま","<strong>案 B</strong> Chart.js"]'
       - name: selected
         value: '0'
   - name: ManyLast
-    description: タブが多く、右端のタブを選んだ。`mount` が並びを横にスクロールして、選んだタブのボタンの全体を並びの見える範囲に入れた状態。並びの左端に、残りのタブへ動かすボタン（‹）だけが出る
+    description: 多いタブの右端を選び、その全体が見える位置へ動かした状態。左端にのみ動かすボタン（‹）を出す
     args:
       - name: titles
         value: '["macOS","Windows","Linux","FreeBSD","とても長いタブ名で並びの幅を超えるもの","Android","iOS"]'
       - name: selected
         value: '6'
   - name: ManyWrap
-    description: 折り返す指定の多いタブ。1 つ目のタブを選んだ。タブの並びは並びの幅で折り返し、全てのタブが見える。並びの幅より長いタブ名は、ボタンの中で折り返す。残りのタブへ動かすボタン（‹・›）は出ない
+    description: 折り返す指定の多いタブ。並びもタブ名も幅で折り返し、残りのタブへ動かすボタンは出ない
     args:
       - name: titles
         value: '["macOS","Windows","Linux","FreeBSD","とても長いタブ名で並びの幅を超えるもの","Android","iOS"]'
@@ -93,12 +91,12 @@ states:
         value: '0'
       - name: wrap
         value: 'true'
-lead: '`<!-- tabs -->` の範囲を見出しで区切った中身を、見出しの文字をタブ名にしたタブで切り替えて見せる。`render` は全ての中身を順に出し、`mount` がタブの並びを付ける。URL の `#ID` が選ばれていないタブの中の要素を指すときは、`mount` がそのタブを選んでから要素へ移る。'
+lead: '`<!-- tabs -->` の範囲を見出しで区切り、見出しの文字をタブ名にしたタブで切り替えて見せる。タブの並びと、URL の ID による選択は `mount` が付ける'
 args:
   - name: titles
     type: array
     required: true
-    description: タブ名（区切りの見出しの行内の HTML。`**` の強調は `strong` のまま。リンク（`a`）はタブのボタンでは中身の文字にし、中身のタブ名には残す）を並んだ順に
+    description: タブ名を並んだ順に指定する。区切りの見出しの行内の HTML で、リンクはボタンでは文字にする
   - name: selected
     type: integer
     required: false
@@ -108,7 +106,7 @@ args:
     type: string
     required: false
     default: なし（組を持たず、他のタブと統一しない）
-    description: タブの組の名前。指定すると `mdmark-tabs` に `data-group` を付ける。同じ組のタブの選択を統一し、選んだタブ名を覚えるのは `mount` の操作
+    description: タブの組の名前。指定すると `mdmark-tabs` に `data-group` を付ける
   - name: collapse
     type: enum
     required: false
@@ -125,7 +123,7 @@ args:
     type: boolean
     required: false
     default: 'false'
-    description: タブ名の並びを折り返すか（マーカーの `wrap`）。`true` で `mdmark-tabs` に `data-wrap` を付け、並びを折り返して全てのタブを並べる
+    description: タブ名の並びを折り返すか（マーカーの `wrap`）
 slots:
   - name: default
     description: タブごとの中身（区切りの見出しから次の見出しの前までの HTML）。入れ子のタブの `mdmark-tabs` も配置できる
@@ -134,11 +132,11 @@ events:
   - name: タブを選ぶ
     when: タブを押すか、タブにフォーカスがあるときに左右の矢印・Home・End を押す
     value: 選んだタブの `aria-selected`
-    description: '`mount` が選んだタブの中身だけを出し、ほかを `hidden` にする。`data-group` を持つときは、ページの同じ `data-group` で同じタブ名を持つ `mdmark-tabs` もそのタブ名へ切り替え、タブ名を localStorage に残す。`data-group` を持たないタブは、`documentKey` を指定した `mount` でだけ選んだタブ名を sessionStorage に記載し、同じ文書のキーで描いたときにそのタブを選ぶ（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）。選ぶ前と後で押したタブのボタンの画面の位置が同じになるようにスクロール位置を戻し、文書が縮んで戻しきれないときはスクロール位置の上限まで戻す。選んだタブのボタンが並びの見える範囲の外にあれば、並びの横のスクロール位置だけを動かして入れる（同じ `data-group` で切り替えたタブの並びも同じ）'
+    description: '`mount` が選んだタブの中身だけを出し、ほかを `hidden` にする'
   - name: URL の ID でタブを選ぶ
     when: URL の `#ID` が選ばれていないタブの中身（入れ子のタブを含む）の中の要素を指す（描いたときと `hashchange`）
     value: URL の `#ID`
-    description: '`mount` が外側のタブから順にその要素を含むタブを選び、外側の閉じたセクション（要素が見出しなら見出し自身の閉じたセクションも）を開いてから要素へスクロールする。描いたときは localStorage に残したタブ名より URL の ID を優先し、URL の ID で選んだタブは localStorage に残さず、同じ `data-group` のほかのタブも切り替えない。選んだタブのボタンは並びの見える範囲へ入れる'
+    description: '要素を含むタブを外側から選び、閉じたセクションを開いて、要素へスクロールする'
 css_properties:
   - name: --mdmark-color-border
     syntax: <color>
@@ -163,8 +161,10 @@ persisted_state:
     restore_on: 同じ組を持つタブ群を描いたとき（ほかのページ・再読み込みを含む）
 accessibility:
   rules:
-    - WAI-ARIA のタブの作法に従う。並びは `role="tablist"`、タブは `role="tab"` と `aria-selected`・`aria-controls`、中身は `role="tabpanel"` と `aria-labelledby`
-    - 選んだタブだけが `tabindex="0"`、ほかは `-1`。左右の矢印・Home・End で移って選ぶ。入れ子のタブはそれぞれ別の `tablist` で、矢印・Home・End はフォーカスのある並びの中だけで移り、内側を選んでも外側の選択を変えない
+    - WAI-ARIA のタブの作法に従う
+    - 並びは `role="tablist"`、タブは `role="tab"` と `aria-selected`・`aria-controls`、中身は `role="tabpanel"` と `aria-labelledby`
+    - 選んだタブだけが `tabindex="0"`、ほかは `-1`。左右の矢印・Home・End で移って選ぶ
+    - 入れ子のタブはそれぞれ別の `tablist` で、矢印・Home・End はフォーカスのある並びの中だけで移り、内側を選んでも外側の選択を変えない
     - 選んだタブは線で囲んで中身の背景とつなぎ、形状と背景色でも示し、色だけに頼らない
     - 並びが横にスクロールするときも、矢印・Home・End で選んでフォーカスを移したタブは並びの見える範囲に入る
     - 残りのタブへ動かすボタンは `aria-hidden="true"`・`tabindex="-1"` にして読み上げとタブの順に入れない（キーの移動はタブの矢印・Home・End が担う）
@@ -183,7 +183,42 @@ refs:
     type: references
     when: インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`render` は `<div class="mdmark-tabs"><div class="mdmark-tab-panel"><p class="mdmark-tab-title">{タブ名}</p>{中身}</div>…</div>` を出し、`group` を指定すると外側の `div` に `data-group="{group}"` を付ける。`selected` を指定すると頭に `<div class="mdmark-tablist" role="tablist"><button class="mdmark-tab" type="button" role="tab">{タブ名}</button>…</div>` を配置し、中身を `role="tabpanel"` にして選んだもの以外に `hidden` を付ける。`collapse` が `closed`・`open` のときは `mdmark-tabs` を部品『details の範囲』の折り畳みに入れる。見出しの外観は表の折り畳みと同じ。`mdmark-tablist` は折り返さず（`flex-wrap: nowrap`）、入りきらない分を並びの中で横にスクロールさせる（`overflow-x: auto`。スクロールバーは出さず、選んだタブと中身の間を空けない）。タブのボタンは縮めず、タブ名を折り返さない。横のスクロールで並びの下端のはみ出しが切れるため、並びの下の線は内側の影（`box-shadow: inset`）で引き、選んだタブの背景で線を覆って中身とつなげる。`mount` は並びを `div.mdmark-tablist-wrap` で包み、残りのタブがある側の端にだけ、押すと並びを見える幅の 8 割だけ動かすボタン（`button.mdmark-tablist-scroll`。`data-dir` が `start`・`end`、lucide の `chevron-left`・`chevron-right`、幅 24px 以上）を並びの端に重ね、並びの面の色から透明へのぼかしで下のタブ名と分ける。残りが無い側のボタンは `hidden` にする。`wrap` を指定すると `mdmark-tabs` に `data-wrap` を付け、`mdmark-tablist` を折り返し（`flex-wrap: wrap`）、並びの下の線を罫線で引いて、タブの負の余白で線に重ねる。`data-wrap` のタブのボタンは幅を並びの幅までにし（`max-width: 100%`）、並びの幅より長いタブ名だけボタンの中で折り返す（`white-space: normal`。ページを横にはみ出させず、タブ名を省略しない）。`mount` は `data-wrap` のタブ群に `mdmark-tablist-wrap` と端のボタンを付けない。モックは `docs/mock/components/tabs/`'
+  HTML: |-
+    `render` は次の 1 番目の HTML を出し、`group` を指定すると外側の `div` に `data-group="{group}"` を付ける。
+    `selected` を指定すると頭に次の 2 番目の HTML を配置し、中身を `role="tabpanel"` にして選んだもの以外に `hidden` を付ける。
+    `collapse` が `closed`・`open` のときは `mdmark-tabs` を部品『details の範囲』の折り畳みに入れる。見出しの外観は表の折り畳みと同じ。
+    `mdmark-tablist` は折り返さず（`flex-wrap: nowrap`）、入りきらない分を並びの中で横にスクロールさせる（`overflow-x: auto`。スクロールバーは出さず、選んだタブと中身の間を空けない）。
+    タブのボタンは縮めず、タブ名を折り返さない。横のスクロールで並びの下端のはみ出しが切れるため、並びの下の線は内側の影（`box-shadow: inset`）で引き、選んだタブの背景で線を覆って中身とつなげる。
+    `mount` は並びを `div.mdmark-tablist-wrap` で包み、残りのタブがある側の端にだけ、
+    押すと並びを見える幅の 8 割だけ動かすボタン（`button.mdmark-tablist-scroll`。
+    `data-dir` が `start`・`end`、lucide の `chevron-left`・`chevron-right`、幅 24px 以上）を並びの端に重ね、並びの面の色から透明へのぼかしで下のタブ名と分ける。
+    残りが無い側のボタンは `hidden` にする。
+  HTML（2）: |-
+    `wrap` を指定すると `mdmark-tabs` に `data-wrap` を付け、`mdmark-tablist` を折り返し（`flex-wrap: wrap`）、並びの下の線を罫線で引いて、タブの負の余白で線に重ねる。
+    `data-wrap` のタブのボタンは幅を並びの幅までにし（`max-width: 100%`）、
+    並びの幅より長いタブ名だけボタンの中で折り返す（`white-space: normal`。ページを横にはみ出させず、タブ名を省略しない）。
+    `mount` は `data-wrap` のタブ群に `mdmark-tablist-wrap` と端のボタンを付けない。モックは `docs/mock/components/tabs/`
+
+    ```html
+    <div class="mdmark-tabs"><div class="mdmark-tab-panel"><p class="mdmark-tab-title">{タブ名}</p>{中身}</div>…</div>
+    ```
+
+    ```html
+    <div class="mdmark-tablist" role="tablist"><button class="mdmark-tab" type="button" role="tab">{タブ名}</button>…</div>
+    ```
+  引数の詳細: |-
+    - `titles`: タブ名（区切りの見出しの行内の HTML。`**` の強調は `strong` のまま。リンク（`a`）はタブのボタンでは中身の文字にし、中身のタブ名には残す）を並んだ順に
+    - `group`: 同じ組のタブの選択を統一し、選んだタブ名を覚えるのは `mount` の操作
+    - `wrap`: `true` で `mdmark-tabs` に `data-wrap` を付け、並びを折り返して全てのタブを並べる
+  イベントの詳細: |-
+    - `タブを選ぶ`: `data-group` を持つときは、ページの同じ `data-group` で同じタブ名を持つ `mdmark-tabs` もそのタブ名へ切り替え、
+      タブ名を localStorage に残す。`data-group` を持たないタブは、`documentKey` を指定した `mount` でだけ選んだタブ名を sessionStorage に記載し、
+      同じ文書のキーで描いたときにそのタブを選ぶ（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）。選ぶ前と後で押したタブのボタンの画面の位置が同じになるようにスクロール位置を戻し、
+      文書が縮んで戻しきれないときはスクロール位置の上限まで戻す。選んだタブのボタンが並びの見える範囲の外にあれば、並びの横のスクロール位置だけを動かして入れる（同じ `data-group` で切り替えたタブの並びも同じ）
+    - `URL の ID でタブを選ぶ`: `mount` が外側のタブから順にその要素を含むタブを選び、
+      外側の閉じたセクション（要素が見出しなら見出し自身の閉じたセクションも）を開いてから要素へスクロールする。描いたときは localStorage に残したタブ名より URL の ID を優先し、
+      URL の ID で選んだタブは localStorage に残さず、同じ `data-group` のほかのタブも切り替えない。選んだタブのボタンは並びの見える範囲へ入れる
+  状態の補足: '- `Nested`: 中身: 2 つ目の中身に、`titles` が `["PowerShell","WSL"]`・`selected` が `0` のタブを配置する'
 tags:
   - name: topic:タブ
     main: true

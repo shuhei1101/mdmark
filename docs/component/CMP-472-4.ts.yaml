@@ -5,11 +5,9 @@ implementation: src/map/map.part.ts#renderMapSequence
 story: Parts/MapSequence
 states:
   - name: Default
-    description: '`autonumber`・`%% block:` の名前を持つ `rect`・`loop` の中の `alt` / `else`・`Note over`・活性化・点線・× の矢じり。参加者の箱は名前の行数に合わせて高い'
-    notes:
-      定義: モックの `SEQUENCE`（`docs/mock/refs/445/assets/samples.js`）
+    description: '番号・ブロック・分岐・ノート・活性化を持つ図。参加者の箱は、名前の行数に合わせて高い'
   - name: Arrows
-    description: 全ての矢印の種類と `autonumber`。点線・塗った矢じり・× の印・非同期の開いた矢じり・両向きの矢じりと、ラベルの頭の番号（`autonumber` のときだけ）
+    description: 全ての矢印の種類と番号。点線・塗り・×・非同期・両向きの矢じり
   - name: TallParticipants
     description: 名前が 2 行の参加者。参加者の箱が高くなり、最初の行が一番高い箱の下から始まる
   - name: BlockCollapsed
@@ -55,17 +53,21 @@ states:
   - name: Plain
     description: map の範囲の外の純粋な Mermaid のシーケンス図（`data-map-plain`）。補足が無く、メッセージの説明のツールチップを持たない
   - name: SelfMessage
-    description: 自分へのメッセージ（送り手と受け手が同じ参加者）が補足の `notes` の説明を持つ。線はライフラインから右へ折り返し、メッセージのラベルの札は折り返しの左右の中央の上に、札の下端と折り返しの上の辺のあいだを 6px 空けて描かれる。ほかの参加者へのメッセージのラベルの位置は変わらず、折り返しの線の押せる帯は説明のツールチップを持つ
+    description: 自分へのメッセージ。右へ折り返す線の上にラベルを出し、線は説明のツールチップを持つ
   - name: LineBreaks
-    description: 参加者の名前・メッセージ・自分へのメッセージ・ノート・ブロックのタイトル・`else` のラベルに改行を持つ。どれも 2 行で、メッセージの札は線の上に下端を合わせて上へ広がり、前の行の線・ノート・ブロックのタブに重ならないように行の間隔が広がる。改行を持たないメッセージの行の間隔は変わらない
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map のシーケンス図の文字を改行する）のシーケンス図
+    description: 全ての文字に改行を持つ。どれも 2 行で、前の行と重ならないように行の間隔が広がる
+  - name: LongNotes
+    description: 長いノートと 2 文字のノート。長いノートは箱の幅で折り返し、後ろの行が下がる
+  - name: LongParticipants
+    description: 長い名前の参加者。箱の幅で折り返して全文を描き、最初の行は、最も高い箱の下から始まる
+  - name: LabelOverflow
+    description: 図の左へはみ出す長いラベルを持つ。ラベルの全文が図の中に入り、縦に動かすと、留まる参加者の行の背景がラベルの左右の端まで覆う
 lead: map の `sequenceDiagram` の全ての記法（参加者・ライフライン・メッセージ・複合フラグメント・ノート・活性化）を描き、ブロックの開閉と中だけを描く操作、参加者の選択と並べ替え、強調しない要素を薄くする表示を加える。
 args:
   - name: sequence
     type: object
     required: true
-    description: 読み取った `sequenceDiagram`（`MapSequence`。`participants`・`messages`・`fragments`・`notes`・`activations`・`autonumber`）。表示する行（`sequenceRows`）の順に描く
+    description: 読み取った `sequenceDiagram`（`MapSequence`）。表示する行の順に描く
   - name: order
     type: array
     required: false
@@ -85,7 +87,7 @@ args:
     type: array
     required: false
     default: '[]'
-    description: 選んだ参加者の ID。1 人ならその参加者が送る・受けるメッセージ、2 人以上ならそのあいだのメッセージとライフラインのほかに `map-dim` を付ける。`focus` より優先する
+    description: 選んだ参加者の ID。1 人ならその参加者が送る・受けるメッセージ、2 人以上ならそのあいだのメッセージとライフラインのほかに `map-dim` を付ける
   - name: focus
     type: object
     required: false
@@ -95,7 +97,7 @@ args:
     type: object
     required: false
     default: なし（下線を付けない）
-    description: 用語から、部品『Markdownの値』で描いた意味の HTML への対応（`data-map-terms`）。参加者の名前・メッセージの文・ノートの文の中の用語を `span.mdmark-term` にし、意味を図のツールチップにする。ブロックのタブには付けない
+    description: 用語から、部品『Markdownの値』で描いた意味の HTML への対応（`data-map-terms`）
   - name: notes
     type: object
     required: false
@@ -105,7 +107,12 @@ args:
     type: boolean
     required: false
     default: 'true'
-    description: '`false` のとき、`notes` の説明と注記のツールチップを作らず、メッセージの線の押せる帯に `aria-describedby` を付けない。注記の持ち主の `id` はメッセージの線の押せる帯に付ける'
+    description: '`false` のとき、`notes` の説明と注記のツールチップを作らず、メッセージの線の押せる帯に `aria-describedby` を付けない'
+  - name: textLines
+    type: object
+    required: false
+    default: なし（文字の幅の見積もりで決める）
+    description: 描いて測った、`<br>` を持たない長い文字の行数（`{ participants, notes }`）
 events:
   - name: ブロックを開閉する
     when: ブロックのタブの山形のボタンを押す（Shift を押しながら押すと中のブロックも）
@@ -127,7 +134,7 @@ uses:
   - component: CMP-472-8#
     how: ブロックのタブの開閉の山形
 persisted_state:
-  - what: 開閉・入ったグループかブロック・選択・ノードの位置・線のずれ・線の付く辺・参加者の並び・表示する枠の高さ・グループの大きさ
+  - what: 開閉・入ったグループかブロック・選択・ノードの位置・線のずれ・参加者の並び・表示する枠の高さ・グループの大きさ
     store: session_storage
     key: 文書のキーの状態の map の図（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」。図の番号ごと）
     save_on: '`documentKey` を指定した文書で、図の状態を変えたとき'
@@ -135,14 +142,21 @@ persisted_state:
     precedence: 入ったグループかブロックは、クエリ文字列 `map-{図の番号}`・文書のキーの状態・マーカーの `focus` の順に優先し、`url_state` が真なら `history.replaceState` でクエリ文字列に書き戻す
 accessibility:
   rules:
-    - ブロックの開閉のボタンは `aria-expanded` と `aria-label="{種類}「{名前}」を開く"`（開いているときは `閉じる`）を持つ。タブの名前のボタンは `aria-label="{種類}「{名前}」の中だけを確認する"` を持つ
-    - 参加者の箱の `div` はフォーカスを受けず、箱の全体を覆う押せる要素（`span.mdmark-diagram-node-hit`）が箱の代わりにフォーカスを受ける（箱の中にフォーカスできる要素を入れ子にしない）。押せる要素は `role="button"`・`tabindex="0"`・`aria-keyshortcuts="Enter Space Alt+ArrowLeft Alt+ArrowRight"` と、参加者の名前のスクリーンリーダー向けの名前を持ち、フォーカスの枠を箱の外側に出す。選んだかを箱の `data-selected` とスクリーンリーダー向けの名前の末尾の `（選択中）` で伝える。並べ替えのアイコンは持たない
-    - 押せる要素は、箱の中の種類の行と名前の文字の下に重ね、それらを押せる要素の中に入れない。名前の中の用語は、押せる要素とは別にフォーカスできる（Tab の順は押せる要素、名前の中の用語）。並べ替えた後は、移した参加者の押せる要素へフォーカスを戻す
+    - ブロックの開閉のボタンは `aria-expanded` と `aria-label="{種類}「{名前}」を開く"`（開いているときは `閉じる`）を持つ
+    - タブの名前のボタンは `aria-label="{種類}「{名前}」の中だけを確認する"` を持つ
+    - 参加者の箱の `div` はフォーカスを受けず、箱の全体を覆う押せる要素（`span.mdmark-diagram-node-hit`）が箱の代わりにフォーカスを受ける（箱の中にフォーカスできる要素を入れ子にしない）
+    - |-
+      押せる要素は `role="button"`・`tabindex="0"`・`aria-keyshortcuts="Enter Space Alt+ArrowLeft Alt+ArrowRight"` と、
+      参加者の名前のスクリーンリーダー向けの名前を持ち、フォーカスの枠を箱の外側に出す
+    - 選んだかを箱の `data-selected` とスクリーンリーダー向けの名前の末尾の `（選択中）` で伝える。並べ替えのアイコンは持たない
+    - 押せる要素は、箱の中の種類の行と名前の文字の下に重ね、それらを押せる要素の中に入れない。名前の中の用語は、押せる要素とは別にフォーカスできる（Tab の順は押せる要素、名前の中の用語）
+    - 並べ替えた後は、移した参加者の押せる要素へフォーカスを戻す
     - 参加者の名前の文字は選んでコピーでき、ドラッグできる場所のポインターの形状は `grab`
     - ブロックの枠線とライフラインは 1px で、背景とのコントラスト比 3:1 以上
     - 留めた参加者の行は、動かす前と同じ要素のまま、同じ順でスクリーンリーダーに出る
     - ブロックのタブの開閉のボタンは、押せる大きさを 24px 四方以上にし、タブの名前のボタンと重ねない。名前のボタンの高さも 24px 以上にする
-    - メッセージの線の押せる範囲は、線ごとの `g.map-wire-hit[data-message]` に区間ごとの幅 14px の帯を並べる（自分へのメッセージの折り返しも区間ごと）。帯は今と同じくフォーカスとスクリーンリーダー向けの名前を持たず、説明を持つメッセージのツールチップの持ち主の属性だけを最も長い区間の帯が持つ
+    - メッセージの線の押せる範囲は、線ごとの `g.map-wire-hit[data-message]` に区間ごとの幅 14px の帯を並べる（自分へのメッセージの折り返しも区間ごと）
+    - 帯は今と同じくフォーカスとスクリーンリーダー向けの名前を持たず、説明を持つメッセージのツールチップの持ち主の属性だけを最も長い区間の帯が持つ
 refs:
   - to: IF-472-35
     type: references
@@ -155,6 +169,14 @@ refs:
     item: constraints[範囲の外の map の図に付く操作]
     type: references
     when: インターフェース定義『文書を描く』の制約「範囲の外の map の図に付く操作」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[map の長い文字の折り返し]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「map の長い文字の折り返し」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[map の図の外へはみ出すラベル]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「map の図の外へはみ出すラベル」を変えるときに、この部品の外観と挙動を突き合わせる。
 test_file: tests/integration/lib/map-sequence.story.test.ts
 tags:
   - name: topic:map
@@ -163,9 +185,26 @@ tags:
   - name: topic:図
 notes:
   ポインターの強調: |-
-    - 参加者の箱（`div.map-participant`。名前の文字と種類の行の上を含む）かライフラインの判定の線にポインターを合わせている間、その参加者を `selected` の 1 人にしたときと同じ要素に `map-dim` を付け、その参加者のメッセージの線にデータの印を流す。ポインターが箱とライフラインの外へ出たら解く
+    - 参加者の箱（`div.map-participant`。名前の文字と種類の行の上を含む）かライフラインの判定の線にポインターを合わせている間、
+      その参加者を `selected` の 1 人にしたときと同じ要素に `map-dim` を付け、その参加者のメッセージの線にデータの印を流す。ポインターが箱とライフラインの外へ出たら解く
     - `selected`・文書のキーの状態は変えず、`mount` へ通知しない
     - 参加者を選んでいる間・再生している間は出さない（メッセージの線のポインターと同じ）
     - 箱を押すか Esc で選択を解いた直後は、ポインターがその箱・ライフラインの外へ出るまで出さない
     - `pointerType` が `touch` のポインターと、並べ替えのドラッグの間は出さない
-    - ライフラインの判定の線は、ライフラインと同じ座標の透明な線（`data-lifeline`）で、メッセージの線の押せる帯（`.map-wire-hit`）と同じ幅でポインターを受ける。メッセージの線の押せる帯の下に重ね、重なる場所ではメッセージの線のポインターが勝つ
+    - ライフラインの判定の線は、ライフラインと同じ座標の透明な線（`data-lifeline`）で、メッセージの線の押せる帯（`.map-wire-hit`）と同じ幅でポインターを受ける。
+      メッセージの線の押せる帯の下に重ね、重なる場所ではメッセージの線のポインターが勝つ
+  引数の詳細: |-
+    - `sequence`: 読み取った `sequenceDiagram`（`MapSequence`。
+      `participants`・`messages`・`fragments`・`notes`・`activations`・`autonumber`）。表示する行（`sequenceRows`）の順に描く
+    - `selected`: `focus` より優先する
+    - `terms`: 参加者の名前・メッセージの文・ノートの文の中の用語を `span.mdmark-term` にし、意味を図のツールチップにする。ブロックのタブには付けない
+    - `hints`: 注記の持ち主の `id` はメッセージの線の押せる帯に付ける
+    - `textLines`: 描いて測った、`<br>` を持たない長い文字の行数（`{ participants, notes }`。
+      `participants` は参加者の ID、`notes` はノートの記載の順の番号（0 から）から行数への対応）。参加者の箱の高さ・最初の行の位置・ノートの後ろの行の位置に使用する。`mount` が、
+      描いた後と `document.fonts.ready` の後に測って決める
+  状態の補足: |-
+    - `Default`: モックの `SEQUENCE`（`docs/mock/refs/445/assets/samples.js`）
+    - `LineBreaks`: インターフェース定義『文書を描く』の正常系（map のシーケンス図の文字を改行する）のシーケンス図
+    - `LongNotes`: インターフェース定義『文書を描く』の正常系（map のシーケンス図の長い文字を折り返す）の、長いノートを持つシーケンス図
+    - `LongParticipants`: インターフェース定義『文書を描く』の正常系（map のシーケンス図の長い文字を折り返す）の、長い名前の参加者を持つシーケンス図
+    - `LabelOverflow`: SC-472-8 の「正常シナリオ（図の外へはみ出すラベルを表示して書き出す）」のシーケンス図

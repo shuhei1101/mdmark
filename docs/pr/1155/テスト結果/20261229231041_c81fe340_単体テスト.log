@@ -1,0 +1,961 @@
+# Red の確認（実装の前）。fail は、実装が無いことによるもののみ
+
+$ npx vitest run --project 'unit*' tests/unit/scripts/{purge-cache,fake-purge-server}.test.ts tests/unit/src/map/{layout,sequence-rows,er,class-diagram,axis-grid-layout,map.part}.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry
+
+ ❯ |unit| tests/unit/scripts/purge-cache.test.ts (8 tests | 8 failed) 317ms
+   × test_request_purge 114ms
+   × test_request_purge_when_throttled 19ms
+   × test_request_purge_when_server_error 39ms
+   × test_request_purge_when_unreadable 4ms
+   × test_purge_files_when_recovered 7ms
+   × test_purge_files_when_unavailable 11ms
+   × test_purge_files_when_not_retryable 17ms
+   × test_purge_files_when_timed_out 97ms
+ ❯ |unit| tests/unit/src/map/sequence-rows.test.ts (10 tests | 5 failed) 522ms
+   × test_sequence_rows_when_long_participant 55ms
+   × test_sequence_row_tops 12ms
+   × test_sequence_row_tops_when_line_breaks 4ms
+   × test_sequence_row_tops_when_long_note 1ms
+   × test_note_line_count 5ms
+ ❯ |unit| tests/unit/src/map/axis-grid-layout.test.ts (16 tests | 1 failed) 808ms
+   × test_layout_axis_grid_when_item_lines 15ms
+ ❯ |unit| tests/unit/src/map/er.test.ts (17 tests | 1 failed) 853ms
+   × test_er_overrides_when_long_name 29ms
+ ❯ |unit| tests/unit/src/map/class-diagram.test.ts (21 tests | 3 failed) 1002ms
+   × test_class_part_inputs_when_measured_name 36ms
+   × test_class_part_inputs_when_long_name 1ms
+   × test_class_part_inputs_when_name_beside_label 1ms
+ ❯ |unit| tests/unit/scripts/fake-purge-server.test.ts (2 tests | 2 failed) 55ms
+   × test_fake_purge_server_when_flaky 42ms
+   × test_fake_purge_server_when_reject 12ms
+ ❯ |unit| tests/unit/src/map/layout.test.ts (59 tests | 2 failed) 1007ms
+   × test_wrapped_line_count 35ms
+   × test_wrapped_line_count_when_drawn 0ms
+ ❯ |unit| tests/unit/src/map/map.part.test.ts (124 tests | 3 failed) 2995ms
+   × test_render_map_class_diagram_when_label_truncated 86ms
+   × test_render_map_sequence_when_line_breaks 4ms
+   × test_render_map_sequence_when_text_lines 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 25 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/scripts/fake-purge-server.test.ts > test_fake_purge_server_when_flaky
+Error: Cannot find module '/scripts/fake-purge-server.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/tests/unit/scripts/fake-purge-server.test.ts
+ ❯ start tests/unit/scripts/fake-purge-server.test.ts:27:37
+     25| /** 空きポートで代役を起動し、URL の頭を返却する */
+     26| const start = async (mode: "flaky" | "reject"): Promise<string> => {
+     27|   const { createFakePurgeServer } = await loadServer();
+       |                                     ^
+     28|   const server = createFakePurgeServer({ mode });
+     29|   servers.push(server);
+ ❯ tests/unit/scripts/fake-purge-server.test.ts:40:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/25]⎯
+
+ FAIL  |unit| tests/unit/scripts/fake-purge-server.test.ts > test_fake_purge_server_when_reject
+Error: Cannot find module '/scripts/fake-purge-server.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/tests/unit/scripts/fake-purge-server.test.ts
+ ❯ start tests/unit/scripts/fake-purge-server.test.ts:27:37
+     25| /** 空きポートで代役を起動し、URL の頭を返却する */
+     26| const start = async (mode: "flaky" | "reject"): Promise<string> => {
+     27|   const { createFakePurgeServer } = await loadServer();
+       |                                     ^
+     28|   const server = createFakePurgeServer({ mode });
+     29|   servers.push(server);
+ ❯ tests/unit/scripts/fake-purge-server.test.ts:60:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/25]⎯
+
+ FAIL  |unit| tests/unit/scripts/purge-cache.test.ts > test_request_purge
+Error: Cannot find module '/scripts/purge-cache.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/tests/unit/scripts/purge-cache.test.ts
+ ❯ tests/unit/scripts/purge-cache.test.ts:60:28
+     58| test("test_request_purge", async () => {
+     59|   // 準備
+     60|   const { requestPurge } = await loadPurge();
+       |                            ^
+     61|   const url = await serve(
+     62|     respond(200, purgeBody({ [PATH]: { throttled: false } })),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/25]⎯
+
+ FAIL  |unit| tests/unit/scripts/purge-cache.test.ts > test_request_purge_when_throttled
+Error: Cannot find module '/scripts/purge-cache.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/tests/unit/scripts/purge-cache.test.ts
+ ❯ tests/unit/scripts/purge-cache.test.ts:73:28
+     71| test("test_request_purge_when_throttled", async () => {
+     72|   // 準備
+     73|   const { requestPurge } = await loadPurge();
+       |                            ^
+     74|   const url = await serve(
+     75|     respond(200, purgeBody({ [PATH]: { throttled: true } })),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/25]⎯
+
+ FAIL  |unit| tests/unit/scripts/purge-cache.test.ts > test_request_purge_when_server_error
+Error: Cannot find module '/scripts/purge-cache.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/tests/unit/scripts/purge-cache.test.ts
+ ❯ tests/unit/scripts/purge-cache.test.ts:86:28
+     84| test("test_request_purge_when_server_error", async () => {
+     85|   // 準備
+     86|   const { requestPurge } = await loadPurge();
+       |                            ^
+     87|   const cases: Array<{
+     88|     listener: RequestListener;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/25]⎯
+
+ FAIL  |unit| tests/unit/scripts/purge-cache.test.ts > test_request_purge_when_unreadable
+Error: Cannot find module '/scripts/purge-cache.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/tests/unit/scripts/purge-cache.test.ts
+ ❯ tests/unit/scripts/purge-cache.test.ts:140:28
+    138| test("test_request_purge_when_unreadable", async () => {
+    139|   // 準備
+    140|   const { requestPurge } = await loadPurge();
+       |                            ^
+    141|   const listeners = [
+    142|     respond(200, "<html></html>"),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/25]⎯
+
+ FAIL  |unit| tests/unit/scripts/purge-cache.test.ts > test_purge_files_when_recovered
+Error: Cannot find module '/scripts/purge-cache.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/tests/unit/scripts/purge-cache.test.ts
+ ❯ purgeWith tests/unit/scripts/purge-cache.test.ts:190:26
+    188|   times?: number[];
+    189| }) => {
+    190|   const { purgeFiles } = await loadPurge();
+       |                          ^
+    191|   const requested: string[] = [];
+    192|   const waits: number[] = [];
+ ❯ tests/unit/scripts/purge-cache.test.ts:223:46
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/25]⎯
+
+ FAIL  |unit| tests/unit/scripts/purge-cache.test.ts > test_purge_files_when_unavailable
+Error: Cannot find module '/scripts/purge-cache.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/tests/unit/scripts/purge-cache.test.ts
+ ❯ purgeWith tests/unit/scripts/purge-cache.test.ts:190:26
+    188|   times?: number[];
+    189| }) => {
+    190|   const { purgeFiles } = await loadPurge();
+       |                          ^
+    191|   const requested: string[] = [];
+    192|   const waits: number[] = [];
+ ❯ tests/unit/scripts/purge-cache.test.ts:240:40
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/25]⎯
+
+ FAIL  |unit| tests/unit/scripts/purge-cache.test.ts > test_purge_files_when_not_retryable
+Error: Cannot find module '/scripts/purge-cache.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/tests/unit/scripts/purge-cache.test.ts
+ ❯ purgeWith tests/unit/scripts/purge-cache.test.ts:190:26
+    188|   times?: number[];
+    189| }) => {
+    190|   const { purgeFiles } = await loadPurge();
+       |                          ^
+    191|   const requested: string[] = [];
+    192|   const waits: number[] = [];
+ ❯ tests/unit/scripts/purge-cache.test.ts:252:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/25]⎯
+
+ FAIL  |unit| tests/unit/scripts/purge-cache.test.ts > test_purge_files_when_timed_out
+Error: Cannot find module '/scripts/purge-cache.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/tests/unit/scripts/purge-cache.test.ts
+ ❯ purgeWith tests/unit/scripts/purge-cache.test.ts:190:26
+    188|   times?: number[];
+    189| }) => {
+    190|   const { purgeFiles } = await loadPurge();
+       |                          ^
+    191|   const requested: string[] = [];
+    192|   const waits: number[] = [];
+ ❯ tests/unit/scripts/purge-cache.test.ts:263:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/25]⎯
+
+ FAIL  |unit| tests/unit/src/map/axis-grid-layout.test.ts > test_layout_axis_grid_when_item_lines
+AssertionError: expected undefined to be 3 // Object.is equality
+
+- Expected:
+3
+
++ Received:
+undefined
+
+ ❯ tests/unit/src/map/axis-grid-layout.test.ts:464:33
+    462|   ) => present(placed(name)) as { y: number; height: number; lines: nu…
+    463|   for (const { three, one, short } of measured) {
+    464|     expect(itemOf(three).lines).toBe(3);
+       |                                 ^
+    465|     const geometry = ({ layout }: typeof one) => ({
+    466|       height: layout.height,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/25]⎯
+
+ FAIL  |unit| tests/unit/src/map/class-diagram.test.ts > test_class_part_inputs_when_measured_name
+AssertionError: expected 281 to be 325 // Object.is equality
+
+- Expected
++ Received
+
+- 325
++ 281
+
+ ❯ tests/unit/src/map/class-diagram.test.ts:412:65
+    410|   });
+    411|   // 検証
+    412|   expect(inputs.overrides["MarkdownDocumentRenderer"]?.size?.w).toBe(3…
+       |                                                                 ^
+    413|   expect(inputs.overrides["note_1"]?.size).toEqual({
+    414|     w: 161,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/25]⎯
+
+ FAIL  |unit| tests/unit/src/map/class-diagram.test.ts > test_class_part_inputs_when_long_name
+AssertionError: expected [ undefined, undefined ] to deeply equal [ 132, 77 ]
+
+- Expected
++ Received
+
+  [
+-   132,
+-   77,
++   undefined,
++   undefined,
+  ]
+
+ ❯ tests/unit/src/map/class-diagram.test.ts:562:49
+    560|     220, 220,
+    561|   ]);
+    562|   expect(classes.map((item) => item.nameWidth)).toEqual([
+       |                                                 ^
+    563|     inner - 33,
+    564|     inner - 88,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/25]⎯
+
+ FAIL  |unit| tests/unit/src/map/class-diagram.test.ts > test_class_part_inputs_when_name_beside_label
+AssertionError: expected 220 to be 258 // Object.is equality
+
+- Expected
++ Received
+
+- 258
++ 220
+
+ ❯ tests/unit/src/map/class-diagram.test.ts:587:42
+    585|   // 検証
+    586|   const { padX, border } = LABEL_METRICS;
+    587|   expect(overrides["Renderer"]?.size?.w).toBe(
+       |                                          ^
+    588|     170 + padX + 34 + 33 + 8 + border * 2,
+    589|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/25]⎯
+
+ FAIL  |unit| tests/unit/src/map/er.test.ts > test_er_overrides_when_long_name
+AssertionError: expected { a: 36, b: 36 } to deeply equal { a: 36, b: 72 }
+
+- Expected
++ Received
+
+  {
+    "a": 36,
+-   "b": 72,
++   "b": 36,
+  }
+
+ ❯ tests/unit/src/map/er.test.ts:380:17
+    378|   });
+    379|   // 検証
+    380|   expect(heads).toEqual({ a: 36, b: 72 });
+       |                 ^
+    381|   expect(nameLines).toEqual({ a: 1, b: 3 });
+    382|   expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/25]⎯
+
+ FAIL  |unit| tests/unit/src/map/layout.test.ts > test_wrapped_line_count
+TypeError: wrappedLineCount is not a function
+ ❯ count tests/unit/src/map/layout.test.ts:1494:5
+    1492|   const { wrappedLineCount } = await loadLayout();
+    1493|   const count = (text: string) =>
+    1494|     wrappedLineCount({ text, width: 50, measure: perChar(10) });
+       |     ^
+    1495|   // 実行・検証
+    1496|   expect(count("短い")).toBe(1);
+ ❯ tests/unit/src/map/layout.test.ts:1496:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/25]⎯
+
+ FAIL  |unit| tests/unit/src/map/layout.test.ts > test_wrapped_line_count_when_drawn
+TypeError: wrappedLineCount is not a function
+ ❯ count tests/unit/src/map/layout.test.ts:1507:5
+    1505|   const { wrappedLineCount } = await loadLayout();
+    1506|   const count = (text: string) =>
+    1507|     wrappedLineCount({ text, width: 50, measure: perChar(10), drawn: 4…
+       |     ^
+    1508|   // 実行・検証
+    1509|   expect(count("字".repeat(15))).toBe(4);
+ ❯ tests/unit/src/map/layout.test.ts:1509:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/25]⎯
+
+ FAIL  |unit| tests/unit/src/map/map.part.test.ts > test_render_map_class_diagram_when_label_truncated
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/unit/src/map/map.part.test.ts:1869:21
+    1867|   expect(labels.length).toBeGreaterThan(0);
+    1868|   const truncated = labels.filter((tag) => tag.includes("is-truncated"…
+    1869|   expect(truncated).toHaveLength(1);
+       |                     ^
+    1870|   expect(labels.filter((tag) => tag.includes('tabindex="0"'))).toEqual(
+    1871|     truncated,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/25]⎯
+
+ FAIL  |unit| tests/unit/src/map/map.part.test.ts > test_render_map_sequence_when_line_breaks
+TypeError: noteWidthOf is not a function
+ ❯ linesBelow src/map/sequence-rows.ts:178:48
+    176|   if (row.kind === "note") {
+    177|     const note = sequence.notes[row.note];
+    178|     return note ? noteLineCount({ note, width: noteWidthOf(note) }) : …
+       |                                                ^
+    179|   }
+    180|   if (row.kind !== "fragment" && row.kind !== "section") return 1;
+ ❯ src/map/sequence-rows.ts:213:19
+ ❯ sequenceRowTops src/map/sequence-rows.ts:207:15
+ ❯ tests/unit/src/map/map.part.test.ts:3454:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/25]⎯
+
+ FAIL  |unit| tests/unit/src/map/map.part.test.ts > test_render_map_sequence_when_text_lines
+AssertionError: expected '<div class="map-seq-note" style="left…' to contain 'is-multiline'
+
+Expected: "is-multiline"
+Received: "<div class="map-seq-note" style="left:32px;top:188px;width:300px">"
+
+ ❯ tests/unit/src/map/map.part.test.ts:3514:17
+    3512|     needle: 'class="map-seq-note',
+    3513|   });
+    3514|   expect(first).toContain("is-multiline");
+       |                 ^
+    3515|   expect(first).toContain('data-wrap-key="note:0"');
+    3516|   expect(first).toContain('data-wrap-lines="3"');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/25]⎯
+
+ FAIL  |unit| tests/unit/src/map/sequence-rows.test.ts > test_sequence_rows_when_long_participant
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/unit/src/map/sequence-rows.test.ts:120:30
+    118|   const measured = await rowsOf(source, { b: 3 });
+    119|   // 検証
+    120|   expect(estimated.headRows).toBe(1);
+       |                              ^
+    121|   expect(measured.headRows).toBe(2);
+    122| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/25]⎯
+
+ FAIL  |unit| tests/unit/src/map/sequence-rows.test.ts > test_sequence_row_tops
+TypeError: noteWidthOf is not a function
+ ❯ linesBelow src/map/sequence-rows.ts:178:48
+    176|   if (row.kind === "note") {
+    177|     const note = sequence.notes[row.note];
+    178|     return note ? noteLineCount({ note, width: noteWidthOf(note) }) : …
+       |                                                ^
+    179|   }
+    180|   if (row.kind !== "fragment" && row.kind !== "section") return 1;
+ ❯ src/map/sequence-rows.ts:213:19
+ ❯ sequenceRowTops src/map/sequence-rows.ts:207:15
+ ❯ tests/unit/src/map/sequence-rows.test.ts:130:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/25]⎯
+
+ FAIL  |unit| tests/unit/src/map/sequence-rows.test.ts > test_sequence_row_tops_when_line_breaks
+TypeError: noteWidthOf is not a function
+ ❯ linesBelow src/map/sequence-rows.ts:178:48
+    176|   if (row.kind === "note") {
+    177|     const note = sequence.notes[row.note];
+    178|     return note ? noteLineCount({ note, width: noteWidthOf(note) }) : …
+       |                                                ^
+    179|   }
+    180|   if (row.kind !== "fragment" && row.kind !== "section") return 1;
+ ❯ src/map/sequence-rows.ts:213:19
+ ❯ sequenceRowTops src/map/sequence-rows.ts:207:15
+ ❯ tests/unit/src/map/sequence-rows.test.ts:160:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/25]⎯
+
+ FAIL  |unit| tests/unit/src/map/sequence-rows.test.ts > test_sequence_row_tops_when_long_note
+TypeError: noteWidthOf is not a function
+ ❯ linesBelow src/map/sequence-rows.ts:178:48
+    176|   if (row.kind === "note") {
+    177|     const note = sequence.notes[row.note];
+    178|     return note ? noteLineCount({ note, width: noteWidthOf(note) }) : …
+       |                                                ^
+    179|   }
+    180|   if (row.kind !== "fragment" && row.kind !== "section") return 1;
+ ❯ src/map/sequence-rows.ts:213:19
+ ❯ sequenceRowTops src/map/sequence-rows.ts:207:15
+ ❯ topsWith tests/unit/src/map/sequence-rows.test.ts:196:5
+ ❯ tests/unit/src/map/sequence-rows.test.ts:203:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/25]⎯
+
+ FAIL  |unit| tests/unit/src/map/sequence-rows.test.ts > test_note_line_count
+TypeError: noteLineCount is not a function
+ ❯ count tests/unit/src/map/sequence-rows.test.ts:215:5
+    213|   const { noteLineCount } = await loadRows();
+    214|   const count = ({ text, drawn }: { text: string; drawn?: number }) =>
+    215|     noteLineCount({
+       |     ^
+    216|       note: { of: ["a"], placement: "over", text, after: 0 },
+    217|       width: 100,
+ ❯ tests/unit/src/map/sequence-rows.test.ts:221:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/25]⎯
+
+
+ Test Files  8 failed (8)
+      Tests  25 failed | 232 passed (257)
+   Start at  23:10:08
+   Duration  4.59s (tests 59%, transform 31%, setup 6%, import 4%, worker 1%)
+
+
+$ npx vitest run --project 'unit*' tests/unit/src/map/{wrapped-lines,sequence-view,er-view,class-view,axis-grid-view,flow-view}.browser.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry
+
+11:10:17 PM [vite] Internal server error: Failed to resolve import "../../../../src/map/wrapped-lines.ts" from "tests/unit/src/map/wrapped-lines.browser.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/tests/unit/src/map/wrapped-lines.browser.test.ts:5:38
+  2  |  import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
+  3  |  /** 長い文字の行の数の計測を読み込む（実装が無い間は各テストが個別に失敗する） */
+  4  |  const loadWrappedLines = () => import("../../../../src/map/wrapped-lines.ts");
+     |                                        ^
+  5  |  afterEach(() => {
+  6  |  	vi.restoreAllMocks();
+      at TransformPluginContext._formatLog (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/node_modules/vite/dist/node/chunks/node.js:8861:39)
+      at TransformPluginContext.error (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/node_modules/vite/dist/node/chunks/node.js:8858:14)
+      at resolveId (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/node_modules/vite/dist/node/chunks/node.js:26533:18)
+      at async file:///home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/node_modules/vite/dist/node/chunks/node.js:26632:23
+      at async Promise.all (index 2)
+      at async TransformPluginContext.transform (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/node_modules/vite/dist/node/chunks/node.js:26605:4)
+      at async EnvironmentPluginContainer.transform (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/node_modules/vite/dist/node/chunks/node.js:8632:14)
+      at async loadAndTransform (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/node_modules/vite/dist/node/chunks/node.js:20108:26)
+      at async viteTransformMiddleware (file:///home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/node_modules/vite/dist/node/chunks/node.js:20328:20)
+ ❯ |unit-browser (chromium)| tests/unit/src/map/wrapped-lines.browser.test.ts (0 test)
+ ❯ |unit-browser (chromium)| tests/unit/src/map/er-view.browser.test.ts (6 tests | 1 failed) 2380ms
+   × test_attach_map_er_when_long_name 885ms
+ ❯ |unit-browser (chromium)| tests/unit/src/map/class-view.browser.test.ts (10 tests | 2 failed) 2289ms
+   × test_attach_map_class_when_long_name 804ms
+   × test_attach_map_class_when_truncated_label_pressed 330ms
+ ❯ |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts (21 tests | 2 failed) 3070ms
+   × test_attach_map_axis_grid_when_long_items 636ms
+   × test_attach_map_axis_grid_when_fonts_ready_rewraps_item 210ms
+ ❯ |unit-browser (chromium)| tests/unit/src/map/sequence-view.browser.test.ts (21 tests | 4 failed) 3589ms
+   × test_attach_map_sequence_when_long_labels 506ms
+   × test_attach_map_sequence_when_reordered_note 325ms
+   × test_attach_map_sequence_when_fonts_ready 491ms
+   × test_attach_map_sequence_when_shown_later 141ms
+ ❯ |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts (43 tests | 1 failed) 5708ms
+   × test_attach_map_flow_when_extension_measures 212ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/wrapped-lines.browser.test.ts [ tests/unit/src/map/wrapped-lines.browser.test.ts ]
+Error: Failed to import test file /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/tests/unit/src/map/wrapped-lines.browser.test.ts
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=eef7e5d0:5843:5
+ ❯ collectTests node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=eef7e5d0:5819:3
+ ❯ startTests node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=eef7e5d0:6503:17
+
+Caused by: TypeError: Failed to fetch dynamically imported module: http://localhost:63318/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/tests/unit/src/map/wrapped-lines.browser.test.ts?import&browserv=1798553417070
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_long_items
+AssertionError: expected 0 to be greater than 0
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/axis-grid-view.browser.test.ts/test_attach_map_axis_grid_when_long_items.png
+
+ ❯ expectLinesPlaced tests/unit/helpers/wrapped-text.ts:37:24
+     35| export const expectLinesPlaced = (root: ParentNode): void => {
+     36|   const texts = [...root.querySelectorAll<HTMLElement>("[data-wrap-key…
+     37|   expect(texts.length).toBeGreaterThan(0);
+       |                        ^
+     38|   for (const text of texts) {
+     39|     const lineHeight = Number.parseFloat(getComputedStyle(text).lineHe…
+ ❯ tests/unit/src/map/axis-grid-view.browser.test.ts:854:5
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=eef7e5d0:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_fonts_ready_rewraps_item
+AssertionError: expected 0 to be greater than 0
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/axis-grid-view.browser.test.ts/test_attach_map_axis_grid_when_fonts_ready_rewraps_item.png
+
+ ❯ expectLinesPlaced tests/unit/helpers/wrapped-text.ts:37:24
+     35| export const expectLinesPlaced = (root: ParentNode): void => {
+     36|   const texts = [...root.querySelectorAll<HTMLElement>("[data-wrap-key…
+     37|   expect(texts.length).toBeGreaterThan(0);
+       |                        ^
+     38|   for (const text of texts) {
+     39|     const lineHeight = Number.parseFloat(getComputedStyle(text).lineHe…
+ ❯ tests/unit/src/map/axis-grid-view.browser.test.ts:907:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=eef7e5d0:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/class-view.browser.test.ts > test_attach_map_class_when_long_name
+AssertionError: expected 40.90625 to be greater than or equal to 56.5
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/class-view.browser.test.ts/test_attach_map_class_when_long_name.png
+
+ ❯ expectTextInside tests/unit/helpers/wrapped-text.ts:28:21
+     26|   const outer = box.getBoundingClientRect();
+     27|   expect(inner.height).toBeGreaterThan(0);
+     28|   expect(inner.top).toBeGreaterThanOrEqual(outer.top - 0.5);
+       |                     ^
+     29|   expect(inner.bottom).toBeLessThanOrEqual(outer.bottom + 0.5);
+     30|   expect(inner.left).toBeGreaterThanOrEqual(outer.left - 0.5);
+ ❯ tests/unit/src/map/class-view.browser.test.ts:383:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=eef7e5d0:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/class-view.browser.test.ts > test_attach_map_class_when_truncated_label_pressed
+AssertionError: expected <vite-error-overlay></vite-error-overlay> to be <span …(1)></span> // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/class-view.browser.test.ts/test_attach_map_class_when_truncated_label_pressed.png
+
+- Expected
++ Received
+
++ <vite-error-overlay>
++   #shadow-root
++     <div
++       class="backdrop"
++       part="backdrop"
++     >
++       <div
++         class="window"
++         part="window"
++       >
++         <pre
++           class="message"
++           part="message"
++         >
+            <span
+-   class="map-class-annotation"
++             class="plugin"
++             part="plugin"
++           >
++             [plugin:vite:import-analysis] 
++           </span>
++           <span
++             class="message-body"
++             part="message-body"
+            >
+-   «AggregateRootAndDomainService»
++             Failed to resolve import "../../../../src/map/wrapped-lines.ts" from "tests/unit/src/map/wrapped-lines.browser.test.ts". Does the file exist?
+            </span>
++         </pre>
++         <pre
++           class="file"
++           part="file"
++         >
++           
++           <a
++             class="file-link"
++           >
++             /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/tests/unit/src/map/wrapped-lines.browser.test.ts:5:38
++           </a>
++         </pre>
++         <pre
++           class="frame"
++           part="frame"
++         >
++           2  |  import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
++ 3  |  /** 長い文字の行の数の計測を読み込む（実装が無い間は各テストが個別に失敗する） */
++ 4  |  const loadWrappedLines = () =&gt; import("../../../../src/map/wrapped-lines.ts");
++    |                                        ^
++ 5  |  afterEach(() =&gt; {
++ 6  |  	vi.restoreAllMocks();
++         </pre>
++         <pre
++           class="stack"
++           part="stack"
++         >
++               at TransformPluginContext._formatLog (
++           <a
++             class="file-link"
++           >
++             file:///home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/node_modules/vite/dist/node/chunks/node.js:8861:39
++           </a>
++           )
++     at TransformPluginContext.error (
++           <a
++             class="file-link"
++           >
++             file:///home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/node_modules/vite/dist/node/chunks/node.js:8858:14
++           </a>
++           )
++     at resolveId (
++           <a
++             class="file-link"
++           >
++             file:///home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/node_modules/vite/dist/node/chunks/node.js:26533:18
++           </a>
++           )
++     at async 
++           <a
++             class="file-link"
++           >
++             file:///home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/node_modules/vite/dist/node/chunks/node.js:26632:23
++           </a>
++           
++     at async Promise.all (index 2)
++     at async TransformPluginContext.transform (
++           <a
++             class="file-link"
++           >
++             file:///home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/node_modules/vite/dist/node/chunks/node.js:26605:4
++           </a>
++           )
++     at async EnvironmentPluginContainer.transform (
++           <a
++             class="file-link"
++           >
++             file:///home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/node_modules/vite/dist/node/chunks/node.js:8632:14
++           </a>
++           )
++     at async loadAndTransform (
++           <a
++             class="file-link"
++           >
++             file:///home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/node_modules/vite/dist/node/chunks/node.js:20108:26
++           </a>
++           )
++     at async viteTransformMiddleware (
++           <a
++             class="file-link"
++           >
++             file:///home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry/node_modules/vite/dist/node/chunks/node.js:20328:20
++           </a>
++           )
++         </pre>
++         <div
++           class="tip"
++           part="tip"
++         >
++           Click outside, press 
++           <kbd>
++             Esc
++           </kbd>
++            key, or fix the code to dismiss.
++           <br />
++           You can also disable this overlay by setting 
++           <code
++             part="config-option-name"
++           >
++             server.hmr.overlay
++           </code>
++            to 
++           <code
++             part="config-option-value"
++           >
++             false
++           </code>
++            in 
++           <code
++             part="config-file-name"
++           >
++             vitest.config.ts
++           </code>
++           .
++         </div>
++       </div>
++       <style>
++         
++ :host {
++   position: fixed;
++   top: 0;
++   left: 0;
++   width: 100%;
++   height: 100%;
++   z-index: 99999;
++   --monospace: 'SFMono-Regular', Consolas,
++   'Liberation Mono', Menlo, Courier, monospace;
++   --red: #ff5555;
++   --yellow: #e2aa53;
++   --purple: #cfa4ff;
++   --cyan: #2dd9da;
++   --dim: #c9c9c9;
++
++   --window-background: #181818;
++   --window-color: #d8d8d8;
++ }
++
++ .backdrop {
++   position: fixed;
++   z-index: 99999;
++   top: 0;
++   left: 0;
++   width: 100%;
++   height: 100%;
++   overflow-y: scroll;
++   margin: 0;
++   background: rgba(0, 0, 0, 0.66);
++ }
++
++ .window {
++   font-family: var(--monospace);
++   line-height: 1.5;
++   max-width: 80vw;
++   color: var(--window-color);
++   box-sizing: border-box;
++   margin: 30px auto;
++   padding: 2.5vh 4vw;
++   position: relative;
++   background: var(--window-background);
++   border-radius: 6px 6px 8px 8px;
++   box-shadow: 0 19px 38px rgba(0,0,0,0.30), 0 15px 12px rgba(0,0,0,0.22);
++   overflow: hidden;
++   border-top: 8px solid var(--red);
++   direction: ltr;
++   text-align: left;
++ }
++
++ pre {
++   font-family: var(--monospace);
++   font-size: 16px;
++   margin-top: 0;
++   margin-bottom: 1em;
++   overflow-x: scroll;
++   scrollbar-width: none;
++ }
++
++ pre::-webkit-scrollbar {
++   display: none;
++ }
++
++ pre.frame::-webkit-scrollbar {
++   display: block;
++   height: 5px;
++ }
++
++ pre.frame::-webkit-scrollbar-thumb {
++   background: #999;
++   border-radius: 5px;
++ }
++
++ pre.frame {
++   scrollbar-width: thin;
++ }
++
++ .message {
++   line-height: 1.3;
++   font-weight: 400;
++   white-space: pre-wrap;
++ }
++
++ .message-body {
++   color: var(--red);
++ }
++
++ .plugin {
++   color: var(--purple);
++ }
++
++ .file {
++   color: var(--cyan);
++   margin-bottom: 0;
++   white-space: pre-wrap;
++   word-break: break-all;
++ }
++
++ .frame {
++   color: var(--yellow);
++ }
++
++ .stack {
++   font-size: 13px;
++   color: var(--dim);
++ }
++
++ .tip {
++   font-size: 13px;
++   color: #999;
++   border-top: 1px dotted #999;
++   padding-top: 13px;
++   line-height: 1.8;
++ }
++
++ code {
++   font-size: 13px;
++   font-family: var(--monospace);
++   color: var(--yellow);
++ }
++
++ .file-link {
++   text-decoration: underline;
++   cursor: pointer;
++ }
++
++ kbd {
++   line-height: 1.5;
++   font-family: ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
++   font-size: 0.75rem;
++   font-weight: 700;
++   background-color: rgb(38, 40, 44);
++   color: rgb(166, 167, 171);
++   padding: 0.15rem 0.3rem;
++   border-radius: 0.25rem;
++   border-width: 0.0625rem 0.0625rem 0.1875rem;
++   border-style: solid;
++   border-color: rgb(54, 57, 64);
++   border-image: initial;
++ }
++
++       </style>
++     </div>
++ </vite-error-overlay>
+
+ ❯ tests/unit/src/map/class-view.browser.test.ts:415:67
+    413|   };
+    414|   // 実行
+    415|   expect(document.elementFromPoint(point.clientX, point.clientY)).toBe…
+       |                                                                   ^
+    416|   label.dispatchEvent(new PointerEvent("pointerdown", point));
+    417|   label.focus();
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=eef7e5d0:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/er-view.browser.test.ts > test_attach_map_er_when_long_name
+AssertionError: expected 40.90625 to be greater than or equal to 56.5
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/er-view.browser.test.ts/test_attach_map_er_when_long_name.png
+
+ ❯ expectTextInside tests/unit/helpers/wrapped-text.ts:28:21
+     26|   const outer = box.getBoundingClientRect();
+     27|   expect(inner.height).toBeGreaterThan(0);
+     28|   expect(inner.top).toBeGreaterThanOrEqual(outer.top - 0.5);
+       |                     ^
+     29|   expect(inner.bottom).toBeLessThanOrEqual(outer.bottom + 0.5);
+     30|   expect(inner.left).toBeGreaterThanOrEqual(outer.left - 0.5);
+ ❯ tests/unit/src/map/er-view.browser.test.ts:225:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=eef7e5d0:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_extension_measures
+AssertionError: expected "vi.fn()" to be called 2 times, but got 0 times
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/flow-view.browser.test.ts/test_attach_map_flow_when_extension_measures.png
+
+ ❯ tests/unit/src/map/flow-view.browser.test.ts:1822:19
+    1820|   );
+    1821|   // 検証
+    1822|   expect(measure).toHaveBeenCalledTimes(2);
+       |                   ^
+    1823|   expect(overrides).toHaveBeenCalledTimes(2);
+    1824|   expect(forget).not.toHaveBeenCalled();
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=eef7e5d0:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/sequence-view.browser.test.ts > test_attach_map_sequence_when_long_labels
+AssertionError: expected 0 to be greater than 0
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/sequence-view.browser.test.ts/test_attach_map_sequence_when_long_labels.png
+
+ ❯ expectLinesPlaced tests/unit/helpers/wrapped-text.ts:37:24
+     35| export const expectLinesPlaced = (root: ParentNode): void => {
+     36|   const texts = [...root.querySelectorAll<HTMLElement>("[data-wrap-key…
+     37|   expect(texts.length).toBeGreaterThan(0);
+       |                        ^
+     38|   for (const text of texts) {
+     39|     const lineHeight = Number.parseFloat(getComputedStyle(text).lineHe…
+ ❯ tests/unit/src/map/sequence-view.browser.test.ts:623:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=eef7e5d0:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/sequence-view.browser.test.ts > test_attach_map_sequence_when_reordered_note
+AssertionError: expected NaN to be less than NaN
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/sequence-view.browser.test.ts/test_attach_map_sequence_when_reordered_note.png
+
+ ❯ tests/unit/src/map/sequence-view.browser.test.ts:657:21
+    655|     );
+    656|   // 検証
+    657|   expect(linesOf()).toBeLessThan(before.lines);
+       |                     ^
+    658|   expect(gapOf() - before.gap).toBeCloseTo((linesOf() - before.lines) …
+    659|   expectLinesPlaced(root);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=eef7e5d0:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/sequence-view.browser.test.ts > test_attach_map_sequence_when_fonts_ready
+AssertionError: expected 0 to be greater than 0
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/sequence-view.browser.test.ts/test_attach_map_sequence_when_fonts_ready.png
+
+ ❯ expectLinesPlaced tests/unit/helpers/wrapped-text.ts:37:24
+     35| export const expectLinesPlaced = (root: ParentNode): void => {
+     36|   const texts = [...root.querySelectorAll<HTMLElement>("[data-wrap-key…
+     37|   expect(texts.length).toBeGreaterThan(0);
+       |                        ^
+     38|   for (const text of texts) {
+     39|     const lineHeight = Number.parseFloat(getComputedStyle(text).lineHe…
+ ❯ tests/unit/src/map/sequence-view.browser.test.ts:684:5
+ ❯ tests/unit/src/map/sequence-view.browser.test.ts:689:10
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=eef7e5d0:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/sequence-view.browser.test.ts > test_attach_map_sequence_when_shown_later
+AssertionError: expected 0 to be greater than 0
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/sequence-view.browser.test.ts/test_attach_map_sequence_when_shown_later.png
+
+ ❯ expectLinesPlaced tests/unit/helpers/wrapped-text.ts:37:24
+     35| export const expectLinesPlaced = (root: ParentNode): void => {
+     36|   const texts = [...root.querySelectorAll<HTMLElement>("[data-wrap-key…
+     37|   expect(texts.length).toBeGreaterThan(0);
+       |                        ^
+     38|   for (const text of texts) {
+     39|     const lineHeight = Number.parseFloat(getComputedStyle(text).lineHe…
+ ❯ tests/unit/src/map/sequence-view.browser.test.ts:708:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=eef7e5d0:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  6 failed (6)
+      Tests  10 failed | 91 passed (101)
+   Start at  23:10:08
+   Duration  19.68s (worker 46%, tests 26%, import 25%, setup 3%)
+

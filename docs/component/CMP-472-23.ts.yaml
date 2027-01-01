@@ -23,14 +23,12 @@ states:
       - name: color
         value: red
   - name: ColoredDark
-    description: 色のバッジの暗い配色
+    description: 色のバッジの暗い配色。ストーリーは暗い配色で描く
     args:
       - name: label
         value: 完了
       - name: color
         value: green
-    notes:
-      定義: ストーリーは暗い配色で描く
   - name: ColoredLong
     description: 色のバッジの文言が長く行の幅を超える。札の中で折り返す
     args:
@@ -43,13 +41,13 @@ args:
   - name: label
     type: string
     required: true
-    description: 札の文言（HTML として特別な文字はエスケープする）。空白を除いて 1 文字以上。空のときは部品を使用せず `<code>badge:</code>` のままにする（文書をHTML文字列にする.ts の制約「ステップ・ファイルツリー・バッジ」）
+    description: 札の文言（HTML として特別な文字はエスケープする）。空白を除いて 1 文字以上
   - name: color
     type: enum
     required: false
     default: なし（色を付けない札）
     choices: '`blue`・`red`・`green`・`yellow`・`orange`・`purple`・`gray`'
-    description: '`data-color` に入れる色の名前。札の背景を `--mdmark-color-accent-{色}-bg`、文字を `--mdmark-color-accent-{色}-text` にする'
+    description: '`data-color` に入れる色の名前'
 css_properties:
   - name: --mdmark-color-bg-opaque
     syntax: <color>
@@ -65,7 +63,7 @@ css_properties:
     description: 色のバッジの背景色。ほかの色の名前も `--mdmark-color-accent-{色}-bg` で同じ
   - name: --mdmark-color-accent-blue-text
     syntax: <color>
-    description: 色のバッジの文字の色。ほかの色の名前も `--mdmark-color-accent-{色}-text` で同じ。背景色とのコントラストを 4.5:1 以上にする
+    description: 色のバッジの文字の色。ほかの色の名前も `--mdmark-color-accent-{色}-text` で同じ
 accessibility:
   rules:
     - 札は文言をそのままスクリーンリーダーに伝える `span` で、色だけで意味を持たせない
@@ -79,7 +77,14 @@ refs:
     type: references
     when: インターフェース定義『文書をHTML文字列にする』の制約「バッジの色」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`<span class="mdmark-badge">{label}</span>`。色のバッジは `<span class="mdmark-badge" data-color="{color}">{label}</span>`。モックは `docs/mock/components/badge/`'
+  HTML: |-
+    - `<span class="mdmark-badge">{label}</span>`
+    - 色のバッジは `<span class="mdmark-badge" data-color="{color}">{label}</span>`
+    - モックは `docs/mock/components/badge/`
+  引数の詳細: |-
+    - `label`: 空のときは部品を使用せず `<code>badge:</code>` のままにする（文書をHTML文字列にする.ts の制約「ステップ・ファイルツリー・バッジ」）
+    - `color`: 札の背景を `--mdmark-color-accent-{色}-bg`、文字を `--mdmark-color-accent-{色}-text` にする
+  CSS 変数の詳細: '- `--mdmark-color-accent-blue-text`: 背景色とのコントラストを 4.5:1 以上にする'
 tags:
   - name: topic:バッジ
     main: true

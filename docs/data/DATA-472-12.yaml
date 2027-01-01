@@ -25,16 +25,20 @@ fields:
   - key: meaning
     title: 意味
     type: string
-    description: 意味。ツールチップの「用語」に、強調・箇条書き・インラインコード・リンク・段落・引用・コードブロックを Markdown として表示する。ほかの記法と HTML は、記載した文字のまま出す。空行で段落を分け、段落の中の改行は空白にする
+    description: 意味。ツールチップの「用語」に、強調・箇条書き・インラインコード・リンク・段落・引用・コードブロックを Markdown として表示する
     required: true
     example: 話し合いの記録を配置するフォルダ
   - key: avoid
     title: やめた言い方
     type: array
-    description: 使用しないことにした言い方。索引の文書の本文に出たら `checkIndex` が `avoided_term` で通知し、描いた文書では波線のマーカーと「代わりの用語」のツールチップを出す
+    description: 使用しないことにした言い方
     example: '[作業場]'
 refs:
   - to: ER-472-6
     item: tables[terms]
     type: references
     when: この設計書を変えるときに、ER 図『索引』のテーブル「terms」と、同じ意味のキーの名前・型が一致するかを確認する。
+notes:
+  項目の詳細: |-
+    - `meaning`: ほかの記法と HTML は、記載した文字のまま出す。空行で段落を分け、段落の中の改行は空白にする
+    - `avoid`: 索引の文書の本文に出たら `checkIndex` が `avoided_term` で通知し、描いた文書では波線のマーカーと「代わりの用語」のツールチップを出す

@@ -1,5 +1,10 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import {
+  isUnnamedShape,
+  MERMAID_SHAPES,
+} from "../../../src/map/node-outline.ts";
+import { iconSvg } from "../../../src/shared/icons.part.ts";
 import { defined } from "../../../src/shared/narrow.logic.ts";
 import { itemsOf } from "../../checked.ts";
 import { LONG_NAME } from "../../unit/helpers/map.ts";
@@ -10,6 +15,7 @@ import {
   expectNoBreakTags,
   figureReaderOf,
 } from "../map-lines.ts";
+import { OPEN_SHAPES, outlineFactsOf } from "../map-outlines.ts";
 import {
   contrastRatio,
   createBrowserHolder,
@@ -641,11 +647,9 @@ test("test_parallel_wires", async () => {
 test("test_plain", async () => {
   // 準備・実行
   const page = await openMap({ id: "plain" });
-  // 検証: 分岐のノードは種類の行に分岐のアイコンを持つため、種類の行が空のノードだけを確かめる
+  // 検証
   const offsets = await page
-    .locator(
-      ".mdmark-diagram-node[data-node]:has(> .mdmark-diagram-node-kind.is-empty)",
-    )
+    .locator(".mdmark-diagram-node[data-node]")
     .evaluateAll((nodes) =>
       nodes.map((node) => {
         const box = node.getBoundingClientRect();
@@ -735,8 +739,11 @@ test("test_planned_changes", async () => {
     node(id).evaluate((element) => {
       const name = element.querySelector(".mdmark-diagram-node-name");
       const kind = element.querySelector(".mdmark-diagram-node-kind svg");
+      const face = element.querySelector(".mdmark-node-outline-face");
       return {
-        border: getComputedStyle(element).borderTopColor,
+        border: face
+          ? getComputedStyle(face).stroke
+          : getComputedStyle(element).borderTopColor,
         borderStyle: getComputedStyle(element).borderTopStyle,
         decoration: name ? getComputedStyle(name).textDecorationLine : "",
         kindColor: kind ? getComputedStyle(kind).color : "",
@@ -875,7 +882,7 @@ test("test_wire_ends_and_shapes", async () => {
           return [
             element.getAttribute("data-node") ?? "",
             {
-              shape: element.getAttribute("data-shape"),
+              shape: element.getAttribute("data-mermaid-shape"),
               inside: name
                 ? name.left >= rect.left &&
                   name.right <= rect.right &&
@@ -888,10 +895,10 @@ test("test_wire_ends_and_shapes", async () => {
       ),
     );
   expect(["L", "M", "N", "O", "P"].map((id) => shapes[id]?.shape)).toEqual([
-    "lean-right",
-    "lean-left",
-    "trapezoid",
-    "double-circle",
+    "lean-r",
+    "lean-l",
+    "trap-b",
+    "dbl-circ",
     "doc",
   ]);
   for (const id of ["L", "M", "N", "O", "P"])
@@ -1209,7 +1216,7 @@ const nodeFacts = (page: Page) => {
           return [
             node.getAttribute("data-node") ?? "",
             {
-              shape: node.getAttribute("data-shape"),
+              shape: node.getAttribute("data-mermaid-shape"),
               icon,
               svg: kind?.querySelector("svg") !== null,
               image:
@@ -1247,8 +1254,8 @@ test("test_icons_and_shapes", async () => {
   expect(facts["B"]?.image).toEqual({ alt: "", height: 28, above: true });
   expect(facts["B"]?.label).toBe("ロゴ");
   // 円柱の記法と `shape: cyl` は円柱で描く
-  expect(facts["C"]?.shape).toBe("cylinder");
-  expect(facts["D"]?.shape).toBe("cylinder");
+  expect(facts["C"]?.shape).toBe("cyl");
+  expect(facts["D"]?.shape).toBe("cyl");
   // 対応の無い名前は既定のアイコン（Lucide の box）で描き、図の前に記載の警告がある
   expect(facts["E"]?.icon).toBe("box");
   expect(facts["E"]?.svg).toBe(true);
@@ -1260,24 +1267,63 @@ test("test_icons_and_shapes", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// 分岐のノードを四角のまま、種類の行に分岐のアイコンを描き、通常のノードと同じ幅で並べる（DecisionNode）
+/** 構成図のノードの形状と文字の収まり、線の端と輪郭の距離（端は、輪郭の全体に枠線を持つ形状のみ） */
+const outlineFacts = async (page: Page) => {
+  const { nodes, ends } = await page
+    .locator(".mdmark-diagram-stage")
+    .evaluate(outlineFactsOf);
+  return {
+    nodes,
+    ends: ends.filter(({ shape }) => !OPEN_SHAPES.has(shape)),
+  };
+};
+
+/** 種類の行（あれば）と名前の文字を合わせた範囲の中心と、ノードの中心のずれ（px） */
+const contentOffsetOf = ({ page, node }: { page: Page; node: string }) =>
+  page
+    .locator(`.mdmark-diagram-node[data-node="${node}"]`)
+    .evaluate((element) => {
+      const range = document.createRange();
+      const name = element.querySelector(".mdmark-diagram-node-name");
+      if (name) range.selectNodeContents(name);
+      const kinds = [
+        ...element.querySelectorAll(".mdmark-diagram-node-kind > *"),
+      ].map((part) => part.getBoundingClientRect());
+      const boxes = [...kinds, range.getBoundingClientRect()];
+      const box = element.getBoundingClientRect();
+      const middle = (values: number[]) =>
+        (Math.min(...values) + Math.max(...values)) / 2;
+      return {
+        kinds: kinds.length,
+        x:
+          middle(boxes.flatMap(({ left, right }) => [left, right])) -
+          (box.left + box.right) / 2,
+        y:
+          middle(boxes.flatMap(({ top, bottom }) => [top, bottom])) -
+          (box.top + box.bottom) / 2,
+      };
+    });
+
+// 分岐のノードを、名前が収まる大きさのひし形で描き、名前を中央に配置する。分岐のアイコンを付けない（DecisionNode）
 test("test_decision_node", async () => {
   // 準備・実行
   const page = await openMap({ id: "decision-node" });
   // 検証
   const facts = await nodeFacts(page);
   for (const id of ["b", "d"]) {
-    expect(facts[id]?.shape, id).toBe("rounded");
-    expect(facts[id]?.svg, id).toBe(true);
+    expect(facts[id]?.shape, id).toBe("diam");
+    expect(facts[id]?.svg, id).toBe(false);
+    const offset = await contentOffsetOf({ page, node: id });
+    expect(Math.abs(offset.x), id).toBeLessThanOrEqual(1);
+    expect(Math.abs(offset.y), id).toBeLessThanOrEqual(1);
   }
   expect(facts["b"]?.label).toBe("保存先を持つか、分岐");
   expect(facts["d"]?.label).toBe(
     "問い合わせの内容が既存の手順書と保存先のどちらにも当てはまらないか、分岐",
   );
-  // 30 文字を超える名前の分岐のノードも、通常のノードの幅の上限に収まる
-  expect(facts["d"]?.width).toBeLessThanOrEqual(
-    Math.max(facts["a"]?.width ?? 0, 220),
-  );
+  const { nodes, ends } = await outlineFacts(page);
+  expect(nodes.filter(({ inside }) => !inside)).toEqual([]);
+  expect(ends.filter(({ gap }) => gap > 1)).toEqual([]);
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
@@ -1543,7 +1589,7 @@ test("test_wire_labels_clear", async () => {
   const page = await openMap({ id: "wire-labels-clear" });
   // 検証
   await expect(wireLabelOverlaps({ page })).resolves.toEqual({
-    count: 8,
+    count: 7,
     hits: [],
   });
   const gap = await page.evaluate(() => {
@@ -1632,4 +1678,333 @@ test("test_group_title_widths", async () => {
     expect(row.rest).toBeGreaterThanOrEqual(24);
   }
   expect(rows.map(({ lines }) => lines)).toEqual([1, 2]);
+});
+
+/** 名前を図に描かない形状 */
+const UNNAMED_SHAPES = MERMAID_SHAPES.filter(isUnnamedShape);
+
+// Mermaid の形状 53 種類を描き、線の端が輪郭に接し、名前を描く形状の文字が輪郭の内側にある。2 行以上になる名前でも収まる（NodeShapes・NodeShapesLongName）
+test.each([
+  { id: "node-shapes", shapes: MERMAID_SHAPES },
+  {
+    id: "node-shapes-long-name",
+    shapes: MERMAID_SHAPES.filter((shape) => !isUnnamedShape(shape)),
+  },
+])("test_node_shapes ($id)", async ({ id, shapes }) => {
+  // 準備・実行
+  const page = await openMap({ id });
+  // 検証
+  const { nodes, ends } = await outlineFacts(page);
+  expect(nodes.map(({ shape }) => shape).sort()).toEqual([...shapes].sort());
+  const named = nodes.filter(
+    ({ shape }) =>
+      shape !== "person" && !UNNAMED_SHAPES.some((name) => name === shape),
+  );
+  expect(named.filter(({ inside }) => !inside)).toEqual([]);
+  expect(ends.length).toBeGreaterThan(0);
+  expect(ends.filter(({ gap }) => gap > 1)).toEqual([]);
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});
+
+// 種類を持つ分岐は、種類の行と名前を合わせてひし形の中央に配置する（DecisionWithKind）
+test("test_decision_with_kind", async () => {
+  // 準備・実行
+  const page = await openMap({ id: "decision-with-kind" });
+  // 検証
+  for (const node of ["stock", "member"]) {
+    const { kinds, x, y } = await contentOffsetOf({ page, node });
+    expect(kinds, node).toBeGreaterThan(0);
+    expect(Math.abs(x), node).toBeLessThanOrEqual(1);
+    expect(Math.abs(y), node).toBeLessThanOrEqual(1);
+  }
+  const { nodes } = await outlineFacts(page);
+  expect(nodes.filter(({ inside }) => !inside)).toEqual([]);
+});
+
+// 短い名前と長い名前の人は、頭と肩の大きさが同じで、その下に種類の行と名前がある（PersonNode）
+test("test_person_node", async () => {
+  // 準備・実行
+  const page = await openMap({ id: "person-node" });
+  // 検証
+  const [buyer, staff] = itemsOf({
+    list: await page
+      .locator('.mdmark-diagram-node[data-mermaid-shape="person"]')
+      .evaluateAll((elements) =>
+        elements.map((element) => {
+          const body = element
+            .querySelector(".mdmark-node-outline-face")
+            ?.getBoundingClientRect();
+          const name = element
+            .querySelector(".mdmark-diagram-node-name")
+            ?.getBoundingClientRect();
+          const kind = element
+            .querySelector(".mdmark-diagram-node-kind")
+            ?.getBoundingClientRect();
+          if (!body || !name || !kind) throw new Error("人の要素が無い");
+          return {
+            size: [Math.round(body.width), Math.round(body.height)],
+            below:
+              name.top >= body.bottom - 1 &&
+              (kind.height === 0 ||
+                (kind.top >= body.bottom - 1 && kind.bottom <= name.top + 1)),
+            nameHeight: name.height,
+          };
+        }),
+      ),
+    count: 2,
+  });
+  expect(buyer.size).toEqual(staff.size);
+  expect([buyer.below, staff.below]).toEqual([true, true]);
+  expect(staff.nameHeight).toBeGreaterThan(buyer.nameHeight);
+});
+
+// 名前を描かない 7 種類の形状は、名前もマーカーも図に描かず、押せる範囲を 24px 四方以上にする（UnnamedShapes）
+test("test_unnamed_shapes", async () => {
+  // 準備・実行
+  const page = await openMap({ id: "unnamed-shapes" });
+  // 検証
+  const { nodes } = await outlineFacts(page);
+  expect(nodes.map(({ shape }) => shape).sort()).toEqual(
+    [...UNNAMED_SHAPES].sort(),
+  );
+  await expect(
+    page.locator(".mdmark-diagram-node-name").filter({ visible: true }).count(),
+  ).resolves.toBe(0);
+  await expect(page.locator(".mdmark-diagram-info").count()).resolves.toBe(0);
+  await expectTargetSize({ page, selector: ".mdmark-diagram-node-hit" });
+  await expect(targetSizeViolations(page)).resolves.toEqual([]);
+});
+
+// 選んだ形状は、輪郭に沿った強調の線を持ち、形状が変わらない（ShapeSelected）
+test("test_shape_selected", async () => {
+  // 準備・実行
+  const page = await openMap({ id: "shape-selected" });
+  // 検証
+  const marks = await page
+    .locator(".mdmark-diagram-node.has-outline")
+    .evaluateAll((elements) =>
+      elements.map((element) => {
+        const ring = element.querySelector(".mdmark-node-outline-ring");
+        const style = ring ? getComputedStyle(ring) : undefined;
+        return {
+          shape: element.getAttribute("data-mermaid-shape"),
+          selected: element.classList.contains("is-selected"),
+          ring: style?.visibility === "visible" && style.stroke !== "none",
+          outline: getComputedStyle(element).outlineStyle,
+        };
+      }),
+    );
+  expect(marks.map(({ shape }) => shape).sort()).toEqual([
+    "circle",
+    "diam",
+    "person",
+    "sm-circ",
+  ]);
+  for (const mark of marks)
+    expect(mark, mark.shape ?? "").toMatchObject({
+      selected: true,
+      ring: true,
+      outline: "none",
+    });
+});
+
+// 計画した変更のバッジと説明のマーカーを、輪郭の右上の外側に重ならずに並べる（ShapeChangesAndNotes）
+test("test_shape_changes_and_notes", async () => {
+  // 準備・実行
+  const page = await openMap({ id: "shape-changes-and-notes" });
+  // 検証
+  const marks = await page
+    .locator(".mdmark-diagram-node.has-outline:has(> .mdmark-diagram-info)")
+    .evaluateAll((elements) =>
+      elements.map((element) => {
+        const boxOf = (selector: string) => {
+          const box = element.querySelector(selector)?.getBoundingClientRect();
+          if (!box) throw new Error(`見つからない: ${selector}`);
+          const { left, top, right, bottom } = box;
+          return { left, top, right, bottom };
+        };
+        const box = element.getBoundingClientRect();
+        return {
+          id: element.getAttribute("data-node") ?? "",
+          badge: boxOf(":scope > .mdmark-map-change"),
+          info: boxOf(":scope > .mdmark-diagram-info > svg"),
+          center: {
+            x: box.left + box.width / 2,
+            y: box.top + box.height / 2,
+          },
+        };
+      }),
+    );
+  expect(marks.map(({ id }) => id).sort()).toEqual(["buyer", "check", "done"]);
+  for (const { id, badge, info, center } of marks) {
+    expect(badge.left, id).toBeGreaterThan(center.x);
+    expect(badge.bottom, id).toBeLessThan(center.y);
+    expect(info.left, id).toBeGreaterThanOrEqual(badge.right);
+    expect(overlaps({ a: badge, b: info }), id).toBe(false);
+  }
+});
+
+/** ノードの左端 */
+const leftOf = async ({ page, node }: { page: Page; node: string }) =>
+  (
+    await rectOf({
+      page,
+      selector: `.mdmark-diagram-node[data-node="${node}"]`,
+    })
+  ).left;
+
+// 線が循環する図は、最初に記載した始点を先頭に配置する（CyclicLayout）
+test("test_cyclic_layout", async () => {
+  // 準備・実行
+  const page = await openMap({ id: "cyclic-layout" });
+  // 検証
+  const lefts = await Promise.all(
+    ["s", "a", "b", "c", "e"].map((node) => leftOf({ page, node })),
+  );
+  expect(lefts).toEqual([...lefts].sort((...[a, b]) => a - b));
+  expect(new Set(lefts).size).toBe(lefts.length);
+});
+
+/** 図の線の ID と、始めと終わりの端の記号の有無・破線か */
+const wiresOf = (page: Page) =>
+  page.locator("path.mdmark-diagram-wire[data-wire]").evaluateAll((paths) =>
+    paths.map((path) => ({
+      id: path.getAttribute("data-wire") ?? "",
+      heads: [
+        path.hasAttribute("marker-start"),
+        path.hasAttribute("marker-end"),
+      ],
+      dashed: path.hasAttribute("stroke-dasharray"),
+    })),
+  );
+
+/** 往復の線のラベルの行ごとの、アイコンの形状と文字（ラベルごと） */
+const labelRowsOf = (page: Page) =>
+  page.locator(".mdmark-wire-label").evaluateAll((labels) =>
+    labels.map((label) =>
+      [...label.querySelectorAll(".mdmark-wire-label-row")].map((row) => ({
+        icon: row.querySelector("svg")?.innerHTML,
+        text: row.textContent,
+      })),
+    ),
+  );
+
+/** アイコンの形状（`svg` 要素の中身） */
+const iconShape = (name: Parameters<typeof iconSvg>[0]): string =>
+  iconSvg(name).replace(/^<svg[^>]*>|<\/svg>$/g, "");
+
+// 往復の線は、両端に矢じりを持つ 1 本の線で、ラベルの行頭に線の向きのアイコンを持つ（RoundTripWires・RoundTripVertical）
+test.each([
+  {
+    id: "round-trip-wires",
+    wires: ["app->api", "api->db"],
+    icons: [iconShape("arrow-right"), iconShape("arrow-left")],
+  },
+  {
+    id: "round-trip-vertical",
+    wires: ["app->api"],
+    icons: [iconShape("arrow-down"), iconShape("arrow-up")],
+  },
+])("test_round_trip_wires ($id)", async ({ id, wires, icons }) => {
+  // 準備・実行
+  const page = await openMap({ id });
+  // 検証
+  await expect(wiresOf(page)).resolves.toEqual(
+    wires.map((wire) => ({ id: wire, heads: [true, true], dashed: false })),
+  );
+  const labels = await labelRowsOf(page);
+  expect(labels[0]?.map(({ text }) => text)).toEqual([
+    "注文を送信する",
+    "受付番号を返却する",
+  ]);
+  expect(labels).toHaveLength(wires.length);
+  for (const rows of labels)
+    expect(rows.map(({ icon }) => icon)).toEqual(icons);
+  await expect(wireLabelOverlaps({ page })).resolves.toEqual({
+    count: wires.length,
+    hits: [],
+  });
+});
+
+// 長いラベルを行ごとに省略し、6 本の往復は 3 行と残りの件数にまとめる（RoundTripLabels）
+test("test_round_trip_labels", async () => {
+  // 準備・実行
+  const page = await openMap({ id: "round-trip-labels" });
+  // 検証
+  const [rows] = itemsOf({ list: await labelRowsOf(page), count: 1 });
+  expect(rows.map(({ text }) => text)).toEqual([
+    expect.stringMatching(/^注文の内容.*…$/),
+    "受付番号を返却する",
+    "取り消しを依頼する",
+    "ほか 3 件",
+  ]);
+  expect(rows.at(-1)?.icon).toBeUndefined();
+  await expect(wireLabelOverlaps({ page })).resolves.toEqual({
+    count: 1,
+    hits: [],
+  });
+});
+
+// 外観が異なる往復の線と、辺を指定した線は、まとめずに 2 本で描く（RoundTripSeparate）
+test("test_round_trip_separate", async () => {
+  // 準備・実行
+  const page = await openMap({ id: "round-trip-separate" });
+  // 検証
+  await expect(wiresOf(page)).resolves.toEqual(
+    ["a->b", "b->a", "c->d", "d->c"].map((id) => ({
+      id,
+      heads: [false, true],
+      dashed: id === "b->a",
+    })),
+  );
+  await expect(page.locator(".mdmark-wire-label").count()).resolves.toBe(0);
+});
+
+// 指した往復の線に、データの印を両方の向きに流す（RoundTripFocused）
+test("test_round_trip_focused", async () => {
+  // 準備・実行
+  const page = await openMap({ id: "round-trip-focused" });
+  // 検証
+  const packets = await page.locator(".map-packet").evaluateAll((elements) =>
+    elements.map((element) => ({
+      wire: element.getAttribute("data-wire"),
+      reversed:
+        element.querySelector("animateMotion")?.getAttribute("keyPoints") ===
+        "1;0",
+    })),
+  );
+  expect(packets).toEqual([
+    { wire: "app->api", reversed: false },
+    { wire: "app->api", reversed: true },
+  ]);
+});
+
+// グループを閉じて往復になった線は、両端に矢じりを持つ 1 本で、ラベルを出さない（RoundTripCollapsed）
+test("test_round_trip_collapsed", async () => {
+  // 準備・実行
+  const page = await openMap({ id: "round-trip-collapsed" });
+  // 検証
+  await expect(wiresOf(page)).resolves.toEqual([
+    { id: "app->back", heads: [true, true], dashed: false },
+  ]);
+  await expect(page.locator(".mdmark-diagram-label").count()).resolves.toBe(0);
+});
+
+// ラベルの置き場所が無い往復の線は、ラベルを描かず、ツールチップに全ての行を出す（RoundTripLabelInTooltip）
+test("test_round_trip_label_in_tooltip", async () => {
+  // 準備・実行
+  const page = await openMap({ id: "round-trip-label-in-tooltip" });
+  // 検証
+  await expect(page.locator(".mdmark-diagram-label").count()).resolves.toBe(0);
+  // ストーリーは操作を付けない HTML のため、閉じたツールチップの中身で確認する
+  await expect(
+    page.locator(".map-wire-hit [data-tip-owner]").count(),
+  ).resolves.toBe(1);
+  const rows = await page
+    .locator('[role="tooltip"] .mdmark-wire-tip-row')
+    .allTextContents();
+  expect(rows).toEqual([
+    "読み取る部分から配置する部分へ読み取った記法の結果を渡す処理",
+    "配置する部分から読み取る部分へ配置した座標を戻す処理座標は図の左上から数える",
+  ]);
 });

@@ -70,7 +70,7 @@ const readVsix = async ({
 };
 
 suite("拡張機能の配布物を作る", () => {
-  const vsix = join(EXTENSION_DIR, "mdmark-0.4.5.vsix");
+  const vsix = join(EXTENSION_DIR, "mdmark-0.4.7.vsix");
 
   teardown(async () => {
     await rm(vsix, { force: true });
@@ -83,11 +83,11 @@ suite("拡張機能の配布物を作る", () => {
     const manifest: unknown = JSON.parse(
       await readFile(join(EXTENSION_DIR, "package.json"), "utf8"),
     );
-    assert.strictEqual(textAt({ value: manifest, path: ["version"] }), "0.4.5");
+    assert.strictEqual(textAt({ value: manifest, path: ["version"] }), "0.4.7");
     // 実行
     const check = await runScript({
       script: "release:check",
-      args: ["vscode-v0.4.5"],
+      args: ["vscode-v0.4.7"],
     });
     const packaged = await runScript({ script: "package" });
     // 検証
@@ -100,7 +100,7 @@ suite("拡張機能の配布物を作る", () => {
     const icon = textAt({ value: packageJson, path: ["icon"] });
     assert.strictEqual(
       textAt({ value: packageJson, path: ["version"] }),
-      "0.4.5",
+      "0.4.7",
     );
     assert.ok(files.includes(`extension/${icon}`));
     assert.ok(!files.some((name) => name.endsWith(".svg")));
@@ -171,12 +171,12 @@ suite("拡張機能の配布物を作る", () => {
     });
     const malformed = await runScript({
       script: "release:check",
-      args: ["vscode-0.4.5"],
+      args: ["vscode-0.4.7"],
     });
     // 検証
     assert.strictEqual(mismatch.code, 1);
     assert.ok(mismatch.stderr.includes("0.5.0"));
-    assert.ok(mismatch.stderr.includes("0.4.5"));
+    assert.ok(mismatch.stderr.includes("0.4.7"));
     assert.strictEqual(malformed.code, 1);
   });
 });

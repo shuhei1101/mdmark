@@ -1,0 +1,89 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-8.yaml
+    impact: changed
+    detail: ブロック図の線のラベルが、ブロック・ほかのラベル・線に重ならずに全文を読めることを、画面と書き出した SVG・PNG で追加する。図の外へはみ出すラベルの例に使用しているブロック図も、配置の変更に合わせる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: changed
+    detail: 図の枠の中か文書をスクロールした後に印刷しても、シーケンス図の参加者の行が図の上端に出て、印刷の後は画面の表示が印刷の前と同じであることを追加する。確認は、媒体の切り替えではなく実際の印刷の処理で行う
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-11.yaml
+    impact: run_only
+    detail: 範囲の外の Mermaid のシーケンス図とブロック図の表示を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-39.yaml
+    impact: run_only
+    detail: ブロック図の入れ子のブロックを開閉した後・中へ入った後の、線とラベルの表示を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-19.yaml
+    impact: run_only
+    detail: シーケンス図の参加者の選択と並べ替えを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-42.yaml
+    impact: run_only
+    detail: 図の拡大・縮小・移動・全画面で、留まる参加者の行とブロック図の表示を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-56.yaml
+    impact: run_only
+    detail: 書き出した HTML の図の表示を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-9.yaml
+    impact: run_only
+    detail: VS Code から書き出した HTML の印刷を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: run_only
+    detail: アプリの画面に配置した図の表示を確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-87.yaml
+    impact: run_only
+    detail: 図を、開閉・巡回・再生で読み取る流れを確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-88.yaml
+    impact: run_only
+    detail: 書き出した HTML をブラウザで印刷して PDF にする流れを確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-797-1.yaml
+    impact: run_only
+    detail: アプリの画面の図の表示を確認する
+    depends_on: []
+docs:
+  - page: docs/guide/図を描く/Mermaidと補足で図を描く.md
+    new: false
+    change: 線より長いラベルの表示の説明に、ブロック図のラベルの配置を合わせる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-31T06:58:04.130848+00:00'
+  - page: docs/guide/カスタマイズ/印刷する.mark.md
+    new: false
+    change: 「見え方」の表に、シーケンス図の参加者の行をスクロールの位置によらず図の上端に出すことを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-31T06:58:04.130848+00:00'
+  - page: docs/mock/components/index.md
+    new: false
+    change: 追加するモックの行を記載する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-31T05:52:37.727053+00:00'
+  - page: docs/guide/書き方/記法.mark.md
+    change: 「長い文字」の表に、ブロック図の線のラベルの折り返しと間隔の扱いを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-31T07:02:28.839269+00:00'
+scope_out:
+  - item: クラス図の線のラベルの配置の変更
+    reason: 要望はブロック図が対象で、クラス図のラベルの重なりは報告されていないため
+    plan: none

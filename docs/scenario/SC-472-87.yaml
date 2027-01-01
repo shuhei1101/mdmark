@@ -21,8 +21,8 @@ scenarios:
       - name: 空のフォルダ
         description: 文書の作成者の場所。何も配置していない
       - name: 構成図とシーケンス図の文書
-        description: map の範囲を 2 つ持つ文書 1 つ。索引に文書を記載する
-        notes: 1 つ目は flowchart の構成図（入れ子 2 レイヤーのグループ・グループをまたぐ線・使用する側の設定で作った種類のクラス）で、補足に `notes`・色を指定する `layout`・手順 3 つの `walkthroughs` を持つ。2 つ目は同じノードの ID を使用する sequenceDiagram（メッセージ 4 つ）で、補足の `plays_over` で 1 つ目の図を指す
+        description: 構成図と、それを `plays_over` で指すシーケンス図を持ち、索引に記載した文書
+        notes: 構成図は、入れ子のグループ・固有の種類・説明・色と、手順 3 つの案内を持つ
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える。mermaid のライブラリへの要求を数える
     flow: |-
@@ -112,8 +112,8 @@ scenarios:
       - name: 空のフォルダ
         description: 正常シナリオと同じ
       - name: ずれを持つ図の文書
-        description: 正常シナリオの構成図の文書のうち、補足に 3 つのずれを持つもの。索引に文書を記載する
-        notes: Mermaid に無いノード・線の ID を指す `notes` のキー・知らないトップレベルのキー・HTML コメントの中にそのまま記載した `--` を含む `label` の値
+        description: 正常シナリオの構成図の補足に、3 つのずれを持つ文書。索引に記載する
+        notes: 無い ID の説明・知らないキー・値の中の `--`
       - name: 修正した図の文書
         description: 1 回目の点検の後に、文書の作成者が 3 つのずれを手で修正したもの
       - name: Mock
@@ -149,7 +149,7 @@ scenarios:
       - name: 空のフォルダ
         description: 正常シナリオと同じ
       - name: 計画した変更を持つ文書
-        description: 正常シナリオの構成図の文書の補足に、ノード 1 つの `changes`（`added`）とノード 1 つの `changes`（`removed`）を追加したもの。索引に文書を記載する
+        description: 正常シナリオの構成図の補足に、追加と削除の `changes` を加えた文書。索引に記載する
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-

@@ -15,7 +15,9 @@ catalogs:
       - name: vsce package
         kind: コマンド
         purpose: 拡張機能のフォルダを .vsix にまとめる
-        description: '`package.json` の `vscode:prepublish` を実行してから、`.vscodeignore` で除いた残りをまとめる。`engines.vscode` より新しい `@types/vscode` を使用していると失敗する'
+        description: |-
+          - `package.json` の `vscode:prepublish` を実行してから、`.vscodeignore` で除いた残りをまとめる
+          - `engines.vscode` より新しい `@types/vscode` を使用していると失敗する
         params:
           - name: --out
             type: string
@@ -30,13 +32,20 @@ catalogs:
       - name: vsce publish
         kind: コマンド
         purpose: .vsix を Visual Studio Marketplace へ公開する
-        description: '公開済みのバージョンを問い合わせ、同じバージョンがあれば `{publisher}.{name} v{version} already exists.` でアップロードせずに止める。`--oidc` は GitHub Actions の OIDC トークン（audience `marketplace.visualstudio.com`）を `POST /_apis/gallery/token?api-version=7.2-preview.1`（`Authorization: FederatedToken`）で公開用のトークンに交換し、失敗すると `Marketplace OIDC token exchange failed with {status}: {message}` で止める（PAT へは切り替えない）。公開が終わっても、Marketplace の一覧に出るまで数分〜十数分かかる（`Extension URL (might take a few minutes)` を出して終わる。2026-11-14 の `0.1.3` は約 11 分）'
+        description: |-
+          - 公開済みのバージョンを問い合わせ、同じバージョンがあれば `{publisher}.{name} v{version} already exists.` でアップロードせずに止める
+          - `--oidc` は GitHub Actions の OIDC トークン（audience `marketplace.visualstudio.com`）
+            を `POST /_apis/gallery/token?api-version=7.2-preview.1`（`Authorization: FederatedToken`）で公開用のトークンに交換し、
+            失敗すると `Marketplace OIDC token exchange failed with {status}: {message}` で止める（PAT へは切り替えない）
+          - 公開が終わっても、Marketplace の一覧に出るまで数分〜十数分かかる（`Extension URL (might take a few minutes)` を出して終わる。
+            2026-11-14 の `0.1.3` は約 11 分）
         params:
           - name: --oidc
             type: boolean
             required: false
             default: 'false'
-            description: 'GitHub Actions の OIDC トークンで認証する（trusted publishing。ワークフローに `id-token: write` が要る）'
+            description: 'GitHub Actions の OIDC トークンで認証する（trusted publishing）'
+            constraints: 'ワークフローに `id-token: write` が必要'
           - name: --packagePath
             type: string
             required: false
@@ -58,19 +67,21 @@ upstream: microsoft/vscode-vsce
 verification:
   state: 済
   date: '2026-11-14'
-  detail: '`dist/extension.js` だけを持ち `.vscodeignore` で `node_modules/**` を除いた最小の拡張機能で `npx @vscode/vsce@4.0.0 package --no-dependencies --out mdmark-0.1.0.vsix` を実行し、.vsix が `extension/package.json`（`version` が `0.1.0`）・`extension/dist/extension.js`・`extension/LICENSE.txt`・`extension/readme.md`・`extension.vsixmanifest`・`[Content_Types].xml` だけを持ち `node_modules/` を含まないことを確認した。
-
-    `engines.vscode` を `^1.130.0`、`@types/vscode` を `1.140.0` にすると `@types/vscode 1.140.0 greater than engines.vscode ^1.130.0` で失敗し、.vsix を書き込まないことを確認した。
-
+  detail: |-
+    `dist/extension.js` だけを持ち `.vscodeignore` で `node_modules/**` を除いた最小の拡張機能で
+    `npx @vscode/vsce@4.0.0 package --no-dependencies --out mdmark-0.1.0.vsix` を実行し、
+    .vsix が `extension/package.json`（`version` が `0.1.0`）・`extension/dist/extension.js`・`extension/LICENSE.txt`・
+    `extension/readme.md`・`extension.vsixmanifest`・`[Content_Types].xml` だけを持ち `node_modules/` を含まないことを確認した。
+    `engines.vscode` を `^1.130.0`、`@types/vscode` を `1.140.0` にすると
+    `@types/vscode 1.140.0 greater than engines.vscode ^1.130.0` で失敗し、.vsix を書き込まないことを確認した。
     2026-11-14 に 4.1.1 で次を確認した。
-
     `npm --prefix vscode exec -- vsce publish --help` が `--oidc`・`--packagePath`・`--skip-duplicate` を持つ。
-
-    リポジトリの直下の `npm ci` と `npm --prefix vscode ci` の後の `npm --prefix vscode run package` が `mdmark-0.1.2.vsix` を作る（直下の依存が無いと `yaml`・`ajv`・`lucide` を解決できず失敗する）。
-
-    [PoC: GitHub Actions の OIDC トークンを Marketplace のトークンに交換する](https://github.com/shuhei1101/mdmark/pull/555)（run 43542400400）で、`id-token: write` のワークフローから `out/oidc.js` の `getOIDCCredential(''ShuheiNishikawa'')` が公開用のトークン（長さ 942）を返却した。
-
-    公開（`vsce publish --oidc`）は Marketplace へ書き込むため走らせておらず、マージの後の最初のタグで確認する'
+    リポジトリの直下の `npm ci` と `npm --prefix vscode ci` の後の `npm --prefix vscode run package` が `mdmark-0.1.2.vsix`
+    を作る（直下の依存が無いと `yaml`・`ajv`・`lucide` を解決できず失敗する）。
+    [PoC: GitHub Actions の OIDC トークンを Marketplace のトークンに交換する](https://github.com/shuhei1101/mdmark/pull/555)（run
+    43542400400）で、`id-token: write` のワークフローから `out/oidc.js` の `getOIDCCredential('ShuheiNishikawa')` が公開用のトークン（長さ 942）
+    を返却した。
+    公開（`vsce publish --oidc`）は Marketplace へ書き込むため走らせておらず、マージの後の最初のタグで確認する
 license: MIT（商用利用可）
 official_url: https://code.visualstudio.com/api/working-with-extensions/publishing-extension
 docs_url: https://github.com/microsoft/vscode-vsce

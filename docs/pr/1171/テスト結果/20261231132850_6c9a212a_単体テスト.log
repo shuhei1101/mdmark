@@ -1,0 +1,424 @@
+Red の確認（端の区間・ノードの幅の中・キー操作。修正の前の commit 6c9a212a）
+
+実装の前から pass した 3 件（test_start_drag_when_wire_inside_width の 308・400・492）は、角から 8px 以上の位置では離した位置に残る既存の振る舞い（src/map/drag.ts の enterVertically）で pass する。
+
+$ npx vitest run --project 'unit*' tests/unit/src/map/drag.browser.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-map-wire-shift-and-label-overflow
+
+ ❯ |unit-browser (chromium)| tests/unit/src/map/drag.browser.test.ts (50 tests | 14 failed) 1035ms
+   × test_start_drag_when_wire_near_corner_moved_again 119ms
+   × test_start_drag_when_end_segment_beyond_edge (始めの区間を上へ) 63ms
+   × test_start_drag_when_end_segment_beyond_edge (終わりの区間を下へ) 63ms
+   × test_start_drag_when_wire_inside_width (300) 65ms
+   × test_start_drag_when_wire_inside_width (301) 72ms
+   × test_start_drag_when_wire_inside_width (304) 60ms
+   × test_start_drag_when_wire_inside_width (307) 70ms
+   × test_start_drag_when_wire_inside_width (493) 62ms
+   × test_start_drag_when_wire_inside_width (499) 69ms
+   × test_start_drag_when_wire_inside_width (500) 64ms
+   × test_start_drag_when_far_end_kept 67ms
+   × test_move_by_key_when_wire_enters_node 68ms
+   × test_move_by_key_when_wire_hidden_in_node 46ms
+   × test_move_by_key_when_l_wire 69ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/drag.browser.test.ts > test_start_drag_when_wire_near_corner_moved_again
+AssertionError: expected [ 360, 240 ] to deeply equal [ 304, 240 ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/drag.browser.test.ts/test_start_drag_when_wire_near_corner_moved_again.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   304,[39m
+[31m+   360,[39m
+[2m    240,[22m
+[2m  ][22m
+
+ ❯ tests/unit/src/map/drag.browser.test.ts:848:21
+    846|   expect(orthogonal(points)).toBe(true);
+    847|   expect(points[0]).toEqual([144, 240]);
+    848|   expect(points[1]).toEqual([304, 240]);
+       |                     ^
+    849| });
+    850|
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=cbf04388:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/drag.browser.test.ts > test_start_drag_when_end_segment_beyond_edge (始めの区間を上へ)
+AssertionError: expected 'right' to be 'top' // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/drag.browser.test.ts/test_start_drag_when_end_segment_beyond_edge-----------.png
+
+Expected: [32m"top"[39m
+Received: [31m"right"[39m
+
+ ❯ tests/unit/src/map/drag.browser.test.ts:1091:67
+    1089|     for (const { points } of [first, second]) {
+    1090|       expect(orthogonal(points)).toBe(true);
+    1091|       expect(sideOn({ rect, point: defined(points.at(end.at)) })).toBe(
+       |                                                                   ^
+    1092|         end.side,
+    1093|       );
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=cbf04388:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/drag.browser.test.ts > test_start_drag_when_end_segment_beyond_edge (終わりの区間を下へ)
+AssertionError: expected 'left' to be 'bottom' // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/drag.browser.test.ts/test_start_drag_when_end_segment_beyond_edge------------.png
+
+Expected: [32m"bottom"[39m
+Received: [31m"left"[39m
+
+ ❯ tests/unit/src/map/drag.browser.test.ts:1091:67
+    1089|     for (const { points } of [first, second]) {
+    1090|       expect(orthogonal(points)).toBe(true);
+    1091|       expect(sideOn({ rect, point: defined(points.at(end.at)) })).toBe(
+       |                                                                   ^
+    1092|         end.side,
+    1093|       );
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=cbf04388:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/drag.browser.test.ts > test_start_drag_when_wire_inside_width (300)
+AssertionError: expected [ [ 144, 54 ], [ 300, 54 ], …(1) ] to deeply equal [ [ 144, 54 ], [ 300, 54 ] ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/drag.browser.test.ts/test_start_drag_when_wire_inside_width--300-.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -5,6 +5,10 @@[39m
+[2m    ],[22m
+[2m    [[22m
+[2m      300,[22m
+[2m      54,[22m
+[2m    ],[22m
+[31m+   [[39m
+[31m+     300,[39m
+[31m+     230,[39m
+[31m+   ],[39m
+[2m  ][22m
+
+ ❯ tests/unit/src/map/drag.browser.test.ts:1113:33
+    1111|     });
+    1112|     // 検証: 上の辺に入る。角の丸みの分だけ、内側まで延ばす
+    1113|     expect(points.slice(0, -1)).toEqual([
+       |                                 ^
+    1114|       [144, 54],
+    1115|       [x, 54],
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=cbf04388:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/drag.browser.test.ts > test_start_drag_when_wire_inside_width (301)
+AssertionError: expected [ [ 144, 54 ], [ 400, 54 ] ] to deeply equal [ [ 144, 54 ], [ 301, 54 ] ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/drag.browser.test.ts/test_start_drag_when_wire_inside_width--301-.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -2,9 +2,9 @@[39m
+[2m    [[22m
+[2m      144,[22m
+[2m      54,[22m
+[2m    ],[22m
+[2m    [[22m
+[32m-     301,[39m
+[31m+     400,[39m
+[2m      54,[22m
+[2m    ],[22m
+[2m  ][22m
+
+ ❯ tests/unit/src/map/drag.browser.test.ts:1113:33
+    1111|     });
+    1112|     // 検証: 上の辺に入る。角の丸みの分だけ、内側まで延ばす
+    1113|     expect(points.slice(0, -1)).toEqual([
+       |                                 ^
+    1114|       [144, 54],
+    1115|       [x, 54],
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=cbf04388:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/drag.browser.test.ts > test_start_drag_when_wire_inside_width (304)
+AssertionError: expected [ [ 144, 54 ], [ 400, 54 ] ] to deeply equal [ [ 144, 54 ], [ 304, 54 ] ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/drag.browser.test.ts/test_start_drag_when_wire_inside_width--304-.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -2,9 +2,9 @@[39m
+[2m    [[22m
+[2m      144,[22m
+[2m      54,[22m
+[2m    ],[22m
+[2m    [[22m
+[32m-     304,[39m
+[31m+     400,[39m
+[2m      54,[22m
+[2m    ],[22m
+[2m  ][22m
+
+ ❯ tests/unit/src/map/drag.browser.test.ts:1113:33
+    1111|     });
+    1112|     // 検証: 上の辺に入る。角の丸みの分だけ、内側まで延ばす
+    1113|     expect(points.slice(0, -1)).toEqual([
+       |                                 ^
+    1114|       [144, 54],
+    1115|       [x, 54],
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=cbf04388:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/drag.browser.test.ts > test_start_drag_when_wire_inside_width (307)
+AssertionError: expected [ [ 144, 54 ], [ 400, 54 ] ] to deeply equal [ [ 144, 54 ], [ 307, 54 ] ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/drag.browser.test.ts/test_start_drag_when_wire_inside_width--307-.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -2,9 +2,9 @@[39m
+[2m    [[22m
+[2m      144,[22m
+[2m      54,[22m
+[2m    ],[22m
+[2m    [[22m
+[32m-     307,[39m
+[31m+     400,[39m
+[2m      54,[22m
+[2m    ],[22m
+[2m  ][22m
+
+ ❯ tests/unit/src/map/drag.browser.test.ts:1113:33
+    1111|     });
+    1112|     // 検証: 上の辺に入る。角の丸みの分だけ、内側まで延ばす
+    1113|     expect(points.slice(0, -1)).toEqual([
+       |                                 ^
+    1114|       [144, 54],
+    1115|       [x, 54],
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=cbf04388:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/drag.browser.test.ts > test_start_drag_when_wire_inside_width (493)
+AssertionError: expected [ [ 144, 54 ], [ 493, 54 ], …(1) ] to deeply equal [ [ 144, 54 ], [ 493, 54 ] ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/drag.browser.test.ts/test_start_drag_when_wire_inside_width--493-.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -5,6 +5,10 @@[39m
+[2m    ],[22m
+[2m    [[22m
+[2m      493,[22m
+[2m      54,[22m
+[2m    ],[22m
+[31m+   [[39m
+[31m+     400,[39m
+[31m+     54,[39m
+[31m+   ],[39m
+[2m  ][22m
+
+ ❯ tests/unit/src/map/drag.browser.test.ts:1113:33
+    1111|     });
+    1112|     // 検証: 上の辺に入る。角の丸みの分だけ、内側まで延ばす
+    1113|     expect(points.slice(0, -1)).toEqual([
+       |                                 ^
+    1114|       [144, 54],
+    1115|       [x, 54],
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=cbf04388:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/drag.browser.test.ts > test_start_drag_when_wire_inside_width (499)
+AssertionError: expected [ [ 144, 54 ], [ 499, 54 ], …(1) ] to deeply equal [ [ 144, 54 ], [ 499, 54 ] ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/drag.browser.test.ts/test_start_drag_when_wire_inside_width--499-.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -5,6 +5,10 @@[39m
+[2m    ],[22m
+[2m    [[22m
+[2m      499,[22m
+[2m      54,[22m
+[2m    ],[22m
+[31m+   [[39m
+[31m+     400,[39m
+[31m+     54,[39m
+[31m+   ],[39m
+[2m  ][22m
+
+ ❯ tests/unit/src/map/drag.browser.test.ts:1113:33
+    1111|     });
+    1112|     // 検証: 上の辺に入る。角の丸みの分だけ、内側まで延ばす
+    1113|     expect(points.slice(0, -1)).toEqual([
+       |                                 ^
+    1114|       [144, 54],
+    1115|       [x, 54],
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=cbf04388:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/drag.browser.test.ts > test_start_drag_when_wire_inside_width (500)
+AssertionError: expected [ [ 144, 54 ], [ 500, 54 ], …(1) ] to deeply equal [ [ 144, 54 ], [ 500, 54 ] ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/drag.browser.test.ts/test_start_drag_when_wire_inside_width--500-.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -5,6 +5,10 @@[39m
+[2m    ],[22m
+[2m    [[22m
+[2m      500,[22m
+[2m      54,[22m
+[2m    ],[22m
+[31m+   [[39m
+[31m+     500,[39m
+[31m+     230,[39m
+[31m+   ],[39m
+[2m  ][22m
+
+ ❯ tests/unit/src/map/drag.browser.test.ts:1113:33
+    1111|     });
+    1112|     // 検証: 上の辺に入る。角の丸みの分だけ、内側まで延ばす
+    1113|     expect(points.slice(0, -1)).toEqual([
+       |                                 ^
+    1114|       [144, 54],
+    1115|       [x, 54],
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=cbf04388:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/drag.browser.test.ts > test_start_drag_when_far_end_kept
+AssertionError: expected [ [ 260, 230 ], [ 300, 230 ] ] to deeply equal [ [ 260, 257 ], [ 300, 257 ] ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/drag.browser.test.ts/test_start_drag_when_far_end_kept.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    [[22m
+[2m      260,[22m
+[32m-     257,[39m
+[31m+     230,[39m
+[2m    ],[22m
+[2m    [[22m
+[2m      300,[22m
+[32m-     257,[39m
+[31m+     230,[39m
+[2m    ],[22m
+[2m  ][22m
+
+ ❯ tests/unit/src/map/drag.browser.test.ts:1151:28
+    1149|   });
+    1150|   // 検証
+    1151|   expect(points.slice(-2)).toEqual([
+       |                            ^
+    1152|     [260, 257],
+    1153|     [300, 257],
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=cbf04388:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/drag.browser.test.ts > test_move_by_key_when_wire_enters_node
+Error: 値がありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/drag.browser.test.ts/test_move_by_key_when_wire_enters_node.png
+
+ ❯ defined src/shared/narrow.logic.ts:5:11
+      3| export const defined = <T>(value: T | null | undefined): T => {
+      4|   if (value === null || value === undefined) {
+      5|     throw new Error("値がありません");
+       |           ^
+      6|   }
+      7|   return value;
+ ❯ tests/unit/src/map/drag.browser.test.ts:1168:13
+ ❯ pressKeys tests/unit/src/map/drag.browser.test.ts:1167:16
+ ❯ tests/unit/src/map/drag.browser.test.ts:1182:14
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=cbf04388:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/drag.browser.test.ts > test_move_by_key_when_wire_hidden_in_node
+Error: 値がありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/drag.browser.test.ts/test_move_by_key_when_wire_hidden_in_node.png
+
+ ❯ defined src/shared/narrow.logic.ts:5:11
+      3| export const defined = <T>(value: T | null | undefined): T => {
+      4|   if (value === null || value === undefined) {
+      5|     throw new Error("値がありません");
+       |           ^
+      6|   }
+      7|   return value;
+ ❯ tests/unit/src/map/drag.browser.test.ts:1168:13
+ ❯ pressKeys tests/unit/src/map/drag.browser.test.ts:1167:16
+ ❯ tests/unit/src/map/drag.browser.test.ts:1214:14
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=cbf04388:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/drag.browser.test.ts > test_move_by_key_when_l_wire
+AssertionError: expected undefined to deeply equal [ { segment: 1, offset: 8, count: 3 } ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/drag.browser.test.ts/test_move_by_key_when_l_wire.png
+
+[32m- Expected:[39m
+[
+  {
+    "count": 3,
+    "offset": 8,
+    "segment": 1,
+  },
+]
+
+[31m+ Received:[39m
+undefined
+
+ ❯ tests/unit/src/map/drag.browser.test.ts:1228:35
+    1226|       ?.wireShifts["A->C"];
+    1227|   // 実行・検証
+    1228|   expect(press({ dx: 8, dy: 0 })).toEqual([
+       |                                   ^
+    1229|     { segment: 1, offset: 8, count: 3 },
+    1230|   ]);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=cbf04388:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  14 failed | 36 passed (50)
+   Start at  13:23:48
+   Duration  2.34s (tests 69%, import 14%, setup 9%, worker 8%)
+

@@ -116,8 +116,8 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 今の書き方のマーカーを持つ Markdown
-        description: '`<!-- table: data +total total=数量:sum -->` 〜 `<!-- /table -->` で囲んだ表と、`<!-- details: 実行の例 open -->` 〜 `<!-- /details -->` の範囲を持つ文書と、同じ中身を `<!-- table: {"kind": "data", "columns": {"数量": {"total": [{"calc": "sum"}]}}} -->`・`<!-- details: {"title": "実行の例", "open": true} -->` で記載した文書'
-        notes: 今の書き方の文書は、`mdmark upgrade` で JSON の記載へ書き換える前の文書にあたる
+        description: '以前の書き方の引数の表と details の文書と、同じ内容を JSON で記載した文書'
+        notes: 前者は、`mdmark upgrade` で書き換える前の文書に相当する
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -140,14 +140,16 @@ scenarios:
     expected:
       - JSON の記載の文書の表は数量の合計の行を持ち、今の書き方の文書の表は引数の無い `<!-- table -->` と同じ表で描かれ、合計の行を持たない
       - JSON の記載の文書の details の範囲は見出し `実行の例` の開いた状態で描かれ、今の書き方の文書の details の範囲は引数の無い `<!-- details -->` と同じ状態で描かれる
-      - 今の書き方の文書の表と details の範囲のマーカーの場所に 1 つずつ記載の警告が出て、引数を JSON のオブジェクトで記載することと `mdmark upgrade` で書き換えられることを挙げる。JSON の記載の文書には記載の警告が出ていない
+      - 今の書き方の文書の表と details の範囲のマーカーの場所に 1 つずつ記載の警告が出て、引数を JSON のオブジェクトで記載することと `mdmark upgrade` で書き換えられることを挙げる
+      - JSON の記載の文書には記載の警告が出ていない
     test: test_normal_when_legacy_mark_args
   - name: 正常シナリオ（複数行にまたがる JSON のマーカー）
     setup:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 複数行の JSON のマーカーを持つ Markdown
-        description: '1 行目に `<!-- table: {`、2〜4 行目に `"kind": "data",`・`"columns": {"数量": {"total": [{"calc": "sum"}]}},`・`"collapse": {"open": false, "title": "明細"}`、5 行目に `} -->` を記載した表のマーカーで、名前・数量の 2 列 3 行の表を `<!-- /table -->` まで囲んだ文書と、同じ JSON のオブジェクトを 1 行で記載した文書'
+        description: 'JSON の引数を 5 行に分けた表のマーカーの文書と、1 行で記載した文書'
+        notes: 表は 2 列 3 行で、合計と折りたたみを持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -177,7 +179,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 読み取れない引数を持つ Markdown
-        description: '`<!-- details: {"title": 補足} -->` 〜 `<!-- /details -->` で段落を囲んだ範囲と、型の合わない `<!-- fig: {"id": 1} -->` の後の画像を持つ文書'
+        description: 'JSON として読み取れない details の引数と、型の合わない `fig` の引数を持つ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -233,7 +235,7 @@ scenarios:
   - name: 正常シナリオ（索引を指定する）
     setup:
       - name: mdmark を読み込むページ
-        description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、索引・描く文書の `id`・ほかの文書から算出した参照を指定して文書を描く HTML
+        description: 固定のバージョンの配布物を読み込み、索引・文書の `id`・参照を指定して描く HTML
       - name: 用語と被参照を持つ索引
         description: 用語 `ワークスペース` を持ち、ほかの文書の `related` が描く文書を指す索引
       - name: 用語が出る Markdown
@@ -290,7 +292,7 @@ scenarios:
   - name: 正常シナリオ（エイリアスを指定する）
     setup:
       - name: mdmark を読み込むページ
-        description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、索引を指定せずに、読み込んだエイリアスを指定して文書を描く HTML
+        description: 固定のバージョンの配布物を読み込み、索引を省き、エイリアスを指定して描く HTML
       - name: エイリアス
         description: '`term` の `ワークスペース`（説明 `話し合いの記録を配置するフォルダ`）'
       - name: 用語が出る Markdown
@@ -358,7 +360,7 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 設定は指定しない（`features.frontmatter` は既定の `false`）
       - name: フロントマターを持つ Markdown
-        description: '1〜4 行目に `---`・`title: テスト`・`tags: [a, b]`・`---` のフロントマター、6 行目に `# 見出し`、8 行目に段落を配置した文書'
+        description: '4 行のフロントマターの後に、見出しと段落を配置した文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -449,8 +451,8 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 1 つの要素に `mount` の `documentKey` を `doc-a`・`doc-b` と変えて、`destroy` してから描き直す
       - name: 文書 A の Markdown
-        description: '`<!-- section: {"open": false} -->` を持つ見出し・組の無いタブ（2 つ）・`<!-- details -->` の範囲・行の畳みを持つコードブロック・フォルダを持つファイルツリー・並べ替えと絞り込みを持つ表・行の詳細・グループを持つ map の構成図・再生バーを持つ動画を並べた文書'
-        notes: map の構成図は等倍の高さが `--mdmark-diagram-max-height` を超え、表示する枠の高さを変えられる
+        description: '開閉・タブ・行の畳み・ツリー・表・図・動画の、状態を保つ部品を並べた文書'
+        notes: 構成図は、高さの上限を超える大きさで、枠の高さを変えられる
       - name: 文書 B の Markdown
         description: 文書 A と同じ部品を同じ順に並べ、文字だけを変えた文書
       - name: Mock
@@ -520,8 +522,8 @@ scenarios:
   - name: 異常シナリオ（状態を保存できない）
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常シナリオと同じ
-        notes: '`mount` の `documentKey` を `doc-a` にする。`mount` の前に、`window.sessionStorage` を読み込むと `SecurityError` を投げるように差し替える'
+        description: 正常シナリオと同じ。`mount` の `documentKey` を `doc-a` にする。
+        notes: '`mount` の前に、`window.sessionStorage` を読み込むと `SecurityError` を投げるように差し替える'
       - name: 開閉を持つ Markdown
         description: 正常シナリオ（文書のキーを指定して別の文書へ移って戻る）の文書 A
       - name: Mock
@@ -554,7 +556,8 @@ scenarios:
       - name: 文書を 2 つ描くページ
         description: バージョンを固定した URL で配布物を読み込み、同じ Markdown を、1 つの改行を改行として描く指定を付けた要素と、省いた要素に描く HTML
       - name: 改行を持つ Markdown
-        description: 2 行の段落、2 行の項目と引用と入れ子の箇条書きを持つ箇条書き、行末に `<br>` を記載した 2 行、行末に空白 2 つを配置した 2 行、文字・動画・文字の 3 行、続けた 2 つの動画の 2 行、音声の次の行に文字を記載した 2 行を、それぞれ空行で区切って持つ文書
+        description: 段落・箇条書き・引用と、文字と動画・音声が隣り合う行に、2 行以上の文を持つ文書
+        notes: 行末の `<br>` と空白 2 つを含む
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -582,7 +585,8 @@ scenarios:
   - name: 正常シナリオ（見出しに ID を付けずに描く）
     setup:
       - name: 文書を 2 つ描くページ
-        description: 指定を省いて本文の文書を描く要素と、縦にスクロールする区画の中で、見出しに ID を付けない指定をしてコメントの文書を描く要素を持つ HTML。URL の末尾に `#概要` を付けて開く
+        description: 指定を省いて本文の文書を描く要素と、縦にスクロールする区画の中で、見出しに ID を付けない指定をしてコメントの文書を描く要素を持つ HTML
+        notes: URL の末尾に `#概要` を付けて開く
       - name: 同じ見出しを持つ 2 つの Markdown
         description: どちらも、画面より長い段落の後に `## 概要` と `## 詳細` の見出しと段落を持つ文書
       - name: Mock
@@ -616,8 +620,8 @@ scenarios:
   - name: 正常シナリオ（図を持つ文書を差し替えても読んでいる位置を保つ）
     setup:
       - name: 文書を描いたページ
-        description: '図を持つ文書を描いた要素の後ろに、画面の高さの 3 倍を超える段落を並べた HTML。ページのスクロールで表示するものと、`overflow: auto` の区画の中に同じ中身を配置したものの 2 通り'
-        notes: WebKit と Chromium で開く。ページは、どの要素にも `overflow-anchor` を指定しない
+        description: '図を持つ文書の後ろに、画面の高さの 3 倍を超える段落を並べた HTML'
+        notes: ページと内側の区画の 2 通り。WebKit と Chromium で開き、`overflow-anchor` は指定しない
       - name: 図を持つ Markdown
         description: グラフ・操作できる部品・map の図の後ろに、画面の高さを超える段落を並べた文書と、その文書の先頭に段落を 5 つ加えた文書
       - name: Mock
@@ -662,7 +666,12 @@ trigger: 利用側のページが、配布物を読み込んだ後に文書を�
 preconditions:
   - ページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込んでいる
   - 描く先の要素がページにある
-success_guarantee: 描く先の要素の中に、Markdown を HTML にした本文が出る。文書に記載したスクリプトは実行されない。利用側のページが `documentKey` を指定して描き直すと、同じブラウザのタブの中では、読者が変えたセクション・details の範囲・組の無いタブ・コードの行の畳み・ファイルツリーのフォルダの開閉・map の図の開閉と中へ入った状態・図の表示する枠の高さ・動画の大きさと表の並べ替え・絞り込み・列の幅が戻る。`documentKey` を省くと、`mount` をまたいで状態を保たない。
+success_guarantee: |-
+  - 描く先の要素の中に、Markdown を HTML にした本文が出る
+  - 文書に記載したスクリプトは実行されない
+  - 利用側のページが `documentKey` を指定して描き直すと、同じブラウザのタブの中では、
+    読者が変えたセクション・details の範囲・組の無いタブ・コードの行の畳み・ファイルツリーのフォルダの開閉・map の図の開閉と中へ入った状態・図の表示する枠の高さ・動画の大きさと表の並べ替え・絞り込み・列の幅が戻る
+  - `documentKey` を省くと、`mount` をまたいで状態を保たない
 minimal_guarantee: 未知のマーカーや描けない箇所があっても、ほかの本文は描かれる。
 test_file: tests/e2e/単一ユースケース/文書を描く.spec.ts
 tags:

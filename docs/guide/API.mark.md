@@ -63,11 +63,12 @@
 
 #### CSS のバージョン
 
-配布物の CSS は、ルート要素の CSS 変数 `--mdmark-version` に、`version()` と同じバージョンを引用符で囲んだ文字列（`"v0.0.1"`）で持つ。CSS を読み込んでいないページでは変数が定義されず、値は空になる
+- 配布物の CSS は、ルート要素の CSS 変数 `--mdmark-version` に、`version()` と同じバージョンを引用符で囲んだ文字列（`"v0.0.1"`）で持つ
+- CSS を読み込んでいないページでは変数が定義されず、値は空になる
 
 #### CLI のバージョン
 
-コマンドを付けない `mdmark --version` は、呼んだ CLI に埋めたバージョンを標準出力に 1 行出し、終了コード 0 で終える
+- コマンドを付けない `mdmark --version` は、呼んだ CLI に埋めたバージョンを標準出力に 1 行出し、終了コード 0 で終える
 
 ### 副作用
 
@@ -75,7 +76,8 @@
 
 ## バージョンを CSS 変数で読み込む
 
-配布物の CSS は、ルート要素の CSS 変数 `--mdmark-version` に、`version()` と同じバージョンを引用符で囲んだ文字列（`"v0.0.1"`）で持つ。CSS を読み込んでいないページでは変数が定義されず、値は空になる
+- 配布物の CSS は、ルート要素の CSS 変数 `--mdmark-version` に、`version()` と同じバージョンを引用符で囲んだ文字列（`"v0.0.1"`）で持つ
+- CSS を読み込んでいないページでは変数が定義されず、値は空になる
 
 ## 文書を描く
 
@@ -90,54 +92,54 @@
 | `el` | 必須 | `HTMLElement` |  | 描く先の要素 |  |
 | `markdown` | 任意 | `string` |  | 描く Markdown。`rendered` を指定しないとき必須 |  |
 | `config` | 任意 | `MdmarkConfig` | なし（全てのキーに既定を適用する） | 利用側のサーバーが `mdmark.config.yaml` を読み込んだオブジェクト。省いたキーには既定を適用する |  |
-| `config.features` | 任意 | `Record<string, boolean>` | `comments`・`html-scripts`・`frontmatter` を除く全ての機能が `true` | 機能のオン・オフの既定。文書の `<!-- features: {"機能": false} -->` がその文書だけ上書きする<br>知らない機能名は無視する。機能は `print`（印刷の前に折り畳みと記法を開く）と、記法ごとの `table`・`callout`・`tabs`・`steps`・`tree`・`badge`・`code`・`toc`・`side-toc`（右側の目次）・`anchors`・`sections`・`row-details`・`figures`、先頭へ戻るボタンの `back-to-top`、図の部品の `diagrams`、図の表示する枠の高さを変えるリサイズハンドルの `diagram-resize`、動画の大きさを変えるリサイズハンドルの `media-resize`、埋め込んだ HTML の `html`、埋め込んだ HTML と図のヒント（`data-hint`）のツールチップの `hints`、用語のツールチップの `glossary`、被参照の一覧と文書の別名の `backlinks`、ビューのマーカーの `views`、脚注の `footnotes`、注記の `annotations`、選んだ箇所へのコメントの `comments`、埋め込んだ HTML の範囲の `css`・`ts`・`js` の `html-scripts`、文書の先頭のフロントマターの表示の `frontmatter`（`comments`・`html-scripts`・`frontmatter` だけ既定は `false`）、アイコンの `icon`・段組みの `columns`・蛍光ペンの `highlight`・キーの `kbd`・details の範囲の `details`・改ページの `pagebreak`・取り込みの `include`・wide の範囲の `wide`・CSV の表の `csv`・カードの格子の `card-grid`・mermaid のコードブロックを図にする `mermaid` |  |
-| `config.libraries` | 任意 | `Record<string, string>` | `{}` | マーカーの名前から外部ライブラリのモジュールの URL を参照する対応表。mdmark が持つ既定の対応表に重ね、同じ名前は URL を上書きし、無い名前は追加する<br>URL はページの `document.baseURI` を基準に解決する | `{ "test-lib": "/fixtures/test-lib.js" }` |
+| `config.features` | 任意 | `Record<string, boolean>` | `comments`・`html-scripts`・`frontmatter` を除く全ての機能が `true` | 機能のオン・オフの既定。文書の `<!-- features: {"機能": false} -->` がその文書だけ上書きする<br>・知らない機能名は無視する<br>・機能は `print`（印刷の前に折り畳みと記法を開く）と、記法ごとの `table`・`callout`・`tabs`・`steps`・`tree`・`badge`・`code`・`toc`・`side-toc`（右側の目次）・`anchors`・`sections`・`row-details`・`figures`、先頭へ戻るボタンの `back-to-top`、図の部品の `diagrams`、図の表示する枠の高さを変えるリサイズハンドルの `diagram-resize`、動画の大きさを変えるリサイズハンドルの `media-resize`、埋め込んだ HTML の `html`、埋め込んだ HTML と図のヒント（`data-hint`）のツールチップの `hints`、用語のツールチップの `glossary`、被参照の一覧と文書の別名の `backlinks`、ビューのマーカーの `views`、脚注の `footnotes`、注記の `annotations`、選んだ箇所へのコメントの `comments`、埋め込んだ HTML の範囲の `css`・`ts`・`js` の `html-scripts`、文書の先頭のフロントマターの表示の `frontmatter`（`comments`・`html-scripts`・`frontmatter` だけ既定は `false`）、アイコンの `icon`・段組みの `columns`・蛍光ペンの `highlight`・キーの `kbd`・details の範囲の `details`・改ページの `pagebreak`・取り込みの `include`・wide の範囲の `wide`・CSV の表の `csv`・カードの格子の `card-grid`・mermaid のコードブロックを図にする `mermaid` |  |
+| `config.libraries` | 任意 | `Record<string, string>` | `{}` | マーカーの名前から外部ライブラリのモジュールの URL を参照する対応表<br>URL はページの `document.baseURI` を基準に解決する。mdmark が持つ既定の対応表に重ね、同じ名前は URL を上書きし、無い名前は追加する | `{ "test-lib": "/fixtures/test-lib.js" }` |
 | `index` | 任意 | `MdmarkIndex` | なし（描く文書の用語集の表だけで用語を照合し、被参照を出さない） | 利用側のサーバーが、設定の `index` のパスの索引の YAML を読み込んだオブジェクト。構造は [索引](./書き方/索引.mark.md)<br>Schema に合わない文書・用語の項目は除いて使用し、例外を投げない |  |
 | `docId` | 任意 | `string` | なし（被参照の一覧を出さず、関連文書のリンクは索引の `path` のままにする） | 描く文書の索引の `id`。被参照の一覧を引き、関連文書から自分を除き、リンクの相対パスを求めるのに使用する<br>索引に無い `id` は指定しないときと同じに扱う | `arch` |
-| `references` | 任意 | `MdmarkReferences` | なし（被参照は索引の `related` だけから出し、ほかの文書の用語集の表の用語を照合しない） | `collectReferences` が返却した参照の表。被参照の一覧と、ほかの文書の用語集の表の用語に使用する<br>構造は[参照の表を作る](./API.mark.md#参照の表を作る)のレスポンス。`glossary[].avoid` が無い用語は、やめた言い方を持たない用語として扱う。`docs` を持つときは、被参照の一覧とツールチップの関連文書（タイトル・概要・別名）に `index` の `docs` の代わりに使用し、`docId` には索引に無くフロントマターで加えた文書の `id`（文書のパス）も指定できる |  |
-| `diffSource` | 任意 | `DiffSource` | なし（差分を開く UI を付けない） | 文書のリビジョンの一覧と、リビジョンごとの本文を返却する取り出し元。指定すると、描いた文書に差分を開く UI が付く<br>`docId` と一緒に指定する<br>構造は[差分の取り出し元](./API.mark.md#差分の取り出し元)。Git・YAML の読み込み方は mdmark が持たず、利用側が記載する |  |
-| `commentStore` | 任意 | `MdmarkCommentStore` | なし（コメントを付けられない） | コメントを読み込み、保存する関数。`comments` がオンのときだけ使用する<br>`docId` と一緒に指定する<br>構造は[コメントの読み込みと保存の関数](./API.mark.md#コメントの読み込みと保存の関数)。保存先は mdmark が持たず、利用側が記載する |  |
-| `baseMarkdown` | 任意 | `string \| null` | なし（比較元で強調しない） | 比較元の Markdown。指定すると、本文の中で比較元から追加・変更したブロックと削除したブロックを、`diffMode` が `blocks` のときと同じ色で塗り分ける<br>文字列か `null`。それ以外は `TypeError`<br>`diffSource` は要らない。`null` は省いたときと同じ。`update` の `baseMarkdown` で差し替える。塗り分けている間は、右側の目次の変わったセクションの項目に変更のマーカーを出す |  |
-| `onColumnsChange` | 任意 | `(event: MdmarkColumnsChange) => void` | なし（通知しない） | 列の表示・非表示の機能（`features.columns` か `columns.{列名}.hidden`）を持つ表で列の表示を切り替えるたびに呼ぶ関数。`MdmarkColumnsChange` は `tableIndex`（本文の中のその機能を持つ表の出現順の番号。0 から）と `hidden`（隠している列の見出しの文字の並び。表の列の順）<br>関数。それ以外は `TypeError`<br>描いた直後の `columns.{列名}.hidden` の状態と、`update` で再描画したときは呼ばない |  |
-| `config.tooltips.placement` | 任意 | `"top" \| "bottom"` | `top` | 本文の用語・文書の別名・脚注・注記のツールチップを、持ち主の上と下のどちらに先に出すか<br>`top` は上に出し、上に収まらないときだけ下に出す。`bottom` は下に出し、下に収まらず上に収まるときだけ上に出す。他の値は無視して `top` にする。図の部品の中の用語もこの値に従う。図・ヒント・グラフの項目のツールチップは `tooltips.diagramPlacement` に従い、この値に影響されない |  |
-| `config.syntax.url` | 任意 | `string` | `https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/es/` | 色分けのライブラリ（highlight.js）の `es/` フォルダの URL。本体を `{url}core.min.js`、言語を `{url}languages/{言語}.min.js` から読み込む<br>末尾は `/`。URL はページの `document.baseURI` を基準に解決する。文字列でない値は無視して既定を適用する<br>マーカーの名前の対応表 `libraries` とは分け、文書に `<!-- syntax -->` のようなマーカーを記載させない | `"/vendor/highlightjs/es/"` |
+| `references` | 任意 | `MdmarkReferences` | なし（被参照は索引の `related` だけから出し、ほかの文書の用語集の表の用語を照合しない） | `collectReferences` が返却した参照の表。被参照の一覧と、ほかの文書の用語集の表の用語に使用する<br>・構造は[参照の表を作る](./API.mark.md#参照の表を作る)のレスポンス<br>・`glossary[].avoid` が無い用語は、やめた言い方を持たない用語として扱う<br>・`docs` を持つときは、被参照の一覧とツールチップの関連文書（タイトル・概要・別名）に `index` の `docs` の代わりに使用し、`docId` には索引に無くフロントマターで加えた文書の `id`（文書のパス）も指定できる |  |
+| `diffSource` | 任意 | `DiffSource` | なし（差分を開く UI を付けない） | 文書のリビジョンの一覧と、リビジョンごとの本文を返却する取り出し元。指定すると、描いた文書に差分を開く UI が付く<br>`docId` と一緒に指定する。構造は[差分の取り出し元](./API.mark.md#差分の取り出し元)。Git・YAML の読み込み方は mdmark が持たず、利用側が記載する |  |
+| `commentStore` | 任意 | `MdmarkCommentStore` | なし（コメントを付けられない） | コメントを読み込み、保存する関数。`comments` がオンのときだけ使用する<br>`docId` と一緒に指定する。構造は[コメントの読み込みと保存の関数](./API.mark.md#コメントの読み込みと保存の関数)。保存先は mdmark が持たず、利用側が記載する |  |
+| `baseMarkdown` | 任意 | `string \| null` | なし（比較元で強調しない） | 比較元の Markdown<br>・文字列か `null`。それ以外は `TypeError`<br>・指定すると、本文の中で比較元から追加・変更したブロックと削除したブロックを、`diffMode` が `blocks` のときと同じ色で塗り分ける<br>・`diffSource` は要らない。`null` は省いたときと同じ。`update` の `baseMarkdown` で差し替える。塗り分けている間は、右側の目次の変わったセクションの項目に変更のマーカーを出す |  |
+| `onColumnsChange` | 任意 | `(event: MdmarkColumnsChange) => void` | なし（通知しない） | 列の表示・非表示の機能（`features.columns` か `columns.{列名}.hidden`）を持つ表で列の表示を切り替えるたびに呼ぶ関数<br>・関数。それ以外は `TypeError`<br>・`MdmarkColumnsChange` は `tableIndex`（本文の中のその機能を持つ表の出現順の番号。0 から）と `hidden`（隠している列の見出しの文字の並び。表の列の順）<br>・描いた直後の `columns.{列名}.hidden` の状態と、`update` で再描画したときは呼ばない |  |
+| `config.tooltips.placement` | 任意 | `"top" \| "bottom"` | `top` | 本文の用語・文書の別名・脚注・注記のツールチップを、持ち主の上と下のどちらに先に出すか<br>・`top` は上に出し、上に収まらないときだけ下に出す<br>・`bottom` は下に出し、下に収まらず上に収まるときだけ上に出す<br>・他の値は無視して `top` にする<br>・図の部品の中の用語もこの値に従う<br>・図・ヒント・グラフの項目のツールチップは `tooltips.diagramPlacement` に従い、この値に影響されない |  |
+| `config.syntax.url` | 任意 | `string` | `https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/es/` | 色分けのライブラリ（highlight.js）の `es/` フォルダの URL<br>・末尾は `/`。URL はページの `document.baseURI` を基準に解決する。文字列でない値は無視して既定を適用する<br>・本体を `{url}core.min.js`、言語を `{url}languages/{言語}.min.js` から読み込む<br>・マーカーの名前の対応表 `libraries` とは分け、文書に `<!-- syntax -->` のようなマーカーを記載させない | `"/vendor/highlightjs/es/"` |
 | `config.side-toc.mode` | 任意 | `"hover" \| "fixed"` | `hover` | 右側の目次の出し方。`hover` は右端にポインターかフォーカスがある間だけ出し、`fixed` は目次を出すボタンで出し続ける<br>他の値は無視して `hover` にする。`side-toc` がオフのときは使用しない |  |
 | `aliases` | 任意 | `MdmarkAlias[]` | なし（エイリアスを照合しない） | 利用側が `buildAliases` で作ったエイリアスの並び。構造は [エイリアス](./API.mark.md#エイリアスを作る)<br>使用できないエイリアスは除いて使用し、例外を投げない。`update` は描いたときのエイリアスを使用する |  |
 | `config.colorTheme` | 任意 | `"dev-swiss" \| "theme-paper" \| "theme-slate" \| "theme-contrast"` | `dev-swiss` | 描いた文書の配色の値の組を選ぶテーマの名前。明暗は[配色の切り替え](./API.mark.md#配色の切り替え)のまま、選んだテーマの中で選ぶ<br>知らない名前と文字列でない値は無視して `dev-swiss` で描く（例外を出さない）。利用側の CSS のパスの `theme` とは別のキー |  |
-| `config.colorScheme` | 任意 | `"light" \| "dark" \| "auto"` | `auto` | 描いた文書の配色の明暗。`light`・`dark` は描く先の祖先の class と OS の配色より優先し、`auto` は[配色の切り替え](./API.mark.md#配色の切り替え)の class と OS の配色に任せる<br>知らない値と文字列でない値は `auto` にする（例外を出さない）。文書の page のマーカーの `scheme` がこの値より優先する |  |
-| `diffMode` | 任意 | `"button" \| "open" \| "blocks" \| "side-by-side"` | `button` | 差分の出し方。`button` は読者が「変更表示」を押してから差分の行を出し、`open` は描いた時点で押した状態にして差分の行を出す。`blocks` は「変更表示」と差分の場所を配置せず、描いた文書のブロックを追加と削除の色で塗り分ける。`side-by-side` は `button` と同じく「変更表示」を押してから、差分の行の代わりに前と後のリビジョンを描いた本文を左右に並べて出す<br>`diffSource` を指定しないときは使用しない。他の値は無視して `button` にする（[差分の出し方](./API.mark.md#差分の出し方)） |  |
+| `config.colorScheme` | 任意 | `"light" \| "dark" \| "auto"` | `auto` | 描いた文書の配色の明暗<br>・`light`・`dark` は描く先の祖先の class と OS の配色より優先し、`auto` は[配色の切り替え](./API.mark.md#配色の切り替え)の class と OS の配色に任せる<br>・知らない値と文字列でない値は `auto` にする（例外を出さない）。文書の page のマーカーの `scheme` がこの値より優先する |  |
+| `diffMode` | 任意 | `"button" \| "open" \| "blocks" \| "side-by-side"` | `button` | 差分の出し方。`button` は読者が「変更表示」を押してから差分の行を出し、`open` は描いた時点で押した状態にして差分の行を出す<br>・`blocks` は「変更表示」と差分の場所を配置せず、描いた文書のブロックを追加と削除の色で塗り分ける。`side-by-side` は `button` と同じく「変更表示」を押してから、差分の行の代わりに前と後のリビジョンを描いた本文を左右に並べて出す<br>・`diffSource` を指定しないときは使用しない。他の値は無視して `button` にする（[差分の出し方](./API.mark.md#差分の出し方)） |  |
 | `config.labels.paramCopy` | 任意 | `string` | `今の値をコピーする` | 操作できる部品の今の値をコピーするボタンの、アイコンの後ろに描く文言。ボタンのスクリーンリーダー向けの名前もこの文言になる<br>空でない文字列だけを受け、省いたとき・空文字・文字列でない値は既定の文言で描く（例外を出さない）。`labels` の知らないキーは読み込まない。`update` で再描画したときも `mount` に指定した文言のまま描く | "コピー" |
-| `config.html-scripts.url` | 任意 | `string` | `https://cdn.jsdelivr.net/npm/@babel/standalone@8.1.1/+esm` | 範囲の `ts`・`js` を CommonJS に変える変換のライブラリ（@babel/standalone）の ES モジュールの URL<br>URL はページの `document.baseURI` を基準に解決する。文字列でない値は無視して既定を適用する<br>`syntax.url` と同じく、マーカーの名前の対応表 `libraries` とは分ける。`html-scripts` がオフのときと、範囲に `ts`・`js` が無いときは使用しない | `"/vendor/babel-standalone/standalone.mjs"` |
-| `config.mermaid.url` | 任意 | `string` | `https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.esm.min.mjs` | mermaid の ES モジュールの URL。mermaid のコードブロックがある文書でだけ `import()` で読み込む<br>URL はページの `document.baseURI` を基準に解決する。文字列でない値は無視して既定を適用する<br>`syntax.url`・`html-scripts.url` と同じく、マーカーの名前の対応表 `libraries` とは分ける。機能 `mermaid` がオフのときと、mermaid のコードブロックが無いときは使用しない | `"/vendor/mermaid/mermaid.esm.min.mjs"` |
-| `config.mermaid.theme` | 任意 | `"mdmark" \| "default" \| "neutral" \| "dark" \| "forest" \| "base"` | `mdmark` | mermaid の図のテーマ。`mdmark` は描く先の要素の CSS 変数から作る mdmark の外観のテーマ（[mermaid のテーマ](./API.mark.md#mermaid-のテーマ)）、ほかは mermaid のテーマの名前をそのまま使用する<br>知らない値は無視して `mdmark` にする | `"neutral"` |
-| `config.mermaid.themeVariables` | 任意 | `Record<string, string>` |  | mermaid のテーマの変数（`primaryColor` など）を上書きする値。`theme` で選んだテーマの変数に重ねる<br>値が文字列のキーだけを受け、ほかは無視する。`useGradient`・`dropShadow` は上書きできない（[mermaid のテーマ](./API.mark.md#mermaid-のテーマ)）<br>mermaid の初期化の設定のうち、テーマ以外（`securityLevel`・`startOnLoad` など）は利用側に開けない | `{ "primaryColor": "#e0f2f1" }` |
+| `config.html-scripts.url` | 任意 | `string` | `https://cdn.jsdelivr.net/npm/@babel/standalone@8.1.1/+esm` | 範囲の `ts`・`js` を CommonJS に変える変換のライブラリ（@babel/standalone）の ES モジュールの URL<br>・URL はページの `document.baseURI` を基準に解決する。文字列でない値は無視して既定を適用する<br>・`syntax.url` と同じく、マーカーの名前の対応表 `libraries` とは分ける。`html-scripts` がオフのときと、範囲に `ts`・`js` が無いときは使用しない | `"/vendor/babel-standalone/standalone.mjs"` |
+| `config.mermaid.url` | 任意 | `string` | `https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.esm.min.mjs` | mermaid の ES モジュールの URL。mermaid のコードブロックがある文書でだけ `import()` で読み込む<br>・URL はページの `document.baseURI` を基準に解決する。文字列でない値は無視して既定を適用する<br>・`syntax.url`・`html-scripts.url` と同じく、マーカーの名前の対応表 `libraries` とは分ける。機能 `mermaid` がオフのときと、mermaid のコードブロックが無いときは使用しない | `"/vendor/mermaid/mermaid.esm.min.mjs"` |
+| `config.mermaid.theme` | 任意 | `"mdmark" \| "default" \| "neutral" \| "dark" \| "forest" \| "base"` | `mdmark` | mermaid の図のテーマ<br>知らない値は無視して `mdmark` にする。`mdmark` は描く先の要素の CSS 変数から作る mdmark の外観のテーマ（[mermaid のテーマ](./API.mark.md#mermaid-のテーマ)）、ほかは mermaid のテーマの名前をそのまま使用する | `"neutral"` |
+| `config.mermaid.themeVariables` | 任意 | `Record<string, string>` |  | mermaid のテーマの変数（`primaryColor` など）を上書きする値。`theme` で選んだテーマの変数に重ねる<br>・値が文字列のキーだけを受け、ほかは無視する。`useGradient`・`dropShadow` は上書きできない（[mermaid のテーマ](./API.mark.md#mermaid-のテーマ)）<br>・mermaid の初期化の設定のうち、テーマ以外（`securityLevel`・`startOnLoad` など）は利用側に開けない | `{ "primaryColor": "#e0f2f1" }` |
 | `includes` | 任意 | `Record<string, string>` | なし（include のマーカーを全て取り込み先が無い記載の警告にする） | `render` の `includes` と同じ。`update` の `includes` で差し替える<br>構造とパスの基準は[取り込み](./API.mark.md#取り込み) |  |
 | `icons` | 任意 | `Record<string, MdmarkIconNode>` | なし（まとめていない名前は jsDelivr から読み込む） | `render` の `icons` と同じ。表にある名前は読み込まずにこの構造で描く<br>書き出した HTML は、使用する名前の構造を埋めて指定し、外へ要求しない |  |
-| `config.tooltips.diagramPlacement` | 任意 | `"top" \| "bottom"` | `bottom` | 図の線・ノード・グループのタイトル・グラフの項目と、map の図（構成図・シーケンス図・ER 図・状態遷移図）の説明と、埋め込んだ HTML のヒントのツールチップを、持ち主の上と下のどちらに先に出すか<br>`bottom` は下に出し、下に収まらず上に収まるときだけ上に出す。`top` は上に出し、上に収まらないときだけ下に出す。他の値は無視して `bottom` にする。本文と図の部品の中の用語のツールチップは `tooltips.placement` に従う。map の軸と格子の配置の図の省略した文字の全文は、この値によらず文字の上に出し、上に収まらない場合のみ下に出す |  |
-| `config.table.pin` | 任意 | `"each" \| "through"` | `each` | 表のピン止めの動き。`each` は押した列だけを留め、留めた列より左を表示している間は右端に、過ぎた後は左端に留める。`through` は押した列までを左端に留める。どちらも、表の見えている幅に収まらない右側の列は留めない<br>他の値は無視して `each` にする。`table` がオフのときは使用しない |  |
-| `config.table.long_column_min` | 任意 | `number` | `45` | 長文の列（`data-long` の列）の最小の幅の em の数。列の最も長い行の幅の方が狭ければ、その幅を最小の幅にする<br>0 より大きい数だけを受け付け、ほかの値は無視して `45` にする。列ごとの `width.min` があればそちらを優先する。表が見える幅を超える場合は、どちらよりも、`config.table.column_max_ratio` で決める 1 列の幅の上限を優先する<br>`mdmark.config.yaml` の `table.long_column_min` と同じ値。`table` がオフのときは使用しない | `30` |
-| `config.map.node_fit` | 任意 | `"height" \| "width"` | `height` | map の構成図の、名前が長いノードの広げ方。`height` は幅を上限 220px のまま折り返して高さを増やし、`width` は幅を上限 360px まで広げてから折り返す<br>知らない値は無視して `height` にする<br>`mdmark.config.yaml` の `map.node_fit` と同じ値 | `"width"` |
-| `config.map.url_state` | 任意 | `boolean` | `true` | map の中へ入ったグループと、シーケンス図の中だけを描くブロックを、URL のクエリ文字列（`map-{図の番号}`）に保つか。`false` ではクエリ文字列を読み取りも書き込みもしない<br>真偽値でない値は無視して `true` にする<br>使用する側のルーターがクエリ文字列を使用するページ向け。`documentKey` を指定したときは、設定によらず文書のキーの状態に保つ | `false` |
-| `config.map.kinds` | 任意 | `Record<string, { label?: string; icon?: string; shape?: "rounded" \| "rect" \| "pill" \| "double"; color?: string }>` | なし（種類の行を空にし、角の丸い四角で描く） | Mermaid のクラス名（`:::名前`）ごとのノードの種類。`label` は種類の行の名前、`icon` は Lucide のアイコンの名前、`shape` は形（既定 `rounded`）、`color` は色の名前<br>知らない形・色の名前・Lucide に無いアイコンの名前は無視して既定にする。Mermaid のクラスが `map.kinds` に無いノードは、種類の行を空にして角の丸い四角で描き、図の前の書き方の警告に記載する。mdmark は種類を持たない（プリセットも持たない） | { "store": { "label": "保存先", "icon": "database", "shape": "rect", "color": "purple" } } |
-| `config.map.lines` | 任意 | `Record<string, { dash?: "solid" \| "dashed" \| "dotted" \| "dash-dot" \| "long-dash"; width?: "thin" \| "normal" \| "thick"; head?: "filled" \| "open" \| "none"; color?: string }>` | なし（実線・太さ normal・塗りの矢じりで描く） | Mermaid の線の記号（`-->`・`-.->`・`==>` と、矢じりの無い `---`・`-.-`・`===`）ごとと、補足の `layout` の `line` で指す名前ごとの線の種類<br>知らない模様・太さ・矢じり・色の名前は無視して既定にする。`---`・`-.-`・`===` のキーが無い場合は、対になる `-->`・`-.->`・`==>` の模様・太さ・色で、矢じりを付けずに描く。補足の `layout` の `line` の名前が `map.lines` に無い線は既定の線で描き、図の前の書き方の警告に記載する。凡例は出さない | `{ "-.->": { "dash": "dashed", "head": "open" }, "back": { "dash": "dotted" } }` |
-| `resolveIdLink` | 任意 | `(ref: string) => string \| undefined` | なし（`id:` のリンク先を許可しないリンク先として扱う） | `render` の `resolveIdLink` と同じ。本文のリンクに加えて、map の構成図の `click` のノードのリンク（[map のノードのリンク](./API.mark.md#map-のノードのリンク)）と、クラス図の `click`・`link` のクラスのリンクにも適用する。例外を投げたときも URL を返却しなかったものとして扱い（本文のリンクは `href` を落とし、map のノードは書き方の警告にする）、描画を続ける | (ref) => `https://docs.example.com/${ref.slice(3)}` |
-| `config.table.pin_default` | 任意 | `boolean` | `false` | 幅からはみ出す表を描いた直後に、`data-pin` の無い表で行見出しの列（行見出しも無ければ先頭の列）を留めるか。`false` は `data-pin` の列だけを留め、その列が無ければどの列も留めない。`true` でも `data-unpin` の列は留めない。留める動きは `config.table.pin` に従う<br>真偽値でない値は無視して `false` にする<br>`mdmark.config.yaml` の `table.pin_default` と同じ値。`table` がオフのときは使用しない | `true` |
-| `rendered` | 任意 | `MdmarkRendered` | なし（`markdown` を描く） | 書き出しが `render` と同じ処理で、同じ設定・索引・参照の表・エイリアス・取り込む文書・アイコンで描いた結果。指定すると Markdown を描かず、その HTML を要素に入れて操作を付ける<br>`markdown` と一緒に指定したときは `rendered` を使用する |  |
+| `config.tooltips.diagramPlacement` | 任意 | `"top" \| "bottom"` | `bottom` | 図とヒントのツールチップを、持ち主の上と下のどちらに先に出すか<br>・図の線・ノード・グループのタイトル・グラフの項目と、map の図（構成図・シーケンス図・ER 図・状態遷移図）の説明と、埋め込んだ HTML のヒントのツールチップを、持ち主の上と下のどちらに先に出すか<br>・`bottom` は下に出し、下に収まらず上に収まるときだけ上に出す。`top` は上に出し、上に収まらないときだけ下に出す。他の値は無視して `bottom` にする。本文と図の部品の中の用語のツールチップは `tooltips.placement` に従う。map の軸と格子の配置の図の省略した文字の全文は、この値によらず文字の上に出し、上に収まらない場合のみ下に出す |  |
+| `config.table.pin` | 任意 | `"each" \| "through"` | `each` | 表のピン止めの動き。`each` は押した列だけを留め、留めた列より左を表示している間は右端に、過ぎた後は左端に留める<br>`through` は押した列までを左端に留める。どちらも、表の見えている幅に収まらない右側の列は留めない。他の値は無視して `each` にする。`table` がオフのときは使用しない |  |
+| `config.table.long_column_min` | 任意 | `number` | `45` | 長文の列（`data-long` の列）の最小の幅の em の数。列の最も長い行の幅の方が狭ければ、その幅を最小の幅にする<br>・0 より大きい数だけを受け付け、ほかの値は無視して `45` にする。列ごとの `width.min` があればそちらを優先する。表が見える幅を超える場合は、どちらよりも、`config.table.column_max_ratio` で決める 1 列の幅の上限を優先する<br>・`mdmark.config.yaml` の `table.long_column_min` と同じ値。`table` がオフのときは使用しない | `30` |
+| `config.map.node_fit` | 任意 | `"height" \| "width"` | `height` | map の構成図の、名前が長いノードの広げ方<br>・知らない値は無視して `height` にする<br>・`height` は幅を上限 220px のまま折り返して高さを増やし、`width` は幅を上限 360px まで広げてから折り返す。`mdmark.config.yaml` の `map.node_fit` と同じ値 | `"width"` |
+| `config.map.url_state` | 任意 | `boolean` | `true` | map の中へ入ったグループと、シーケンス図の中だけを描くブロックを、URL のクエリ文字列（`map-{図の番号}`）に保つか<br>・真偽値でない値は無視して `true` にする<br>・`false` ではクエリ文字列を読み取りも書き込みもしない。使用する側のルーターがクエリ文字列を使用するページ向け。`documentKey` を指定したときは、設定によらず文書のキーの状態に保つ | `false` |
+| `config.map.kinds` | 任意 | `Record<string, { label?: string; icon?: string; shape?: "rounded" \| "rect" \| "pill" \| "double"; color?: string }>` | なし（種類の行を空にし、角の丸い四角で描く） | Mermaid のクラス名（`:::名前`）ごとのノードの種類<br>・知らない形・色の名前・Lucide に無いアイコンの名前は無視して既定にする。Mermaid のクラスが `map.kinds` に無いノードは、種類の行を空にして角の丸い四角で描き、図の前の書き方の警告に記載する。mdmark は種類を持たない（プリセットも持たない）<br>・`label` は種類の行の名前、`icon` は Lucide のアイコンの名前、`shape` は形（既定 `rounded`）、`color` は色の名前 | { "store": { "label": "保存先", "icon": "database", "shape": "rect", "color": "purple" } } |
+| `config.map.lines` | 任意 | `Record<string, { dash?: "solid" \| "dashed" \| "dotted" \| "dash-dot" \| "long-dash"; width?: "thin" \| "normal" \| "thick"; head?: "filled" \| "open" \| "none"; color?: string }>` | なし（実線・太さ normal・塗りの矢じりで描く） | Mermaid の線の記号と、補足の `line` で指す名前ごとの、線の種類<br>・知らない模様・太さ・矢じり・色の名前は無視して既定にする。`---`・`-.-`・`===` のキーが無い場合は、対になる `-->`・`-.->`・`==>` の模様・太さ・色で、矢じりを付けずに描く。補足の `layout` の `line` の名前が `map.lines` に無い線は既定の線で描き、図の前の書き方の警告に記載する。凡例は出さない<br>・Mermaid の線の記号（`-->`・`-.->`・`==>` と、矢じりの無い `---`・`-.-`・`===`）ごとと、補足の `layout` の `line` で指す名前ごとの線の種類 | `{ "-.->": { "dash": "dashed", "head": "open" }, "back": { "dash": "dotted" } }` |
+| `resolveIdLink` | 任意 | `(ref: string) => string \| undefined` | なし（`id:` のリンク先を許可しないリンク先として扱う） | `render` の `resolveIdLink` と同じ<br>・本文のリンクに加えて、map の構成図の `click` のノードのリンク（[map のノードのリンク](./API.mark.md#map-のノードのリンク)）と、クラス図の `click`・`link` のクラスのリンクにも適用する<br>・例外を投げたときも URL を返却しなかったものとして扱い（本文のリンクは `href` を落とし、map のノードは書き方の警告にする）、描画を続ける | (ref) => `https://docs.example.com/${ref.slice(3)}` |
+| `config.table.pin_default` | 任意 | `boolean` | `false` | 幅からはみ出す表を描いた直後に、`data-pin` の無い表で行見出しの列（行見出しも無ければ先頭の列）を留めるか<br>・真偽値でない値は無視して `false` にする<br>・`false` は `data-pin` の列だけを留め、その列が無ければどの列も留めない。`true` でも `data-unpin` の列は留めない。留める動きは `config.table.pin` に従う<br>・`mdmark.config.yaml` の `table.pin_default` と同じ値。`table` がオフのときは使用しない | `true` |
+| `rendered` | 任意 | `MdmarkRendered` | なし（`markdown` を描く） | 書き出しが `render` と同じ処理で、同じ設定・索引・参照の表・エイリアス・取り込む文書・アイコンで描いた結果<br>指定すると Markdown を描かず、その HTML を要素に入れて操作を付ける。`markdown` と一緒に指定したときは `rendered` を使用する |  |
 | `rendered.html` | 必須 | `string` |  | 描いた本文の HTML 文字列（サニタイズした後の値） |  |
 | `rendered.features` | 必須 | `Record<string, boolean>` |  | その文書で決定した機能のオン・オフ（設定の `features` に文書のマーカーを重ねた値） |  |
 | `rendered.page` | 必須 | `MdmarkPageSettings` |  | その文書の page のマーカーから読み取った配色の明暗・テーマ・右側の目次の出し方（マーカーが無ければ空のオブジェクト） |  |
-| `pureMarkdown` | 任意 | `string` | なし（`rendered` で描いたときは Markdown のコピーとエクスポートのボタンを配置しない） | `rendered` で描いた文書の Markdown のコピーとエクスポートのボタンが使用する、書き出しが `toPureMarkdown` で作った純粋な Markdown<br>`rendered` を指定しないときは使用しない |  |
+| `pureMarkdown` | 任意 | `string` | なし（`rendered` で描いたときは Markdown のコピーとエクスポートのボタンを配置しない） | `rendered` で描いた文書の、Markdown のボタンが使用する純粋な Markdown<br>`rendered` で描いた文書の Markdown のコピーとエクスポートのボタンが使用する、書き出しが `toPureMarkdown` で作った純粋な Markdown。`rendered` を指定しないときは使用しない |  |
 | `path` | 任意 | `string` | なし | `render` の `path` と同じ |  |
 | `rendered.paramDefinitions` | 必須 | `MdmarkParamDefinition[]` |  | 描いた操作できる部品（`param`）の定義。文書の中の並びの順。`rendered.html` には含まれない<br>操作できる部品を持たない文書は空の並び |  |
-| `rendered.extensionDefinitions` | 必須 | `unknown[]` |  | 範囲で記載した拡張のマーカーから読み込んだ部品の定義。マーカーの場所の `data-mdmark-definition` の番号で参照する。`rendered.html` には含まれない<br>範囲の拡張のマーカーを持たない文書は空の並び |  |
-| `config.map.packets` | 任意 | `{ fill?: "solid" \| "ring" \| "tinted" \| "glow" \| "shine" \| "random"; palette?: "accent" \| "vivid" \| "pastel" \| "muted" \| "cool" }` | `{ fill: "tinted", palette: "accent" }` | データの印の塗り方（`fill`）と、色を指定したノードの無い図で線ごとに順に使う色合い（`palette`）<br>知らない値は無視して既定にする。補足の `layout` の線の `packet` の `fill`・`color`・`shape` はこれより優先する<br>`mdmark.config.yaml` の `map.packets` と同じ値 | `{ "fill": "ring", "palette": "vivid" }` |
-| `diffControls` | 任意 | `boolean` | `true` | 「変更表示」のボタンと前と後のリビジョンを選ぶ欄を配置するか。`false` のときは配置せず、描いた時点で一番新しいリビジョンとその 1 つ前の差分を出す（[変更表示のボタンと欄を出さない](./API.mark.md#変更表示のボタンと欄を出さない)）<br>`diffSource` を指定しないときと `diffMode` が `blocks` のときは使用しない。真偽値でない値は例外を投げず `true` にする |  |
-| `config.code.wrap` | 任意 | `boolean` | `false` | `wrap` のマーカーを持たないコードブロックとファイルツリーを、描いた直後に折り返すか。`wrap` のマーカーを持つブロックはこの値によらず折り返す<br>真偽値でない値は無視して `false` にする<br>`mdmark.config.yaml` の `code.wrap` と同じ値。読者は[コードブロックとファイルツリーの折り返しの切り替え](./API.mark.md#コードブロックとファイルツリーの折り返しの切り替え)のボタンでブロックごとに切り替える | `true` |
+| `rendered.extensionDefinitions` | 必須 | `unknown[]` |  | 範囲で記載した拡張のマーカーから読み込んだ部品の定義。マーカーの場所の `data-mdmark-definition` の番号で参照する<br>`rendered.html` には含まれない。範囲の拡張のマーカーを持たない文書は空の並び |  |
+| `config.map.packets` | 任意 | `{ fill?: "solid" \| "ring" \| "tinted" \| "glow" \| "shine" \| "random"; palette?: "accent" \| "vivid" \| "pastel" \| "muted" \| "cool" }` | `{ fill: "tinted", palette: "accent" }` | データの印の塗り方（`fill`）と、色を指定したノードの無い図で線ごとに順に使う色合い（`palette`）<br>知らない値は無視して既定にする。補足の `layout` の線の `packet` の `fill`・`color`・`shape` はこれより優先する。`mdmark.config.yaml` の `map.packets` と同じ値 | `{ "fill": "ring", "palette": "vivid" }` |
+| `diffControls` | 任意 | `boolean` | `true` | 「変更表示」のボタンと前と後のリビジョンを選ぶ欄を配置するか<br>・`false` のときは配置せず、描いた時点で一番新しいリビジョンとその 1 つ前の差分を出す（[変更表示のボタンと欄を出さない](./API.mark.md#変更表示のボタンと欄を出さない)）<br>・`diffSource` を指定しないときと `diffMode` が `blocks` のときは使用しない。真偽値でない値は例外を投げず `true` にする |  |
+| `config.code.wrap` | 任意 | `boolean` | `false` | `wrap` のマーカーを持たないコードブロックとファイルツリーを、描いた直後に折り返すか。`wrap` のマーカーを持つブロックはこの値によらず折り返す<br>真偽値でない値は無視して `false` にする。`mdmark.config.yaml` の `code.wrap` と同じ値。読者は[コードブロックとファイルツリーの折り返しの切り替え](./API.mark.md#コードブロックとファイルツリーの折り返しの切り替え)のボタンでブロックごとに切り替える | `true` |
 | `documentKey` | 任意 | `string` | なし（`mount` をまたいで読者が変えた状態を保たない） | 描く文書を見分けるキー。同じキーで `mount` すると、同じブラウザのタブの中で読者が変えた状態を戻す（[文書のキーで状態を保つ](./API.mark.md#文書のキーで状態を保つ)）<br>空の文字列と文字列でない値は指定しないときと同じに扱う。1 つのページで文書を差し替える利用側が、文書ごとに指定する | `docs/guide.md` |
-| `mediaAutoplay` | 任意 | `() => boolean` | なし（再生を始める） | 動画・音声の再生を始めるかを返却する関数。再生のボタンで再生のダイアログを開くたびと、本文の `autoplay` の動画・音声が初めて画面に入った時に呼ぶ。戻り値が `false` のときは、再生を始めない<br>関数。それ以外は `TypeError`<br>描いた時点では呼ばない。利用側は文書をもう一度描かずに、関数の戻り値を切り替えられる。言語 markdown のコードブロックの描いた結果と、左右に並べる差分の本文の中にも適用する。振る舞いは[動画と音声の再生のダイアログ](./API.mark.md#動画と音声の再生のダイアログ)・[動画と音声の読み込みの時機](./API.mark.md#動画と音声の読み込みの時機) |  |
-| `config.table.column_max_ratio` | 任意 | `number` | `0.8` | 1 列の幅の上限を決める、表の見える幅に掛ける割合。表が見える幅を超える場合に、上限を超える列を上限まで狭めてセルの中で折り返す<br>0 より大きく 1 以下の数のみを受け付け、ほかの値は無視して `0.8` にする<br>`mdmark.config.yaml` の `table.column_max_ratio` と同じ値。`table` がオフの場合は使用しない | `1` |
+| `mediaAutoplay` | 任意 | `() => boolean` | なし（再生を始める） | 動画・音声の再生を始めるかを返却する関数。再生のボタンで再生のダイアログを開くたびと、本文の `autoplay` の動画・音声が初めて画面に入った時に呼ぶ<br>・関数。それ以外は `TypeError`<br>・戻り値が `false` のときは、再生を始めない<br>・描いた時点では呼ばない。利用側は文書をもう一度描かずに、関数の戻り値を切り替えられる。言語 markdown のコードブロックの描いた結果と、左右に並べる差分の本文の中にも適用する。振る舞いは[動画と音声の再生のダイアログ](./API.mark.md#動画と音声の再生のダイアログ)・[動画と音声の読み込みの時機](./API.mark.md#動画と音声の読み込みの時機) |  |
+| `config.table.column_max_ratio` | 任意 | `number` | `0.8` | 1 列の幅の上限を決める、表の見える幅に掛ける割合。表が見える幅を超える場合に、上限を超える列を上限まで狭めてセルの中で折り返す<br>0 より大きく 1 以下の数のみを受け付け、ほかの値は無視して `0.8` にする。`mdmark.config.yaml` の `table.column_max_ratio` と同じ値。`table` がオフの場合は使用しない | `1` |
 | `breaks` | 任意 | `boolean` | `false`（1 つの改行を空白と同じに扱う） | `true` のとき、本文の 1 つの改行を `<br />` として描く（[1 つの改行と見出しの ID の指定](./API.mark.md#1-つの改行と見出しの-id-の指定)）<br>真偽値。それ以外は `TypeError` |  |
-| `headingIds` | 任意 | `boolean` | `true` | `false` のとき、見出しに `id` とアンカーのリンクを付けず、URL の `#` が指す要素へ移動しない（[1 つの改行と見出しの ID の指定](./API.mark.md#1-つの改行と見出しの-id-の指定)）<br>真偽値。それ以外は `TypeError`<br>1 つのページに、同じ見出しを持ちうる文書を 2 つ以上描く利用側が指定する |  |
+| `headingIds` | 任意 | `boolean` | `true` | `false` のとき、見出しに `id` とリンクを付けず、URL の `#` へ移動しない<br>真偽値。それ以外は `TypeError`。1 つのページに、同じ見出しを持ちうる文書を 2 つ以上描く利用側が指定する<br>[1 つの改行と見出しの ID の指定](./API.mark.md#1-つの改行と見出しの-id-の指定)に従う |  |
 | `config.timeouts.moduleSec` | 任意 | `number` | `60`（[待ちの上限の既定を指定する](./API.mark.md#待ちの上限の既定を指定する)で指定した場合はその値） | モジュール 1 つの読み込みを待つ上限の秒数<br>1〜3600 の整数。範囲外の値と整数でない値は無視して既定を適用する | `120` |
 
 <!-- /table -->
@@ -156,46 +158,47 @@
 
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
-| `update` | `(args: { markdown: string; baseMarkdown?: string \| null; includes?: Record<string, string> }) => void` | 本文だけを再描画し、記法の操作をもう一度付ける。設定は `mount` に指定したものを使用する<br>`destroy` の後は何もしない。`baseMarkdown` を指定すると比較元を差し替え、`null` で比較元を解除する。`baseMarkdown` を省くと前の比較元のまま描く。`includes` を指定すると取り込む文書の表を差し替え、省くと前の表のまま描く |
+| `update` | `(args: { markdown: string; baseMarkdown?: string \| null; includes?: Record<string, string> }) => void` | 本文だけを再描画し、記法の操作をもう一度付ける。設定は `mount` に指定したものを使用する<br>・`destroy` の後は何もしない<br>・`baseMarkdown` を指定すると比較元を差し替え、`null` で比較元を解除する<br>・`baseMarkdown` を省くと前の比較元のまま描く<br>・`includes` を指定すると取り込む文書の表を差し替え、省くと前の表のまま描く |
 | `reloadComments` | `() => Promise<void>` | 本文を再描画せずに `commentStore.load` をもう一度呼び、コメントのマーカーをもう一度付ける<br>`comments` がオフ・`commentStore` が無い・コメントの部品のモジュールを読み込めないとき、`destroy` の後は、`load` を呼ばずに解決する |
 | `focusComment` | `(id: string) => void` | その `id` のコメントのマーカーを画面に入れてフォーカスを移し、強調する<br>マーカーが無い `id`（箇所が見つからないコメントと、`load` を待っている間を含む）と `destroy` の後は何もしない |
-| `destroy` | `() => void` | `el` の中を空にして class `mdmark` を削除し、記法の操作と `beforeprint`・`afterprint`・`hashchange`・`document` の受け取りを解除する<br>2 回目以降は何もしない |
+| `destroy` | `() => void` | `el` の中を空にし、class・操作・イベントの受け取りを解除する<br>`el` の中を空にして class `mdmark` を削除し、記法の操作と `beforeprint`・`afterprint`・`hashchange`・`document` の受け取りを解除する。2 回目以降は何もしない |
+| `whenDrawn` | `() => Promise<void>` | `mount` が完了を待たずに始めた描画の処理が、全て終わったら解決する<br>待つ対象と、失敗・再描画・`destroy` の扱いは[描画完了の通知](./API.mark.md#描画完了の通知) |
 
 ### エラー
 
 <!-- table: {"kind": "data"} -->
 
-| 名前 | 発生条件 | 内容 |
-| --- | --- | --- |
-| なし（正常終了） | Markdown を描き、戻り値を返却する |  |
-| なし（通知ブロック） | 外部ライブラリのモジュールを読み込めない、またはモジュールの `draw` が例外を投げる | 例外を投げず、そのマーカーの場所だけを通知ブロックに替える。マーカーの名前・URL・元のエラーを `console.error` に出す |
-| TypeError | `diffSource` を指定し、`docId` を指定しない | 何も描かずに投げる。取り出し元に指定する文書の `id` が無く、利用側の誤りのため |
-| なし（差分の通知ブロック） | 取り出し元の `revisions`・`content` が reject するか、返却した値が[差分の取り出し元](./API.mark.md#差分の取り出し元)の構造に合わない | 例外を投げず、差分の場所を通知ブロックに替え、文書の本文は描いたまま残す。取り出し元の関数の名前・文書の `id`・リビジョンの `id`・元のエラーか合わなかった値を `console.error` に出す |
-| TypeError（コメント） | `commentStore` を指定し、`docId` を指定しないか、`commentStore` が `load`・`save` の関数を持たないか、`update`・`remove` を関数でない値で持つ | 何も描かずに投げる。メッセージに `docId` か `commentStore` を含める |
-| なし（コメントを保存できない） | `save` が reject するか、返却した値が[コメントの読み込みと保存の関数](./API.mark.md#コメントの読み込みと保存の関数)の構造に合わない | 例外を投げず、入力欄に記載した本文を残して `role="alert"` の通知を出し、マーカーを付けない。`save`・文書の `id`・元のエラーを `console.error` に出す |
-| TypeError（比較元） | `baseMarkdown` か `update` の `baseMarkdown` が、文字列でも `null` でもない | `mount` は何も描かずに、`update` は前の本文を残して投げる。メッセージに `baseMarkdown` を含める |
-| TypeError（列の表示の通知） | `onColumnsChange` を関数でない値で指定する | 何も描かずに投げる。メッセージに `onColumnsChange` を含める |
-| なし（列の表示の通知が例外を投げる） | `onColumnsChange` が例外を投げる | 列の表示の切り替えは済ませ、`onColumnsChange` と元のエラーを `console.error` に出す |
-| なし（コメントを修正・削除できない） | `update`・`remove` が reject する | 例外を投げない。修正は入力欄と書き換えた本文を残し、削除はコメントとマーカーを残して削除の確認を開いたまま、`role="alert"` の通知を出す。関数の名前・文書の `id`・コメントの `id`・元のエラーを `console.error` に出す |
-| reject（コメントを再読み込みできない） | `reloadComments` の `load` が reject するか、返却した値が[コメントの読み込みと保存の関数](./API.mark.md#コメントの読み込みと保存の関数)の構造に合わない | `reloadComments` の Promise を元のエラーで reject し、今のマーカーを残す。`load`・文書の `id`・元のエラーか合わなかった値を `console.error` に出す |
-| なし（コメントの読み込みと保存の関数が無い） | `comments` がオンで `commentStore` を指定しない | 例外を投げず、コメントのボタンを出さない。コメントの機能に読み込みと保存の関数が要ることを `mount` ごとに 1 回だけ `console.error` に出す |
-| なし（ビュー・コメントの部品のモジュールを読み込めない） | ビューの部品かコメントの部品のモジュールを読み込めない | 例外を投げない。ビューのマーカーの場所は `render` が出した表のまま残し（切り替えとボードは配置せず、表は読み込めるため通知ブロックに替えない）、コメントはボタンを出さず `load` も呼ばない。読み込めなかった部品の名前（`view` か `comments`）・モジュールの URL・元のエラーを `console.error` に出す。文書の残りは描く |
-| なし（色分けなし） | 色分けのライブラリの本体か言語のモジュールを読み込めない | 例外を投げず、読み込めなかった分のコードブロックを色分けせずに残す。URL と元のエラーを `console.error` に出す |
-| なし（既定の出し方） | `config.side-toc.mode` が `hover`・`fixed` のどちらでもない | 例外を投げず、`hover` として描く |
-| なし（知らない差分の出し方） | `diffMode` が `button`・`open`・`blocks`・`side-by-side` のどれでもない | 例外を投げず、`button` として描く |
-| なし（ブロックの色分けを出せない） | `diffMode` が `blocks` で、取り出し元の `revisions`・`content` が reject するか、返却した値が[差分の取り出し元](./API.mark.md#差分の取り出し元)の構造に合わない | 例外を投げず、`markdown` を色を適用せずに描いた本文を残し、本文の先頭に通知ブロック（タイトル `変更を表示できません`・本文 `比べるリビジョンの本文を取り出せませんでした。色分けせずに表示しています。`）を配置する。`console.error` は差分の通知ブロックと同じ。文言は一覧と本文のどちらの失敗でも同じ |
-| なし（範囲のスクリプトを動かせない） | 範囲の `ts`・`js` の既定のエクスポートが関数でないか、評価か関数の呼び出しが例外を投げるか、構文エラー（`transform` の例外か、`script` 要素からの登録が無い） | 例外を投げず、その範囲の前に記載の警告を配置し、範囲の `html`・`css` とほかの範囲・本文は描いたまま残す。範囲の通し番号と元のエラーを `console.error` に出す |
-| なし（変換のライブラリを読み込めない） | `html-scripts.url` のモジュールを読み込めないか、`transform` を持たない | 例外を投げず、`ts`・`js` の範囲の前に通知ブロックを配置し、範囲の `html`・`css` は描いたまま残す。URL と元のエラーを `console.error` に出す |
-| なし（mermaid を読み込めない） | `mermaid.url` のモジュールを読み込めないか、`render` を持たない。`setPartModuleLoader` で指定した mermaid の関数が拒否するか、返却したモジュールが `render` を持たない | 例外を投げず、mermaid のコードブロックごとに読み込み中のブロックを通知ブロックに替え、コードブロックを出して残す。URL と元のエラーを `console.error` に出す |
-| なし（mermaid の記法を解釈できない） | mermaid の `render` がそのソースで例外を投げる | 例外を投げず、そのコードブロックの読み込み中のブロックを記載の警告（mermaid のエラーの 1 行目）に替え、コードブロックを出して残す。mermaid が文書に出すエラーの図は削除する。ほかの mermaid のコードブロックは描く |
-| なし（Lucide に無いアイコンの名前） | まとめていない名前のアイコンのモジュールを読み込めず、同じ URL の `HEAD` が 404 を返却する | 例外を投げず、その名前の場所を記載したとおりの行内のコードに戻し、段落の前に記載の警告（Lucide に無い名前であること）を配置する |
-| なし（Lucide のアイコンを読み込めない） | まとめていない名前のアイコンのモジュールを読み込めず、同じ URL の `HEAD` も失敗する（404 以外の状態を含む） | 例外を投げず、読み込めなかった名前の場所を記載したとおりの行内のコードに戻し、文書の先頭に通知ブロックを 1 つだけ配置する。URL と元のエラーを `console.error` に出す |
-| TypeError（描いた結果） | `markdown` も `rendered` も無い。または `rendered` を `diffSource`・`baseMarkdown`・`commentStore` と一緒に指定した | 何も描かずに投げる |
-| なし（map の部品を読み込めない） | map の部品のモジュール（`dist/map.js`）を読み込めない。`setPartModuleLoader` で指定した map の関数が拒否する | 例外を投げず、map が描く種類の mermaid のコードブロック（map の範囲の外を含む）の前に、mermaid を読み込めないときと同じタイトルと案内の通知ブロックを配置し、コードブロックを残す。元のエラーを `console.error` に出す |
-| TypeError（再生の開始の指定） | `mediaAutoplay` を関数でない値で指定する | 何も描かずに投げる。メッセージに `mediaAutoplay` を含める |
-| なし（再生の開始の指定が例外を投げる） | `mediaAutoplay` が例外を投げる | 再生を始めず（再生のダイアログは開き、本文の動画・音声は止めたままにする）、`mediaAutoplay` と元のエラーを `console.error` に出す |
-| なし（表の再計算が例外を投げる） | 描いた後に表の幅か表示が変わった場合の、列の幅・ピン止め・表のメニューのボタンの位置・見出し行と集計の行を留める位置の再計算が例外を投げる | 描いた表と操作を残し、ほかの表の再計算を続ける。例外は `window` の `error` イベントで通知する。次に表の幅か表示が変わった時に、もう一度再計算する |
-| TypeError（改行と見出しの ID の指定） | `breaks` か `headingIds` を真偽値でない値で指定する | 何も描かずに投げる。メッセージに誤った指定の名前を含める |
+| 名前 | 発生条件 |
+| --- | --- |
+| なし（正常終了） | Markdown を描き、戻り値を返却する |
+| なし（通知ブロック） | 外部ライブラリのモジュールを読み込めない、またはモジュールの `draw` が例外を投げる。例外を投げず、そのマーカーの場所だけを通知ブロックに替える。マーカーの名前・URL・元のエラーを `console.error` に出す |
+| TypeError | `diffSource` を指定し、`docId` を指定しない。何も描かずに投げる。取り出し元に指定する文書の `id` が無く、利用側の誤りのため |
+| なし（差分の通知ブロック） | ・取り出し元の `revisions`・`content` が reject するか、返却した値が[差分の取り出し元](./API.mark.md#差分の取り出し元)の構造に合わない<br>・例外を投げず、差分の場所を通知ブロックに替え、文書の本文は描いたまま残す。取り出し元の関数の名前・文書の `id`・リビジョンの `id`・元のエラーか合わなかった値を `console.error` に出す |
+| TypeError（コメント） | ・`commentStore` を指定し、`docId` を指定しないか、`commentStore` が `load`・`save` の関数を持たないか、`update`・`remove` を関数でない値で持つ<br>・何も描かずに投げる。メッセージに `docId` か `commentStore` を含める |
+| なし（コメントを保存できない） | ・`save` が reject するか、返却した値が[コメントの読み込みと保存の関数](./API.mark.md#コメントの読み込みと保存の関数)の構造に合わない<br>・例外を投げず、入力欄に記載した本文を残して `role="alert"` の通知を出し、マーカーを付けない。`save`・文書の `id`・元のエラーを `console.error` に出す |
+| TypeError（比較元） | ・`baseMarkdown` か `update` の `baseMarkdown` が、文字列でも `null` でもない<br>・`mount` は何も描かずに、`update` は前の本文を残して投げる。メッセージに `baseMarkdown` を含める |
+| TypeError（列の表示の通知） | `onColumnsChange` を関数でない値で指定する。何も描かずに投げる。メッセージに `onColumnsChange` を含める |
+| なし（列の表示の通知が例外を投げる） | `onColumnsChange` が例外を投げる。列の表示の切り替えは済ませ、`onColumnsChange` と元のエラーを `console.error` に出す |
+| なし（コメントを修正・削除できない） | ・`update`・`remove` が reject する<br>・例外を投げない。修正は入力欄と書き換えた本文を残し、削除はコメントとマーカーを残して削除の確認を開いたまま、`role="alert"` の通知を出す。関数の名前・文書の `id`・コメントの `id`・元のエラーを `console.error` に出す |
+| reject（コメントを再読み込みできない） | ・`reloadComments` の `load` が reject するか、返却した値が[コメントの読み込みと保存の関数](./API.mark.md#コメントの読み込みと保存の関数)の構造に合わない<br>・`reloadComments` の Promise を元のエラーで reject し、今のマーカーを残す。`load`・文書の `id`・元のエラーか合わなかった値を `console.error` に出す |
+| なし（コメントの読み込みと保存の関数が無い） | ・`comments` がオンで `commentStore` を指定しない<br>・例外を投げず、コメントのボタンを出さない。コメントの機能に読み込みと保存の関数が要ることを `mount` ごとに 1 回だけ `console.error` に出す |
+| なし（ビュー・コメントの部品のモジュールを読み込めない） | ・ビューの部品かコメントの部品のモジュールを読み込めない<br>・例外を投げない。ビューのマーカーの場所は `render` が出した表のまま残し（切り替えとボードは配置せず、表は読み込めるため通知ブロックに替えない）、コメントはボタンを出さず `load` も呼ばない。読み込めなかった部品の名前（`view` か `comments`）・モジュールの URL・元のエラーを `console.error` に出す。文書の残りは描く |
+| なし（色分けなし） | 色分けのライブラリの本体か言語のモジュールを読み込めない。例外を投げず、読み込めなかった分のコードブロックを色分けせずに残す。URL と元のエラーを `console.error` に出す |
+| なし（既定の出し方） | `config.side-toc.mode` が `hover`・`fixed` のどちらでもない。例外を投げず、`hover` として描く |
+| なし（知らない差分の出し方） | `diffMode` が `button`・`open`・`blocks`・`side-by-side` のどれでもない。例外を投げず、`button` として描く |
+| なし（ブロックの色分けを出せない） | ・`diffMode` が `blocks` で、取り出し元の `revisions`・`content` が reject するか、返却した値が[差分の取り出し元](./API.mark.md#差分の取り出し元)の構造に合わない<br>・例外を投げず、`markdown` を色を適用せずに描いた本文を残し、本文の先頭に通知ブロック（タイトル `変更を表示できません`・本文 `比べるリビジョンの本文を取り出せませんでした。色分けせずに表示しています。`）を配置する。`console.error` は差分の通知ブロックと同じ。文言は一覧と本文のどちらの失敗でも同じ |
+| なし（範囲のスクリプトを動かせない） | ・範囲の `ts`・`js` の既定のエクスポートが関数でないか、評価か関数の呼び出しが例外を投げるか、構文エラー（`transform` の例外か、`script` 要素からの登録が無い）<br>・例外を投げず、その範囲の前に記載の警告を配置し、範囲の `html`・`css` とほかの範囲・本文は描いたまま残す。範囲の通し番号と元のエラーを `console.error` に出す |
+| なし（変換のライブラリを読み込めない） | ・`html-scripts.url` のモジュールを読み込めないか、`transform` を持たない<br>・例外を投げず、`ts`・`js` の範囲の前に通知ブロックを配置し、範囲の `html`・`css` は描いたまま残す。URL と元のエラーを `console.error` に出す |
+| なし（mermaid を読み込めない） | ・`mermaid.url` のモジュールを読み込めないか、`render` を持たない。`setPartModuleLoader` で指定した mermaid の関数が拒否するか、返却したモジュールが `render` を持たない<br>・例外を投げず、mermaid のコードブロックごとに読み込み中のブロックを通知ブロックに替え、コードブロックを出して残す。URL と元のエラーを `console.error` に出す |
+| なし（mermaid の記法を解釈できない） | ・mermaid の `render` がそのソースで例外を投げる<br>・例外を投げず、そのコードブロックの読み込み中のブロックを記載の警告（mermaid のエラーの 1 行目）に替え、コードブロックを出して残す。mermaid が文書に出すエラーの図は削除する。ほかの mermaid のコードブロックは描く |
+| なし（Lucide に無いアイコンの名前） | ・まとめていない名前のアイコンのモジュールを読み込めず、同じ URL の `HEAD` が 404 を返却する<br>・例外を投げず、その名前の場所を記載したとおりの行内のコードに戻し、段落の前に記載の警告（Lucide に無い名前であること）を配置する |
+| なし（Lucide のアイコンを読み込めない） | ・まとめていない名前のアイコンのモジュールを読み込めず、同じ URL の `HEAD` も失敗する（404 以外の状態を含む）<br>・例外を投げず、読み込めなかった名前の場所を記載したとおりの行内のコードに戻し、文書の先頭に通知ブロックを 1 つだけ配置する。URL と元のエラーを `console.error` に出す |
+| TypeError（描いた結果） | `markdown` も `rendered` も無い。または `rendered` を `diffSource`・`baseMarkdown`・`commentStore` と一緒に指定した。何も描かずに投げる |
+| なし（map の部品を読み込めない） | ・map の部品のモジュール（`dist/map.js`）を読み込めない。`setPartModuleLoader` で指定した map の関数が拒否する<br>・例外を投げず、map が描く種類の mermaid のコードブロック（map の範囲の外を含む）の前に、mermaid を読み込めないときと同じタイトルと案内の通知ブロックを配置し、コードブロックを残す。元のエラーを `console.error` に出す |
+| TypeError（再生の開始の指定） | `mediaAutoplay` を関数でない値で指定する。何も描かずに投げる。メッセージに `mediaAutoplay` を含める |
+| なし（再生の開始の指定が例外を投げる） | `mediaAutoplay` が例外を投げる。再生を始めず（再生のダイアログは開き、本文の動画・音声は止めたままにする）、`mediaAutoplay` と元のエラーを `console.error` に出す |
+| なし（表の再計算が例外を投げる） | ・描いた後に表の幅か表示が変わった場合の、列の幅・ピン止め・表のメニューのボタンの位置・見出し行と集計の行を留める位置の再計算が例外を投げる<br>・描いた表と操作を残し、ほかの表の再計算を続ける。例外は `window` の `error` イベントで通知する。次に表の幅か表示が変わった時に、もう一度再計算する |
+| TypeError（改行と見出しの ID の指定） | `breaks` か `headingIds` を真偽値でない値で指定する。何も描かずに投げる。メッセージに誤った指定の名前を含める |
 
 <!-- /table -->
 
@@ -203,23 +206,31 @@
 
 #### 描く本文
 
-`render({ markdown, config })` が返却する HTML 文字列と同じ。`breaks`・`headingIds` を指定したときは、同じ値を指定した `render` の HTML 文字列と同じ
+- `render({ markdown, config })` が返却する HTML 文字列と同じ。`breaks`・`headingIds` を指定したときは、同じ値を指定した `render` の HTML 文字列と同じ
 
 #### 外部ライブラリのモジュールの構造
 
-`draw({ slot, options }: { slot: HTMLElement; options: Record<string, unknown> }): void | Promise<void>` を名前付きで export する。`slot` はマーカーの場所の要素、`options` はマーカーの引数の JSON のオブジェクト（引数の無いマーカーは `{}`）。引数が JSON のオブジェクトでない（今の書き方の）マーカーは読み込まず、`render` と同じ記載の警告をその場所に描く
+次の値を名前付きで export する。`slot` はマーカーの場所の要素、`options` はマーカーの引数の JSON のオブジェクト（引数の無いマーカーは `{}`）。
+引数が JSON のオブジェクトでない（今の書き方の）マーカーは読み込まず、`render` と同じ記載の警告をその場所に描く
+
+```text
+draw({ slot, options }: { slot: HTMLElement; options: Record<string, unknown> }): void | Promise<void>
+```
 
 #### 外部ライブラリの読み込み
 
-対応表の URL を `import()` に指定する。import map は使用しない。同じ文書の同じ名前のマーカーは 1 回だけ読み込む
+対応表の URL を `import()` に指定する。import map は使用しない。同じ文書の同じ名前のマーカーは 1 回だけ読み込む。
 
 #### 通知ブロック
 
-class `mdmark-notice`・`role="status"` の要素に、タイトル（class `mdmark-notice-title` の `strong`）と本文（`p`）を配置する。タイトルは図のマーカーなら `この図を表示できません`、図でないマーカーなら `この箇所を表示できません`。本文は `表示に使用するライブラリ（{マーカーの名前}）を読み込めませんでした。ネットワークにつながっているかを確認して、ページを再読み込みしてください。`
+- class `mdmark-notice`・`role="status"` の要素に、タイトル（class `mdmark-notice-title` の `strong`）と本文（`p`）を配置する。
+  タイトルは図のマーカーなら `この図を表示できません`、図でないマーカーなら `この箇所を表示できません`。
+  本文は `表示に使用するライブラリ（{マーカーの名前}）を読み込めませんでした。ネットワークにつながっているかを確認して、ページを再読み込みしてください。`
 
 #### テーマ
 
-mdmark の CSS は `@layer mdmark` に入る。利用側は層の外の CSS と `--mdmark-` の変数で上書きする。mdmark は利用側の `theme.css` を読み込まない（利用側のページが `<link>` で読み込む）
+- mdmark の CSS は `@layer mdmark` に入る。利用側は層の外の CSS と `--mdmark-` の変数で上書きする。
+  mdmark は利用側の `theme.css` を読み込まない（利用側のページが `<link>` で読み込む）
 
 #### 対応ブラウザ
 
@@ -227,15 +238,97 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 表の操作
 
-`data-features` の機能だけを付ける。並べ替えは `data-no-sort` の列を除く各列の見出しに並べ替えのボタンを配置し（見出しの文字は、`data-no-sort` の列も含めて `span.mdmark-th-label` で包み、ボタンの前に並べる。[ボタンと並べる文字](./API.mark.md#ボタンと並べる文字)）、押すたびに降順 → 昇順 → 元の並びを繰り返す（数値だけの列は数の大きさ、それ以外は文字の順。`data-sort-order` に位置を持つ列は[値ごとの並べ替えの順](./API.mark.md#値ごとの並べ替えの順)）。並べた列の `th` に `aria-sort` を付ける。ピン止めは、表が幅からはみ出すときだけ各列の見出しに `aria-pressed` を持つボタンを出す。ポインターを乗せられる端末（`(hover: hover)`）では、`aria-pressed` が `false` のボタンを、その見出しのセルにポインターが乗っている間か、セルの中にフォーカスがある間だけ見せ（見せない間は `opacity` を 0 にするだけで、`visibility`・`display`・`hidden` 属性では隠さず、タブの順に残してフォーカスで見える）、`aria-pressed` が `true` のボタンは常に見せる。それ以外の端末（タッチの画面）では全てのボタンを常に見せる。`config.table.pin` が `each` のときは、押した列だけを留め（ボタンの `aria-label` は `「{列名}」の列をピン止め`）、もう一度押すとその列だけを解除する。留めた列のセルは `position: sticky` にし、それより左で留めた列の幅の合計を `left`、右で留めた列の幅の合計を `right` に入れて、その列より左を表示している間は表の右端に、過ぎた後は左端に留める（幅はセルの `offsetWidth` の整数で足し合わせ、留めた列の間に隙間を出さない）。境の線は、左端に留まった最も右の列の右と、右端に留まった最も左の列の左にだけ引く。選んだ列（`through` は押した列までの列）は左から順に幅を追加し、表の見えている幅（スクロールする要素の `clientWidth`）を超える列から右は留めずにスクロールに任せる（1 列の幅の上限まで狭めた列は狭める前の幅で、読者がつまみで幅を変えた列は変えた幅で数える）。留まっていない列のボタンは `aria-pressed` を `true` のままにし、`is-unpinned` を付けて、`aria-label` と `title` に `（表の幅に収まらないため留まっていません）` を付ける（`through` は押した列のボタン）。表の幅・列の幅・選んだ列・列の表示と並びが変わるたびに再選択し、収まるようになった列は再び留める。描いた直後は `data-pin` の全ての列を留める。`data-pin` が無い表は、`config.table.pin_default` が `true` のときだけ `th scope="row"` の行見出しの全ての列（行見出しも無ければ先頭の列）から `data-unpin` の列を除いた列を留め、`false`（既定）のときはどの列も留めない。留めた列のボタンの `aria-pressed` を `true`、ほかのボタンを `false` にする。`through` のときは、押した列までを左端に留め（ボタンの `aria-label` は `「{列名}」の列までピン止め`）、もう一度押すと解除する。描いた直後は `data-pin` の最も右の列（無ければ `config.table.pin_default` が `true` のときだけ行見出しの最後の列、行見出しも無ければ先頭の列）までを留め、その列のボタンの `aria-pressed` を `true` にする。結合した見出しのセルは、またぐ列が全て留まっているときだけ留める。留める列は表がはみ出す間だけ適用し、はみ出さない間は留めない。`data-check` の列は、並べ替え・絞り込み（候補を含む）・コピー・集計でセルの `data-value`（無いセルは文字）を値にする。絞り込みは `data-filter` の列の見出しにだけ `aria-expanded`・`aria-controls` を持つボタンを出し、`hidden` で開閉するドロワー（`select` は値のチェックボックスと候補の検索欄、`text` はキーワードの欄、`date` は開始日と終了日の欄と、どれも「絞り込みを解除」）を開く。ドロワーは同時に 1 つだけ開き、開いたら最初の入力欄へフォーカスを移し、外を押すか Esc で閉じる（Esc はボタンへフォーカスを戻す）。列ごとの絞り込みは重ねて適用し、一致する行が無いときは「一致する行がありません」の行を出す。並べ替え・絞り込みで行の詳細はその行に付いて動く。`count`・`columns`・`reorder`・`total`・`copy` の表と `data-source="csv"` の表は、表の上にバーを配置せず、表を囲む要素の右上（見出し行の中で、最も右の見えている列の列の幅のつまみの左）に、表のメニューのボタン（`button.mdmark-table-menu`。lucide の `ellipsis` のアイコンだけで文字を持たず、`title` が `表のメニュー`、`aria-expanded`・`aria-controls` を持ち、`aria-haspopup` を持たない。幅・高さとも 24 CSS px 以上）を、表のスクロールする要素の外に重ねて配置する。ボタンは、表を横にスクロールしても表の右端に残し、縦は見出し行と一緒に留める。最も右の見えている列の最下段の見出しのセルには、表がはみ出さないときにボタンが見出しのボタンと列の幅のつまみに重ならない右の余白を取り、列の表示と並び順が変わるたびに余白を取るセルを付け直す（はみ出す表のボタンの場所は、[はみ出す表のメニューのボタンの場所](./API.mark.md#はみ出す表のメニューのボタンの場所)）。
-表のメニューのボタンは、`role="group"`・`aria-label="表のメニュー"` のメニュー（`hidden` で開閉し、絞り込みのドロワーと同じ開閉の作法で、開いたら最初の項目へフォーカスを移し、項目が無い表（`count` だけの表）では `tabindex="-1"` を付けたメニューそのものへフォーカスを移す。Esc で閉じてボタンへフォーカスを戻す）を開く。メニューは、`count` の表では先頭に件数（`{表示している行の数} / {全ての行の数} 件を表示`）を出し、続けて機能を持つ表だけに「テーブル設定」（`columns`・`reorder`）・「集計」（`total`）・「表をコピー」（`copy`）・「元の CSV を表示」（`data-source="csv"`）の項目（アイコンと文字のボタン）をこの順に並べる。件数は、表のメニューのボタンの `aria-label` を `表のメニュー（{表示している行の数} / {全ての行の数} 件）`（`count` でない表は `表のメニュー`）にし、表を囲む要素の中の画面に出さない `aria-live="polite"` の要素に `{全ての行の数} 件中 {表示している行の数} 件を表示` を出して、絞り込みのたびにメニューの件数とあわせて書き換える。列の表示と並び順は、表のメニューの「テーブル設定」の項目（`aria-controls` を持つ。押すと表のメニューを閉じる）で、`role="dialog"` のテーブル設定のパネル（絞り込みのドロワーと同じ開閉の作法で、開いたら一覧の最初のつまみか目のアイコンへフォーカスを移し、Esc で閉じて表のメニューのボタンへフォーカスを戻す）を開く。画面の幅が 48rem 未満のときは、パネルの高さを画面の高さの 25% までにし、列の一覧をパネルの中で縦にスクロールさせ、フォーカスを移した項目が見えるようにスクロールする。パネルは、タイトル（`columns` があれば `表示と並び順`、`reorder` だけなら `並び順`）・列名の一覧・操作の案内を持つ。一覧の各行は、`reorder` の表では並べ替えのつまみ（`aria-label` が `「{列名}」の列を並べ替える`）を、`columns` の表では表示・非表示の目のアイコン（`aria-pressed` を持ち、`aria-label` が `「{列名}」を隠す`・隠した後は `「{列名}」を表示`）を持つ。描いた直後は `data-hide` の列の見出しとセルを `hidden` にし、Markdown に記載した先頭の列の目のアイコンは並べ替えた後も `disabled` にして、案内に `先頭の列は隠せません` を出す。隠した列があるときは、表のメニューのボタンに隠した列の数のバッジを出し、`aria-label` の `表のメニュー` の直後、括弧の外に `・{隠した列の数} 列を非表示` を加える（`count` の表は `表のメニュー・{隠した列の数} 列を非表示（{表示している行の数} / {全ての行の数} 件）`、`count` でない表は `表のメニュー・{隠した列の数} 列を非表示`）。`total` の表は、`data-total` に記載した計算ごとに 1 行ずつ、`合計`（`sum`）・`平均`（`avg`）・`件数`（`count`）の順に `tfoot` の行（`data-total-kind="{計算}"`）を配置する。各行の先頭のセルに計算の名前を、その計算を持つ列のセルに表示している行で集計した値を出し、ほかのセルは空にする（先頭の列を集計する行は、名前を左、値をセルの末尾に配置する）。絞り込みのたびにもう一度計算する。`sum`・`avg` は空のセルを除いて計算し、桁区切りを付けて小数は 2 桁までに丸める（平均する値が無いときは `—`）。`count` は空でないセルの数。`sum`・`avg` の列の本文の行（絞り込みに関わらず全ての行）に数として読み込めないセル（空のセルは数えない）が 1 つでもあれば、その列のその計算のセルを空にする（警告は `render` が表の上に配置する）。表のメニューの「集計」の項目（`aria-expanded`・`aria-controls` を持つ）で、表のメニューの中に `表示する集計` のメニュー（`data-total` に記載した計算の名前のチェックボックス。開いたら最初のチェックボックスへフォーカスを移し、Esc で表のメニューごと閉じて表のメニューのボタンへフォーカスを戻す）を開いて出す行を選ばせる。描いたときは全ての計算にチェックを入れ、チェックを解除した計算の行を `hidden` にし、出したこと・隠したことをスクリーンリーダーで通知する。選択は覚えず、再描画すると全ての計算に戻す。列を隠すと、その列の `tfoot` のセルも `hidden` にする。並べ替えで `tfoot` は動かない。表のメニューの「表をコピー」の項目（lucide の `copy` のアイコンと文字。`aria-expanded`・`aria-controls` を持つ）は、表のメニューの中に `コピーの形式` のメニュー（`Markdown の表`・`TSV` のボタン。開いたら最初のボタンへフォーカスを移し、Esc で表のメニューごと閉じて表のメニューのボタンへフォーカスを戻す）を開く。形式を押すと形式のメニューと表のメニューを閉じてフォーカスを表のメニューのボタンに戻し、見出しの行と表示している行の、表示している列のセルの文字を、選んだ形式で `navigator.clipboard.writeText` に書き込む（集計の行・行の詳細は含めない）。Markdown の表は見出しの行・`| --- |` の区切りの行・本文の行を `| セル | セル |` の構造で改行で並べ、セルの中の `|` を `\|` にする。TSV はセルをタブで、行を改行で区切る。書き込めたら表のメニューのボタンのアイコンを lucide の `check` にして 2 秒で戻し、表を囲む要素の中の `role="status"` の要素でコピーした形式をスクリーンリーダーで通知する。記載できないとき（`navigator.clipboard` が無いか拒まれた）は、表を囲む要素の中の表の前に `role="group"` のパネル（タイトル・手動でコピーする案内・コピーする中身を入れた読み取り専用の `textarea`・閉じるボタン）を出し、`textarea` へフォーカスを移して中身を全て選択し、書き込めなかったことと手動でコピーできることをスクリーンリーダーで通知する。パネルは閉じるボタンか、パネルの中にフォーカスがある間の Esc で閉じ、フォーカスを表のメニューのボタンに戻す。もう一度コピーするときは前のパネルを閉じてから記載する。どちらも例外を外へ出さない。`rowlink` の表は、URL の `#` の後ろ（`#` が 2 つあれば最後の `#` の後ろ）を `decodeURIComponent` したもの（読み込めないときはそのまま）が行の `id` を指すとき（描いたときと `hashchange`）、その行を囲む閉じた表・閉じたセクションを開き、行が絞り込みで隠れていればその表の絞り込みを解除してから行へ移り、その行だけに `data-target` を付けて強調する。行へのリンクのマーカーは、行を指したとき・フォーカスしたとき・`data-target` の行・コピーの結果を表示している間に出し、指せない端末では常に薄く出す。コピーの結果の通知の要素（`role="status"`）は結果が無い間も残し、枠・余白・背景は結果がある間のみ描く。マーカーを押すと、移る動き（アドレスバーの URL を行を指す URL にする）はそのままに、マーカーの解決済みの `href`（`rewriteLinks` が書き換えた後の値をページの URL で解決した絶対 URL）を `navigator.clipboard.writeText` に書き込み、描くときにマーカーの横へ配置しておいた空の `role="status"` の要素の文字を、書き込めたら `リンクをコピーしました`、書き込めなければ `リンクをコピーできませんでした` に書き換え、2 秒後に空に戻す（例外を外へ出さない）。印刷では表のメニューのボタンとメニュー・行へのリンクのマーカーを出さず、件数（メニューの先頭の `{表示している行の数} / {全ての行の数} 件を表示`）を表の上に出し、出している集計の行を出し、隠した列は隠したままにする。`thead` が複数の行を持つ表は、並べ替え・ピン止め・絞り込みのボタンを、列ごとにその列だけを覆う最下段の見出しのセル（上の行から縦に結合したセルを含む）に配置する。`data-merge-columns` の表は、並べ替え・絞り込みのたびにその列の結合を解き、表示している行の隣り合う同じ値のセルをもう一度結合する（始まりのセルに `rowspan`、続くセルに `hidden`）。並べ替え・絞り込み・コピー・集計は、`data-merge` のセルも値を持つセルとして扱う
+`data-features` の機能だけを付ける。
+並べ替えは `data-no-sort` の列を除く各列の見出しに並べ替えのボタンを配置し（見出しの文字は、`data-no-sort` の列も含めて `span.mdmark-th-label` で包み、ボタンの前に並べる。
+[ボタンと並べる文字](./API.mark.md#ボタンと並べる文字)）、押すたびに降順 → 昇順 → 元の並びを繰り返す（数値だけの列は数の大きさ、それ以外は文字の順。`data-sort-order` に位置を持つ列は[値ごとの並べ替えの順](./API.mark.md#値ごとの並べ替えの順)）。
+並べた列の `th` に `aria-sort` を付ける。ピン止めは、表が幅からはみ出すときだけ各列の見出しに `aria-pressed` を持つボタンを出す。
+ポインターを乗せられる端末（`(hover: hover)`）では、`aria-pressed` が `false` のボタンを、その見出しのセルにポインターが乗っている間か、
+セルの中にフォーカスがある間だけ見せ（見せない間は `opacity` を 0 にするだけで、`visibility`・`display`・`hidden` 属性では隠さず、タブの順に残してフォーカスで見える）、
+`aria-pressed` が `true` のボタンは常に見せる。それ以外の端末（タッチの画面）では全てのボタンを常に見せる。
+`config.table.pin` が `each` のときは、押した列だけを留め（ボタンの `aria-label` は `「{列名}」の列をピン止め`）、もう一度押すとその列だけを解除する。
+留めた列のセルは `position: sticky` にし、それより左で留めた列の幅の合計を `left`、右で留めた列の幅の合計を `right` に入れて、その列より左を表示している間は表の右端に、
+過ぎた後は左端に留める（幅はセルの `offsetWidth` の整数で足し合わせ、留めた列の間に隙間を出さない）。境の線は、左端に留まった最も右の列の右と、右端に留まった最も左の列の左にだけ引く。
+選んだ列（`through` は押した列までの列）は左から順に幅を追加し、
+表の見えている幅（スクロールする要素の `clientWidth`）を超える列から右は留めずにスクロールに任せる（1 列の幅の上限まで狭めた列は狭める前の幅で、読者がつまみで幅を変えた列は変えた幅で数える）。
+留まっていない列のボタンは `aria-pressed` を `true` のままにし、`is-unpinned` を付けて、
+`aria-label` と `title` に `（表の幅に収まらないため留まっていません）` を付ける（`through` は押した列のボタン）。
+表の幅・列の幅・選んだ列・列の表示と並びが変わるたびに再選択し、収まるようになった列は再び留める。描いた直後は `data-pin` の全ての列を留める。
+`data-pin` が無い表は、`config.table.pin_default` が `true` のときだけ `th scope="row"` の行見出しの全ての列（行見出しも無ければ先頭の列）
+から `data-unpin` の列を除いた列を留め、`false`（既定）のときはどの列も留めない。留めた列のボタンの `aria-pressed` を `true`、ほかのボタンを `false` にする。
+`through` のときは、押した列までを左端に留め（ボタンの `aria-label` は `「{列名}」の列までピン止め`）、もう一度押すと解除する。
+描いた直後は `data-pin` の最も右の列（無ければ `config.table.pin_default` が `true` のときだけ行見出しの最後の列、行見出しも無ければ先頭の列）までを留め、
+その列のボタンの `aria-pressed` を `true` にする。結合した見出しのセルは、またぐ列が全て留まっているときだけ留める。留める列は表がはみ出す間だけ適用し、はみ出さない間は留めない。
+`data-check` の列は、並べ替え・絞り込み（候補を含む）・コピー・集計でセルの `data-value`（無いセルは文字）を値にする。
+絞り込みは `data-filter` の列の見出しにだけ `aria-expanded`・`aria-controls` を持つボタンを出し、
+`hidden` で開閉するドロワー（`select` は値のチェックボックスと候補の検索欄、`text` はキーワードの欄、`date` は開始日と終了日の欄と、どれも「絞り込みを解除」）を開く。
+ドロワーは同時に 1 つだけ開き、開いたら最初の入力欄へフォーカスを移し、外を押すか Esc で閉じる（Esc はボタンへフォーカスを戻す）。列ごとの絞り込みは重ねて適用し、一致する行が無いときは「一致する行がありません」の行を出す。
+並べ替え・絞り込みで行の詳細はその行に付いて動く。
+`count`・`columns`・`reorder`・`total`・`copy` の表と `data-source="csv"` の表は、表の上にバーを配置せず、
+表を囲む要素の右上（見出し行の中で、最も右の見えている列の列の幅のつまみの左）に、
+表のメニューのボタン（`button.mdmark-table-menu`。
+lucide の `ellipsis` のアイコンだけで文字を持たず、`title` が `表のメニュー`、`aria-expanded`・`aria-controls` を持ち、
+`aria-haspopup` を持たない。幅・高さとも 24 CSS px 以上）を、表のスクロールする要素の外に重ねて配置する。ボタンは、表を横にスクロールしても表の右端に残し、縦は見出し行と一緒に留める。
+最も右の見えている列の最下段の見出しのセルには、表がはみ出さないときにボタンが見出しのボタンと列の幅のつまみに重ならない右の余白を取り、
+列の表示と並び順が変わるたびに余白を取るセルを付け直す（はみ出す表のボタンの場所は、[はみ出す表のメニューのボタンの場所](./API.mark.md#はみ出す表のメニューのボタンの場所)）。
+表のメニューのボタンは、`role="group"`・`aria-label="表のメニュー"` のメニュー（`hidden` で開閉し、絞り込みのドロワーと同じ開閉の作法で、開いたら最初の項目へフォーカスを移し、
+項目が無い表（`count` だけの表）では `tabindex="-1"` を付けたメニューそのものへフォーカスを移す。Esc で閉じてボタンへフォーカスを戻す）を開く。
+メニューは、`count` の表では先頭に件数（`{表示している行の数} / {全ての行の数} 件を表示`）を出し、
+続けて機能を持つ表だけに「テーブル設定」（`columns`・`reorder`）・「集計」（`total`）・「表をコピー」（`copy`）・「元の CSV を表示」（`data-source="csv"`）
+の項目（アイコンと文字のボタン）をこの順に並べる。
+件数は、表のメニューのボタンの `aria-label` を `表のメニュー（{表示している行の数} / {全ての行の数} 件）`（`count` でない表は `表のメニュー`）にし、
+表を囲む要素の中の画面に出さない `aria-live="polite"` の要素に `{全ての行の数} 件中 {表示している行の数} 件を表示` を出して、絞り込みのたびにメニューの件数とあわせて書き換える。
+列の表示と並び順は、表のメニューの「テーブル設定」の項目（`aria-controls` を持つ。押すと表のメニューを閉じる）で、
+`role="dialog"` のテーブル設定のパネル（絞り込みのドロワーと同じ開閉の作法で、開いたら一覧の最初のつまみか目のアイコンへフォーカスを移し、Esc で閉じて表のメニューのボタンへフォーカスを戻す）を開く。
+画面の幅が 48rem 未満のときは、パネルの高さを画面の高さの 25% までにし、列の一覧をパネルの中で縦にスクロールさせ、フォーカスを移した項目が見えるようにスクロールする。
+パネルは、タイトル（`columns` があれば `表示と並び順`、`reorder` だけなら `並び順`）・列名の一覧・操作の案内を持つ。
+一覧の各行は、`reorder` の表では並べ替えのつまみ（`aria-label` が `「{列名}」の列を並べ替える`）を、
+`columns` の表では表示・非表示の目のアイコン（`aria-pressed` を持ち、`aria-label` が `「{列名}」を隠す`・隠した後は `「{列名}」を表示`）を持つ。
+描いた直後は `data-hide` の列の見出しとセルを `hidden` にし、Markdown に記載した先頭の列の目のアイコンは並べ替えた後も `disabled` にして、案内に `先頭の列は隠せません` を出す。
+隠した列があるときは、表のメニューのボタンに隠した列の数のバッジを出し、`aria-label` の `表のメニュー` の直後、
+括弧の外に `・{隠した列の数} 列を非表示` を加える（`count` の表は `表のメニュー・{隠した列の数} 列を非表示（{表示している行の数} / {全ての行の数} 件）`、
+`count` でない表は `表のメニュー・{隠した列の数} 列を非表示`）。
+`total` の表は、`data-total` に記載した計算ごとに 1 行ずつ、
+`合計`（`sum`）・`平均`（`avg`）・`件数`（`count`）の順に `tfoot` の行（`data-total-kind="{計算}"`）を配置する。
+各行の先頭のセルに計算の名前を、その計算を持つ列のセルに表示している行で集計した値を出し、ほかのセルは空にする（先頭の列を集計する行は、名前を左、値をセルの末尾に配置する）。絞り込みのたびにもう一度計算する。
+`sum`・`avg` は空のセルを除いて計算し、桁区切りを付けて小数は 2 桁までに丸める（平均する値が無いときは `—`）。`count` は空でないセルの数。
+`sum`・`avg` の列の本文の行（絞り込みに関わらず全ての行）に数として読み込めないセル（空のセルは数えない）が 1 つでもあれば、その列のその計算のセルを空にする（警告は `render` が表の上に配置する）。
+表のメニューの「集計」の項目（`aria-expanded`・`aria-controls` を持つ）で、
+表のメニューの中に `表示する集計` のメニュー（`data-total` に記載した計算の名前のチェックボックス。
+開いたら最初のチェックボックスへフォーカスを移し、Esc で表のメニューごと閉じて表のメニューのボタンへフォーカスを戻す）を開いて出す行を選ばせる。
+描いたときは全ての計算にチェックを入れ、チェックを解除した計算の行を `hidden` にし、出したこと・隠したことをスクリーンリーダーで通知する。選択は覚えず、再描画すると全ての計算に戻す。
+列を隠すと、その列の `tfoot` のセルも `hidden` にする。並べ替えで `tfoot` は動かない。
+表のメニューの「表をコピー」の項目（lucide の `copy` のアイコンと文字。`aria-expanded`・`aria-controls` を持つ）は、
+表のメニューの中に `コピーの形式` のメニュー（`Markdown の表`・`TSV` のボタン。開いたら最初のボタンへフォーカスを移し、Esc で表のメニューごと閉じて表のメニューのボタンへフォーカスを戻す）を開く。
+形式を押すと形式のメニューと表のメニューを閉じてフォーカスを表のメニューのボタンに戻し、見出しの行と表示している行の、表示している列のセルの文字を、
+選んだ形式で `navigator.clipboard.writeText` に書き込む（集計の行・行の詳細は含めない）。
+Markdown の表は見出しの行・`| --- |` の区切りの行・本文の行を `| セル | セル |` の構造で改行で並べ、セルの中の `|` を `\|` にする。TSV はセルをタブで、行を改行で区切る。
+書き込めたら表のメニューのボタンのアイコンを lucide の `check` にして 2 秒で戻し、表を囲む要素の中の `role="status"` の要素でコピーした形式をスクリーンリーダーで通知する。
+記載できないとき（`navigator.clipboard` が無いか拒まれた）は、
+表を囲む要素の中の表の前に `role="group"` のパネル（タイトル・手動でコピーする案内・コピーする中身を入れた読み取り専用の `textarea`・閉じるボタン）を出し、
+`textarea` へフォーカスを移して中身を全て選択し、書き込めなかったことと手動でコピーできることをスクリーンリーダーで通知する。
+パネルは閉じるボタンか、パネルの中にフォーカスがある間の Esc で閉じ、フォーカスを表のメニューのボタンに戻す。もう一度コピーするときは前のパネルを閉じてから記載する。どちらも例外を外へ出さない。
+`rowlink` の表は、URL の `#` の後ろ（`#` が 2 つあれば最後の `#` の後ろ）を `decodeURIComponent` したもの（読み込めないときはそのまま）
+が行の `id` を指すとき（描いたときと `hashchange`）、その行を囲む閉じた表・閉じたセクションを開き、行が絞り込みで隠れていればその表の絞り込みを解除してから行へ移り、
+その行だけに `data-target` を付けて強調する。行へのリンクのマーカーは、行を指したとき・フォーカスしたとき・`data-target` の行・コピーの結果を表示している間に出し、指せない端末では常に薄く出す。
+コピーの結果の通知の要素（`role="status"`）は結果が無い間も残し、枠・余白・背景は結果がある間のみ描く。
+マーカーを押すと、移る動き（アドレスバーの URL を行を指す URL にする）はそのままに、
+マーカーの解決済みの `href`（`rewriteLinks` が書き換えた後の値をページの URL で解決した絶対 URL）を `navigator.clipboard.writeText` に書き込み、
+描くときにマーカーの横へ配置しておいた空の `role="status"` の要素の文字を、書き込めたら `リンクをコピーしました`、書き込めなければ `リンクをコピーできませんでした` に書き換え、
+2 秒後に空に戻す（例外を外へ出さない）。
+印刷では表のメニューのボタンとメニュー・行へのリンクのマーカーを出さず、件数（メニューの先頭の `{表示している行の数} / {全ての行の数} 件を表示`）を表の上に出し、出している集計の行を出し、隠した列は隠したままにする。
+`thead` が複数の行を持つ表は、並べ替え・ピン止め・絞り込みのボタンを、列ごとにその列だけを覆う最下段の見出しのセル（上の行から縦に結合したセルを含む）に配置する。
+`data-merge-columns` の表は、並べ替え・絞り込みのたびにその列の結合を解き、表示している行の隣り合う同じ値のセルをもう一度結合する（始まりのセルに `rowspan`、続くセルに `hidden`）。
+並べ替え・絞り込み・コピー・集計は、`data-merge` のセルも値を持つセルとして扱う
 
 #### セクションと行の詳細の開閉
 
-セクションの見出しの中に、見出しの文字を包む 1 つの `span.mdmark-label-text`・`aria-expanded` と `aria-controls` を持つ開閉のボタン・アンカーをこの順に並べ（[ボタンと並べる文字](./API.mark.md#ボタンと並べる文字)）、閉じたセクションの `mdmark-section-body` を `hidden="until-found"` にする（`data-section="closed"` は閉じた状態で始める）。
+セクションの見出しの中に、見出しの文字を包む 1 つの `span.mdmark-label-text`・`aria-expanded` と `aria-controls` を持つ開閉のボタン・
+アンカーをこの順に並べ（[ボタンと並べる文字](./API.mark.md#ボタンと並べる文字)）、閉じたセクションの `mdmark-section-body` を `hidden="until-found"` にする（`data-section="closed"`
+は閉じた状態で始める）。
 URL の `#ID` が閉じたセクションの中を指すとき（`mount` で描いたときと `hashchange`）と、ページ内検索が閉じたセクションの中に該当したときは、そのセクションを開く。
 `#ID` が見出しを指すときは、見出し自身の閉じたセクションも開く（表の行・コメントのマーカーなど見出しでない先へ移るときは、囲むセクションだけを開く）。
-読者が開閉したセクション（開閉のボタン・Shift での入れ子の開閉・すべて展開・すべて折りたたむ・URL の `#ID`・右側の目次から移る・コメントの箇所へ移る・ページ内検索で開いたもの）の開閉は `mount` ごとに覚え、`update` で再描画すると `mdmark-section-body` の `id` が同じセクションをその開閉で描く。
+読者が開閉したセクション（開閉のボタン・Shift での入れ子の開閉・すべて展開・すべて折りたたむ・URL の `#ID`・右側の目次から移る・コメントの箇所へ移る・ページ内検索で開いたもの）の開閉は `mount` ごとに覚え、
+`update` で再描画すると `mdmark-section-body` の `id` が同じセクションをその開閉で描く。
 覚えていないセクションと、`data-section` が覚えたときと変わったセクションはマーカーのとおりの開閉で描く。
 `update` では URL の `#ID` のセクションを再度開かない。
 印刷の前後の開閉は覚えず、同じ要素への 2 回目の `mount` と `destroy` で覚えた開閉を捨てる（[文書のキーで状態を保つ](./API.mark.md#文書のキーで状態を保つ)の状態は、同じ `documentKey` の `mount` で戻す）。
@@ -246,24 +339,33 @@ URL の `#ID` が閉じた行の詳細の中の要素を指す場合（`mount` �
 
 #### 再描画で部品の開閉を保つ
 
-読者が手で開閉した行の詳細・details の範囲（`collapse` で折りたたみに入れたタブ・ステップを含み、同じ種類として数える）・折りたたみの注意書き・フロントマターの折りたたみ・ファイルツリーのフォルダ・コードの折りたたみ・階層の表の行の開閉を `mount` ごとに覚え、`update` で再描画すると同じ要素をその開閉で描く。
-同じ部品は、囲む最も内側の見出しのセクションの `mdmark-section-body` の `id`（見出しより前の部品は文書の先頭として扱う）と、そのセクションの中で同じ種類の部品の何番目か（入れ子のセクションの中の部品は数えない）で対応を取り、部品の中の要素は鍵で対応を取る（行の詳細はマーカーの `at` の行の位置（並べ替え・絞り込みに左右されない）、ファイルツリーはフォルダのパス、コードの折りたたみは行番号、階層の表は行の `data-path`。details の範囲・注意書き・フロントマターの折りたたみは部品そのものが要素）。
+読者が手で開閉した行の詳細・details の範囲（`collapse` で折りたたみに入れたタブ・ステップを含み、
+同じ種類として数える）・折りたたみの注意書き・フロントマターの折りたたみ・ファイルツリーのフォルダ・コードの折りたたみ・階層の表の行の開閉を `mount` ごとに覚え、`update` で再描画すると同じ要素をその開閉で描く。
+同じ部品は、囲む最も内側の見出しのセクションの `mdmark-section-body` の `id`（見出しより前の部品は文書の先頭として扱う）と、
+そのセクションの中で同じ種類の部品の何番目か（入れ子のセクションの中の部品は数えない）で対応を取り、
+部品の中の要素は鍵で対応を取る（行の詳細はマーカーの `at` の行の位置（並べ替え・絞り込みに左右されない）、ファイルツリーはフォルダのパス、コードの折りたたみは行番号、階層の表は行の `data-path`。
+details の範囲・注意書き・フロントマターの折りたたみは部品そのものが要素）。
 押した回数によらず最後の開閉を覚える。
-覚えていない要素と、開閉のマーカー（details の `open`・注意書きの `+`/`-`・ファイルツリーの `data-open`・コードの `data-folded`）の指定が覚えたときと変わった要素は、マーカーのとおりの開閉で描く。
+覚えていない要素と、開閉のマーカー（details の `open`・注意書きの `+`/`-`・ファイルツリーの `data-open`・コードの `data-folded`）の指定が覚えたときと変わった要素は、
+マーカーのとおりの開閉で描く。
 印刷の前後の開閉は覚えず、同じ要素への 2 回目の `mount` と `destroy` で覚えた開閉を捨てる（[文書のキーで状態を保つ](./API.mark.md#文書のキーで状態を保つ)の状態は、同じ `documentKey` の `mount` で戻す）。
 map の図のグループ・ブロックの開閉は、この記録ではなく[map の状態の保存](./API.mark.md#map-の状態の保存)のとおりに描く
 
 #### 拡張のマーカー
 
-登録した拡張のマーカーの場所は、拡張の `schema` で `{ options, definition }`（`options` はマーカーの引数の JSON のオブジェクト、`definition` は範囲の中の部品の定義）を検査し、合えば `load` で読み込んだモジュールの `draw` に同じ値で描かせる。引数が JSON のオブジェクトでない（今の書き方の）拡張のマーカーは `schema` も `load` も呼ばず、`render` と同じ記載の警告をその場所に描く。合わなければ記載の警告、読み込めなければ通知ブロックに替える
+- 登録した拡張のマーカーの場所は、拡張の `schema` で `{ options, definition }`（`options` はマーカーの引数の JSON のオブジェクト、
+  `definition` は範囲の中の部品の定義）を検査し、合えば `load` で読み込んだモジュールの `draw` に同じ値で描かせる。
+  引数が JSON のオブジェクトでない（今の書き方の）拡張のマーカーは `schema` も `load` も呼ばず、`render` と同じ記載の警告をその場所に描く。合わなければ記載の警告、読み込めなければ通知ブロックに替える
 
 #### 用語と関連文書の一覧の id
 
-1 つのページに文書を 2 つ以上描いても重ならないよう、`mount` は用語の下線のツールチップと関連文書の一覧のタイトルの `id` を、モジュールの通し番号でページの中で一意な値にもう一度振り、それを指す `aria-describedby`・`aria-details`・`aria-labelledby` も修正する。`update` でもう一度振る。`render` の出力の `id` は文書の中で一意なまま
+- 1 つのページに文書を 2 つ以上描いても重ならないよう、`mount` は用語の下線のツールチップと関連文書の一覧のタイトルの `id` を、モジュールの通し番号でページの中で一意な値にもう一度振り、
+  それを指す `aria-describedby`・`aria-details`・`aria-labelledby` も修正する。`update` でもう一度振る。`render` の出力の `id` は文書の中で一意なまま
 
 #### 図の拡大・縮小
 
-図の部品の右上に、表示する枠へ重ねた角の丸いパネル（`role="toolbar"`）を配置し、縮小・倍率・拡大・全画面のボタンと、パネルを開閉するボタンをこの順に並べる（アイコンは lucide の `minus`・`plus`・`expand`・`ellipsis`。倍率のボタンは今の倍率を `125%` の構造の文字で出す）。
+図の部品の右上に、表示する枠へ重ねた角の丸いパネル（`role="toolbar"`）を配置し、縮小・倍率・拡大・全画面のボタンと、
+パネルを開閉するボタンをこの順に並べる（アイコンは lucide の `minus`・`plus`・`expand`・`ellipsis`。倍率のボタンは今の倍率を `125%` の構造の文字で出す）。
 パネルは描いたとき畳んで、倍率のボタンと開閉のボタンだけを出し、開閉のボタンを押すたびに開閉する。開閉のボタンは、畳んだときも開いたときもパネルの右上に配置する。
 map の図のツール（戻る・全て開く・全て閉じる・元に戻す）はパネルの先頭に並べ、開いたときだけ出す。ただし戻るボタンは、グループの中へ入っている間は畳んだパネルにも倍率のボタンの前に出す。
 パネルは開いたときも折り返さず 1 行に並べる。図の枠の幅が 30rem 未満のときは、ボタンを 24px 角（倍率のボタンは幅 2.5rem 以上）にし、ボタンの間を詰めて収める。
@@ -274,32 +376,49 @@ map の図のツール（戻る・全て開く・全て閉じる・元に戻す�
 倍率のボタンのスクリーンリーダー向けの名前は `倍率 {今の倍率}。全体が収まる倍率に戻す` にし、倍率が変わるたびに書き換える。
 図の中にフォーカスがある間だけ、キーの `+`・`-`・`0` で拡大・縮小・戻すをする。
 下限・上限ではその向きのボタンを押せなくする。
-ホイールで倍率は変えない。表示する枠が縦にスクロールできない間は、ホイールを文書のスクロールと Shift との横のスクロールに任せる。拡大して縦にスクロールできる間は、表示する枠の上の `ctrlKey` を持たないホイールを取り消し、`deltaY` を表示する枠の祖先のうち縦にスクロールできる最も近い要素（無ければ文書）のスクロールに、`deltaX` を表示する枠の横のスクロールにする（`deltaMode` が行のときは 1 行 16px、ページのときはスクロールする要素の高さ・表示する枠の幅で換算する）。
+ホイールで倍率は変えない。表示する枠が縦にスクロールできない間は、ホイールを文書のスクロールと Shift との横のスクロールに任せる。
+拡大して縦にスクロールできる間は、表示する枠の上の `ctrlKey` を持たないホイールを取り消し、`deltaY` を表示する枠の祖先のうち縦にスクロールできる最も近い要素（無ければ文書）のスクロールに、
+`deltaX` を表示する枠の横のスクロールにする（`deltaMode` が行のときは 1 行 16px、ページのときはスクロールする要素の高さ・表示する枠の幅で換算する）。
 表示する枠の幅が変わったとき、描いたときの倍率のままなら収まる倍率をもう一度求める。
 埋め込んだ HTML の中の図の部品にも同じパネルと操作を付け、部品でない HTML には付けない
 
 #### 図の移動
 
-図の文字（mermaid の図の SVG の `text`・`foreignObject` の中のノード・線のラベル・メッセージ・タスク名の文字を含む）の上ではカーソルを `text` にして文字を選ばせ、それ以外の上では `grab` にして、ドラッグした分だけ図を動かす（ドラッグの間は `grabbing` で、文字を選ばせない）。
+図の文字（mermaid の図の SVG の `text`・`foreignObject` の中のノード・線のラベル・メッセージ・タスク名の文字を含む）の上ではカーソルを `text` にして文字を選ばせ、
+それ以外の上では `grab` にして、ドラッグした分だけ図を動かす（ドラッグの間は `grabbing` で、文字を選ばせない）。
 map の構成図のリンク先を持つノード（`a.mdmark-diagram-node-link`）の上は、名前の文字の上も含めてカーソルを `pointer` にし、文字を選ばせない。
-その上で押したまま 4px を超えて動かしたときはノードを動かし、離した後の `click` を `window` のキャプチャで止め（`preventDefault` と `stopPropagation`）、利用側が `document` で `click` を受けてもリンク先を開かない。
+その上で押したまま 4px を超えて動かしたときはノードを動かし、離した後の `click` を `window` のキャプチャで止め（`preventDefault` と `stopPropagation`）、
+利用側が `document` で `click` を受けてもリンク先を開かない。
 この `window` の受け取りは、動かした後の 1 回の `click` を止めたら解除し、`update`・`destroy` でも解除する。
 動かさずに押して離したときと Enter は、リンクとして開く。
-タッチ（`pointerType` が `touch`）の指 1 本の移動はポインターのイベントで図を動かさず、表示する枠のスクロールとしてブラウザに任せる（`touch-action` は `pan-x pan-y`、`overflow-x` は `auto`）。
-倍率が収まる倍率以下で、図の高さが表示する枠の高さに収まる間は表示する枠に `data-at-fit` を付けて縦のスクロールを止め（`overflow-y: hidden`）、図の上の縦の指の移動を文書のスクロールにする。`data-at-fit` が無い間（拡大した後と、`--mdmark-diagram-max-height` で表示する枠の高さを切られて図が縦に収まらない間。開いたときの倍率を含む）は縦にもスクロールする（`overflow-y: auto`）。倍率と表示する枠の大きさが変わるたびに `data-at-fit` を付け直す。図の端を越えた指の移動は、ブラウザのスクロールの連鎖で文書のスクロールになる。
-シーケンス図の参加者の箱の並べ替えのドラッグを受ける範囲（名前の文字の外）は `touch-action: pan-y` にし、指の横の移動をブラウザのスクロールにせず並べ替えのドラッグにする（縦の指の移動は図と文書のスクロールのまま）。構成図のノード・グループ・線の区間は指では動かさず、その上の指の移動も表示する枠のスクロールにする（マウスでは動かす）。
-図の上の 2 本の指の間隔の変化は、2 本の指の中点の下の図の点を保った倍率の変更にし、[図の拡大・縮小](./API.mark.md#図の拡大縮小)と同じ下限・上限に収める。表示する枠の上の 2 本の指の `touchmove`（`passive: false` で受ける）と、Safari の `gesturestart`・`gesturechange` は取り消して、ブラウザのページの拡大を止める。図の外のピンチはブラウザに任せる。
+タッチ（`pointerType` が `touch`）の指 1 本の移動はポインターのイベントで図を動かさず、
+表示する枠のスクロールとしてブラウザに任せる（`touch-action` は `pan-x pan-y`、`overflow-x` は `auto`）。
+倍率が収まる倍率以下で、図の高さが表示する枠の高さに収まる間は表示する枠に `data-at-fit` を付けて縦のスクロールを止め（`overflow-y: hidden`）、図の上の縦の指の移動を文書のスクロールにする。
+`data-at-fit` が無い間（拡大した後と、`--mdmark-diagram-max-height` で表示する枠の高さを切られて図が縦に収まらない間。
+開いたときの倍率を含む）は縦にもスクロールする（`overflow-y: auto`）。倍率と表示する枠の大きさが変わるたびに `data-at-fit` を付け直す。
+図の端を越えた指の移動は、ブラウザのスクロールの連鎖で文書のスクロールになる。
+シーケンス図の参加者の箱の並べ替えのドラッグを受ける範囲（名前の文字の外）は `touch-action: pan-y` にし、
+指の横の移動をブラウザのスクロールにせず並べ替えのドラッグにする（縦の指の移動は図と文書のスクロールのまま）。構成図のノード・グループ・線の区間は指では動かさず、その上の指の移動も表示する枠のスクロールにする（マウスでは動かす）。
+図の上の 2 本の指の間隔の変化は、2 本の指の中点の下の図の点を保った倍率の変更にし、[図の拡大・縮小](./API.mark.md#図の拡大縮小)と同じ下限・上限に収める。
+表示する枠の上の 2 本の指の `touchmove`（`passive: false` で受ける）と、Safari の `gesturestart`・`gesturechange` は取り消して、ブラウザのページの拡大を止める。
+図の外のピンチはブラウザに任せる。
 図の枠を共有する全ての図（map・グラフ・mermaid の図・埋め込んだ HTML の中のチャート）に適用する。
 図の表示する枠は `tabindex="0"` を持ち、フォーカスの間は矢印キーで押した向きの先が見えるよう 80px ずつ動かす（動かせる向きがあるときだけ文書のスクロールを止める）。図を動かすボタンは持たない。
 ポインターを押してから動いた距離がしきい値より小さい間は図を動かさず、グラフの項目のツールチップを出したままにし、しきい値を越えたら動かし始めて出しているツールチップを閉じる
 
 #### 差分の取り出し元
 
-`revisions(docId: string): Promise<DiffRevision[]>` と `content({ docId, revisionId }: { docId: string; revisionId: string }): Promise<string>` を持つ。`revisions` はリビジョンを新しい順に返却し、mdmark は並べ替えない。`DiffRevision` は `id`（空でない文字列・必須）・`at`（ISO 8601 の日時の文字列・必須）・`label`（文字列・任意）・`author`（文字列・任意）。`content` は Markdown の文字列を返却する。`revisions` が配列でない・`id` か `at` が無いか構造が合わない・`id` が重なる・`content` が文字列でないときは、reject と同じに扱う
+- `revisions(docId: string): Promise<DiffRevision[]>` と
+  `content({ docId, revisionId }: { docId: string; revisionId: string }): Promise<string>` を持つ。
+  `revisions` はリビジョンを新しい順に返却し、mdmark は並べ替えない。
+  `DiffRevision` は `id`（空でない文字列・必須）・`at`（ISO 8601 の日時の文字列・必須）・`label`（文字列・任意）・`author`（文字列・任意）。
+  `content` は Markdown の文字列を返却する。
+  `revisions` が配列でない・`id` か `at` が無いか構造が合わない・`id` が重なる・`content` が文字列でないときは、reject と同じに扱う
 
 #### 差分を開く UI
 
-`diffSource` を指定したとき、本文（右側の目次を配置するときは本文の列、配置しないときは `el`）の直下の最初の `h1` を文書のタイトルにし、タイトルの直後（`h1` が無ければ本文の先頭）に、`aria-expanded`・`aria-controls` を持つ「変更表示」のボタンと差分の場所を配置する。
+`diffSource` を指定したとき、本文（右側の目次を配置するときは本文の列、配置しないときは `el`）の直下の最初の `h1` を文書のタイトルにし、タイトルの直後（`h1` が無ければ本文の先頭）に、
+`aria-expanded`・`aria-controls` を持つ「変更表示」のボタンと差分の場所を配置する。
 タイトルがセクションのときはタイトルとそのセクションの中身の間に配置し、H1 のセクションを閉じてもボタンは隠れない。
 押すと、本文の直下のうちタイトル・ボタン・差分の場所を除く要素と、右側の目次を隠し、差分の場所に差分を出す。
 差分を開いている間は、セクションの開閉（開閉のボタン・`hashchange`）でセクションの状態が変わっても隠した要素を出さない。
@@ -308,30 +427,47 @@ map の構成図のリンク先を持つノード（`a.mdmark-diagram-node-link`
 
 #### 比べる 2 つのリビジョン
 
-差分を開くたびに `revisions` を 1 回呼ぶ。2 つ以上あれば、前に 2 番目・後に 1 番目のリビジョンを選び、`content` を前と後に 1 回ずつ呼ぶ。前と後の選ぶ欄の項目は、日時（JST）と `label`・`author` を並べる。前の欄では一番新しいリビジョンを、後の欄では前に選んだもの以前のリビジョンを選べなくし、前をもう一度選んで後が前以前になったら、後を前の 1 つ新しいリビジョンに移す。もう一度選ぶたびに選んだ 2 つの `content` をもう一度呼ぶ。リビジョンが 1 つなら `content` を呼ばず、`この文書のリビジョンは 1 つだけのため、比較対象のリビジョンがありません。` を出す
+- 差分を開くたびに `revisions` を 1 回呼ぶ。2 つ以上あれば、前に 2 番目・後に 1 番目のリビジョンを選び、`content` を前と後に 1 回ずつ呼ぶ。
+  前と後の選ぶ欄の項目は、日時（JST）と `label`・`author` を並べる。
+  前の欄では一番新しいリビジョンを、後の欄では前に選んだもの以前のリビジョンを選べなくし、前をもう一度選んで後が前以前になったら、後を前の 1 つ新しいリビジョンに移す。
+  もう一度選ぶたびに選んだ 2 つの `content` をもう一度呼ぶ。リビジョンが 1 つなら `content` を呼ばず、`この文書のリビジョンは 1 つだけのため、比較対象のリビジョンがありません。` を出す
 
 #### 差分の待ち
 
-取り出し元の待ちが 1 秒を過ぎたら差分の場所に `変更を読み込んでいます` の枠を出し、2 秒を過ぎたら回る表示を追加する。待つ間にもう一度選ぶ・閉じる・`update`・`destroy` があったら、前の待ちの結果は描かない。mdmark は待ちを時間で打ち切らず、打ち切るときは取り出し元が reject で返却する
+- 取り出し元の待ちが 1 秒を過ぎたら差分の場所に `変更を読み込んでいます` の枠を出し、2 秒を過ぎたら回る表示を追加する。待つ間にもう一度選ぶ・閉じる・`update`・`destroy` があったら、前の待ちの結果は描かない。
+  mdmark は待ちを時間で打ち切らず、打ち切るときは取り出し元が reject で返却する
 
 #### 差分の計算
 
-2 つの Markdown のソースを、空白だけの行を除いて行ごとに比べる（空白だけの行どうしの一致を、変えていない行の手がかりにしない。最後の行の改行の有無は比べない）。除いた空白だけの行は、前と後のそれぞれで直前の空白でない行（無ければソースの先頭）に付ける。付けた先が同じ行かソースの先頭なら、前と後の空白だけの行を前から順に対にし、文字が同じ対を同じ行、文字が違う対を削除した行と追加した行、対にならない行を削除した行か追加した行にする。付けた先が削除した行・追加した行なら、その行と同じにする。変えた塊の中で、削除した行と追加した行を前から順に対にし、対の行を単語ごとに比べる。単語の区切りは `Intl.Segmenter`（`ja`・`word`）で、持たないブラウザでは 1 文字ずつ比べる
+- 2 つの Markdown のソースを、空白だけの行を除いて行ごとに比べる（空白だけの行どうしの一致を、変えていない行の手がかりにしない。最後の行の改行の有無は比べない）。
+  除いた空白だけの行は、前と後のそれぞれで直前の空白でない行（無ければソースの先頭）に付ける。
+  付けた先が同じ行かソースの先頭なら、前と後の空白だけの行を前から順に対にし、文字が同じ対を同じ行、文字が違う対を削除した行と追加した行、対にならない行を削除した行か追加した行にする。
+  付けた先が削除した行・追加した行なら、その行と同じにする。変えた塊の中で、削除した行と追加した行を前から順に対にし、対の行を単語ごとに比べる。
+  単語の区切りは `Intl.Segmenter`（`ja`・`word`）で、持たないブラウザでは 1 文字ずつ比べる
 
 #### 差分の行
 
-ソースの行を、文字のまま 1 行ずつ出す。前にだけある行は class `mdmark-diff-line`・`data-kind="del"`、後にだけある行は `data-kind="add"`、同じ行は `data-kind="same"` を持つ。削除した行・追加した行は行頭に `-`・`+` のマーカー（`aria-hidden`）と、スクリーンリーダー向けの名前 `削除した行: `・`追加した行: `（見えない文字）を持つ。対の行で変わった単語は、削除した側を `del`、追加した側を `ins` で囲む。選ぶ欄の下の `role="status"` に `削除した行 {数}・追加した行 {数}` を出す。2 つの本文が同じなら行を出さず、`選んだ 2 つのリビジョンの本文に、変更はありません。` を出す
+- ソースの行を、文字のまま 1 行ずつ出す。
+  前にだけある行は class `mdmark-diff-line`・`data-kind="del"`、後にだけある行は `data-kind="add"`、同じ行は `data-kind="same"` を持つ。
+  削除した行・追加した行は行頭に `-`・`+` のマーカー（`aria-hidden`）と、スクリーンリーダー向けの名前 `削除した行: `・`追加した行: `（見えない文字）を持つ。
+  対の行で変わった単語は、削除した側を `del`、追加した側を `ins` で囲む。選ぶ欄の下の `role="status"` に `削除した行 {数}・追加した行 {数}` を出す。
+  2 つの本文が同じなら行を出さず、`選んだ 2 つのリビジョンの本文に、変更はありません。` を出す
 
 #### 差分の通知ブロック
 
-通知ブロックと同じ要素に配置する。`revisions` を取り出せないときは、タイトル `変更の履歴を表示できません`・本文 `リビジョンの一覧を取り出せませんでした。時間をおいて、変更をもう一度開いてください。` を差分の場所に出す。`content` を取り出せないときは、選ぶ欄を残し、タイトル `このリビジョンの本文を表示できません`・本文 `「{リビジョンの説明}」の本文を取り出せませんでした。別のリビジョンを選んでください。`（2 つとも取り出せなければ `「…」と「…」`）を差分の行の場所に出し、もう一度選べば差分を再描画する
+- 通知ブロックと同じ要素に配置する。
+  `revisions` を取り出せないときは、タイトル `変更の履歴を表示できません`・本文 `リビジョンの一覧を取り出せませんでした。時間をおいて、変更をもう一度開いてください。` を差分の場所に出す。
+  `content` を取り出せないときは、選ぶ欄を残し、タイトル `このリビジョンの本文を表示できません`・
+  本文 `「{リビジョンの説明}」の本文を取り出せませんでした。別のリビジョンを選んでください。`（2 つとも取り出せなければ `「…」と「…」`）を差分の行の場所に出し、もう一度選べば差分を再描画する
 
 #### ビューの操作
 
 `mdmark-view` の頭に、`role="group"`・`aria-label="ビューの表示"` の中に `aria-pressed` を持つ「ボード」「表」のボタンを配置する（`board` が無いときは配置しない）。
-ボードは `board.group.column` の列の値ごとの列を表に出た順に横に並べ、列の見出しにアイコン・値・項目の数を出し、項目は表の行の順に、先頭の列の値をタイトルに、`board.group.column` の列を除く残りの列を列名と値の組で出す。
+ボードは `board.group.column` の列の値ごとの列を表に出た順に横に並べ、列の見出しにアイコン・値・項目の数を出し、項目は表の行の順に、先頭の列の値をタイトルに、
+`board.group.column` の列を除く残りの列を列名と値の組で出す。
 描く先の幅に収まらない列はボードの中で横にスクロールさせる。
-表形式は範囲の表をそのまま使用し、記法の表と同じ並べ替え（長文の列と `columns.{列名}.sort` が `false` の列には付けない。`columns.{列名}.sort_order` の列は記法の表と同じ値ごとの番号の順。[値ごとの並べ替えの順](./API.mark.md#値ごとの並べ替えの順)）と、`columns.{列名}.filter` の列にだけ記法の表と同じ絞り込みを付ける（[表の操作](./API.mark.md#表の操作)）。
+表形式は範囲の表をそのまま使用し、記法の表と同じ並べ替え（長文の列と `columns.{列名}.sort` が `false` の列には付けない。
+`columns.{列名}.sort_order` の列は記法の表と同じ値ごとの番号の順。[値ごとの並べ替えの順](./API.mark.md#値ごとの並べ替えの順)）と、`columns.{列名}.filter` の列にだけ記法の表と同じ絞り込みを付ける（[表の操作](./API.mark.md#表の操作)）。
 絞り込みは表形式にだけ適用し、ボードは常に全ての項目を出し、表形式に戻すと絞り込みは残っている。
 ビューの上に検索欄と件数は配置しない。
 印刷では今のビューを出し、切り替えと絞り込みのボタンは出さない。
@@ -339,18 +475,32 @@ map の構成図のリンク先を持つノード（`a.mdmark-diagram-node-link`
 
 #### ボードの列の見出しのアイコン
 
-列の値から lucide のアイコンを参照する。既定の対応は `未着手` → `circle-dashed`・`進行中` → `circle-dot`・`保留` → `circle-pause`・`完了` → `circle-check`・`中止` → `circle-x` で、対応に無い値は `circle`。マーカーの `board.values.{値}.icon` は既定の対応に重ねて値ごとに上書きする。使用できるアイコンは mdmark がまとめるものに限り、既定の 6 つと `inbox`・`archive`・`clock`・`flag`・`star`・`bug`・`eye`・`lock`・`zap`・`ban`。アイコンは `aria-hidden` を持ち、列の見出しのスクリーンリーダーは値と項目の数だけにする
+- 列の値から lucide のアイコンを参照する。
+  既定の対応は `未着手` → `circle-dashed`・`進行中` → `circle-dot`・`保留` → `circle-pause`・`完了` → `circle-check`・`中止` → `circle-x` で、
+  対応に無い値は `circle`。マーカーの `board.values.{値}.icon` は既定の対応に重ねて値ごとに上書きする。
+  使用できるアイコンは mdmark がまとめるものに限り、既定の 6 つと `inbox`・`archive`・`clock`・`flag`・`star`・`bug`・`eye`・`lock`・`zap`・`ban`。
+  アイコンは `aria-hidden` を持ち、列の見出しのスクリーンリーダーは値と項目の数だけにする
 
 #### コメントの読み込みと保存の関数
 
-`load({ docId }: { docId: string }): Promise<MdmarkComment[]>` と `save({ docId, comment }: { docId: string; comment: MdmarkCommentDraft }): Promise<MdmarkComment>` を持つ。`MdmarkCommentDraft` は `quote`（選んだ文字）・`prefix`（選んだ文字の前の最大 32 文字）・`suffix`（後の最大 32 文字）・`body`（コメントの本文）の文字列。`MdmarkComment` はそれに `id`（空でない文字列）を追加したもの。`load` が配列でない・要素の構造が合わない、`save` が構造の合わない値を返却するときは reject と同じに扱う。mdmark はコメントを保存せず、利用側の保存先に任せる
+- `load({ docId }: { docId: string }): Promise<MdmarkComment[]>` と、次の `save` を持つ。
+  `MdmarkCommentDraft` は `quote`（選んだ文字）・`prefix`（選んだ文字の前の最大 32 文字）・`suffix`（後の最大 32 文字）・`body`（コメントの本文）の文字列。
+  `MdmarkComment` はそれに `id`（空でない文字列）を追加したもの。`load` が配列でない・要素の構造が合わない、`save` が構造の合わない値を返却するときは reject と同じに扱う。
+  mdmark はコメントを保存せず、利用側の保存先に任せる
+
+  ```text
+  save({ docId, comment }: { docId: string; comment: MdmarkCommentDraft }): Promise<MdmarkComment>
+  ```
 
 #### コメントの操作
 
 `comments` がオンで `commentStore` を指定したときだけ付ける。
-本文の文字を選ぶと、選んだ文字の末尾の下（収まらなければ上）に「コメント」のボタンを出し、DOM は選んだ最後の文字を含むブロックの直後（表のセルの場合はセルを含む表の直後、コードブロックの場合は帯を含むコードブロックの直後）に配置して Tab で届くようにする。
-ボタンを出すのは、選んだ最初と最後の文字（空白を除く）が、どちらも `el` の中のブロック（段落・リストの項目・表のセル・見出し・引用・コードブロック）の中にある場合とする。2 つのブロックは異なっていてもよい。ボタンを出しても隠しても、表のセルと表の幅と高さは変えない。
-最初か最後の文字が、[コメントの本文の文字](./API.mark.md#コメントの本文の文字)で除外する要素か、`summary`・タブ名の中にある選びには出さない。文中のコード・コードブロック・既にあるマーカーの中で始まるか終わる選びには出す。マーカーの中の文字を選ぶドラッグとダブルクリックでは、吹き出しを出さずにボタンを出す。
+本文の文字を選ぶと、選んだ文字の末尾の下（収まらなければ上）に「コメント」のボタンを出し、
+DOM は選んだ最後の文字を含むブロックの直後（表のセルの場合はセルを含む表の直後、コードブロックの場合は帯を含むコードブロックの直後）に配置して Tab で届くようにする。
+ボタンを出すのは、選んだ最初と最後の文字（空白を除く）が、どちらも `el` の中のブロック（段落・リストの項目・表のセル・見出し・引用・コードブロック）の中にある場合とする。2 つのブロックは異なっていてもよい。
+ボタンを出しても隠しても、表のセルと表の幅と高さは変えない。
+最初か最後の文字が、[コメントの本文の文字](./API.mark.md#コメントの本文の文字)で除外する要素か、`summary`・タブ名の中にある選びには出さない。文中のコード・コードブロック・既にあるマーカーの中で始まるか終わる選びには出す。
+マーカーの中の文字を選ぶドラッグとダブルクリックでは、吹き出しを出さずにボタンを出す。
 ボタンを押すと、選んだ文字の下に `role="dialog"` の入力欄（タイトル `「{選んだ文字}」へのコメント`・本文の欄・「キャンセル」「コメントを保存」）を開き、本文の欄へフォーカスを移す。
 Custom Highlight API があるブラウザでだけ、開いている間の選んだ文字に色を残す。
 本文が空のまま保存すると入力欄のそばに `コメントを記載してから保存してください。` を出す。
@@ -361,17 +511,23 @@ Custom Highlight API があるブラウザでだけ、開いている間の選�
 マーカーの押下・Enter・Space で、付いたコメントの本文を並べた吹き出しを開く。マーカーの属性・キーボードの操作・吹き出しの並びは、[重なる範囲とマーカーの構造](./API.mark.md#重なる範囲とマーカーの構造)に従う。
 吹き出しは閉じるボタン・外側の押下・Esc で閉じる。閉じるボタンと Esc で閉じた場合は、フォーカスをマーカーへ戻す。
 入力欄と吹き出しに出す選んだ文字は `quote` と同じにし、文字として出して、HTML として解釈しない。
-コメントの本文は、吹き出し・削除の確認・箇所が見つからないコメントの一覧のどれでも、[説明とコメントの本文の描画](./API.mark.md#説明とコメントの本文の描画)のとおり Markdown として描く。`load` が返却した文字と、`save`・`update` に指定する文字は変えない。
+コメントの本文は、吹き出し・削除の確認・箇所が見つからないコメントの一覧のどれでも、[説明とコメントの本文の描画](./API.mark.md#説明とコメントの本文の描画)のとおり Markdown として描く。
+`load` が返却した文字と、`save`・`update` に指定する文字は変えない。
 印刷ではマーカーの背景色を削除して下線だけを残し、ボタン・入力欄・吹き出しを出さない
 
 #### コメントの箇所
 
-描くたび（`mount`・`update`）に `load` を 1 回呼び、コメントごとに、[コメントの箇所の探し方](./API.mark.md#コメントの箇所の探し方)で箇所を探し、[重なる範囲とマーカーの構造](./API.mark.md#重なる範囲とマーカーの構造)のとおりマーカーで包む。範囲の一部か全部が重なるコメントも、全て箇所にする。箇所が見つからないコメントは、文書の末尾の「箇所が見つからないコメント」の一覧（選んだ文字と本文）に出し、空なら配置しない。`load` を読み込めないときはマーカーを付けず、新規のコメントは付けられる。マーカーは本文の文字を変えず、`destroy` で削除する
+- 描くたび（`mount`・`update`）に `load` を 1 回呼び、コメントごとに、[コメントの箇所の探し方](./API.mark.md#コメントの箇所の探し方)で箇所を探し、[重なる範囲とマーカーの構造](./API.mark.md#重なる範囲とマーカーの構造)のとおりマーカーで包む。
+  範囲の一部か全部が重なるコメントも、全て箇所にする。箇所が見つからないコメントは、文書の末尾の「箇所が見つからないコメント」の一覧（選んだ文字と本文）に出し、空なら配置しない。
+  `load` を読み込めないときはマーカーを付けず、新規のコメントは付けられる。マーカーは本文の文字を変えず、`destroy` で削除する
 
 #### コメントの修正と削除
 
-`commentStore` が `update({ docId, id, body }: { docId: string; id: string; body: string }): Promise<void>` と `remove({ docId, id }: { docId: string; id: string }): Promise<void>` のうち持っている関数ごとに、吹き出しのコメントごとの本文の右上へ、`update` なら `aria-label`・`title` が `編集`、`remove` なら `削除` のアイコンのボタンを配置する。
-「編集」は、そのコメントの場所を、`load`・`save`・`update` で受け渡した文字のままの本文を入れた入力欄（「キャンセル」「保存」）に替えて入力欄へフォーカスを移し、本文が空のまま保存すると `コメントを記載してから保存してください。` を出す。
+`commentStore` が `update({ docId, id, body }: { docId: string; id: string; body: string }): Promise<void>` と
+`remove({ docId, id }: { docId: string; id: string }): Promise<void>` のうち持っている関数ごとに、吹き出しのコメントごとの本文の右上へ、
+`update` なら `aria-label`・`title` が `編集`、`remove` なら `削除` のアイコンのボタンを配置する。
+「編集」は、そのコメントの場所を、`load`・`save`・`update` で受け渡した文字のままの本文を入れた入力欄（「キャンセル」「保存」）に替えて入力欄へフォーカスを移し、
+本文が空のまま保存すると `コメントを記載してから保存してください。` を出す。
 保存を待つ間は保存のボタンを押せなくして `保存しています…` にし、解決したら書き換えた本文を出してそのコメントの「編集」へフォーカスを移す。
 reject したら入力欄と本文を残し、`role="alert"` で `コメントを保存できませんでした。記載したコメントは残っています。もう一度「保存」を押してください。` を出す。
 キャンセルと Esc で入力欄を閉じ、書き換える前の本文に戻して「編集」へフォーカスを移す（書き換えた内容がある場合の確認は、[コメントの入力欄と編集欄の閉じ方](./API.mark.md#コメントの入力欄と編集欄の閉じ方)）。
@@ -379,56 +535,92 @@ reject したら入力欄と本文を残し、`role="alert"` で `コメント�
 「削除」は、そのコメントの下に `このコメントを削除しますか? 削除すると元に戻せません。` と「キャンセル」「削除」を出してキャンセルへフォーカスを移す。
 確認のキャンセルと Esc は、`remove` を呼ばずに確認を閉じ、そのコメントの「削除」へフォーカスを移す。
 確認の「削除」で `remove` を呼び、待つ間は押せなくして `削除しています…` にする。
-解決したら、コメントを吹き出しと、そのコメントを持つ全てのマーカーから除き、吹き出しを開いたマーカーにコメントが残れば次のコメント（無ければ前のコメント）の最初のボタンへフォーカスを移し、残らなければマーカーを削除して吹き出しを閉じ、マーカーを含んでいたブロックに `tabindex="-1"` を付けてフォーカスを移す（スクロールしない）。
+解決したら、コメントを吹き出しと、そのコメントを持つ全てのマーカーから除き、吹き出しを開いたマーカーにコメントが残れば次のコメント（無ければ前のコメント）の最初のボタンへフォーカスを移し、残らなければマーカーを削除して吹き出しを閉じ、
+マーカーを含んでいたブロックに `tabindex="-1"` を付けてフォーカスを移す（スクロールしない）。
 reject したらコメントとマーカーを残し、削除の確認を開いたまま `role="alert"` で `コメントを削除できませんでした。もう一度「削除」を押してください。` を出す。
 修正・削除を待つ間に再描画するか `destroy` したときは、その結果を描かない
 
 #### コメントの再読み込み
 
-`reloadComments` は `load` を 1 回呼び、解決したら今のマーカーを削除してから[コメントの箇所](./API.mark.md#コメントの箇所)のとおりマーカーと「箇所が見つからないコメント」の一覧をもう一度付け、その後に Promise を解決する。本文の HTML と記法の操作の状態（並べ替え・絞り込み・開閉）は変えない。開いている吹き出しは閉じ、記載している入力欄は残す。ただし、書き換えた内容がある編集欄を持つ吹き出しと、修正・削除を待つ間の吹き出しは残す（[編集中と処理中の再読み込み](./API.mark.md#編集中と処理中の再読み込み)）。待つ間に `update`・`destroy`・次の `reloadComments` があったときは、その結果を描かずに解決する
+- `reloadComments` は `load` を 1 回呼び、解決したら今のマーカーを削除してから[コメントの箇所](./API.mark.md#コメントの箇所)のとおりマーカーと「箇所が見つからないコメント」の一覧をもう一度付け、その後に Promise を解決する
+- 本文の HTML と記法の操作の状態（並べ替え・絞り込み・開閉）は変えない
+- 開いている吹き出しは閉じ、記載している入力欄は残す
+- ただし、書き換えた内容がある編集欄を持つ吹き出しと、修正・削除を待つ間の吹き出しは残す（[編集中と処理中の再読み込み](./API.mark.md#編集中と処理中の再読み込み)）
+- 待つ間に `update`・`destroy`・次の `reloadComments` があったときは、その結果を描かずに解決する
 
 #### コメントの箇所へ移る
 
-`focusComment(id)` は、その `id` のコメントを持つ最初のマーカーを、閉じたセクション・選択されていないタブ・閉じた表の行の詳細・閉じた `details` の中なら開いてから `scrollIntoView({ block: "nearest" })` で画面に入れ、フォーカスを移し、その `id` のコメントを持つ全てのマーカーに `data-focused` を付ける。入れ子の `details` は、外側も開く。この操作で開いた `details` の開閉は、[文書のキーで状態を保つ](./API.mark.md#文書のキーで状態を保つ)の状態に記載しない。表の中のマーカーは、[表の中の移動先を隠さない](./API.mark.md#表の中の移動先を隠さない)の位置に入れる。`data-focused` のマーカーは、中の文字を `--mdmark-color-text` の色にする。ほかのマーカーの `data-focused` は削除する。吹き出しは開かない。`data-focused` は次の `focusComment` と、マーカーをもう一度付ける（再描画・再読み込み）まで残す
+- `focusComment(id)` は、その `id` のコメントを持つ最初のマーカーを、
+  閉じたセクション・選択されていないタブ・閉じた表の行の詳細・閉じた `details` の中なら開いてから `scrollIntoView({ block: "nearest" })` で画面に入れ、フォーカスを移し、
+  その `id` のコメントを持つ全てのマーカーに `data-focused` を付ける。入れ子の `details` は、外側も開く。
+  この操作で開いた `details` の開閉は、[文書のキーで状態を保つ](./API.mark.md#文書のキーで状態を保つ)の状態に記載しない。表の中のマーカーは、[表の中の移動先を隠さない](./API.mark.md#表の中の移動先を隠さない)の位置に入れる。
+  `data-focused` のマーカーは、中の文字を `--mdmark-color-text` の色にする。ほかのマーカーの `data-focused` は削除する。吹き出しは開かない。
+  `data-focused` は次の `focusComment` と、マーカーをもう一度付ける（再描画・再読み込み）まで残す
 
 #### 配色の切り替え
 
-描く先の要素かその祖先が持つ class で、画面の配色を次の優先順に決める（描く先の要素に mount が付ける class は[明暗の当て方](./API.mark.md#明暗の当て方)）。(1) `mdmark-theme-dark` はダーク、`mdmark-theme-light` はライト (2) `vscode-high-contrast-light`・`vscode-light` はライト、`vscode-dark` と、`vscode-high-contrast-light` を一緒に持たない `vscode-high-contrast` はダーク (3) どれも無ければ `prefers-color-scheme`。同じ優先度の class が両方あるときは、描く先に近い祖先の class に従う。ダークの値は `prefers-color-scheme: dark` のときと同じ変数の値で、差分のミニマップの色も同じ規則で決める。印刷では class によらず明るい配色にする。`vscode-*` は VS Code が Webview の `body` に付ける。`mdmark-theme-*` は、利用側が OS やホストの配色によらず固定する場合に付ける（VS Code 拡張機能は、`mdmark.preview.theme` が `light`・`dark` の場合に付ける）。利用側が層の外で上書きした変数は、どの配色でも層の中の値に勝つ
+- 描く先の要素かその祖先が持つ class で、画面の配色を次の優先順に決める（描く先の要素に mount が付ける class は[明暗の当て方](./API.mark.md#明暗の当て方)）
+- (1) `mdmark-theme-dark` はダーク、`mdmark-theme-light` はライト (2) `vscode-high-contrast-light`・`vscode-light` はライト、
+  `vscode-dark` と、`vscode-high-contrast-light` を一緒に持たない `vscode-high-contrast` はダーク (3) どれも無ければ `prefers-color-scheme`
+- 同じ優先度の class が両方あるときは、描く先に近い祖先の class に従う
+- ダークの値は `prefers-color-scheme: dark` のときと同じ変数の値で、差分のミニマップの色も同じ規則で決める
+- 印刷では class によらず明るい配色にする
+- `vscode-*` は VS Code が Webview の `body` に付ける
+- `mdmark-theme-*` は、利用側が OS やホストの配色によらず固定する場合に付ける（VS Code 拡張機能は、`mdmark.preview.theme` が `light`・`dark` の場合に付ける）
+- 利用側が層の外で上書きした変数は、どの配色でも層の中の値に勝つ
 
 #### 色分けの読み込み
 
-描いた後に、色分けの対象が 1 つ以上あるときだけ、`syntax.url` の本体と文書が使用する言語のモジュールを `import()` で読み込む。言語のモジュールは並べて読み込み、読み込めたものだけを登録する。同じ `mount` の中で同じモジュールは 1 回だけ読み込む。読み込み終わる前に `update`・`destroy` したときは、前の描画に色を適用しない。読み込みの完了は待たずに `mount` を返却する
+- 描いた後に、色分けの対象が 1 つ以上あるときだけ、`syntax.url` の本体と文書が使用する言語のモジュールを `import()` で読み込む。言語のモジュールは並べて読み込み、読み込めたものだけを登録する。
+  同じ `mount` の中で同じモジュールは 1 回だけ読み込む。読み込み終わる前に `update`・`destroy` したときは、前の描画に色を適用しない。読み込みの完了は待たずに `mount` を返却する
 
 #### 見出し行と集計の行を留める
 
-見出し行と集計の行を留めるのは、本文の行を持つ全ての表で、表の種類（`default`・`data`・`plain`）・`+機能`・`-機能`・`config.features.table` によらない（`features.table` がオフで表の部品で包まない表も留める）。
+見出し行と集計の行を留めるのは、本文の行を持つ全ての表で、表の種類（`default`・`data`・`plain`）・`+機能`・`-機能`・
+`config.features.table` によらない（`features.table` がオフで表の部品で包まない表も留める）。
 表は縦の高さの上限を持たない。
 列の幅の合計が本文の幅に収まる表は本文の幅まで広げず、長文の列が折り返す表は本文の幅いっぱいまで広げる。
 全ての列の最小の幅の合計が本文の幅に収まらないときだけ表の中で横にスクロールする。
-留める位置の基準は、表の部品の横のスクロールの要素（`features.table` がオフで表の部品で包まない表は `table` 要素）の外側で最も近い、縦にスクロールする祖先（`overflow-y` の計算値が `auto`・`scroll`・`hidden` で、中身が縦にはみ出している（`scrollHeight` が `clientHeight` より大きい）要素。無ければ画面）で、以下ではスクロールする場所と呼ぶ。
-横にだけスクロールする要素（`<!-- wide -->` の範囲・埋め込んだ HTML など）は、`overflow-y` の計算値が `auto` でも縦にはみ出さないため、スクロールする場所にしない。スクロールする場所は、表と区画の大きさが変わったときに再選択する。
-表がスクロールする場所に残っている間、見出し行のセルを、スクロールする場所の上端から `--mdmark-sticky-top` だけ下の位置まで（本文の最後の行を越えない範囲で）下げ、集計の行のセルをスクロールする場所の下端まで（本文の最初の行を越えない範囲で）上げる。
-`animation-timeline` を持つブラウザと持たないブラウザで、留まる位置は同じ。iPad・iPhone の Safari（WebKit）でも、表の上端が留める位置に達するまでは見出し行を表の上端に配置し、達した後だけ留める位置に留める。
+留める位置の基準は、表の部品の横のスクロールの要素（`features.table` がオフで表の部品で包まない表は `table` 要素）の外側で最も近い、
+縦にスクロールする祖先（`overflow-y` の計算値が `auto`・`scroll`・`hidden` で、中身が縦にはみ出している（`scrollHeight` が `clientHeight` より大きい）要素。
+無ければ画面）で、以下ではスクロールする場所と呼ぶ。
+横にだけスクロールする要素（`<!-- wide -->` の範囲・埋め込んだ HTML など）は、`overflow-y` の計算値が `auto` でも縦にはみ出さないため、スクロールする場所にしない。
+スクロールする場所は、表と区画の大きさが変わったときに再選択する。
+表がスクロールする場所に残っている間、見出し行のセルを、スクロールする場所の上端から `--mdmark-sticky-top` だけ下の位置まで（本文の最後の行を越えない範囲で）下げ、
+集計の行のセルをスクロールする場所の下端まで（本文の最初の行を越えない範囲で）上げる。
+`animation-timeline` を持つブラウザと持たないブラウザで、留まる位置は同じ。
+iPad・iPhone の Safari（WebKit）でも、表の上端が留める位置に達するまでは見出し行を表の上端に配置し、達した後だけ留める位置に留める。
 ずらすのは元の見出し行と集計の行のセル（`transform`）で複製を作らず、横のスクロール・列の幅・ピン止め・並べ替え・絞り込みのボタンと状態・フォーカス・スクリーンリーダーは 1 組のまま一致する。
 ずらしたセルは背景を持ち、本文の行より手前に描く。
 `animation-timeline` と `animation-range` を持つブラウザでも、`view-timeline` が従う最も近いスクロールコンテナがスクロールする場所と違う表は、持たないブラウザと同じく JS でずらす。
-`animation-timeline` と `animation-range` を持つブラウザでは、ずらす量を `view-timeline` と CSS のアニメーションでスクロールの位置から決め、表の大きさが変わったとき（`ResizeObserver`）だけ動く範囲の CSS 変数をもう一度入れる。
+`animation-timeline` と `animation-range` を持つブラウザでは、ずらす量を `view-timeline` と CSS のアニメーションでスクロールの位置から決め、
+表の大きさが変わったとき（`ResizeObserver`）だけ動く範囲の CSS 変数をもう一度入れる。
 持たないブラウザでは、`window` と文書の中の `scroll`・`window` の `resize`・表の大きさの変化のたびに、ずらす量を JS でもう一度入れる。
 表がスクロールする場所の外に出ると、見出し行と集計の行も一緒に外に出る。
-行の詳細の中の表（注意書きなどで包んだ表を含む）は、見出し行・集計の行・表のメニューのボタンを、外側の表の位置によらず、その表の位置のみから留める。内側の表の途中を表示している間は、内側の表の見出し行・集計の行・表のメニューのボタンを、外側の表の見出し行・集計の行・表のメニューのボタンより手前に描く。
-閉じた折り畳み（折りたたむ表・注意書き・details の範囲と、利用側のページの `details`）の中の表は、開いた後の最初の描画から、見出し行・集計の行・表のメニューのボタンを、開いた状態で描いた表と同じ位置に描く。読者の操作・URL の `#ID`・ページ内検索のどの方法で開いても同じ。
-表の高さか表示が変わる次の場合も、変わった後の最初の描画から、見出し行・集計の行・表のメニューのボタンを、変わった後の状態で描いた表と同じ位置に描く: 閉じている間に幅が変わった表を開く・描いた直後か表を開いた直後に行の詳細を開く・絞り込む・絞り込みを解除する・選ばれていないタブか非表示の要素の中の表を表示する・表示していた表を非表示にして再び表示する。ただし WebKit では、利用側の JavaScript が `mount` と同じ処理の中で行の詳細を開いた場合に、最初の 1 フレームのみ集計の行がずれ、操作をせずに次のフレームから一致する。
-複数の表の高さか表示が同時に変わった場合も、留める位置を合わせる処理は、列の幅の再計算を全ての表で終えた後に、書き込みとレイアウトの値の取得を表をまたいでそれぞれまとめ、レイアウトの計算の回数を表の数に比例して増やさない（閉じた折りたたみ・セクションの中の表を除く）。
+行の詳細の中の表（注意書きなどで包んだ表を含む）は、見出し行・集計の行・表のメニューのボタンを、外側の表の位置によらず、その表の位置のみから留める。
+内側の表の途中を表示している間は、内側の表の見出し行・集計の行・表のメニューのボタンを、外側の表の見出し行・集計の行・表のメニューのボタンより手前に描く。
+閉じた折り畳み（折りたたむ表・注意書き・details の範囲と、利用側のページの `details`）の中の表は、開いた後の最初の描画から、見出し行・集計の行・表のメニューのボタンを、開いた状態で描いた表と同じ位置に描く。
+読者の操作・URL の `#ID`・ページ内検索のどの方法で開いても同じ。
+表の高さか表示が変わる次の場合も、変わった後の最初の描画から、見出し行・集計の行・表のメニューのボタンを、
+変わった後の状態で描いた表と同じ位置に描く: 閉じている間に幅が変わった表を開く・描いた直後か表を開いた直後に行の詳細を開く・絞り込む・絞り込みを解除する・選ばれていないタブか非表示の要素の中の表を表示する・
+表示していた表を非表示にして再び表示する。
+ただし WebKit では、利用側の JavaScript が `mount` と同じ処理の中で行の詳細を開いた場合に、最初の 1 フレームのみ集計の行がずれ、操作をせずに次のフレームから一致する。
+複数の表の高さか表示が同時に変わった場合も、留める位置を合わせる処理は、列の幅の再計算を全ての表で終えた後に、書き込みとレイアウトの値の取得を表をまたいでそれぞれまとめ、
+レイアウトの計算の回数を表の数に比例して増やさない（閉じた折りたたみ・セクションの中の表を除く）。
 印刷ではずらさない。
 `update` でもう一度付け、`destroy` で受け取りと監視を解除する
 
 #### コードブロックのコピー
 
-`render` が帯（`mdmark-code-bar`）を付けたコードブロックの帯の右端に、文言を画面に出さない lucide の `copy` のアイコンだけのコピーのボタン（`type="button"`、スクリーンリーダー向けの名前とツールチップ `コピー`）と `role="status"` の要素を配置する。
+`render` が帯（`mdmark-code-bar`）を付けたコードブロックの帯の右端に、
+文言を画面に出さない lucide の `copy` のアイコンだけのコピーのボタン（`type="button"`、スクリーンリーダー向けの名前とツールチップ `コピー`）と `role="status"` の要素を配置する。
 
-押すと、行に分けたコードブロックは `data-kind="del"` の行を除く各行の `mdmark-code-text` の文字を改行でつないだもの、分けないものは `code` の文字から末尾の改行を 1 つ除いたものを `navigator.clipboard.writeText` に書き込む（行のマーカーとマーカーだけを持つ行コメントの頭は `render` が削除してあり、行番号と行頭の `+`・`-` は文字に入っていない）。
+押すと、行に分けたコードブロックは `data-kind="del"` の行を除く各行の `mdmark-code-text` の文字を改行でつないだもの、
+分けないものは `code` の文字から末尾の改行を 1 つ除いたものを `navigator.clipboard.writeText` に書き込む（行のマーカーとマーカーだけを持つ行コメントの頭は `render` が削除してあり、
+行番号と行頭の `+`・`-` は文字に入っていない）。
 
-書き込めたらボタンのアイコンを `check`、名前とツールチップを `コピーしました` にして 2 秒で戻し、書き込めないとき（`navigator.clipboard` が無いか拒まれた）はアイコンを `circle-alert`、名前とツールチップを `コピーできませんでした` にして次に押すまで残す。
+書き込めたらボタンのアイコンを `check`、名前とツールチップを `コピーしました` にして 2 秒で戻し、書き込めないとき（`navigator.clipboard` が無いか拒まれた）はアイコンを `circle-alert`、
+名前とツールチップを `コピーできませんでした` にして次に押すまで残す。
 
 どちらも `role="status"` でスクリーンリーダーに伝えて通知し、例外を外へ出さない。
 
@@ -440,7 +632,12 @@ reject したらコメントとマーカーを残し、削除の確認を開い�
 
 #### 本文の幅と見出し行を留める位置
 
-`--mdmark-content-width` の既定は `none` で、本文の幅に上限を持たず描く先の要素の幅を使用する。利用側が長さを指定すると、本文の幅をその値までにする。`--mdmark-sticky-top` は見出し行を留める位置の、スクロールする場所（[見出し行と集計の行を留める](./API.mark.md#見出し行と集計の行を留める)）の上端からのずれで、既定は `0px`。長さ（`px`・`rem`・`em`・`vh`・`calc()` など）を受け、`@property` で登録していなくても、`animation-timeline` を持つブラウザと持たないブラウザ（JS でずらす）で同じ位置にする。JS で読み込むときは、描く先の要素の中に配置した測るための要素の高さに変数を適用して px に換算し、計算値の文字列の数値をそのまま px として扱わない。右側の目次・ミニマップ・先頭へ戻るボタンなど、同じ変数を JS で読み込むほかの処理も同じ換算を使用する。`--mdmark-table-max-height` は廃止し、指定しても表の高さを抑えない
+- `--mdmark-content-width` の既定は `none` で、本文の幅に上限を持たず描く先の要素の幅を使用する。利用側が長さを指定すると、本文の幅をその値までにする。
+  `--mdmark-sticky-top` は見出し行を留める位置の、スクロールする場所（[見出し行と集計の行を留める](./API.mark.md#見出し行と集計の行を留める)）の上端からのずれで、既定は `0px`。
+  長さ（`px`・`rem`・`em`・`vh`・`calc()` など）を受け、`@property` で登録していなくても、
+  `animation-timeline` を持つブラウザと持たないブラウザ（JS でずらす）で同じ位置にする。
+  JS で読み込むときは、描く先の要素の中に配置した測るための要素の高さに変数を適用して px に換算し、計算値の文字列の数値をそのまま px として扱わない。
+  右側の目次・ミニマップ・先頭へ戻るボタンなど、同じ変数を JS で読み込むほかの処理も同じ換算を使用する。`--mdmark-table-max-height` は廃止し、指定しても表の高さを抑えない
 
 #### エイリアスの URL
 
@@ -458,8 +655,12 @@ reject したらコメントとマーカーを残し、削除の確認を開い�
 
 #### ページの設定のマーカー
 
-文書の先頭（最初の見出し・段落・表・リスト・コードブロック・HTML のブロックより前。空の行とほかのマーカーは前にあってよい）の `<!-- page: {JSON のオブジェクト} -->` を読み込み、`scheme` を `config.colorScheme`、`theme` を `config.colorTheme`、`toc.mode` を `config.side-toc.mode`、`media.width` を `config.media.width`、`media.max-height` を `config.media.max-height` より優先して適用する（[配色の切り替え](./API.mark.md#配色の切り替え)・[選んだテーマ](./API.mark.md#選んだテーマ)と右側の目次の出し方）。
-記載できるのは `scheme`（`light`・`dark`・`auto`）・`theme`（`config.colorTheme` と同じ名前）・`toc.mode`（`hover`・`fixed`）・`media.width`・`media.max-height`（どちらも `1%` 〜 `100%` の整数の %）で、page のマーカーを複数記載したときと同じキーが何度も出たときは後に記載した値を使用する。
+文書の先頭（最初の見出し・段落・表・リスト・コードブロック・HTML のブロックより前。空の行とほかのマーカーは前にあってよい）の `<!-- page: {JSON のオブジェクト} -->` を読み込み、
+`scheme` を `config.colorScheme`、`theme` を `config.colorTheme`、`toc.mode` を `config.side-toc.mode`、
+`media.width` を `config.media.width`、
+`media.max-height` を `config.media.max-height` より優先して適用する（[配色の切り替え](./API.mark.md#配色の切り替え)・[選んだテーマ](./API.mark.md#選んだテーマ)と右側の目次の出し方）。
+記載できるのは `scheme`（`light`・`dark`・`auto`）・`theme`（`config.colorTheme` と同じ名前）・`toc.mode`（`hover`・`fixed`）・`media.width`・
+`media.max-height`（どちらも `1%` 〜 `100%` の整数の %）で、page のマーカーを複数記載したときと同じキーが何度も出たときは後に記載した値を使用する。
 記載できるキーの選べる値に無い値は使用せず、それらを並べた記載の警告を文書の先頭に 1 つ配置する。
 知らないキーは無視し、警告も配置しない。
 先頭に無い page のマーカーは使用せず、その場所に記載の警告を配置する。
@@ -468,7 +669,10 @@ reject したらコメントとマーカーを残し、削除の確認を開い�
 
 #### 明暗の当て方
 
-page のマーカーの `scheme`、無ければ `config.colorScheme` が `light`・`dark` のとき、描く先の要素に class `mdmark-theme-light`・`mdmark-theme-dark` を付ける（[配色の切り替え](./API.mark.md#配色の切り替え)で最も近い class として祖先の class に勝つ）。`auto` のときと、どちらも無いときは付けない。`update` でもう一度付け、`destroy` で mount が付けた class だけを削除する
+- page のマーカーの `scheme`、無ければ `config.colorScheme` が `light`・`dark` のとき、
+  描く先の要素に class `mdmark-theme-light`・`mdmark-theme-dark` を付ける（[配色の切り替え](./API.mark.md#配色の切り替え)で最も近い class として祖先の class に勝つ）
+- `auto` のときと、どちらも無いときは付けない
+- `update` でもう一度付け、`destroy` で mount が付けた class だけを削除する
 
 #### 差分の出し方
 
@@ -477,49 +681,77 @@ page のマーカーの `scheme`、無ければ `config.colorScheme` が `light`
 もう一度押すと閉じ、`update` の後は開いた状態で再描画して取り出し元をもう一度呼ぶ。
 `side-by-side` のときは `button` と同じく「変更表示」と差分の場所を配置し、押すと[比べる 2 つのリビジョン](./API.mark.md#比べる-2-つのリビジョン)のとおり取り出し元を呼んで、差分の行の代わりに[左右に並べる差分](./API.mark.md#左右に並べる差分)の本文を出す。
 
-`blocks` のときは「変更表示」と差分の場所・ミニマップを配置せず、本文を描いた後に `revisions` を 1 回呼び、2 つ以上あれば 2 番目（前）と 1 番目（後）の `content` を 1 回ずつ呼び、[描いた文書のブロックの色分け](./API.mark.md#描いた文書のブロックの色分け)で本文を再描画する。
+`blocks` のときは「変更表示」と差分の場所・ミニマップを配置せず、本文を描いた後に `revisions` を 1 回呼び、2 つ以上あれば 2 番目（前）と 1 番目（後）の `content` を 1 回ずつ呼び、
+[描いた文書のブロックの色分け](./API.mark.md#描いた文書のブロックの色分け)で本文を再描画する。
 取り出し元を待つ間・リビジョンが 1 つのとき・2 つの本文が同じときは、`markdown` を色を適用せずに描いた本文のまま出す。
 `update` のたびに取り出し元をもう一度呼び、[差分の待ち](./API.mark.md#差分の待ち)と同じく更新前の結果は描かない
 
 #### 型の配布
 
-次の型を `dist/index.d.ts` から import できる: `MountOptions`・`MountHandle`・`MdmarkColumnsChange`・`DiffMode`・`DiffSource`・`DiffRevision`・`MdmarkCommentStore`・`MdmarkComment`・`MdmarkCommentDraft`・`MdmarkRendered`・`MdmarkPageSettings`・`MdmarkIconNode`
+- 次の型を `dist/index.d.ts` から import できる: `MountOptions`・`MountHandle`・`MdmarkColumnsChange`・`DiffMode`・`DiffSource`・
+  `DiffRevision`・`MdmarkCommentStore`・`MdmarkComment`・`MdmarkCommentDraft`・`MdmarkRendered`・`MdmarkPageSettings`・
+  `MdmarkIconNode`
 
 #### 描いた文書のブロックの色分け
 
 前と後の Markdown をそれぞれ今の描き方で描き、ブロックに分ける。
-ブロックは、本文の直下かセクションの中身（`div.mdmark-section-body`）の直下の要素のうち `mdmark-section-body` を除くもの（見出し・段落・リスト・表・コードブロック・注意書き・埋め込んだ HTML の範囲 等）で、セクションの中身はその中のブロックに分ける。
+ブロックは、本文の直下かセクションの中身（`div.mdmark-section-body`）
+の直下の要素のうち `mdmark-section-body` を除くもの（見出し・段落・リスト・表・コードブロック・注意書き・埋め込んだ HTML の範囲 等）で、セクションの中身はその中のブロックに分ける。
 リストはいちばん外の項目（`li`）、表は `tbody` の行（`tr`）を 1 つのブロックにする。
 ブロックの行の範囲は `data-source-line` から次のブロックの `data-source-line` の前まで。
-[差分の計算](./API.mark.md#差分の計算)の行の比べで、後のブロックの範囲に空白だけでない追加した行があるか、同じ行のブロックの境目が動いた（前の 1 つのブロックの途中の行が後のブロックの開始の行になった・前のブロックの開始の行が後のブロックの途中の行になった。空行で段落を分けた・つないだ）ときは、境目が動いた後のブロックに追加の色を適用する。
+[差分の計算](./API.mark.md#差分の計算)の行の比べで、後のブロックの範囲に空白だけでない追加した行があるか、
+同じ行のブロックの境目が動いた（前の 1 つのブロックの途中の行が後のブロックの開始の行になった・前のブロックの開始の行が後のブロックの途中の行になった。空行で段落を分けた・つないだ）ときは、
+境目が動いた後のブロックに追加の色を適用する。
 前のブロックで範囲の空白だけでない行が全て削除した行のものは削除の候補にし、[書き換えと入れ替えの見分け](./API.mark.md#書き換えと入れ替えの見分け)で削除したブロックを決める。
 操作できる部品（埋め込んだ HTML と 2 つの文を比べる範囲の中の部品を含む）は、削除したブロックの中の部品を前の Markdown の定義、それ以外の部品を後の Markdown の定義で再描画する
 
 #### 比較元の Markdown
 
-`baseMarkdown` が文字列のとき、取り出し元を呼ばずに、前を `baseMarkdown`、後を `markdown` として[描いた文書のブロックの色分け](./API.mark.md#描いた文書のブロックの色分け)のとおり本文を描く。`diffSource` も指定したときは、本文の中の色分けに比較元を使用し、取り出し元は差分を開く UI（`diffMode` が `button`・`open`）にだけ使用する。`diffMode` が `blocks` のときは取り出し元の `revisions`・`content` を呼ばない。`update` で比較元を差し替えたときと、比較元のまま本文を差し替えたときは、色分けをもう一度計算する
+- `baseMarkdown` が文字列のとき、取り出し元を呼ばずに、前を `baseMarkdown`、後を `markdown` として[描いた文書のブロックの色分け](./API.mark.md#描いた文書のブロックの色分け)のとおり本文を描く。
+  `diffSource` も指定したときは、本文の中の色分けに比較元を使用し、取り出し元は差分を開く UI（`diffMode` が `button`・`open`）にだけ使用する。
+  `diffMode` が `blocks` のときは取り出し元の `revisions`・`content` を呼ばない。`update` で比較元を差し替えたときと、比較元のまま本文を差し替えたときは、色分けをもう一度計算する
 
 #### 列の表示の通知
 
-列の表示・非表示の機能を持つ表のテーブル設定の目のアイコンを押したときに、表示を切り替えた後で `onColumnsChange({ tableIndex, hidden })` を 1 回呼ぶ。`tableIndex` は本文の中の列の表示・非表示の機能を持つ表の出現順（削除したブロックの中の表は数えない）。`hidden` は `hidden` にした列の見出しの文字（`textContent` の前後の空白を除いたもの）を表の列の順に並べた変更後の配列
+- 列の表示・非表示の機能を持つ表のテーブル設定の目のアイコンを押したときに、表示を切り替えた後で `onColumnsChange({ tableIndex, hidden })` を 1 回呼ぶ
+- `tableIndex` は本文の中の列の表示・非表示の機能を持つ表の出現順（削除したブロックの中の表は数えない）
+- `hidden` は `hidden` にした列の見出しの文字（`textContent` の前後の空白を除いたもの）を表の列の順に並べた変更後の配列
 
 #### 書き換えと入れ替えの見分け
 
-同じ変えた塊の中で、削除の候補と追加の色を適用した後のブロックを前から順に対にし、対のブロックの文字を単語ごとに比べる。同じ文字の数が長い方の文字の数の半分以上なら書き換えとして削除を出さず、半分未満なら入れ替えとして削除と追加の両方を出す。対にならない削除の候補は削除したブロックにする
+- 同じ変えた塊の中で、削除の候補と追加の色を適用した後のブロックを前から順に対にし、対のブロックの文字を単語ごとに比べる。
+  同じ文字の数が長い方の文字の数の半分以上なら書き換えとして削除を出さず、半分未満なら入れ替えとして削除と追加の両方を出す。対にならない削除の候補は削除したブロックにする
 
 #### 不透明な背景
 
-`--mdmark-color-bg` は描く先の要素（`.mdmark`）とまとめた HTML（`.mdmark-bundle`）の背景だけに使用し、浮く部品・覆い・留める見出しの背景と、背景色を混ぜた塗り・背景色の線と文字は `--mdmark-color-bg-opaque` を使用する。`--mdmark-color-bg-opaque` の既定は、`--mdmark-color-bg` をそのテーマの既定の背景色の上に重ねた色にする（`--mdmark-color-bg` が不透明ならその色、透明なら既定の背景色、半透明なら重ねた色）。
-既定の背景色は各テーマの規則が `--mdmark-color-bg-base-r`・`--mdmark-color-bg-base-g`・`--mdmark-color-bg-base-b`（0〜255 の数。今の各テーマの固定の値 `#ffffff`・`#131316` などの成分）で宣言し、利用側が上書きする変数にはしない。
-`--mdmark-color-bg-opaque` は `:root` と `.mdmark` で、相対色の構文 `rgb(from var(--mdmark-color-bg) calc(r * alpha + var(--mdmark-color-bg-base-r) * (1 - alpha)) calc(g * alpha + var(--mdmark-color-bg-base-g) * (1 - alpha)) calc(b * alpha + var(--mdmark-color-bg-base-b) * (1 - alpha)) / 1)` の 1 つの式で、`@supports (color: rgb(from red r g b))` の中で宣言し（末尾の `/ 1` で結果を不透明にする）、`@property`（`syntax: "<color>"`・`inherits: true`・`initial-value: #ffffff`）で登録して計算値を色にする。
-相対色の構文を使用できないブラウザ（`@supports (color: rgb(from red r g b))` が偽）では、`:root` だけで `rgb(var(--mdmark-color-bg-base-r) var(--mdmark-color-bg-base-g) var(--mdmark-color-bg-base-b))` を宣言し、既定の背景色の固定の値にする
+`--mdmark-color-bg` は描く先の要素（`.mdmark`）とまとめた HTML（`.mdmark-bundle`）の背景だけに使用し、浮く部品・覆い・留める見出しの背景と、
+背景色を混ぜた塗り・背景色の線と文字は `--mdmark-color-bg-opaque` を使用する。
+`--mdmark-color-bg-opaque` の既定は、
+`--mdmark-color-bg` をそのテーマの既定の背景色の上に重ねた色にする（`--mdmark-color-bg` が不透明ならその色、透明なら既定の背景色、半透明なら重ねた色）。
+既定の背景色は各テーマの規則が `--mdmark-color-bg-base-r`・`--mdmark-color-bg-base-g`・`--mdmark-color-bg-base-b`（0〜255 の数。
+今の各テーマの固定の値 `#ffffff`・`#131316` などの成分）で宣言し、利用側が上書きする変数にはしない。
+`--mdmark-color-bg-opaque` は `:root` と `.mdmark` で、次の相対色の構文の 1 つの式で、
+`@supports (color: rgb(from red r g b))` の中で宣言し（末尾の `/ 1` で結果を不透明にする）、
+`@property`（`syntax: "<color>"`・`inherits: true`・`initial-value: #ffffff`）で登録して計算値を色にする。
+
+```text
+rgb(from var(--mdmark-color-bg) calc(r * alpha + var(--mdmark-color-bg-base-r) * (1 - alpha)) calc(g * alpha + var(--mdmark-color-bg-base-g) * (1 - alpha)) calc(b * alpha + var(--mdmark-color-bg-base-b) * (1 - alpha)) / 1)
+```
+
+相対色の構文を使用できないブラウザ（`@supports (color: rgb(from red r g b))` が偽）では、
+`:root` だけで `rgb(var(--mdmark-color-bg-base-r) var(--mdmark-color-bg-base-g) var(--mdmark-color-bg-base-b))` を宣言し、
+既定の背景色の固定の値にする
 
 #### 範囲のスクリプト
 
 `html-scripts` がオンのとき、描いた後に `template.mdmark-html-script` を持つ範囲を文書の順に動かす。
-変換のライブラリの `transform` で、`ts` は preset `typescript`・plugin `transform-modules-commonjs`・`filename` `range.ts`、`js` は plugin `transform-modules-commonjs`・`filename` `range.js` で CommonJS に変える（`export`・`build` の esbuild と同じく、`import` と全ての `export` の文を変える）。
-変えたコードを `module`・`exports`・`require` を受け取る関数で包み、その関数を mdmark の受け取りの関数へ範囲の通し番号で登録させるコードを、ページの `script[nonce]` の `nonce`（無ければ付けない）を付けた `script` 要素で動かす。
-`transform` が例外を投げたときと、要素を削除した後に登録が無いときは構文エラーとして、その範囲の前に記載の警告を配置し、要素を配置している間に受けた `window` の `error` の内容か `transform` の例外を `console.error` に出す。
+変換のライブラリの `transform` で、`ts` は preset `typescript`・plugin `transform-modules-commonjs`・`filename` `range.ts`、
+`js` は plugin `transform-modules-commonjs`・`filename` `range.js` で CommonJS に変える（`export`・`build` の esbuild と同じく、
+`import` と全ての `export` の文を変える）。
+変えたコードを `module`・`exports`・`require` を受け取る関数で包み、その関数を mdmark の受け取りの関数へ範囲の通し番号で登録させるコードを、
+ページの `script[nonce]` の `nonce`（無ければ付けない）を付けた `script` 要素で動かす。
+`transform` が例外を投げたときと、要素を削除した後に登録が無いときは構文エラーとして、その範囲の前に記載の警告を配置し、
+要素を配置している間に受けた `window` の `error` の内容か `transform` の例外を `console.error` に出す。
 登録された関数を呼んで得た既定のエクスポートの関数を、範囲の根の要素（`div.mdmark-html`）を引数に 1 回呼ぶ。
 `require` は呼ぶと例外を投げる関数にする。
 関数が関数を返却したときはそれを範囲の `destroy` として持ち、`update`・`destroy`・同じ要素への 2 回目の `mount` で再描画する前に 1 回呼ぶ（例外は `console.error` に出して続ける）。
@@ -528,7 +760,11 @@ page のマーカーの `scheme`、無ければ `config.colorScheme` が `light`
 
 #### 図の高さのリサイズハンドル
 
-`diagram-resize` がオンのとき、文書の中の図の部品（埋め込んだ HTML の中のチャートを含む）の表示する枠の下端に、枠線と面を持たない高さ 24 CSS px 以上の帯で、中央に横棒を持ち、表示する枠の横のスクロールバーと重ならない、`role="separator"`・`aria-orientation="horizontal"`・`tabindex="0"`・スクリーンリーダー向けの名前 `「{図の題名}」の表示の高さ` と、`aria-valuenow`・`aria-valuemin`・`aria-valuemax`（表示する枠の高さの px。`aria-valuemax` は 120px・図の全体が今の倍率で収まる高さ・今の高さの最大）を持つリサイズハンドルを配置する。
+`diagram-resize` がオンのとき、文書の中の図の部品（埋め込んだ HTML の中のチャートを含む）の表示する枠の下端に、枠線と面を持たない高さ 24 CSS px 以上の帯で、中央に横棒を持ち、
+表示する枠の横のスクロールバーと重ならない、`role="separator"`・`aria-orientation="horizontal"`・`tabindex="0"`・
+スクリーンリーダー向けの名前 `「{図の題名}」の表示の高さ` と、
+`aria-valuenow`・`aria-valuemin`・`aria-valuemax`（表示する枠の高さの px。
+`aria-valuemax` は 120px・図の全体が今の倍率で収まる高さ・今の高さの最大）を持つリサイズハンドルを配置する。
 帯のどこを押してもドラッグできる。
 ドラッグした分だけ表示する枠の高さを変え（幅は変えない）、フォーカスの間は `↑` で 32px 低く、`↓` で 32px 高くする。
 高さは 120px 以上、図の全体が今の倍率で収まる高さ以下にする（map の図は上限を持たず、ドラッグした分だけ高くする）。
@@ -542,13 +778,17 @@ page のマーカーの `scheme`、無ければ `config.colorScheme` が `light`
 
 #### mermaid の対象
 
-機能 `mermaid` がオンの文書で、`render` が属性 `data-mdmark-mermaid` を付けた mermaid のコードブロック（[mermaid のコードブロック](./API.mark.md#mermaid-のコードブロック)）
+- 機能 `mermaid` がオンの文書で、`render` が属性 `data-mdmark-mermaid` を付けた mermaid のコードブロック（[mermaid のコードブロック](./API.mark.md#mermaid-のコードブロック)）
 
 #### mermaid の描き方
 
-`initialize` には `startOnLoad: false`・`securityLevel: "strict"`・`theme`・`themeVariables` を指定し、利用側の設定でこの 2 つ（`startOnLoad`・`securityLevel`）を変えさせない。
+`initialize` には `startOnLoad: false`・`securityLevel: "strict"`・`theme`・`themeVariables` を指定し、
+利用側の設定でこの 2 つ（`startOnLoad`・`securityLevel`）を変えさせない。
 対象を文書の順に `render` し、返った SVG を図の枠（種類 `mermaid`）の表示する枠に入れて、対象のコードブロックと置き換える。
-図の枠のタイトルは front matter の `title`、無ければ `accTitle`、どちらも無ければ図の種類の名前（`flowchart`・`graph` → フローチャート／`sequenceDiagram` → シーケンス図／`classDiagram` → クラス図／`stateDiagram`・`stateDiagram-v2` → 状態遷移図／`erDiagram` → ER 図／`gantt` → ガントチャート／`timeline` → タイムライン／`gitGraph` → Git グラフ／`journey` → ジャーニー／`block-beta` → ブロック図／`pie` → 円グラフ／ほか → 図）にし、front matter の `title` は図の中に重ねて描かない。
+図の枠のタイトルは front matter の `title`、無ければ `accTitle`、
+どちらも無ければ図の種類の名前（`flowchart`・`graph` → フローチャート／`sequenceDiagram` → シーケンス図／`classDiagram` → クラス図／`stateDiagram`・
+`stateDiagram-v2` → 状態遷移図／`erDiagram` → ER 図／`gantt` → ガントチャート／`timeline` → タイムライン／`gitGraph` → Git グラフ／`journey` →
+ジャーニー／`block-beta` → ブロック図／`pie` → 円グラフ／ほか → 図）にし、front matter の `title` は図の中に重ねて描かない。
 範囲・更新日は出さない。
 シーケンス図の `actor` は lucide の人のアイコンに替え、本文の色の線で描く。
 開いたときの倍率は全体が収まる倍率で、0.75 より小さくしない（収まらない分は枠の中で動かす）。
@@ -556,31 +796,63 @@ page のマーカーの `scheme`、無ければ `config.colorScheme` が `light`
 
 #### mermaid のテーマ
 
-`theme` が `mdmark` のとき、描く先の要素の計算済みの CSS 変数（色は試しの要素の `color` で解決して sRGB の hex。`rgb()`・`rgba()` は値を読み込み、ほかの記載方法は canvas で変換する）から mermaid の `base` テーマの変数を作る。
+`theme` が `mdmark` のとき、描く先の要素の計算済みの CSS 変数（色は試しの要素の `color` で解決して sRGB の hex。
+`rgb()`・`rgba()` は値を読み込み、ほかの記載方法は canvas で変換する）から mermaid の `base` テーマの変数を作る。
 どのテーマでも `useGradient: false`・`dropShadow: "none"` にし、SVG の filter の影も削除する。
 描く先の配色の明暗（`colorScheme`・page のマーカー・祖先の class・OS の設定）が変わったら、変わった後の値で再描画する。
 印刷では明るい配色の図を出す。
-暗い配色で描くときは、明るい配色の CSS 変数（同じタスクの中で描く先の要素の明暗の class を一時的に `mdmark-theme-light` に替えて解決し、元に戻す。配色の値は描く先の明暗の class から `:root` に該当するため、描く先の中の要素の class では変わらない）から作ったテーマでも先に `render` し、2 つの SVG を表示する枠に並べて、画面では今の配色の SVG、`@media print` では明るい配色の SVG だけを出す。
-明るい配色で描くときは SVG を 1 つだけ配置する（[配色の切り替え](./API.mark.md#配色の切り替え)の印刷で明るい配色にするのと統一する。`render` は非同期で、`beforeprint` の中で再描画しても印刷のレイアウトに間に合わないため、印刷のきっかけを待たない）
+暗い配色で描くときは、明るい配色の CSS 変数（同じタスクの中で描く先の要素の明暗の class を一時的に `mdmark-theme-light` に替えて解決し、元に戻す。
+配色の値は描く先の明暗の class から `:root` に該当するため、描く先の中の要素の class では変わらない）から作ったテーマでも先に `render` し、2 つの SVG を表示する枠に並べて、
+画面では今の配色の SVG、`@media print` では明るい配色の SVG だけを出す。
+明るい配色で描くときは SVG を 1 つだけ配置する（[配色の切り替え](./API.mark.md#配色の切り替え)の印刷で明るい配色にするのと統一する。
+`render` は非同期で、`beforeprint` の中で再描画しても印刷のレイアウトに間に合わないため、印刷のきっかけを待たない）
 
 #### map の状態の保存
 
-開閉・中へ入ったグループ・動かしたノードとグループの位置・変えたグループの大きさ・動かした線の区間・参加者の並び順は、`documentKey` を指定したときだけ図ごとに[文書のキーで状態を保つ](./API.mark.md#文書のキーで状態を保つ)の状態に保ち、文書には書き込まない。中へ入ったグループと中だけを描くブロックは、`map.url_state` が `false` でなければクエリ文字列の `map-{図の番号}` にも `history.replaceState` で書き込み（履歴を増やさない）、開いたときはクエリ文字列 → 文書のキーの状態の順に読み取る。知らない ID・番号は無視する。`update` で再描画するときは、`documentKey` によらず、読者が開閉したグループとブロックをその開閉のまま描く。読者が `focus` で入ったグループの外へ戻った場合は、外へ戻ったことも記録し、`update` で再描画するときと、同じ `documentKey` で描くときに、`focus` のグループの中へ入らない。`update` か同じ `documentKey` で描くときに、マーカーの `focus`・最初から閉じる指定（補足の `layout` の `collapsed` と、Mermaid の `view: collapsed`）が前に描いたときから変わっていれば、変わった指定のとおりに描く。`focus` は新しい値のグループの中へ入り、`focus` を省いた場合は今の状態を保つ。閉じる指定は、指定が変わったグループと新規のグループだけに適用する。`update` で `focus` が変わった場合は、クエリ文字列の値によらず新しい `focus` に入り、クエリ文字列も書き換える
+- 開閉・中へ入ったグループ・動かしたノードとグループの位置・変えたグループの大きさ・動かした線の区間・参加者の並び順は、`documentKey` を指定したときだけ図ごとに[文書のキーで状態を保つ](./API.mark.md#文書のキーで状態を保つ)の状態に保ち、
+  文書には書き込まない。
+  中へ入ったグループと中だけを描くブロックは、`map.url_state` が `false` でなければクエリ文字列の `map-{図の番号}` にも `history.replaceState` で書き込み（履歴を増やさない）、
+  開いたときはクエリ文字列 → 文書のキーの状態の順に読み取る。知らない ID・番号は無視する。`update` で再描画するときは、`documentKey` によらず、読者が開閉したグループとブロックをその開閉のまま描く。
+  読者が `focus` で入ったグループの外へ戻った場合は、外へ戻ったことも記録し、`update` で再描画するときと、同じ `documentKey` で描くときに、`focus` のグループの中へ入らない。
+  `update` か同じ `documentKey` で描くときに、
+  マーカーの `focus`・最初から閉じる指定（補足の `layout` の `collapsed` と、Mermaid の `view: collapsed`）が前に描いたときから変わっていれば、変わった指定のとおりに描く。
+  `focus` は新しい値のグループの中へ入り、`focus` を省いた場合は今の状態を保つ。閉じる指定は、指定が変わったグループと新規のグループだけに適用する。
+  `update` で `focus` が変わった場合は、クエリ文字列の値によらず新しい `focus` に入り、クエリ文字列も書き換える
 
 #### map の書き方の警告
 
-Mermaid の読み取れない行（行番号・行の文字・修正方法）・閉じの無い `subgraph` と複合フラグメント・補足の JSON の読み取れない箇所（行と原因）・知らないキー・スキーマに合わない値・補足が指す Mermaid に無いノード・線・グループの ID・HTML コメントの中にそのまま記載した `--` を含む補足の文字・設定の `map.kinds` に無いクラス・`map.lines` に無い線の名前・Lucide のアイコンに対応付けられない外部のアイコン集の名前（flowchart の `@{ icon }` と architecture-beta の service・group のアイコン）・マインドマップの 2 つ目の根の行と適用しない `layout` のキー（並び順は Mermaid の行の順で変える旨を添える）・マインドマップの `walkthroughs` の `enter`（手順から `enter` を削除する修正の方法を添える）・ID を持たない同じ文字の 2 つ以上の項目と同じ名前の 2 つ以上の section を指す補足のキー（項目は ID を記載して ID で指す、section は名前を分ける修正の方法を添える）・軸と格子の配置の図で適用しない `layout` のキー・Git グラフの `layout` の `collapsed` と `walkthroughs` の `enter` とマーカーの引数の `focus`（指定を削除する修正の方法を添える）・commit を 1 つも持たないブランチを指す補足のキー・マインドマップと、Git グラフを除く軸と格子の配置の図で、図のどの項目にも一致しないマーカーの引数の `focus`（名前を修正するか `focus` を削除する修正の方法を添える）・使用できない図の種類の `changes` と列・メンバーを指す `changes` のキー・`resolveIdLink` が URL を返さなかった `id:` のリンク先を、`dist/map.js` が集めて図の枠の前の書き方の警告にする。`render` が範囲の形の警告を配置していれば、その警告に項目を追加する
+- Mermaid の読み取れない行（行番号・行の文字・修正方法）・閉じの無い `subgraph` と複合フラグメント・補足の JSON の読み取れない箇所（行と原因）・知らないキー・スキーマに合わない値・
+  補足が指す Mermaid に無いノード・線・グループの ID・HTML コメントの中にそのまま記載した `--` を含む補足の文字・設定の `map.kinds` に無いクラス・`map.lines` に無い線の名前・
+  Lucide のアイコンに対応付けられない外部のアイコン集の名前（flowchart の `@{ icon }` と architecture-beta の service・group のアイコン）・
+  マインドマップの 2 つ目の根の行と適用しない `layout` のキー（並び順は Mermaid の行の順で変える旨を添える）・
+  マインドマップの `walkthroughs` の `enter`（手順から `enter` を削除する修正の方法を添える）・
+  ID を持たない同じ文字の 2 つ以上の項目と同じ名前の 2 つ以上の section を指す補足のキー（項目は ID を記載して ID で指す、
+  section は名前を分ける修正の方法を添える）・軸と格子の配置の図で適用しない `layout` のキー・
+  Git グラフの `layout` の `collapsed` と `walkthroughs` の `enter` とマーカーの引数の `focus`（指定を削除する修正の方法を添える）・
+  commit を 1 つも持たないブランチを指す補足のキー・マインドマップと、Git グラフを除く軸と格子の配置の図で、
+  図のどの項目にも一致しないマーカーの引数の `focus`（名前を修正するか `focus` を削除する修正の方法を添える）・使用できない図の種類の `changes` と列・メンバーを指す `changes` のキー・
+  `resolveIdLink` が URL を返さなかった `id:` のリンク先を、`dist/map.js` が集めて図の枠の前の書き方の警告にする。`render` が範囲の形の警告を配置していれば、その警告に項目を追加する
 
 #### map の用語の下線
 
-[map の範囲](./API.mark.md#map-の範囲)の `data-map-terms` の用語を、構成図のノードの名前と、シーケンス図の参加者の名前・メッセージの文・ノートの文の中で見つけ、今の図のノードの用語と同じく `span.mdmark-term`（フォーカスでき、図のツールチップに意味を出す）にする。用語の文字は、文字を逃がした名前の中に配置し、名前の文字の選択とコピーを妨げない。構成図のツールチップ（ノード・線・グループの補足の `notes` の説明）の文の中の用語は、フォーカスを持たない下線（`tabindex` とツールチップの持ち主を持たない `span.mdmark-term`）にし、そのツールチップの末尾に用語ごとに「{用語}：{意味}」の行を並べる。
-意味は、`data-map-terms` の HTML に、意味の表示が持つ要素・class・属性のみを残す許可の検査を適用して出し、本文の用語のツールチップと同じ表示にする（属性の文字列で受け取った HTML は、`render` の `sanitize` の検査の対象にならないため）。ノードの名前とシーケンス図の文の用語のツールチップは、用語から Tab で意味の中のリンクとコードブロックへ移れる。「{用語}：{意味}」の行では、フォーカスを受ける要素を増やさないため、リンクは文字のみを出し、コードブロックはフォーカスを受けない。
-押せる要素の中の文字（グループのタイトルのボタン・ツールチップを持つ線のラベル）と、案内と再生の帯の文には付けない（今の図と同じく、押せる要素とツールチップの中に、フォーカスできる用語を入れ子にしない）。同じ図の構成図のノードの説明（補足の `notes`）のツールチップも、図の枠のツールチップの層に配置する
+[map の範囲](./API.mark.md#map-の範囲)の `data-map-terms` の用語を、構成図のノードの名前と、シーケンス図の参加者の名前・メッセージの文・ノートの文の中で見つけ、
+今の図のノードの用語と同じく `span.mdmark-term`（フォーカスでき、図のツールチップに意味を出す）にする。用語の文字は、文字を逃がした名前の中に配置し、名前の文字の選択とコピーを妨げない。
+構成図のツールチップ（ノード・線・グループの補足の `notes` の説明）の文の中の用語は、フォーカスを持たない下線（`tabindex` とツールチップの持ち主を持たない `span.mdmark-term`）にし、
+そのツールチップの末尾に用語ごとに「{用語}：{意味}」の行を並べる。
+意味は、`data-map-terms` の HTML に、意味の表示が持つ要素・class・属性のみを残す許可の検査を適用して出し、
+本文の用語のツールチップと同じ表示にする（属性の文字列で受け取った HTML は、`render` の `sanitize` の検査の対象にならないため）。
+ノードの名前とシーケンス図の文の用語のツールチップは、用語から Tab で意味の中のリンクとコードブロックへ移れる。
+「{用語}：{意味}」の行では、フォーカスを受ける要素を増やさないため、リンクは文字のみを出し、コードブロックはフォーカスを受けない。
+押せる要素の中の文字（グループのタイトルのボタン・ツールチップを持つ線のラベル）と、案内と再生の帯の文には付けない（今の図と同じく、押せる要素とツールチップの中に、フォーカスできる用語を入れ子にしない）。
+同じ図の構成図のノードの説明（補足の `notes`）のツールチップも、図の枠のツールチップの層に配置する
 
 #### map のノードのリンク
 
 構成図の Mermaid の `click {ID} "{リンク先}"` の行（`href` を省いた形と、`"{リンク先}" "{ツールチップ}"`・`_blank` などの後ろの値は読み取って捨てる）を、そのノードのリンク先にする。
-`id:` で始まるリンク先は `resolveIdLink` が返却した文字に置き換えてから（関数を指定しない・文字を返却しない・例外を投げるときは許可しないリンク先として扱い、描画を続ける）、リンク先を[URL のスキーム](./API.mark.md#url-のスキーム)と同じ許可（`http`・`https`・`mailto` と相対 URL）で確認し、許可するノードはノードの全体を覆う `<a class="mdmark-diagram-node-link" href="{リンク先}">`（スクリーンリーダー向けの名前はノードの名前。開く先は本文のリンクと同じく同じタブ）にし、ノードの要素に class `has-link` を付ける。
+`id:` で始まるリンク先は `resolveIdLink` が返却した文字に置き換えてから（関数を指定しない・文字を返却しない・例外を投げるときは許可しないリンク先として扱い、描画を続ける）、
+リンク先を[URL のスキーム](./API.mark.md#url-のスキーム)と同じ許可（`http`・`https`・`mailto` と相対 URL）で確認し、
+許可するノードはノードの全体を覆う `<a class="mdmark-diagram-node-link" href="{リンク先}">`（スクリーンリーダー向けの名前はノードの名前。開く先は本文のリンクと同じく同じタブ）にし、
+ノードの要素に class `has-link` を付ける。
 説明のマーカーはリンクの中に入れず、リンクの後ろに配置する。
 許可しないリンク先のノードはリンクにせず名前を描き、ノードの ID と記載したリンク先と使用できるリンク先を[map の書き方の警告](./API.mark.md#map-の書き方の警告)の項目に並べる。
 リンク先を持つノードの上で押したまま 4px を超えて動かしたときはノードを動かし、[図の移動](./API.mark.md#図の移動)と同じくその後の `click` を止める。
@@ -588,21 +860,32 @@ Mermaid の読み取れない行（行番号・行の文字・修正方法）・
 
 #### 言語 markdown のコードブロックの描いた結果
 
-`render` が `div.mdmark-code` に `data-mdmark-markdown` を付けたコードブロック（[コードブロック](./API.mark.md#コードブロック)）は、`pre` の後ろに `<div class="mdmark-code-preview">` を配置し、コピーのボタンが書き込む文字（[コードブロックのコピー](./API.mark.md#コードブロックのコピー)）を、外の文書と同じ設定で、外の文書でオンの機能（mdmark の記法・表・図・コードブロックを含む）から、文書の単位で付くか外の文書の操作と重なる機能 `side-toc`・`back-to-top`・`markdown-buttons`・`backlinks`・`comments`・`print` を切って描く。帯の右の塊のコピーのボタンの左に、コードのアイコン `code-xml` と文字 `Raw` とスクリーンリーダー向けの `（元の Markdown を表示）` を持つ `<button class="mdmark-code-raw" type="button" aria-pressed="false">` を配置する。
+`render` が `div.mdmark-code` に `data-mdmark-markdown` を付けたコードブロック（[コードブロック](./API.mark.md#コードブロック)）は、
+`pre` の後ろに `<div class="mdmark-code-preview">` を配置し、コピーのボタンが書き込む文字（[コードブロックのコピー](./API.mark.md#コードブロックのコピー)）を、外の文書と同じ設定で、
+外の文書でオンの機能（mdmark の記法・表・図・コードブロックを含む）から、
+文書の単位で付くか外の文書の操作と重なる機能 `side-toc`・`back-to-top`・`markdown-buttons`・`backlinks`・`comments`・`print` を切って描く。
+帯の右の塊のコピーのボタンの左に、コードのアイコン `code-xml` と文字 `Raw` とスクリーンリーダー向けの `（元の Markdown を表示）` を持つ
+`<button class="mdmark-code-raw" type="button" aria-pressed="false">` を配置する。
 
-- 既定は描いた結果を出し、`pre` を `hidden` にする。`data-mdmark-raw` を持つコードブロックは `pre` を出し、ボタンを `aria-pressed="true"` にして、初めて描いた結果へ切り替えたときに描く
-- ボタンを押す（Enter・Space を含む）たびに、描いた結果と `pre` の表示を入れ替え、`aria-pressed` を元の Markdown を出しているかに合わせる。ほかのコードブロックの表示と文書のスクロールの位置は変えない
+- 既定は描いた結果を出し、`pre` を `hidden` にする。
+  `data-mdmark-raw` を持つコードブロックは `pre` を出し、ボタンを `aria-pressed="true"` にして、初めて描いた結果へ切り替えたときに描く
+- ボタンを押す（Enter・Space を含む）たびに、描いた結果と `pre` の表示を入れ替え、`aria-pressed` を元の Markdown を出しているかに合わせる。
+  ほかのコードブロックの表示と文書のスクロールの位置は変えない
 - 描いた結果の見出しは、右側の目次・見出しの番号・被参照・コメントの箇所に入れず、`id` に `mdmark-preview-{n}-` を頭に付けて外の文書の `id` と重ねない（`{n}` は文書の頭からの通し番号）
 - コピーのボタンは、どちらの表示でも元の Markdown を書き込む
 - 描いた結果の中の言語 markdown のコードブロックにも同じ切り替えを付ける
 - 外の文書の `mediaAutoplay` を、描いた結果の中の本文の `autoplay` と再生のダイアログにも適用する
-- 描いた結果の中の部品の操作は、描いた結果に付けた操作のみが 1 回処理し、外の文書に付けた操作では処理しない（再生のボタンか画像を 1 回押すと開くダイアログは 1 つ、コピーのボタンを 1 回押すとクリップボードへ書き込む回数は 1 回）
+- 描いた結果の中の部品の操作は、描いた結果に付けた操作のみが 1 回処理し、
+  外の文書に付けた操作では処理しない（再生のボタンか画像を 1 回押すと開くダイアログは 1 つ、コピーのボタンを 1 回押すとクリップボードへ書き込む回数は 1 回）
 - 描くときに例外が出たら、`pre` を出したままにし、Raw のボタンを配置しない
 - `update` でもう一度付け、`destroy` で取り除く
 
 #### 描いた結果から描く
 
-`rendered` を指定したときは、Markdown を描く処理を飛ばし、`rendered.html` を要素に入れて、`rendered.features`・`rendered.page`・`rendered.paramDefinitions`・`rendered.extensionDefinitions` を Markdown から描いたときの機能のオン・オフ・ページの設定・操作できる部品の定義・範囲の拡張のマーカーの部品の定義として、それぞれ同じ処理に指定し、Markdown から描いたときと同じ操作（外部ライブラリと拡張のマーカーの場所の描画・色分け・mermaid・アイコン・範囲のスクリプト・右側の目次・記法の操作・ツールチップ・ビュー）を付ける。
+`rendered` を指定したときは、Markdown を描く処理を飛ばし、`rendered.html` を要素に入れて、
+`rendered.features`・`rendered.page`・`rendered.paramDefinitions`・
+`rendered.extensionDefinitions` を Markdown から描いたときの機能のオン・オフ・ページの設定・操作できる部品の定義・範囲の拡張のマーカーの部品の定義として、それぞれ同じ処理に指定し、
+Markdown から描いたときと同じ操作（外部ライブラリと拡張のマーカーの場所の描画・色分け・mermaid・アイコン・範囲のスクリプト・右側の目次・記法の操作・ツールチップ・ビュー）を付ける。
 同じ文書を同じ引数で Markdown から描いたときと、要素の中の DOM と付いた操作が同じになる。
 `rendered.html` はサニタイズせずに要素へ入れるため、`render` と同じ処理が返却した値のみを指定する。
 `diffSource`・`baseMarkdown`・`commentStore` と一緒には指定できない（TypeError）。
@@ -610,9 +893,11 @@ Mermaid の読み取れない行（行番号・行の文字・修正方法）・
 
 #### 変更表示のボタンと欄を出さない
 
-`diffControls` が `false` で `diffMode` が `button`・`open`・`side-by-side` のとき、「変更表示」のボタンと前と後のリビジョンを選ぶ欄を配置せず、タイトルの直後（`h1` が無ければ本文の先頭）に差分の場所だけを配置する。
+`diffControls` が `false` で `diffMode` が `button`・`open`・`side-by-side` のとき、「変更表示」のボタンと前と後のリビジョンを選ぶ欄を配置せず、
+タイトルの直後（`h1` が無ければ本文の先頭）に差分の場所だけを配置する。
 
-描いた時点で「変更表示」を押したときと同じく本文と右側の目次を隠し、`revisions` を 1 回呼び、2 つ以上あれば 2 番目（前）と 1 番目（後）の `content` を 1 回ずつ呼んで、`button`・`open` は差分の行、`side-by-side` は[左右に並べる差分](./API.mark.md#左右に並べる差分)の本文を出す。
+描いた時点で「変更表示」を押したときと同じく本文と右側の目次を隠し、`revisions` を 1 回呼び、2 つ以上あれば 2 番目（前）と 1 番目（後）の `content` を 1 回ずつ呼んで、
+`button`・`open` は差分の行、`side-by-side` は[左右に並べる差分](./API.mark.md#左右に並べる差分)の本文を出す。
 
 リビジョンが 1 つのときの文面・取り出し元が失敗したときの通知ブロック・ミニマップは、ボタンを押したときと同じ。
 
@@ -622,19 +907,25 @@ Mermaid の読み取れない行（行番号・行の文字・修正方法）・
 
 差分の場所に、前のリビジョンを左、後のリビジョンを右に、それぞれ `mount` と同じ記法で描いた本文を並べる。
 
-広い幅の左右の列はそれぞれ `section` の領域で、先頭の列の見出し（`前: {リビジョンの日時と label}`・`後: {同じ}`）を `aria-labelledby` で指し、読み上げは前の本文を通して読んだ後に後の本文を読む。
+広い幅の左右の列はそれぞれ `section` の領域で、先頭の列の見出し（`前: {リビジョンの日時と label}`・`後: {同じ}`）を `aria-labelledby` で指し、
+読み上げは前の本文を通して読んだ後に後の本文を読む。
 
-ブロックの対応づけは[描いた文書のブロックの色分け](./API.mark.md#描いた文書のブロックの色分け)と同じ比べ方を使用し、変えていないブロックと変更したブロックの対を同じ行に配置して上端を合わせ、低い方の下に空きを入れる。変更したブロックは左を削除、右を追加の差分のブロックの色と記号にする。追加したブロックは右だけ、削除したブロックは左だけに出し、向かいに斜線の空き（`aria-hidden`）を入れる。
+ブロックの対応づけは[描いた文書のブロックの色分け](./API.mark.md#描いた文書のブロックの色分け)と同じ比べ方を使用し、変えていないブロックと変更したブロックの対を同じ行に配置して上端を合わせ、低い方の下に空きを入れる。
+変更したブロックは左を削除、右を追加の差分のブロックの色と記号にする。追加したブロックは右だけ、削除したブロックは左だけに出し、向かいに斜線の空き（`aria-hidden`）を入れる。
 
 描く先の要素の幅が 48rem 以上のときは左右の列を 1 つのスクロールで動かし、列の見出しをスクロールする場所の上端から `--mdmark-sticky-top` だけ下に留める。
 
-48rem 未満のときは左右に並べず、変えたブロックだけ前（削除の色）の下に後（追加の色）を縦に並べ、それぞれの直前に `前: {label}`・`後: {label}` の小さい見出しを配置し、変えていないブロックは 1 回だけ出す。この並びは左右の列と別の 1 列の要素で描き、読み上げとフォーカスの順を見た目の順と同じにする。
+48rem 未満のときは左右に並べず、変えたブロックだけ前（削除の色）の下に後（追加の色）を縦に並べ、それぞれの直前に `前: {label}`・`後: {label}` の小さい見出しを配置し、変えていないブロックは 1 回だけ出す。
+この並びは左右の列と別の 1 列の要素で描き、読み上げとフォーカスの順を見た目の順と同じにする。
 
-48rem と比べる幅は、描く先の要素の余白（`padding`）を除いた内側の幅にする。右側の目次を持たない文書では、差分の場所の幅で判定する（描く先の要素の内側の幅と等しく、コメントの余白の列を持つ文書ではその列と間隔の分だけ狭い）。右側の目次の有無によらず切り替え、切り替えの判定のために描く先の要素の幅を変えない。
+48rem と比べる幅は、描く先の要素の余白（`padding`）を除いた内側の幅にする。
+右側の目次を持たない文書では、差分の場所の幅で判定する（描く先の要素の内側の幅と等しく、コメントの余白の列を持つ文書ではその列と間隔の分だけ狭い）。右側の目次の有無によらず切り替え、切り替えの判定のために描く先の要素の幅を変えない。
 
 右側の目次・用語の下線・コメントは差分の場所の中に付けず、差分の場所を片付けるとき（もう一度押す・`update`・`destroy`）に描いた図などの受け取りも解除する。
 
-動画と音声の読み込みの時機と `mediaAutoplay` は、並べた本文にも `mount` の本文と同じく適用する。並べた本文の中の部品の操作は、並びに付けた操作のみが 1 回処理し、外の文書に付けた操作では処理しない（再生のボタンか画像を 1 回押すと開くダイアログは 1 つ、コピーのボタンを 1 回押すとクリップボードへ書き込む回数は 1 回）。操作を付ける機能は、並べた 2 つの本文のどちらかでオンの機能にする（設定でオフの機能も、本文の `features` のマーカーがオンにしていれば操作できる）。
+動画と音声の読み込みの時機と `mediaAutoplay` は、並べた本文にも `mount` の本文と同じく適用する。
+並べた本文の中の部品の操作は、並びに付けた操作のみが 1 回処理し、外の文書に付けた操作では処理しない（再生のボタンか画像を 1 回押すと開くダイアログは 1 つ、コピーのボタンを 1 回押すとクリップボードへ書き込む回数は 1 回）。
+操作を付ける機能は、並べた 2 つの本文のどちらかでオンの機能にする（設定でオフの機能も、本文の `features` のマーカーがオンにしていれば操作できる）。
 
 並べた本文の中の操作できる部品（埋め込んだ HTML と 2 つの文を比べる範囲の中の部品を含む）は、前の列・後の列・狭い幅の並びのどれでも、その部品を描いた本文の定義で再描画する。
 
@@ -642,15 +933,24 @@ Mermaid の読み取れない行（行番号・行の文字・修正方法）・
 
 #### 動画と音声の再生のダイアログ
 
-`media` がオンのとき、`button.mdmark-media-open`（[動画と音声の再生のボタン](./API.mark.md#動画と音声の再生のボタン)）を押すと、`<dialog class="mdmark-media-modal" closedby="any" aria-labelledby="{タイトルの id}">` を `el` の中に配置して `showModal()` で開く。
+`media` がオンのとき、`button.mdmark-media-open`（[動画と音声の再生のボタン](./API.mark.md#動画と音声の再生のボタン)）を押すと、
+`<dialog class="mdmark-media-modal" closedby="any" aria-labelledby="{タイトルの id}">` を `el` の中に配置して `showModal()` で開く。
 
-上のバーに `<p class="mdmark-media-modal-title">{ボタンのラベル}</p>` と、ライトボックスと同じ四角の閉じるボタン（`aria-label` と `title` は `再生を閉じる`）だけを配置し、前後の切り替え・枚数・拡大と縮小を持たない。
+上のバーに `<p class="mdmark-media-modal-title">{ボタンのラベル}</p>` と、
+ライトボックスと同じ四角の閉じるボタン（`aria-label` と `title` は `再生を閉じる`）だけを配置し、前後の切り替え・枚数・拡大と縮小を持たない。
 
-再生の場所（`div.mdmark-media-modal-stage`）に、ボタンの `data-media-kind` の `video`・`audio` を `src`（`data-media-src`）・`controls`・`autoplay`・`aria-label="{ラベル}"` と、動画は `playsinline`・`poster`（`data-media-poster`）、`data-media-muted`・`data-media-loop` を持つときは `muted`・`loop` で配置して再生を始める。ボタンが `data-media-caption` を持つときは、下に `<p class="mdmark-media-modal-caption">` を出す。
+再生の場所（`div.mdmark-media-modal-stage`）に、
+ボタンの `data-media-kind` の `video`・`audio` を `src`（`data-media-src`）・`controls`・`autoplay`・`aria-label="{ラベル}"` と、
+動画は `playsinline`・`poster`（`data-media-poster`）、
+`data-media-muted`・`data-media-loop` を持つときは `muted`・`loop` で配置して再生を始める。
+ボタンが `data-media-caption` を持つときは、下に `<p class="mdmark-media-modal-caption">` を出す。
 
-`mediaAutoplay` を指定したときは、ボタンを押すたびにダイアログを配置する前に呼ぶ。戻り値が `false` のときと例外を投げたときは、`autoplay` を付けず `play()` も呼ばずに開き（`play` のイベントを出さない）、例外は `mediaAutoplay` と元のエラーを `console.error` に出す。再生バーからは再生できる。それ以外の戻り値のときと、指定しないときは再生を始める。
+`mediaAutoplay` を指定したときは、ボタンを押すたびにダイアログを配置する前に呼ぶ。
+戻り値が `false` のときと例外を投げたときは、`autoplay` を付けず `play()` も呼ばずに開き（`play` のイベントを出さない）、
+例外は `mediaAutoplay` と元のエラーを `console.error` に出す。再生バーからは再生できる。それ以外の戻り値のときと、指定しないときは再生を始める。
 
-閉じるボタン・Esc・ダイアログの外の背景を押すと閉じ（`closedby` を持たないブラウザは `dialog` 自身を押したときに閉じる）、再生を止めて `dialog` を削除し、フォーカスを押したボタンへ戻し、文書のスクロールの位置を開く前のままにする。
+閉じるボタン・Esc・ダイアログの外の背景を押すと閉じ（`closedby` を持たないブラウザは `dialog` 自身を押したときに閉じる）、再生を止めて `dialog` を削除し、フォーカスを押したボタンへ戻し、
+文書のスクロールの位置を開く前のままにする。
 
 ダイアログの中で Tab のフォーカスを循環させる。
 
@@ -660,21 +960,29 @@ Mermaid の読み取れない行（行番号・行の文字・修正方法）・
 
 #### 動画の大きさのリサイズハンドル
 
-`media-resize` がオンのとき、文書の中の再生バーを持つ動画の図（`figure.mdmark-media` の `video`。再生のボタン・音声・画像には付けない）の動画の右下の角に、`<button type="button">` のリサイズハンドルを配置する。押せる範囲は 24×24 CSS px で、下の 16px を動画の下に出し、再生バーと重ねない。札とアイコンは持たず、動画の角のすぐ下の L 字の線は、動画にポインターを乗せたときとハンドルにフォーカスしたとき・操作している間だけ出す。スクリーンリーダー向けの名前は `「{alt}」の大きさを変える`（alt が空なら `src` のファイル名）。
+`media-resize` がオンのとき、文書の中の再生バーを持つ動画の図（`figure.mdmark-media` の `video`。再生のボタン・音声・画像には付けない）の動画の右下の角に、
+`<button type="button">` のリサイズハンドルを配置する。押せる範囲は 24×24 CSS px で、下の 16px を動画の下に出し、再生バーと重ねない。
+札とアイコンは持たず、動画の角のすぐ下の L 字の線は、動画にポインターを乗せたときとハンドルにフォーカスしたとき・操作している間だけ出す。
+スクリーンリーダー向けの名前は `「{alt}」の大きさを変える`（alt が空なら `src` のファイル名）。
 
-ドラッグした分だけ動画の幅を変え（横と縦の動きのうち大きい方を使用し、縦は動画の縦横の比で幅に換算する）、高さは縦横の比で決める。押した後に 4px より動かしたときだけドラッグにする。フォーカスの間は `↑` で高さを 32px 分小さく、`↓` で 32px 分大きくする。
+ドラッグした分だけ動画の幅を変え（横と縦の動きのうち大きい方を使用し、縦は動画の縦横の比で幅に換算する）、高さは縦横の比で決める。押した後に 4px より動かしたときだけドラッグにする。
+フォーカスの間は `↑` で高さを 32px 分小さく、`↓` で 32px 分大きくする。
 
 幅は 160px 以上、本文の幅以下にする。ダブルクリックで、開いた直後の大きさ（[動画と画像の高さの上限](./API.mark.md#動画と画像の高さの上限)で決定する大きさ）に戻す。ハンドルで変えた大きさは、高さの上限より優先する。
 
-`documentKey` を指定したときは、変えた幅を動画ごとに[文書のキーで状態を保つ](./API.mark.md#文書のキーで状態を保つ)の状態に記載し、描くときに読み込んでその幅で開き、戻したら削除する。省いたときは `mount` をまたいで幅を保たない。変えた幅はその動画だけに適用し、同じ文書のほかの動画は変えない。
+`documentKey` を指定したときは、変えた幅を動画ごとに[文書のキーで状態を保つ](./API.mark.md#文書のキーで状態を保つ)の状態に記載し、描くときに読み込んでその幅で開き、戻したら削除する。省いたときは `mount` をまたいで幅を保たない。
+変えた幅はその動画だけに適用し、同じ文書のほかの動画は変えない。
 
 印刷ではハンドルを出さない。`update` でもう一度付け、`destroy` で受け取りを解除する
 
 #### コードブロックとファイルツリーの折り返しの切り替え
 
-コードブロックの帯（`mdmark-code-bar`）とファイルツリーの帯の右端のコピーのボタンの前に、文言を画面に出さない lucide の `wrap-text` のアイコンだけの折り返しのボタン（`type="button"`・`aria-pressed`、スクリーンリーダー向けの名前とツールチップ `画面の端で折り返す`）を配置する。
+コードブロックの帯（`mdmark-code-bar`）とファイルツリーの帯の右端のコピーのボタンの前に、
+文言を画面に出さない lucide の `wrap-text` のアイコンだけの折り返しのボタン（`type="button"`・`aria-pressed`、
+スクリーンリーダー向けの名前とツールチップ `画面の端で折り返す`）を配置する。
 
-描いた直後は、`wrap` のマーカーを持つブロックと、`config.code.wrap` が `true` のときのマーカーの無いブロックを折り返し（コードブロックの `pre` に `mdmark-code-wrap`、ツリーに `mdmark-tree-wrap`）、そのボタンの `aria-pressed` を `true` にする。
+描いた直後は、`wrap` のマーカーを持つブロックと、`config.code.wrap` が `true` のときのマーカーの無いブロックを折り返し（コードブロックの `pre` に `mdmark-code-wrap`、
+ツリーに `mdmark-tree-wrap`）、そのボタンの `aria-pressed` を `true` にする。
 
 押すたびにそのブロックだけの class と `aria-pressed` を切り替え、ほかのブロック・行の畳み・フォルダの開閉・コピーの文字を変えない。
 
@@ -684,7 +992,10 @@ Mermaid の読み取れない行（行番号・行の文字・修正方法）・
 
 #### 動画と画像の高さの上限
 
-再生バーを持つ動画の図（`figure.mdmark-media` の `video`）と本文の画像（表のセルの中とギャラリーの外の `img`）の高さを、`--mdmark-media-max-height`（[画像の属性](./API.mark.md#画像の属性)が配置する値。無ければ `80dvh`）以下にする。幅は縦横の比に従わせ、`{width=…}` を持つ動画と画像はその幅、持たない動画は `--mdmark-image-width`（設定の `media.width`）と元の幅の小さいほう、持たない画像は本文の幅と元の幅の小さいほうを超えない。幅の指定と高さの上限が両方当たるときは、両方に収まる大きさにする。
+再生バーを持つ動画の図（`figure.mdmark-media` の `video`）と本文の画像（表のセルの中とギャラリーの外の `img`）の高さを、
+`--mdmark-media-max-height`（[画像の属性](./API.mark.md#画像の属性)が配置する値。無ければ `80dvh`）以下にする。
+幅は縦横の比に従わせ、`{width=…}` を持つ動画と画像はその幅、持たない動画は `--mdmark-image-width`（設定の `media.width`）と元の幅の小さいほう、
+持たない画像は本文の幅と元の幅の小さいほうを超えない。幅の指定と高さの上限が両方当たるときは、両方に収まる大きさにする。
 
 読者が動画のリサイズハンドルで変えた大きさ（[動画の大きさのリサイズハンドル](./API.mark.md#動画の大きさのリサイズハンドル)）は、高さの上限より優先する。音声・表のセルの中・ギャラリーの画像・属性 `modal`・`thumbnail` の動画と、印刷には適用しない
 
@@ -698,15 +1009,18 @@ Mermaid の読み取れない行（行番号・行の文字・修正方法）・
 - コードの折りたたみの行の開閉
 - ファイルツリーのフォルダの開閉
 - 表の並べ替え（並べた列と向き）と絞り込み（列ごとの選んだ値・キーワード・日付の範囲）
-- 表の列の幅（読者がつまみで変えた列の幅。幅の指定を解除した列は記載から削除する）
+- 表の列の幅（読者がつまみで変えた列の幅。幅の指定を解除した列は記載から削除する。列を隠している間も、変えた幅の記載を保つ）
 - 行の詳細・階層の表の行の開閉と、YAML の見本の表示
 - map の図の開閉・中へ入ったグループ・動かしたノードとグループの位置・変えたグループの大きさ・動かした線の区間・参加者の並び順（[map の状態の保存](./API.mark.md#map-の状態の保存)）
 - 図の表示する枠の高さ（[図の高さのリサイズハンドル](./API.mark.md#図の高さのリサイズハンドル)）
 - 動画の大きさ（[動画の大きさのリサイズハンドル](./API.mark.md#動画の大きさのリサイズハンドル)）
 
-部品は、部品の種類と、文書の中で同じ種類の部品の何番目かで対応を取る。部品の中の要素は、[再描画で部品の開閉を保つ](./API.mark.md#再描画で部品の開閉を保つ)と同じ鍵（セクションは `mdmark-section-body` の `id`、ファイルツリーはフォルダのパス、コードの折りたたみは行番号）で、表の絞り込みは列の見出しの文字で、表の列の幅は Markdown に記載した列の順番で、行の詳細は表の中の行の位置で、階層の表の行はキーのパスで対応を取り、YAML の見本の表示は表ごとに保つ。
+部品は、部品の種類と、文書の中で同じ種類の部品の何番目かで対応を取る。
+部品の中の要素は、[再描画で部品の開閉を保つ](./API.mark.md#再描画で部品の開閉を保つ)と同じ鍵（セクションは `mdmark-section-body` の `id`、ファイルツリーはフォルダのパス、コードの折りたたみは行番号）で、表の絞り込みは列の見出しの文字で、
+表の列の幅は Markdown に記載した列の順番で、行の詳細は表の中の行の位置で、階層の表の行はキーのパスで対応を取り、YAML の見本の表示は表ごとに保つ。
 
-同じ `documentKey` で `mount` したとき（同じ要素への 2 回目の `mount`・`destroy` の後の `mount`・再読み込みの後の `mount`）は、記載した状態で描く。開閉のマーカー・タブのマーカー・表の列が記載したときと変わった部品と、見つからない要素は、マーカーのとおりに描く（例外を出さない）。
+同じ `documentKey` で `mount` したとき（同じ要素への 2 回目の `mount`・`destroy` の後の `mount`・再読み込みの後の `mount`）は、記載した状態で描く。
+開閉のマーカー・タブのマーカー・表の列が記載したときと変わった部品と、見つからない要素は、マーカーのとおりに描く（例外を出さない）。
 
 絞り込みのドロワー・表のメニュー・テーブル設定のパネル・ツールチップ・折りたたみの注意書き・フロントマターの折りたたみ・列の表示と並び順と、印刷の前後の開閉は記載しない。
 
@@ -720,11 +1034,16 @@ sessionStorage を読み書きできないときは `console.warn` に出し、�
 
 #### 値ごとの並べ替えの順
 
-`data-sort-order` に位置を持つ列で並べ替えるときは、セルの値（前後の空白を除いた文字。`data-check` の列は `data-value`）に対応する番号で比べ、昇順は番号の小さい順、降順は番号の大きい順に並べる。同じ番号の値どうしは、番号を持たない列と同じ比べ方で並べる。番号の無い値（空のセルを含む）は、向きによらず番号のある値の後ろに、番号を持たない列と同じ比べ方と向きで並べる。比べた結果が同じ行は元の並びの順のままにする
+- `data-sort-order` に位置を持つ列で並べ替えるときは、セルの値（前後の空白を除いた文字。`data-check` の列は `data-value`）に対応する番号で比べ、昇順は番号の小さい順、
+  降順は番号の大きい順に並べる。同じ番号の値どうしは、番号を持たない列と同じ比べ方で並べる。番号の無い値（空のセルを含む）は、向きによらず番号のある値の後ろに、番号を持たない列と同じ比べ方と向きで並べる。
+  比べた結果が同じ行は元の並びの順のままにする
 
 #### 印刷で出さない表の操作
 
-印刷の媒体では、全ての表（CSV の表・階層の表・「列名: 値」の並びの表を含む）で、表のメニューのボタン・表のメニューの件数以外の項目・絞り込みのボタンとドロワー・ピン止めのボタン・列の幅のつまみ・行の詳細の開閉のボタン・行へのリンクのマーカー・「表で表示」のボタンの `display` の計算値を `none` にする。画面の媒体での表示は変えない
+- 印刷の媒体では、全ての表（CSV の表・階層の表・「列名: 値」の並びの表を含む）で、
+  表のメニューのボタン・表のメニューの件数以外の項目・絞り込みのボタンとドロワー・ピン止めのボタン・列の幅のつまみ・行の詳細の開閉のボタン・行へのリンクのマーカー・「表で表示」
+  のボタンの `display` の計算値を `none` にする
+- 画面の媒体での表示は変えない
 
 #### 横に結合したセルと列の表示・並び
 
@@ -745,7 +1064,8 @@ sessionStorage を読み書きできないときは `console.warn` に出し、�
 
 #### map の文字の改行
 
-Mermaid のブロックの文字に記載した `<br>`・`<br/>`・`<br />`・`<BR>`・`</br>`（Mermaid の `lineBreakRegex` と同じ）を、map が描く全ての種類の図で改行か空白にし、文字のまま出さない。
+Mermaid のブロックの文字に記載した `<br>`・`<br/>`・`<br />`・`<BR>`・`</br>`（Mermaid の `lineBreakRegex` と同じ）を、map が描く全ての種類の図で改行か空白にし、
+文字のまま出さない。
 
 | 図 | 改行する文字 | 空白にする文字 |
 | --- | --- | --- |
@@ -824,7 +1144,8 @@ Mermaid のブロックの文字に記載した `<br>`・`<br/>`・`<br />`・`<
 ボタンは、この場所の見出し行の高さの中に配置し、スクロールする要素に重ねない。
 場所を取っている間は、最も右の見えている列の見出しのセルに、ボタンのための右の余白を取らない。
 
-はみ出すかどうかは、表を囲む要素の幅（場所を取る前の幅。折りたたむ表では、折りたたみの左右の枠線と余白を除いた幅）と、ボタンのための右の余白を取った場合の列の幅の合計（1 列の幅の上限を適用した後の幅。読者がつまみで変えた列は変えた幅）で判定し、場所を取った後の幅では判定しない。
+はみ出すかどうかは、表を囲む要素の幅（場所を取る前の幅。折りたたむ表では、折りたたみの左右の枠線と余白を除いた幅）と、
+ボタンのための右の余白を取った場合の列の幅の合計（1 列の幅の上限を適用した後の幅。読者がつまみで変えた列は変えた幅）で判定し、場所を取った後の幅では判定しない。
 場所を取って列の幅を決め直した結果、表がスクロールする要素の幅に収まる場合も、場所を取ったままにする。
 この表は、余った幅を、1 列の幅の上限で狭めた列へ戻してスクロールする要素の幅に合わせ、ピン止めのボタンを出さない。
 
@@ -846,7 +1167,8 @@ Mermaid のブロックの文字に記載した `<br>`・`<br/>`・`<br />`・`<
 
 #### 表の中の移動先を隠さない
 
-表の本文の中（行の詳細と、その中の表を含む）へ次の方法で移った場合は、移動先の全体を、留めた見出し行の下端（`--mdmark-sticky-top` のずれを含む）から、留めた集計の行の上端（集計の行が無ければスクロールする場所の下端）までの範囲に入れる。
+表の本文の中（行の詳細と、その中の表を含む）へ次の方法で移った場合は、移動先の全体を、留めた見出し行の下端（`--mdmark-sticky-top` のずれを含む）から、
+留めた集計の行の上端（集計の行が無ければスクロールする場所の下端）までの範囲に入れる。
 
 | 移動の方法 | 移動先 | 入れる位置 |
 | --- | --- | --- |
@@ -865,7 +1187,8 @@ Mermaid のブロックの文字に記載した `<br>`・`<br/>`・`<br />`・`<
 
 #### 動画と音声の読み込みの時機
 
-`media` がオンのとき、本文の再生バーを持つ動画・音声（`figure.mdmark-media` の `video`・`audio`）を、文書へ入れる前に `preload="none"` にし、`autoplay` を取り除く（取り除いたものには、初めて画面に入るまで `data-autoplay-pending` を付ける）。
+`media` がオンのとき、本文の再生バーを持つ動画・音声（`figure.mdmark-media` の `video`・`audio`）を、文書へ入れる前に `preload="none"` にし、
+`autoplay` を取り除く（取り除いたものには、初めて画面に入るまで `data-autoplay-pending` を付ける）。
 `src` を含むほかの属性は、`render` の出力のまま変えない（URL にクエリを追加しない）。
 
 | 契機 | 動作 |
@@ -884,7 +1207,8 @@ Mermaid のブロックの文字に記載した `<br>`・`<br/>`・`<br />`・`<
 
 - 呼ぶのは、その動画・音声を描いた `mount` に指定した関数にする。同じページに指定の異なる `mount` があっても、互いに影響しない。`destroy` で解放した後に文書へ入れ直したものにも、同じ関数を呼ぶ
 - 止めたものは、後で戻り値が `true` に変わっても、画面に入り直しても、自動では再生を始めない
-- 描き直した動画・音声は、別の動画・音声として扱い、初めて画面に入った時にもう一度呼ぶ。描き直す契機は、`update`・同じ要素への 2 回目の `mount`・2 つの文を比べる範囲の描き直し（見せ方の切り替え・印刷の前後・幅による切り替え）・左右に並べる差分の描き直し（もう一度開く・リビジョンの選び直し）
+- 描き直した動画・音声は、別の動画・音声として扱い、初めて画面に入った時にもう一度呼ぶ。
+  描き直す契機は、`update`・同じ要素への 2 回目の `mount`・2 つの文を比べる範囲の描き直し（見せ方の切り替え・印刷の前後・幅による切り替え）・左右に並べる差分の描き直し（もう一度開く・リビジョンの選び直し）
 - 左右に並べる差分では、前の列・後の列・狭い幅の並びの動画・音声を、それぞれ別の動画・音声として扱う
 
 #### 取り除いた動画と音声の解放
@@ -900,7 +1224,10 @@ Mermaid のブロックの文字に記載した `<br>`・`<br/>`・`<br />`・`<
 - Shadow DOM の中で描いた場合は、Shadow Root の中からの除去と、ホストごとの除去のどちらでも解放する
 - 取り除いた時点で `src` が無いものは、`preload` を `none` に戻すのみにし、後から利用側が `src` を設定しても、文書へ戻って範囲に入るまで読み込まない
 
-解放した要素が文書へ戻り、[動画と音声の読み込みの時機](./API.mark.md#動画と音声の読み込みの時機)の範囲に入ったら、解放する前の `src` を読み込み、再生位置と再生の速度を戻す。再生は始めない（`autoplay` で再生していたものも、止めたままにする）。`mediaAutoplay` で止めたものも、入れ直した後に再生を始めない。取り除く前に 1 度も画面に入っていない `autoplay` の動画・音声は、入れ直した後に初めて画面に入った時点で、`mediaAutoplay` の結果に従って再生を始める。解放した後に利用側が `src` を設定した場合は、その `src` を読み込み、再生位置を戻さない
+解放した要素が文書へ戻り、[動画と音声の読み込みの時機](./API.mark.md#動画と音声の読み込みの時機)の範囲に入ったら、解放する前の `src` を読み込み、再生位置と再生の速度を戻す。再生は始めない（`autoplay` で再生していたものも、止めたままにする）。
+`mediaAutoplay` で止めたものも、入れ直した後に再生を始めない。
+取り除く前に 1 度も画面に入っていない `autoplay` の動画・音声は、入れ直した後に初めて画面に入った時点で、`mediaAutoplay` の結果に従って再生を始める。
+解放した後に利用側が `src` を設定した場合は、その `src` を読み込み、再生位置を戻さない
 
 #### 1 つの改行と見出しの ID の指定
 
@@ -918,7 +1245,8 @@ Mermaid のブロックの文字に記載した `<br>`・`<br/>`・`<br />`・`<
 
 - 描いたときと `hashchange` のどちらでも、URL の `#` が指す見出し・タブの中の要素・表の行・行の詳細の中の要素へ移動せず、閉じたセクションとタブも開かない
 - 右側の目次を、見出しが無い文書と同じく配置しない
-- セクションの開閉は付ける。`mdmark-section-body` の `id` はモジュールの通し番号でページの中で一意な値にし、`aria-controls` で指す。開閉の記録は、見出しの ID を付けた場合と同じ値で対応を取り、`update` と同じ `documentKey` の `mount` で開閉を保つ
+- セクションの開閉は付ける。`mdmark-section-body` の `id` はモジュールの通し番号でページの中で一意な値にし、`aria-controls` で指す。
+  開閉の記録は、見出しの ID を付けた場合と同じ値で対応を取り、`update` と同じ `documentKey` の `mount` で開閉を保つ
 - 脚注の番号と一覧の行き来は、URL の `#` を使用しないため変えない
 
 #### 再描画の間の表示位置
@@ -932,8 +1260,10 @@ Mermaid のブロックの文字に記載した `<br>`・`<br/>`・`<br />`・`<
 | `el` の中 | 読んでいる箇所より上の高さが変わる内容 | 保たない（スクロールの位置を変えない） |
 
 - スクロールする場所は、縦にスクロールする最も近い祖先の要素、無ければ文書のスクロールする要素とする
-- 再描画を始めてから次の画面の更新の前までの間だけ、スクロールする場所の `overflow-anchor` を `none` にし、更新の前にスクロールの位置を補正して元の値へ戻す。利用側が指定した `overflow-anchor` の値は変えない
-- 補正は、補正する時点のスクロールの位置に、再描画した要素のうち下端がスクロールする場所の上端より上にある最も下の要素の、下端が動いた分を加える。該当する要素が無ければ補正しない。再描画の間に読者がスクロールした分は保つ。`scroll-behavior` の指定によらず、アニメーションせずに適用する
+- 再描画を始めてから次の画面の更新の前までの間だけ、スクロールする場所の `overflow-anchor` を `none` にし、更新の前にスクロールの位置を補正して元の値へ戻す。
+  利用側が指定した `overflow-anchor` の値は変えない
+- 補正は、補正する時点のスクロールの位置に、再描画した要素のうち下端がスクロールする場所の上端より上にある最も下の要素の、下端が動いた分を加える。該当する要素が無ければ補正しない。再描画の間に読者がスクロールした分は保つ。
+  `scroll-behavior` の指定によらず、アニメーションせずに適用する
 - 読み込み済みの部品のモジュールで描く map の図は、補正の前に描き終える。画面の更新の後に描き終える図（mermaid の図・初めて読み込む部品）の高さの変化は、ブラウザの表示位置の調整に任せる
 - 初めて描く `mount` では補正しない
 
@@ -998,7 +1328,8 @@ Mermaid のブロックの文字に記載した `<br>`・`<br/>`・`<br />`・`<
 3. 本文の文字で、`quote` が 1 か所のみ一致する箇所
 4. 以前の規則の文字で、`quote` が 1 か所のみ一致する箇所
 
-以前の規則の文字は、`el` の中の文字から、入力欄・ビューの切り替え・ボード・絞り込みのドロワー・コメントの部品自身と、全ての `pre`・`code` の中の文字を除外した文字とする。[コメントの本文の文字](./API.mark.md#コメントの本文の文字)のほかの除外は適用しない。コードの文字を持たない、以前のバージョンで保存したコメントを見つけるために使用する。
+以前の規則の文字は、`el` の中の文字から、入力欄・ビューの切り替え・ボード・絞り込みのドロワー・コメントの部品自身と、全ての `pre`・`code` の中の文字を除外した文字とする。
+[コメントの本文の文字](./API.mark.md#コメントの本文の文字)のほかの除外は適用しない。コードの文字を持たない、以前のバージョンで保存したコメントを見つけるために使用する。
 以前の規則の文字で見つけた場合は、最初の文字から最後の文字までの、間のコードの文字を含む範囲を箇所にする。
 保存されている `quote`・`prefix`・`suffix` は書き換えず、`save`・`update` も呼ばない。
 
@@ -1047,7 +1378,137 @@ Mermaid のブロックの文字に記載した `<br>`・`<br/>`・`<br />`・`<
 
 #### モジュールの読み込みを待つ上限
 
-外部ライブラリ・拡張・色分け・変換のライブラリ・mermaid・まとめていないアイコン・部品（ビュー・コメント・map）のモジュールの読み込みは、1 つごとに `config.timeouts.moduleSec` の秒数で時間切れにする。`import()` のほか、拡張の `load` と `setPartModuleLoader` で指定した関数の Promise にも適用する。時間切れは、それぞれのモジュールを読み込めない場合と同じ扱いにし、`console.error` に出す元のエラーの文に、上限の秒数と変更方法（`mount` が始めた読み込みは `timeouts.moduleSec`、`mountView`・`mountComments` とカスタム要素が始めた読み込みは `setDefaultTimeouts`）を含める。`config` を受け取らない `mountView`・`mountComments`・カスタム要素と、`config.timeouts.moduleSec` を持たない `mount` の上限は、[待ちの上限の既定を指定する](./API.mark.md#待ちの上限の既定を指定する)で指定した値、無ければ 60 秒。時間切れの後にモジュールが届いても使用しない。まとめていないアイコンの `HEAD` にも同じ上限を適用し、`import()` が時間切れの場合は `HEAD` を送信せずに例外「なし（Lucide のアイコンを読み込めない）」にする。部品のモジュールはページの中で 1 回のみ読み込むため、上限は、`mount`・`mountView`・`mountComments`・カスタム要素のうち、最初に読み込みを始めた側の値で決定する。書き出した HTML に埋めたモジュールには適用しない
+- 外部ライブラリ・拡張・色分け・変換のライブラリ・mermaid・まとめていないアイコン・部品（ビュー・コメント・map）のモジュールの読み込みは、
+  1 つごとに `config.timeouts.moduleSec` の秒数で時間切れにする。
+  `import()` のほか、拡張の `load` と `setPartModuleLoader` で指定した関数の Promise にも適用する。
+  時間切れは、それぞれのモジュールを読み込めない場合と同じ扱いにし、`console.error` に出す元のエラーの文に、
+  上限の秒数と変更方法（`mount` が始めた読み込みは `timeouts.moduleSec`、
+  `mountView`・`mountComments` とカスタム要素が始めた読み込みは `setDefaultTimeouts`）を含める。
+  `config` を受け取らない `mountView`・`mountComments`・カスタム要素と、`config.timeouts.moduleSec` を持たない `mount` の上限は、
+  [待ちの上限の既定を指定する](./API.mark.md#待ちの上限の既定を指定する)で指定した値、無ければ 60 秒。時間切れの後にモジュールが届いても使用しない。
+  まとめていないアイコンの `HEAD` にも同じ上限を適用し、`import()` が時間切れの場合は `HEAD` を送信せずに例外「なし（Lucide のアイコンを読み込めない）」にする。
+  部品のモジュールはページの中で 1 回のみ読み込むため、上限は、`mount`・`mountView`・`mountComments`・カスタム要素のうち、最初に読み込みを始めた側の値で決定する。
+  書き出した HTML に埋めたモジュールには適用しない
+
+#### 描画完了の通知
+
+`whenDrawn` は、今の描画で始めた次の処理が全て終わったら解決する Promise を返却する。
+
+- 対象は、外部ライブラリと拡張のマーカー・mermaid の図・map の図・ビュー・色分け・行内のアイコン・map の図の中のアイコン・範囲のスクリプト・言語 `markdown` のコードブロックの描いた結果の中の同じ処理・
+  `diffMode` が `blocks` の場合の `diffSource` の応答と、その後の色分けした再描画
+- 範囲のスクリプトは、既定のエクスポートの関数を呼び終えるまでを待つ。関数の中で始めた非同期の処理は待たない
+- 拡張と外部ライブラリの `draw` が Promise を返却する場合は、その Promise も待つ
+- map の図の中のアイコンは、呼んだ時点で中が空の場所を含む。図の再配置の後に呼ぶと、再配置した図のアイコンも待つ
+- 読み込みの失敗・時間切れと、描く処理の例外は、終わったものとして扱う。Promise は reject しない
+- 待つ間に `update` か、差分の色分けによる再描画があった場合は、最後の描画完了まで待つ。`destroy` した場合と、`destroy` の後に呼んだ場合は解決する
+- 次のものは待たない: コメント・差分のパネル・画像と動画の読み込み・フォントの読み込み・読者の操作で始まる描画・配色の変化による mermaid の図の再描画
+- 上限は設けない。モジュールの読み込みは[モジュールの読み込みを待つ上限](./API.mark.md#モジュールの読み込みを待つ上限)で終わり、`draw` か `diffSource` が終わらない場合の打ち切りは呼び出し元が決める
+
+#### フォント読み込み後の再配置
+
+- map の図のうち、マインドマップを除く種類は、描いた後に取得した `document.fonts.ready` が解決したら文字の大きさを再計測し、変わった図のみを再配置する。
+  再配置は、初回の描画と同じく、ノードの高さと、グループのタイトルと折り返して描く長い文字の行数の計測と、その結果の配置までを、次のフレームを待たずに 1 回の処理で終える
+
+#### map の段の並び
+
+- 自動配置で段を決める図（構成図・ER 図・状態遷移図・クラス図・C4 図）は、グループとノードを区別せず、記載した順にたどって段を決める。
+  グループの順は、中のノードのうち最初に記載したものの順にする
+- 線が閉路を持つ場合は、記載した順にたどり、たどっている途中の要素へ戻る線を、段の決定から除く。
+  このため、最初に記載した始点は先頭の段（`LR` は左端、`TD` は上端）に配置される
+- グループをまたぐ線は、同じグループの直下にある要素どうしの線に置き換えて、段と閉路を判定する
+- 補足の `layout` の `align`・`order`・`justify`・`pos` は、この並びより優先する
+
+#### map の往復する線
+
+`flowchart` の 2 つのノードの間（閉じたグループを含む）を往復する線を、1 本の線にまとめて描く。ほかの種類の図の線はまとめない。
+
+まとめる線は、同じ 2 つのノードをつなぐ次の全てに該当する線とし、両方の向きの線が揃う場合のみまとめる。同じ向きに複数ある線も含める。
+
+| 条件 | まとめない線 |
+| --- | --- |
+| `map.lines`・補足・`linkStyle` を適用した後の模様・太さ・色・矢じりか端の記号の種類が同じ | 外観が異なる線は、外観ごとに分けて判定する |
+| 矢じりか端の記号を持つ | `---` などの向きを持たない線と、見えない線（`~~~`） |
+| 補足の `layout` で `ends`・`via` を指定していない | 指定した線は、指定のとおりに描く。読者のドラッグで記録した位置は、指定に含めない |
+| 補足の `changes` の `type` が同じ | 片方のみが変更を持つ線を含む |
+
+`<-->`・`o--o`・`x--x` の線は、両方の向きを持つ線として扱う。両端が同じノードの線は対象にしない。
+
+まとめた線の描き方:
+
+- 向きの先になる端に、元の線と同じ矢じりか端の記号を付ける。両方の向きを持つため、両端に付く（`A --o B` と `B --o A` は両端が丸になる）
+- 線の ID は、最初に記載した線の ID にする。補足の `notes`・`walkthroughs`・`layout` の `packet` は、まとめた線の上でも元の線の ID ごとに適用する
+- ラベルは、元の線を記載した順に 1 行ずつ並べ、行の先頭に線の向きのアイコンを付ける。ラベルを持たない線の行は出さない。
+  アイコンは文字と同じ高さの lucide の矢印で、2 つのノードの中心の差が大きい軸に沿った向きにし、両方の向きを持つ線は両向きにする。色は本文の文字の色にする
+- ラベルの中の `<br>` は空白 1 つにする。行の幅の上限は 260px で、超える行のみ末尾を `…` で省略する。
+  図の端からはみ出すラベルは、全体を図の大きさに含める
+- ラベルが 5 行以上になる場合は、始めの 3 行と「ほか {残りの数} 件」の計 4 行にする
+- 省略した行・説明（`notes`）・注記（`notes.{ID}.annotations`）のどれかがある場合と、
+  置き場所が無くラベルを図に描かない場合は、線の押せる帯のツールチップに、
+  全ての線の向きのアイコン・ラベルの全文・説明を、記載した順に出す。注記の区分は、その後に元の線の順で並べる。
+  `features.hints` がオフの場合は、省略した行がある線と、ラベルを図に描かない線にのみ、向きのアイコンとラベルの全文を出す
+- 注記の持ち主は、まとめた線の押せる帯にする。末尾の注記の一覧の戻るリンクは、元の線のどれの注記でも、この帯へフォーカスを移す
+- スクリーンリーダー向けの名前は、元の線の名前（「{元}から{先}への線「{ラベル}」」）を記載した順に「、」でつなぐ
+- 一覧の表示では、まとめずに元の線ごとに出す
+
+操作:
+
+- ポインターを重ねる・フォーカスする・押す操作の対象は、まとめた線 1 本にする。強調する間は、データの印を両方の向きに流す
+- 案内と再生では、手順が指す線の向きにのみ、データの印を流す
+- ノード・グループ・線の区間を動かした後も、まとめたまま描く。動かした区間は、まとめた線の ID で保存する
+
+閉じたグループの中のノードにつなぐ線は、端をグループに読み替え、上の条件の表ではなく、次の順にまとめる（中へ入ったグループの外の要素に読み替えた線を含む）。
+グループの ID へ直接記載した線（`A --> g`）は読み替えず、閉じている間も、条件の表・ラベル・線の ID ごとの指定を適用する。
+
+1. 同じ両端の線を、向きごとに 1 本にする。ID は `{元}->{先}`（閉じたグループはその ID）、外観は最初に記載した線の記法と `map.lines` から決める。
+   ID が、直接記載した線の ID と重なる場合は、末尾に `#2` からの番号を付ける。
+   元の線の ID への `ends`・`via`・`line`・`color`・`packet`・`changes` と、番号を指定した `linkStyle` は、閉じている間は適用しない
+2. 両方の向きの線が 1 本ずつあり、矢じりか端の記号を持ち、外観が同じ場合は、その 2 本を 1 本にする。
+   ID は、最初に記載した元の線を含む向きの ID にする。外観が異なる場合は 2 本のまま描く
+
+端を読み替えた線は、ラベルを出さない。ツールチップには、説明を持つ元の線のみを記載した順に出す。
+開くと、閉じる前の描き方に戻る。
+
+#### map のノードの形状
+
+`flowchart` のノードを、Mermaid の記法（括弧の記号と `{ID}@{ shape: … }`）で指定した形状で描く。
+指定できる名前と別名は、採用している Mermaid のバージョンの形状の定義（`shapesDefs`）の 53 種類の全てとする。状態遷移図など、ほかの種類の図の形状は変えない。
+
+形状の決定:
+
+- 四角（`[ ]`・`rect`）以外の形状を指定したノードは、設定の `map.kinds` の `shape` より優先して、指定した形状で描く。種類の名前・アイコン・色は適用する
+- 四角か、形状の指定が無いノードは、`map.kinds` の `shape` の形状で描く
+
+大きさと文字:
+
+- 文字の全体が輪郭の内側に収まる大きさにし、その大きさで段と経路を計算する
+- 説明のマーカーと変更のバッジを輪郭の外側に配置する場合は、その範囲もノードの間隔・グループの大きさ・図の幅の計算に含める。
+  その範囲には、線と線のラベルも重ねない。ノードにつなぐ線の端は、輪郭に接したままにする
+- 分岐（`{ }`・`diam` など）はひし形で描き、幅は 120px 以上にする。分岐のアイコンは付けない
+- 分岐の種類の行と名前は、合わせた範囲の中心をひし形の中心に合わせる。ずれは上下・左右とも 1px 以内にする
+- 四角の角の丸さは 8px、角の丸い四角（`( )`・`rounded`）は 18px にする
+
+輪郭と線:
+
+- 枠線は、色の指定が無い場合に、線と同じ `--mdmark-color-diagram-line` にする。種類の色・`style`・`classDef`・補足の `color`・`changes` の色は、輪郭の線に適用する
+- つなぐ線の端は輪郭に接し、輪郭から離れず、内側にも入らない
+- 選択・フォーカスの強調は輪郭に沿わせる。選択・フォーカス・移動の間も形状を変えない
+
+個別の扱い:
+
+| 形状 | 扱い |
+| --- | --- |
+| `person` | 頭と肩を固定の大きさで描き、名前をその下に配置する。線の端は、頭と肩か名前の範囲に接する |
+| `sm-circ`・`fr-circ`・`f-circ`・`cross-circ`・`fork`・`hourglass`・`bolt` | 名前を図に描かず、ポインターを重ねるかフォーカスするとツールチップに全文を出す。`features.hints` がオフでも出す。スクリーンリーダー向けの名前は、ほかのノードと同じにする |
+| 上の 7 種類の説明と注記 | マーカーを付けず、同じツールチップに、種類の名前とアイコン・名前・説明・注記の順に出す。`features.hints` がオフの場合は、名前のみを出す |
+| 上の 7 種類の押せる範囲 | 24px 四方以上にする |
+| `fork` | `LR` は縦、`TD` は横の棒にする |
+| `text` | 枠線を描かず、色を指定した場合のみ面を塗る |
+| `datastore` | 上下の辺のみに枠線を描く |
+| `brace`・`brace-r`・`braces` | 括弧の線のみを描く |
+
+枠線の無い辺につなぐ線の端は、形状を囲む矩形の辺に接する。
+
+図の書き出しと、書き出した HTML でも同じにする。
 
 ### 重ねて呼んだ場合
 
@@ -1070,7 +1531,8 @@ Mermaid のブロックの文字に記載した `<br>`・`<br/>`・`<br />`・`<
 
 ## 差分の出し方を読み込む
 
-配布物の `dist/index.js` は `diffModes`（`readonly ["button", "open", "blocks", "side-by-side"]`）を名前付きで公開する。利用側は、読み込んだ配布物が `diffModes` を持たないか目的の出し方を含まないとき、その出し方に対応しないバージョンと見なす
+- 配布物の `dist/index.js` は `diffModes`（`readonly ["button", "open", "blocks", "side-by-side"]`）を名前付きで公開する。
+  利用側は、読み込んだ配布物が `diffModes` を持たないか目的の出し方を含まないとき、その出し方に対応しないバージョンと見なす
 
 ## 文書を HTML 文字列にする
 
@@ -1083,15 +1545,15 @@ Mermaid のブロックの文字に記載した `<br>`・`<br/>`・`<br />`・`<
 | 名前 | 必須 / 任意 | 型 | 既定 | 説明 | 例 |
 | --- | --- | --- | --- | --- | --- |
 | `markdown` | 必須 | `string` |  | HTML にする Markdown |  |
-| `config` | 任意 | `MdmarkConfig` | なし（全てのキーに既定を適用する） | `mount` の `config` と同じ。この操作が読み込むのは `features`（記法の機能とフロントマターの表示のオン・オフ）・`libraries` の名前（どのマーカーをマーカーの場所の要素にするか）・`labels.paramCopy`（操作できる部品の今の値をコピーするボタンの文言。既定の当て方は `mount` と同じ）だけ |  |
+| `config` | 任意 | `MdmarkConfig` | なし（全てのキーに既定を適用する） | `mount` の `config` と同じ<br>この操作が読み込むのは `features`（記法の機能とフロントマターの表示のオン・オフ）・`libraries` の名前（どのマーカーをマーカーの場所の要素にするか）・<br>`labels.paramCopy`（操作できる部品の今の値をコピーするボタンの文言。既定の当て方は `mount` と同じ）だけ |  |
 | `index` | 任意 | `MdmarkIndex` | なし | `mount` の `index` と同じ |  |
 | `docId` | 任意 | `string` | なし | `mount` の `docId` と同じ |  |
 | `references` | 任意 | `MdmarkReferences` | なし | `mount` の `references` と同じ |  |
 | `aliases` | 任意 | `MdmarkAlias[]` | なし | `mount` の `aliases` と同じ |  |
-| `includes` | 任意 | `Record<string, string>` | なし（include のマーカーを全て取り込み先が無い記載の警告にする） | 取り込む文書の表。キーは描く文書のあるフォルダを基準にしたパス（区切りは `/`。`./`・`../` を解いた構造）、値はそのファイルの本文<br>キーに `#` を含めない<br>mdmark はファイルを読み込まない。読み込むファイルは利用側が include のマーカーから決める（[取り込み](./API.mark.md#取り込み)） | { "共通/手順.md": "## 準備\n…", "src/app.ts": "…" } |
+| `includes` | 任意 | `Record<string, string>` | なし（include のマーカーを全て取り込み先が無い記載の警告にする） | 取り込む文書の表。キーは描く文書のあるフォルダを基準にしたパス（区切りは `/`。`./`・`../` を解いた構造）、値はそのファイルの本文<br>キーに `#` を含めない。mdmark はファイルを読み込まない。読み込むファイルは利用側が include のマーカーから決める（[取り込み](./API.mark.md#取り込み)） | { "共通/手順.md": "## 準備\n…", "src/app.ts": "…" } |
 | `icons` | 任意 | `Record<string, MdmarkIconNode>` | なし（まとめていない名前のアイコンは中が空の要素にする） | 配布物にまとめていない名前のアイコンの形状の表。キーは Lucide の名前、値は Lucide の IconNode（`[要素名, 属性][]`）<br>書き出し・まとめで CLI が依存の lucide から使用する名前の分だけ作って指定する。属性は[アイコン](./API.mark.md#アイコン)の許可する要素・属性だけを使用し、それ以外は落とす |  |
-| `resolveIdLink` | 任意 | `(ref: string) => string \| undefined` | なし（`id:` のリンク先を許可しないスキームとして扱う） | `id:` で始まるリンク先（`id:` を含む値）を受けて、開く URL を返却する関数。本文のリンクの `href` に適用する（`mount` では map のノードのリンクにも適用する）<br>返った文字も[URL のスキーム](./API.mark.md#url-のスキーム)の許可で確認する。文字以外を返却したときと例外を投げたときは URL を返却しなかったものとして扱い（`href` を落とす）、描画を続ける | (ref) => `https://docs.example.com/${ref.slice(3)}` |
-| `path` | 任意 | `string` | なし（詳細のページのリンク先を設定ファイルのフォルダからの相対パスのまま出す） | 描く文書の、設定ファイルのフォルダからの相対パス（区切りは `/`）。エイリアスの行から描く用語集の表の `詳細` の列のリンク先を、描く文書からの相対パスに解くのに使用する | docs/guide/用語集.mark.md |
+| `resolveIdLink` | 任意 | `(ref: string) => string \| undefined` | なし（`id:` のリンク先を許可しないスキームとして扱う） | `id:` で始まるリンク先（`id:` を含む値）を受けて、開く URL を返却する関数<br>・返った文字も[URL のスキーム](./API.mark.md#url-のスキーム)の許可で確認する。文字以外を返却したときと例外を投げたときは URL を返却しなかったものとして扱い（`href` を落とす）、描画を続ける<br>・本文のリンクの `href` に適用する（`mount` では map のノードのリンクにも適用する） | (ref) => `https://docs.example.com/${ref.slice(3)}` |
+| `path` | 任意 | `string` | なし（詳細のページのリンク先を設定ファイルのフォルダからの相対パスのまま出す） | 描く文書の、設定ファイルのフォルダからの相対パス（区切りは `/`）<br>エイリアスの行から描く用語集の表の `詳細` の列のリンク先を、描く文書からの相対パスに解くのに使用する | docs/guide/用語集.mark.md |
 | `breaks` | 任意 | `boolean` | `false` | `true` のとき、1 つの改行を `<br />` にする（[1 つの改行](./API.mark.md#1-つの改行)）<br>真偽値。それ以外は `TypeError` |  |
 | `headingIds` | 任意 | `boolean` | `true` | `false` のとき、見出しの `id` とアンカーを出力しない（[見出しの ID とアンカー](./API.mark.md#見出しの-id-とアンカー)・[目次](./API.mark.md#目次)・[セクション](./API.mark.md#セクション)）<br>真偽値。それ以外は `TypeError` |  |
 
@@ -1108,10 +1570,10 @@ Mermaid のブロックの文字に記載した `<br>`・`<br/>`・`<br />`・`<
 
 ### エラー
 
-| 名前 | 発生条件 | 内容 |
-| --- | --- | --- |
-| なし（正常終了） | `breaks`・`headingIds` の指定が正しければ、常に HTML 文字列を返却する。未知のマーカーと許可していない要素・属性は落とす |  |
-| TypeError | `breaks` か `headingIds` を真偽値でない値で指定する | メッセージに誤った指定の名前を含める |
+| 名前 | 発生条件 |
+| --- | --- |
+| なし（正常終了） | `breaks`・`headingIds` の指定が正しければ、常に HTML 文字列を返却する。未知のマーカーと許可していない要素・属性は落とす |
+| TypeError | `breaks` か `headingIds` を真偽値でない値で指定する。メッセージに誤った指定の名前を含める |
 
 ### 決まり
 
@@ -1122,27 +1584,48 @@ Mermaid のブロックの文字に記載した `<br>`・`<br/>`・`<br />`・`<
 名前は英小文字で始まり、英小文字・数字・`-` だけを持つ。
 引数は、名前の後ろの空白から `-->` の前までの、最上位の波括弧を含む JSON のオブジェクト 1 つ（複数の行にわたってよい）。
 マーカーごとのキー・型・必須・既定と共通のオブジェクトは、[マーカーの設定の共通の決まり](./書き方/記法.mark.md)と、そこから辿るマーカーごとの ER 図に従う。
-名前の後ろが `{` で始まらない引数は今の書き方（空白で区切った種類・`+機能`・`-機能`・`キー=値`・`closed`・`open`・位置の値）として見分け、引数を読み取らない。記法・機能・ページのマーカーは引数の無いマーカーとして描き、[作成者の誤り](./API.mark.md#作成者の誤り)の記載の警告を配置する（拡張と設定の `libraries` のマーカーは[マーカーの場所の要素](./API.mark.md#マーカーの場所の要素)）。
+名前の後ろが `{` で始まらない引数は今の書き方（空白で区切った種類・`+機能`・`-機能`・`キー=値`・`closed`・`open`・位置の値）として見分け、引数を読み取らない。
+記法・機能・ページのマーカーは引数の無いマーカーとして描き、[作成者の誤り](./API.mark.md#作成者の誤り)の記載の警告を配置する（拡張と設定の `libraries` のマーカーは[マーカーの場所の要素](./API.mark.md#マーカーの場所の要素)）。
 コードブロックと行内のコードの中はマーカーとして扱わない
 
 #### マーカーの場所の要素
 
-`<div class="mdmark-embed" data-mdmark-slot="{名前}" data-mdmark-args="{引数}" role="status">図を読み込んでいます</div>`。`{引数}` は引数の JSON のオブジェクトを空白なしの JSON にした文字（引数の無いマーカーは `{}`）。登録した拡張のマーカーも同じ要素にする。引数が JSON のオブジェクトでない（今の書き方の）拡張と設定の `libraries` のマーカーは、要素に置き換えず、その場所に[作成者の誤り](./API.mark.md#作成者の誤り)の記載の警告（引数を JSON のオブジェクトで記載することと、`mdmark upgrade` の移行の報告で修正する箇所を確認できること）を配置する。`render` は拡張の `load` も `schema` の検査も呼ばない
+次の HTML。`{引数}` は引数の JSON のオブジェクトを空白なしの JSON にした文字（引数の無いマーカーは `{}`）。登録した拡張のマーカーも同じ要素にする。
+引数が JSON のオブジェクトでない（今の書き方の）拡張と設定の `libraries` のマーカーは、要素に置き換えず、
+その場所に[作成者の誤り](./API.mark.md#作成者の誤り)の記載の警告（引数を JSON のオブジェクトで記載することと、`mdmark upgrade` の移行の報告で修正する箇所を確認できること）を配置する。
+`render` は拡張の `load` も `schema` の検査も呼ばない
+
+```html
+<div class="mdmark-embed" data-mdmark-slot="{名前}" data-mdmark-args="{引数}" role="status">図を読み込んでいます</div>
+```
 
 #### 残す要素・属性
 
 sanitize-html の既定の要素に `img`・`del`・`details`・`summary`・`input` と、記法が使用する `nav`・`figure`・`figcaption` を追加する。
 文書に記載した `input` は `transformTags` で常に `type="checkbox"` と `disabled` をもう一度付け、元の属性からは `checked` だけを引き継ぐ。
 文書に記載した生の HTML の class は `language-*`・`mdmark-align-*`・`task-list-item`・`mdmark-embed` だけを残す。
-記法の class（`mdmark-` で始まる記法のものと `markdown-alert*`、図のツールチップを持つ要素の `has-tip`）・`data-*`・`id` は、mdmark が記法から出した要素だけが持つ（埋め込んだ HTML の中の `data-hint` は[ヒント](./API.mark.md#ヒント)のとおり残す）。
-`style` 属性は残さず（埋め込んだ HTML の中は[埋め込んだ HTML](./API.mark.md#埋め込んだ-html)のとおり）、図の部品が出した要素の位置と大きさ（`left`・`top`・`width`・`height` の px）と名前を内接させる余白（`padding` の 0 以上の px の値 1 つか 2 つ）と拡大の倍率（`transform: scale()`）、行番号を持つコードブロックの `code` の桁の数（`--mdmark-code-digits`）だけを残す。
-`pre` と `table` には、描くときに `tabindex="0"` とスクリーンリーダー向けの名前（`aria-label`）を付ける（Markdown の表とコードブロックが対象。文書に生の HTML で記載した `pre`・`table` は、記載した `aria-label` を残し、`tabindex` は `0` にする）。
+記法の class（`mdmark-` で始まる記法のものと `markdown-alert*`、図のツールチップを持つ要素の `has-tip`）・`data-*`・`id` は、
+mdmark が記法から出した要素だけが持つ（埋め込んだ HTML の中の `data-hint` は[ヒント](./API.mark.md#ヒント)のとおり残す）。
+`style` 属性は残さず（埋め込んだ HTML の中は[埋め込んだ HTML](./API.mark.md#埋め込んだ-html)のとおり）、
+図の部品が出した要素の位置と大きさ（`left`・`top`・`width`・`height` の px）と名前を内接させる余白（`padding` の 0 以上の px の値 1 つか 2 つ）
+と拡大の倍率（`transform: scale()`）、行番号を持つコードブロックの `code` の桁の数（`--mdmark-code-digits`）だけを残す。
+`pre` と `table` には、描くときに `tabindex="0"` とスクリーンリーダー向けの名前（`aria-label`）を付ける（Markdown の表とコードブロックが対象。
+文書に生の HTML で記載した `pre`・`table` は、記載した `aria-label` を残し、`tabindex` は `0` にする）。
 文書に記載した `svg`・`button`・`output`・`label` は残さない。
-図の部品が定義から出した要素だけに、`svg` とその中の `defs`・`marker`・`pattern`・`g`・`path`・`rect`・`circle`・`ellipse`・`line`・`polyline`・`polygon`・`text`、`button`・`output`・`label`・`input type="range"`、属性の `role`・`hidden`・`tabindex`・`aria-describedby`・`aria-label`・`aria-labelledby`・`aria-hidden`・`type`・`min`・`max`・`step`・`value`・`for`・`abbr` の `title` と svg の描画の属性（`d`・`viewBox`・`marker-end`・塗りの模様の `patternUnits` など）を許可し、記法の class・`data-*` と同じ見分けで出力の全体を sanitize-html に経由する（記法のアイコンは CSS で付ける）
+図の部品が定義から出した要素だけに、`svg` とその中の `defs`・`marker`・`pattern`・`g`・`path`・`rect`・`circle`・`ellipse`・`line`・`polyline`・
+`polygon`・`text`、`button`・`output`・`label`・`input type="range"`、
+属性の `role`・`hidden`・`tabindex`・`aria-describedby`・`aria-label`・`aria-labelledby`・`aria-hidden`・`type`・`min`・`max`・
+`step`・`value`・`for`・`abbr` の `title` と svg の描画の属性（`d`・`viewBox`・`marker-end`・塗りの模様の `patternUnits` など）を許可し、
+記法の class・`data-*` と同じ見分けで出力の全体を sanitize-html に経由する（記法のアイコンは CSS で付ける）
 
 #### URL のスキーム
 
-`href`・`src` は `http`・`https`・`mailto` と相対 URL だけを残す。画像の `src` と動画の `poster` は、これに加えて base64 の画像の `data:` URL（`image/png`・`image/jpeg`・`image/gif`・`image/webp`・`image/svg+xml`。末尾の `#only-light`・`#only-dark` を含む）を残す。ほかの `data:` URL は残さない。`href` には `data:` URL を残さず、リンク先が画像の `data:` URL のリンクは、画像の種類によらず `href` の無い `a` にする。`id:` で始まる `href`（本文の `[名前](id:{ID}#{項目のパス})`）は、`resolveIdLink` を指定したときだけ、`id:` を含む値を指定して返った文字に置き換え、置き換えた値を同じ許可で確認する。関数を指定しない・関数が文字を返却しない・関数が例外を投げるときは、ほかの許可しないスキームと同じく `href` を落とし、描画を続ける
+- `href`・`src` は `http`・`https`・`mailto` と相対 URL だけを残す。
+  画像の `src` と動画の `poster` は、これに加えて base64 の画像の `data:` URL（`image/png`・`image/jpeg`・`image/gif`・`image/webp`・
+  `image/svg+xml`。末尾の `#only-light`・`#only-dark` を含む）を残す。ほかの `data:` URL は残さない。
+  `href` には `data:` URL を残さず、リンク先が画像の `data:` URL のリンクは、画像の種類によらず `href` の無い `a` にする。
+  `id:` で始まる `href`（本文の `[名前](id:{ID}#{項目のパス})`）は、`resolveIdLink` を指定したときだけ、`id:` を含む値を指定して返った文字に置き換え、
+  置き換えた値を同じ許可で確認する。関数を指定しない・関数が文字を返却しない・関数が例外を投げるときは、ほかの許可しないスキームと同じく `href` を落とし、描画を続ける
 
 #### 入力の大きさ
 
@@ -1150,71 +1633,149 @@ sanitize-html の既定の要素に `img`・`del`・`details`・`summary`・`inp
 
 #### 見出しの ID とアンカー
 
-全ての見出しに GitHub と同じ規則の `id` を付ける（小文字にし、英数字・`-`・`_`・空白と英字以外の文字のほかを落とし、空白を `-` にする。同じ ID の 2 つ目から `-1`・`-2` を付ける）。見出しの文字の末尾に空白を挟んで `{#名前}`（名前は空白と `}` を含まない 1 文字以上）を記載した見出しは、名前をそのまま `id` にし、`{#名前}` を見出しの文字から除く（アンカーの `aria-label`・目次・右側の目次の文字も除いた文字にする）。名前の `id` は文字から作る `id` より先に決め、文字から作る `id` が名前と重なるときは並び順に依らず文字の側に `-1`・`-2` を付ける（記載の警告は出さない）。2 つ以上の見出しが同じ名前を持つときは、最初の見出しだけが名前の `id` を持ち、2 つ目からは文字から作る `id` を付け、その見出しの直前に記載の警告（名前がほかの見出しと重なることと、別の名前にする修正の方法）を配置する。名前が空の `{#}` と、空白か `}` を含むものは名前として読まず、見出しの文字のまま残す。見出しの ID は機能に関わらず付ける。`headingIds` が `false` のときだけ、見出しの `id` とアンカーを出力しない（取り込みの `heading` と、タブ名にした見出しの扱いは変えない）。`anchors` がオンのとき、見出しの中に `<a class="mdmark-anchor" href="#{ID}" aria-label="「{見出しの文字}」へのリンク">` を追加する
+- 全ての見出しに GitHub と同じ規則の `id` を付ける（小文字にし、英数字・`-`・`_`・空白と英字以外の文字のほかを落とし、空白を `-` にする。同じ ID の 2 つ目から `-1`・`-2` を付ける）
+- 見出しの文字の末尾に空白を挟んで `{#名前}`（名前は空白と `}` を含まない 1 文字以上）を記載した見出しは、名前をそのまま `id` にし、
+  `{#名前}` を見出しの文字から除く（アンカーの `aria-label`・目次・右側の目次の文字も除いた文字にする）
+- 名前の `id` は文字から作る `id` より先に決め、文字から作る `id` が名前と重なるときは並び順に依らず文字の側に `-1`・`-2` を付ける（記載の警告は出さない）
+- 2 つ以上の見出しが同じ名前を持つときは、最初の見出しだけが名前の `id` を持ち、2 つ目からは文字から作る `id` を付け、その見出しの直前に記載の警告（名前がほかの見出しと重なることと、別の名前にする修正の方法）を配置する
+- 名前が空の `{#}` と、空白か `}` を含むものは名前として読まず、見出しの文字のまま残す
+- 見出しの ID は機能に関わらず付ける
+- `headingIds` が `false` のときだけ、見出しの `id` とアンカーを出力しない（取り込みの `heading` と、タブ名にした見出しの扱いは変えない）
+- `anchors` がオンのとき、見出しの中に `<a class="mdmark-anchor" href="#{ID}" aria-label="「{見出しの文字}」へのリンク">` を追加する
 
 #### 目次
 
-`<!-- toc -->` の場所に `<nav class="mdmark-toc" aria-label="目次">` とタイトル `<p class="mdmark-toc-title">目次</p>` を配置し、文書の h2〜h3 を階層どおりに入れ子にした `ul` の、各見出しの `#{ID}` へのリンクを並べる。`headingIds` が `false` のときは、リンクの先が無いため何も出さない
+- `<!-- toc -->` の場所に `<nav class="mdmark-toc" aria-label="目次">` とタイトル `<p class="mdmark-toc-title">目次</p>` を配置し、
+  文書の h2〜h3 を階層どおりに入れ子にした `ul` の、各見出しの `#{ID}` へのリンクを並べる
+- `headingIds` が `false` のときは、リンクの先が無いため何も出さない
 
 #### セクション
 
-`sections` がオンのとき、h1〜h4 の見出しに class `mdmark-heading` を付け、見出しの後ろから次の同じか上の階層の見出しの前までを `<div class="mdmark-section-body" id="section-{見出しの ID}" data-section="{open か closed}">` で囲む。見出しの直後の `<!-- section: {"open": false} -->` は `closed`、それ以外は `open`。中身は隠さずに出す（開閉は `mount` が付ける）。`headingIds` が `false` のときは、`mdmark-section-body` の `id` の代わりに `data-section-key="section-{見出しの ID}"` を付ける
+- `sections` がオンのとき、h1〜h4 の見出しに class `mdmark-heading` を付け、
+  見出しの後ろから次の同じか上の階層の見出しの前までを `<div class="mdmark-section-body" id="section-{見出しの ID}" data-section="{open か closed}">`
+  で囲む
+- 見出しの直後の `<!-- section: {"open": false} -->` は `closed`、それ以外は `open`
+- 中身は隠さずに出す（開閉は `mount` が付ける）
+- `headingIds` が `false` のときは、`mdmark-section-body` の `id` の代わりに `data-section-key="section-{見出しの ID}"` を付ける
 
 #### 作成者の誤り
 
-記法のマーカーの、名前の後ろが `{` で始まるのに JSON のオブジェクトとして読み取れない引数（読み取れない位置と理由。値に `-->` を記載するとコメントがそこで閉じるため、`>` を `\u003e` にした `--\u003e` での記載方法も）、マーカーごとの JSON Schema（[マーカーの書式](./API.mark.md#マーカーの書式)の ER 図）の型・選べる値・必須に合わない値（その値を持つ設定だけを適用しない。必須の `tree.key` の無い `tree` は `tree` を適用しない）、表に無い列名の `columns.{列名}`・`tree.key.column` などの列を指す値、列に無い値の `board.values.{値}`、先頭の列の `columns.{列名}.hidden`、文書に無い見出しか直下にタブの範囲を持たない見出しの `tree.example.heading`、`ts` と `js` のコードブロックを両方置いた埋め込んだ HTML の範囲・同じ言語のコードブロックを 2 つ配置した範囲、閉じのマーカーの無い範囲（マーカーから文書の終わりまでを範囲にする）、見出しの無いタブの範囲、空の文字の `group`（組を持たないタブにする）、番号付きリストの無いステップの範囲、表に無い行を指す行の詳細、切れた図表の参照、重なった図表の ID、読み込めない行を持つファイルツリー、コードブロックに無い行の番号、直後にコードブロックの無いコードブロックのマーカー、知らないコードの行のマーカー（`[!code blink]` など。その行には適用せず、記載した文字のまま出す）、`fold` の畳めない行（コードブロックに無い行と、次の空でない行が深くない行）の番号、表の行の数以上の `header.rows`、表の列の数以上の `header.columns`（行見出しを持たない表として描く）、結合するセルの無い `^^`・`<<`、閉じの無い入れ子のタブの開き（場所は外側の開き）、`total` の表の `sum`・`avg` の列にある空でなく数として読み込めないセル（読み込み方は[表の操作](./API.mark.md#表の操作)。その列のその集計のセルは `mount` が空にする）では、読み込めた指定だけを適用して描き、その箇所の前に `<div class="mdmark-syntax-warning" role="note">` とタイトル `<p class="mdmark-syntax-warning-title">記載の警告</p>` と、読み込めない指定と修正方法の本文を配置する。記法のマーカーの知らないキー（`features` のマーカーと表の `features` の知らない機能名を含む）と、`enabled` を `false` にした機能の列の設定は、記載の警告を配置せずに無視し、残りの指定で描く（点検が通知する）。今の書き方の記法・機能・ページのマーカーは、マーカーごとの JSON Schema の検査に掛けず、引数を適用せずに引数の無いマーカーとして描き（必須のキーを持つ `include`・`fig`・`row-detail` はその記法を適用せず、取り込まず・図表の番号を付けず・行の詳細にせずに、範囲の中身を普通の Markdown として描く）、その箇所の前に、引数を JSON のオブジェクトで記載することと `mdmark upgrade` で書き換えられることを本文にした記載の警告だけを 1 つ配置する
+- 記法のマーカーの、名前の後ろが `{` で始まるのに JSON のオブジェクトとして読み取れない引数（読み取れない位置と理由。
+  値に `-->` を記載するとコメントがそこで閉じるため、`>` を `\u003e` にした `--\u003e` での記載方法も）、
+  マーカーごとの JSON Schema（[マーカーの書式](./API.mark.md#マーカーの書式)の ER 図）の型・選べる値・必須に合わない値（その値を持つ設定だけを適用しない。必須の `tree.key` の無い `tree` は `tree` を適用しない）、
+  表に無い列名の `columns.{列名}`・`tree.key.column` などの列を指す値、列に無い値の `board.values.{値}`、先頭の列の `columns.{列名}.hidden`、
+  文書に無い見出しか直下にタブの範囲を持たない見出しの `tree.example.heading`、`ts` と `js` のコードブロックを両方置いた埋め込んだ HTML の範囲・同じ言語のコードブロックを 2 つ配置した範囲、
+  閉じのマーカーの無い範囲（マーカーから文書の終わりまでを範囲にする）、見出しの無いタブの範囲、空の文字の `group`（組を持たないタブにする）、番号付きリストの無いステップの範囲、表に無い行を指す行の詳細、切れた図表の参照、
+  重なった図表の ID、読み込めない行を持つファイルツリー、コードブロックに無い行の番号、直後にコードブロックの無いコードブロックのマーカー、
+  知らないコードの行のマーカー（`[!code blink]` など。その行には適用せず、記載した文字のまま出す）、`fold` の畳めない行（コードブロックに無い行と、次の空でない行が深くない行）の番号、
+  表の行の数以上の `header.rows`、表の列の数以上の `header.columns`（行見出しを持たない表として描く）、結合するセルの無い `^^`・`<<`、閉じの無い入れ子のタブの開き（場所は外側の開き）、
+  `total` の表の `sum`・`avg` の列にある空でなく数として読み込めないセル（読み込み方は[表の操作](./API.mark.md#表の操作)。その列のその集計のセルは `mount` が空にする）では、
+  読み込めた指定だけを適用して描き、その箇所の前に `<div class="mdmark-syntax-warning" role="note">` とタイトル
+  `<p class="mdmark-syntax-warning-title">記載の警告</p>` と、読み込めない指定と修正方法の本文を配置する。
+  記法のマーカーの知らないキー（`features` のマーカーと表の `features` の知らない機能名を含む）と、`enabled` を `false` にした機能の列の設定は、記載の警告を配置せずに無視し、
+  残りの指定で描く（点検が通知する）。
+  今の書き方の記法・機能・ページのマーカーは、マーカーごとの JSON Schema の検査に掛けず、
+  引数を適用せずに引数の無いマーカーとして描き（必須のキーを持つ `include`・`fig`・`row-detail` はその記法を適用せず、取り込まず・図表の番号を付けず・行の詳細にせずに、
+  範囲の中身を普通の Markdown として描く）、その箇所の前に、引数を JSON のオブジェクトで記載することと `mdmark upgrade` で書き換えられることを本文にした記載の警告だけを 1 つ配置する
 
 #### 図の部品
 
-`<!-- chart -->`・`<!-- param -->` 〜 閉じのマーカーの範囲にある言語 `json` のコードブロック 1 つを部品の定義として読み込み、構造（`dist/index.d.ts` の `MdmarkChartDefinition`・`MdmarkParamDefinition`）を確認して、`<figure class="mdmark-diagram" data-diagram="{種類}">` にタイトル（題名・範囲・更新日）・図・凡例をこの順に描く（`param` は `div.mdmark-param` に描き、中のグラフを `data-diagram="chart"` の図の枠にする）。
+`<!-- chart -->`・`<!-- param -->` 〜 閉じのマーカーの範囲にある言語 `json` のコードブロック 1 つを部品の定義として読み込み、
+構造（`dist/index.d.ts` の `MdmarkChartDefinition`・`MdmarkParamDefinition`）を確認して、
+`<figure class="mdmark-diagram" data-diagram="{種類}">` にタイトル（題名・範囲・更新日）・図・凡例をこの順に描く（`param` は `div.mdmark-param` に描き、
+中のグラフを `data-diagram="chart"` の図の枠にする）。
 範囲の中のコードブロック以外の Markdown と定義の JSON は出力に残さない。
 定義の文字（系列と項目の名前・ツールチップの中身）は文字として出し、`{{単語}}` はその単語を用語の照合に回す。
 ツールチップの中身は `role="tooltip"` と `hidden` を持つ要素で図の中に配置する。
 グラフの項目（点・棒・扇形など）は、フォーカスできる要素と、系列か項目の名前と値を持つツールチップの中身にし、点には外観の点より広い透明のクリックを受ける範囲を重ねる。
 拡大・縮小・全画面のボタンのパネルと、拡大・縮小・移動の操作は `mount` が付ける。
-グラフの定義の `type` は `line`（省いたとき）・`bar`・`pie`・`scatter`・`area`・`stacked-bar`・`stacked-area`・`horizontal-bar`・`donut`・`radar`・`bubble`・`combo` で、系列（円とドーナツは項目）は 1〜6 つ。
-`stacked-bar`・`stacked-area` は同じ項目の系列の値を積み上げた高さ（負の値は 0 の下へ追加する。`stacked-bar` は棒の上に合計を出す）、`horizontal-bar` は項目を縦・値を横の軸、`donut` は中を空けた扇形と、中央の合計と `合計{unit}`、`radar` は `ticks` を軸にした多角形、`bubble` は点の 3 つ目の値に面積が比例する円（凡例に `円の面積: {size.label}`）、`combo` は系列ごとの `as`（`line`・`bar`）で折れ線と棒を同じ横の軸に描き、`axis` が `y2` の系列は `y2` の右の縦の軸で示す（`y2` を持つときは凡例の系列の名前に `（左の軸）`・`（右の軸）` を添える）。
+グラフの定義の `type` は `line`（省いたとき）・`bar`・`pie`・`scatter`・`area`・`stacked-bar`・`stacked-area`・`horizontal-bar`・`donut`・
+`radar`・`bubble`・`combo` で、系列（円とドーナツは項目）は 1〜6 つ。
+`stacked-bar`・`stacked-area` は同じ項目の系列の値を積み上げた高さ（負の値は 0 の下へ追加する。`stacked-bar` は棒の上に合計を出す）、`horizontal-bar` は項目を縦・値を横の軸、
+`donut` は中を空けた扇形と、中央の合計と `合計{unit}`、`radar` は `ticks` を軸にした多角形、`bubble` は点の 3 つ目の値に面積が比例する円（凡例に `円の面積: {size.label}`）、
+`combo` は系列ごとの `as`（`line`・`bar`）で折れ線と棒を同じ横の軸に描き、
+`axis` が `y2` の系列は `y2` の右の縦の軸で示す（`y2` を持つときは凡例の系列の名前に `（左の軸）`・`（右の軸）` を添える）。
 棒・面・円・ドーナツは系列を色と塗りの模様の組、折れ線・散布図・バブル・レーダーは色と点の形状の組で描き分け、円とドーナツは扇形の外に割合（整数の %）、凡例に項目の名前と値を出す。
 値の軸の範囲を省いたときは、データの最小と最大を含む 1・2・5×10 のべき乗の刻みで切る
 
 #### 拡張のマーカーの定義
 
-登録した拡張のマーカーを範囲で記載し、範囲に `json` のコードブロックを配置したときも、マーカーの場所の要素だけを出し、範囲の中身と定義の JSON は出力に残さない。登録していないマーカーの範囲のうち、中身が `json` のコードブロックだけのものは中身ごと取り除く（それ以外の範囲は今のとおりマーカーだけを取り除く）
+- 登録した拡張のマーカーを範囲で記載し、範囲に `json` のコードブロックを配置したときも、マーカーの場所の要素だけを出し、範囲の中身と定義の JSON は出力に残さない。
+  登録していないマーカーの範囲のうち、中身が `json` のコードブロックだけのものは中身ごと取り除く（それ以外の範囲は今のとおりマーカーだけを取り除く）
 
 #### 埋め込んだ HTML
 
-`html` がオンのとき、`<!-- html -->` 〜 `<!-- /html -->` の範囲にある言語 `html` のコードブロック 1 つの中身を、コードでなく生の HTML として `<div class="mdmark-html">` の中に描く。
+`html` がオンのとき、`<!-- html -->` 〜 `<!-- /html -->` の範囲にある言語 `html` のコードブロック 1 つの中身を、
+コードでなく生の HTML として `<div class="mdmark-html">` の中に描く。
 範囲の中のコードブロック以外の Markdown は出力に残さない。
 中身は文書に記載した生の HTML と同じ許可の検査（[残す要素・属性](./API.mark.md#残す要素属性)・[URL のスキーム](./API.mark.md#url-のスキーム)）を経由し、`script` 要素・`on` で始まる属性・`javascript:` の URL を落とす。
 埋め込んだ HTML の中に限り `button` を残し、`type` を `button` に固定して `form` で始まる属性を落とす（押しても何も起きない）。
-中身の要素の `style` 属性は、レイアウト・余白・枠・色・文字の宣言（`display`・`flex*`・`align-items`・`align-self`・`justify-content`・`grid*`・`gap`・`row-gap`・`column-gap`・`margin*`・`padding*`・`border*`・`width`・`max-width`・`min-width`・`height`・`color`・`background-color`・`font-size`・`font-weight`・`text-align`）だけを残し、`url(` を含む値・単位 `vw`・`vh` を含む値・負の `margin`・`padding` と `position` を落とす。
+中身の要素の `style` 属性は、レイアウト・余白・枠・色・文字の宣言（`display`・`flex*`・`align-items`・`align-self`・`justify-content`・`grid*`・`gap`・
+`row-gap`・`column-gap`・`margin*`・`padding*`・`border*`・`width`・`max-width`・`min-width`・`height`・`color`・
+`background-color`・`font-size`・`font-weight`・`text-align`）だけを残し、
+`url(` を含む値・単位 `vw`・`vh` を含む値・負の `margin`・`padding` と `position` を落とす。
 列より広い HTML は `mount` が中で横にスクロールさせる。
 範囲の外の `html` のコードブロックは今のとおりコードとして出す。
 `html` がオフのときはマーカーだけを取り除き、コードブロックをコードとして出す
 
 #### ヒント
 
-`hints` がオンのとき、埋め込んだ HTML の中の `data-hint` を持つ要素に、ツールチップの中身を `<span class="mdmark-hint-tip" role="tooltip" id="mdmark-hint-{n}" hidden>` で配置する（`{n}` は文書の頭からの通し番号）。`data-hint` の要素は、行内の要素（`span`・`a`・`abbr`・`b`・`strong`・`em`・`i`・`code`・`small`・`mark`・`sub`・`sup`・`time`・`kbd`・`q`・`s`・`u`）なら class `mdmark-hint-inline`・`tabindex="0"`・`aria-describedby` を付け、それ以外のブロックの要素は class `mdmark-hint-block` を付けて最後の子に `<button type="button" class="mdmark-hint-mark" aria-label="説明" aria-describedby="mdmark-hint-{n}">` を追加する。`hints` がオフのときは、`data-hint` の属性と ER 図のテーブルと列の説明のツールチップの中身とマーカーを出さない（テーブルと列の名前は出す）。`data-hint` の値は Markdown として解析せず、文字として出す
+- `hints` がオンのとき、埋め込んだ HTML の中の `data-hint` を持つ要素に、
+  ツールチップの中身を `<span class="mdmark-hint-tip" role="tooltip" id="mdmark-hint-{n}" hidden>` で配置する（`{n}` は文書の頭からの通し番号）。
+  `data-hint` の要素は、行内の要素（`span`・`a`・`abbr`・`b`・`strong`・`em`・`i`・`code`・`small`・`mark`・`sub`・`sup`・`time`・`kbd`・`q`・
+  `s`・`u`）なら class `mdmark-hint-inline`・`tabindex="0"`・`aria-describedby` を付け、
+  それ以外のブロックの要素は class `mdmark-hint-block` を付けて最後の子に次の HTML を追加する。
+  `hints` がオフのときは、`data-hint` の属性と ER 図のテーブルと列の説明のツールチップの中身とマーカーを出さない（テーブルと列の名前は出す）。
+  `data-hint` の値は Markdown として解析せず、文字として出す
+
+  ```html
+  <button type="button" class="mdmark-hint-mark" aria-label="説明" aria-describedby="mdmark-hint-{n}">
+  ```
 
 #### コードブロック
 
-コードブロックの情報文字列の最初の単語を最初の `:` で分け、前を言語、後ろをファイル名として読み込み、`code` の class を `language-{言語}` にする（`code` のオン・オフによらない。`:` の前が空のときは言語もファイル名も持たないものとして扱う）。
-言語 `tree`・図の部品の範囲の `json`・埋め込んだ HTML の範囲の `html` は、最初の単語がその言語とちょうど一致するときだけ適用し、`:ファイル名` を付けたものは普通のコードブロックとして描く（埋め込んだ HTML の範囲では、`html` のコードブロックが無いときの警告を配置する）。
+コードブロックの情報文字列の最初の単語を最初の `:` で分け、前を言語、後ろをファイル名として読み込み、
+`code` の class を `language-{言語}` にする（`code` のオン・オフによらない。`:` の前が空のときは言語もファイル名も持たないものとして扱う）。
+言語 `tree`・図の部品の範囲の `json`・埋め込んだ HTML の範囲の `html` は、最初の単語がその言語とちょうど一致するときだけ適用し、
+`:ファイル名` を付けたものは普通のコードブロックとして描く（埋め込んだ HTML の範囲では、`html` のコードブロックが無いときの警告を配置する）。
 `code` がオンのとき、コードブロックの直前の `<!-- code: {JSON のオブジェクト} -->` を次のコードブロックへの指定として読み込む。
-キーは `title`（タイトル。空白を含められる）・`lines`（行番号。`lines.start` は最初の行の番号で、省くと 1）・`highlight`（強調する行。行の番号か行の範囲 `{"from": 4, "to": 6}` の配列）・`fold`（最初から畳む行。`highlight` と同じ記載方法）・`wrap`（`true` で長い行を枠の幅で折り返す）・`tree_warning`（`false` で罫線のフォルダ構成をファイルツリーにせず、記載した言語のコードブロックのまま描く。既定は `true`）・`raw`（`true` で、言語 `markdown`・`md` のコードブロックを既定で元の Markdown の表示にする。既定は `false`）。
+キーは `title`（タイトル。空白を含められる）・`lines`（行番号。`lines.start` は最初の行の番号で、省くと 1）・`highlight`（強調する行。
+行の番号か行の範囲 `{"from": 4, "to": 6}` の配列）・`fold`（最初から畳む行。
+`highlight` と同じ記載方法）・`wrap`（`true` で長い行を枠の幅で折り返す）・`tree_warning`（`false` で罫線のフォルダ構成をファイルツリーにせず、記載した言語のコードブロックのまま描く。
+既定は `true`）・`raw`（`true` で、言語 `markdown`・`md` のコードブロックを既定で元の Markdown の表示にする。既定は `false`）。
 `highlight`・`fold` の行の番号と、コードブロックに無い行の判定は、1 行目を `lines.start` の番号として数える。
-コードブロックの行末の行コメントの `[!code ++]`・`[!code --]`・`[!code highlight]`・`[!code focus]`・`[!code error]`・`[!code warning]` を行の種類（`add`・`del`・`highlight`・`focus`・`error`・`warning`）として読み込んでマーカーを削除し、行コメントがマーカーだけならマーカーの直前の行コメントの頭（`//`・`#`・`--`・`;`・`<!--` 〜 `-->`・`/*` 〜 `*/`）も削除し、削除した後の行末の空白も削除する。
+コードブロックの行末の行コメントの `[!code ++]`・`[!code --]`・`[!code highlight]`・`[!code focus]`・`[!code error]`・
+`[!code warning]` を行の種類（`add`・`del`・`highlight`・`focus`・`error`・`warning`）として読み込んでマーカーを削除し、
+行コメントがマーカーだけならマーカーの直前の行コメントの頭（`//`・`#`・`--`・`;`・`<!--` 〜 `-->`・`/*` 〜 `*/`）も削除し、削除した後の行末の空白も削除する。
 `[\!code …]` は `\` を削除した文字のまま出す。
-行番号・強調・行の種類・インデントのある行・`wrap` のどれかを持つコードブロックは、`pre` に class `mdmark-code-lines`（行番号を持てば `mdmark-code-numbered`、`wrap` を持てば `mdmark-code-wrap`、`add`・`del` の行を持てば `mdmark-code-signs`、`focus` の行を持てば `mdmark-code-has-focus` も）を付け、`code` の中身を行ごとに `<span class="mdmark-code-line" data-line="{行番号}" data-kind="{種類}"><span class="mdmark-code-text">{行の文字}</span></span>` に分けて改行でつなぐ（`data-line` は行番号を持つときだけ、`data-kind` は種類を持つ行だけ）。
+行番号・強調・行の種類・インデントのある行・`wrap` のどれかを持つコードブロックは、
+`pre` に class `mdmark-code-lines`（行番号を持てば `mdmark-code-numbered`、`wrap` を持てば `mdmark-code-wrap`、
+`add`・`del` の行を持てば `mdmark-code-signs`、`focus` の行を持てば `mdmark-code-has-focus` も）を付け、
+`code` の中身を行ごとに次の HTML に分けて改行でつなぐ（`data-line` は行番号を持つときだけ、`data-kind` は種類を持つ行だけ）。
+
+```html
+<span class="mdmark-code-line" data-line="{行番号}" data-kind="{種類}"><span class="mdmark-code-text">{行の文字}</span></span>
+```
+
 インデントのある行は `data-indent="{レベル}"` を持つ（コードブロックの中の最も小さいインデントの幅を 1 レベル、タブを 1 レベルとする）。
 次の空でない行がより深い行は畳める行とし、`data-fold-lines="{畳む行の数}"`（次の同じ深さ以下の行の手前まで。範囲の末尾の空行は含めない）を持つ。
 `fold` の畳める行は `data-folded` も持つ。
 行番号を持つときは `code` の `style` に `--mdmark-code-digits: {最後の行の番号の桁の数}` を配置する。
-コードブロックを `<div class="mdmark-code">`（タイトルを持てば `<figure class="mdmark-code">`）で囲み、`pre` の前にラベルの帯 `<div class="mdmark-code-bar">`（タイトルを持てば `<figcaption class="mdmark-code-title mdmark-code-bar">`）を配置する。
-帯の左端には、言語を持つとき `<span class="mdmark-code-lang"><span class="mdmark-code-lang-name" aria-hidden="true">{言語}</span><span class="mdmark-code-file">{ファイル名}</span></span>`（`mdmark-code-file` はファイル名を持つときだけ）を配置し、タイトルを持つときはその後ろにタイトルの文字を配置する。
+コードブロックを `<div class="mdmark-code">`（タイトルを持てば `<figure class="mdmark-code">`）で囲み、
+`pre` の前にラベルの帯 `<div class="mdmark-code-bar">`（タイトルを持てば `<figcaption class="mdmark-code-title mdmark-code-bar">`）
+を配置する。
+帯の左端には、言語を持つとき次の HTML（`mdmark-code-file` はファイル名を持つときだけ）を配置し、タイトルを持つときはその後ろにタイトルの文字を配置する。
+
+```html
+<span class="mdmark-code-lang"><span class="mdmark-code-lang-name" aria-hidden="true">{言語}</span><span class="mdmark-code-file">{ファイル名}</span></span>
+```
+
 `pre` のスクリーンリーダー向けの名前は、タイトルを持てば `コード: {タイトル}`、ファイル名を持てば `コード: {ファイル名}`、言語を持てば `コード: {言語}`、どれも無ければ `コード` にする。
 コピーのボタンは `mount` が帯の右端に付ける。
-言語（`:` の前）が `markdown`・`md` のコードブロックは、囲む `div.mdmark-code`（タイトルを持てば `figure.mdmark-code`）に属性 `data-mdmark-markdown` を付け、マーカーの `raw` が `true` なら `data-mdmark-raw` も付ける。`render` は中身を描かず、描いた結果と Raw のボタンは `mount` が付ける（[言語 markdown のコードブロックの描いた結果](./API.mark.md#言語-markdown-のコードブロックの描いた結果)）。
+言語（`:` の前）が `markdown`・`md` のコードブロックは、
+囲む `div.mdmark-code`（タイトルを持てば `figure.mdmark-code`）に属性 `data-mdmark-markdown` を付け、
+マーカーの `raw` が `true` なら `data-mdmark-raw` も付ける。
+`render` は中身を描かず、描いた結果と Raw のボタンは `mount` が付ける（[言語 markdown のコードブロックの描いた結果](./API.mark.md#言語-markdown-のコードブロックの描いた結果)）。
 行番号と行頭の `+`・`-` は HTML の文字に入れない（CSS の擬似要素で出し、選んで写す中身に入らない）。
 言語 `tree` のコードブロックと、図の部品・埋め込んだ HTML の範囲のコードブロックには適用しない。
 マーカーも行のマーカーもインデントのある行も持たないコードブロックは、帯で囲むほかは今のとおり描く。
@@ -1222,49 +1783,76 @@ sanitize-html の既定の要素に `img`・`del`・`details`・`summary`・`inp
 
 #### 元の行番号
 
-本文のブロック（見出し・段落・リスト・リストの項目・表・表の行・コードブロック・引用・水平線・注意書き・マーカーの範囲を囲む要素）の開始の要素に、そのブロックが Markdown で始まる行の番号を `data-source-line` で出す。番号は 0 始まり（Markdown の 1 行目が `0`）。VS Code のエディタの行番号（0 始まり）とそのまま比べられる。入れ子のブロックはそれぞれの開始の行を持つ。コードブロックの行の `data-line`（コードの中の 1 始まりの行番号）と、図の線の `data-line`（線の種類）とは別の属性。sanitize は `data-source-line` を全ての要素で残す
+- 本文のブロック（見出し・段落・リスト・リストの項目・表・表の行・コードブロック・引用・水平線・注意書き・マーカーの範囲を囲む要素）の開始の要素に、
+  そのブロックが Markdown で始まる行の番号を `data-source-line` で出す。番号は 0 始まり（Markdown の 1 行目が `0`）。
+  VS Code のエディタの行番号（0 始まり）とそのまま比べられる。入れ子のブロックはそれぞれの開始の行を持つ。
+  コードブロックの行の `data-line`（コードの中の 1 始まりの行番号）と、図の線の `data-line`（線の種類）とは別の属性。sanitize は `data-source-line` を全ての要素で残す
 
 #### mermaid のコードブロック
 
-機能 `mermaid` がオンの文書で、情報文字列の最初の単語がちょうど `mermaid` のコードブロックは、[コードブロック](./API.mark.md#コードブロック)のとおりのコードブロックに描き、囲む `div.mdmark-code` に属性 `data-mdmark-mermaid` を付ける。`render` は図にせず、mermaid を読み込まない。色分けの対象にしない（`data-mdmark-syntax` を付けない）。機能 `mermaid` は文書の `<!-- features: {"mermaid": false} -->` を受け、返却する `features` に含める。
-機能 `map` がオンで、ソースの front matter（先頭の `---` で囲んだ行）と `%%` で始まるコメントの行を飛ばした最初の単語が[map の範囲](./API.mark.md#map-の範囲)の図の種類で、コードブロックは、front matter の `config` と `%%{` で始まる設定の行・見た目を指定する行を持っていても、この制約の対象にせず、[map の範囲](./API.mark.md#map-の範囲)の「範囲の外の map の図」にする（機能 `mermaid` がオフのときは、どちらにもしない）
+機能 `mermaid` がオンの文書で、情報文字列の最初の単語がちょうど `mermaid` のコードブロックは、[コードブロック](./API.mark.md#コードブロック)のとおりのコードブロックに描き、
+囲む `div.mdmark-code` に属性 `data-mdmark-mermaid` を付ける。`render` は図にせず、mermaid を読み込まない。
+色分けの対象にしない（`data-mdmark-syntax` を付けない）。
+機能 `mermaid` は文書の `<!-- features: {"mermaid": false} -->` を受け、返却する `features` に含める。
+機能 `map` がオンで、ソースの front matter（先頭の `---` で囲んだ行）と `%%` で始まるコメントの行を飛ばした最初の単語が[map の範囲](./API.mark.md#map-の範囲)の図の種類で、コードブロックは、
+front matter の `config` と `%%{` で始まる設定の行・見た目を指定する行を持っていても、この制約の対象にせず、
+[map の範囲](./API.mark.md#map-の範囲)の「範囲の外の map の図」にする（機能 `mermaid` がオフのときは、どちらにもしない）
 
 #### 画像の属性
 
 `images` がオンのとき、画像（動画・音声を含む）の直後の `{属性 …}` を空白で区切って読み込み、画像に適用して出力から除外する。
-属性は `width=値`（`300` か `300px` の px と、`1`〜`100` の `%`）・`max-height=値`（`1`〜`100` の `%`）・`align=left|center|right`・`nolightbox`、動画・音声だけの `autoplay`・`muted`・`loop`・`poster=パス`・`modal`、動画だけの `thumbnail`。
-`width` は `--mdmark-image-width: {値}` を、画像だけの段落なら `figure` の `style`、文の中の画像なら `img` の `style` に配置する。画像だけの段落の画像と再生バーを持つ動画の `figure` には `data-fixed-width` も付ける（表のセルの中とギャラリーを除く。設定・ページの設定の `media.width` で入れた幅には付けない）。
+属性は `width=値`（`300` か `300px` の px と、
+`1`〜`100` の `%`）・`max-height=値`（`1`〜`100` の `%`）・`align=left|center|right`・`nolightbox`、
+動画・音声だけの `autoplay`・`muted`・`loop`・`poster=パス`・`modal`、動画だけの `thumbnail`。
+`width` は `--mdmark-image-width: {値}` を、画像だけの段落なら `figure` の `style`、文の中の画像なら `img` の `style` に配置する。
+画像だけの段落の画像と再生バーを持つ動画の `figure` には `data-fixed-width` も付ける（表のセルの中とギャラリーを除く。設定・ページの設定の `media.width` で入れた幅には付けない）。
 `max-height` は `--mdmark-media-max-height: {値}dvh` を `width` と同じ場所に配置する。
-`max-height` を記載しない画像（表のセルの中とギャラリーを除く）と再生バーを持つ動画は、ページの設定のマーカーの `media.max-height`、無ければ `config.media.max-height` の値を同じ場所に配置する（どちらも無いか値が `80%` のときは配置せず、`mount` の CSS の既定の `80dvh` に任せる）。
+`max-height` を記載しない画像（表のセルの中とギャラリーを除く）と再生バーを持つ動画は、ページの設定のマーカーの `media.max-height`、
+無ければ `config.media.max-height` の値を同じ場所に配置する（どちらも無いか値が `80%` のときは配置せず、`mount` の CSS の既定の `80dvh` に任せる）。
 `align` は画像だけの段落の `figure` の `data-align` にする。
 `nolightbox` は `img` に `data-nolightbox` を付ける。
-知らない属性・読み込めない値・文の中の画像の `align`・画像に記載した `autoplay`・`muted`・`loop`・`poster`・`modal`・`thumbnail`・音声に記載した `thumbnail`・`max-height`・`poster` を持たない動画の `thumbnail`・[動画と音声の再生のボタン](./API.mark.md#動画と音声の再生のボタン)で再生のボタンにする動画・音声の `width`・`align`・`max-height`・表のセルの中とギャラリーの画像の `max-height` は適用せずに、画像の前（文の中の画像は段落の前）に記載の警告を配置し、本文に読み込めない属性と記載できる属性を出す。
+知らない属性・読み込めない値・文の中の画像の `align`・画像に記載した `autoplay`・`muted`・`loop`・`poster`・`modal`・`thumbnail`・音声に記載した `thumbnail`・
+`max-height`・`poster` を持たない動画の `thumbnail`・[動画と音声の再生のボタン](./API.mark.md#動画と音声の再生のボタン)
+で再生のボタンにする動画・音声の `width`・`align`・`max-height`・表のセルの中とギャラリーの画像の `max-height` は適用せずに、画像の前（文の中の画像は段落の前）に記載の警告を配置し、
+本文に読み込めない属性と記載できる属性を出す。
 `images` がオフのときは `{…}` を記載した文字のまま出す
 
 #### 動画と音声
 
-`media` がオンのとき、`src` の拡張子（クエリとフラグメントを除き、大文字と小文字を区別しない）が `mp4`・`m4v`・`webm`・`mov`・`ogv` の画像を `video`、`mp3`・`m4a`・`aac`・`ogg`・`oga`・`opus`・`wav`・`flac` の画像を `audio` にし、`<figure class="mdmark-figure mdmark-media">` に入れる（文の中でも段落を分けず、`figure` を段落の後ろに出す）。表のセルの中の動画・音声と `modal`・`thumbnail` の属性を持つ動画・音声は、[動画と音声の再生のボタン](./API.mark.md#動画と音声の再生のボタン)のとおり描く。
+`media` がオンのとき、`src` の拡張子（クエリとフラグメントを除き、大文字と小文字を区別しない）が `mp4`・`m4v`・`webm`・`mov`・`ogv` の画像を `video`、
+`mp3`・`m4a`・`aac`・`ogg`・`oga`・`opus`・`wav`・`flac` の画像を `audio` にし、
+`<figure class="mdmark-figure mdmark-media">` に入れる（文の中でも段落を分けず、`figure` を段落の後ろに出す）。
+表のセルの中の動画・音声と `modal`・`thumbnail` の属性を持つ動画・音声は、[動画と音声の再生のボタン](./API.mark.md#動画と音声の再生のボタン)のとおり描く。
 要素は `src`・`controls`・`preload="metadata"`・`aria-label="{alt}"` を持ち、`video` は `playsinline` も持つ。
 属性の `autoplay`・`muted`・`loop`・`poster` をコピーし、`autoplay` に `muted` が無いときは `muted` を追加する。
 `poster` を持つ `video` の後ろに `<img class="mdmark-media-print" src="{poster}" alt="">` を配置する。
 title は `figcaption` にする。
-`width` の属性を持たない `video` の `figure` は、ページの設定のマーカーの `media.width`、無ければ `config.media.width` の値を `style="--mdmark-image-width: {値}"` に入れる（どちらも無いか値が `100%` のときは `style` を付けない）。`width` の属性を持つ動画はその幅を優先する。音声と再生のボタンには適用しない。
+`width` の属性を持たない `video` の `figure` は、ページの設定のマーカーの `media.width`、
+無ければ `config.media.width` の値を `style="--mdmark-image-width: {値}"` に入れる（どちらも無いか値が `100%` のときは `style` を付けない）。
+`width` の属性を持つ動画はその幅を優先する。音声と再生のボタンには適用しない。
 `media` がオフのときは、今のとおり画像として描く
 
 #### リンクと添付のカード
 
-`cards` がオンのとき、リンク 1 つだけの段落（前後の空白を除く。リンクの自動検出の URL を含む）を `<a class="mdmark-card" data-card="{link か file}" href="{リンク先}">` にし、中に `<span class="mdmark-card-icon" aria-hidden="true">`・`<span class="mdmark-card-title">`・`<span class="mdmark-card-meta">` の `<span class="mdmark-card-domain">` と `<span class="mdmark-card-url">` を配置する。
+`cards` がオンのとき、リンク 1 つだけの段落（前後の空白を除く。
+リンクの自動検出の URL を含む）を `<a class="mdmark-card" data-card="{link か file}" href="{リンク先}">` にし、
+中に `<span class="mdmark-card-icon" aria-hidden="true">`・`<span class="mdmark-card-title">`・
+`<span class="mdmark-card-meta">` の `<span class="mdmark-card-domain">` と `<span class="mdmark-card-url">` を配置する。
 リンク先のパスの拡張子が添付の拡張子の一覧にあるものは `file`、それ以外の `http`・`https` の URL は `link` にする（`#` で始まるリンク・`mailto`・拡張子 `md` のリンクはカードにしない）。
 `link` のタイトルは記載した文字（URL をそのまま記載したときはスキームを除いた URL）、ドメインは URL のホスト、URL は記載した URL。
 `file` のタイトルは記載した文字、ドメインは拡張子の大文字、URL はファイル名で、`data-file-kind` に種類を写す。
-添付の拡張子と種類は `pdf`（`pdf`）・`doc`・`docx`・`odt`・`rtf`（`doc`）・`xls`・`xlsx`・`ods`・`csv`・`tsv`（`sheet`）・`ppt`・`pptx`・`odp`・`key`（`slide`）・`zip`・`gz`・`tar`・`7z`（`archive`）・`txt`（`text`）。
+添付の拡張子と種類は `pdf`（`pdf`）・`doc`・`docx`・`odt`・`rtf`（`doc`）・`xls`・`xlsx`・`ods`・`csv`・`tsv`（`sheet`）・`ppt`・`pptx`・`odp`・
+`key`（`slide`）・`zip`・`gz`・`tar`・`7z`（`archive`）・`txt`（`text`）。
 外へは要求しない。
 `cards` がオフのときは今のとおりリンクとして描く
 
 #### アイコン
 
-`icon` がオンのとき、頭が `icon:` の行内のコードで、後ろが Lucide の名前の記載方法（英小文字か数字で始まり、英小文字・数字・`-` だけ）のものを `<span class="mdmark-inline-icon" data-icon="{名前}" aria-hidden="true">` にする。
-配布物にまとめた名前と `icons` にある名前は、中に `<svg class="mdmark-icon" viewBox="0 0 24 24">` とその構造の要素を配置し、それ以外の名前は中を空にする（`mount` が読み込んで入れる。`render` はアイコンを読み込まない）。
+`icon` がオンのとき、頭が `icon:` の行内のコードで、
+後ろが Lucide の名前の記載方法（英小文字か数字で始まり、
+英小文字・数字・`-` だけ）のものを `<span class="mdmark-inline-icon" data-icon="{名前}" aria-hidden="true">` にする。
+配布物にまとめた名前と `icons` にある名前は、中に `<svg class="mdmark-icon" viewBox="0 0 24 24">` とその構造の要素を配置し、
+それ以外の名前は中を空にする（`mount` が読み込んで入れる。`render` はアイコンを読み込まない）。
 [残す要素・属性](./API.mark.md#残す要素属性)の図の部品と同じ見分けで、アイコンの `svg` と `path`・`circle`・`rect`・`line`・`polyline`・`polygon`・`ellipse` と描画の属性を許可する。
 `icon\:` は `\` を削除した `<code>` にし、後ろが空か空白だけのものは `<code>` のまま出す。
 名前の記載方法に合わないものは `<code>` のまま出し、段落の前に[作成者の誤り](./API.mark.md#作成者の誤り)と同じ記載の警告（記載した名前と名前の記載方法）を配置する。
@@ -1272,7 +1860,8 @@ title は `figcaption` にする。
 
 #### details の範囲
 
-`details` がオンのとき、`<!-- details: {"title": "タイトル"} -->` 〜 `<!-- /details -->` を、[折り畳みの構造](./API.mark.md#折り畳みの構造)の `<details class="mdmark-collapsible">` の折り畳みにする。
+`details` がオンのとき、`<!-- details: {"title": "タイトル"} -->` 〜 `<!-- /details -->` を、
+[折り畳みの構造](./API.mark.md#折り畳みの構造)の `<details class="mdmark-collapsible">` の折り畳みにする。
 `open` が `true` のときは `details` に `open` を付ける（`<!-- details: {"title": "実行の例", "open": true} -->`）。
 タイトルは行内の Markdown として描き、空のときは `詳細` にする。
 タイトルは見出しにせず、[セクション](./API.mark.md#セクション)と「目次」の対象にしない。
@@ -1281,20 +1870,29 @@ title は `figcaption` にする。
 
 #### 取り込み
 
-`include` がオンのとき、`<!-- include: {"path": "パス"} -->`・`<!-- include: {"path": "パス", "heading": "見出しの名前か ID"} -->`・`<!-- include: {"path": "パス", "lines": {"from": 開始, "to": 終了}} -->`（`to` を省くと `from` の 1 行）を、`includes` から参照した中身に置き換え、`<div class="mdmark-include" data-include="{path}">` で囲む（`heading` を持てば `{path}#{heading}`、`lines` を持てば `{path}#L{from}-L{to}`）。
+`include` がオンのとき、`<!-- include: {"path": "パス"} -->`・`<!-- include: {"path": "パス", "heading": "見出しの名前か ID"} -->`・
+`<!-- include: {"path": "パス", "lines": {"from": 開始, "to": 終了}} -->`（`to` を省くと `from` の 1 行）を、`includes` から参照した中身に置き換え、
+`<div class="mdmark-include" data-include="{path}">` で囲む（`heading` を持てば `{path}#{heading}`、
+`lines` を持てば `{path}#L{from}-L{to}`）。
 パスはマーカーを記載した文書のあるフォルダを基準に解き、表のキーと照合する（取り込んだ文書の中のマーカーは、取り込んだ文書のパスのフォルダを基準にする）。
 拡張子が `.md`・`.markdown` のファイルは Markdown として、本文と同じ設定と機能で描く（取り込んだ文書の `features` のマーカーは使用しない）。
-`heading` は、取り込む文書の見出しに `{#名前}` で付けた名前と一致する見出しを先に探し、無ければ見出しの文字から[見出しの ID とアンカー](./API.mark.md#見出しの-id-とアンカー)と同じ規則で作った ID と一致する最初の見出しを探して、その見出しから、次の同じか上の階層の見出しの前までを取り込む（見出しを含む）。
+`heading` は、取り込む文書の見出しに `{#名前}` で付けた名前と一致する見出しを先に探し、無ければ見出しの文字から[見出しの ID とアンカー](./API.mark.md#見出しの-id-とアンカー)と同じ規則で作った ID と一致する最初の見出しを探して、その見出しから、
+次の同じか上の階層の見出しの前までを取り込む（見出しを含む）。
 見出しの ID・図表の番号は、取り込んだ中身も含めて文書全体で振る。
 Markdown 以外のファイルは、全体か `lines` の行（1 から数える）を、拡張子を言語にしたコードブロックとして描く。
-Markdown のファイルの `lines` と、`heading` と `lines` の両方を記載したマーカーは、取り込まずにその場所に記載の警告（`lines` は Markdown 以外のファイルにだけ記載できること・`heading` と `lines` は同時に記載できないこと）を配置する。
+Markdown のファイルの `lines` と、`heading` と `lines` の両方を記載したマーカーは、
+取り込まずにその場所に記載の警告（`lines` は Markdown 以外のファイルにだけ記載できること・`heading` と `lines` は同時に記載できないこと）を配置する。
 表に無いパス・無い見出しの ID・ファイルの行の数を越える行の範囲は、マーカーの場所に記載の警告（取り込み先と、無いもの。行の範囲はファイルの行の数も）を配置する。
 取り込みの途中で同じファイルをもう一度取り込むマーカーは、その場所に記載の警告（循環することと、`a.md → b.md → a.md` の循環の順）を配置して取り込まない。
 `include` がオフのときはマーカーを取り除き、中身を取り込まない
 
 #### ページの設定のマーカー
 
-文書の先頭の `<!-- page: {JSON のオブジェクト} -->` は本文に出さない。記載できるキーの知らない値があるときは文書の先頭に、先頭に無い page のマーカーはその場所に、[ページの設定のマーカー](./API.mark.md#ページの設定のマーカー)と同じ記載の警告を出す。知らないキーは警告を出さずに無視する。明暗・テーマ・右側の目次の出し方は描く先の要素とページに適用するもので、`render` の文字列には含めない。`media.width` は[動画と音声](./API.mark.md#動画と音声)、`media.max-height` は[画像の属性](./API.mark.md#画像の属性)のとおり `render` の文字列に含める
+- 文書の先頭の `<!-- page: {JSON のオブジェクト} -->` は本文に出さない
+- 記載できるキーの知らない値があるときは文書の先頭に、先頭に無い page のマーカーはその場所に、[ページの設定のマーカー](./API.mark.md#ページの設定のマーカー)と同じ記載の警告を出す
+- 知らないキーは警告を出さずに無視する
+- 明暗・テーマ・右側の目次の出し方は描く先の要素とページに適用するもので、`render` の文字列には含めない
+- `media.width` は[動画と音声](./API.mark.md#動画と音声)、`media.max-height` は[画像の属性](./API.mark.md#画像の属性)のとおり `render` の文字列に含める
 
 #### フロントマター
 
@@ -1304,7 +1902,10 @@ Markdown の 1 行目が `---` だけの行で、2 行目以降に `---` か `..
 閉じる行が無ければフロントマターとして扱わない。
 除外した範囲は、段落・見出し・目次・用語の下線・記載の警告の対象にしない。
 後ろのブロックの `data-source-line` は、元の Markdown の行番号のままにする。
-機能 `frontmatter`（既定 `false`）がオンのときだけ、本文の先頭に `<details class="mdmark-collapsible mdmark-frontmatter">`（`open` を持たない。外観は[details の範囲](./API.mark.md#details-の範囲)の折りたたみと同じ）を配置し、`<summary>` の文字を `フロントマター` にし、中にフロントマターの中身（開く行と閉じる行を除いた行）を[コードブロック](./API.mark.md#コードブロック)と同じ言語 `yaml` のコードブロックとして描く（コードブロックの `data-source-line` はフロントマターの 2 行目の行番号）。
+機能 `frontmatter`（既定 `false`）がオンのときだけ、
+本文の先頭に `<details class="mdmark-collapsible mdmark-frontmatter">`（`open` を持たない。外観は[details の範囲](./API.mark.md#details-の範囲)の折りたたみと同じ）を配置し、
+`<summary>` の文字を `フロントマター` にし、中にフロントマターの中身（開く行と閉じる行を除いた行）を[コードブロック](./API.mark.md#コードブロック)
+と同じ言語 `yaml` のコードブロックとして描く（コードブロックの `data-source-line` はフロントマターの 2 行目の行番号）。
 中身が空の行だけのフロントマターは、オンでも表示を配置しない。
 機能のオン・オフは、フロントマターの後ろの `features` のマーカーでも上書きできる。
 取り込む Markdown（[取り込み](./API.mark.md#取り込み)）の先頭のフロントマターは、機能によらず除外して表示を配置しない。
@@ -1312,36 +1913,68 @@ Markdown の 1 行目が `---` だけの行で、2 行目以降に `---` か `..
 
 #### map の範囲
 
-機能 `map` がオンの文書で、`<!-- map: {JSON のオブジェクト} -->`（引数が無ければ `<!-- map -->`）〜 `<!-- /map -->` の範囲にある、情報文字列の最初の単語が `mermaid` のコードブロック 1 つと、補足の HTML コメント（`<!-- map-data: {JSON のオブジェクト} -->`。JSON は複数の行にわたってよい）0〜1 つを 1 つの図にする。
-範囲は `<div class="mdmark-map" data-map="{図の番号}" data-map-kind="{図の種類}" data-map-args="{引数}">` にし（`{引数}` は印の JSON のオブジェクトから知っているキーだけを残し、空白なしの JSON にした文字）、中に Mermaid のソースのコードブロック（[コードブロック](./API.mark.md#コードブロック)のとおり。`data-mdmark-mermaid` と色分けの属性を付けない）と、補足の JSON の文字（マーカーの名前の後ろから `-->` の前まで）を持つ `<pre class="mdmark-map-data" hidden>` を配置する。
-機能 `glossary` がオンで、範囲の Mermaid と補足の文字に索引か用語集の表の用語（意味を持つもの。エイリアスと文書の別名は除く）があれば、`div.mdmark-map` に `data-map-terms`（文字に出たままの用語から、[説明とコメントの本文の描画](./API.mark.md#説明とコメントの本文の描画)のとおりに描いた意味の HTML への JSON のオブジェクト）を付ける。リンク先は描く文書を基準にした値で、記法を持たない用語集の表の意味は、文字をエスケープした HTML になる。
+機能 `map` がオンの文書で、`<!-- map: {JSON のオブジェクト} -->`（引数が無ければ `<!-- map -->`）〜 `<!-- /map -->` の範囲にある、
+情報文字列の最初の単語が `mermaid` のコードブロック 1 つと、
+補足の HTML コメント（`<!-- map-data: {JSON のオブジェクト} -->`。JSON は複数の行にわたってよい）0〜1 つを 1 つの図にする。
+範囲は `<div class="mdmark-map" data-map="{図の番号}" data-map-kind="{図の種類}" data-map-args="{引数}">` にし（`{引数}` は印の JSON
+のオブジェクトから知っているキーだけを残し、空白なしの JSON にした文字）、中に Mermaid のソースのコードブロック（[コードブロック](./API.mark.md#コードブロック)のとおり。`data-mdmark-mermaid` と色分けの属性を付けない）と、
+補足の JSON の文字（マーカーの名前の後ろから `-->` の前まで）を持つ `<pre class="mdmark-map-data" hidden>` を配置する。
+機能 `glossary` がオンで、範囲の Mermaid と補足の文字に索引か用語集の表の用語（意味を持つもの。エイリアスと文書の別名は除く）があれば、
+`div.mdmark-map` に `data-map-terms`（文字に出たままの用語から、[説明とコメントの本文の描画](./API.mark.md#説明とコメントの本文の描画)のとおりに描いた意味の HTML への JSON のオブジェクト）を付ける。
+リンク先は描く文書を基準にした値で、記法を持たない用語集の表の意味は、文字をエスケープした HTML になる。
 図の番号は文書の中の map の範囲の順で 1 から。
-図の種類は Mermaid の 1 行目の最初の単語で、この版で描くのは `flowchart`（`graph` を含む）・`sequenceDiagram`・`erDiagram`・`stateDiagram`（`stateDiagram-v2` を含む。`data-map-kind` は `stateDiagram`）・`classDiagram`・`architecture`（`architecture-beta`。`data-map-kind` は `architecture`）・`C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment`・`mindmap`・`gantt`・`timeline`・`gitGraph`・`journey`・`block`（`block-beta`。`data-map-kind` は `block`）。
+図の種類は Mermaid の 1 行目の最初の単語で、この版で描くのは `flowchart`（`graph` を含む）・`sequenceDiagram`・`erDiagram`・
+`stateDiagram`（`stateDiagram-v2` を含む。
+`data-map-kind` は `stateDiagram`）・`classDiagram`・`architecture`（`architecture-beta`。
+`data-map-kind` は `architecture`）・`C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment`・`mindmap`・
+`gantt`・`timeline`・`gitGraph`・`journey`・`block`（`block-beta`。`data-map-kind` は `block`）。
 範囲の中のほかの Markdown とマーカーの文字は出力に残さない。
 `render` は配置と図を描かない（図にするのは `mount`）。
 範囲の中の mermaid のブロックは、[mermaid のコードブロック](./API.mark.md#mermaid-のコードブロック)の対象にしない。
-範囲の外の map の図: [mermaid のコードブロック](./API.mark.md#mermaid-のコードブロック)から回ったコードブロックも、補足を持たない範囲として同じ `div.mdmark-map` にし、属性 `data-map-plain` を付ける。図の番号は範囲と通しで数える。`data-map-args` は `title` だけを持ち、値は front matter の `title`、無ければ `accTitle`、どちらも無ければ図の種類の名前（[mermaid の描き方](./API.mark.md#mermaid-の描き方)の対応）にする。front matter の `title` と `accTitle` の値に記載した `<br>` などの改行（[map の文字の改行](./API.mark.md#map-の文字の改行)）は、空白 1 つにする。中のコードブロックのソースから front matter を除く。範囲の中で `title` の引数を持たない図は、タイトルを空にする
+範囲の外の map の図: [mermaid のコードブロック](./API.mark.md#mermaid-のコードブロック)から回ったコードブロックも、補足を持たない範囲として同じ `div.mdmark-map` にし、属性 `data-map-plain` を付ける。
+図の番号は範囲と通しで数える。
+`data-map-args` は `title` だけを持ち、値は front matter の `title`、無ければ `accTitle`、
+どちらも無ければ図の種類の名前（[mermaid の描き方](./API.mark.md#mermaid-の描き方)の対応）にする。
+front matter の `title` と `accTitle` の値に記載した `<br>` などの改行（[map の文字の改行](./API.mark.md#map-の文字の改行)）は、空白 1 つにする。
+中のコードブロックのソースから front matter を除く。範囲の中で `title` の引数を持たない図は、タイトルを空にする
 機能 `map` は文書の `<!-- features: {"map": false} -->` を受け、返却する `features` に含める
 
 #### map の書き方の誤り
 
-map の範囲で、JSON のオブジェクトとして読み取れない印の引数と型の合わない印の引数の値と、廃止した印のキー `play`・`interval`（廃止した旨と `mdmark upgrade` で削除できる旨を添える。`data-map-args` に残さない）と、印の `arrange` の知らない値（選べる値 `tidy`・`radial` を添える）と図の種類が `mindmap` でない範囲の `arrange`（マインドマップだけに適用する旨とマーカーから削除する修正の方法を添える。どちらも `data-map-args` に残さない）を集め、範囲の場所の前に書き方の警告を 1 つ配置する。印の知らないキーは警告にせず無視する（点検が `map_unknown_key` で通知する）。Mermaid の読み取れない行・閉じの無い `subgraph` と複合フラグメント・補足の JSON の誤り（JSON のオブジェクトとして読み取れない・スキーマに合わない）・補足が指す Mermaid に無い ID・HTML コメントの中にそのまま記載した `--` を含む補足の文字は `render` では確認せず、`mount` が図の前の書き方の警告にする（[map の書き方の警告](./API.mark.md#map-の書き方の警告)。Mermaid と補足を読み取る処理を `dist/index.js` に入れず、配布物の大きさの上限に収めるため）。mermaid のブロックが無い・2 つ以上ある・補足が 2 つ以上ある範囲と、描かない図の種類の範囲は図にせず、警告とソースのコードブロックだけを配置する
+- map の範囲で、JSON のオブジェクトとして読み取れない印の引数と型の合わない印の引数の値と、
+  廃止した印のキー `play`・`interval`（廃止した旨と `mdmark upgrade` で削除できる旨を添える。`data-map-args` に残さない）と、
+  印の `arrange` の知らない値（選べる値 `tidy`・`radial` を添える）と図の種類が `mindmap` でない範囲の `arrange`（マインドマップだけに適用する旨とマーカーから削除する修正の方法を添える。
+  どちらも `data-map-args` に残さない）を集め、範囲の場所の前に書き方の警告を 1 つ配置する。印の知らないキーは警告にせず無視する（点検が `map_unknown_key` で通知する）。
+  Mermaid の読み取れない行・閉じの無い `subgraph` と複合フラグメント・補足の JSON の誤り（JSON のオブジェクトとして読み取れない・スキーマに合わない）・補足が指す Mermaid に無い ID・
+  HTML コメントの中にそのまま記載した `--` を含む補足の文字は `render` では確認せず、
+  `mount` が図の前の書き方の警告にする（[map の書き方の警告](./API.mark.md#map-の書き方の警告)。Mermaid と補足を読み取る処理を `dist/index.js` に入れず、配布物の大きさの上限に収めるため）。
+  mermaid のブロックが無い・2 つ以上ある・補足が 2 つ以上ある範囲と、描かない図の種類の範囲は図にせず、警告とソースのコードブロックだけを配置する
 
 #### エイリアスの行から描く用語集の表
 
-`<!-- glossary: {"alias_row": "{行の id}"} -->` のマーカーがあるとき（機能 `glossary` がオフのときも、本文の表を囲む用語集の表と同じく描く）、閉じのマーカーを探さず、マーカーの場所に `aliases` のうち `alias_type` が `term` で `row` がその値のエイリアスを、並びの順に 1 行ずつ持つ表を描く。
-列は `用語`（`name`）・`別名`（`aliases` を「、」でつなぐ）・`使用しない言い方`（`avoid` を「、」でつなぐ）・`意味`（`description`）・`詳細`（`details` を並びの順にリンクにし「・」でつなぐ）の順で、表の種類は `data` にする。
-`詳細` のリンク先は、`details[].href` が URL か `#` で始まるときはそのまま、それ以外は `path` のフォルダからの相対パスに解く（`path` が無ければそのまま）。リンクは[URL のスキーム](./API.mark.md#url-のスキーム)に従う。
+`<!-- glossary: {"alias_row": "{行の id}"} -->` のマーカーがあるとき（機能 `glossary` がオフのときも、本文の表を囲む用語集の表と同じく描く）、閉じのマーカーを探さず、
+マーカーの場所に `aliases` のうち `alias_type` が `term` で `row` がその値のエイリアスを、並びの順に 1 行ずつ持つ表を描く。
+列は `用語`（`name`）・`別名`（`aliases` を「、」でつなぐ）・`使用しない言い方`（`avoid` を「、」
+でつなぐ）・`意味`（`description`）・`詳細`（`details` を並びの順にリンクにし「・」でつなぐ）の順で、表の種類は `data` にする。
+`詳細` のリンク先は、`details[].href` が URL か `#` で始まるときはそのまま、それ以外は `path` のフォルダからの相対パスに解く（`path` が無ければそのまま）。
+リンクは[URL のスキーム](./API.mark.md#url-のスキーム)に従う。
 描いた表は本文の表から入れた用語集の表と同じく、表の中の単語に下線を付けない。表の行を用語として入れ直さない（エイリアスとして照合する）。
-該当するエイリアスが 1 件も無いときは、表を描かずにマーカーの場所に記載の警告を出す。`alias_row` と `term`・`meaning`・`aliases`・`avoid` を一緒に記載したマーカーは、記載の警告を出し、`alias_row` を使用して描く
+該当するエイリアスが 1 件も無いときは、表を描かずにマーカーの場所に記載の警告を出す。
+`alias_row` と `term`・`meaning`・`aliases`・`avoid` を一緒に記載したマーカーは、記載の警告を出し、`alias_row` を使用して描く
 
 #### 動画と音声の再生のボタン
 
-`media` がオンのとき、表のセル（`th`・`td`）の中の動画・音声と、属性 `modal`・`thumbnail` を持つ動画・音声を、再生バーを持つ `video`・`audio` にせず、記載した場所に `<button class="mdmark-media-open" type="button" aria-haspopup="dialog">` を配置する（文の中でも段落の後ろへ移さない）。
+`media` がオンのとき、表のセル（`th`・`td`）の中の動画・音声と、属性 `modal`・`thumbnail` を持つ動画・音声を、再生バーを持つ `video`・`audio` にせず、
+記載した場所に `<button class="mdmark-media-open" type="button" aria-haspopup="dialog">` を配置する（文の中でも段落の後ろへ移さない）。
 
-ボタンは `data-media-kind`（`video` / `audio`）・`data-media-src`（`src`）と、記載したときだけ `data-media-caption`（title）・`data-media-poster`・`data-media-autoplay`・`data-media-muted`・`data-media-loop` を持ち、属性の `autoplay` に `muted` が無いときは `data-media-muted` を追加する。
+ボタンは `data-media-kind`（`video` / `audio`）・`data-media-src`（`src`）と、
+記載したときだけ `data-media-caption`（title）・`data-media-poster`・`data-media-autoplay`・`data-media-muted`・
+`data-media-loop` を持ち、属性の `autoplay` に `muted` が無いときは `data-media-muted` を追加する。
 
-ボタンの中身は、既定では再生のアイコン（動画は lucide の `play`、音声は `volume-2`。`aria-hidden`）と `<span class="mdmark-media-open-label">{alt}</span>`（alt が空なら `src` のファイル名）。`thumbnail` を持ち `poster` を持つ動画は、class `mdmark-media-thumb` を追加し、中身を `<img src="{poster}" alt="">` と再生のアイコンにして、`aria-label="{ラベル}"` を付ける。
+ボタンの中身は、既定では再生のアイコン（動画は lucide の `play`、音声は `volume-2`。
+`aria-hidden`）と `<span class="mdmark-media-open-label">{alt}</span>`（alt が空なら `src` のファイル名）。
+`thumbnail` を持ち `poster` を持つ動画は、class `mdmark-media-thumb` を追加し、中身を `<img src="{poster}" alt="">` と再生のアイコンにして、
+`aria-label="{ラベル}"` を付ける。
 
 title を持つときは、ボタンの後ろに `<span class="mdmark-media-open-caption">{title}</span>` を配置する。
 
@@ -1375,12 +2008,14 @@ DOM を使用せず、ブラウザと Node の両方で動く。Node では `dis
 - 字下げした行は、コードブロックにせず段落にする
 - コードブロックは、言語名とコピーのボタンの帯・色分け・行のマーカーを付けない
 - リンクは[URL のスキーム](./API.mark.md#url-のスキーム)と同じ許可の検査にかける。`id:` のリンク先は `resolveIdLink` が返却した URL にし、関数が無い場合は本文と同じく許可しないリンク先として扱う
-- 相対パスのリンク先は、索引の意味と `description` では索引のファイル、用語集の表の意味では表を持つ文書を基準に解き、描く文書を基準にした相対パスにする。エイリアスの `description` とコメントの本文は、記載した値のままにする
+- 相対パスのリンク先は、索引の意味と `description` では索引のファイル、用語集の表の意味では表を持つ文書を基準に解き、描く文書を基準にした相対パスにする。
+  エイリアスの `description` とコメントの本文は、記載した値のままにする
 - `#見出し` のみのリンク先は、用語集の表の意味では、表を持つ文書のパスを補ってから同じ規則で解く（描く文書の表の場合は変えない）。ほかの値は基準にする文書を持たないため、記載した値のままにする
 - 同じ値は、1 回の `render`・`mount`・`update` の中で 1 回のみ HTML にし、結果を再利用する（同じ用語にセクションごとに下線が付くため）。下線を付けない用語の説明は描かない
 - 中の文字に出た用語と文書の別名は照合しない
 - 用語集の表の意味は、記法を保った値（[参照の表を作る](./API.mark.md#参照の表を作る)の `glossary[].meaningMarkdown`）があればそれを、無ければ `meaning` を文字のまま出す
-- ツールチップの中は、段落・リストの項目・表のセルの中に配置しても HTML の解析で構造が崩れないように、行内の要素（`span`・`strong`・`em`・`code`・`a`・`br`）のみで組む。箇条書きと引用は `role` で伝える
+- ツールチップの中は、段落・リストの項目・表のセルの中に配置しても HTML の解析で構造が崩れないように、行内の要素（`span`・`strong`・`em`・`code`・`a`・`br`）のみで組む。
+  箇条書きと引用は `role` で伝える
 
 #### 折り畳みの構造
 
@@ -1433,7 +2068,7 @@ DOM を使用せず、ブラウザと Node の両方で動く。Node では `dis
 
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
-| `rendered` | `MdmarkRendered` | `mount` の `rendered` にそのまま指定する描いた結果。`html`（本文の HTML）・`features`（文書のマーカーを重ねた機能のオン・オフ）・`page`（ページの設定）・`paramDefinitions`・`extensionDefinitions` を持つ |
+| `rendered` | `MdmarkRendered` | `mount` の `rendered` にそのまま指定する描いた結果<br>`html`（本文の HTML）・`features`（文書のマーカーを重ねた機能のオン・オフ）・`page`（ページの設定）・`paramDefinitions`・`extensionDefinitions` を持つ |
 | `pureMarkdown` | `string` | `toPureMarkdown` の `markdown` と同じ純粋な Markdown。`mount` の `pureMarkdown` に指定する |
 
 > [!NOTE]
@@ -1450,7 +2085,8 @@ DOM を使用せず、ブラウザと Node の両方で動く。Node では `dis
 
 #### 描いた結果の項目
 
-`mount` が `markdown` を描くときと同じ処理（既定を適用した設定で `renderDocument`）で描き、`mount` の `rendered` が使用する 5 つの項目だけを返却する。CLI の書き出しの中身（`ExportPayload` の文書ごとの `rendered`・`pureMarkdown`）と同じ値にする
+- `mount` が `markdown` を描くときと同じ処理（既定を適用した設定で `renderDocument`）で描き、`mount` の `rendered` が使用する 5 つの項目だけを返却する
+- CLI の書き出しの中身（`ExportPayload` の文書ごとの `rendered`・`pureMarkdown`）と同じ値にする
 
 #### 動く環境
 
@@ -1466,7 +2102,7 @@ DOM を使用せず、ブラウザと Node の両方で動く。Node では `dis
 
 ## 文書を純粋な Markdown にする
 
-利用側（CLI・MCP の書き出しとビュワーのボタン）が、画面を持たずに mdmark の文書を純粋な Markdown（GFM と Mermaid）にする。`chart`・`param`・埋め込んだ HTML は、指定した関数が返却する Markdown に置き換えるか取り除く。
+画面を持たずに、mdmark の文書を純粋な Markdown（GFM と Mermaid）にする。`chart`・`param`・HTML は、指定した関数の値に置き換えるか取り除く
 
 ### リクエスト
 
@@ -1475,14 +2111,14 @@ DOM を使用せず、ブラウザと Node の両方で動く。Node では `dis
 | 名前 | 必須 / 任意 | 型 | 既定 | 説明 |
 | --- | --- | --- | --- | --- |
 | `markdown` | 必須 | `string` |  | 純粋な Markdown にする mdmark の文書 |
-| `config` | 任意 | `MdmarkConfig` | なし（全ての機能をオンとして変換する） | `render` の `config` と同じ。この操作が読み込むのは `features`。オフの機能の記法は変換せずに元の文字のまま残すが、マーカー（HTML のコメント）は取り除く |
+| `config` | 任意 | `MdmarkConfig` | なし（全ての機能をオンとして変換する） | `render` の `config` と同じ。この操作が読み込むのは `features`<br>オフの機能の記法は変換せずに元の文字のまま残すが、マーカー（HTML のコメント）は取り除く |
 | `index` | 任意 | `MdmarkIndex` | なし（文書間のリンクと用語を解かない） | `render` の `index` と同じ |
 | `docId` | 任意 | `string` | なし | `render` の `docId` と同じ |
 | `includes` | 任意 | `Record<string, string>` | なし（取り込みのマーカーを取り除く） | `render` の `includes` と同じ。取り込む文書の本文を、取り込みのマーカーの場所へ純粋な Markdown にして入れる |
-| `figure` | 任意 | `(figure: MdmarkFigure) => string \| undefined \| Promise<string \| undefined>` | なし（`chart`・`param`・埋め込んだ HTML を取り除く） | `chart`・`param`・埋め込んだ HTML ごとに呼び、返却した Markdown をその場所に入れる関数。`undefined` を返却した図は取り除く<br>CLI と MCP は SVG のファイルを書き込んで画像のリンクを返却する関数を指定し、ビュワーのボタンは指定しない |
+| `figure` | 任意 | `(figure: MdmarkFigure) => string \| undefined \| Promise<string \| undefined>` | なし（`chart`・`param`・埋め込んだ HTML を取り除く） | `chart`・`param`・埋め込んだ HTML ごとに呼び、返却した Markdown をその場所に入れる関数<br>`undefined` を返却した図は取り除く。CLI と MCP は SVG のファイルを書き込んで画像のリンクを返却する関数を指定し、ビュワーのボタンは指定しない |
 | `figure.kind` | 必須 | `"chart" \| "param" \| "html"` |  | `figure` が受ける図の種類（`html` は埋め込んだ HTML） |
 | `figure.index` | 必須 | `number` |  | `figure` が受ける、文書の中で何番目の図か（1 から） |
-| `figure.html` | 必須 | `string` |  | `figure` が受ける、`render` がその図に返却する HTML 文字列。埋め込んだ HTML は、範囲のスクリプト（`ts`・`js`）を除いた HTML |
+| `figure.html` | 必須 | `string` |  | `figure` が受ける、`render` がその図に返却する HTML 文字列<br>埋め込んだ HTML は、範囲のスクリプト（`ts`・`js`）を除いた HTML |
 | `figure.title` | 任意 | `string \| undefined` |  | `figure` が受ける `chart`・`param` のタイトル |
 | `figure.legend` | 任意 | `string[]` |  | `figure` が受ける `chart`・`param` の凡例の系列の名前の並び（`param` は今の値と既定の値） |
 
@@ -1508,11 +2144,11 @@ const { markdown, warnings } = await toPureMarkdown({
 
 ### エラー
 
-| 名前 | 発生条件 | 内容 |
-| --- | --- | --- |
-| なし（正常終了） | 変換できた |  |
-| TypeError | `markdown` が文字列でない、または `figure` が関数でない |  |
-| なし（書き出しのフックが例外を送出する） | 拡張の `toMarkdown` が例外を送出するか、文字列でない値を返却する | そのマーカーを取り除き、`warnings` に拡張の名前と場所を入れる |
+| 名前 | 発生条件 |
+| --- | --- |
+| なし（正常終了） | 変換できた |
+| TypeError | `markdown` が文字列でない、または `figure` が関数でない |
+| なし（書き出しのフックが例外を送出する） | 拡張の `toMarkdown` が例外を送出するか、文字列でない値を返却する。そのマーカーを取り除き、`warnings` に拡張の名前と場所を入れる |
 
 ### 決まり
 
@@ -1558,15 +2194,20 @@ Mermaid のコードブロックだけを残し、補足（`map-data` と注記�
 
 #### chart・param・埋め込んだ HTML
 
-`figure` が返却する Markdown に置き換える。指定が無いか `undefined` を返却したら取り除く。`chart`・`param` のタイトルと凡例は `figure` の返却する Markdown に含めず、呼ぶ側が決める
+- `figure` が返却する Markdown に置き換える
+- 指定が無いか `undefined` を返却したら取り除く
+- `chart`・`param` のタイトルと凡例は `figure` の返却する Markdown に含めず、呼ぶ側が決める
 
 #### 拡張のマーカー
 
-登録した拡張が書き出しのフック（`registerExtension` の `toMarkdown`）を持てば、その戻り値をマーカーの場所に入れる。持たなければマーカーと範囲の定義を取り除き、`warnings` に入れる。拡張のモジュール（`load`）は読み込まない
+- 登録した拡張が書き出しのフック（`registerExtension` の `toMarkdown`）を持てば、その戻り値をマーカーの場所に入れる。持たなければマーカーと範囲の定義を取り除き、`warnings` に入れる。
+  拡張のモジュール（`load`）は読み込まない
 
 #### そのほかの記法
 
-色の名前・アイコン・キー・ルビ・蛍光ペン・脚注・注記・画像の属性・カードなど mdmark だけの書き方は、mdmark の無い表示で読み取れる文字（ルビは親文字、キーはキーの名前の行内のコード、カードはリンク、画像は属性 `{…}` を除いた画像）だけを残す。注記は GFM の脚注（`[^note-{ID}]`）にし、GFM の脚注はそのまま、行内の脚注 `^[中身]` は `（中身）` にする
+- 色の名前・アイコン・キー・ルビ・蛍光ペン・脚注・注記・画像の属性・カードなど mdmark だけの書き方は、
+  mdmark の無い表示で読み取れる文字（ルビは親文字、キーはキーの名前の行内のコード、カードはリンク、画像は属性 `{…}` を除いた画像）だけを残す
+- 注記は GFM の脚注（`[^note-{ID}]`）にし、GFM の脚注はそのまま、行内の脚注 `^[中身]` は `（中身）` にする
 
 #### フロントマター
 
@@ -1590,7 +2231,7 @@ Mermaid のコードブロックだけを残し、補足（`map-data` と注記�
 
 ## 参照の表を作る
 
-利用側のサーバーや CLI（`mdmark build`）が、索引と全ての文書の本文を指定して、文書ごとの被参照と、用語集の表から入れた用語をまとめた参照の表を受け取る。`mount`・`render` はこの表を `references` で受け取り、ほかの文書の本文を読み込まずに被参照とほかの文書の用語を描く。
+索引と全ての文書の本文から、文書ごとの被参照と、用語集の表の用語をまとめた参照の表を作る。`mount`・`render` は、この表で、ほかの文書を読み込まずに描く
 
 ### リクエスト
 
@@ -1598,7 +2239,7 @@ Mermaid のコードブロックだけを残し、補足（`map-data` と注記�
 | --- | --- | --- | --- | --- | --- |
 | `input.index` | 必須 | `MdmarkIndex` |  | 利用側が索引の YAML を読み込んだオブジェクト。構造は [索引](./書き方/索引.mark.md)<br>Schema に合わない文書・用語の項目は除いて作る |  |
 | `input.documents` | 必須 | `Record<string, string>` |  | 文書のパス（索引のファイルからの相対パス。区切りは `/`）から、その文書の Markdown を参照する表<br>索引に無いパスの文書は、先頭のフロントマターに使用できる `title` を持つときだけ索引の文書として加え（[フロントマターのメタデータ](./API.mark.md#フロントマターのメタデータ)）、ほかは無視する。索引にあって表に無い文書は、`related` だけで参照に入る | { "設計/arch.md": "# アーキテクチャ\n" } |
-| `input.config` | 任意 | `MdmarkConfig` | なし（全てのキーに既定を適用する） | `mount` の `config` と同じ。読み込むのは `features`（文書ごとの `<!-- features: {…} -->` を重ねて、`backlinks`・`glossary` がオフの文書を算出から除外する）だけ |  |
+| `input.config` | 任意 | `MdmarkConfig` | なし（全てのキーに既定を適用する） | `mount` の `config` と同じ<br>読み込むのは `features`（文書ごとの `<!-- features: {…} -->` を重ねて、`backlinks`・`glossary` がオフの文書を算出から除外する）だけ |  |
 | `input.frontmatter` | 任意 | `Record<string, unknown>` | なし（フロントマターで補わず、索引に無い文書も加えない） | 文書のパス（`documents` のキーと同じ記載方法）から、その文書の本文の先頭のフロントマターの中身を呼ぶ側が YAML として解析した値を参照する表<br>フロントマターの範囲は `splitFrontmatter` と同じ判定で取り出す。解析できない文書は表に入れない。配布物に YAML の解析器を入れないため、解析は呼ぶ側が行う | { "note.md": { "title": "メモ" } } |
 
 ```json
@@ -1626,15 +2267,15 @@ Mermaid のコードブロックだけを残し、補足（`map-data` と注記�
 
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
-| `backlinks` | `Record<string, string[]>` | 文書の `id` から、その文書を参照している文書の `id` の並びを参照する表<br>並びは索引の `docs` の順。重なりと自分自身は入らない。参照されていない文書は空の並び。フロントマターで加えた文書も、その `id`（文書のパス）で入る<br>参照は、参照元の `related` の要素の相手（オブジェクトは `to`、文字列はその値）が参照先の `id`、参照元の本文のリンクが参照先の `path` を指す（`#` 以降を除いて比べる）、参照元の本文に参照先の `aliases` が用語と同じ照合で出る、のどれか |
+| `backlinks` | `Record<string, string[]>` | 文書の `id` から、その文書を参照している文書の `id` の並びを参照する表<br>・並びは索引の `docs` の順。重なりと自分自身は入らない。参照されていない文書は空の並び。フロントマターで加えた文書も、その `id`（文書のパス）で入る<br>・参照は、参照元の `related` の要素の相手（オブジェクトは `to`、文字列はその値）が参照先の `id`、参照元の本文のリンクが参照先の `path` を指す（`#` 以降を除いて比べる）、参照元の本文に参照先の `aliases` が用語と同じ照合で出る、のどれか |
 | `glossary` | `MdmarkGlossaryEntry[]` | 各文書の用語集の表から入れた用語の並び<br>並びは索引の `docs` の順、同じ文書の中は表の行の順 |
 | `glossary[].term` | `string` | 用語の列の文字 |
 | `glossary[].aliases` | `string[]` | 別名の列を「、」「,」で区切ったもの。別名の列が無いときは空 |
 | `glossary[].meaning` | `string` | 意味の列の文字 |
 | `glossary[].docId` | `string` | その表を持つ文書の `id`。描く文書の表とほかの文書の表の優先を決めるのに使用する |
-| `glossary[].avoid` | `string[]` | やめた言い方の列を「、」「,」で区切ったもの。やめた言い方の列が無いときは空。`mount`・`render` がほかの文書の表のやめた言い方にマーカーを付けるのに使用する |
-| `docs` | `MdmarkIndexDoc[]` | 索引の `docs` の文書をフロントマターの値で補い、索引に無くフロントマターに使用できる `title` を持つ文書を加えた文書の並び。`mount`・`render` は被参照の一覧とツールチップの関連文書に、`index` の `docs` の代わりにこれを使用する<br>並びは索引の `docs` の順の後ろに、加えた文書を `documents` のキーの順。Schema に合わない索引の文書は入らない。どの文書も `title` を持つ（索引・フロントマターに無ければ本文の最初の h1、無ければ拡張子を除いたファイル名） |
-| `glossary[].meaningMarkdown` | `string \| undefined` | 意味の列のセルの記法を保った Markdown。`mount`・`render` がツールチップの意味を描くために使用する<br>強調・行内のコード・リンク・`<br>` のほかは、描いた文字が `glossary[].meaning` と同じになるようにする。`<br>` は行末の `\` による改行にし、セルの先頭と末尾の `<br>` は取り除く。ほかの HTML のタグと、取り消し線・画像などの範囲外の記法は、`glossary[].meaning` に残る文字のみを残す。文字参照（`&lt;` など）は表す文字に、表の中の `\|` は `\|` にする。変えた文字が記号として解釈される場合と、セルの先頭か `<br>` の直後にある記号（`- `・`1. `・`> ` など、表のセルでは文字になるもの）は、`\` で打ち消す<br>強調・行内のコード・リンク・`<br>` のどれも無いセルでは持たない。持たない用語は `glossary[].meaning` を文字のまま出すため、以前のバージョンが作った参照の表もそのまま使用できる |
+| `glossary[].avoid` | `string[]` | やめた言い方の列を「、」「,」で区切ったもの。やめた言い方の列が無いときは空<br>`mount`・`render` がほかの文書の表のやめた言い方にマーカーを付けるのに使用する |
+| `docs` | `MdmarkIndexDoc[]` | 索引の `docs` の文書をフロントマターの値で補い、索引に無くフロントマターに使用できる `title` を持つ文書を加えた文書の並び<br>・並びは索引の `docs` の順の後ろに、加えた文書を `documents` のキーの順。Schema に合わない索引の文書は入らない。どの文書も `title` を持つ（索引・フロントマターに無ければ本文の最初の h1、無ければ拡張子を除いたファイル名）<br>・`mount`・`render` は被参照の一覧とツールチップの関連文書に、`index` の `docs` の代わりにこれを使用する |
+| `glossary[].meaningMarkdown` | `string \| undefined` | 意味の列のセルの記法を保った Markdown。`mount`・`render` がツールチップの意味を描くために使用する<br>・強調・行内のコード・リンク・`<br>` のほかは、描いた文字が `glossary[].meaning` と同じになるようにする。`<br>` は行末の `\` による改行にし、セルの先頭と末尾の `<br>` は取り除く。ほかの HTML のタグと、取り消し線・画像などの範囲外の記法は、`glossary[].meaning` に残る文字のみを残す。文字参照（`&lt;` など）は表す文字に、表の中の `\|` は `\|` にする。変えた文字が記号として解釈される場合と、セルの先頭か `<br>` の直後にある記号（`- `・`1. `・`> ` など、表のセルでは文字になるもの）は、`\` で打ち消す<br>・強調・行内のコード・リンク・`<br>` のどれも無いセルでは持たない。持たない用語は `glossary[].meaning` を文字のまま出すため、以前のバージョンが作った参照の表もそのまま使用できる |
 
 <!-- /table -->
 
@@ -1652,10 +2293,10 @@ Mermaid のコードブロックだけを残し、補足（`map-data` と注記�
 
 ### エラー
 
-| 名前 | 発生条件 | 内容 |
-| --- | --- | --- |
-| なし（正常終了） | 参照の表を返却する |  |
-| なし（Schema に合わない索引） | 索引の文書・用語の項目が Schema に合わない | 例外を投げず、合わない項目を除いて作る。合わないことを知るには `checkIndex` を呼ぶ |
+| 名前 | 発生条件 |
+| --- | --- |
+| なし（正常終了） | 参照の表を返却する |
+| なし（Schema に合わない索引） | 索引の文書・用語の項目が Schema に合わない。例外を投げず、合わない項目を除いて作る。合わないことを知るには `checkIndex` を呼ぶ |
 
 ### 決まり
 
@@ -1665,11 +2306,12 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 
 #### 本文のリンクの解決
 
-リンクの `href` の `#` 以降と `?` 以降を除き、パーセントエンコードを戻してから（`decodeURI`。戻せないときはそのまま）、参照元の `path` のフォルダを基準に相対パスを解決し、索引の `path` と比べる。スキームを持つ URL・`#` だけのリンク・索引の外を指すリンクは参照にしない
+- リンクの `href` の `#` 以降と `?` 以降を除き、パーセントエンコードを戻してから（`decodeURI`。戻せないときはそのまま）、参照元の `path` のフォルダを基準に相対パスを解決し、
+  索引の `path` と比べる。スキームを持つ URL・`#` だけのリンク・索引の外を指すリンクは参照にしない
 
 #### 文書の別名の照合
 
-用語のツールチップと同じ照合（単語の区切りに一致する、照合の前に正規化する、コード・リンク・見出し・用語集の表の中を除く）を使用する
+用語のツールチップと同じ照合（単語の区切りに一致する、照合の前に正規化する、コード・リンク・見出し・用語集の表の中を除く）を使用する。
 
 #### 機能のオフ
 
@@ -1681,11 +2323,15 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 
 #### フロントマター
 
-各文書の本文の先頭のフロントマターは、[フロントマター](./API.mark.md#フロントマター)と同じ判定で除外してから、本文のリンクの解決と文書の別名の照合・用語集の表の取り出しをする。フロントマターの中のリンク・文書の別名・用語は、被参照と用語の出現に数えない
+- 各文書の本文の先頭のフロントマターは、[フロントマター](./API.mark.md#フロントマター)と同じ判定で除外してから、本文のリンクの解決と文書の別名の照合・用語集の表の取り出しをする
+- フロントマターの中のリンク・文書の別名・用語は、被参照と用語の出現に数えない
 
 #### フロントマターのメタデータ
 
-`input.frontmatter` の各文書の値がマッピングのとき、その `title`・`description`・`aliases`・`tags` だけを参照する。`title`・`description` は空でない文字列、`aliases` は空でない文字列の並び、`tags` は索引の `docs[].tags` と同じ要素の並びのときだけ使用し、型の合わないキーと、マッピングでない値と、`input.frontmatter` に無い文書は、無いものとして扱う（例外を投げない）。索引の文書は、索引に無いキーだけをフロントマターの値で補う（両方にあれば索引の値）。索引に無い文書は、使用できる `title` を持つときだけ、`id` と `path` をその文書のパスにした文書として加える。加える文書の `id` が索引の文書の `id` と重なるときは加えない
+- `input.frontmatter` の各文書の値がマッピングのとき、その `title`・`description`・`aliases`・`tags` だけを参照する。
+  `title`・`description` は空でない文字列、`aliases` は空でない文字列の並び、`tags` は索引の `docs[].tags` と同じ要素の並びのときだけ使用し、型の合わないキーと、
+  マッピングでない値と、`input.frontmatter` に無い文書は、無いものとして扱う（例外を投げない）。索引の文書は、索引に無いキーだけをフロントマターの値で補う（両方にあれば索引の値）。
+  索引に無い文書は、使用できる `title` を持つときだけ、`id` と `path` をその文書のパスにした文書として加える。加える文書の `id` が索引の文書の `id` と重なるときは加えない
 
 ### 副作用
 
@@ -1701,7 +2347,7 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 | --- | --- | --- | --- | --- | --- |
 | `input.index` | 必須 | `MdmarkIndex` |  | 利用側が索引の YAML を読み込んだオブジェクト。構造は [索引](./書き方/索引.mark.md)<br>Schema に合わない文書・用語の項目は除いて照合する（`collectReferences` と同じ） |  |
 | `input.documents` | 必須 | `Record<string, string>` |  | 文書のパス（索引のファイルからの相対パス。区切りは `/`）から、その文書の Markdown を参照する表。複数の文書を指定できる<br>索引に無いパスの文書は、`input.frontmatter` に使用できる `title` を持つときだけ索引の文書として加え、ほかは無視する。他の文書の用語集の表の用語も、この表にある本文から読み込む | { "使い方/guide.md": "# 使用方法\n\nワークスペースを開く。" } |
-| `input.config` | 任意 | `MdmarkConfig` | なし（全てのキーに既定を適用する） | `mount` の `config` と同じ。読み込むのは `features`（文書ごとの `<!-- features: {…} -->` を重ねて、`glossary`・`backlinks`・`html`・`diagrams` のオン・オフを文書ごとに決める）だけ |  |
+| `input.config` | 任意 | `MdmarkConfig` | なし（全てのキーに既定を適用する） | `mount` の `config` と同じ<br>読み込むのは `features`（文書ごとの `<!-- features: {…} -->` を重ねて、`glossary`・`backlinks`・`html`・`diagrams` のオン・オフを文書ごとに決める）だけ |  |
 | `input.aliases` | 任意 | `MdmarkAlias[]` | なし（エイリアスを照合しない） | `mount` の `aliases` と同じ。構造は [エイリアス](./API.mark.md#エイリアスを作る)<br>使用できないエイリアス（`env` を含む）は `mount` と同じく除いて照合する |  |
 | `input.frontmatter` | 任意 | `Record<string, unknown>` | なし（フロントマターで補わない） | `collectReferences` の `input.frontmatter` と同じ |  |
 
@@ -1727,24 +2373,24 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 
 | 名前 | 型 | 説明 |
 | --- | --- | --- |
-| `byDocument` | `Record<string, MdmarkMatch[]>` | 文書の `id` から、その文書の本文の一致の並びを参照する表<br>キーは `documents` に本文がある索引の文書だけ。一致が無い文書は空の並び<br>並びは本文の頭からの順（行の順、同じ行は始まりの順）。同じ参照先の出現を全て並べる |
-| `byDocument[].kind` | `"term" \| "glossary" \| "doc" \| "alias"` | 参照先の種類。`term` は索引の用語、`glossary` は用語集の表の用語、`doc` は別名が一致した文書、`alias` は `input.aliases` のエイリアス |
+| `byDocument` | `Record<string, MdmarkMatch[]>` | 文書の `id` から、その文書の本文の一致の並びを参照する表<br>キーは `documents` に本文がある索引の文書だけ。一致が無い文書は空の並び。並びは本文の頭からの順（行の順、同じ行は始まりの順）。同じ参照先の出現を全て並べる |
+| `byDocument[].kind` | `"term" \| "glossary" \| "doc" \| "alias"` | 参照先の種類<br>`term` は索引の用語、`glossary` は用語集の表の用語、`doc` は別名が一致した文書、`alias` は `input.aliases` のエイリアス |
 | `byDocument[].aliasType?` | `"term" \| "doc" \| "command" \| "url" \| "skill" \| "tool" \| "path"` | エイリアスの `alias_type`<br>`kind` が `alias` のときだけ持つ |
-| `byDocument[].id` | `string` | 参照先の ID。`term` は `terms[].id`、`glossary` は `glossary:{表を持つ文書の id}:{用語}`、`doc` は `docs[].id`、`alias` はエイリアスの `id` |
-| `byDocument[].title` | `string` | 参照先のタイトル。`term` は `terms[].term`、`glossary` は用語の列、`doc` は `docs[].title`、`alias` はエイリアスの `name` |
-| `byDocument[].description?` | `string` | 参照先の短い説明。`term` は `terms[].meaning`、`glossary` は意味の列、`doc` は `docs[].description`、`alias` はエイリアスの `description`<br>`doc` で `docs[].description` を持たないときはキーを持たない |
+| `byDocument[].id` | `string` | 参照先の ID<br>`term` は `terms[].id`、`glossary` は `glossary:{表を持つ文書の id}:{用語}`、`doc` は `docs[].id`、`alias` はエイリアスの `id` |
+| `byDocument[].title` | `string` | 参照先のタイトル<br>`term` は `terms[].term`、`glossary` は用語の列、`doc` は `docs[].title`、`alias` はエイリアスの `name` |
+| `byDocument[].description?` | `string` | 参照先の短い説明<br>・`term` は `terms[].meaning`、`glossary` は意味の列、`doc` は `docs[].description`、`alias` はエイリアスの `description`<br>・`doc` で `docs[].description` を持たないときはキーを持たない |
 | `byDocument[].text` | `string` | 一致した文字列（照合した辞書の単語。別名で一致したときはその別名）<br>索引・用語集の表に記載した表記で、本文の表記とは限らない。本文の表記は `line`・`start`・`end` で参照する |
 | `byDocument[].line` | `number` | 一致した本文の Markdown の行<br>1 から数える |
 | `byDocument[].start` | `number` | その行の中の始まりの位置<br>0 から数える UTF-16 の位置 |
-| `byDocument[].end` | `number` | その行の中の末尾の位置（含まない）<br>UTF-16 の位置<br>本文の文字が実体参照やエスケープで記載されているときは、本文に記載したままの範囲を指す（`A&amp;B` に一致した `A&B` は `A&amp;B` の範囲） |
-| `targets` | `MdmarkMatchTarget[]` | 指定した全ての文書の参照先を、種類と ID の組で重なりを除いてまとめた並び<br>同じ参照先は 1 回だけ入る<br>並びは索引の `docs` の順に文書を確認して、その文書の中の初出の順 |
+| `byDocument[].end` | `number` | その行の中の末尾の位置（含まない）<br>UTF-16 の位置。本文の文字が実体参照やエスケープで記載されているときは、本文に記載したままの範囲を指す（`A&amp;B` に一致した `A&B` は `A&amp;B` の範囲） |
+| `targets` | `MdmarkMatchTarget[]` | 指定した全ての文書の参照先を、種類と ID の組で重なりを除いてまとめた並び<br>同じ参照先は 1 回だけ入る。並びは索引の `docs` の順に文書を確認して、その文書の中の初出の順 |
 | `targets[].kind` | `"term" \| "glossary" \| "doc" \| "alias"` | `byDocument[].kind` と同じ |
 | `targets[].aliasType?` | `"term" \| "doc" \| "command" \| "url" \| "skill" \| "tool" \| "path"` | `byDocument[].aliasType` と同じ |
 | `targets[].id` | `string` | `byDocument[].id` と同じ |
 | `targets[].title` | `string` | `byDocument[].title` と同じ |
 | `targets[].description?` | `string` | `byDocument[].description` と同じ |
-| `avoided` | `Record<string, MdmarkAvoidedMatch[]>` | 文書の `id` から、その文書の本文に出たやめた言い方の並びを参照する表<br>キーは `byDocument` と同じ。やめた言い方が無い文書と `glossary` がオフの文書は空の並び<br>並びは本文の頭からの順。同じやめた言い方の出現を全て並べる |
-| `avoided[].kind` | `"term" \| "glossary" \| "alias"` | 代わりの用語の種類。`byDocument[].kind` の `term`・`glossary` と同じ。`alias` は `term` の種類のエイリアスの `avoid` か `avoid` の種類のエイリアスで、`avoid` の種類は `title` を `replacement` にし `description` を持たない |
+| `avoided` | `Record<string, MdmarkAvoidedMatch[]>` | 文書の `id` から、その文書の本文に出たやめた言い方の並びを参照する表<br>キーは `byDocument` と同じ。やめた言い方が無い文書と `glossary` がオフの文書は空の並び。並びは本文の頭からの順。同じやめた言い方の出現を全て並べる |
+| `avoided[].kind` | `"term" \| "glossary" \| "alias"` | 代わりの用語の種類。`byDocument[].kind` の `term`・`glossary` と同じ<br>`alias` は `term` の種類のエイリアスの `avoid` か `avoid` の種類のエイリアスで、`avoid` の種類は `title` を `replacement` にし `description` を持たない |
 | `avoided[].aliasType?` | `"term" \| "avoid"` | エイリアスの `alias_type`<br>`kind` が `alias` のときだけ持つ |
 | `avoided[].id` | `string` | 代わりの用語の ID。`byDocument[].id` と同じ記載方法 |
 | `avoided[].title` | `string` | 代わりの用語のタイトル。`byDocument[].title` と同じ記載方法 |
@@ -1778,10 +2424,10 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 
 ### エラー
 
-| 名前 | 発生条件 | 内容 |
-| --- | --- | --- |
-| なし（正常終了） | 文書ごとの一致と、まとめた参照先を返却する |  |
-| なし（Schema に合わない索引） | 索引の文書・用語の項目が Schema に合わない | 例外を投げず、合わない項目を除いて照合する。合わないことを知るには `checkIndex` を呼ぶ |
+| 名前 | 発生条件 |
+| --- | --- |
+| なし（正常終了） | 文書ごとの一致と、まとめた参照先を返却する |
+| なし（Schema に合わない索引） | 索引の文書・用語の項目が Schema に合わない。例外を投げず、合わない項目を除いて照合する。合わないことを知るには `checkIndex` を呼ぶ |
 
 ### 決まり
 
@@ -1791,11 +2437,18 @@ Node とブラウザで動き、DOM に頼らない。単語の区切りは実�
 
 #### 照合の規則
 
-用語のツールチップと同じ辞書（索引の `terms` → `input.aliases` → 照合する文書の用語集の表 → ほかの文書の表。文書の別名は照合する文書自身の別名を除く）と、始まりと終わりが単語の区切りと合う一致を長い単語から取る照合を使用する。照合の前に、単語と本文の文字の両方を用語のツールチップと同じく正規化する。正規化した後に同じになる単語は 1 つの単語として扱い、先の辞書の用語を使用する。セクションごとに最初の 1 回のみに付ける下線とやめた言い方のマーカーの制限は、取り出しには適用しない
+- 用語のツールチップと同じ辞書（索引の `terms` → `input.aliases` → 照合する文書の用語集の表 → ほかの文書の表。文書の別名は照合する文書自身の別名を除く）と、
+  始まりと終わりが単語の区切りと合う一致を長い単語から取る照合を使用する
+- 照合の前に、単語と本文の文字の両方を用語のツールチップと同じく正規化する
+- 正規化した後に同じになる単語は 1 つの単語として扱い、先の辞書の用語を使用する
+- セクションごとに最初の 1 回のみに付ける下線とやめた言い方のマーカーの制限は、取り出しには適用しない
 
 #### 照合する範囲
 
-本文の地の文（コード・リンク・見出し・用語集の表の中を除く）、`html` がオンなら埋め込んだ HTML の文字（`a`・`code`・`pre`・`button`・見出しが直接持つ文字と、タグ・属性の値・中身ごと落ちる要素を除く）、`diagrams` がオンなら図の部品の範囲（`chart`・`param`）の定義と埋め込んだ HTML の中の custom element の定義の `{{単語}}`、`map` がオンなら map の範囲の Mermaid のノード・参加者の名前とメッセージ・注記の文（[map の用語の下線](./API.mark.md#map-の用語の下線)で下線にする文字）
+- 本文の地の文（コード・リンク・見出し・用語集の表の中を除く）、
+  `html` がオンなら埋め込んだ HTML の文字（`a`・`code`・`pre`・`button`・見出しが直接持つ文字と、タグ・属性の値・中身ごと落ちる要素を除く）、
+  `diagrams` がオンなら図の部品の範囲（`chart`・`param`）の定義と埋め込んだ HTML の中の custom element の定義の `{{単語}}`、
+  `map` がオンなら map の範囲の Mermaid のノード・参加者の名前とメッセージ・注記の文（[map の用語の下線](./API.mark.md#map-の用語の下線)で下線にする文字）
 
 #### 機能のオフ
 
@@ -1811,11 +2464,15 @@ Node とブラウザで動き、DOM に頼らない。単語の区切りは実�
 
 #### やめた言い方
 
-照合の辞書のやめた言い方（索引の `terms[].avoid` と、エイリアスの `avoid` の種類の `name`・`aliases` と `term` の種類の `avoid`。用語の単語・別名と同じ単語は除く）を用語・文書の別名の単語に加えて照合し、やめた言い方の単語に該当したところを `avoided` に入れる。用語・別名の一部として出たやめた言い方は返却しない。照合する範囲は地の文と、`html` がオンなら埋め込んだ HTML の文字で、図の部品の `{{単語}}` は照合しない
+- 照合の辞書のやめた言い方（索引の `terms[].avoid` と、エイリアスの `avoid` の種類の `name`・`aliases` と `term` の種類の `avoid`。
+  用語の単語・別名と同じ単語は除く）を用語・文書の別名の単語に加えて照合し、やめた言い方の単語に該当したところを `avoided` に入れる。用語・別名の一部として出たやめた言い方は返却しない。
+  照合する範囲は地の文と、`html` がオンなら埋め込んだ HTML の文字で、図の部品の `{{単語}}` は照合しない
 
 #### フロントマター
 
-本文の先頭のフロントマターは、[フロントマター](./API.mark.md#フロントマター)と同じ判定で除外してから照合する。フロントマターの中の用語・文書の別名は一致として返却しない。一致の位置は、除外する前の元の本文で数える（[位置の数え方](./API.mark.md#位置の数え方)）
+- 本文の先頭のフロントマターは、[フロントマター](./API.mark.md#フロントマター)と同じ判定で除外してから照合する
+- フロントマターの中の用語・文書の別名は一致として返却しない
+- 一致の位置は、除外する前の元の本文で数える（[位置の数え方](./API.mark.md#位置の数え方)）
 
 #### フロントマターのメタデータ
 
@@ -1836,17 +2493,17 @@ Node とブラウザで動き、DOM に頼らない。単語の区切りは実�
 | `input.index` | 必須 | `unknown` |  | 利用側が索引の YAML を読み込んだ値。構造を確認する前の値をそのまま指定する<br>構造は [索引](./書き方/索引.mark.md)。合わないところを `schema` のずれで返却する |  |
 | `input.documents` | 必須 | `Record<string, string>` |  | 索引のフォルダにある文書のパス（索引のファイルからの相対パス。区切りは `/`）から、その文書の Markdown を参照する表<br>どのファイルを文書として指定するか（拡張子・除外）は呼ぶ側が決める |  |
 | `input.indexFile` | 任意 | `string` | `index.yaml` | ずれの `file` に出す索引のファイルの名前 | `docs/index.yaml` |
-| `input.changedPaths` | 任意 | `string[]` | なし（修正漏れを確認しない） | 比べる基準から変わった文書のパス（`documents` のキーと同じ記載方法）。指定したときだけ、`change_together` の組のうち片方だけが変わった組を `missed_change_together` で返却する<br>パスの引き方（git の比べ方）は呼ぶ側が決める。索引のどの `path` にも該当しないパスは無視する | ["設計/arch.md"] |
+| `input.changedPaths` | 任意 | `string[]` | なし（修正漏れを確認しない） | 比べる基準から変わった文書のパス（`documents` のキーと同じ記載方法）<br>・指定したときだけ、`change_together` の組のうち片方だけが変わった組を `missed_change_together` で返却する<br>・パスの引き方（git の比べ方）は呼ぶ側が決める。索引のどの `path` にも該当しないパスは無視する | ["設計/arch.md"] |
 | `input.frontmatter` | 任意 | `Record<string, unknown>` | なし（フロントマターで補わず、`frontmatter_mismatch` を確認しない） | `collectReferences` の `input.frontmatter` と同じ |  |
 
 ### レスポンス
 
 | 名前 | 型 | 説明 | 例 |
 | --- | --- | --- | --- |
-| `[]` | `MdmarkIndexIssue[]` | ずれの一覧。ずれが無ければ空<br>並びは `schema` → `missing_doc` → `orphan_doc` → `broken_ref` → `untyped_related` → `one_sided_change_together` → `related_link_overlap` → `missed_change_together` → `frontmatter_mismatch` → `duplicate_term` → `avoided_term` の順、同じ種類の中は索引の並びとパスの順 |  |
+| `[]` | `MdmarkIndexIssue[]` | ずれの一覧。ずれが無ければ空<br>並びは `schema` → `missing_doc` → `orphan_doc` → `broken_ref` → `untyped_related` → `one_sided_change_together` →<br>`related_link_overlap` → `missed_change_together` → `frontmatter_mismatch` → `duplicate_term` → `avoided_term` の順、<br>同じ種類の中は索引の並びとパスの順 |  |
 | `[].file` | `string` | ずれのあるファイル。索引のずれは `indexFile`、文書のずれはその文書のパス | `docs/index.yaml` |
-| `[].where` | `string` | 索引のキーのパス（`docs[3].path`・`docs[0].tags[1]`・`docs[0].related[1].to`）か、文書の行（`3 行目`）。ファイル全体のずれは空文字 | `docs[3].path` |
-| `[].kind` | `'schema' \| 'missing_doc' \| 'orphan_doc' \| 'broken_ref' \| 'untyped_related' \| 'one_sided_change_together' \| 'related_link_overlap' \| 'missed_change_together' \| 'frontmatter_mismatch' \| 'duplicate_term' \| 'avoided_term'` | ずれの種類<br>`schema` は Schema に合わない索引、`missing_doc` は索引にあって消えた文書、`orphan_doc` は索引に無く、先頭のフロントマターに使用できる `title` も持たない文書、`broken_ref` は `related` の切れた `id`、`untyped_related` は `type` と `when` を持たない文字列の関連、`one_sided_change_together` は相手が自分への `change_together` を記載していない `change_together`、`related_link_overlap` は本文でリンクしている文書への関連（`change_together` を除く）、`missed_change_together` は `changedPaths` で片方だけが変わった `change_together` の組、`frontmatter_mismatch` は索引とフロントマターの両方にあって値の違うキー、`duplicate_term` は用語の重複、`avoided_term` は本文に出た用語のやめた言い方 |  |
+| `[].where` | `string` | 索引のキーのパス（`docs[3].path`・`docs[0].tags[1]`・`docs[0].related[1].to`）か、文書の行（`3 行目`）<br>ファイル全体のずれは空文字 | `docs[3].path` |
+| `[].kind` | `'schema' \| 'missing_doc' \| 'orphan_doc' \| 'broken_ref' \| 'untyped_related' \| 'one_sided_change_together' \| 'related_link_overlap' \| 'missed_change_together' \| 'frontmatter_mismatch' \| 'duplicate_term' \| 'avoided_term'` | ずれの種類<br>`schema` は Schema に合わない索引、`missing_doc` は索引にあって消えた文書、`orphan_doc` は索引に無く、先頭のフロントマターに使用できる `title` も持たない文書、<br>`broken_ref` は `related` の切れた `id`、`untyped_related` は `type` と `when` を持たない文字列の関連、<br>`one_sided_change_together` は相手が自分への `change_together` を記載していない `change_together`、<br>`related_link_overlap` は本文でリンクしている文書への関連（`change_together` を除く）、<br>`missed_change_together` は `changedPaths` で片方だけが変わった `change_together` の組、<br>`frontmatter_mismatch` は索引とフロントマターの両方にあって値の違うキー、`duplicate_term` は用語の重複、`avoided_term` は本文に出た用語のやめた言い方 |  |
 | `[].message` | `string` | ずれの内容と修正方法。日本語の 1 文 | `設計/旧.md` が見つかりません。文書を戻すか、索引の `docs[3]` を削除してください。 |
 
 ```json
@@ -1858,10 +2515,10 @@ Node とブラウザで動き、DOM に頼らない。単語の区切りは実�
 
 ### エラー
 
-| 名前 | 発生条件 | 内容 |
-| --- | --- | --- |
-| なし（正常終了） | ずれの一覧を返却する（ずれが無ければ空） |  |
-| なし（Schema に合わない索引） | `index` が Schema に合わない | 例外を投げず、合わないところごとに `schema` のずれを返却する。読み込めた文書・用語でほかのずれも確認する |
+| 名前 | 発生条件 |
+| --- | --- |
+| なし（正常終了） | ずれの一覧を返却する（ずれが無ければ空） |
+| なし（Schema に合わない索引） | `index` が Schema に合わない。例外を投げず、合わないところごとに `schema` のずれを返却する。読み込めた文書・用語でほかのずれも確認する |
 
 ### 決まり
 
@@ -1873,19 +2530,27 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 
 `schemas/mdmark.index.schema.json` と同じ構造を検査する。
 必須のキーの欠け・型の違い・`docs[].id` と `terms[].id` のそれぞれの中の重なりを `schema` のずれにする。
-`schema` は `2` だけを受け、ほかの値（v0.9.0 までの `1` を含む）は `where` が `schema` の `schema` のずれにして、`message` に `mdmark upgrade` で移す修正方法を記載する。
+`schema` は `2` だけを受け、ほかの値（v0.9.0 までの `1` を含む）は `where` が `schema` の `schema` のずれにして、
+`message` に `mdmark upgrade` で移す修正方法を記載する。
 最上位のキーは `schema`・`docs`・`terms` だけで、ほかのキー（v0.9.0 までのタグの語彙 `tags` を含む）は `where` がそのキーの `schema` のずれにする。
 `docs[]` の必須のキーは `id`・`path` だけで、`title` は任意。
 `docs[].tags` の要素は、空でない文字列か、`name`（必須・空でない文字列）と `main`（真偽値）だけを持つオブジェクト。
-`docs[].related` は件数の上限を配置しない並びで、要素は空でない文字列か、`to`（必須・空でない文字列）・`type`（必須。`requires`・`references`・`replaces`・`part_of`・`change_together` のどれか）・`when`（必須・空でない文字列）・`paths`（空でない文字列の並び）だけを持つオブジェクト
+`docs[].related` は件数の上限を配置しない並びで、要素は空でない文字列か、
+`to`（必須・空でない文字列）・`type`（必須。`requires`・`references`・`replaces`・`part_of`・`change_together` のどれか）・`when`（必須・空でない文字列）・
+`paths`（空でない文字列の並び）だけを持つオブジェクト
 
 #### 文書の対応
 
-索引の `docs[].path` と `documents` のキーを、`./` と重なった `/` を除いた文字列で比べる。大文字と小文字は区別する。`documents` にあって索引に無い文書は、[フロントマターのメタデータ](./API.mark.md#フロントマターのメタデータ)で加えられる文書のとき `orphan_doc` にせず、索引の文書として以降の照合に含める
+- 索引の `docs[].path` と `documents` のキーを、`./` と重なった `/` を除いた文字列で比べる
+- 大文字と小文字は区別する
+- `documents` にあって索引に無い文書は、[フロントマターのメタデータ](./API.mark.md#フロントマターのメタデータ)で加えられる文書のとき `orphan_doc` にせず、索引の文書として以降の照合に含める
 
 #### 用語の重複
 
-索引の `terms` どうし・索引の `terms` と用語集の表・用語集の表どうしで、単語か別名を NFKC・英字の小文字化・前後の空白の除去で正規化した後に同じになるものを、後に出た用語ごとに重なる先のうち最初の 1 つとの組で 1 つの `duplicate_term` にする（索引 → 索引の `docs` の順の文書の表の順で後と先を決める）。`file` と `where` は後に出た側を指す。索引の側は `file` が `indexFile`、`where` が `terms[1].term` か `terms[1].aliases[0]`。用語集の表の側は `file` が文書のパス、`where` が表のその行の文書の中の行番号（`12 行目`。解析器のトークンの `map` の開始行 + 1）。`message` に後に出た側の記載した表記と先の側の場所を記載する
+- 索引の `terms` どうし・索引の `terms` と用語集の表・用語集の表どうしで、単語か別名を NFKC・英字の小文字化・前後の空白の除去で正規化した後に同じになるものを、
+  後に出た用語ごとに重なる先のうち最初の 1 つとの組で 1 つの `duplicate_term` にする（索引 → 索引の `docs` の順の文書の表の順で後と先を決める）。`file` と `where` は後に出た側を指す。
+  索引の側は `file` が `indexFile`、`where` が `terms[1].term` か `terms[1].aliases[0]`。
+  用語集の表の側は `file` が文書のパス、`where` が表のその行の文書の中の行番号（`12 行目`。解析器のトークンの `map` の開始行 + 1）。`message` に後に出た側の記載した表記と先の側の場所を記載する
 
 #### 上限
 
@@ -1893,11 +2558,14 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 
 #### やめた言い方
 
-索引の `docs` の文書のうち `documents` にある文書の本文から、索引の `terms[].avoid` の単語と、索引の `docs` の文書の用語集の表のやめた言い方の列（マーカーの `avoid.column`）の言い方を、文書の別名の一致と同じ範囲（見出し・リンクの中・コード・用語集の表の中を除く）と同じ単語の切れ目と同じ正規化で探す。
+索引の `docs` の文書のうち `documents` にある文書の本文から、索引の `terms[].avoid` の単語と、
+索引の `docs` の文書の用語集の表のやめた言い方の列（マーカーの `avoid.column`）の言い方を、文書の別名の一致と同じ範囲（見出し・リンクの中・コード・用語集の表の中を除く）と同じ単語の切れ目と同じ正規化で探す。
 用語集の表のやめた言い方は、表を持つ文書に限らず索引の `docs` の全ての文書で探す。
 同じやめた言い方が複数の用語にあるときは、索引の `terms`、索引の `docs` の順の文書の表の順で先の用語を代わりに使用する用語にする。
 索引の用語と用語集の表の用語の単語・別名も一緒に探し、長いほうを適用して（同じ長さなら用語の単語・別名を適用する）、やめた言い方が該当したところだけを数える。
-出た行とやめた言い方の組ごとに 1 つの `avoided_term` にし、`file` は文書のパス、`where` はその単語が出た文書の中の行番号（`8 行目`。解析器の行内のトークンの `map` の開始行 + 単語より前の改行の数 + 1。行内のトークンが `map` を持たない表のセルは、そのセルを囲む `tr_open` の `map` の開始行 + 1）。
+出た行とやめた言い方の組ごとに 1 つの `avoided_term` にし、`file` は文書のパス、
+`where` はその単語が出た文書の中の行番号（`8 行目`。解析器の行内のトークンの `map` の開始行 + 単語より前の改行の数 + 1。
+行内のトークンが `map` を持たない表のセルは、そのセルを囲む `tr_open` の `map` の開始行 + 1）。
 `message` にやめた言い方と代わりに使用する用語の単語を記載する。
 並びは索引の `docs` の順、文書の中は行の順、同じ行の中は出た順
 
@@ -1906,13 +2574,20 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 関連の相手は、文字列の要素はその文字列、オブジェクトの要素は `to` とする。
 `broken_ref` の `where` は、文字列の要素が `docs[0].related[1]`、オブジェクトの要素が `docs[0].related[1].to`。
 `untyped_related` は文字列の要素ごとに 1 つ（`where` は `docs[0].related[1]`）で、`message` に `to`・`type`・`when` を持つ関連に書き換える修正方法を記載する。
-`one_sided_change_together` は `type` が `change_together` の要素のうち、相手が索引にあり、相手の `related` に自分を `to` とする `change_together` が無いものごとに 1 つ（`where` は `docs[0].related[1]`）で、`message` に相手にも記載する修正方法を記載する。
-`related_link_overlap` は `type` が `change_together` でない要素（文字列の要素を含む）のうち、自分の本文のリンクが相手の `path` を指すものごとに 1 つ（`where` は `docs[0].related[1]`）で、リンクの比べ方は `collectReferences` と同じ。
+`one_sided_change_together` は `type` が `change_together` の要素のうち、相手が索引にあり、
+相手の `related` に自分を `to` とする `change_together` が無いものごとに 1 つ（`where` は `docs[0].related[1]`）で、
+`message` に相手にも記載する修正方法を記載する。
+`related_link_overlap` は `type` が `change_together` でない要素（文字列の要素を含む）のうち、
+自分の本文のリンクが相手の `path` を指すものごとに 1 つ（`where` は `docs[0].related[1]`）で、リンクの比べ方は `collectReferences` と同じ。
 `file` はどれも `indexFile`
 
 #### 修正漏れ
 
-`changedPaths` を指定したときだけ行う。どちらかの側が `change_together` で記載した組を、組ごとに 1 回だけ確認し、片方の文書の `path` だけが `changedPaths` にあるとき 1 つの `missed_change_together` にする。`file` は変わっていない側の文書のパス、`where` は空文字、`message` に変わった側の文書のパスと、変わっていない側も修正するか確認する修正方法を記載する。並びは、組を先に記載した側の文書の索引の並び
+- `changedPaths` を指定したときだけ行う
+- どちらかの側が `change_together` で記載した組を、組ごとに 1 回だけ確認し、
+  片方の文書の `path` だけが `changedPaths` にあるとき 1 つの `missed_change_together` にする
+- `file` は変わっていない側の文書のパス、`where` は空文字、`message` に変わった側の文書のパスと、変わっていない側も修正するか確認する修正方法を記載する
+- 並びは、組を先に記載した側の文書の索引の並び
 
 #### フロントマター
 
@@ -1920,7 +2595,11 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 
 #### 索引とフロントマターの値の違い
 
-[フロントマターのメタデータ](./API.mark.md#フロントマターのメタデータ)と同じ規則でフロントマターを参照し、索引の文書とフロントマターの両方に使用できる値があるキーごとに比べる。`title`・`description` は文字列が違うとき、`aliases` は要素の集合が違うとき、`tags` はタグの名前と `main` の組の集合が違うとき、1 つの `frontmatter_mismatch` にする。`file` は `indexFile`、`where` はそのキーの索引のパス（`docs[0].title`）、`message` に索引の値とフロントマターの値と、どちらかに合わせる修正方法を記載する。並びは索引の `docs` の順、文書の中は `title`・`description`・`aliases`・`tags` の順
+- [フロントマターのメタデータ](./API.mark.md#フロントマターのメタデータ)と同じ規則でフロントマターを参照し、索引の文書とフロントマターの両方に使用できる値があるキーごとに比べる
+- `title`・`description` は文字列が違うとき、`aliases` は要素の集合が違うとき、`tags` はタグの名前と `main` の組の集合が違うとき、
+  1 つの `frontmatter_mismatch` にする
+- `file` は `indexFile`、`where` はそのキーの索引のパス（`docs[0].title`）、`message` に索引の値とフロントマターの値と、どちらかに合わせる修正方法を記載する
+- 並びは索引の `docs` の順、文書の中は `title`・`description`・`aliases`・`tags` の順
 
 #### 型の配布
 
@@ -1932,7 +2611,7 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 
 ## エイリアスを作る
 
-利用側の処理（`mdmark export`・`build`・`check` と dev-docs）が、設定の `aliases` の行と、行の `paths` に該当した YAML を読み込んだ中身を指定し、`metadata` を適用したエイリアスの配列と、使用できない行・レコードのずれの一覧を受け取る。ファイルを読み込むのは呼ぶ側で、mdmark は指定された値だけからエイリアスを作る。
+設定の `aliases` の行と YAML の中身から、エイリアスの配列と、ずれの一覧を作る。ファイルの読み込みは、呼ぶ側が行う
 
 ### リクエスト
 
@@ -1981,11 +2660,11 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 
 | 名前 | 型 | 説明 | 例 |
 | --- | --- | --- | --- |
-| `aliases` | `MdmarkAlias[]` | 作ったエイリアスの並び。構造は [エイリアス](./API.mark.md#エイリアスを作る)<br>`env` と、使用できないエイリアス（ずれにしたもの）を含まない<br>並びは行の並び、行の中は `sources` の並び、ファイルの中は `records` の配列の並び。この並びが照合で同じ単語が該当したときの優先の順になる |  |
+| `aliases` | `MdmarkAlias[]` | 作ったエイリアスの並び。構造は [エイリアス](./API.mark.md#エイリアスを作る)<br>`env` と、使用できないエイリアス（ずれにしたもの）を含まない。並びは行の並び、行の中は `sources` の並び、ファイルの中は `records` の配列の並び。この並びが照合で同じ単語が該当したときの優先の順になる |  |
 | `problems` | `MdmarkAliasProblem[]` | 使用できなかった行・レコードのずれの一覧。ずれが無ければ空<br>並びは `aliases` と同じ順で、同じ行・レコードの中は `metadata` のキーの順 |  |
 | `problems[].file` | `string` | ずれのあるファイル。行のずれは `configFile`、レコードのずれはそのレコードのファイルの `path` | `terms/glossary.yaml` |
-| `problems[].where` | `string` | 行のずれは設定のキーのパス（`aliases[1].records`）、レコードのずれはファイルの中のパス（`records` を持つ行は `terms[2].command`、持たない行は `command`）。ファイル全体のずれは空文字 | `terms[2].command` |
-| `problems[].kind` | `'duplicate_alias_row_id' \| 'alias_records_missing' \| 'alias_field_missing' \| 'alias_unknown_type' \| 'alias_required_empty' \| 'duplicate_alias_id'` | ずれの種類<br>`duplicate_alias_row_id` は 2 つ目以降に出た行の `id`、`alias_records_missing` はファイルに `records` のキーの配列が無い、`alias_field_missing` は `metadata` に記載した列がレコードに無い、`alias_unknown_type` は行の `alias_type` が 9 つの種類に無い（`file` は `configFile`、`where` は `aliases[{行}].alias_type`）、`alias_required_empty` は種類の必須のキーが空、`duplicate_alias_id` は 2 つ目以降に出たエイリアスの `id` |  |
+| `problems[].where` | `string` | ずれの場所。行は設定のキー、レコードはファイルの中のパス、ファイル全体は空文字<br>行のずれは設定のキーのパス（`aliases[1].records`）、レコードのずれはファイルの中のパス（`records` を持つ行は `terms[2].command`、持たない行は `command`）。ファイル全体のずれは空文字 | `terms[2].command` |
+| `problems[].kind` | `'duplicate_alias_row_id' \| 'alias_records_missing' \| 'alias_field_missing' \| 'alias_unknown_type' \| 'alias_required_empty' \| 'duplicate_alias_id'` | ずれの種類<br>`duplicate_alias_row_id` は 2 つ目以降に出た行の `id`、`alias_records_missing` はファイルに `records` のキーの配列が無い、<br>`alias_field_missing` は `metadata` に記載した列がレコードに無い、<br>`alias_unknown_type` は行の `alias_type` が 9 つの種類に無い（`file` は `configFile`、`where` は `aliases[{行}].alias_type`）、<br>`alias_required_empty` は種類の必須のキーが空、`duplicate_alias_id` は 2 つ目以降に出たエイリアスの `id` |  |
 | `problems[].message` | `string` | ずれの内容と修正方法。日本語の 1 文 | `terms/glossary.yaml` の `terms[2]` の `command` が空です。コマンドを記載してください。 |
 
 <!-- /table -->
@@ -2002,10 +2681,10 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 
 ### エラー
 
-| 名前 | 発生条件 | 内容 |
-| --- | --- | --- |
-| なし（正常終了） | 作ったエイリアスとずれの一覧を返却する |  |
-| なし（使用できない行・レコード） | 行・レコードが使用できない | 例外を投げず、その行・レコードを除いてずれにし、ほかの行・レコードからエイリアスを作る |
+| 名前 | 発生条件 |
+| --- | --- |
+| なし（正常終了） | 作ったエイリアスとずれの一覧を返却する |
+| なし（使用できない行・レコード） | 行・レコードが使用できない。例外を投げず、その行・レコードを除いてずれにし、ほかの行・レコードからエイリアスを作る |
 
 ### 決まり
 
@@ -2019,19 +2698,26 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 
 #### レコード
 
-`records` を持つ行は、ファイルの値のそのキーの配列の要素ごとに 1 件、持たない行はファイルの値を 1 件にする。配列の要素とファイルの値がオブジェクトでないものは使用しない
+- `records` を持つ行は、ファイルの値のそのキーの配列の要素ごとに 1 件、持たない行はファイルの値を 1 件にする。配列の要素とファイルの値がオブジェクトでないものは使用しない
 
 #### metadata の当て方
 
-エイリアスのキーごとに、`metadata` に記載した列名の列の値を取る。列名の `.` は入れ子の列をたどる（`meta.summary` は `meta` の中の `summary`）。`metadata` に無いキーと、値が文字列でないキーは、レコードの同じ名前の列の値を取る（列が無ければ持たない）。`metadata` に記載した列がレコードに無いときは、無い列ごとに `alias_field_missing` にし、そのレコードは必須のキーを確認せずに使用しない。`alias_type` は行の `alias_type` を取り、レコードからは取らない
+- エイリアスのキーごとに、`metadata` に記載した列名の列の値を取る。列名の `.` は入れ子の列をたどる（`meta.summary` は `meta` の中の `summary`）。
+  `metadata` に無いキーと、値が文字列でないキーは、レコードの同じ名前の列の値を取る（列が無ければ持たない）。
+  `metadata` に記載した列がレコードに無いときは、無い列ごとに `alias_field_missing` にし、そのレコードは必須のキーを確認せずに使用しない。
+  `alias_type` は行の `alias_type` を取り、レコードからは取らない
 
 #### 値の構造
 
-文字列のキーは、文字列・数・真偽値を文字列にし、前後の空白を除く。それ以外の値は空として扱う。`aliases`・`avoid`・`related` は、文字列なら 1 件の並びにし、並びなら文字列の要素だけを残す。`details` は並びの要素のうち、空でない文字列の `title` と `href` を持つオブジェクトだけを残し、並びでない値は空として扱う（残った要素が無ければ持たない）
+- 文字列のキーは、文字列・数・真偽値を文字列にし、前後の空白を除く
+- それ以外の値は空として扱う
+- `aliases`・`avoid`・`related` は、文字列なら 1 件の並びにし、並びなら文字列の要素だけを残す
+- `details` は並びの要素のうち、空でない文字列の `title` と `href` を持つオブジェクトだけを残し、並びでない値は空として扱う（残った要素が無ければ持たない）
 
 #### 名前の既定
 
-`name` が空のとき、行が `body_file` を持ちレコードのその列が空でなければ、その値のパスの最後の名前から拡張子を除いたものにする。それも空のとき、`records` を持つ行はレコードの `id`、持たない行はファイルのパスの最後の名前から拡張子を除いたものにする
+- `name` が空のとき、行が `body_file` を持ちレコードのその列が空でなければ、その値のパスの最後の名前から拡張子を除いたものにする
+- それも空のとき、`records` を持つ行はレコードの `id`、持たない行はファイルのパスの最後の名前から拡張子を除いたものにする
 
 #### 種類と必須のキー
 
@@ -2055,11 +2741,12 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 
 #### env
 
-`env` のレコードも種類と必須のキーを確認してずれを返却するが、`aliases` には入れない
+`env` のレコードも種類と必須のキーを確認してずれを返却するが、`aliases` には入れない。
 
 #### ID の重なり
 
-行の `id` が前の行と同じときは、後の行を読み込まず `duplicate_alias_row_id` にする。エイリアスの `id` が前のエイリアス（`env` を含む）と同じときは、後のレコードを使用せず `duplicate_alias_id` にする
+- 行の `id` が前の行と同じときは、後の行を読み込まず `duplicate_alias_row_id` にする
+- エイリアスの `id` が前のエイリアス（`env` を含む）と同じときは、後のレコードを使用せず `duplicate_alias_id` にする
 
 #### 上限
 
@@ -2071,11 +2758,14 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 
 #### 詳細のページのリンク先
 
-`details[].href` が URL（`http:`・`https:` などのスキームで始まる）か `#` で始まるときはそのまま入れる。それ以外は、そのレコードのファイルの `path` のフォルダからの相対パスとして解き、設定ファイルのフォルダからの相対パス（区切りは `/`、先頭の `./` を持たない）に書き換える。見出しのアンカー（`#` 以降）はそのまま残す
+- `details[].href` が URL（`http:`・`https:` などのスキームで始まる）か `#` で始まるときはそのまま入れる。
+  それ以外は、そのレコードのファイルの `path` のフォルダからの相対パスとして解き、設定ファイルのフォルダからの相対パス（区切りは `/`、先頭の `./` を持たない）に書き換える。
+  見出しのアンカー（`#` 以降）はそのまま残す
 
 #### 型の配布
 
-次の型を `dist/index.d.ts` から import できる: `MdmarkAlias`・`MdmarkAliasType`・`MdmarkAliasDetail`・`MdmarkAliasSource`・`MdmarkAliasProblem`
+次の型を `dist/index.d.ts` から import できる: `MdmarkAlias`・`MdmarkAliasType`・`MdmarkAliasDetail`・`MdmarkAliasSource`・
+`MdmarkAliasProblem`
 
 ### 副作用
 
@@ -2094,10 +2784,10 @@ Node とブラウザのどちらでも同じ結果を返却する。DOM に頼�
 | 名前 | 必須 / 任意 | 型 | 既定 | 説明 | 例 |
 | --- | --- | --- | --- | --- | --- |
 | `extension.name` | 必須 | `string` |  | 拡張の名前。通知ブロック・記載の警告・`console.error` に出す<br>空でない | `greet` |
-| `extension.directive` | 必須 | `string` |  | 拡張のマーカーの名前（`<!-- {directive}: {JSON のオブジェクト} -->`）<br>英小文字で始まり、英小文字・数字・`-` だけ。`features`・`page` と、記法・機能の定義で拡張で上書きできないマーカー（図の部品のマーカー `chart`・`param` と廃止した `flow`・`sequence`・`er` を除く記法のマーカー）と、登録済みの拡張の `directive` は使用できない<br>設定の `libraries` や図の部品のマーカー（`chart`・`param`）と、廃止した `flow`・`sequence`・`er` と同じ名前のときは、拡張を優先する。この名前で登録した拡張はそのまま動き、そのページではその名前の図の部品を描かず、廃止した図の範囲の警告も出さない | `greet` |
+| `extension.directive` | 必須 | `string` |  | 拡張のマーカーの名前（`<!-- {directive}: {JSON のオブジェクト} -->`）<br>・英小文字で始まり、英小文字・数字・`-` だけ。`features`・`page` と、記法・機能の定義で拡張で上書きできないマーカー（図の部品のマーカー `chart`・`param` と廃止した `flow`・`sequence`・`er` を除く記法のマーカー）と、登録済みの拡張の `directive` は使用できない<br>・設定の `libraries` や図の部品のマーカー（`chart`・`param`）と、廃止した `flow`・`sequence`・`er` と同じ名前のときは、拡張を優先する。この名前で登録した拡張はそのまま動き、そのページではその名前の図の部品を描かず、廃止した図の範囲の警告も出さない | `greet` |
 | `extension.load` | 必須 | `() => Promise<MdmarkExtensionModule>` |  | 拡張のモジュールを読み込む関数。文書にマーカーがあるときだけ、`mount`・`update` が描くごとに 1 回呼ぶ | `() => import("/extensions/greet.js")` |
-| `extension.schema` | 任意 | `StandardSchemaV1<MdmarkMarkArgs>` | なし（引数を検査しない） | `{ options, definition }` を検査する Standard Schema。zod・valibot など、`~standard` を持つ検査ライブラリの schema をそのまま指定できる |  |
-| `extension.toMarkdown` | 任意 | `(value: MdmarkMarkArgs) => string \| Promise<string>` | なし（`toPureMarkdown` はその拡張のマーカーと範囲を取り除く） | 書き出しのフック。検査を通ったマーカーの引数を受け、その場所に入れる純粋な Markdown を返却する<br>関数。それ以外は `TypeError`<br>DOM を使用せず、ブラウザと Node の両方で動く関数にする |  |
+| `extension.schema` | 任意 | `StandardSchemaV1<MdmarkMarkArgs>` | なし（引数を検査しない） | `{ options, definition }` を検査する Standard Schema<br>zod・valibot など、`~standard` を持つ検査ライブラリの schema をそのまま指定できる |  |
+| `extension.toMarkdown` | 任意 | `(value: MdmarkMarkArgs) => string \| Promise<string>` | なし（`toPureMarkdown` はその拡張のマーカーと範囲を取り除く） | 書き出しのフック。検査を通ったマーカーの引数を受け、その場所に入れる純粋な Markdown を返却する<br>関数。それ以外は `TypeError`。DOM を使用せず、ブラウザと Node の両方で動く関数にする |  |
 
 ```ts
 import { registerExtension } from "https://cdn.jsdelivr.net/npm/@shuhei_nishikawa/mdmark@{バージョン}/dist/index.js";
@@ -2123,14 +2813,14 @@ registerExtension({
 
 <!-- table: {"kind": "data"} -->
 
-| 名前 | 発生条件 | 内容 |
-| --- | --- | --- |
-| なし（正常終了） | 拡張を登録表に追加する |  |
-| なし（記載の警告） | `mount`・`update` で、マーカーの引数が JSON のオブジェクトでない、`schema` に合わない、または範囲の部品の定義を JSON として読み込めない | 例外を投げず、そのマーカーの場所だけを記載の警告に替える |
-| なし（通知ブロック） | `mount`・`update` で、`load` が拒否されるか `draw` が例外を投げる | 例外を投げず、そのマーカーの場所だけを通知ブロックに替える |
-| なし（通知ブロック・検査の失敗） | `mount`・`update` で、`schema` の `validate` が例外を投げるか拒否される | 例外を投げず、`load` を呼ばずに、そのマーカーの場所だけを通知ブロックに替える |
-| TypeError | `name` が空、`directive` がマーカーの名前の書式に合わない、`load` が関数でない、`schema` が `~standard` を持たない、または `toMarkdown` が関数でない | 登録しない。メッセージに合わない項目の名前を含める |
-| Error（名前の重なり） | `directive` が `features`・`page`・拡張で上書きできない記法のマーカー、または登録済みの拡張の `directive` と同じ | 登録しない。メッセージに重なった名前を含める |
+| 名前 | 発生条件 |
+| --- | --- |
+| なし（正常終了） | 拡張を登録表に追加する |
+| なし（記載の警告） | `mount`・`update` で、マーカーの引数が JSON のオブジェクトでない、`schema` に合わない、または範囲の部品の定義を JSON として読み込めない。例外を投げず、そのマーカーの場所だけを記載の警告に替える |
+| なし（通知ブロック） | `mount`・`update` で、`load` が拒否されるか `draw` が例外を投げる。例外を投げず、そのマーカーの場所だけを通知ブロックに替える |
+| なし（通知ブロック・検査の失敗） | `mount`・`update` で、`schema` の `validate` が例外を投げるか拒否される。例外を投げず、`load` を呼ばずに、そのマーカーの場所だけを通知ブロックに替える |
+| TypeError | ・`name` が空、`directive` がマーカーの名前の書式に合わない、`load` が関数でない、`schema` が `~standard` を持たない、または `toMarkdown` が関数でない<br>・登録しない。メッセージに合わない項目の名前を含める |
+| Error（名前の重なり） | `directive` が `features`・`page`・拡張で上書きできない記法のマーカー、または登録済みの拡張の `directive` と同じ。登録しない。メッセージに重なった名前を含める |
 
 <!-- /table -->
 
@@ -2141,45 +2831,61 @@ registerExtension({
 `MdmarkMarkArgs` は `{ options: Record<string, unknown>; definition?: unknown }`。
 `options` はマーカーの名前の後ろの JSON のオブジェクト（真偽・数・配列・オブジェクトの型を保つ。引数の無いマーカーは `{}`）。
 引数が `{` で始まらない（今の書き方の）拡張のマーカーは `MdmarkMarkArgs` を作らず、記載の警告に替える（[マーカーの場所の要素](./API.mark.md#マーカーの場所の要素)）。
-マーカーを範囲（`<!-- {directive}: {JSON のオブジェクト} -->` 〜 `<!-- /{directive} -->`）で記載し、範囲に言語 `json` のコードブロックを 1 つ配置したときは、その JSON を読み込んだ値を `definition` に入れる（範囲が無いマーカーでは持たない）。
+マーカーを範囲（`<!-- {directive}: {JSON のオブジェクト} -->` 〜 `<!-- /{directive} -->`）で記載し、範囲に言語 `json` のコードブロックを 1 つ配置したときは、
+その JSON を読み込んだ値を `definition` に入れる（範囲が無いマーカーでは持たない）。
 `schema` の検査と `draw` は同じ値を受け取る
 
 #### 拡張のモジュールの構造
 
-`draw({ slot, value }: { slot: HTMLElement; value: MdmarkMarkArgs }): void | Promise<void>` を名前付きで export する。`slot` はマーカーの場所の要素
+- `draw({ slot, value }: { slot: HTMLElement; value: MdmarkMarkArgs }): void | Promise<void>` を名前付きで export する
+- `slot` はマーカーの場所の要素
 
 #### 引数の検査
 
 `schema` を持つ拡張のマーカーは、`mount`・`update` が `load` の前に `schema["~standard"].validate(value)` を呼んで待つ。
 結果が `issues` を持つときは `load` を呼ばず、マーカーの場所を記載の警告に替える。
 警告の項目は issue ごとに 1 つで、`path` の要素は `{ key }` のオブジェクトなら `key` を読み込む。
-`path` が `options` とキーまで届く issue は `options` の後ろのキーを `.`（配列の要素は `[位置]`）でつないだ `{キーのパス}: {message}`、`definition` の中まで届く issue は `definition.{キーのパス}: {message}`、`path` が無いか `options`・`definition` で止まる issue は `{message}` だけの項目にする。
+`path` が `options` とキーまで届く issue は `options` の後ろのキーを `.`（配列の要素は `[位置]`）でつないだ `{キーのパス}: {message}`、
+`definition` の中まで届く issue は `definition.{キーのパス}: {message}`、
+`path` が無いか `options`・`definition` で止まる issue は `{message}` だけの項目にする。
 `validate` が例外を投げるか拒否されるときは、`load` を呼ばず、`load` の失敗と同じ通知ブロックに替え、`name` と元のエラーを `console.error` に出す。
 `render` は検査しない
 
 #### Standard Schema の確認
 
-zod 4.6.7 と valibot 1.5.0 の schema の `~standard.validate` が、合わない値に `issues`（`message` と `path`）を、合う値に `value` を返却することを確認した（2026-10-14）
+- zod 4.6.7 と valibot 1.5.0 の schema の `~standard.validate` が、合わない値に `issues`（`message` と `path`）を、
+  合う値に `value` を返却することを確認した（2026-10-14）
 
 #### 読み込み
 
-同じ文書の同じ拡張のマーカーは 1 回だけ `load` を呼ぶ。読み込みの間は外部ライブラリのマーカーと同じ読み込み中のマーカーの場所を配置する。通知ブロックはタイトル `この図を表示できません`、本文 `表示に使用する拡張（{name}）を読み込めませんでした。ネットワークにつながっているかを確認して、ページを再読み込みしてください。` で、`name` と元のエラーを `console.error` に出す
+- 同じ文書の同じ拡張のマーカーは 1 回だけ `load` を呼ぶ
+- 読み込みの間は外部ライブラリのマーカーと同じ読み込み中のマーカーの場所を配置する
+- 通知ブロックはタイトル `この図を表示できません`、本文 `表示に使用する拡張（{name}）を読み込めませんでした。ネットワークにつながっているかを確認して、ページを再読み込みしてください。` で、
+  `name` と元のエラーを `console.error` に出す
 
 #### 型の配布
 
-次の型を `dist/index.d.ts` から import できる: `MdmarkExtension`・`MdmarkExtensionModule`・`MdmarkMarkArgs`・`StandardSchemaV1` と、図の部品の定義の型 `MdmarkChartDefinition`・`MdmarkParamDefinition`。JavaScript で記載する拡張は、この型定義に対して `tsc --noEmit` で点検できる
+- 次の型を `dist/index.d.ts` から import できる: `MdmarkExtension`・`MdmarkExtensionModule`・`MdmarkMarkArgs`・
+  `StandardSchemaV1` と、図の部品の定義の型 `MdmarkChartDefinition`・`MdmarkParamDefinition`。
+  JavaScript で記載する拡張は、この型定義に対して `tsc --noEmit` で点検できる
 
 #### 部品の定義の誤り
 
-拡張のマーカーの範囲に `json` のコードブロックが 2 つ以上あるか、JSON として読み込めないときは、`schema` の検査も `load` も呼ばず、マーカーの場所を記載の警告に替える。警告には拡張の名前と、JSON として読み込めないときは読み込めなかった行と、2 つ以上あるときはコードブロックの数を記載する（文言は `{マーカー} の範囲に json のコードブロックが {数} つあります。部品の定義は 1 つだけ配置してください。拡張 {名前} の部品は描いていません。`）。定義の中身の構造は拡張の `schema` が確認する
+- 拡張のマーカーの範囲に `json` のコードブロックが 2 つ以上あるか、JSON として読み込めないときは、`schema` の検査も `load` も呼ばず、マーカーの場所を記載の警告に替える。
+  警告には拡張の名前と、JSON として読み込めないときは読み込めなかった行と、
+  2 つ以上あるときはコードブロックの数を記載する（文言は `{マーカー} の範囲に json のコードブロックが {数} つあります。部品の定義は 1 つだけ配置してください。拡張 {名前} の部品は描いていません。`）。
+  定義の中身の構造は拡張の `schema` が確認する
 
 #### 拡張のモジュールから使用する部品
 
-拡張の `draw` は、配布物が出す `mountView`・`mountComments` を `slot` に対して呼んで、マーカーの場所に mdmark の部品を描ける。`draw` が部品の Promise を待つと、`mount` はその後にマーカーの場所を描き終えたものとして扱う。`update`・`destroy` でマーカーの場所を片付けるとき、その中の部品の `destroy` も行う
+- 拡張の `draw` は、配布物が出す `mountView`・`mountComments` を `slot` に対して呼んで、マーカーの場所に mdmark の部品を描ける。
+  `draw` が部品の Promise を待つと、`mount` はその後にマーカーの場所を描き終えたものとして扱う。`update`・`destroy` でマーカーの場所を片付けるとき、その中の部品の `destroy` も行う
 
 #### 書き出しのフック
 
-書き出しのフックは `registerExtension` の省略できる引数 `extension.toMarkdown` で指定し、拡張のモジュール（`load`）には持たせない。`toPureMarkdown` はその拡張のマーカーごとに、検査を通った `{ options, definition }` で呼び、返却した文字列をそのままマーカーと範囲の場所に入れる。`load` は呼ばない。`mount`・`render` はフックを呼ばない。例外を送出したときはフックが無いときと同じく取り除き、警告に拡張の名前を出す
+- 書き出しのフックは `registerExtension` の省略できる引数 `extension.toMarkdown` で指定し、拡張のモジュール（`load`）には持たせない。
+  `toPureMarkdown` はその拡張のマーカーごとに、検査を通った `{ options, definition }` で呼び、返却した文字列をそのままマーカーと範囲の場所に入れる。`load` は呼ばない。
+  `mount`・`render` はフックを呼ばない。例外を送出したときはフックが無いときと同じく取り除き、警告に拡張の名前を出す
 
 ### 副作用
 
@@ -2209,8 +2915,8 @@ mdmark の中の拡張の登録表に追加する。同じページの以降の 
 | `group` | 任意 | `string` | なし（ボード表示を持たず、表形式のビューだけを描く） | ボード表示で列に分ける列名。文書のマーカーの `board.group.column` に該当する<br>`columns` のどれか |  |
 | `default` | 任意 | `"board" \| "table"` | `group` があれば `"board"`、無ければ `"table"` | 描いた直後に出すビュー。文書のマーカーの `initial` に該当する<br>`group` が無いときは `"table"` だけ |  |
 | `filter` | 任意 | `Record<string, "select" \| "text" \| "date">` | `{}`（どの列にも絞り込みを付けない） | 表形式のビューで絞り込みを付ける列と種類。文書のマーカーの `columns.{列名}.filter` に該当する<br>キーは `columns` のどれか | { "担当": "select" } |
-| `icons` | 任意 | `Record<string, string>` | `{}`（既定の対応だけを使用する） | ボードの列の見出しの値からアイコンの名前を参照する対応。既定の対応に重ね、同じ値は上書きする。文書のマーカーの `board.values.{値}.icon` に該当する<br>アイコンの名前は[ボードの列の見出しのアイコン](./API.mark.md#ボードの列の見出しのアイコン)の使用できるアイコンのどれか | { "未着手": "inbox", "完了": "archive" } |
-| `sortOrder` | 任意 | `Record<string, Record<string, number>>` | なし（どの列も値の並べ方は今のまま） | 表形式のビューで値ごとの並べ替えの順を指定する列と、値をキー・整数の番号を値にした対応。文書のマーカーの `columns.{列名}.sort_order` に該当する<br>並べ方は表の並べ替えの「値ごとの並べ替えの順」と同じ。ボード表示の列と項目の並びには使用しない | { "状態": { "未着手": 1, "進行中": 2, "完了": 3 } } |
+| `icons` | 任意 | `Record<string, string>` | `{}`（既定の対応だけを使用する） | ボードの列の見出しの値からアイコンの名前を参照する対応。既定の対応に重ね、同じ値は上書きする<br>アイコンの名前は[ボードの列の見出しのアイコン](./API.mark.md#ボードの列の見出しのアイコン)の使用できるアイコンのどれか。文書のマーカーの `board.values.{値}.icon` に該当する | { "未着手": "inbox", "完了": "archive" } |
+| `sortOrder` | 任意 | `Record<string, Record<string, number>>` | なし（どの列も値の並べ方は今のまま） | 表形式のビューで値ごとの並べ替えの順を指定する列と、値をキー・整数の番号を値にした対応<br>文書のマーカーの `columns.{列名}.sort_order` に該当する。並べ方は表の並べ替えの「値ごとの並べ替えの順」と同じ。ボード表示の列と項目の並びには使用しない | { "状態": { "未着手": 1, "進行中": 2, "完了": 3 } } |
 
 <!-- /table -->
 
@@ -2236,17 +2942,17 @@ mdmark の中の拡張の登録表に追加する。同じページの以降の 
 
 ### エラー
 
-| 名前 | 発生条件 | 内容 |
-| --- | --- | --- |
-| なし（正常終了） | ビューを描き、`{ destroy }` で解決する |  |
-| TypeError | `el` が HTMLElement でない、`columns` が空か文字列の配列でないか重なりを持つ、`items` が配列でないか要素がオブジェクトでない、`group`・`filter` の列名が `columns` に無い、`filter` の種類が `select`・`text`・`date` でない、`default` が `board`・`table` でないか `group` が無いのに `board`、`icons` に使用できないアイコンの名前がある、`sortOrder` の列名が `columns` に無いか、値がオブジェクトでないか整数でない番号を持つ | 同期で投げ、`el` を書き換えない。メッセージに誤った引数の名前を含める |
-| なし（通知ブロック・読み込みの失敗） | ビューの部品のモジュールを読み込めないか、[モジュールの読み込みを待つ上限](./API.mark.md#モジュールの読み込みを待つ上限)までに読み込み終わらない | `el` の中に通知ブロックを配置して、Promise を元のエラーで reject する。部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める。通知ブロックの構造は[通知ブロック](./API.mark.md#通知ブロック)で、タイトルは `この箇所を表示できません` |
+| 名前 | 発生条件 |
+| --- | --- |
+| なし（正常終了） | ビューを描き、`{ destroy }` で解決する |
+| TypeError | ・`el` が HTMLElement でない、`columns` が空か文字列の配列でないか重なりを持つ、`items` が配列でないか要素がオブジェクトでない、`group`・`filter` の列名が `columns` に無い、`filter` の種類が `select`・`text`・`date` でない、`default` が `board`・`table` でないか `group` が無いのに `board`、`icons` に使用できないアイコンの名前がある、`sortOrder` の列名が `columns` に無いか、値がオブジェクトでないか整数でない番号を持つ<br>・同期で投げ、`el` を書き換えない。メッセージに誤った引数の名前を含める |
+| なし（通知ブロック・読み込みの失敗） | ・ビューの部品のモジュールを読み込めないか、[モジュールの読み込みを待つ上限](./API.mark.md#モジュールの読み込みを待つ上限)までに読み込み終わらない<br>・`el` の中に通知ブロックを配置して、Promise を元のエラーで reject する。部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める。通知ブロックの構造は[通知ブロック](./API.mark.md#通知ブロック)で、タイトルは `この箇所を表示できません` |
 
 ### 決まり
 
 #### 描くビュー
 
-[ビューの操作](./API.mark.md#ビューの操作)・[ボードの列の見出しのアイコン](./API.mark.md#ボードの列の見出しのアイコン)と同じ要素と操作にする。列の絞り込みは[表の操作](./API.mark.md#表の操作)の絞り込みと同じ
+- [ビューの操作](./API.mark.md#ビューの操作)・[ボードの列の見出しのアイコン](./API.mark.md#ボードの列の見出しのアイコン)と同じ要素と操作にする。列の絞り込みは[表の操作](./API.mark.md#表の操作)の絞り込みと同じ
 
 #### 描く先
 
@@ -2258,11 +2964,12 @@ mdmark の中の拡張の登録表に追加する。同じページの以降の 
 
 #### 部品のモジュールの読み込み
 
-ビューの部品のモジュールは、初めて `mountView` を呼んだときか、文書にビューのマーカーがあるときに 1 回だけ読み込む
+- ビューの部品のモジュールは、初めて `mountView` を呼んだときか、文書にビューのマーカーがあるときに 1 回だけ読み込む
 
 #### 拡張のモジュールからの呼び出し
 
-拡張の `draw({ slot, value })` の中で `mountView({ el: slot, … })` を呼んで待つと、マーカーの場所に描く。`mount` の `update`・`destroy` でマーカーの場所を片付けるとき、その中のビューの `destroy` も行う
+- 拡張の `draw({ slot, value })` の中で `mountView({ el: slot, … })` を呼んで待つと、マーカーの場所に描く。
+  `mount` の `update`・`destroy` でマーカーの場所を片付けるとき、その中のビューの `destroy` も行う
 
 #### 型の配布
 
@@ -2270,7 +2977,9 @@ mdmark の中の拡張の登録表に追加する。同じページの以降の 
 
 ### 副作用
 
-`el` の中身を書き換え、ビューの切り替えと列の絞り込みのイベントを `el` の中に付ける。絞り込みのドロワーを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。ビューの部品のモジュールをまだ読み込んでいなければ読み込む
+- `el` の中身を書き換え、ビューの切り替えと列の絞り込みのイベントを `el` の中に付ける
+- 絞り込みのドロワーを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る
+- ビューの部品のモジュールをまだ読み込んでいなければ読み込む
 
 ### 重ねて呼んだ場合
 
@@ -2282,7 +2991,7 @@ mdmark の中の拡張の登録表に追加する。同じページの以降の 
 
 ## 表をカスタム要素で描く
 
-アプリの画面が、`<mdmark-table>` に列の定義と行のデータを JavaScript のプロパティで指定し、Markdown の表を囲んだときと同じ外観と操作の表を描く。行の押下・セルの編集・行の追加を、要素のイベントで受け取る。
+アプリが `<mdmark-table>` に列と行を指定し、Markdown の表と同じ外観と操作の表を描く。操作は、要素のイベントで受け取る
 
 ### リクエスト
 
@@ -2294,9 +3003,9 @@ mdmark の中の拡張の登録表に追加する。同じページの以降の 
 | `columns[].key` | 必須 | `string` |  | 列のキー。`rows[].values` から値を参照し、イベントの `column` にする | `owner` |
 | `columns[].title` | 必須 | `string` |  | 列の見出しの文字 | 担当 |
 | `columns[].pinned` | 任意 | `boolean` | `false` | 描いた直後にピン止めする。`state.pinned` を代入したときは参照しない |  |
-| `columns[].hidden` | 任意 | `boolean` | `false` | 描いた直後に列を隠す。`state.hidden` を代入した場合は参照しない<br>先頭の列には指定できない<br>描いた後に列の表示を変える場合は `state.hidden` を代入する（[描き直し](./API.mark.md#描き直し)） |  |
+| `columns[].hidden` | 任意 | `boolean` | `false` | 描いた直後に列を隠す。`state.hidden` を代入した場合は参照しない<br>先頭の列には指定できない。描いた後に列の表示を変える場合は `state.hidden` を代入する（[描き直し](./API.mark.md#描き直し)） |  |
 | `columns[].filter` | 任意 | `{ type?: "select" \| "text" \| "date"; match?: "any" \| "all"; options?: string[] }` | なし（絞り込みを付けない） | この列に絞り込みを付ける。`{}` は種類を省いた絞り込み |  |
-| `columns[].filter.type` | 任意 | `"select" \| "text" \| "date"` | なし（`filter` を持てば、表のマーカーの設定の `columns.{列名}.filter.type` と同じ決め方。`rowProcessing` が `app` の表では、`columns[].filter.options` を持てば `select`、持たなければ `text`） | 絞り込みの種類。`filter` を持つ列に絞り込みのボタンを付ける |  |
+| `columns[].filter.type` | 任意 | `"select" \| "text" \| "date"` | なし（`filter` を持てば、表のマーカーの設定の `columns.{列名}.filter.type` と同じ決め方。<br>`rowProcessing` が `app` の表では、`columns[].filter.options` を持てば `select`、持たなければ `text`） | 絞り込みの種類。`filter` を持つ列に絞り込みのボタンを付ける |  |
 | `columns[].width` | 任意 | `{ mode?: string; min?: number; max?: number }` | なし（自動で計算する） | 列の幅。キーと意味は表のマーカーの設定の `columns.{列名}.width` |  |
 | `columns[].editable` | 任意 | `boolean` | `false` | セルを押すと入力欄で編集を始める列 |  |
 | `columns[].render` | 任意 | `(args: { value: string \| number \| null; row: MdmarkTableRow }) => Node \| string` | なし（値を文字で出す） | セルの中身の描き方。返却した `Node` をセルに配置し、文字列は文字のまま出す<br>並べ替え・絞り込み・編集の前の値は `rows[].values` の値で動く。編集できる列で編集を終えると、変更後の値でもう一度呼ぶ |  |
@@ -2305,32 +3014,33 @@ mdmark の中の拡張の登録表に追加する。同じページの以降の 
 | `rows[].values` | 必須 | `Record<string, string \| number \| null \| string[]>` |  | `columns[].key` をキーにした値の組。`null` と列のキーが無い値は空のセルにする<br>値は文字列・有限の数値・`null`・文字列の配列のどれか。文字列の配列の列の並べ替え・編集・絞り込みは[表のカスタム要素の指定](./API.mark.md#プロパティの構造)の `rows[].values` に従う |  |
 | `features` | 任意 | `MdmarkTableFeatures` | `{}`（種類 `data` の既定の機能と、列の定義に記載した機能だけを付ける） | 表の機能（要素のプロパティ）。キーと意味は[表のカスタム要素の指定](./API.mark.md#プロパティの構造)の `features`<br>キーは `sort`・`pin`・`filter`・`resize`・`count`・`columns`・`reorder`・`add`・`rowpress` だけ | `{ "columns": {}, "reorder": {}, "add": {} }` |
 | `columns[].filter.match` | 任意 | `"any" \| "all"` | `"any"` | 値が文字列の配列の列の、描いた直後の絞り込みの方法。絞り込みのドロワーに「どれかを含む」「全てを含む」の切り替えを出す |  |
-| `rows[].editable` | 任意 | `boolean` | `true` | `false` の行は、編集できる列のセルでも編集を始めず、編集できるセルの目印（class `mdmark-cell-editable`）を付けない。その行のセルを押すと `mdmark-row-click` を送信する |  |
+| `rows[].editable` | 任意 | `boolean` | `true` | `false` の行は、編集できる列のセルでも編集を始めず、編集できるセルの目印（class `mdmark-cell-editable`）を付けない<br>その行のセルを押すと `mdmark-row-click` を送信する |  |
 | `rows[].className` | 任意 | `string` | なし（class を付けない） | 行の `tr` に付ける class。空白で区切って複数を指定できる | `is-withdrawn` |
 | `rows[].cellClassNames` | 任意 | `Record<string, string>` | なし（class を付けない） | `columns[].key` をキーにした、セルの `td` に付ける class。無い列のキーは無視する | `{ "owner": "is-dirty" }` |
 | `features.add.keyTitle` | 任意 | `string` | なし（「行追加」を押すとすぐに `mdmark-row-add` を送信する） | 記載すると、「行追加」で表の下に行の追加の入力行を開き、先頭にこの列名で行のキーの入力欄、続けて表示している列ごとの入力欄と「キャンセル」「追加」のボタンを出す | 行のキー |
-| `features.add.validateKey` | 任意 | `(args: { key: string; values: Record<string, string> }) => string \| null` | なし（空のキーと `rows` にあるキーだけを誤りにする） | `features.add.keyTitle` を持つとき、「追加」を押したときに入力した行のキーを検査する関数。文字列を返却したら、行のキーの入力欄の下にその文字列を誤りとして出し、`mdmark-row-add` を送信しない。`null` で確定する<br>空のキーと `rows` にあるキーは、この関数を呼ぶ前に部品が誤りにする。例外を投げたときは確定せず、元のエラーを `console.error` に出す |  |
-| `state` | 任意 | `MdmarkTableState` | なし（列の定義と既定の状態で描く） | 表の状態（要素のプロパティ）。キーと意味は[表のカスタム要素の指定](./API.mark.md#プロパティの構造)の `state`。代入するとその状態にして描き直し、読み取ると今の状態を全てのキー（`page` を含む）で返却する<br>代入では `mdmark-table-state` を送信しない。読み取った値は写しで、書き換えても表は変わらない | { "sort": { "key": "updated", "direction": "desc" }, "filters": { "state": ["進行中"] }, "pinned": ["title"] } |
-| `focusRow(key)` | 任意 | `(key: string) => void` | なし（メソッド） | その行を、留めた見出し行に隠れずに画面に入るまでスクロールし、行にフォーカスを移して `tabindex="0"` にする。`pageSize` を持つ表で行が別のページにあるときは、その行のページへ移ってからフォーカスを移す。行を押せない表ではフォーカスを移さない（[行を押せない表の行を画面に出す](./API.mark.md#行を押せない表の行を画面に出す)）。無いキーと、絞り込みで隠れた行のキーは何もしない | `R5` |
+| `features.add.validateKey` | 任意 | `(args: { key: string; values: Record<string, string> }) => string \| null` | なし（空のキーと `rows` にあるキーだけを誤りにする） | `features.add.keyTitle` を持つとき、「追加」を押したときに入力した行のキーを検査する関数<br>・文字列を返却したら、行のキーの入力欄の下にその文字列を誤りとして出し、`mdmark-row-add` を送信しない。`null` で確定する<br>・空のキーと `rows` にあるキーは、この関数を呼ぶ前に部品が誤りにする。例外を投げたときは確定せず、元のエラーを `console.error` に出す |  |
+| `state` | 任意 | `MdmarkTableState` | なし（列の定義と既定の状態で描く） | 表の状態（要素のプロパティ）。キーと意味は[表のカスタム要素の指定](./API.mark.md#プロパティの構造)の `state`<br>代入するとその状態にして描き直し、読み取ると今の状態を全てのキー（`page` を含む）で返却する。代入では `mdmark-table-state` を送信しない。読み取った値は写しで、書き換えても表は変わらない | { "sort": { "key": "updated", "direction": "desc" }, "filters": { "state": ["進行中"] }, "pinned": ["title"] } |
+| `focusRow(key)` | 任意 | `(key: string) => void` | なし（メソッド） | その行を、留めた見出し行に隠れずに画面に入るまでスクロールし、行にフォーカスを移して `tabindex="0"` にする<br>`pageSize` を持つ表で行が別のページにあるときは、その行のページへ移ってからフォーカスを移す。行を押せない表ではフォーカスを移さない（[行を押せない表の行を画面に出す](./API.mark.md#行を押せない表の行を画面に出す)）。無いキーと、絞り込みで隠れた行のキーは何もしない | `R5` |
 | `columns[].hideMaxWidth` | 任意 | `number` | なし（どの幅でも隠さない） | 要素（`<mdmark-table>`）の幅がこの値（px）以下のとき、その列の見出しとセルを隠す<br>1 以上の整数。先頭の列には指定できない | `767` |
 | `columns[].sortable` | 任意 | `boolean` | `true` | `false` の列は、並べ替えの機能を持つ表でも見出しに並べ替えのボタンを出さず、その列で並べ替えない |  |
 | `columns[].verticalAlign` | 任意 | `"top" \| "middle"` | `"middle"` | その列のセルの中身の縦の位置。`top` は行の上端、`middle` は行の高さの中央 |  |
-| `columns[].addInput` | 任意 | `boolean` | `true` | `false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず、`mdmark-row-add` の `detail.values` にその列のキーを含めない。`true` の列の扱いは、[行の追加で入力欄を出さない列](./API.mark.md#行の追加で入力欄を出さない列)に従う<br>`features.add.keyTitle` を持たない表では入力行を開かないため、振る舞いを変えない |  |
-| `editCaret` | 任意 | `"select" \| "pointer"` | `"select"` | 編集できるセルで編集を始めたときの入力位置（要素のプロパティ）。`select` は値を全て選び、`pointer` はセルを押した位置の文字の間に入力位置を配置する |  |
+| `columns[].addInput` | 任意 | `boolean` | `true` | `false` の列は、行の追加の入力行に欄を出さず、送信する値にも含めない<br>・`false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず、`mdmark-row-add` の `detail.values` にその列のキーを含めない。`true` の列の扱いは、[行の追加で入力欄を出さない列](./API.mark.md#行の追加で入力欄を出さない列)に従う<br>・`features.add.keyTitle` を持たない表では入力行を開かないため、振る舞いを変えない |  |
+| `editCaret` | 任意 | `"select" \| "pointer"` | `"select"` | 編集できるセルで編集を始めたときの入力位置（要素のプロパティ）<br>`select` は値を全て選び、`pointer` はセルを押した位置の文字の間に入力位置を配置する |  |
 | `columns[].editCaret` | 任意 | `"select" \| "pointer"` | なし（`editCaret` に従う） | その列で編集を始めたときの入力位置。値と意味は `editCaret` と同じで、`editCaret` より優先する |  |
 | `features.add.emptyKeyMessage` | 任意 | `string` | なし（部品の文言） | `features.add.keyTitle` を持つとき、行のキーが空のときに部品の文言の代わりに出す文言。文字のまま出す | ID を入力してください |
-| `features.add.duplicateKeyMessage` | 任意 | `string` | なし（部品の文言） | `features.add.keyTitle` を持つとき、行のキーが `rows[].key` にあるときに部品の文言の代わりに出す文言。`{key}` の箇所を全て、入力したキーの文字のまま置き換える | {key} はすでにあります |
-| `columns[].filter.options` | 任意 | `string[]` | なし（行に値が出る順に並べる） | select の絞り込みのドロワーの選択肢の並び。並べ方は[選択肢の並び](./API.mark.md#選択肢の並び)<br>文字列の配列。絞り込みの種類が `select` になる列と、値が文字列の配列の列で使用し、`text`・`date` の列では参照しない。`rowProcessing` が `app` の表では、`select` の絞り込みを持つ列と、絞り込みを持つ `columns[].multiValue` の列で必須 | ["未着手", "停止中", "進行中", "完了"] |
+| `features.add.duplicateKeyMessage` | 任意 | `string` | なし（部品の文言） | `features.add.keyTitle` を持つとき、行のキーが `rows[].key` にあるときに部品の文言の代わりに出す文言<br>`{key}` の箇所を全て、入力したキーの文字のまま置き換える | {key} はすでにあります |
+| `columns[].filter.options` | 任意 | `string[]` | なし（行に値が出る順に並べる） | select の絞り込みのドロワーの選択肢の並び。並べ方は[選択肢の並び](./API.mark.md#選択肢の並び)<br>・文字列の配列<br>・絞り込みの種類が `select` になる列と、値が文字列の配列の列で使用し、`text`・`date` の列では参照しない<br>・`rowProcessing` が `app` の表では、`select` の絞り込みを持つ列と、絞り込みを持つ `columns[].multiValue` の列で必須 | ["未着手", "停止中", "進行中", "完了"] |
 | `columns[].sortOrder` | 任意 | `Record<string, number>` | なし（指定しない列と同じ比べ方で並べる） | 列の値をキー、並べ替えの順の番号を値にした組。並べ方は[値ごとの並べ替えの順](./API.mark.md#値ごとの並べ替えの順-1)<br>値は整数。`columns[].sortable` が `false` の列と、`rowProcessing` が `app` の表では参照しない | { "未着手": 1, "停止中": 2, "進行中": 3, "完了": 4 } |
-| `pageSize` | 任意 | `number` | なし（区切らずに全行を描き、表の下のページの操作を配置しない） | 1 ページの行数（要素のプロパティ）。指定すると、絞り込み・並べ替えを適用した後の行をこの行数で区切り、今のページの行だけを描いて、表の下にページの操作を配置する。`rowProcessing` が `app` の表では行を区切らず、範囲と全ページ数の計算のみに使用する。キーと意味は[表のカスタム要素の指定](./API.mark.md#プロパティの構造)の `pageSize`<br>1 以上の整数<br>指定し直すと 1 ページ目に戻る（[ページで区切る](./API.mark.md#ページで区切る)）。`undefined`・`null` を代入すると区切りを解除する | `50` |
-| `state.page` | 任意 | `number` | `1` | 今のページ（1 始まり）。`pageSize` を持つ表だけが参照する<br>1 以上の整数。全ページ数を超える値は最後のページに合わせる<br>`pageSize` を持たない表では描くページに使用せず、`state` を読み取ると `1`。値の検査（1 以上の整数）は `pageSize` の有無によらず行い、通らなければ通知ブロックを出す | `3` |
-| `rowProcessing` | 任意 | `"element" \| "app"` | `"element"` | 並べ替え・絞り込み・ページ分けの担当（要素のプロパティ）。`element` は表の部品が `rows` の全ての行を処理し、`app` はアプリが済ませた 1 ページ分の行を `rows` に指定する（[アプリが行を処理する表](./API.mark.md#アプリが行を処理する表)） | `app` |
-| `totalRows` | 任意 | `number` | なし（`rowProcessing` が `app` の表では必須） | 絞り込みを適用した後の、全てのページの行の数（要素のプロパティ）。件数・範囲・全ページ数の計算に使用する<br>0 以上の整数<br>`rowProcessing` が `element` の表では参照も検査もしない | `1280` |
+| `pageSize` | 任意 | `number` | なし（区切らずに全行を描き、表の下のページの操作を配置しない） | 1 ページの行数（要素のプロパティ）<br>・1 以上の整数<br>・指定すると、絞り込み・並べ替えを適用した後の行をこの行数で区切り、今のページの行だけを描いて、表の下にページの操作を配置する。`rowProcessing` が `app` の表では行を区切らず、範囲と全ページ数の計算のみに使用する。キーと意味は[表のカスタム要素の指定](./API.mark.md#プロパティの構造)の `pageSize`<br>・指定し直すと 1 ページ目に戻る（[ページで区切る](./API.mark.md#ページで区切る)）。`undefined`・`null` を代入すると区切りを解除する | `50` |
+| `state.page` | 任意 | `number` | `1` | 今のページ（1 始まり）。`pageSize` を持つ表だけが参照する<br>・1 以上の整数。全ページ数を超える値は最後のページに合わせる<br>・`pageSize` を持たない表では描くページに使用せず、`state` を読み取ると `1`。値の検査（1 以上の整数）は `pageSize` の有無によらず行い、通らなければ通知ブロックを出す | `3` |
+| `rowProcessing` | 任意 | `"element" \| "app"` | `"element"` | 並べ替え・絞り込み・ページ分けの担当（要素のプロパティ）<br>`element` は表の部品が `rows` の全ての行を処理し、`app` はアプリが済ませた 1 ページ分の行を `rows` に指定する（[アプリが行を処理する表](./API.mark.md#アプリが行を処理する表)） | `app` |
+| `totalRows` | 任意 | `number` | なし（`rowProcessing` が `app` の表では必須） | 絞り込みを適用した後の、全てのページの行の数（要素のプロパティ）。件数・範囲・全ページ数の計算に使用する<br>0 以上の整数。`rowProcessing` が `element` の表では参照も検査もしない | `1280` |
 | `columns[].multiValue` | 任意 | `boolean` | `false`（`rowProcessing` が `element` の表では、値に文字列の配列があれば `true` と同じ扱い） | 値が文字列の配列の列。`true` の列は、行のデータによらず[配列の値の列](./API.mark.md#配列の値の列)の絞り込みを付け、編集を始めない<br>文字列か数値の値は、要素が 1 つの配列とみなす |  |
 | `features.rowpress.enabled` | 任意 | `boolean` | `true` | `false` の表は、行を押せない表にする（[行を押せない表](./API.mark.md#行を押せない表)） | `false` |
-| `fill` | 任意 | `boolean` | `false` | `true` の場合、表を要素の高さに収め、表の中で縦と横にスクロールさせる（要素のプロパティ。[要素の高さに収める](./API.mark.md#要素の高さに収める)）。キーと意味は[表のカスタム要素の指定](./API.mark.md#プロパティの構造)の `fill` | `true` |
-| `scrollPosition` | 任意 | `{ resetKey?: string }` | なし（縦と横の位置を保つ） | 行か `resetKey` を指定し直した場合の、表の中のスクロールの位置の扱い（要素のプロパティ。[要素の高さに収める](./API.mark.md#要素の高さに収める)）。キーと意味は[表のカスタム要素の指定](./API.mark.md#プロパティの構造)の `scrollPosition`<br>`fill` が `true` の場合のみ参照する | { "resetKey": "owner=佐藤&q=設計" } |
+| `fill` | 任意 | `boolean` | `false` | `true` の場合、表を要素の高さに収め、表の中で縦と横にスクロールさせる（要素のプロパティ。[要素の高さに収める](./API.mark.md#要素の高さに収める)）<br>キーと意味は[表のカスタム要素の指定](./API.mark.md#プロパティの構造)の `fill` | `true` |
+| `scrollPosition` | 任意 | `{ resetKey?: string }` | なし（縦と横の位置を保つ） | 行か `resetKey` を指定し直した場合の、表の中のスクロールの位置の扱い（要素のプロパティ。[要素の高さに収める](./API.mark.md#要素の高さに収める)）<br>キーと意味は[表のカスタム要素の指定](./API.mark.md#プロパティの構造)の `scrollPosition`。`fill` が `true` の場合のみ参照する | { "resetKey": "owner=佐藤&q=設計" } |
 | `scrollPosition.resetKey` | 任意 | `string` | なし（縦の位置を保つ） | アプリの絞り込みの条件など、表示する行の範囲を表す文字列。前に描いた値と違う場合に、縦の位置を先頭へ戻す | owner=佐藤&q=設計 |
+| `state.widths` | 任意 | `Record<string, number>` | なし（全ての列の幅を自動で計算する） | 利用者が変えた列の幅（`em`）。`columns[].key` をキーにする。見出しのセルの余白と罫線を含む外側の幅<br>0 以上の有限の数。`0` の列は、幅の指定が無いものとして扱う。戻し方と返却する値は、[変えた列の幅の保持と復元](./API.mark.md#変えた列の幅の保持と復元)に従う | `{ "title": 18 }` |
 
 <!-- /table -->
 
@@ -2363,27 +3073,30 @@ mdmark の中の拡張の登録表に追加する。同じページの以降の 
 | `mdmark-row-add.detail` | `{ key?: string; values?: Record<string, string> }` | `features.add.keyTitle` を持たないときは空のオブジェクト。行はアプリが `rows` に加えて指定し直す |
 | `mdmark-row-add.detail.key` | `string` | 行の追加の入力行で入力した行のキー<br>`features.add.keyTitle` を持たないときは含めない |
 | `mdmark-row-add.detail.values` | `Record<string, string>` | 行の追加の入力行で入力した、`columns[].key` をキーにした入力欄の文字列の組<br>`features.add.keyTitle` を持たないときは含めない |
-| `mdmark-table-state.detail` | `MdmarkTableState` | 利用者の操作（並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅・ページの移動）と、[ページで区切る](./API.mark.md#ページで区切る)の今のページの変化で変わった後の状態。[表のカスタム要素の指定](./API.mark.md#プロパティの構造)の `state` と同じキーと構造で、全てのキーを持つ<br>列の幅のつまみのドラッグは、離したときに 1 回だけ送信する |
+| `mdmark-table-state.detail` | `MdmarkTableState` | 利用者の操作（並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅・ページの移動）と、[ページで区切る](./API.mark.md#ページで区切る)の今のページの変化で変わった後の状態<br>[表のカスタム要素の指定](./API.mark.md#プロパティの構造)の `state` と同じキーと構造で、全てのキーを持つ。列の幅のつまみのドラッグは、離したときに 1 回だけ送信する |
 | `mdmark-table-state.detail.page` | `number` | 操作の後の今のページ（1 始まり）<br>`pageSize` を持たない表では `1` |
 
 <!-- /table -->
 
-4 つのイベントは `<mdmark-table>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ。`mdmark-cell-edit` と `mdmark-row-add` は `cancelable` で、受け取った側が `preventDefault()` すると、`mdmark-cell-edit` はセルを前の値に戻し、`mdmark-row-add` は行の追加の入力行を閉じずに残す。戻さなければ、`rows` を指定し直すまでセルに変更後の値を出し、並べ替えと絞り込みもその値で動く
+- 4 つのイベントは `<mdmark-table>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ
+- `mdmark-cell-edit` と `mdmark-row-add` は `cancelable` で、受け取った側が `preventDefault()` すると、`mdmark-cell-edit` はセルを前の値に戻し、
+  `mdmark-row-add` は行の追加の入力行を閉じずに残す
+- 戻さなければ、`rows` を指定し直すまでセルに変更後の値を出し、並べ替えと絞り込みもその値で動く
 
 ### エラー
 
-| 名前 | 発生条件 | 内容 |
-| --- | --- | --- |
-| なし（正常終了） | 指定を確認して表を描く |  |
-| なし（通知ブロック・データの誤り） | `columns` が配列でないか空、`fill` が真偽値でない、`scrollPosition` がオブジェクトでないか `resetKey` のほかのキーを持つ、`scrollPosition.resetKey` が文字列でない（`scrollPosition` と `resetKey` の値が `undefined` の場合は、省いた場合と同じ）、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、`features` の機能の値がオブジェクトでないか `enabled` が真偽値でない、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].sortOrder` がオブジェクトでないか整数でない番号を持つ、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`pageSize` が 1 以上の整数でない、`rowProcessing` が `element`・`app` でない、`columns[].multiValue` が真偽値でない、`rowProcessing` が `app` の表で `totalRows` が無いか 0 以上の整数でない・`select` の絞り込みを持つ列か絞り込みを持つ `multiValue` の列に `filter.options` が無い・`multiValue` でない列の値が文字列の配列である、`state.page` が 1 以上の整数でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない | プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この表を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法 |
-| 描く処理が投げた例外（`window` の `error` イベント） | 指定の確認か表を描く処理が例外を投げる（値を読み取ると例外を投げる getter を持つ行など） | プロパティの代入は例外を投げない。失敗した要素は、前の表の操作とイベントの受け取りを解除し、要素の中を空にする。正しい指定を代入し直すと描く。ほかの要素は描き終える。`columns[].render` の例外は含まない（[セルの中身の描き方の例外](./API.mark.md#セルの中身の描き方の例外)） |
-| 描いた後の再計算が投げた例外（`window` の `error` イベント） | 描いた後に要素の幅か表示が変わった場合の、`columns[].hideMaxWidth` の列の表示の切り替え・列の幅・ピン止め・表のメニューのボタンの位置・見出し行を留める位置の再計算が例外を投げる | 要素の中を空にせず、描いた表と操作を残す。ほかの要素の再計算を続ける。次に要素の幅か表示が変わった時に、もう一度再計算する |
+| 名前 | 発生条件 |
+| --- | --- |
+| なし（正常終了） | 指定を確認して表を描く |
+| なし（通知ブロック・データの誤り） | ・`columns` が配列でないか空、`fill` が真偽値でない、`scrollPosition` がオブジェクトでないか `resetKey` のほかのキーを持つ、`scrollPosition.resetKey` が文字列でない（`scrollPosition` と `resetKey` の値が `undefined` の場合は、省いた場合と同じ）、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`state.widths` の値が 0 以上の有限の数でない、`features` がオブジェクトでないか受け付けないキーを持つ、`features` の機能の値がオブジェクトでないか `enabled` が真偽値でない、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].sortOrder` がオブジェクトでないか整数でない番号を持つ、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`pageSize` が 1 以上の整数でない、`rowProcessing` が `element`・`app` でない、`columns[].multiValue` が真偽値でない、`rowProcessing` が `app` の表で `totalRows` が無いか 0 以上の整数でない・`select` の絞り込みを持つ列か絞り込みを持つ `multiValue` の列に `filter.options` が無い・`multiValue` でない列の値が文字列の配列である、`state.page` が 1 以上の整数でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない<br>・プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この表を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法 |
+| 描く処理が投げた例外（`window` の `error` イベント） | ・指定の確認か表を描く処理が例外を投げる（値を読み取ると例外を投げる getter を持つ行など）<br>・プロパティの代入は例外を投げない。失敗した要素は、前の表の操作とイベントの受け取りを解除し、要素の中を空にする。正しい指定を代入し直すと描く。ほかの要素は描き終える。`columns[].render` の例外は含まない（[セルの中身の描き方の例外](./API.mark.md#セルの中身の描き方の例外)） |
+| 描いた後の再計算が投げた例外（`window` の `error` イベント） | ・描いた後に要素の幅か表示が変わった場合の、`columns[].hideMaxWidth` の列の表示の切り替え・列の幅・ピン止め・表のメニューのボタンの位置・見出し行を留める位置の再計算が例外を投げる<br>・要素の中を空にせず、描いた表と操作を残す。ほかの要素の再計算を続ける。次に要素の幅か表示が変わった時に、もう一度再計算する |
 
 ### 決まり
 
 #### 要素の登録
 
-`dist/index.js` を読み込んだとき、`customElements` があり `mdmark-table` がまだ登録されていなければ登録する。登録済み（別のバージョンの配布物を含む）なら登録しない
+- `dist/index.js` を読み込んだとき、`customElements` があり `mdmark-table` がまだ登録されていなければ登録する。登録済み（別のバージョンの配布物を含む）なら登録しない
 
 #### 描く先
 
@@ -2391,11 +3104,15 @@ Shadow DOM を使用せず、要素の中に class `mdmark` の要素を 1 つ�
 
 #### 描くとき
 
-要素がページにあり、`columns` と `rows` の両方が指定されているときに描く。どちらかが無い間は何も描かない。要素を登録する前に代入したプロパティも、登録した後に読み取る。同じマイクロタスクで代入したプロパティ（`rows` と `totalRows` など）は、まとめて検査し、1 回の更新で描く
+- 要素がページにあり、`columns` と `rows` の両方が指定されているときに描く
+- どちらかが無い間は何も描かない
+- 要素を登録する前に代入したプロパティも、登録した後に読み取る
+- 同じマイクロタスクで代入したプロパティ（`rows` と `totalRows` など）は、まとめて検査し、1 回の更新で描く
 
 #### 描く表
 
-[表の操作](./API.mark.md#表の操作)の、種類 `data` の表と同じ要素と操作にする。付ける機能は `features` と列の定義の機能だけで、集計・コピー・行へのリンクは付けない。1 列の幅の上限の割合は、設定の `table.column_max_ratio` の既定の値にする
+- [表の操作](./API.mark.md#表の操作)の、種類 `data` の表と同じ要素と操作にする。付ける機能は `features` と列の定義の機能だけで、集計・コピー・行へのリンクは付けない。
+  1 列の幅の上限の割合は、設定の `table.column_max_ratio` の既定の値にする
 
 #### 値の出し方
 
@@ -2403,19 +3120,36 @@ Shadow DOM を使用せず、要素の中に class `mdmark` の要素を 1 つ�
 
 #### 描き直し
 
-`columns`・`rows`・`features` を代入し直すと描き直す。並べ替え・絞り込み・列の幅・列の表示と並び順・ピン止め・今のページは、同じ `columns[].key` の列について保つ。保つ列の表示とピン止めには `columns[].hidden`・`columns[].pinned` の値を変えても適用せず、描いていた表に無かった列にのみ適用する。編集中のセルは取り消す（[セルの編集中の押下](./API.mark.md#セルの編集中の押下)の場合を除く）。開いている絞り込みのドロワー・表のメニュー・テーブル設定のパネル・行の追加の入力行は閉じる。`rows`・`totalRows`・`scrollPosition` のみの代入は、[行を代入し直したときの表示の維持](./API.mark.md#行を代入し直したときの表示の維持)に従う。描き直した後のフォーカスは、[行の代入と描き直しの後のフォーカス](./API.mark.md#行の代入と描き直しの後のフォーカス)に従う
+- `columns`・`rows`・`features` を代入し直すと描き直す
+- 並べ替え・絞り込み・列の幅・列の表示と並び順・ピン止め・今のページは、同じ `columns[].key` の列について保つ
+- 保つ列の表示とピン止めには `columns[].hidden`・`columns[].pinned` の値を変えても適用せず、描いていた表に無かった列にのみ適用する
+- 編集中のセルは取り消す（[セルの編集中の押下](./API.mark.md#セルの編集中の押下)の場合を除く）
+- 開いている絞り込みのドロワー・表のメニュー・テーブル設定のパネル・行の追加の入力行は閉じる
+- `rows`・`totalRows`・`scrollPosition` のみの代入は、[行を代入し直したときの表示の維持](./API.mark.md#行を代入し直したときの表示の維持)に従う
+- 描き直した後のフォーカスは、[行の代入と描き直しの後のフォーカス](./API.mark.md#行の代入と描き直しの後のフォーカス)に従う
 
 #### 行の押下
 
-編集できない列のセルを押すと `mdmark-row-click` を送信する。表の中のボタン・入力欄・リンクを押したときは送信しない。行は 1 つだけを `tabindex="0"`（ほかは `-1`）にし、↑・↓ で表示している行（`pageSize` を持つ表では今のページの行）の間でフォーカスを移し、Enter で `mdmark-row-click` を送信する。`features.rowpress` の `enabled` が `false` の表は、[行を押せない表](./API.mark.md#行を押せない表)に従う
+- 編集できない列のセルを押すと `mdmark-row-click` を送信する
+- 表の中のボタン・入力欄・リンクを押したときは送信しない
+- 行は 1 つだけを `tabindex="0"`（ほかは `-1`）にし、↑・↓ で表示している行（`pageSize` を持つ表では今のページの行）の間でフォーカスを移し、
+  Enter で `mdmark-row-click` を送信する
+- `features.rowpress` の `enabled` が `false` の表は、[行を押せない表](./API.mark.md#行を押せない表)に従う
 
 #### セルの編集
 
-編集できる列のセルを押すか、行にフォーカスして F2 を押すと（行の中の最初の編集できる列のセル）、セルを `input type="text"`（`aria-label` は `{列名}（{表示している行の番号} 行目）を編集する`）と案内 `Enter で確定・Esc で取り消す` にしてフォーカスを移す。Enter とフォーカスが外れたときに確定し、Esc で取り消して行へフォーカスを戻す。ほかの要素を押してフォーカスが外れる場合の確定の時点は、[セルの編集中の押下](./API.mark.md#セルの編集中の押下)に従う。値が変わったときだけ `mdmark-cell-edit` を送信する。同時に編集するセルは 1 つだけ。行を押せない表でキーから編集を始める方法とフォーカスを戻す先は、[行を押せない表のセルのキー操作](./API.mark.md#行を押せない表のセルのキー操作)に従う
+- 編集できる列のセルを押すか、行にフォーカスして F2 を押すと（行の中の最初の編集できる列のセル）、
+  セルを `input type="text"`（`aria-label` は `{列名}（{表示している行の番号} 行目）を編集する`）と案内 `Enter で確定・Esc で取り消す` にしてフォーカスを移す
+- Enter とフォーカスが外れたときに確定し、Esc で取り消して行へフォーカスを戻す
+- ほかの要素を押してフォーカスが外れる場合の確定の時点は、[セルの編集中の押下](./API.mark.md#セルの編集中の押下)に従う
+- 値が変わったときだけ `mdmark-cell-edit` を送信する
+- 同時に編集するセルは 1 つだけ
+- 行を押せない表でキーから編集を始める方法とフォーカスを戻す先は、[行を押せない表のセルのキー操作](./API.mark.md#行を押せない表のセルのキー操作)に従う
 
 #### 行の追加
 
-`features.add` を持つ表は、表の下の左端に文字 `行追加` のボタンを配置し、`features.add.keyTitle` を持たない表は、押すと `mdmark-row-add` を送信する（持つ表は[行のキーの入力](./API.mark.md#行のキーの入力)）
+`features.add` を持つ表は、表の下の左端に文字 `行追加` のボタンを配置し、`features.add.keyTitle` を持たない表は、
+押すと `mdmark-row-add` を送信する（持つ表は[行のキーの入力](./API.mark.md#行のキーの入力)）
 
 #### セルの中身の描き方の例外
 
@@ -2423,7 +3157,7 @@ Shadow DOM を使用せず、要素の中に class `mdmark` の要素を 1 つ�
 
 #### 行の数
 
-制限なし
+制限なし。
 
 #### 片付け
 
@@ -2435,15 +3169,106 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 型の配布
 
-次の型を `dist/index.d.ts` から import できる: `MdmarkTableElement`・`MdmarkTableColumn`・`MdmarkTableRow`・`MdmarkTableValue`（`string | number | null`）・`MdmarkTableFeatures`・`MdmarkTableState`・`MdmarkTableRowClickDetail`・`MdmarkTableCellEditDetail`・`MdmarkTableRowAddDetail`。`HTMLElementTagNameMap` は `mdmark-table` を、`HTMLElementEventMap` は 4 つのイベントを持つ
+- 次の型を `dist/index.d.ts` から import できる: `MdmarkTableElement`・`MdmarkTableColumn`・`MdmarkTableRow`・
+  `MdmarkTableValue`（`string | number | null`）・`MdmarkTableFeatures`・`MdmarkTableState`・`MdmarkTableRowClickDetail`・
+  `MdmarkTableCellEditDetail`・`MdmarkTableRowAddDetail`
+- `HTMLElementTagNameMap` は `mdmark-table` を、`HTMLElementEventMap` は 4 つのイベントを持つ
 
 #### どの幅でも応答する
 
-表が要素の幅からはみ出すかどうかの境目の幅（全ての列の最小の幅の合計と要素の幅が等しいときと、1 列の幅の上限を適用した最小の幅の合計と要素の幅が等しいとき）を含むどの幅でも、描画・ピン止め・列の幅の変更で列の幅の計算を 1 回の描画で終える。列の幅の計算がその計算自身の変更（表のメニューのボタンの場所の有無の変更を含む）でもう一度走らないようにする
+- 表が要素の幅からはみ出すかどうかの境目の幅（全ての列の最小の幅の合計と要素の幅が等しいときと、1 列の幅の上限を適用した最小の幅の合計と要素の幅が等しいとき）を含むどの幅でも、
+  描画・ピン止め・列の幅の変更で列の幅の計算を 1 回の描画で終える
+- 列の幅の計算がその計算自身の変更（表のメニューのボタンの場所の有無の変更を含む）でもう一度走らないようにする
 
 #### 入力欄の列の幅の見積もり
 
-`columns[].width` を持たない列で `render` が `input`・`select`・`textarea` を返却したときは、その入力欄の値と `select` の選択肢の最も長い文字が収まる幅を列の最小の幅にする。入力欄はセルの幅に合わせて縮む（`width: 100%`・`min-width: 0`）。入力欄は折り返して全文を表示できないため、この列には、`table.column_max_ratio` で決める 1 列の幅の上限を適用しない
+- `columns[].width` を持たない列で `render` が `input`・`select`・`textarea` を返却したときは、
+  その入力欄の値と `select` の選択肢の最も長い文字が収まる幅を列の最小の幅にする
+- 入力欄はセルの幅に合わせて縮む（`width: 100%`・`min-width: 0`）
+- 入力欄は折り返して全文を表示できないため、この列には、`table.column_max_ratio` で決める 1 列の幅の上限を適用しない
+
+#### 列の定義と行のデータの項目
+
+- `columns[].pinned`: 描いた直後にピン止めする。`pin` の機能が付く。意味は表のマーカーの設定の `columns.{列名}.pinned` と同じ。
+  `state` を指定せずに描き直す場合は、描いていた表に無かった列にのみ適用し、描いていた表にあった列は今のピン止めを保つ
+- `columns[].hidden`: 描いた直後に列を隠す。`columns` の機能（列の表示・非表示）が付く。
+  `state` を指定しない最初の描画で `features.columns` の `enabled` が `false` の場合は、機能が付かず、列も隠さない。
+  `state` を指定せずに描き直す場合は、描いていた表に無かった列にのみ適用し、描いていた表にあった列は今の表示を保つ。描いた後に列の表示を変える場合は `state.hidden` を指定する
+- `columns[].filter.type`: `select`（値を選ぶ）/ `text`（文字で絞る）/ `date`（日付の範囲）。
+  省くと、表のマーカーの設定の `columns.{列名}.filter.type` と同じ決め方で決める。
+  `rowProcessing` が `app` の表で省くと、`columns[].filter.options` を持つ列は `select`、持たない列は `text` にする
+- `columns[].filter.match`: 値が文字列の配列の列で、描いた直後の絞り込みの方法。`any`（選んだ値のどれかを含む行）/ `all`（選んだ値を全て含む行）。利用者は絞り込みのドロワーで切り替えられる。
+  省くと `any`
+- `rows[]`: 行のデータ。配列の順が、並べ替えていないときの行の順。空の配列は空の表を描く。`rowProcessing` が `app` の表では、アプリが並べ替え・絞り込み・ページ分けを済ませた 1 ページ分の行のみを指定する
+- `rows[].values`: `columns[].key` をキーにした値の組。値は文字列・数値・`null`・文字列の配列のどれかで、文字にして出し HTML として解釈しない。文字列の配列は、値ごとのチップにして並べる。
+  文字列の配列の列は、並べ替えでは値を `, ` でつないだ文字列で比べ（`columns[].sortOrder` を持つ列は `columns[].sortOrder` のとおりに比べる）、
+  `columns[].editable` が `true` でも編集を始めず、`columns[].filter.type` に `text`・`date` を指定しても `select` として絞り込む。
+  `null` と列のキーが無い値は空のセルにする。並べ替えと絞り込みはこの値で動き、数値は数値のまま比べる。セルの編集のイベントは、前の値を指定された型のまま、確定した値を入力欄の文字列で通知する
+- `features`: 種類 `data` の機能に追加する・削除する機能。
+  受け付けるキーは `sort`・`pin`・`filter`・`resize`・`count`・`columns`・`reorder`・`add`（行の追加）・`rowpress`（行の押下）で、
+  `add`・`rowpress` を除くキーの意味は表のマーカーの設定の `features` と同じ。`total`・`copy`・`rowlink` と知らないキーは受け付けず、表の場所に誤りの通知を出す。
+  列の定義に記載した機能は、記載しなくても付く。隠した列があることにより付いた `columns` の機能は、全ての列を表示した後も、同じ要素を描き直す間は保つ
+- `rows[].editable`: `false` の行は、`columns[].editable` が `true` の列のセルでも編集を始めず、編集できるセルの目印を出さない。省くと `true`
+- `state`: 利用者が表で変える並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅・今のページの今の値。指定すると描いた直後にその状態にする。
+  表の部品は利用者の操作で状態が変わるたびに今の値を通知し、アプリが参照できるようにする。省いたキーは今と同じ既定にする。子のキーで無い列のキーを指したときは、その列のキーを無視する（誤りの通知を出さない）。
+  記載したキーは、列の定義の同じ意味の指定（`columns[].pinned`・`columns[].hidden`・`columns[].filter.match`）より優先する
+- `state.filters`: `columns[].key` をキーにした、列ごとの絞り込みの値。`columns[].filter` を持たない列のキーは無視する。
+  値の構造は絞り込みの種類ごとに次のとおり（`select` は選んだ値の配列、`text` は文字列、`date` は `from`・`to` の組。
+  値が文字列の配列の列は `values`（選んだ値の配列）と `match` の組）
+- `state.pinned`: ピン止めしている列の `columns[].key` の並び。記載したときは、この並びだけでピン止めの列を決め、`columns[].pinned` を参照しない（空の配列はどの列もピン止めしない）
+- `state.hidden`: 隠している列の `columns[].key` の並び。記載した場合は、この並びのみで隠す列を決め、`columns[].hidden` を参照しない（空の配列はどの列も隠さない）。
+  列を隠すと、`features` に記載しなくても、`features.columns` の `enabled` が `false` でも、`columns` の機能が付く。空の配列のみでは付かない
+- `state.widths`: `columns[].key` をキーにした、利用者が変えた列の幅（`em`。表のマーカーの設定の `columns.{列名}.width` と同じ単位）。
+  見出しのセルの余白を含む外側の幅で、列を隠している間も変えた幅を保つ。変えていない列は含めない。`0` の列は、幅の指定が無いものとして自動で計算する（誤りの通知を出さない）。
+  負の数と、有限の数でない値は受け付けず、表の場所に誤りの通知を出す
+- `columns[].hideMaxWidth`: 要素（`<mdmark-table>`）の幅がこの値（px）以下のとき、その列の見出しとセルを隠す。幅がしきい値を超えるともう一度出す。
+  幅で隠した列は `state.hidden` に含めない。1 以上の整数。`columns[].hidden` と同じく、先頭の列には指定できない。省くとどの幅でも隠さない
+- `columns[].sortable`: `false` の列は、`sort` の機能を持つ表でも見出しに並べ替えのボタンを出さず、その列で並べ替えない。
+  `state.sort.key` がこの列を指すときは、並べ替えていない状態として扱う（誤りの通知を出さない）。省くと `true`。
+  `rowProcessing` が `app` の表では、長文の列にも並べ替えのボタンを出し、この値が `false` の列のみ出さない
+- `columns[].addInput`: `false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず、行の追加のイベントで通知する値にその列のキーを含めない。
+  `true` の列も、入力行を開いた時点の `state.hidden` にある列は同じ扱いにする（`columns[].hideMaxWidth` で隠れている列は欄を配置する）。
+  `features.add` を持たない表では参照しない。省くと `true`
+- `editCaret`: 編集できるセルで編集を始めたときの入力位置。`select`（値を全て選ぶ）/ `pointer`（セルを押した位置の文字の間。値の右の余白を押したときと、キーで編集を始めたときは末尾）。
+  `columns[].editCaret` を指定した列はそちらを優先する。省くと `select`
+- `features.add.duplicateKeyMessage`: 行の追加で行のキーが `rows[].key` にあるときに、部品の文言の代わりに出す文言。`{key}` の箇所を入力したキーに置き換える。
+  文字のまま出し、HTML として解釈しない。省くと部品の文言
+- `columns[].filter.options`: select の絞り込みのドロワーの選択肢の並び。文字列の配列。
+  行の値に出る値のうちこの配列にある値をこの順で先に並べ、この配列に無い値をその後ろに値の昇順（列の並べ替えと同じ比べ方）で並べる。行の値とこの配列の値は、値を文字にした値で照合する。
+  この配列にあってどの行の値にも出ない値は選択肢に出さない。`rowProcessing` が `app` の表では、行の値を参照せずに、この配列の値を全てこの順で選択肢に出す。
+  `app` の表で絞り込みの種類が `select` の列と `columns[].multiValue` が `true` の列は、`columns[].filter` を持つ場合にこの配列を必須とし、
+  無ければ表の場所に誤りの通知を出す。
+  絞り込みの種類が `select` になる列（`columns[].filter.type` を省いて `select` になる列を含む）と、値が文字列の配列の列で使用し、`text`・`date` の列では参照しない。
+  省くと行に値が出る順に並べる
+- `columns[].sortOrder`: 列の値をキー、並べ替えの順の番号を値にした組。その列で並べ替えると、昇順は番号の小さい順、降順は番号の大きい順に行を並べる。同じ番号の値どうしは、指定しない列と同じ比べ方で並べる。
+  番号の無い値（空のセルを含む）は、向きによらず番号のある値の後ろに、指定しない列と同じ比べ方と向きで並べる。比べた結果が同じ行は `rows[]` の順のまま並べる。行の値とキーは、値を文字にした値で照合する。
+  値が文字列の配列の列は、セルの値のうち最も小さい番号でその行の順を決め、どの値にも番号が無い行を番号の無い行にする。オブジェクトでない値と、整数でない番号を 1 つでも持つ組は受け付けず、表の場所に誤りの通知を出す。
+  `columns[].sortable` が `false` の列では参照しない。絞り込みの選択肢の並びには使用しない。`rowProcessing` が `app` の表では参照しない。省くと指定しない列と同じ比べ方で並べる
+- `pageSize`: 1 ページに描く行の数。
+  指定すると、絞り込み・並べ替えを適用した後の全行をこの行数で区切り、今のページ（`state.page`）の行だけを描き、表の下に件数と範囲・前へ・`{今} / {全}`・次へを配置する。件数の表示と集計は区切る前の全行で数える。
+  1 以上の整数。`rowProcessing` が `app` の表では、行を区切らず、範囲と全ページ数の計算のみに使用する。省くと区切らずに全行を描き、表の下のページの操作を配置しない
+- `state.page`: 描いているページの番号（1 始まり）。`pageSize` を指定した表だけが参照する。全ページ数を超える値は最後のページに合わせる。絞り込み・並べ替え・`pageSize` を変えると 1 に戻る。
+  行のデータ（`rows`）を指定し直したときは 1 に戻さず、
+  全ページ数を超える場合だけ最後のページに合わせる（`rowProcessing` が `app` の表では、全体の件数（`totalRows`）が減って超えた場合も同じ）。省くと 1
+- `rowProcessing`: 並べ替え・絞り込み・ページ分けの担当。`element`（表の部品が `rows[]` の全ての行を処理する）/ `app`（アプリが済ませた 1 ページ分の行を `rows[]` に指定する）。
+  `app` の表は、`rows[]` を指定した順で全て描き、利用者の操作では行の順と表示を変えずに状態を通知する。
+  `app` の表は、列の並べ替えの可否・絞り込みの種類・値が文字列の配列の列を、行のデータによらず列の定義のみで決める。ほかの値は受け付けず、表の場所に誤りの通知を出す。省くと `element`
+- `totalRows`: 絞り込みを適用した後の、全てのページの行の数。0 以上の整数。`rowProcessing` が `app` の表では必須で、件数・範囲・全ページ数をこの値と `pageSize` から計算する。
+  無い場合と 0 以上の整数でない場合は、表の場所に誤りの通知を出す。`rowProcessing` が `element` の表では参照しない
+- `columns[].multiValue`: `true` の列は、行のデータによらず、値が文字列の配列の列として扱う（絞り込みに `columns[].filter.match` の切り替えを出し、編集を始めない）。
+  文字列か数値の値は、要素が 1 つの配列とみなす。`false` は省いた場合と同じ。
+  省いた列は、`rowProcessing` が `element` の表では値に文字列の配列が 1 つでもあれば同じ扱いにし、`app` の表では 1 つの値の列として扱う。
+  `app` の表で `true` でない列に文字列の配列の値があれば、表の場所に誤りの通知を出す
+- `features.rowpress`: 行を押せる表にする機能。省いた場合と `{}` は、行を押せる表にする。
+  `enabled` が `false` の表は、行に押せる見た目とキーボードのフォーカスを付けず、行の押下を通知しない。この表でも、`columns[].editable` が `true` の列のセルは編集できる
+- `fill`: `true` の場合、表を要素の高さに収め、はみ出した行と列を表の中で縦・横にスクロールさせる。「行追加」のボタンとページの操作は要素の高さの中に残し、表の部分のみを縮める。
+  行の追加の入力行を開いた場合など、表を縮めても収まらない場合は、要素の中身全体を縦にスクロールさせる。行が少なく要素の高さに収まる場合は、行の高さに合わせる。要素に高さの指定が無い場合は、省いた場合と同じ高さで描く。
+  印刷では高さを制限しない。真偽値でない値は受け付けず、表の場所に誤りの通知を出す。省くと `false`（中身の高さまで伸び、縦はページか、表を囲む区画のスクロールで参照する）
+- `scrollPosition`: 行のデータか `scrollPosition.resetKey` を指定し直した場合の、表の中のスクロールの位置の扱い。`fill` が `true` の表のみが参照する。
+  省くと、縦と横の位置を保つ。オブジェクトでない値と、知らないキーを持つ組は受け付けず、表の場所に誤りの通知を出す。位置の扱いの指定を追加する場合は、このオブジェクトのキーにする
+- `scrollPosition.resetKey`: アプリの絞り込みの条件など、表示する行の範囲を表す文字列。前に描いた値と違う値を指定すると、縦の位置を先頭へ戻し、横の位置は保つ。
+  同じ値の間は、`rows[]` の行の数と並びが変わっても縦の位置を保つ（表の並べ替え・絞り込み・今のページが変わった場合は、この値によらず先頭へ戻す）。値の有無が変わった場合も、違う値として扱う。空の文字列も値として扱う。
+  文字列でない値は受け付けず、表の場所に誤りの通知を出す。値は比較のみに使用し、画面に出さない
 
 #### 行ごとの指定
 
@@ -2451,26 +3276,45 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 行のキーの入力
 
-`features.add.keyTitle` を持つ表は、「行追加」で入力行を開き、行のキーの入力欄にフォーカスを移す。入力欄は見えるラベルを持ち、行のキーは `features.add.keyTitle`、列の入力欄は `columns[].title` をラベルにする。「追加」か入力欄での Enter で検査し、誤りは行のキーの入力欄の下に出して入力欄を `aria-invalid="true"` にし、`aria-describedby` で誤りの文言を指す。部品が出す誤りの文言（[キーの誤りの文言](./API.mark.md#キーの誤りの文言)の指定が無いとき）は、空のキーが `行のキーが空のため追加できませんでした。行のキーを入力してください。`、`rows` にあるキーが `行のキー {入力したキー} は既にあるため追加できませんでした。別のキーを入力してください。`（`{入力したキー}` は入力した文字のまま）。入力した値は削除しない。確定して `mdmark-row-add` が `preventDefault()` されなければ入力行を閉じる。「キャンセル」と Esc は送信せずに閉じ、「行追加」のボタンへフォーカスを戻す
+- `features.add.keyTitle` を持つ表は、「行追加」で入力行を開き、行のキーの入力欄にフォーカスを移す
+- 入力欄は見えるラベルを持ち、行のキーは `features.add.keyTitle`、列の入力欄は `columns[].title` をラベルにする
+- 「追加」か入力欄での Enter で検査し、誤りは行のキーの入力欄の下に出して入力欄を `aria-invalid="true"` にし、`aria-describedby` で誤りの文言を指す
+- 部品が出す誤りの文言（[キーの誤りの文言](./API.mark.md#キーの誤りの文言)の指定が無いとき）は、空のキーが `行のキーが空のため追加できませんでした。行のキーを入力してください。`、
+  `rows` にあるキーが `行のキー {入力したキー} は既にあるため追加できませんでした。別のキーを入力してください。`（`{入力したキー}` は入力した文字のまま）
+- 入力した値は削除しない
+- 確定して `mdmark-row-add` が `preventDefault()` されなければ入力行を閉じる
+- 「キャンセル」と Esc は送信せずに閉じ、「行追加」のボタンへフォーカスを戻す
 
 #### 表の状態
 
-利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅・今のページが変わるたびに `mdmark-table-state` を 1 回送信する。`state` の代入と `columns`・`rows`・`features` の代入では送信しない（[ページで区切る](./API.mark.md#ページで区切る)と[アプリが行を処理する表](./API.mark.md#アプリが行を処理する表)の今のページの変化を除く）。`state` と列の定義を同じマイクロタスクで代入したときは、`state` を優先する。
-`pinned` を持つ `state` を代入したときは、ピン止めの列を `state.pinned` だけで決め（空の配列はどの列もピン止めしない）、`columns[].pinned` を参照しない。`state` を代入していないときと、代入した `state` が `pinned` を持たないときは、`columns[].pinned` が `true` の列をピン止めする。
-`hidden` を持つ `state` を代入した場合は、隠す列を `state.hidden` のみで決め（空の配列はどの列も隠さない。先頭の列のキーは無視する）、`columns[].hidden` を参照しない。最初の描画で `state` を代入していない場合と、代入した `state` が `hidden` を持たない場合は、`columns[].hidden` が `true` の列を隠す。列を隠す操作を付けるかは、[列の表示の切り替えを付ける条件](./API.mark.md#列の表示の切り替えを付ける条件)に従う。
+利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅・今のページが変わるたびに `mdmark-table-state` を 1 回送信する。
+`state` の代入と `columns`・`rows`・`features` の代入では送信しない（[ページで区切る](./API.mark.md#ページで区切る)と[アプリが行を処理する表](./API.mark.md#アプリが行を処理する表)の今のページの変化を除く）。
+`state` と列の定義を同じマイクロタスクで代入したときは、`state` を優先する。
+`pinned` を持つ `state` を代入したときは、ピン止めの列を `state.pinned` だけで決め（空の配列はどの列もピン止めしない）、`columns[].pinned` を参照しない。
+`state` を代入していないときと、代入した `state` が `pinned` を持たないときは、`columns[].pinned` が `true` の列をピン止めする。
+`hidden` を持つ `state` を代入した場合は、隠す列を `state.hidden` のみで決め（空の配列はどの列も隠さない。先頭の列のキーは無視する）、`columns[].hidden` を参照しない。
+最初の描画で `state` を代入していない場合と、代入した `state` が `hidden` を持たない場合は、`columns[].hidden` が `true` の列を隠す。
+列を隠す操作を付けるかは、[列の表示の切り替えを付ける条件](./API.mark.md#列の表示の切り替えを付ける条件)に従う。
 `state` を代入せずに描き直す場合は、[描き直し](./API.mark.md#描き直し)に従う
 
 #### 配列の値の列
 
-値が文字列の配列のセルは、`columns[].render` を持たない列では値ごとに class `mdmark-cell-chip` の `span` を並べる。絞り込みの値の候補と照合（どれかを含む・全てを含む）は、`columns[].render` の有無に依らず `rows[].values` の配列の値を 1 つずつにして行う。絞り込みのドロワーに、押した状態（`aria-pressed`）を持つ「どれかを含む」「全てを含む」のボタンの組を出す
+- 値が文字列の配列のセルは、`columns[].render` を持たない列では値ごとに class `mdmark-cell-chip` の `span` を並べる
+- 絞り込みの値の候補と照合（どれかを含む・全てを含む）は、`columns[].render` の有無に依らず `rows[].values` の配列の値を 1 つずつにして行う
+- 絞り込みのドロワーに、押した状態（`aria-pressed`）を持つ「どれかを含む」「全てを含む」のボタンの組を出す
 
 #### 狭い幅で隠す列
 
-要素は、利用側が `display` を指定しなくても描いた文書（`.mdmark`）の中か外かによらずブロックの要素として描き（配布物の CSS の `@layer mdmark` の `mdmark-table { display: block; }`）、要素の幅を測る。要素の幅が `columns[].hideMaxWidth` 以下の間、その列の見出しとセルを出さない。要素の幅が変わるたびにもう一度判定し、並べ替え・絞り込み・ピン止め・列の幅・列の並びを保ち、`mdmark-table-state` を送信しない。幅で隠した列は `state.hidden` に含めない。テーブル設定のパネルでは今の位置に並べたまま、目のアイコンを `disabled` にし、狭い幅で隠れていることを表すアイコンと文言を付ける。幅がしきい値を超えると、利用者が隠していない列はもう一度出す
+- 要素は、利用側が `display` を指定しなくても描いた文書（`.mdmark`）
+  の中か外かによらずブロックの要素として描き（配布物の CSS の `@layer mdmark` の `mdmark-table { display: block; }`）、要素の幅を測る。
+  要素の幅が `columns[].hideMaxWidth` 以下の間、その列の見出しとセルを出さない。
+  要素の幅が変わるたびにもう一度判定し、並べ替え・絞り込み・ピン止め・列の幅・列の並びを保ち、`mdmark-table-state` を送信しない。幅で隠した列は `state.hidden` に含めない。
+  テーブル設定のパネルでは今の位置に並べたまま、目のアイコンを `disabled` にし、狭い幅で隠れていることを表すアイコンと文言を付ける。幅がしきい値を超えると、利用者が隠していない列はもう一度出す
 
 #### 並べ替えない列
 
-`columns[].sortable` が `false` の列は、見出しに並べ替えのボタンを出さず、見出しを押しても並べ替えない。`state.sort.key` がその列を指す `state` を代入したときは、通知ブロックを出さずに並べ替えていない状態で描き、`state` を読み取ると `sort` が `null`
+- `columns[].sortable` が `false` の列は、見出しに並べ替えのボタンを出さず、見出しを押しても並べ替えない
+- `state.sort.key` がその列を指す `state` を代入したときは、通知ブロックを出さずに並べ替えていない状態で描き、`state` を読み取ると `sort` が `null`
 
 #### セルの縦の位置
 
@@ -2478,41 +3322,71 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 行の追加で入力欄を出さない列
 
-`columns[].addInput` が `false` の列と、入力行を開いた時点の `state.hidden` にある列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず（他の列の欄は `columns` の順のまま詰めて並べる）、`mdmark-row-add` の `detail.values` と `features.add.validateKey` の `values` にその列のキーを含めない。`columns[].hideMaxWidth` で隠れている列は、欄を配置してキーも含める。入力行を開いている間に列の表示を変えても、欄・入力中の値・確定時に含めるキーは、開いた時点のままにする
+- `columns[].addInput` が `false` の列と、入力行を開いた時点の `state.hidden` にある列は、
+  行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず（他の列の欄は `columns` の順のまま詰めて並べる）、
+  `mdmark-row-add` の `detail.values` と `features.add.validateKey` の `values` にその列のキーを含めない
+- `columns[].hideMaxWidth` で隠れている列は、欄を配置してキーも含める
+- 入力行を開いている間に列の表示を変えても、欄・入力中の値・確定時に含めるキーは、開いた時点のままにする
 
 #### 編集を始めるときの入力位置
 
-列の `columns[].editCaret`、無ければ `editCaret` が `pointer` のときは、セルを押した位置を `document.caretPositionFromPoint`（無いブラウザは `document.caretRangeFromPoint`）で入力欄の文字の位置に変え、`setSelectionRange` でその位置に入力位置を配置する。値の右の余白を押したとき・位置を求められないとき・F2 で編集を始めたときは末尾に配置する。`select` のときは値を全て選ぶ
+- 列の `columns[].editCaret`、無ければ `editCaret` が `pointer` のときは、
+  セルを押した位置を `document.caretPositionFromPoint`（無いブラウザは `document.caretRangeFromPoint`）で入力欄の文字の位置に変え、
+  `setSelectionRange` でその位置に入力位置を配置する
+- 値の右の余白を押したとき・位置を求められないとき・F2 で編集を始めたときは末尾に配置する
+- `select` のときは値を全て選ぶ
 
 #### キーの誤りの文言
 
-行のキーの検査の順（空・`rows` にあるキー・`features.add.validateKey`）は変えない。空のキーは `features.add.emptyKeyMessage`、`rows` にあるキーは `features.add.duplicateKeyMessage` を持つときは、部品の文言の代わりにその文言を出す。`{key}` は入力したキーを文字のまま入れ、HTML として解釈しない
+- 行のキーの検査の順（空・`rows` にあるキー・`features.add.validateKey`）は変えない
+- 空のキーは `features.add.emptyKeyMessage`、`rows` にあるキーは `features.add.duplicateKeyMessage` を持つときは、部品の文言の代わりにその文言を出す
+- `{key}` は入力したキーを文字のまま入れ、HTML として解釈しない
 
 #### 選択肢の並び
 
-`columns[].filter.options` を持つ列の select の絞り込みの値の候補は、行の値に出る値のうち `options` にある値をその順で先に並べ、`options` に無い値をその後ろに値の昇順（列の並べ替えと同じ比べ方）で並べる。行の値と `options` の値は、値を文字にした値で照合する。`options` にあってどの行の値にも出ない値は候補に出さない。`options` を持たない列は、行に値が出る順に並べる。`rowProcessing` が `app` の表では、行の値を参照せずに `options` の値を全てその順で候補に出す
+- `columns[].filter.options` を持つ列の select の絞り込みの値の候補は、行の値に出る値のうち `options` にある値をその順で先に並べ、
+  `options` に無い値をその後ろに値の昇順（列の並べ替えと同じ比べ方）で並べる。行の値と `options` の値は、値を文字にした値で照合する。`options` にあってどの行の値にも出ない値は候補に出さない。
+  `options` を持たない列は、行に値が出る順に並べる。`rowProcessing` が `app` の表では、行の値を参照せずに `options` の値を全てその順で候補に出す
 
 #### 値ごとの並べ替えの順
 
-`columns[].sortOrder` を持つ列で並べ替えるときは、行の値を文字にした値に対応する番号で比べ、昇順は番号の小さい順、降順は番号の大きい順に並べる。値が文字列の配列のセルは、値のうち最も小さい番号で比べる。同じ番号の値どうしは、指定しない列と同じ比べ方で並べる。番号の無い値（`null` と列のキーが無い値を含む）は、向きによらず番号のある値の後ろに、指定しない列と同じ比べ方と向きで並べる。比べた結果が同じ行は `rows` の順のままにする。`state.sort` で描いた直後の並びも同じ比べ方にする。絞り込みの選択肢の並びは変えない
+- `columns[].sortOrder` を持つ列で並べ替えるときは、行の値を文字にした値に対応する番号で比べ、昇順は番号の小さい順、降順は番号の大きい順に並べる。値が文字列の配列のセルは、値のうち最も小さい番号で比べる。
+  同じ番号の値どうしは、指定しない列と同じ比べ方で並べる。番号の無い値（`null` と列のキーが無い値を含む）は、向きによらず番号のある値の後ろに、指定しない列と同じ比べ方と向きで並べる。
+  比べた結果が同じ行は `rows` の順のままにする。`state.sort` で描いた直後の並びも同じ比べ方にする。絞り込みの選択肢の並びは変えない
 
 #### ページで区切る
 
-`pageSize` を持つ表は、絞り込み・並べ替えを適用した後の行を `pageSize` 行ずつに区切り、今のページの行だけを描く。全ページ数は区切る前の行の数を `pageSize` で割って切り上げた数（0 行のときは 1）。表の下に `role="group"`・`aria-label` が `表のページ` の要素を配置し、件数と範囲（`{全} 件中 {先頭}〜{末尾} 件`。0 行のときは `0 件`）・前へ・`{今} / {全}`・次へを並べる。`{今} / {全}` は `aria-hidden="true"` にし、`{全} ページ中 {今} ページ目` を視覚的に隠した文字で持つ。前へ・次へは `button` で、移れないときは `aria-disabled="true"` にして押しても何もせず、フォーカスはそのボタンに残す。絞り込み・並べ替え・`pageSize` を変えると 1 ページ目に戻す。`rows` を代入し直したときは今のページを保ち、全ページ数を超えたら最後のページに合わせる。利用者の操作と `rows`・`pageSize` の代入で今のページが変わったときは `mdmark-table-state` を 1 回送信し、`state` の代入では送信しない。`rowProcessing` が `app` の表の行・件数と、`state` の代入での送信は、[アプリが行を処理する表](./API.mark.md#アプリが行を処理する表)に従う。ページの操作は表の横のスクロールに含めず、要素の幅に収めて文字を折り返さない
+- `pageSize` を持つ表は、絞り込み・並べ替えを適用した後の行を `pageSize` 行ずつに区切り、今のページの行だけを描く。
+  全ページ数は区切る前の行の数を `pageSize` で割って切り上げた数（0 行のときは 1）。
+  表の下に `role="group"`・`aria-label` が `表のページ` の要素を配置し、件数と範囲（`{全} 件中 {先頭}〜{末尾} 件`。0 行のときは `0 件`）・前へ・`{今} / {全}`・次へを並べる。
+  `{今} / {全}` は `aria-hidden="true"` にし、`{全} ページ中 {今} ページ目` を視覚的に隠した文字で持つ。
+  前へ・次へは `button` で、移れないときは `aria-disabled="true"` にして押しても何もせず、フォーカスはそのボタンに残す。絞り込み・並べ替え・`pageSize` を変えると 1 ページ目に戻す。
+  `rows` を代入し直したときは今のページを保ち、全ページ数を超えたら最後のページに合わせる。
+  利用者の操作と `rows`・`pageSize` の代入で今のページが変わったときは `mdmark-table-state` を 1 回送信し、`state` の代入では送信しない。
+  `rowProcessing` が `app` の表の行・件数と、`state` の代入での送信は、[アプリが行を処理する表](./API.mark.md#アプリが行を処理する表)に従う。ページの操作は表の横のスクロールに含めず、要素の幅に収めて文字を折り返さない
 
 #### アプリが行を処理する表
 
 `rowProcessing` が `app` の表は、`rows` を代入された順で全て描き、並べ替え・絞り込み・ページ分けで行を隠さず、並べ替えない。
-見出しの並べ替え・絞り込みのドロワー・ページの操作の要素と見た目は、`rowProcessing` を省いた表と同じにする。操作すると、`aria-sort`・絞り込みの選択・今のページの表示をその場で更新し、`mdmark-table-state` を 1 回送信する。行と件数は、アプリが `rows`・`totalRows` を代入し直すまで前のまま出す。並べ替えと絞り込みを変えると、1 ページ目に戻した状態を同じ 1 回のイベントで送信する。
-件数・範囲・全ページ数は `totalRows` と `pageSize` から計算する。`pageSize` を省いた表は、ページの操作を配置しない。表のメニューの件数は、メニューの先頭を `{totalRows} 件`、ボタンの `aria-label` の括弧の中を `{totalRows} 件`、スクリーンリーダーへの通知を `{totalRows} 件` にする（絞り込む前の件数を表が知らないため）。
-`totalRows` か `state` の代入（最初の描画を含む）で今のページが全ページ数を超えた場合は、最後のページに合わせて `mdmark-table-state` を 1 回送信する（最後のページの行はアプリのみが持つため）。それ以外の `rows`・`totalRows`・`state`・`rowProcessing` の代入では送信しない。
-列の操作は、行のデータによらず列の定義のみで決める。並べ替えのボタンは、長文の列を含めて `columns[].sortable` が `false` の列以外に出す。絞り込みの種類は `columns[].filter.type`、省いた列は `columns[].filter.options` があれば `select`、無ければ `text` にする。値が文字列の配列の列は `columns[].multiValue` が `true` の列にする。`columns[].sortOrder` は参照しない。
+見出しの並べ替え・絞り込みのドロワー・ページの操作の要素と見た目は、`rowProcessing` を省いた表と同じにする。
+操作すると、`aria-sort`・絞り込みの選択・今のページの表示をその場で更新し、`mdmark-table-state` を 1 回送信する。
+行と件数は、アプリが `rows`・`totalRows` を代入し直すまで前のまま出す。並べ替えと絞り込みを変えると、1 ページ目に戻した状態を同じ 1 回のイベントで送信する。
+件数・範囲・全ページ数は `totalRows` と `pageSize` から計算する。`pageSize` を省いた表は、ページの操作を配置しない。
+表のメニューの件数は、メニューの先頭を `{totalRows} 件`、ボタンの `aria-label` の括弧の中を `{totalRows} 件`、
+スクリーンリーダーへの通知を `{totalRows} 件` にする（絞り込む前の件数を表が知らないため）。
+`totalRows` か `state` の代入（最初の描画を含む）で今のページが全ページ数を超えた場合は、
+最後のページに合わせて `mdmark-table-state` を 1 回送信する（最後のページの行はアプリのみが持つため）。
+それ以外の `rows`・`totalRows`・`state`・`rowProcessing` の代入では送信しない。
+列の操作は、行のデータによらず列の定義のみで決める。並べ替えのボタンは、長文の列を含めて `columns[].sortable` が `false` の列以外に出す。
+絞り込みの種類は `columns[].filter.type`、省いた列は `columns[].filter.options` があれば `select`、無ければ `text` にする。
+値が文字列の配列の列は `columns[].multiValue` が `true` の列にする。`columns[].sortOrder` は参照しない。
 列の幅と折り返しは、代入された行の中身から計算する。`rows` を代入し直すたびに、読者がつまみで幅を変えた列を除いて再計算する。
 `focusRow` と行のキーの重なりの検査は、代入された行のみを対象にする
 
 #### 行を代入し直したときの表示の維持
 
-`rows`・`totalRows` のみを代入し直したときは、`rowProcessing` によらず、表の行・列の幅（読者がつまみで幅を変えた列を除いて、代入された行の中身から再計算する）・件数・ページの操作の表示のみを更新し、次を保つ。
+`rows`・`totalRows` のみを代入し直したときは、`rowProcessing` によらず、表の行・列の幅（読者がつまみで幅を変えた列を除いて、代入された行の中身から再計算する）・件数・ページの操作の表示のみを更新し、
+次を保つ。
 
 - 並べ替え・絞り込み・今のページ（全ページ数を超えた場合を除く）
 - ピン止め・列の表示と並び順・読者がつまみで変えた列の幅
@@ -2522,11 +3396,14 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 - 見出し・ドロワー・ページの操作・行の追加の入力行の中のフォーカス
 - 表の横のスクロールの位置。表の幅が縮んで代入の前の位置に届かない場合は、右端に合わせる
 
-`scrollPosition` を `rows`・`totalRows` と同時に代入した場合も同じにする。`scrollPosition` のみを代入した場合は、表の行を更新せず、編集中のセルも保ち、[要素の高さに収める](./API.mark.md#要素の高さに収める)の縦の位置のみを変える。
+`scrollPosition` を `rows`・`totalRows` と同時に代入した場合も同じにする。
+`scrollPosition` のみを代入した場合は、表の行を更新せず、編集中のセルも保ち、[要素の高さに収める](./API.mark.md#要素の高さに収める)の縦の位置のみを変える。
 
-`rows`・`totalRows` の代入では、編集中のセルは、`mdmark-cell-edit` を送信せずに取り消す（[セルの編集中の押下](./API.mark.md#セルの編集中の押下)の場合を除く）。本文の行の中のフォーカスは、[行の代入と描き直しの後のフォーカス](./API.mark.md#行の代入と描き直しの後のフォーカス)に従う。
+`rows`・`totalRows` の代入では、編集中のセルは、`mdmark-cell-edit` を送信せずに取り消す（[セルの編集中の押下](./API.mark.md#セルの編集中の押下)の場合を除く）。
+本文の行の中のフォーカスは、[行の代入と描き直しの後のフォーカス](./API.mark.md#行の代入と描き直しの後のフォーカス)に従う。
 
-`rowProcessing` が `element` の表は、代入された行に今の並べ替えと絞り込みを適用する。`select` の絞り込みの選択肢は、代入された行の値から作り直し、同じ値の選択肢の選択とフォーカスを保つ。代入された行に無い値の選択は外し、その選択肢がフォーカスを持っていた場合は、次の選択肢、無ければ前の選択肢、どちらも無ければドロワーへフォーカスを移す。
+`rowProcessing` が `element` の表は、代入された行に今の並べ替えと絞り込みを適用する。`select` の絞り込みの選択肢は、代入された行の値から作り直し、同じ値の選択肢の選択とフォーカスを保つ。
+代入された行に無い値の選択は外し、その選択肢がフォーカスを持っていた場合は、次の選択肢、無ければ前の選択肢、どちらも無ければドロワーへフォーカスを移す。
 
 `rowProcessing` が `element` の表で、代入された行の値により、列の並べ替えのボタンの有無・絞り込みの種類・値が文字列の配列の列としての扱い・長文の列としての扱いのどれかが変わる場合は、[描き直し](./API.mark.md#描き直し)に従う
 
@@ -2536,13 +3413,17 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 複数の表をまとめて描く
 
-描画を予約した全ての要素を、次のマイクロタスクでまとめて描く（[セルの編集中の押下](./API.mark.md#セルの編集中の押下)の場合は、押した操作の処理が終わった後の次のタスクで、ページの全ての `<mdmark-table>` をまとめて描く）。初回の描画・描き直し・行の置き換え（`rows`・`totalRows` のみの代入）・`state` と前の状態を戻す処理のどれも、書き込みとレイアウトの値の取得を要素をまたいでそれぞれまとめ、スタイルとレイアウトの計算の回数を要素の数に比例して増やさない。
+描画を予約した全ての要素を、次のマイクロタスクでまとめて描く（[セルの編集中の押下](./API.mark.md#セルの編集中の押下)の場合は、押した操作の処理が終わった後の次のタスクで、ページの全ての `<mdmark-table>` をまとめて描く）。
+初回の描画・描き直し・行の置き換え（`rows`・`totalRows` のみの代入）・`state` と前の状態を戻す処理のどれも、書き込みとレイアウトの値の取得を要素をまたいでそれぞれまとめ、
+スタイルとレイアウトの計算の回数を要素の数に比例して増やさない。
 
-描いた後に複数の要素の幅か表示が同時に変わった場合も、`columns[].hideMaxWidth` の列を隠す判定と表示の切り替え・列の幅・ピン止め・表のメニューのボタンの位置・見出し行を留める位置の再計算を、要素をまたいで同じくまとめ、レイアウトの計算の回数を要素の数に比例して増やさない（アプリの画面の閉じた `details` の中の要素を除く）。`mdmark-table-state` は送信しない。
+描いた後に複数の要素の幅か表示が同時に変わった場合も、`columns[].hideMaxWidth` の列を隠す判定と表示の切り替え・列の幅・ピン止め・表のメニューのボタンの位置・見出し行を留める位置の再計算を、
+要素をまたいで同じくまとめ、レイアウトの計算の回数を要素の数に比例して増やさない（アプリの画面の閉じた `details` の中の要素を除く）。`mdmark-table-state` は送信しない。
 
 まとめて描いた表と再計算した表の列の幅・ピン止め・見出し行を留める位置・横スクロールの有無・隠す列と、イベントの内容と回数は、1 つのみを描いた場合と同じにする。
 
-1 つの表を描く処理が例外を投げても、ほかの表は描き終える。失敗した要素は、例外が起きた箇所によらず、前の表の操作とイベントの受け取りを解除し、要素の中を空にする。例外は、全ての表を描き終えた後に 1 件ずつ `window` の `error` イベントで通知する。描いた後の再計算が例外を投げた場合は、要素の中を空にせず、ほかの表の再計算を続けて同じく通知する。
+1 つの表を描く処理が例外を投げても、ほかの表は描き終える。失敗した要素は、例外が起きた箇所によらず、前の表の操作とイベントの受け取りを解除し、要素の中を空にする。
+例外は、全ての表を描き終えた後に 1 件ずつ `window` の `error` イベントで通知する。描いた後の再計算が例外を投げた場合は、要素の中を空にせず、ほかの表の再計算を続けて同じく通知する。
 
 まとめて描く間に、`columns[].render` かイベントの受け取りがほかの要素を変えた場合は、次のとおり扱う。
 
@@ -2551,19 +3432,26 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### はみ出す表のメニューのボタンの場所
 
-表のメニューのボタンを持つ表が `<mdmark-table>` の幅からはみ出す間は、[はみ出す表のメニューのボタンの場所](./API.mark.md#はみ出す表のメニューのボタンの場所)と同じ場所にボタンを配置する。場所は `<mdmark-table>` の幅の中に取り、要素の幅を変えない
+- 表のメニューのボタンを持つ表が `<mdmark-table>` の幅からはみ出す間は、[はみ出す表のメニューのボタンの場所](./API.mark.md#はみ出す表のメニューのボタンの場所)と同じ場所にボタンを配置する
+- 場所は `<mdmark-table>` の幅の中に取り、要素の幅を変えない
 
 #### 閉じた折り畳みの中の表
 
-アプリの画面の閉じた `details` の中に配置した表は、[見出し行と集計の行を留める](./API.mark.md#見出し行と集計の行を留める)と同じく、開いた後の最初の描画から、見出し行と表のメニューのボタンを、開いた `details` の中で描いた表と同じ位置に描く
+アプリの画面の閉じた `details` の中に配置した表は、[見出し行と集計の行を留める](./API.mark.md#見出し行と集計の行を留める)と同じく、開いた後の最初の描画から、見出し行と表のメニューのボタンを、
+開いた `details` の中で描いた表と同じ位置に描く
 
 #### 行を押せない表
 
-`features.rowpress` の `enabled` が `false` の表は、本文の行に class `mdmark-row-pressable` と `tabindex` を付けず、行にポインターを乗せてもカーソルと面の色を変えない。セルを押しても `mdmark-row-click` を送信しない。並べ替え・絞り込み・ページの操作・テーブル設定・行の追加・ポインターでのセルの編集は、行を押せる表と同じ
+- `features.rowpress` の `enabled` が `false` の表は、本文の行に class `mdmark-row-pressable` と `tabindex` を付けず、
+  行にポインターを乗せてもカーソルと面の色を変えない
+- セルを押しても `mdmark-row-click` を送信しない
+- 並べ替え・絞り込み・ページの操作・テーブル設定・行の追加・ポインターでのセルの編集は、行を押せる表と同じ
 
 #### 行を押せない表のセルのキー操作
 
-表示している編集できるセル（編集できる列のセルのうち、`rows[].editable` が `false` の行・絞り込みで隠れた行・今のページの外の行・隠した列・幅で隠れた列のセルを除いたもの）の 1 つだけを `tabindex="0"`（ほかは `-1`）にする。最初に描いた直後は、表示している最初の編集できるセルにする（行の代入と描き直しの後は、[行の代入と描き直しの後のフォーカス](./API.mark.md#行の代入と描き直しの後のフォーカス)）。編集できるセルが無い表は、どのセルにも `tabindex` を付けない。
+表示している編集できるセル（編集できる列のセルのうち、`rows[].editable` が `false` の行・絞り込みで隠れた行・今のページの外の行・隠した列・幅で隠れた列のセルを除いたもの）
+の 1 つだけを `tabindex="0"`（ほかは `-1`）にする。最初に描いた直後は、表示している最初の編集できるセルにする（行の代入と描き直しの後は、[行の代入と描き直しの後のフォーカス](./API.mark.md#行の代入と描き直しの後のフォーカス)）。
+編集できるセルが無い表は、どのセルにも `tabindex` を付けない。
 
 | 操作 | 動作 |
 | --- | --- |
@@ -2574,25 +3462,35 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | Enter・F2 | そのセルの編集を始める |
 | 編集中の Enter・Esc | 確定・取り消しの後、編集したセルへフォーカスを戻す |
 
-フォーカスを移したセルと、押して編集を始めたセルを `tabindex="0"` にする。`tabindex="0"` のセルが隠れた場合は、表示している最初の編集できるセルへ替える。隠れたセルがフォーカスを持っていた場合は、替えた先のセルへ、無ければ表のスクロールする要素へフォーカスも移す
+フォーカスを移したセルと、押して編集を始めたセルを `tabindex="0"` にする。`tabindex="0"` のセルが隠れた場合は、表示している最初の編集できるセルへ替える。
+隠れたセルがフォーカスを持っていた場合は、替えた先のセルへ、無ければ表のスクロールする要素へフォーカスも移す
 
 #### 行を押せない表の支援技術への役割
 
-編集できる列を持つ、行を押せない表は、`table` 要素を `role="grid"` にし、本文の編集できないセルに `aria-readonly="true"` を付ける。編集できる列を持たない表と、行を押せる表には付けない
+- 編集できる列を持つ、行を押せない表は、`table` 要素を `role="grid"` にし、本文の編集できないセルに `aria-readonly="true"` を付ける。編集できる列を持たない表と、行を押せる表には付けない
 
 #### 行を押せない表のフォーカスの位置
 
-行を押せない表でフォーカスを移したセルは、留めた見出し行（`--mdmark-sticky-top` のずれを含む）と、左端に留めた列（ピン止めの列）に隠れず、セルの全体がスクロールする場所と表の横のスクロールの範囲に入る位置までスクロールする。既に全体が見えているセルではスクロールしない。フォーカスを移したセルが留めた列のセルの場合は、横にスクロールしない。スクロールの先頭に達して、それ以上スクロールできない場合は対象にしない（表の上の高さが `--mdmark-sticky-top` より小さい配置で、留めた見出し行が最初の行に重なる）。
+行を押せない表でフォーカスを移したセルは、留めた見出し行（`--mdmark-sticky-top` のずれを含む）と、左端に留めた列（ピン止めの列）に隠れず、
+セルの全体がスクロールする場所と表の横のスクロールの範囲に入る位置までスクロールする。既に全体が見えているセルではスクロールしない。フォーカスを移したセルが留めた列のセルの場合は、横にスクロールしない。
+スクロールの先頭に達して、それ以上スクロールできない場合は対象にしない（表の上の高さが `--mdmark-sticky-top` より小さい配置で、留めた見出し行が最初の行に重なる）。
 
 留めた見出し行と列を除いた範囲がセルより狭い場合は、セルの左端を留めた列の右端に、セルの上端を留めた見出し行の下端に合わせる
 
 #### 行を押せない表の行を画面に出す
 
-行を押せない表の `focusRow(key)` は、フォーカスを移さず、行のページへの移動と、行が留めた見出し行に隠れずに画面に入るまでのスクロールのみをする（スクロールの先頭に達した場合の扱いは、[行を押せない表のフォーカスの位置](./API.mark.md#行を押せない表のフォーカスの位置)と同じ）。`tabindex="0"` のセルは、移動先の行で表示している最初の編集できるセルにする。その行に無ければ、表示の順でその行より後にある最初の編集できるセル、無ければその行より前にある最も近いセルにする。表示している編集できるセルが表に無ければ変えない。ページの移動での `mdmark-table-state` の送信と、無いキー・絞り込みで隠れた行のキーの扱いは、行を押せる表と同じ
+- 行を押せない表の `focusRow(key)` は、フォーカスを移さず、行のページへの移動と、
+  行が留めた見出し行に隠れずに画面に入るまでのスクロールのみをする（スクロールの先頭に達した場合の扱いは、[行を押せない表のフォーカスの位置](./API.mark.md#行を押せない表のフォーカスの位置)と同じ）
+- `tabindex="0"` のセルは、移動先の行で表示している最初の編集できるセルにする
+- その行に無ければ、表示の順でその行より後にある最初の編集できるセル、無ければその行より前にある最も近いセルにする
+- 表示している編集できるセルが表に無ければ変えない
+- ページの移動での `mdmark-table-state` の送信と、無いキー・絞り込みで隠れた行のキーの扱いは、行を押せる表と同じ
 
 #### 行を押せる表のフォーカスの位置
 
-行を押せる表で、↑・↓ キーか `focusRow(key)` でフォーカスを移した行と、セルの編集を Enter で確定した後か Esc で取り消した後にフォーカスが戻った行は、行の全体が、留めた見出し行（`--mdmark-sticky-top` のずれを含む）に隠れずに、スクロールする場所に入る位置までスクロールする。既に全体が見えている行ではスクロールしない。留めた見出し行を除いた範囲より高い行は対象にしない。スクロールの先頭に達して、それ以上スクロールできない場合は対象にしない（表の上の高さが `--mdmark-sticky-top` より小さい配置で、留めた見出し行が最初の行に重なる）。表の横のスクロールの位置は変えない。
+行を押せる表で、↑・↓ キーか `focusRow(key)` でフォーカスを移した行と、セルの編集を Enter で確定した後か Esc で取り消した後にフォーカスが戻った行は、行の全体が、
+留めた見出し行（`--mdmark-sticky-top` のずれを含む）に隠れずに、スクロールする場所に入る位置までスクロールする。既に全体が見えている行ではスクロールしない。留めた見出し行を除いた範囲より高い行は対象にしない。
+スクロールの先頭に達して、それ以上スクロールできない場合は対象にしない（表の上の高さが `--mdmark-sticky-top` より小さい配置で、留めた見出し行が最初の行に重なる）。表の横のスクロールの位置は変えない。
 
 表の中のリンク・ボタン・入力欄へ、Tab キーと Shift + Tab キーで移る場合は、行を押せるかによらず、[表の中の移動先を隠さない](./API.mark.md#表の中の移動先を隠さない)に従う
 
@@ -2600,7 +3498,8 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 `fill` が `true` の場合のみ、表を要素の高さに収め、表を包む要素（`.mdmark-table-scroll`）の中で縦と横にスクロールさせる。横スクロールバーは `.mdmark-table-scroll` の下端に出る。
 「行追加」のボタン・行の追加の入力行・ページの操作は縮めずに要素の高さの中に残し、`.mdmark-table-scroll` のみを縮める。
-`.mdmark-table-scroll` は、見出し行と本文の 1 行が見える高さより縮めない（行の高さの合計がこの高さより低い表は、行の高さの合計）。行の追加の入力行を開いた場合など、ここまで縮めても要素の高さに収まらない場合のみ、要素の中身全体を要素の中で縦にスクロールさせ、後ろの内容に重ねない。
+`.mdmark-table-scroll` は、見出し行と本文の 1 行が見える高さより縮めない（行の高さの合計がこの高さより低い表は、行の高さの合計）。
+行の追加の入力行を開いた場合など、ここまで縮めても要素の高さに収まらない場合のみ、要素の中身全体を要素の中で縦にスクロールさせ、後ろの内容に重ねない。
 行が少なく要素の高さに収まる場合は、`.mdmark-table-scroll` を行の高さより伸ばさない。
 要素に高さの指定が無い場合は、省いた場合と同じ高さで描く。
 
@@ -2612,7 +3511,8 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | 無い | 省いた場合と同じ位置に留める | 省いた場合と同じ位置に留める |
 
 ピン止めした列は、縦にスクロールしても左端に留まる。
-[行を押せる表のフォーカスの位置](./API.mark.md#行を押せる表のフォーカスの位置)と「行を押せない表のフォーカスの位置」の、移った行とセルを隠さない余白には、`--mdmark-sticky-top` のずれを含める。このため、見出し行の下端からこのずれの範囲にある行とセルへ移った場合は、全体が見えていても、その範囲の外までスクロールする。
+[行を押せる表のフォーカスの位置](./API.mark.md#行を押せる表のフォーカスの位置)と「行を押せない表のフォーカスの位置」の、移った行とセルを隠さない余白には、`--mdmark-sticky-top` のずれを含める。
+このため、見出し行の下端からこのずれの範囲にある行とセルへ移った場合は、全体が見えていても、その範囲の外までスクロールする。
 
 列の幅は、縦のスクロールバーの幅を除いた幅で決め、全ての列が収まる表に横のスクロールを出さない。スクロールバーが無い幅で決めた列の幅で、行が要素の高さに収まる場合は、縦のスクロールバーを出さない幅に決める。
 
@@ -2625,14 +3525,18 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | 無い | ある | 要素の中身全体をスクロールさせ、中身全体の端で止める。要素の外側はスクロールさせない |
 | 無い | 無い | 要素の外側をスクロールさせる |
 
-描き直しと行の代入のし直しの後も、縦と横のスクロールの位置を保つ。表が縮んで前の位置に届かない場合は、下端と右端に合わせる。`columns[].hideMaxWidth` で隠れている列がある場合は、列を隠した後の行の高さで、縦の位置を代入の前と同じにする（差は 1px 以内）。
-`scrollPosition.resetKey` が前に描いた値と違う場合は、縦の位置を先頭へ戻し、横の位置は保つ。`rows` と同時に代入した場合と、`scrollPosition` のみを代入した場合の両方に適用する。値は文字列で比べ、省いた状態と空の文字列も区別する。先頭へ戻した後のフォーカスは、[行の代入と描き直しの後のフォーカス](./API.mark.md#行の代入と描き直しの後のフォーカス)に従い、フォーカスを持つ行の位置まではスクロールしない。
-今のページ・並べ替え・絞り込みのどれかが変わった場合は、`rowProcessing` によらず、変わった時点で縦の位置を先頭へ戻し、横の位置は保つ。利用者の操作で変わった場合と、`state`・`pageSize` の代入で変わった場合の両方に適用する。`focusRow(key)` で別のページの行へ移る場合は、先頭へ戻した後に、その行が見える位置までスクロールする。
+描き直しと行の代入のし直しの後も、縦と横のスクロールの位置を保つ。表が縮んで前の位置に届かない場合は、下端と右端に合わせる。
+`columns[].hideMaxWidth` で隠れている列がある場合は、列を隠した後の行の高さで、縦の位置を代入の前と同じにする（差は 1px 以内）。
+`scrollPosition.resetKey` が前に描いた値と違う場合は、縦の位置を先頭へ戻し、横の位置は保つ。`rows` と同時に代入した場合と、`scrollPosition` のみを代入した場合の両方に適用する。
+値は文字列で比べ、省いた状態と空の文字列も区別する。先頭へ戻した後のフォーカスは、[行の代入と描き直しの後のフォーカス](./API.mark.md#行の代入と描き直しの後のフォーカス)に従い、フォーカスを持つ行の位置まではスクロールしない。
+今のページ・並べ替え・絞り込みのどれかが変わった場合は、`rowProcessing` によらず、変わった時点で縦の位置を先頭へ戻し、横の位置は保つ。
+利用者の操作で変わった場合と、`state`・`pageSize` の代入で変わった場合の両方に適用する。`focusRow(key)` で別のページの行へ移る場合は、先頭へ戻した後に、その行が見える位置までスクロールする。
 `fill` を代入し直すと描き直す
 
 #### 要素の高さに収めた表の印刷
 
-印刷では、`fill` が `true` の要素の高さと高さの上限を、アプリの CSS の指定によらず解除し、`.mdmark-table-scroll` の縦のスクロールをやめて、描いている行を全て出す。後ろの内容とは重ならない。表の幅は[印刷の表の幅](./API.mark.md#印刷の表の幅)に従う
+- 印刷では、`fill` が `true` の要素の高さと高さの上限を、アプリの CSS の指定によらず解除し、`.mdmark-table-scroll` の縦のスクロールをやめて、描いている行を全て出す。後ろの内容とは重ならない。
+  表の幅は[印刷の表の幅](./API.mark.md#印刷の表の幅)に従う
 
 #### 列の表示の切り替えを付ける条件
 
@@ -2643,13 +3547,17 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 - 代入した `state` か、描き直す前の表から引き継いだ状態（描き直しで加わった `columns[].hidden` の列を含む）により、1 列以上を隠す（先頭の列のキーと無い列のキーは数えない）
 - 描き直す前の表が、隠した列があることにより `columns` の機能を付けた表である
 
-隠した列があることにより付けた表は、描いた時点で 1 列以上を隠し、`columns` の機能を持つ表と、その表から続けて描き直した表を指す。描いた後に利用者が隠した列は、描き直す直前の表で隠れていれば数える（`hidden` が空の配列の `state` を代入して描き直す場合も含む）。
+隠した列があることにより付けた表は、描いた時点で 1 列以上を隠し、`columns` の機能を持つ表と、その表から続けて描き直した表を指す。
+描いた後に利用者が隠した列は、描き直す直前の表で隠れていれば数える（`hidden` が空の配列の `state` を代入して描き直す場合も含む）。
 3 つ目と 4 つ目の条件は、`features.columns` の `enabled` が `false` でも適用し、`state` の代入の有無によらない。
-描き直す前の表が無い描画（最初の描画と、誤りの通知ブロックを出した後の描画と、描く処理が例外を投げた後の描画）では、4 つ目の条件を適用しない。そのため、`hidden` が空の配列の `state` を最初に代入したのみでは付けない。同じく、`state` を代入しない最初の描画で `features.columns` の `enabled` が `false` の場合は付けず、`columns[].hidden` が `true` の列も隠さない。全ての列を表示した状態の復元でも付ける場合は、`features` に `{ columns: {} }` を指定する。
+描き直す前の表が無い描画（最初の描画と、誤りの通知ブロックを出した後の描画と、描く処理が例外を投げた後の描画）では、4 つ目の条件を適用しない。そのため、`hidden` が空の配列の `state` を最初に代入したのみでは付けない。
+同じく、`state` を代入しない最初の描画で `features.columns` の `enabled` が `false` の場合は付けず、`columns[].hidden` が `true` の列も隠さない。
+全ての列を表示した状態の復元でも付ける場合は、`features` に `{ columns: {} }` を指定する。
 
 #### 行の代入と描き直しの後のフォーカス
 
-`rows` の代入か、ほかのプロパティの代入による描き直しの前に、表の中の要素がフォーカスを持つ場合は、`rowProcessing` と行を押せるかによらず、次の要素へフォーカスを戻す。戻す際に、縦と横のスクロールの位置を変えず、`mdmark-row-click`・`mdmark-cell-edit` を送信しない。表の中の要素がフォーカスを持たない場合は、フォーカスを移さない。
+`rows` の代入か、ほかのプロパティの代入による描き直しの前に、表の中の要素がフォーカスを持つ場合は、`rowProcessing` と行を押せるかによらず、次の要素へフォーカスを戻す。
+戻す際に、縦と横のスクロールの位置を変えず、`mdmark-row-click`・`mdmark-cell-edit` を送信しない。表の中の要素がフォーカスを持たない場合は、フォーカスを移さない。
 
 | 前にフォーカスを持つ要素 | 後にフォーカスを持つ要素 |
 | --- | --- |
@@ -2671,13 +3579,16 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 絞り込みで隠れた行と、今のページの外へ移った行は、無くなった行と同じく候補にしない。
 該当する要素が無い場合は、行を押せない表の編集できるセルでは表示している最初の編集できるセルへ、それ以外と、編集できるセルも無い場合は、表のスクロールする要素（`.mdmark-table-scroll`）へフォーカスを移す。
 
-`tabindex="0"` の行かセルは、フォーカスを戻した行かセルにする。フォーカスを行にもセルにも戻さない場合は、前に `tabindex="0"` だった行かセルと同じキーのものを表示していればそれにし、無ければ表示している最初の行か編集できるセルにする。
+`tabindex="0"` の行かセルは、フォーカスを戻した行かセルにする。
+フォーカスを行にもセルにも戻さない場合は、前に `tabindex="0"` だった行かセルと同じキーのものを表示していればそれにし、無ければ表示している最初の行か編集できるセルにする。
 
-フォーカスが別の要素へ移る途中に代入された場合（値を変えたセルの入力欄から Tab キーかポインターで移る際に、`mdmark-cell-edit` の受け取りの中で代入する場合など）は、移る先の要素を、前にフォーカスを持つ要素として扱う。移る先が表の外の要素なら、その要素がフォーカスを持つ
+フォーカスが別の要素へ移る途中に代入された場合（値を変えたセルの入力欄から Tab キーかポインターで移る際に、`mdmark-cell-edit` の受け取りの中で代入する場合など）は、移る先の要素を、
+前にフォーカスを持つ要素として扱う。移る先が表の外の要素なら、その要素がフォーカスを持つ
 
 #### セルの中の対応する要素
 
-行の代入と描き直しの後に、セルの中のフォーカスを戻す要素を、同じ列のセルの中のフォーカスできる要素（無効のボタンと、`tabindex` が負の要素を除く）から、次の順で決める。名前は、読み上げ用の名前（`aria-labelledby` が指す要素の文字、無ければ `aria-label`、無ければ中の文字と `img` の `alt`、無ければ `title`）とする。
+行の代入と描き直しの後に、セルの中のフォーカスを戻す要素を、同じ列のセルの中のフォーカスできる要素（無効のボタンと、`tabindex` が負の要素を除く）から、次の順で決める。
+名前は、読み上げ用の名前（`aria-labelledby` が指す要素の文字、無ければ `aria-label`、無ければ中の文字と `img` の `alt`、無ければ `title`）とする。
 
 1. 前にフォーカスを持つ要素そのものが、そのセルの中にあれば、その要素
 2. 前にフォーカスを持つ要素の名前が空でなければ、タグ名と名前が同じ要素。2 つ以上あれば、前のセルでタグ名と名前が同じ要素の中での順番が同じ要素
@@ -2695,7 +3606,8 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### セルの編集中の押下
 
-セルの編集中に、マウスの主ボタンかタップで入力欄の外を押し、フォーカスが入力欄から外れた場合は、外れた時点では確定せず、次の時点で 1 回だけ確定する。押す要素は、同じ表の要素・別の表・表の外の要素を問わない。押している間は入力欄が残り、行の高さが変わらないため、`click` が押した要素に届く。
+セルの編集中に、マウスの主ボタンかタップで入力欄の外を押し、フォーカスが入力欄から外れた場合は、外れた時点では確定せず、次の時点で 1 回だけ確定する。押す要素は、同じ表の要素・別の表・表の外の要素を問わない。
+押している間は入力欄が残り、行の高さが変わらないため、`click` が押した要素に届く。
 
 | 押した後 | 確定の時点 |
 | --- | --- |
@@ -2707,18 +3619,50 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 主ボタン以外の押下と、Tab キー・スクリプトによるフォーカスの移動では、フォーカスが外れた時点で確定する。
 指でスクロールする場合など、フォーカスが入力欄に残る間は、確定せずに編集を続ける。
 
-フォーカスが外れてから、押した操作の処理が終わるまでの間に代入されたプロパティは、次のマイクロタスクでは描かず、処理が終わった後の次のタスクで、最後に代入された値を 1 回だけ描く。`mdmark-cell-edit` の受け取りの中の代入も含む。この間の代入では、確定を待っている編集を取り消さず、確定してから描く。確定の前か `mdmark-cell-edit` の受け取りの中で `rows` を代入した場合は、確定した値を重ねずに、代入された `rows` の値を描く。上の表のどの場合も、確定した後の次のタスクで待ちを終え、その後の代入は次のマイクロタスクで描く。
+フォーカスが外れてから、押した操作の処理が終わるまでの間に代入されたプロパティは、次のマイクロタスクでは描かず、処理が終わった後の次のタスクで、最後に代入された値を 1 回だけ描く。
+`mdmark-cell-edit` の受け取りの中の代入も含む。この間の代入では、確定を待っている編集を取り消さず、確定してから描く。
+確定の前か `mdmark-cell-edit` の受け取りの中で `rows` を代入した場合は、確定した値を重ねずに、代入された `rows` の値を描く。
+上の表のどの場合も、確定した後の次のタスクで待ちを終え、その後の代入は次のマイクロタスクで描く。
 押したボタン・リンク・見出しのボタンは、処理が終わるまで置き換わらない。描いた後のフォーカスは、[行の代入と描き直しの後のフォーカス](./API.mark.md#行の代入と描き直しの後のフォーカス)に従う。
 
 押した編集できるセルは、確定の後に編集を始める。続けて上の代入を描く場合は、その編集を取り消さず、同じ行のキー・同じ列のセルを、代入された値の入力欄にして編集を続ける。そのセルが無くなったか編集できなくなった場合は、編集を終える
 
+#### 変えた列の幅の保持と復元
+
+`state` と `mdmark-table-state` の `widths` は、描かれている幅ではなく、利用者がつまみで変えた幅か、代入された幅を返却する。
+列が `columns[].hideMaxWidth` かテーブル設定で隠れている間も、`columns`・`rows`・`features` の代入で描き直した後も、同じ値を返却する。
+
+`widths` を持つ `state` を代入した場合と描き直した場合は、その列を次のとおり描く。
+
+- 見出しのセルの外側の幅を、`widths` の幅との差が 1px 以内になるように描く。利用側のページの `box-sizing` の指定によって変えない
+- 描く時点の最小幅から上限までの範囲を超える幅は、範囲に収めて描く。最小幅と上限は、列の幅のつまみで変えられる範囲と同じで、`columns[].hideMaxWidth` の列を隠した後の表で決める。
+  収めた場合も `widths` は変えず、描いた幅は次に描き直すまで再調整しない
+- 隠れている列は、もう一度出した時点でその幅で描く
+
+次の列は、保持した幅を破棄して自動の幅で描き、`widths` に含めない。
+
+- つまみのダブルクリック・ダブルタップ・Enter で幅の指定を解除した列
+- 代入した `state` の `widths` に無い列と、値が `0` の列
+- 代入し直した `columns` に無い列
+
+`resize` の機能が無い表は、代入された `widths` を適用せずに自動の幅で描き、返却する `widths` を空にする
+
 ### 副作用
 
-要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。セルの編集中のみ、入力欄の外の押下を判定するため、ページの `mousedown`・`mouseup`・`click`・`dragend`・`contextmenu`・`keydown` と、`window` の `blur` を受け取る。表を描いている間は `window` の `beforeprint`・`afterprint` を受け取り、要素を document から外すと受け取りをやめる。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
+- 要素の中身を書き換え、表の操作とページの操作のイベントを要素の中に付ける
+- 絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る
+- セルの編集中のみ、入力欄の外の押下を判定するため、ページの `mousedown`・`mouseup`・`click`・`dragend`・`contextmenu`・`keydown` と、
+  `window` の `blur` を受け取る
+- 表を描いている間は `window` の `beforeprint`・`afterprint` を受け取り、要素を document から外すと受け取りをやめる
+- 要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する
+- 指定された配列とオブジェクトは書き換えない
 
 ### 重ねて呼んだ場合
 
-複数の要素の書き込みとレイアウトの値の取得は、要素をまたいでまとめて実行する（[複数の表をまとめて描く](./API.mark.md#複数の表をまとめて描く)）。描画の結果・イベント・失敗は要素ごとに独立する。同じマイクロタスクの中の複数のプロパティの代入は、まとめて 1 回だけ描く。描き直しは前の描画の操作とイベントの受け取りを片付けてから行う
+- 複数の要素の書き込みとレイアウトの値の取得は、要素をまたいでまとめて実行する（[複数の表をまとめて描く](./API.mark.md#複数の表をまとめて描く)）
+- 描画の結果・イベント・失敗は要素ごとに独立する
+- 同じマイクロタスクの中の複数のプロパティの代入は、まとめて 1 回だけ描く
+- 描き直しは前の描画の操作とイベントの受け取りを片付けてから行う
 
 ### プロパティの構造
 
@@ -2729,52 +3673,52 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | `columns[]` | 必須 | `array` | 列の定義。配列の順が、描いた直後の列の順。要素は 1 つ以上 |
 | `columns[].key` | 必須 | `string` | 行のデータからその列の値を参照するキー。イベントで列を特定する値にもする |
 | `columns[].title` | 必須 | `string` | 列の見出しに出す文字。文字のまま出し、HTML として解釈しない |
-| `columns[].pinned` | 任意 | `bool` | 描いた直後にピン止めする。`pin` の機能が付く。意味は表のマーカーの設定の `columns.{列名}.pinned` と同じ。`state` を指定せずに描き直す場合は、描いていた表に無かった列にのみ適用し、描いていた表にあった列は今のピン止めを保つ |
-| `columns[].hidden` | 任意 | `bool` | 描いた直後に列を隠す。`columns` の機能（列の表示・非表示）が付く。`state` を指定しない最初の描画で `features.columns` の `enabled` が `false` の場合は、機能が付かず、列も隠さない。`state` を指定せずに描き直す場合は、描いていた表に無かった列にのみ適用し、描いていた表にあった列は今の表示を保つ。描いた後に列の表示を変える場合は `state.hidden` を指定する |
+| `columns[].pinned` | 任意 | `bool` | 描いた直後にピン止めする。`pin` の機能が付く。意味は表のマーカーの設定の `columns.{列名}.pinned` と同じ |
+| `columns[].hidden` | 任意 | `bool` | 描いた直後に列を隠す。`columns` の機能（列の表示・非表示）が付く |
 | `columns[].filter` | 任意 | `object` | この列に絞り込みを付ける。`filter` の機能が付く |
-| `columns[].filter.type` | 任意 | `enum` | `select`（値を選ぶ）/ `text`（文字で絞る）/ `date`（日付の範囲）。省くと、表のマーカーの設定の `columns.{列名}.filter.type` と同じ決め方で決める。`rowProcessing` が `app` の表で省くと、`columns[].filter.options` を持つ列は `select`、持たない列は `text` にする |
-| `columns[].filter.match` | 任意 | `enum` | 値が文字列の配列の列で、描いた直後の絞り込みの方法。`any`（選んだ値のどれかを含む行）/ `all`（選んだ値を全て含む行）。利用者は絞り込みのドロワーで切り替えられる。省くと `any` |
+| `columns[].filter.type` | 任意 | `enum` | `select`（値を選ぶ）/ `text`（文字で絞る）/ `date`（日付の範囲） |
+| `columns[].filter.match` | 任意 | `enum` | 値が文字列の配列の列で、描いた直後の絞り込みの方法。`any`（選んだ値のどれかを含む行）/ `all`（選んだ値を全て含む行） |
 | `columns[].width` | 任意 | `object` | 列の幅。キー（`mode`・`min`・`max`）と意味は表のマーカーの設定の `columns.{列名}.width` と同じ。省くと自動で計算する |
 | `columns[].editable` | 任意 | `bool` | `true` の列のセルを押すと、表の部品が入力欄を描いて編集を始める。省くと `false` |
-| `rows[]` | 必須 | `array` | 行のデータ。配列の順が、並べ替えていないときの行の順。空の配列は空の表を描く。`rowProcessing` が `app` の表では、アプリが並べ替え・絞り込み・ページ分けを済ませた 1 ページ分の行のみを指定する |
+| `rows[]` | 必須 | `array` | 行のデータ。配列の順が、並べ替えていないときの行の順。空の配列は空の表を描く |
 | `rows[].key` | 必須 | `string` | 行を特定する値。行の押下・セルの編集のイベントでアプリへ通知し、行のデータを指定し直したときに同じ行を見分ける |
-| `rows[].values` | 必須 | `object` | `columns[].key` をキーにした値の組。値は文字列・数値・`null`・文字列の配列のどれかで、文字にして出し HTML として解釈しない。文字列の配列は、値ごとのチップにして並べる。文字列の配列の列は、並べ替えでは値を `, ` でつないだ文字列で比べ（`columns[].sortOrder` を持つ列は `columns[].sortOrder` のとおりに比べる）、`columns[].editable` が `true` でも編集を始めず、`columns[].filter.type` に `text`・`date` を指定しても `select` として絞り込む。`null` と列のキーが無い値は空のセルにする。並べ替えと絞り込みはこの値で動き、数値は数値のまま比べる。セルの編集のイベントは、前の値を指定された型のまま、確定した値を入力欄の文字列で通知する |
-| `features` | 任意 | `object` | 種類 `data` の機能に追加する・削除する機能。受け付けるキーは `sort`・`pin`・`filter`・`resize`・`count`・`columns`・`reorder`・`add`（行の追加）・`rowpress`（行の押下）で、`add`・`rowpress` を除くキーの意味は表のマーカーの設定の `features` と同じ。`total`・`copy`・`rowlink` と知らないキーは受け付けず、表の場所に誤りの通知を出す。列の定義に記載した機能は、記載しなくても付く。隠した列があることにより付いた `columns` の機能は、全ての列を表示した後も、同じ要素を描き直す間は保つ |
+| `rows[].values` | 必須 | `object` | `columns[].key` をキーにした値の組。値は文字列・数値・`null`・文字列の配列のどれかで、文字にして出し HTML として解釈しない |
+| `features` | 任意 | `object` | 種類 `data` の機能に追加する・削除する機能 |
 | `features.add` | 任意 | `object` | キーを記載すると、表の下の左端に「行追加」のボタンを配置する。押すと行の追加のイベントを通知し、行はアプリが行のデータに追加する |
-| `rows[].editable` | 任意 | `bool` | `false` の行は、`columns[].editable` が `true` の列のセルでも編集を始めず、編集できるセルの目印を出さない。省くと `true` |
+| `rows[].editable` | 任意 | `bool` | `false` の行は、`columns[].editable` が `true` の列のセルでも編集を始めず、編集できるセルの目印を出さない |
 | `rows[].className` | 任意 | `string` | 行の要素に付ける class。空白で区切って複数を指定できる。見た目はアプリの CSS が決める |
 | `rows[].cellClassNames` | 任意 | `object` | `columns[].key` をキーにした、セルの要素（余白を含むセル全体）に付ける class の組。無い列のキーは無視する |
 | `features.add.keyTitle` | 任意 | `string` | 記載すると、行の追加の入力行の先頭に、この列名で行のキーの入力欄を出す。入力した行のキーは行の追加のイベントで通知する。省くと行のキーの入力欄を出さない |
-| `state` | 任意 | `object` | 利用者が表で変える並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅・今のページの今の値。指定すると描いた直後にその状態にする。表の部品は利用者の操作で状態が変わるたびに今の値を通知し、アプリが参照できるようにする。省いたキーは今と同じ既定にする。子のキーで無い列のキーを指したときは、その列のキーを無視する（誤りの通知を出さない）。記載したキーは、列の定義の同じ意味の指定（`columns[].pinned`・`columns[].hidden`・`columns[].filter.match`）より優先する |
+| `state` | 任意 | `object` | 利用者が表で変える並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅・今のページの今の値。指定すると描いた直後にその状態にする |
 | `state.sort` | 任意 | `object` | 並べ替えている列と向き。`null` は並べ替えていない状態 |
 | `state.sort.key` | 必須 | `string` | 並べ替えている列の `columns[].key` |
 | `state.sort.direction` | 必須 | `enum` | `asc`（昇順）/ `desc`（降順） |
-| `state.filters` | 任意 | `object` | `columns[].key` をキーにした、列ごとの絞り込みの値。`columns[].filter` を持たない列のキーは無視する。値の構造は絞り込みの種類ごとに次のとおり（`select` は選んだ値の配列、`text` は文字列、`date` は `from`・`to` の組。値が文字列の配列の列は `values`（選んだ値の配列）と `match` の組） |
-| `state.pinned` | 任意 | `array` | ピン止めしている列の `columns[].key` の並び。記載したときは、この並びだけでピン止めの列を決め、`columns[].pinned` を参照しない（空の配列はどの列もピン止めしない） |
-| `state.hidden` | 任意 | `array` | 隠している列の `columns[].key` の並び。記載した場合は、この並びのみで隠す列を決め、`columns[].hidden` を参照しない（空の配列はどの列も隠さない）。列を隠すと、`features` に記載しなくても、`features.columns` の `enabled` が `false` でも、`columns` の機能が付く。空の配列のみでは付かない |
+| `state.filters` | 任意 | `object` | `columns[].key` をキーにした、列ごとの絞り込みの値。`columns[].filter` を持たない列のキーは無視する |
+| `state.pinned` | 任意 | `array` | ピン止めしている列の `columns[].key` の並び |
+| `state.hidden` | 任意 | `array` | 隠している列の `columns[].key` の並び |
 | `state.order` | 任意 | `array` | 列の `columns[].key` を今の並びの順にした配列。並びに無い列は末尾に `columns[]` の順で並べる |
-| `state.widths` | 任意 | `object` | `columns[].key` をキーにした、利用者が変えた列の幅（`em`。表のマーカーの設定の `columns.{列名}.width` と同じ単位）。変えていない列は含めない |
-| `columns[].hideMaxWidth` | 任意 | `int` | 要素（`<mdmark-table>`）の幅がこの値（px）以下のとき、その列の見出しとセルを隠す。幅がしきい値を超えるともう一度出す。幅で隠した列は `state.hidden` に含めない。1 以上の整数。`columns[].hidden` と同じく、先頭の列には指定できない。省くとどの幅でも隠さない |
-| `columns[].sortable` | 任意 | `bool` | `false` の列は、`sort` の機能を持つ表でも見出しに並べ替えのボタンを出さず、その列で並べ替えない。`state.sort.key` がこの列を指すときは、並べ替えていない状態として扱う（誤りの通知を出さない）。省くと `true`。`rowProcessing` が `app` の表では、長文の列にも並べ替えのボタンを出し、この値が `false` の列のみ出さない |
+| `state.widths` | 任意 | `object` | `columns[].key` をキーにした、利用者が変えた列の幅（`em`。表のマーカーの設定の `columns.{列名}.width` と同じ単位） |
+| `columns[].hideMaxWidth` | 任意 | `int` | 要素（`<mdmark-table>`）の幅がこの値（px）以下のとき、その列の見出しとセルを隠す。幅がしきい値を超えるともう一度出す |
+| `columns[].sortable` | 任意 | `bool` | `false` の列は、`sort` の機能を持つ表でも見出しに並べ替えのボタンを出さず、その列で並べ替えない |
 | `columns[].verticalAlign` | 任意 | `enum` | その列のセルの中身の縦の位置。`top`（行の上端）/ `middle`（行の高さの中央）。見出しのセルには適用しない。省くと `middle` |
-| `columns[].addInput` | 任意 | `bool` | `false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず、行の追加のイベントで通知する値にその列のキーを含めない。`true` の列も、入力行を開いた時点の `state.hidden` にある列は同じ扱いにする（`columns[].hideMaxWidth` で隠れている列は欄を配置する）。`features.add` を持たない表では参照しない。省くと `true` |
-| `editCaret` | 任意 | `enum` | 編集できるセルで編集を始めたときの入力位置。`select`（値を全て選ぶ）/ `pointer`（セルを押した位置の文字の間。値の右の余白を押したときと、キーで編集を始めたときは末尾）。`columns[].editCaret` を指定した列はそちらを優先する。省くと `select` |
+| `columns[].addInput` | 任意 | `bool` | `false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず、行の追加のイベントで通知する値にその列のキーを含めない |
+| `editCaret` | 任意 | `enum` | 編集できるセルで編集を始めたときの入力位置 |
 | `columns[].editCaret` | 任意 | `enum` | その列で編集を始めたときの入力位置。値と意味は `editCaret` と同じ。省くと `editCaret` に従う |
 | `features.add.emptyKeyMessage` | 任意 | `string` | 行の追加で行のキーが空のときに、部品の文言の代わりに出す文言。文字のまま出し、HTML として解釈しない。省くと部品の文言 |
-| `features.add.duplicateKeyMessage` | 任意 | `string` | 行の追加で行のキーが `rows[].key` にあるときに、部品の文言の代わりに出す文言。`{key}` の箇所を入力したキーに置き換える。文字のまま出し、HTML として解釈しない。省くと部品の文言 |
-| `columns[].filter.options` | 任意 | `array` | select の絞り込みのドロワーの選択肢の並び。文字列の配列。行の値に出る値のうちこの配列にある値をこの順で先に並べ、この配列に無い値をその後ろに値の昇順（列の並べ替えと同じ比べ方）で並べる。行の値とこの配列の値は、値を文字にした値で照合する。この配列にあってどの行の値にも出ない値は選択肢に出さない。`rowProcessing` が `app` の表では、行の値を参照せずに、この配列の値を全てこの順で選択肢に出す。`app` の表で絞り込みの種類が `select` の列と `columns[].multiValue` が `true` の列は、`columns[].filter` を持つ場合にこの配列を必須とし、無ければ表の場所に誤りの通知を出す。絞り込みの種類が `select` になる列（`columns[].filter.type` を省いて `select` になる列を含む）と、値が文字列の配列の列で使用し、`text`・`date` の列では参照しない。省くと行に値が出る順に並べる |
-| `columns[].sortOrder` | 任意 | `object` | 列の値をキー、並べ替えの順の番号を値にした組。その列で並べ替えると、昇順は番号の小さい順、降順は番号の大きい順に行を並べる。同じ番号の値どうしは、指定しない列と同じ比べ方で並べる。番号の無い値（空のセルを含む）は、向きによらず番号のある値の後ろに、指定しない列と同じ比べ方と向きで並べる。比べた結果が同じ行は `rows[]` の順のまま並べる。行の値とキーは、値を文字にした値で照合する。値が文字列の配列の列は、セルの値のうち最も小さい番号でその行の順を決め、どの値にも番号が無い行を番号の無い行にする。オブジェクトでない値と、整数でない番号を 1 つでも持つ組は受け付けず、表の場所に誤りの通知を出す。`columns[].sortable` が `false` の列では参照しない。絞り込みの選択肢の並びには使用しない。`rowProcessing` が `app` の表では参照しない。省くと指定しない列と同じ比べ方で並べる |
+| `features.add.duplicateKeyMessage` | 任意 | `string` | 行の追加で行のキーが `rows[].key` にあるときに、部品の文言の代わりに出す文言。`{key}` の箇所を入力したキーに置き換える |
+| `columns[].filter.options` | 任意 | `array` | select の絞り込みのドロワーの選択肢の並び。文字列の配列 |
+| `columns[].sortOrder` | 任意 | `object` | 列の値をキー、並べ替えの順の番号を値にした組。その列で並べ替えると、昇順は番号の小さい順、降順は番号の大きい順に行を並べる |
 | columns[].sortOrder.{値} | 任意 | `int` | その値の並べ替えの順の番号。小さいほど昇順で先に並ぶ。重なっても飛んでもよい |
-| `pageSize` | 任意 | `int` | 1 ページに描く行の数。指定すると、絞り込み・並べ替えを適用した後の全行をこの行数で区切り、今のページ（`state.page`）の行だけを描き、表の下に件数と範囲・前へ・`{今} / {全}`・次へを配置する。件数の表示と集計は区切る前の全行で数える。1 以上の整数。`rowProcessing` が `app` の表では、行を区切らず、範囲と全ページ数の計算のみに使用する。省くと区切らずに全行を描き、表の下のページの操作を配置しない |
-| `state.page` | 任意 | `int` | 描いているページの番号（1 始まり）。`pageSize` を指定した表だけが参照する。全ページ数を超える値は最後のページに合わせる。絞り込み・並べ替え・`pageSize` を変えると 1 に戻る。行のデータ（`rows`）を指定し直したときは 1 に戻さず、全ページ数を超える場合だけ最後のページに合わせる（`rowProcessing` が `app` の表では、全体の件数（`totalRows`）が減って超えた場合も同じ）。省くと 1 |
-| `rowProcessing` | 任意 | `enum` | 並べ替え・絞り込み・ページ分けの担当。`element`（表の部品が `rows[]` の全ての行を処理する）/ `app`（アプリが済ませた 1 ページ分の行を `rows[]` に指定する）。`app` の表は、`rows[]` を指定した順で全て描き、利用者の操作では行の順と表示を変えずに状態を通知する。`app` の表は、列の並べ替えの可否・絞り込みの種類・値が文字列の配列の列を、行のデータによらず列の定義のみで決める。ほかの値は受け付けず、表の場所に誤りの通知を出す。省くと `element` |
-| `totalRows` | 任意 | `int` | 絞り込みを適用した後の、全てのページの行の数。0 以上の整数。`rowProcessing` が `app` の表では必須で、件数・範囲・全ページ数をこの値と `pageSize` から計算する。無い場合と 0 以上の整数でない場合は、表の場所に誤りの通知を出す。`rowProcessing` が `element` の表では参照しない |
-| `columns[].multiValue` | 任意 | `bool` | `true` の列は、行のデータによらず、値が文字列の配列の列として扱う（絞り込みに `columns[].filter.match` の切り替えを出し、編集を始めない）。文字列か数値の値は、要素が 1 つの配列とみなす。`false` は省いた場合と同じ。省いた列は、`rowProcessing` が `element` の表では値に文字列の配列が 1 つでもあれば同じ扱いにし、`app` の表では 1 つの値の列として扱う。`app` の表で `true` でない列に文字列の配列の値があれば、表の場所に誤りの通知を出す |
-| `features.rowpress` | 任意 | `object` | 行を押せる表にする機能。省いた場合と `{}` は、行を押せる表にする。`enabled` が `false` の表は、行に押せる見た目とキーボードのフォーカスを付けず、行の押下を通知しない。この表でも、`columns[].editable` が `true` の列のセルは編集できる |
+| `pageSize` | 任意 | `int` | 1 ページに描く行の数 |
+| `state.page` | 任意 | `int` | 描いているページの番号（1 始まり）。`pageSize` を指定した表だけが参照する。全ページ数を超える値は最後のページに合わせる |
+| `rowProcessing` | 任意 | `enum` | 並べ替え・絞り込み・ページ分けの担当 |
+| `totalRows` | 任意 | `int` | 絞り込みを適用した後の、全てのページの行の数。0 以上の整数 |
+| `columns[].multiValue` | 任意 | `bool` | `true` の列は、値によらず、文字列の配列の列として扱う |
+| `features.rowpress` | 任意 | `object` | 行を押せる表にする機能。省いた場合と `{}` は、行を押せる表にする |
 | `features.rowpress.enabled` | 任意 | `bool` | `false` の表は、行を押せない表にする。省くと `true` |
-| `fill` | 任意 | `bool` | `true` の場合、表を要素の高さに収め、はみ出した行と列を表の中で縦・横にスクロールさせる。「行追加」のボタンとページの操作は要素の高さの中に残し、表の部分のみを縮める。行の追加の入力行を開いた場合など、表を縮めても収まらない場合は、要素の中身全体を縦にスクロールさせる。行が少なく要素の高さに収まる場合は、行の高さに合わせる。要素に高さの指定が無い場合は、省いた場合と同じ高さで描く。印刷では高さを制限しない。真偽値でない値は受け付けず、表の場所に誤りの通知を出す。省くと `false`（中身の高さまで伸び、縦はページか、表を囲む区画のスクロールで参照する） |
-| `scrollPosition` | 任意 | `object` | 行のデータか `scrollPosition.resetKey` を指定し直した場合の、表の中のスクロールの位置の扱い。`fill` が `true` の表のみが参照する。省くと、縦と横の位置を保つ。オブジェクトでない値と、知らないキーを持つ組は受け付けず、表の場所に誤りの通知を出す。位置の扱いの指定を追加する場合は、このオブジェクトのキーにする |
-| `scrollPosition.resetKey` | 任意 | `string` | アプリの絞り込みの条件など、表示する行の範囲を表す文字列。前に描いた値と違う値を指定すると、縦の位置を先頭へ戻し、横の位置は保つ。同じ値の間は、`rows[]` の行の数と並びが変わっても縦の位置を保つ（表の並べ替え・絞り込み・今のページが変わった場合は、この値によらず先頭へ戻す）。値の有無が変わった場合も、違う値として扱う。空の文字列も値として扱う。文字列でない値は受け付けず、表の場所に誤りの通知を出す。値は比較のみに使用し、画面に出さない |
+| `fill` | 任意 | `bool` | `true` の場合、表を要素の高さに収め、はみ出した行と列を表の中で縦・横にスクロールさせる |
+| `scrollPosition` | 任意 | `object` | 行のデータか `scrollPosition.resetKey` を指定し直した場合の、表の中のスクロールの位置の扱い |
+| `scrollPosition.resetKey` | 任意 | `string` | アプリの絞り込みの条件など、表示する行の範囲を表す文字列。前に描いた値と違う値を指定すると、縦の位置を先頭へ戻し、横の位置は保つ |
 
 <!-- /table -->
 
@@ -2802,11 +3746,11 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | `icons` | 任意 | `Record<string, ViewIconName>` | なし（既定の対応） | ボードの列の見出しの値からアイコンの名前を参照する対応 |  |
 | `renderCard` | 任意 | `(item: MdmarkViewItem) => Node \| string` | なし（今と同じカードの中身を描く） | ボードのカードの中身の描き方（要素のプロパティ）。返却した `Node` をカードの中に配置し、文字列は文字のまま出す。カードの枠線・列・件数は部品が描く<br>表形式の行には使用しない。並べ替え・絞り込み・列への振り分けは `items[].values` で動く。表のカスタム要素の `columns[].render` と同じ考え方 |  |
 | `selected` | 任意 | `string` | なし（選択中の項目を出さない） | 選択中の項目の `items[].key`（要素のプロパティ）。ボードのそのカードと表形式のその行を選択中として出す。無いキーは選択中の項目を出さない | `T2` |
-| `order` | 任意 | `string[]` | なし（項目の出現順で列を作り、0 件の列を出さない） | ボードの列にする `group` の列の値の並び（要素のプロパティ）。配列の順に列を並べ、項目が 0 件の値も列として出す。配列に無い値の項目は、配列の列の後ろに出現順で列を作る | ["未着手", "進行中", "完了"] |
+| `order` | 任意 | `string[]` | なし（項目の出現順で列を作り、0 件の列を出さない） | ボードの列にする `group` の列の値の並び（要素のプロパティ）。配列の順に列を並べ、項目が 0 件の値も列として出す<br>配列に無い値の項目は、配列の列の後ろに出現順で列を作る | ["未着手", "進行中", "完了"] |
 | `columnEmptyText` | 任意 | `Record<string, string>` | なし（0 件の列に文言を出さない） | ボードの列の値をキーにした、項目が 0 件の列の中に出す文言（要素のプロパティ）。文字のまま出す | {"進行中": "この工程の項目はありません。"} |
 | `boardColumns` | 任意 | `Record<string, MdmarkViewBoardColumn \| undefined>` | なし（件数は項目の数にし、末尾の要素を配置しない） | ボードの列の値をキーにした、列ごとの指定（要素のプロパティ）<br>[ビューのカスタム要素の指定](./API.mark.md#プロパティの構造-1)の `boardColumns` | { "未着手": { count: 1234, footer: pager } } |
 | boardColumns.{列の値}.count | 任意 | `number` | なし（`items` のその列の項目の数） | 列の見出しに出す件数<br>0 以上の整数 | `1234` |
-| boardColumns.{列の値}.footer | 任意 | `HTMLElement` | なし（配置しない） | 列の、カードの一覧か 0 件の表示の後に配置する要素<br>1 つの要素を 2 つ以上の列に指定しない<br>`DocumentFragment` は、配置すると中身が移って空になり、描き直しで配置し直せないため受け付けない |  |
+| boardColumns.{列の値}.footer | 任意 | `HTMLElement` | なし（配置しない） | 列の、カードの一覧か 0 件の表示の後に配置する要素<br>1 つの要素を 2 つ以上の列に指定しない。`DocumentFragment` は、配置すると中身が移って空になり、描き直しで配置し直せないため受け付けない |  |
 | `viewSwitch` | 任意 | `boolean` | `true` | `false` のとき「ボード・表」の切り替えを出さず、`default` のビューだけを出す（要素のプロパティ） |  |
 | `filterDrawer` | 任意 | `boolean` | `true` | `false` のとき絞り込みのボタンとドロワーを出さない（要素のプロパティ） |  |
 | `stackMaxWidth` | 任意 | `number` | なし（どの幅でも横に並べる） | 要素の幅がこの値（px）以下のとき、ボードの列を縦に 1 列に並べる（要素のプロパティ）<br>1 以上の整数 | `767` |
@@ -2828,17 +3772,17 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 ### エラー
 
-| 名前 | 発生条件 | 内容 |
-| --- | --- | --- |
-| なし（正常終了） | 指定を確認してビューを描く |  |
-| なし（通知ブロック・データの誤り） | `mountView` の引数の検査で `TypeError` になる指定、`items` が配列でない、`items[].key` が文字列でないか重なる、`renderCard` が関数でない、`selected` が文字列でない、`order` が文字列の配列でない、`columnEmptyText` が値を文字列にしたオブジェクトでない、`boardColumns` か列ごとの指定がオブジェクトでない、列ごとの指定が `count`・`footer` のほかのキーを持つ、`count` が 0 以上の整数でない、`footer` が `HTMLElement` でないかほかの列と同じ要素（列ごとの指定と `count`・`footer` の値が `undefined` の場合は、省いた場合と同じ）、`viewSwitch`・`filterDrawer`・`dragScroll`・`fill` が真偽値でない、`scrollPosition` がオブジェクトでないか `resetKey` のほかのキーを持つ、`scrollPosition.resetKey` が文字列でない（`scrollPosition` と `resetKey` の値が `undefined` の場合は、省いた場合と同じ）、`stackMaxWidth` が 1 以上の整数でない | プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この箇所を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法 |
-| なし（通知ブロック・モジュールを読み込めない） | ビューの部品のモジュールを読み込めないか、[モジュールの読み込みを待つ上限](./API.mark.md#モジュールの読み込みを待つ上限)までに読み込み終わらない | 文書のビューのマーカーと同じ読み込めない旨の通知ブロックを配置する。部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める |
+| 名前 | 発生条件 |
+| --- | --- |
+| なし（正常終了） | 指定を確認してビューを描く |
+| なし（通知ブロック・データの誤り） | ・`mountView` の引数の検査で `TypeError` になる指定、`items` が配列でない、`items[].key` が文字列でないか重なる、`renderCard` が関数でない、`selected` が文字列でない、`order` が文字列の配列でない、`columnEmptyText` が値を文字列にしたオブジェクトでない、`boardColumns` か列ごとの指定がオブジェクトでない、列ごとの指定が `count`・`footer` のほかのキーを持つ、`count` が 0 以上の整数でない、`footer` が `HTMLElement` でないかほかの列と同じ要素（列ごとの指定と `count`・`footer` の値が `undefined` の場合は、省いた場合と同じ）、`viewSwitch`・`filterDrawer`・`dragScroll`・`fill` が真偽値でない、`scrollPosition` がオブジェクトでないか `resetKey` のほかのキーを持つ、`scrollPosition.resetKey` が文字列でない（`scrollPosition` と `resetKey` の値が `undefined` の場合は、省いた場合と同じ）、`stackMaxWidth` が 1 以上の整数でない<br>・プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この箇所を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法 |
+| なし（通知ブロック・モジュールを読み込めない） | ・ビューの部品のモジュールを読み込めないか、[モジュールの読み込みを待つ上限](./API.mark.md#モジュールの読み込みを待つ上限)までに読み込み終わらない<br>・文書のビューのマーカーと同じ読み込めない旨の通知ブロックを配置する。部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める |
 
 ### 決まり
 
 #### 要素の登録
 
-`dist/index.js` を読み込んだとき、`customElements` があり `mdmark-view` がまだ登録されていなければ登録する
+`dist/index.js` を読み込んだとき、`customElements` があり `mdmark-view` がまだ登録されていなければ登録する。
 
 #### 描く先
 
@@ -2850,7 +3794,9 @@ Shadow DOM を使用せず、要素の中に class `mdmark` の要素を 1 つ�
 
 #### 項目の押下
 
-ボードの項目と表形式の行を押すか、フォーカスして Enter を押すと `mdmark-item-click` を送信する。ボタン・入力欄・リンクを押したときと、背景のドラッグでスクロールしたときは送信しない。文書のビューのマーカーと `mountView` で描いたビューは、項目を押せるようにしない
+- ボードの項目と表形式の行を押すか、フォーカスして Enter を押すと `mdmark-item-click` を送信する
+- ボタン・入力欄・リンクを押したときと、背景のドラッグでスクロールしたときは送信しない
+- 文書のビューのマーカーと `mountView` で描いたビューは、項目を押せるようにしない
 
 #### 描き直し
 
@@ -2866,19 +3812,27 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 型の配布
 
-次の型を `dist/index.d.ts` から import できる: `MdmarkViewElement`・`MdmarkViewItem`・`MdmarkViewItemClickDetail`・`MdmarkViewRenderCard`・`MdmarkViewBoardColumn`。`HTMLElementTagNameMap` は `mdmark-view` を、`HTMLElementEventMap` は `mdmark-item-click` を持つ
+- 次の型を `dist/index.d.ts` から import できる: `MdmarkViewElement`・`MdmarkViewItem`・`MdmarkViewItemClickDetail`・
+  `MdmarkViewRenderCard`・`MdmarkViewBoardColumn`
+- `HTMLElementTagNameMap` は `mdmark-view` を、`HTMLElementEventMap` は `mdmark-item-click` を持つ
 
 #### カードの中身の差し替え
 
-`renderCard` を持つときは、カードの中身だけを返却した値にする。カードの中のボタン・入力欄・リンクを押しても `mdmark-item-click` を送信しない。`renderCard` が例外を投げたか `Node`・文字列でない値を返却したときは、そのカードを今と同じ中身で描き、元のエラーを `console.error` に出す
+- `renderCard` を持つときは、カードの中身だけを返却した値にする
+- カードの中のボタン・入力欄・リンクを押しても `mdmark-item-click` を送信しない
+- `renderCard` が例外を投げたか `Node`・文字列でない値を返却したときは、そのカードを今と同じ中身で描き、元のエラーを `console.error` に出す
 
 #### 選択中の項目
 
-`selected` の項目のカードに `aria-current="true"`、表形式の行に `aria-selected="true"` を付け、枠線の全体で選択中を示す。`selected` を代入し直すと選択中の表示だけを書き換え、ビュー・並べ替え・絞り込み・フォーカスを保つ
+- `selected` の項目のカードに `aria-current="true"`、表形式の行に `aria-selected="true"` を付け、枠線の全体で選択中を示す
+- `selected` を代入し直すと選択中の表示だけを書き換え、ビュー・並べ替え・絞り込み・フォーカスを保つ
 
 #### ボードの列の並び
 
-`order` を持つときは、`order` の値の列を配列の順に並べ、項目が 0 件の値も見出し（件数 `0`）を持つ列として出す。`order` に無い値の項目は、その後ろに項目の出現順で列を作る。`order` に同じ値が 2 回あるときは最初の位置に 1 つだけ出す。表形式の行の並びには適用しない
+- `order` を持つときは、`order` の値の列を配列の順に並べ、項目が 0 件の値も見出し（件数 `0`）を持つ列として出す
+- `order` に無い値の項目は、その後ろに項目の出現順で列を作る
+- `order` に同じ値が 2 回あるときは最初の位置に 1 つだけ出す
+- 表形式の行の並びには適用しない
 
 #### 0 件の列の文言
 
@@ -2886,7 +3840,9 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### ボードの列の件数
 
-`boardColumns` のその列の `count` があれば、列の見出しに、カードの数の代わりに `count` を今と同じ桁区切り（`1,234`）で出す。カードの数と比べず、カードを増減しない。`order` にも `items` にも無い値の指定は使用せず、列を作らない
+- `boardColumns` のその列の `count` があれば、列の見出しに、カードの数の代わりに `count` を今と同じ桁区切り（`1,234`）で出す
+- カードの数と比べず、カードを増減しない
+- `order` にも `items` にも無い値の指定は使用せず、列を作らない
 
 #### ボードの列の末尾の要素
 
@@ -2900,34 +3856,47 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 切り替えと絞り込みを出さない
 
-`viewSwitch` が `false` のときは「ボード・表」の切り替えを出さず、`default` のビューだけを描く。`filterDrawer` が `false` のときは絞り込みのボタンとドロワーを出さず、`filter` の指定で絞り込まない。どちらも代入し直すと描き直し、表示しているビュー・並べ替えを保つ
+- `viewSwitch` が `false` のときは「ボード・表」の切り替えを出さず、`default` のビューだけを描く
+- `filterDrawer` が `false` のときは絞り込みのボタンとドロワーを出さず、`filter` の指定で絞り込まない
+- どちらも代入し直すと描き直し、表示しているビュー・並べ替えを保つ
 
 #### 縦に並べる
 
-要素の幅が `stackMaxWidth` 以下の間は、ボードの列を縦に 1 列に並べ、ボードとページに横のスクロールを出さない。要素の幅が変わるたびに判定し直し、しきい値を超えると横の並びに戻す。表示しているビュー・並べ替え・絞り込み・選択中の項目・フォーカスを保つ。幅は要素自身の幅で判定し、ビューポートの幅は使用しない
+- 要素の幅が `stackMaxWidth` 以下の間は、ボードの列を縦に 1 列に並べ、ボードとページに横のスクロールを出さない
+- 要素の幅が変わるたびに判定し直し、しきい値を超えると横の並びに戻す
+- 表示しているビュー・並べ替え・絞り込み・選択中の項目・フォーカスを保つ
+- 幅は要素自身の幅で判定し、ビューポートの幅は使用しない
 
 #### 背景のドラッグ
 
-`dragScroll` が `true` のとき、ボードの列の背景と列の見出しをポインターで押し、押した位置から `DRAG_THRESHOLD`（4px）を超えて動かすと、動かした分だけボードを横にスクロールし、ドラッグ中は文字を選ばせない。カード・ボタン・入力欄・リンクと、列の末尾の要素の全体の上で押したときはスクロールしない。超えて動かしたときは、離してもカードの `mdmark-item-click` を送信しない。マウスと同じくペン・タッチでも動き、縦にスクロールできるページの縦の移動は妨げない
+- `dragScroll` が `true` のとき、ボードの列の背景と列の見出しをポインターで押し、押した位置から `DRAG_THRESHOLD`（4px）を超えて動かすと、動かした分だけボードを横にスクロールし、
+  ドラッグ中は文字を選ばせない
+- カード・ボタン・入力欄・リンクと、列の末尾の要素の全体の上で押したときはスクロールしない
+- 超えて動かしたときは、離してもカードの `mdmark-item-click` を送信しない
+- マウスと同じくペン・タッチでも動き、縦にスクロールできるページの縦の移動は妨げない
 
 #### 要素の高さに収める
 
 `fill` が `true` の場合のみ、要素をブロックレベルの縦の flex（`display: flex`・`flex-direction: column`）にし、切り替えのボタンを除いた残りの高さをボードか表形式の区画に使用させる。
 ボードは中で縦と横にスクロールし、`stackMaxWidth` で縦に並べたボードは中で縦にのみスクロールする。
-表形式の表のスクロール・行が少ない場合の高さ・見出し行と表のメニューのボタンの位置・移った行を隠さない余白・列の幅と、並べ替え・絞り込みを変えた後の縦のスクロールの位置は、[要素の高さに収める](./API.mark.md#要素の高さに収める)と同じにする。
+表形式の表のスクロール・行が少ない場合の高さ・見出し行と表のメニューのボタンの位置・移った行を隠さない余白・列の幅と、並べ替え・絞り込みを変えた後の縦のスクロールの位置は、
+[要素の高さに収める](./API.mark.md#要素の高さに収める)と同じにする。
 要素に高さの指定が無い場合は、省いた場合と同じ高さで描く。
-ボードと表形式の表は、縦にはみ出す場合のみ、上端か下端に達した後に続けて縦にスクロールしても、要素の外側をスクロールさせない。表形式の表を縮めても収まらず、表の区画（`.mdmark-view-table`）もはみ出す場合は、表の端に達した後に区画をスクロールさせ、区画の端で止める。はみ出しているかは、中身と要素の大きさが変わった場合に再判定する。
+ボードと表形式の表は、縦にはみ出す場合のみ、上端か下端に達した後に続けて縦にスクロールしても、要素の外側をスクロールさせない。
+表形式の表を縮めても収まらず、表の区画（`.mdmark-view-table`）もはみ出す場合は、表の端に達した後に区画をスクロールさせ、区画の端で止める。はみ出しているかは、中身と要素の大きさが変わった場合に再判定する。
 描き直しても、表示しているビューの縦と横のスクロールの位置を保つ。
-`scrollPosition.resetKey` が前に描いた値と違う場合は、表示しているビューの縦の位置を先頭へ戻し、横の位置は保つ。値の比べ方とフォーカスの扱いは、[要素の高さに収める](./API.mark.md#要素の高さに収める)と同じにする。
+`scrollPosition.resetKey` が前に描いた値と違う場合は、表示しているビューの縦の位置を先頭へ戻し、横の位置は保つ。
+値の比べ方とフォーカスの扱いは、[要素の高さに収める](./API.mark.md#要素の高さに収める)と同じにする。
 `dragScroll` のドラッグは横にのみスクロールし、縦はホイール・タッチ・キーボードでスクロールする
 
 #### 要素の高さに収めたビューの印刷
 
-印刷では、`fill` が `true` の要素の高さと高さの上限を、アプリの CSS の指定によらず解除し、ボードと表形式の表のスクロールをやめて全ての項目を出す。後ろの内容とは重ならない
+- 印刷では、`fill` が `true` の要素の高さと高さの上限を、アプリの CSS の指定によらず解除し、ボードと表形式の表のスクロールをやめて全ての項目を出す。後ろの内容とは重ならない
 
 #### 描き直しの後のフォーカス
 
-プロパティの代入による描き直しの前に、要素の中の要素がフォーカスを持つ場合は、次の要素へフォーカスを戻す。戻す際に、縦と横のスクロールの位置を変えず、`mdmark-item-click` を送信しない。要素の中の要素がフォーカスを持たない場合は、フォーカスを移さない。フォーカスを持つかは、部品のモジュールの読み込みを待った後の、描き直す直前に判定する。
+プロパティの代入による描き直しの前に、要素の中の要素がフォーカスを持つ場合は、次の要素へフォーカスを戻す。戻す際に、縦と横のスクロールの位置を変えず、`mdmark-item-click` を送信しない。
+要素の中の要素がフォーカスを持たない場合は、フォーカスを移さない。フォーカスを持つかは、部品のモジュールの読み込みを待った後の、描き直す直前に判定する。
 
 | 前にフォーカスを持つ要素 | 後にフォーカスを持つ要素 |
 | --- | --- |
@@ -2951,7 +3920,10 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 ### 副作用
 
-要素の中身を書き換え、ビューの操作を要素の中に付ける。初めて描くときにビューの部品のモジュール（`dist/view.js`）を読み込む。要素から `mdmark-item-click` を送信する。指定された配列とオブジェクトは書き換えない
+- 要素の中身を書き換え、ビューの操作を要素の中に付ける
+- 初めて描くときにビューの部品のモジュール（`dist/view.js`）を読み込む
+- 要素から `mdmark-item-click` を送信する
+- 指定された配列とオブジェクトは書き換えない
 
 ### 重ねて呼んだ場合
 
@@ -2964,7 +3936,7 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | キー | 必須 / 任意 | 型 | 説明 |
 | --- | --- | --- | --- |
 | `columns[]` | 必須 | `array` | 表形式の列の並びと、ボードの項目に出す値の並び。`mountView` の指定の `columns` と同じ |
-| `items[]` | 必須 | `array` | 項目の並び。配列の順が表形式の行の順。空の配列は項目の無いビューを描く。`mountView` の指定の `items` の 1 要素を `values` に入れ、項目を特定する `key` を加えた組 |
+| `items[]` | 必須 | `array` | 項目の並び。配列の順が表形式の行の順。空の配列は項目の無いビューを描く |
 | `items[].key` | 必須 | `string` | 項目を特定する値。項目の押下のイベントでアプリへ通知する。`mountView` の指定に無い、この要素だけのキー |
 | `items[].values` | 必須 | `object` | 列名をキーにした値の組。`mountView` の指定の `items` の 1 要素と同じ |
 | `group` | 任意 | `string` | `mountView` の指定の `group` と同じ |
@@ -2972,23 +3944,39 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | `filter` | 任意 | `object` | 表形式で絞り込みを付ける列と種類。`mountView` の指定の `filter` と同じ |
 | `icons` | 任意 | `object` | ボードの列の見出しの値からアイコンの名前を参照する対応。`mountView` の指定の `icons` と同じ |
 | `selected` | 任意 | `string` | 選択中の項目の `items[].key`。ボードのその項目のカードと、表形式のその行を選択中として出す。無いキーと省いたときは、選択中の項目を出さない |
-| `order` | 任意 | `array` | ボードの列にする `group` の列の値を並べた配列。配列の順に列を並べ、項目が 0 件の値も列として出す。配列に無い値の項目は、配列の列の後ろに今の決め方（項目の出現順）で列を作る。省くと今の決め方だけで列を作り、0 件の列は出さない |
+| `order` | 任意 | `array` | ボードの列にする `group` の列の値を並べた配列。配列の順に列を並べ、項目が 0 件の値も列として出す |
 | `columnEmptyText` | 任意 | `object` | ボードの列の値をキーにした、項目が 0 件のときに列の中に出す文言の組。文字のまま出し、HTML として解釈しない。無い値の列は 0 件でも文言を出さない |
-| `boardColumns` | 任意 | `object` | ボードの列の値をキーにした、列ごとの指定の組。`order` にも `items[]` にも無い値の指定は使用せず、列も作らない。表形式には使用しない。オブジェクトでない値は受け付けず、要素の場所に誤りの通知を出す。列ごとの指定を追加する場合は、このオブジェクトのキーにする |
+| `boardColumns` | 任意 | `object` | ボードの列の値をキーにした、列ごとの指定の組。`order` にも `items[]` にも無い値の指定は使用せず、列も作らない。表形式には使用しない |
 | boardColumns.{列の値} | 任意 | `object` | その列の指定の組。持たない指定は、省いた場合の表示にする。知らないキーを持つ組は受け付けず、要素の場所に誤りの通知を出す |
-| boardColumns.{列の値}.count | 任意 | `int` | 列の見出しに出す件数。項目の一部のみを `items[]` に指定するアプリが、全体の件数を出す場合に使用する。0 以上の整数で、桁区切りを付けて出す。ほかの値は受け付けず、要素の場所に誤りの通知を出す。省くと `items[]` のその列の項目の数 |
+| boardColumns.{列の値}.count | 任意 | `int` | 列の見出しに出す件数。項目の一部のみを `items[]` に指定するアプリが、全体の件数を出す場合に使用する。0 以上の整数で、桁区切りを付けて出す |
 | `viewSwitch` | 任意 | `bool` | `false` のとき「ボード・表」の切り替えを出さず、`default` のビューだけを出す。省くと `true` |
 | `filterDrawer` | 任意 | `bool` | `false` のとき絞り込みのボタンとドロワーを出さない。省くと `true` |
-| `stackMaxWidth` | 任意 | `int` | 要素の幅がこの値（px）以下のとき、ボードの列を縦に 1 列に並べ、ボードとページに横のスクロールを出さない。幅がしきい値を超えると横の並びに戻す。1 以上の整数。省くとどの幅でも横に並べる |
-| `dragScroll` | 任意 | `bool` | `true` のとき、ボードの背景（カード・ボタンの外）をポインターでドラッグすると、ボードを横にスクロールする。ドラッグしたときは項目の押下のイベントを送信しない。省くと `false` |
-| `sortOrder` | 任意 | `object` | 列名をキー、その列の値ごとの並べ替えの順の組を値にした組。表形式のビューの並べ替えに使用し、並べ方・照合は表のカスタム要素の `columns[].sortOrder` と同じ。ボード表示の列と項目の並びには使用しない。オブジェクトでない値と、整数でない番号を 1 つでも持つ組は受け付けず、要素の場所に誤りの通知を出す。`columns[]` に無い列名を持つ組も受け付けず、要素の場所に誤りの通知を出す。省くと値の文字で比べる |
+| `stackMaxWidth` | 任意 | `int` | 要素の幅がこの値（px）以下のとき、ボードの列を縦に 1 列に並べ、ボードとページに横のスクロールを出さない。幅がしきい値を超えると横の並びに戻す |
+| `dragScroll` | 任意 | `bool` | `true` のとき、ボードの背景（カード・ボタンの外）をポインターでドラッグすると、ボードを横にスクロールする |
+| `sortOrder` | 任意 | `object` | 列名をキー、その列の値ごとの並べ替えの順の組を値にした組 |
 | sortOrder.{列名} | 任意 | `object` | その列の値をキー、並べ替えの順の番号を値にした組 |
 | sortOrder.{列名}.{値} | 任意 | `int` | その値の並べ替えの順の番号。小さいほど昇順で先に並ぶ。重なっても飛んでもよい |
-| `fill` | 任意 | `bool` | `true` の場合、ボードと表形式の表を要素の高さに収め、はみ出した分をその中で縦・横にスクロールさせる。`stackMaxWidth` で列を縦に並べたボードは、中で縦にスクロールさせる。表形式の表は、行が少なく要素の高さに収まる場合は、行の高さに合わせる。要素に高さの指定が無い場合は、省いた場合と同じ高さで描く。印刷では高さを制限しない。省くと `false`（中身の高さまで伸びる） |
-| `scrollPosition` | 任意 | `object` | 項目か `scrollPosition.resetKey` を指定し直した場合の、ボードと表形式の表の中のスクロールの位置の扱い。`fill` が `true` のビューのみが参照する。キーと意味は、表のカスタム要素の `scrollPosition` と同じ。省くと、縦と横の位置を保つ。オブジェクトでない値と、知らないキーを持つ組は受け付けず、要素の場所に誤りの通知を出す |
-| `scrollPosition.resetKey` | 任意 | `string` | アプリの絞り込みの条件など、表示する項目の範囲を表す文字列。比べ方・縦と横の位置の扱い・受け付ける値は、表のカスタム要素の `scrollPosition.resetKey` と同じで、ボードと表形式の表の両方に適用する。文字列でない値は受け付けず、要素の場所に誤りの通知を出す |
+| `fill` | 任意 | `bool` | `true` の場合、ボードと表形式の表を要素の高さに収め、はみ出した分をその中で縦・横にスクロールさせる |
+| `scrollPosition` | 任意 | `object` | 項目か `scrollPosition.resetKey` を指定し直した場合の、ボードと表形式の表の中のスクロールの位置の扱い |
+| `scrollPosition.resetKey` | 任意 | `string` | アプリの絞り込みの条件など、表示する項目の範囲を表す文字列 |
 
 <!-- /table -->
+
+- `items[]`: `mountView` の指定の `items` の 1 要素を `values` に入れ、項目を特定する `key` を加えた組
+- `order`: 配列に無い値の項目は、配列の列の後ろに今の決め方（項目の出現順）で列を作る。省くと今の決め方だけで列を作り、0 件の列は出さない
+- `boardColumns`: オブジェクトでない値は受け付けず、要素の場所に誤りの通知を出す。列ごとの指定を追加する場合は、このオブジェクトのキーにする
+- `boardColumns.{列の値}.count`: ほかの値は受け付けず、要素の場所に誤りの通知を出す。省くと `items[]` のその列の項目の数
+- `stackMaxWidth`: 1 以上の整数。省くとどの幅でも横に並べる
+- `dragScroll`: ドラッグしたときは項目の押下のイベントを送信しない。省くと `false`
+- `sortOrder`: 表形式のビューの並べ替えに使用し、並べ方・照合は表のカスタム要素の `columns[].sortOrder` と同じ。ボード表示の列と項目の並びには使用しない。オブジェクトでない値と、
+  整数でない番号を 1 つでも持つ組は受け付けず、要素の場所に誤りの通知を出す。`columns[]` に無い列名を持つ組も受け付けず、要素の場所に誤りの通知を出す。省くと値の文字で比べる
+- `fill`: `stackMaxWidth` で列を縦に並べたボードは、中で縦にスクロールさせる。表形式の表は、行が少なく要素の高さに収まる場合は、行の高さに合わせる。要素に高さの指定が無い場合は、
+  省いた場合と同じ高さで描く。印刷では高さを制限しない。省くと `false`（中身の高さまで伸びる）
+
+- `scrollPosition`: `fill` が `true` のビューのみが参照する。キーと意味は、表のカスタム要素の `scrollPosition` と同じ。省くと、縦と横の位置を保つ。オブジェクトでない値と、
+  知らないキーを持つ組は受け付けず、要素の場所に誤りの通知を出す
+- `scrollPosition.resetKey`: 比べ方・縦と横の位置の扱い・受け付ける値は、表のカスタム要素の `scrollPosition.resetKey` と同じで、
+  ボードと表形式の表の両方に適用する。文字列でない値は受け付けず、要素の場所に誤りの通知を出す
 
 ### 関連ページ
 
@@ -2996,7 +3984,7 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 ## コメントをカスタム要素で付ける
 
-アプリの画面が、自分で記載した本文を `<mdmark-comments>` で囲み、付いたコメントを JavaScript のプロパティで指定して、文書のコメントと同じ外観と操作でコメントを付けられるようにする。コメントの保存・編集・削除を要素のイベントで受け取る。
+アプリが記載した本文を `<mdmark-comments>` で囲み、文書と同じ外観と操作でコメントを付ける。操作は、要素のイベントで受け取る
 
 ### リクエスト
 
@@ -3007,9 +3995,9 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | `comments` | 必須 | `MdmarkComment[]` |  | 付いたコメント（要素のプロパティ）。[コメントのカスタム要素の指定](./API.mark.md#プロパティの構造-2)の `comments[]`<br>`id` は重ならない。要素は `mountComments` の読み込みの関数が返却するコメントと同じ検査 |  |
 | `editable` | 任意 | `boolean` | `false` | 吹き出しに「編集」を出す |  |
 | `removable` | 任意 | `boolean` | `false` | 吹き出しに「削除」を出す |  |
-| `externalForm` | 任意 | `boolean` | `false` | `true` のとき、コメントのボタンを押しても要素の入力欄を開かず、選んだ箇所を `mdmark-comment-quote` で送信する。[コメントのカスタム要素の指定](./API.mark.md#プロパティの構造-2)の `externalForm` |  |
-| `matchIgnore` | 任意 | `string` | なし（除外せずに比べる） | 比べる前に、空白と一緒に本文の文字とコメントの `quote`・`prefix`・`suffix` から除外する文字。[コメントのカスタム要素の指定](./API.mark.md#プロパティの構造-2)の `matchIgnore`<br>空の文字列は空白だけを除外する | *_~`#> |
-| `selectionActions` | 任意 | `MdmarkSelectionAction[]` | なし（選んだ箇所のボタンを並べない） | 本文を選んだときにコメントのボタンの直後へ並べるアイコンだけのボタン。1 件が `id`・`label`・`icon`。[コメントのカスタム要素の指定](./API.mark.md#プロパティの構造-2)の `selectionActions[]`<br>`id`・`label`・`icon` は空でない文字列で、`id` は重ならない | [{"id": "ask", "label": "AI に質問", "icon": "message-circle-question"}] |
+| `externalForm` | 任意 | `boolean` | `false` | `true` のとき、コメントのボタンを押しても要素の入力欄を開かず、選んだ箇所を `mdmark-comment-quote` で送信する<br>[コメントのカスタム要素の指定](./API.mark.md#プロパティの構造-2)の `externalForm` |  |
+| `matchIgnore` | 任意 | `string` | なし（除外せずに比べる） | 比べる前に、空白と一緒に本文の文字とコメントの `quote`・`prefix`・`suffix` から除外する文字<br>空の文字列は空白だけを除外する。[コメントのカスタム要素の指定](./API.mark.md#プロパティの構造-2)の `matchIgnore` | *_~`#> |
+| `selectionActions` | 任意 | `MdmarkSelectionAction[]` | なし（選んだ箇所のボタンを並べない） | 本文を選んだときにコメントのボタンの直後へ並べるアイコンだけのボタン。1 件が `id`・`label`・`icon`<br>`id`・`label`・`icon` は空でない文字列で、`id` は重ならない。[コメントのカスタム要素の指定](./API.mark.md#プロパティの構造-2)の `selectionActions[]` | [{"id": "ask", "label": "AI に質問", "icon": "message-circle-question"}] |
 | `focusComment(id)` | 任意 | `string` | なし（呼ばなければ移らない） | 要素のメソッドの引数。マーカーへ移るコメントの `id` | `c-1` |
 
 <!-- /table -->
@@ -3024,26 +4012,31 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | `mdmark-comment-edit.detail.id` | `string` | 編集したコメントの `id` |
 | `mdmark-comment-edit.detail.body` | `string` | 確定した本文 |
 | `mdmark-comment-remove.detail.id` | `string` | 削除するコメントの `id` |
-| `mdmark-comment-quote.detail` | `MdmarkCommentQuoteDetail` | 選んだ箇所の `quote`・`prefix`・`suffix`。値は `mdmark-comment-save.detail` の同じキーと同じ決め方で、`body` と `id` を持たない |
-| `mdmark-selection-action.detail` | `MdmarkSelectionActionDetail` | 押した選んだ箇所のボタンの `id` と、選んだ箇所の `quote`・`prefix`・`suffix`。`quote`・`prefix`・`suffix` は `mdmark-comment-quote.detail` と同じ値 |
+| `mdmark-comment-quote.detail` | `MdmarkCommentQuoteDetail` | 選んだ箇所の `quote`・`prefix`・`suffix`<br>値は `mdmark-comment-save.detail` の同じキーと同じ決め方で、`body` と `id` を持たない |
+| `mdmark-selection-action.detail` | `MdmarkSelectionActionDetail` | 押した選んだ箇所のボタンの `id` と、選んだ箇所の `quote`・`prefix`・`suffix`<br>`quote`・`prefix`・`suffix` は `mdmark-comment-quote.detail` と同じ値 |
 | focusComment(id) の戻り値 | `Promise<boolean>` | そのコメントのマーカーへ移ったら `true`、移らなかったら `false`<br>reject しない。`false` になる場合は、例外の「なし（コメントの箇所へ移れない）」 |
 
 <!-- /table -->
 
-5 つのイベントは `<mdmark-comments>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ。送信したら、保存は入力欄を、編集は編集欄を、削除は削除の確認を閉じ、アプリが `comments` を指定し直すまでマーカーと吹き出しは変えない。保存に失敗したことは要素へ伝えず、アプリが自分の画面で伝える。`mdmark-comment-quote` は `externalForm` が `true` の要素だけが送信し、`mdmark-comment-save` は `externalForm` が `true` の要素では送信しない。`mdmark-selection-action` は `externalForm` の値によらず、`selectionActions` を指定した要素だけが送信する
+- 5 つのイベントは `<mdmark-comments>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ
+- 送信したら、保存は入力欄を、編集は編集欄を、削除は削除の確認を閉じ、アプリが `comments` を指定し直すまでマーカーと吹き出しは変えない
+- 保存に失敗したことは要素へ伝えず、アプリが自分の画面で伝える
+- `mdmark-comment-quote` は `externalForm` が `true` の要素だけが送信し、
+  `mdmark-comment-save` は `externalForm` が `true` の要素では送信しない
+- `mdmark-selection-action` は `externalForm` の値によらず、`selectionActions` を指定した要素だけが送信する
 
 ### エラー
 
 <!-- table: {"kind": "data"} -->
 
-| 名前 | 発生条件 | 内容 |
-| --- | --- | --- |
-| なし（正常終了） | 指定を確認してコメントを付けられるようにする |  |
-| なし（通知ブロック・データの誤り） | `comments` が配列でない、要素がコメントの構造の検査に通らない、`id` が重なる、`editable`・`removable`・`externalForm` が真偽値でない、`matchIgnore` が文字列でない | プロパティの代入は例外を投げない。要素の中の本文は消さず、先頭に通知ブロック（タイトル `この箇所を表示できません`）を配置し、コメントの操作を付けない |
-| なし（通知ブロック・選んだ箇所のボタンの指定の誤り） | `selectionActions` が配列でない、要素が `id`・`label`・`icon` を空でない文字列で持たない、`id` が重なる | プロパティの代入は例外を投げない。要素の中の先頭に通知ブロック（タイトル `選んだ箇所のボタンを表示できません`、本文に最初の誤りの名前と修正方法）を 1 つ配置し、コメントの操作と正しい指定のボタンは付ける。`comments` の誤りと重なったときは、`comments` の通知ブロックの後ろに配置する |
-| なし（記載の警告・Lucide に無いアイコンの名前） | `selectionActions[].icon` が配布物にまとめたアイコンにも Lucide にも無い名前（Lucide のモジュールの URL の `HEAD` が 404） | ボタンは並べ、アイコンの代わりに `label` の先頭の 1 文字を出す。要素の中の先頭に、行内のアイコンと同じ文の記載の警告（`selectionActions[{位置}].icon` の名前）を配置する。404 でなく読み込めないときは警告を出さずに同じく 1 文字を出す |
-| なし（コメントの箇所へ移れない） | `focusComment` の `id` のマーカーが無い（`comments` に無い・箇所が見つからない・文字列でない）、`comments` を 1 度も代入していない、`comments` などの指定に誤りがある、コメントの部品のモジュールを読み込めない、要素が文書に無いか、移る前に文書から取り除かれた、移る前に次の `focusComment` を呼んだ | 例外を投げずに `false` で解決し、`console.error` も出さない。スクロールの位置・フォーカス・`data-focused` を変えない。次の `focusComment` を呼んだ場合は、前の呼び出しだけが `false` になる |
-| なし（通知ブロック・モジュールを読み込めない） | コメントの部品のモジュールを読み込めないか、[モジュールの読み込みを待つ上限](./API.mark.md#モジュールの読み込みを待つ上限)までに読み込み終わらない | プロパティの代入は例外を投げない。要素の中の本文は消さず、先頭に読み込めない旨の通知ブロックを配置し、コメントの操作を付けない。部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める |
+| 名前 | 発生条件 |
+| --- | --- |
+| なし（正常終了） | 指定を確認してコメントを付けられるようにする |
+| なし（通知ブロック・データの誤り） | ・`comments` が配列でない、要素がコメントの構造の検査に通らない、`id` が重なる、`editable`・`removable`・`externalForm` が真偽値でない、`matchIgnore` が文字列でない<br>・プロパティの代入は例外を投げない。要素の中の本文は消さず、先頭に通知ブロック（タイトル `この箇所を表示できません`）を配置し、コメントの操作を付けない |
+| なし（通知ブロック・選んだ箇所のボタンの指定の誤り） | ・`selectionActions` が配列でない、要素が `id`・`label`・`icon` を空でない文字列で持たない、`id` が重なる<br>・プロパティの代入は例外を投げない。要素の中の先頭に通知ブロック（タイトル `選んだ箇所のボタンを表示できません`、本文に最初の誤りの名前と修正方法）を 1 つ配置し、コメントの操作と正しい指定のボタンは付ける。`comments` の誤りと重なったときは、`comments` の通知ブロックの後ろに配置する |
+| なし（記載の警告・Lucide に無いアイコンの名前） | ・`selectionActions[].icon` が配布物にまとめたアイコンにも Lucide にも無い名前（Lucide のモジュールの URL の `HEAD` が 404）<br>・ボタンは並べ、アイコンの代わりに `label` の先頭の 1 文字を出す。要素の中の先頭に、行内のアイコンと同じ文の記載の警告（`selectionActions[{位置}].icon` の名前）を配置する。404 でなく読み込めないときは警告を出さずに同じく 1 文字を出す |
+| なし（コメントの箇所へ移れない） | ・`focusComment` の `id` のマーカーが無い（`comments` に無い・箇所が見つからない・文字列でない）、`comments` を 1 度も代入していない、`comments` などの指定に誤りがある、コメントの部品のモジュールを読み込めない、要素が文書に無いか、移る前に文書から取り除かれた、移る前に次の `focusComment` を呼んだ<br>・例外を投げずに `false` で解決し、`console.error` も出さない。スクロールの位置・フォーカス・`data-focused` を変えない。次の `focusComment` を呼んだ場合は、前の呼び出しだけが `false` になる |
+| なし（通知ブロック・モジュールを読み込めない） | ・コメントの部品のモジュールを読み込めないか、[モジュールの読み込みを待つ上限](./API.mark.md#モジュールの読み込みを待つ上限)までに読み込み終わらない<br>・プロパティの代入は例外を投げない。要素の中の本文は消さず、先頭に読み込めない旨の通知ブロックを配置し、コメントの操作を付けない。部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める |
 
 <!-- /table -->
 
@@ -3055,7 +4048,8 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 付ける先
 
-Shadow DOM を使用せず、要素の子の本文に `mountComments` と同じ処理でコメントの操作を付ける（コメントの本文の Markdown の表示を含む）。保存・編集・削除はイベントにし、送信した後の表示は[イベントを送信した後の表示](./API.mark.md#イベントを送信した後の表示)に従う
+- Shadow DOM を使用せず、要素の子の本文に `mountComments` と同じ処理でコメントの操作を付ける（コメントの本文の Markdown の表示を含む）
+- 保存・編集・削除はイベントにし、送信した後の表示は[イベントを送信した後の表示](./API.mark.md#イベントを送信した後の表示)に従う
 
 #### 付け直し
 
@@ -3075,27 +4069,39 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 型の配布
 
-次の型を `dist/index.d.ts` から import できる: `MdmarkCommentsElement`・`MdmarkCommentEditDetail`・`MdmarkCommentRemoveDetail`・`MdmarkCommentQuoteDetail`・`MdmarkSelectionAction`・`MdmarkSelectionActionDetail`。`HTMLElementTagNameMap` は `mdmark-comments` を、`HTMLElementEventMap` は 5 つのイベントを持つ
+- 次の型を `dist/index.d.ts` から import できる: `MdmarkCommentsElement`・`MdmarkCommentEditDetail`・`MdmarkCommentRemoveDetail`・
+  `MdmarkCommentQuoteDetail`・`MdmarkSelectionAction`・`MdmarkSelectionActionDetail`
+- `HTMLElementTagNameMap` は `mdmark-comments` を、`HTMLElementEventMap` は 5 つのイベントを持つ
 
 #### イベントを送信した後の表示
 
-保存・編集・削除のイベントを送信したら、アプリの処理の結果を待たずに入力欄・編集欄・削除の確認を閉じる。マーカー・吹き出しの表示は、アプリが `comments` を代入し直すまで変えず、失敗の表示も出さない
+- 保存・編集・削除のイベントを送信したら、アプリの処理の結果を待たずに入力欄・編集欄・削除の確認を閉じる。マーカー・吹き出しの表示は、アプリが `comments` を代入し直すまで変えず、失敗の表示も出さない
 
 #### アプリの入力欄
 
-`externalForm` が `true` の要素は、コメントのボタンを押すと入力欄を開かずに `mdmark-comment-quote` を 1 回送信し、ボタンを閉じる。続けて押した（ダブルクリックの 2 回目を含む）操作では送信しない。選択は解除しない。ボタンを出す条件（要素の中の文字を選んだときだけ）とマーカー・吹き出しは `false` のときと同じ
+- `externalForm` が `true` の要素は、コメントのボタンを押すと入力欄を開かずに `mdmark-comment-quote` を 1 回送信し、ボタンを閉じる
+- 続けて押した（ダブルクリックの 2 回目を含む）操作では送信しない
+- 選択は解除しない
+- ボタンを出す条件（要素の中の文字を選んだときだけ）とマーカー・吹き出しは `false` のときと同じ
 
 #### 箇所の比べ方
 
-コメントを付けられる範囲と箇所の探し方は、[コメントの本文の文字](./API.mark.md#コメントの本文の文字)・[コメントの箇所の探し方](./API.mark.md#コメントの箇所の探し方)と同じにする。`matchIgnore` を指定した要素は、[箇所の比べ方](./API.mark.md#箇所の比べ方-1)と同じ比べ方で箇所を探す
+- コメントを付けられる範囲と箇所の探し方は、[コメントの本文の文字](./API.mark.md#コメントの本文の文字)・[コメントの箇所の探し方](./API.mark.md#コメントの箇所の探し方)と同じにする
+- `matchIgnore` を指定した要素は、[箇所の比べ方](./API.mark.md#箇所の比べ方-1)と同じ比べ方で箇所を探す
 
 #### 選んだ箇所のボタン
 
-`selectionActions` を指定した要素は、コメントのボタンを出すたびに、その右に 4px 空けて 1 件ごとに `button.mdmark-selection-action`（`type="button"`・`aria-label` と `title` が `label`・`data-action-id` が `id`・`icon` のアイコンだけを持つ 2rem 四方）を並べ、コメントのボタンを隠すと一緒に隠す。DOM の順はコメントのボタンの直後で、Tab の順もコメントのボタンの直後になる。コメントのボタンと並びが画面の左右の端から 8px の内側に 1 行で収まるときは同じ行に並べ（右端を超えるときは 2 つをまとめて左へずらす）、収まらないときはコメントのボタンの下に 4px 空けて、画面の左端から 8px の位置から折り返して並べる。押すと入力欄を開かずに `mdmark-selection-action` を 1 回送信し、コメントのボタンと並びを隠す。続けて押した（ダブルクリックの 2 回目を含む）操作では送信しない。選択は解除しない。`selectionActions` を代入し直すと並びを付け直す
+- `selectionActions` を指定した要素は、コメントのボタンを出すたびに、
+  その右に 4px 空けて 1 件ごとに `button.mdmark-selection-action`（`type="button"`・`aria-label` と `title` が `label`・
+  `data-action-id` が `id`・`icon` のアイコンだけを持つ 2rem 四方）を並べ、コメントのボタンを隠すと一緒に隠す。DOM の順はコメントのボタンの直後で、Tab の順もコメントのボタンの直後になる。
+  コメントのボタンと並びが画面の左右の端から 8px の内側に 1 行で収まるときは同じ行に並べ（右端を超えるときは 2 つをまとめて左へずらす）、収まらないときはコメントのボタンの下に 4px 空けて、
+  画面の左端から 8px の位置から折り返して並べる。押すと入力欄を開かずに `mdmark-selection-action` を 1 回送信し、コメントのボタンと並びを隠す。
+  続けて押した（ダブルクリックの 2 回目を含む）操作では送信しない。選択は解除しない。`selectionActions` を代入し直すと並びを付け直す
 
 #### 付け直しの後のフォーカス
 
-プロパティの代入による付け直しの前に、マーカーか、要素が開いた入力欄・吹き出しの中の要素がフォーカスを持つ場合は、次の要素へフォーカスを戻す。戻す際に、スクロールの位置を変えず、吹き出しを開かない。アプリの本文の要素と、要素の外の要素がフォーカスを持つ場合は、フォーカスを移さない。フォーカスを持つかは、部品のモジュールとアイコンの読み込みを待つ場合も、代入の前の要素で判定し、待つ間に利用者が別の要素へ移した場合は戻さない。
+プロパティの代入による付け直しの前に、マーカーか、要素が開いた入力欄・吹き出しの中の要素がフォーカスを持つ場合は、次の要素へフォーカスを戻す。戻す際に、スクロールの位置を変えず、吹き出しを開かない。
+アプリの本文の要素と、要素の外の要素がフォーカスを持つ場合は、フォーカスを移さない。フォーカスを持つかは、部品のモジュールとアイコンの読み込みを待つ場合も、代入の前の要素で判定し、待つ間に利用者が別の要素へ移した場合は戻さない。
 
 | 前にフォーカスを持つ要素 | 後にフォーカスを持つ要素 |
 | --- | --- |
@@ -3130,7 +4136,12 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 ### 副作用
 
-要素の中の本文にコメントのマーカー・ボタン・入力欄・吹き出しを配置し、`document` の選択を受け取る。初めて付けるときにコメントの部品のモジュール（`dist/comments.js`）を読み込む。要素から `mdmark-comment-save`・`mdmark-comment-edit`・`mdmark-comment-remove`・`mdmark-comment-quote`・`mdmark-selection-action` を送信する。`selectionActions` に配布物がまとめていないアイコンの名前があると、行内のアイコンと同じく Lucide のモジュールを読み込む。保存はしない
+- 要素の中の本文にコメントのマーカー・ボタン・入力欄・吹き出しを配置し、`document` の選択を受け取る
+- 初めて付けるときにコメントの部品のモジュール（`dist/comments.js`）を読み込む
+- 要素から `mdmark-comment-save`・`mdmark-comment-edit`・`mdmark-comment-remove`・`mdmark-comment-quote`・
+  `mdmark-selection-action` を送信する
+- `selectionActions` に配布物がまとめていないアイコンの名前があると、行内のアイコンと同じく Lucide のモジュールを読み込む
+- 保存はしない
 
 ### 重ねて呼んだ場合
 
@@ -3142,22 +4153,35 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 | キー | 必須 / 任意 | 型 | 説明 |
 | --- | --- | --- | --- |
-| `comments[]` | 必須 | `array` | 要素の中に付いたコメントの並び。空の配列はコメントの無い状態。同じ文字と、一部が重なる文字に、複数のコメントを付けられる。要素の中の本文はアプリが子の要素として配置し、このデータには含めない |
+| `comments[]` | 必須 | `array` | 要素の中に付いたコメントの並び。空の配列はコメントの無い状態。同じ文字と、一部が重なる文字に、複数のコメントを付けられる |
 | `comments[].id` | 必須 | `string` | コメントを特定する値。アプリが保存したときに振る |
-| `comments[].quote` | 必須 | `string` | コメントを付けた本文の文字。コメントの読み込みと保存の関数で扱うコメントの `quote` と同じ。文中のコードとコードブロックの文字も持つ。段落・表のセルなど複数のブロックにまたがる場合は、ブロックの間の空白と改行も本文のまま持つ |
+| `comments[].quote` | 必須 | `string` | コメントを付けた本文の文字。コメントの読み込みと保存の関数で扱うコメントの `quote` と同じ。文中のコードとコードブロックの文字も持つ |
 | `comments[].prefix` | 必須 | `string` | 選んだ文字の直前の文字。`quote` と同じく、コードの文字と、前のブロックの文字も持つ。同じ文字が本文に複数あるときに箇所を見分ける |
 | `comments[].suffix` | 必須 | `string` | 選んだ文字の直後の文字。`quote` と同じく、コードの文字と、後ろのブロックの文字も持つ |
-| `comments[].body` | 必須 | `string` | 利用者が記載した本文。入力した文字のまま持ち、編集欄にも同じ文字を入れる。表示では、索引の用語の意味（`terms[].meaning`）と同じ記法を Markdown として表示する。改行は保ち、記載した HTML は文字のまま出す |
-| `editable` | 任意 | `bool` | `true` のとき、吹き出しに「編集」を出し、確定した本文を編集のイベントで通知する。省くと `false`（`mountComments` のコメントの読み込みと保存の関数が `update` を持たないときと同じ） |
+| `comments[].body` | 必須 | `string` | 利用者が記載した本文。入力した文字のまま持ち、編集欄にも同じ文字を入れる |
+| `editable` | 任意 | `bool` | `true` のとき、吹き出しに「編集」を出し、確定した本文を編集のイベントで通知する |
 | `removable` | 任意 | `bool` | `true` のとき、吹き出しに「削除」を出し、押されたコメントを削除のイベントで通知する。省くと `false`（`remove` を持たないときと同じ） |
-| `externalForm` | 任意 | `bool` | `true` のとき、本文を選んでコメントのボタンを押しても要素の入力欄を開かず、選んだ文字・前の文字・後ろの文字（`comments[].quote`・`prefix`・`suffix` と同じ値）を選んだ箇所のイベントで通知する。コメントの本文はアプリが自分の入力欄で受け、保存した後に `comments` を指定し直す。マーカーと吹き出しは `false` のときと同じ。省くと `false` |
-| `matchIgnore` | 任意 | `string` | 指定すると、空白と、この文字列に含む文字を、本文の文字と `comments[].quote`・`prefix`・`suffix` の両方から除外してから箇所を探し、見つけた範囲を除外する前の本文の文字の位置に戻してマーカーを付ける。除外した結果 `quote` が空になるコメントは見つからないコメントにする。省くと除外せずに比べる |
-| `selectionActions[]` | 任意 | `array` | 本文を選んだときにコメントのボタンの直後へ並べる、アプリのアイコンだけのボタンの並び。並べた順に左から並ぶ。押すと選んだ箇所のイベントで、押したボタンの `id` と選んだ文字・前の文字・後ろの文字（`comments[].quote`・`prefix`・`suffix` と同じ値）を通知する。省くか空の配列なら並べない |
+| `externalForm` | 任意 | `bool` | `true` のとき、要素の入力欄を開かず、選んだ箇所をイベントで通知する |
+| `matchIgnore` | 任意 | `string` | 箇所を探すときに、本文とコメントの両方から除外する文字。空白も除外する |
+| `selectionActions[]` | 任意 | `array` | 本文を選んだときにコメントのボタンの直後へ並べる、アプリのアイコンだけのボタンの並び。並べた順に左から並ぶ |
 | `selectionActions[].id` | 必須 | `string` | 押したボタンをアプリが見分ける値。選んだ箇所のイベントの `detail.id` になる |
 | `selectionActions[].label` | 必須 | `string` | ボタンのスクリーンリーダー向けの名前とツールチップの文字。画面のボタンには出さない |
 | `selectionActions[].icon` | 必須 | `string` | ボタンに出す Lucide のアイコンの名前。配布物にまとめたアイコンに無ければ Lucide のモジュールを読み込む |
 
 <!-- /table -->
+
+- `comments[]`: 要素の中の本文はアプリが子の要素として配置し、このデータには含めない
+- `comments[].quote`: 段落・表のセルなど複数のブロックにまたがる場合は、ブロックの間の空白と改行も本文のまま持つ
+- `comments[].body`: 表示では、索引の用語の意味（`terms[].meaning`）と同じ記法を Markdown として表示する。改行は保ち、記載した HTML は文字のまま出す
+- `editable`: 省くと `false`（`mountComments` のコメントの読み込みと保存の関数が `update` を持たないときと同じ）
+- `externalForm`: `true` のとき、本文を選んでコメントのボタンを押しても要素の入力欄を開かず、
+  選んだ文字・前の文字・後ろの文字（`comments[].quote`・`prefix`・`suffix` と同じ値）を選んだ箇所のイベントで通知する。コメントの本文はアプリが自分の入力欄で受け、
+  保存した後に `comments` を指定し直す。マーカーと吹き出しは `false` のときと同じ。省くと `false`
+- `matchIgnore`: 指定すると、空白と、この文字列に含む文字を、本文の文字と `comments[].quote`・`prefix`・`suffix` の両方から除外してから箇所を探し、
+  見つけた範囲を除外する前の本文の文字の位置に戻してマーカーを付ける。除外した結果 `quote` が空になるコメントは見つからないコメントにする。省くと除外せずに比べる
+
+- `selectionActions[]`: 押すと選んだ箇所のイベントで、
+  押したボタンの `id` と選んだ文字・前の文字・後ろの文字（`comments[].quote`・`prefix`・`suffix` と同じ値）を通知する。省くか空の配列なら並べない
 
 ### 関連ページ
 
@@ -3165,7 +4189,7 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 ## コメントの一覧をカスタム要素で描く
 
-アプリの画面が、文書をまたいで溜めたコメントを `<mdmark-comment-list>` に JavaScript のプロパティで指定し、文書ごとにまとめた一覧を描く。選択・選んだコメントへの操作・箇所への移動・修正・削除を、要素のイベントで受け取る。
+アプリが溜めたコメントを `<mdmark-comment-list>` に指定し、文書ごとの一覧を描く。操作は、要素のイベントで受け取る
 
 ### リクエスト
 
@@ -3225,14 +4249,19 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 <!-- /table -->
 
-7 つのイベントは `<mdmark-comment-list>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ。`mdmark-comment-edit` だけは `cancelable` で、受け取った側が `preventDefault()` すると本文を修正前の値に戻す。削除は確認を挟まずに送信し、確認と取り消しはアプリが持つ。`mdmark-comment-edit-request` は `externalForm` が `true` の要素だけが送信し、`mdmark-comment-edit` は `externalForm` が `true` の要素では送信しない。`mdmark-comment-restore` を送信しても、アプリが `removed` を指定し直すまで行は変えない
+- 7 つのイベントは `<mdmark-comment-list>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ
+- `mdmark-comment-edit` だけは `cancelable` で、受け取った側が `preventDefault()` すると本文を修正前の値に戻す
+- 削除は確認を挟まずに送信し、確認と取り消しはアプリが持つ
+- `mdmark-comment-edit-request` は `externalForm` が `true` の要素だけが送信し、
+  `mdmark-comment-edit` は `externalForm` が `true` の要素では送信しない
+- `mdmark-comment-restore` を送信しても、アプリが `removed` を指定し直すまで行は変えない
 
 ### エラー
 
-| 名前 | 発生条件 | 内容 |
-| --- | --- | --- |
-| なし（正常終了） | 指定を確認して一覧を描く |  |
-| なし（通知ブロック・データの誤り） | `comments` が配列でない、要素がオブジェクトでないか必須のキーが文字列でない、`docId` を持つ要素の `docTitle` が文字列でない、`docId`・`quote`・`location` が文字列でない、`createdAt` が日時として解釈できない、`id` が重なる、`selected` が文字列の配列でない、`actions` が配列でないか `key`・`label` が空でない文字列でないか `key` が重なる、`emptyText` が文字列でない、`quoteLines` が 1 以上の整数でない、`unanchoredTitle` が文字列でない、`externalForm` が真偽値でない、`removed` が文字列の配列でない、`renderRowLead`・`renderRowFooter`・`renderBody` が関数でない | プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この箇所を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法 |
+| 名前 | 発生条件 |
+| --- | --- |
+| なし（正常終了） | 指定を確認して一覧を描く |
+| なし（通知ブロック・データの誤り） | ・`comments` が配列でない、要素がオブジェクトでないか必須のキーが文字列でない、`docId` を持つ要素の `docTitle` が文字列でない、`docId`・`quote`・`location` が文字列でない、`createdAt` が日時として解釈できない、`id` が重なる、`selected` が文字列の配列でない、`actions` が配列でないか `key`・`label` が空でない文字列でないか `key` が重なる、`emptyText` が文字列でない、`quoteLines` が 1 以上の整数でない、`unanchoredTitle` が文字列でない、`externalForm` が真偽値でない、`removed` が文字列の配列でない、`renderRowLead`・`renderRowFooter`・`renderBody` が関数でない<br>・プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この箇所を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法 |
 
 ### 決まり
 
@@ -3250,11 +4279,18 @@ Shadow DOM を使用せず、要素の中に class `mdmark` の要素を 1 つ�
 
 #### 一覧の構造
 
-文書ごとのまとまりは見出しとコメントの `ul` を持ち、コメントはチェックボックス（`aria-label` は `{選んだ文字} のコメントを選ぶ`。`quote` を持たない行は `{本文の先頭} のコメントを選ぶ`）・箇所へ移るボタン（選んだ文字・本文・作成日時）・修正と削除のアイコンのボタン（ツールチップと `aria-label` を持つ）を並べる。選んだ文字・本文・タイトルは文字として出し、`overflow-wrap: anywhere` で折り返す
+- 文書ごとのまとまりは見出しとコメントの `ul` を持ち、
+  コメントはチェックボックス（`aria-label` は `{選んだ文字} のコメントを選ぶ`。
+  `quote` を持たない行は `{本文の先頭} のコメントを選ぶ`）・箇所へ移るボタン（選んだ文字・本文・作成日時）・修正と削除のアイコンのボタン（ツールチップと `aria-label` を持つ）を並べる
+- 選んだ文字・本文・タイトルは文字として出し、`overflow-wrap: anywhere` で折り返す
 
 #### 選択
 
-バーに「すべて選択」のチェックボックスと `{件数} 件選択中`（`aria-live="polite"`）を出す。一部だけ選んだときは「すべて選択」を `indeterminate` にし、押すと全てを選ぶ。全て選んだ状態で押すと全ての選択を解除する。選択が変わるたびに `mdmark-comments-select` を 1 回送信する。選んだコメントはチェックボックスと面の色で示す
+- バーに「すべて選択」のチェックボックスと `{件数} 件選択中`（`aria-live="polite"`）を出す
+- 一部だけ選んだときは「すべて選択」を `indeterminate` にし、押すと全てを選ぶ
+- 全て選んだ状態で押すと全ての選択を解除する
+- 選択が変わるたびに `mdmark-comments-select` を 1 回送信する
+- 選んだコメントはチェックボックスと面の色で示す
 
 #### 選んだコメントへの操作
 
@@ -3266,7 +4302,10 @@ Shadow DOM を使用せず、要素の中に class `mdmark` の要素を 1 つ�
 
 #### 本文の修正
 
-修正のボタンで本文を `textarea`（`aria-label` は `本文を修正する`、文字の大きさ 16px 以上）と「保存」「キャンセル」にしてフォーカスを移す。「保存」で値が変わったときだけ `mdmark-comment-edit` を送信し、取り消されなければ新しい本文を出す。「キャンセル」と Esc は送信せずに戻し、修正のボタンへフォーカスを戻す。同時に修正するコメントは 1 件だけ
+- 修正のボタンで本文を `textarea`（`aria-label` は `本文を修正する`、文字の大きさ 16px 以上）と「保存」「キャンセル」にしてフォーカスを移す
+- 「保存」で値が変わったときだけ `mdmark-comment-edit` を送信し、取り消されなければ新しい本文を出す
+- 「キャンセル」と Esc は送信せずに戻し、修正のボタンへフォーカスを戻す
+- 同時に修正するコメントは 1 件だけ
 
 #### 削除
 
@@ -3274,15 +4313,23 @@ Shadow DOM を使用せず、要素の中に class `mdmark` の要素を 1 つ�
 
 #### 文書に紐付かないまとまり
 
-`docId` を持たないコメントは、文書のまとまりより前の 1 つのまとまりに配列の順で並べる。まとまりは `role="group"` で、`unanchoredTitle` を持つときは見出し（タイトルと件数）を出して `aria-label` にし、持たないときは見出しを出さずに `aria-label` を `その他のコメント` にする。`docId` を持たないコメントが無いときはまとまりを出さない
+- `docId` を持たないコメントは、文書のまとまりより前の 1 つのまとまりに配列の順で並べる
+- まとまりは `role="group"` で、`unanchoredTitle` を持つときは見出し（タイトルと件数）を出して `aria-label` にし、
+  持たないときは見出しを出さずに `aria-label` を `その他のコメント` にする
+- `docId` を持たないコメントが無いときはまとまりを出さない
 
 #### 行の差し込み
 
-`renderRowLead` の返却値をチェックボックスの後ろ、`renderRowFooter` の返却値を本文の下に配置する。差し込んだ中身のボタン・入力欄・リンクを押しても `mdmark-comment-locate` を送信せず、選択も変えない。関数が例外を投げたか `Node`・文字列・`null` でない値を返却したときは、その行に差し込まず、元のエラーを `console.error` に出す
+- `renderRowLead` の返却値をチェックボックスの後ろ、`renderRowFooter` の返却値を本文の下に配置する
+- 差し込んだ中身のボタン・入力欄・リンクを押しても `mdmark-comment-locate` を送信せず、選択も変えない
+- 関数が例外を投げたか `Node`・文字列・`null` でない値を返却したときは、その行に差し込まず、元のエラーを `console.error` に出す
 
 #### 本文の差し替え
 
-`renderBody` を持つときは、本文の箇所だけを返却値にし、選んだ文字・作成日時・修正と削除のボタンは今のまま出す。中身のボタン・入力欄・リンクを押しても `mdmark-comment-locate` を送信しない。関数が例外を投げたか `Node`・文字列でない値を返却したときは、その行の本文を文字として出し、元のエラーを `console.error` に出す。修正中は `renderBody` を呼ばずに入力欄を出す
+- `renderBody` を持つときは、本文の箇所だけを返却値にし、選んだ文字・作成日時・修正と削除のボタンは今のまま出す
+- 中身のボタン・入力欄・リンクを押しても `mdmark-comment-locate` を送信しない
+- 関数が例外を投げたか `Node`・文字列でない値を返却したときは、その行の本文を文字として出し、元のエラーを `console.error` に出す
+- 修正中は `renderBody` を呼ばずに入力欄を出す
 
 #### アプリの入力欄
 
@@ -3290,7 +4337,13 @@ Shadow DOM を使用せず、要素の中に class `mdmark` の要素を 1 つ�
 
 #### 元に戻す行
 
-`removed` の行は、選んだ文字と本文の代わりに `削除しました` と「元に戻す」のボタンを出し、チェックボックス・修正と削除のボタンを出さない。押しても `mdmark-comment-locate` を送信しない。「すべて選択」と選択の件数と操作の対象に含めず、`selected` にある ID でも選んでいない状態で描く。`renderRowLead`・`renderRowFooter`・`renderBody` を呼ばない。「元に戻す」を押すと `mdmark-comment-restore` を 1 回送信する。フォーカスがその行の中にあるときに元に戻す行へ変わったら「元に戻す」のボタンへ、元に戻ったらその行の削除のボタンへフォーカスを移す。`removed` だけを代入し直したときは、行の表示だけを書き換え、ほかの行の選択とフォーカスを保つ
+- `removed` の行は、選んだ文字と本文の代わりに `削除しました` と「元に戻す」のボタンを出し、チェックボックス・修正と削除のボタンを出さない
+- 押しても `mdmark-comment-locate` を送信しない
+- 「すべて選択」と選択の件数と操作の対象に含めず、`selected` にある ID でも選んでいない状態で描く
+- `renderRowLead`・`renderRowFooter`・`renderBody` を呼ばない
+- 「元に戻す」を押すと `mdmark-comment-restore` を 1 回送信する
+- フォーカスがその行の中にあるときに元に戻す行へ変わったら「元に戻す」のボタンへ、元に戻ったらその行の削除のボタンへフォーカスを移す
+- `removed` だけを代入し直したときは、行の表示だけを書き換え、ほかの行の選択とフォーカスを保つ
 
 #### 描き直し
 
@@ -3306,15 +4359,26 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 型の配布
 
-次の型を `dist/index.d.ts` から import できる: `MdmarkCommentListElement`・`MdmarkCommentListItem`・`MdmarkCommentListAction`・`MdmarkCommentListRenderRow`・`MdmarkCommentListRenderBody`・`MdmarkCommentsSelectDetail`・`MdmarkCommentsActionDetail`・`MdmarkCommentLocateDetail`・`MdmarkCommentDeleteDetail`・`MdmarkCommentEditRequestDetail`・`MdmarkCommentRestoreDetail`。`HTMLElementTagNameMap` は `mdmark-comment-list` を、`HTMLElementEventMap` は 7 つのイベントを持つ。`mdmark-comment-edit` の `detail` は `<mdmark-comments>` の `MdmarkCommentEditDetail` と同じ型
+- 次の型を `dist/index.d.ts` から import できる: `MdmarkCommentListElement`・`MdmarkCommentListItem`・`MdmarkCommentListAction`・
+  `MdmarkCommentListRenderRow`・`MdmarkCommentListRenderBody`・`MdmarkCommentsSelectDetail`・
+  `MdmarkCommentsActionDetail`・`MdmarkCommentLocateDetail`・`MdmarkCommentDeleteDetail`・
+  `MdmarkCommentEditRequestDetail`・`MdmarkCommentRestoreDetail`
+- `HTMLElementTagNameMap` は `mdmark-comment-list` を、`HTMLElementEventMap` は 7 つのイベントを持つ
+- `mdmark-comment-edit` の `detail` は `<mdmark-comments>` の `MdmarkCommentEditDetail` と同じ型
 
 #### コメントごとの場所
 
-`location` を持つ行は、箇所へ移るボタンの中の選んだ文字の上の行に、場所を本文より小さく控えめな色の文字で出し、`overflow-wrap: anywhere` で折り返す。`quote` を持たない行も同じ位置に出す。箇所へ移るボタンの名前に場所を入れる。元に戻す行には出さない
+- `location` を持つ行は、箇所へ移るボタンの中の選んだ文字の上の行に、場所を本文より小さく控えめな色の文字で出し、`overflow-wrap: anywhere` で折り返す
+- `quote` を持たない行も同じ位置に出す
+- 箇所へ移るボタンの名前に場所を入れる
+- 元に戻す行には出さない
 
 #### 引用を切る行数
 
-`quoteLines` を持つ要素は、一覧の行の選んだ文字を `quoteLines` 行で切り、末尾に `…` を付ける。選んだ文字の要素の文字は全文のまま残し、読み上げでは全文を伝える。修正の入力欄を開いた行の選んだ文字は切らない。場所は切る行数に含めない
+- `quoteLines` を持つ要素は、一覧の行の選んだ文字を `quoteLines` 行で切り、末尾に `…` を付ける
+- 選んだ文字の要素の文字は全文のまま残し、読み上げでは全文を伝える
+- 修正の入力欄を開いた行の選んだ文字は切らない
+- 場所は切る行数に含めない
 
 #### 描き直しの後のフォーカス
 
@@ -3341,7 +4405,11 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 ### 副作用
 
-要素の中身を書き換え、一覧の操作を要素の中に付ける。要素から `mdmark-comments-select`・`mdmark-comments-action`・`mdmark-comment-locate`・`mdmark-comment-edit`・`mdmark-comment-delete`・`mdmark-comment-edit-request`・`mdmark-comment-restore` を送信する。保存はしない。指定された配列とオブジェクトは書き換えない
+- 要素の中身を書き換え、一覧の操作を要素の中に付ける
+- 要素から `mdmark-comments-select`・`mdmark-comments-action`・`mdmark-comment-locate`・`mdmark-comment-edit`・
+  `mdmark-comment-delete`・`mdmark-comment-edit-request`・`mdmark-comment-restore` を送信する
+- 保存はしない
+- 指定された配列とオブジェクトは書き換えない
 
 ### 重ねて呼んだ場合
 
@@ -3353,25 +4421,38 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 | キー | 必須 / 任意 | 型 | 説明 |
 | --- | --- | --- | --- |
-| `comments[]` | 必須 | `array` | コメントの並び。文書ごとにまとめ、文書は最初に出た順、文書の中は配列の順に並べる。`docId` を持たないコメントは、文書のまとまりより前の 1 つのまとまりに配列の順で並べる。空の配列は空の表示を描く。配列でない値は要素の場所に誤りの通知を出す |
+| `comments[]` | 必須 | `array` | コメントの並び。文書ごとにまとめ、文書は最初に出た順、文書の中は配列の順に並べる |
 | `comments[].id` | 必須 | `string` | コメントを特定する値。選択・操作・箇所への移動・修正・削除のイベントでアプリへ通知する |
 | `comments[].docId` | 任意 | `string` | コメントを付けた文書を特定する値。同じ値のコメントを 1 つのまとまりにする。省くと、文書のまとまりに入れず、一覧の先頭のまとまりに並べる |
-| `comments[].docTitle` | 任意 | `string` | `comments[].docId` を持つコメントでは必須。まとまりの見出しに出す文書のタイトル。同じ `docId` で値が違うときは、最初に出たコメントの値を使用する。文字のまま出し、HTML として解釈しない |
-| `comments[].location` | 任意 | `string` | コメントを付けた箇所の場所としてアプリが組み立てた文字（直前の見出しをつないだ文字など）。行の中の選んだ文字の上の行に出し、選んだ文字を持たないコメントにも出す。箇所へ移るボタンのスクリーンリーダー向けの名前にも入れる。部品は文字を解釈せず、文書の名前を含めるかはアプリが値で決める（文書の名前はまとまりの見出しに出る）。文字のまま出し、HTML として解釈しない。省くと場所を出さない。文字列でない値は要素の場所に誤りの通知を出す |
-| `comments[].quote` | 任意 | `string` | コメントを付けた本文の文字。コメントのカスタム要素の指定の `comments[].quote` と同じ。文字のまま出し、HTML として解釈しない。省くと引用を出さず、行の名前を本文の先頭から作る |
+| `comments[].docTitle` | 任意 | `string` | `comments[].docId` を持つコメントでは必須。まとまりの見出しに出す文書のタイトル |
+| `comments[].location` | 任意 | `string` | コメントの箇所の場所としてアプリが組み立てた文字。選んだ文字の上の行に出す |
+| `comments[].quote` | 任意 | `string` | コメントを付けた本文の文字。コメントのカスタム要素の指定の `comments[].quote` と同じ。文字のまま出し、HTML として解釈しない |
 | `comments[].body` | 必須 | `string` | 利用者が記載した本文。文字のまま出し、HTML として解釈しない |
 | `comments[].createdAt` | 必須 | `datetime` | コメントを作成した日時（ISO 8601）。利用者の言語の書式で出す |
-| `quoteLines` | 任意 | `int` | 一覧の行の選んだ文字を出す最大の行数。超えた分は切って末尾に `…` を付ける。文字は全文のまま持ち、スクリーンリーダーには全文を伝える。修正の入力欄を開いた行の選んだ文字には適用しない。省くと切らずに全文を出す。1 以上の整数でない値は要素の場所に誤りの通知を出す |
+| `quoteLines` | 任意 | `int` | 一覧の行の選んだ文字を出す最大の行数。超えた分は切って末尾に `…` を付ける。文字は全文のまま持ち、スクリーンリーダーには全文を伝える |
 | `selected` | 任意 | `array` | 選択中のコメントの `comments[].id` の並び。指定するとそのコメントを選んだ状態で描く。無い ID は無視する。省くと 0 件 |
 | `actions[]` | 任意 | `array` | 一覧の上のバーに並べる操作のボタン。配列の順に並べ、選択が 0 件のときは押せない。省くと操作のボタンを出さない |
 | `actions[].key` | 必須 | `string` | 操作を特定する値。操作のイベントでアプリへ通知する |
 | `actions[].label` | 必須 | `string` | ボタンに出す文言。文字のまま出し、HTML として解釈しない |
 | `emptyText` | 任意 | `string` | コメントが 0 件のときに出す文言。文字のまま出し、HTML として解釈しない。省くと「コメントはありません。」 |
-| `unanchoredTitle` | 任意 | `string` | `docId` を持たないコメントのまとまりの見出しと、まとまりのスクリーンリーダー向けの名前。見出しの後ろに件数を出す。文字のまま出し、HTML として解釈しない。省くと見出しを出さず、まとまりの名前を「その他のコメント」にする |
-| `externalForm` | 任意 | `bool` | `true` のとき、修正のボタンを押しても要素の入力欄を開かず、修正のイベントをコメントの ID だけで 1 回送信する。コメントのカスタム要素の `externalForm` と同じ考え方。省くと `false` |
-| `removed` | 任意 | `array` | 削除した行として描くコメントの `comments[].id` の並び。その行は本文と選んだ文字の代わりに「削除しました」と「元に戻す」のボタンを出し、チェックボックスを持たず、全選択と操作の対象に入らない。`selected` にある ID でも、`removed` にある行は選んでいない状態で描き、選択の件数と操作の対象に含めない。無い ID は無視する。省くと 0 件 |
+| `unanchoredTitle` | 任意 | `string` | `docId` を持たないコメントのまとまりの見出しと、まとまりのスクリーンリーダー向けの名前。見出しの後ろに件数を出す |
+| `externalForm` | 任意 | `bool` | `true` のとき、修正のボタンを押しても要素の入力欄を開かず、修正のイベントをコメントの ID だけで 1 回送信する |
+| `removed` | 任意 | `array` | 削除した行として描くコメントの `comments[].id` の並び |
 
 <!-- /table -->
+
+- `comments[].location`: 直前の見出しをつないだ文字など。行の中の選んだ文字の上の行に出し、選んだ文字を持たないコメントにも出す
+- `comments[]`: `docId` を持たないコメントは、文書のまとまりより前の 1 つのまとまりに配列の順で並べる。空の配列は空の表示を描く。配列でない値は要素の場所に誤りの通知を出す
+- `comments[].docTitle`: 同じ `docId` で値が違うときは、最初に出たコメントの値を使用する。文字のまま出し、HTML として解釈しない
+- `comments[].location`: 箇所へ移るボタンのスクリーンリーダー向けの名前にも入れる。部品は文字を解釈せず、文書の名前を含めるかはアプリが値で決める（文書の名前はまとまりの見出しに出る）。文字のまま出し、
+  HTML として解釈しない。省くと場所を出さない。文字列でない値は要素の場所に誤りの通知を出す
+- `comments[].quote`: 省くと引用を出さず、行の名前を本文の先頭から作る
+- `quoteLines`: 修正の入力欄を開いた行の選んだ文字には適用しない。省くと切らずに全文を出す。1 以上の整数でない値は要素の場所に誤りの通知を出す
+- `unanchoredTitle`: 文字のまま出し、HTML として解釈しない。省くと見出しを出さず、まとまりの名前を「その他のコメント」にする
+
+- `externalForm`: コメントのカスタム要素の `externalForm` と同じ考え方。省くと `false`
+- `removed`: その行は本文と選んだ文字の代わりに「削除しました」と「元に戻す」のボタンを出し、チェックボックスを持たず、全選択と操作の対象に入らない。`selected` にある ID でも、
+  `removed` にある行は選んでいない状態で描き、選択の件数と操作の対象に含めない。無い ID は無視する。省くと 0 件
 
 ### 関連ページ
 
@@ -3395,10 +4476,10 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 ### エラー
 
-| 名前 | 発生条件 | 内容 |
-| --- | --- | --- |
-| なし（正常終了） | 定義を確認してグラフを描く |  |
-| なし（通知ブロック・定義の誤り） | 定義がオブジェクトでないか、構造の確認で読み込めない箇所がある | プロパティの代入は例外を投げない。通知ブロックのタイトルは `この図を表示できません` |
+| 名前 | 発生条件 |
+| --- | --- |
+| なし（正常終了） | 定義を確認してグラフを描く |
+| なし（通知ブロック・定義の誤り） | 定義がオブジェクトでないか、構造の確認で読み込めない箇所がある。プロパティの代入は例外を投げない。通知ブロックのタイトルは `この図を表示できません` |
 
 ### 決まり
 
@@ -3447,7 +4528,9 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 描き直しの間の表示位置
 
-`definition` の代入による描き直しで、要素より後ろを読んでいる場合は、要素の高さが変わっても、読んでいる箇所の画面上の位置を保つ。要素が画面の中にある場合は、スクロールの位置を変えない。要素の `display` によらず同じにする。補正の方法は、[再描画の間の表示位置](./API.mark.md#再描画の間の表示位置)と同じで、中身の置き換えと同じ処理の中で終える。同じスクロールする場所で `mount` の再描画の補正を待っている間は、その補正にまとめ、次の画面の更新の前に終える
+- `definition` の代入による描き直しで、要素より後ろを読んでいる場合は、要素の高さが変わっても、読んでいる箇所の画面上の位置を保つ。要素が画面の中にある場合は、スクロールの位置を変えない。
+  要素の `display` によらず同じにする。補正の方法は、[再描画の間の表示位置](./API.mark.md#再描画の間の表示位置)と同じで、中身の置き換えと同じ処理の中で終える。
+  同じスクロールする場所で `mount` の再描画の補正を待っている間は、その補正にまとめ、次の画面の更新の前に終える
 
 ### 副作用
 
@@ -3461,7 +4544,9 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 | キー | 必須 / 任意 | 型 | 説明 |
 | --- | --- | --- | --- |
-| `definition` | 必須 | `object` | 描く図の部品の定義。キーと意味は、グラフは `chart`、操作できる部品は `param` のマーカーの範囲に記載する JSON と同じで、同じ構造の確認を実行する |
+| `definition` | 必須 | `object` | 描く図の部品の定義 |
+
+- `definition`: キーと意味は、グラフは `chart`、操作できる部品は `param` のマーカーの範囲に記載する JSON と同じで、同じ構造の確認を実行する
 
 ### 関連ページ
 
@@ -3469,7 +4554,7 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 ## 操作できる部品をカスタム要素で描く
 
-アプリの画面が、`<mdmark-param-graph>` に操作できる部品の定義を JavaScript のプロパティで指定し、`param` のマーカーで描いたときと同じスライダーとグラフを描く。スライダーの値の変更を要素のイベントで受け取る。
+アプリが `<mdmark-param-graph>` に部品の定義を指定し、`param` のマーカーと同じスライダーとグラフを描く。値の変更は、イベントで受け取る
 
 ### リクエスト
 
@@ -3484,14 +4569,15 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | `mdmark-param-change.detail.key` | `string` | 動かしたスライダーの `knob.key` |
 | `mdmark-param-change.detail.value` | `number` | スライダーの今の値 |
 
-`mdmark-param-change` は `<mdmark-param-graph>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ。スライダーの `input` ごとに送信し、`definition` を代入したときは送信しない
+- `mdmark-param-change` は `<mdmark-param-graph>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ
+- スライダーの `input` ごとに送信し、`definition` を代入したときは送信しない
 
 ### エラー
 
-| 名前 | 発生条件 | 内容 |
-| --- | --- | --- |
-| なし（正常終了） | 定義を確認して部品を描く |  |
-| なし（通知ブロック・定義の誤り） | 定義がオブジェクトでないか、構造の確認で読み込めない箇所がある | プロパティの代入は例外を投げない。通知ブロックのタイトルは `この図を表示できません` |
+| 名前 | 発生条件 |
+| --- | --- |
+| なし（正常終了） | 定義を確認して部品を描く |
+| なし（通知ブロック・定義の誤り） | 定義がオブジェクトでないか、構造の確認で読み込めない箇所がある。プロパティの代入は例外を投げない。通知ブロックのタイトルは `この図を表示できません` |
 
 ### 決まり
 
@@ -3517,11 +4603,13 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 型の配布
 
-次の型を `dist/index.d.ts` から import できる: `MdmarkParamGraphElement`・`MdmarkParamChangeDetail`。`HTMLElementTagNameMap` は `mdmark-param-graph` を、`HTMLElementEventMap` は `mdmark-param-change` を持つ
+- 次の型を `dist/index.d.ts` から import できる: `MdmarkParamGraphElement`・`MdmarkParamChangeDetail`
+- `HTMLElementTagNameMap` は `mdmark-param-graph` を、`HTMLElementEventMap` は `mdmark-param-change` を持つ
 
 #### 描き直しの後のフォーカス
 
-`definition` の代入による描き直しの前に、要素の中の要素がフォーカスを持つ場合は、次の要素へフォーカスを戻す。戻す際に、スクロールの位置を変えず、`mdmark-param-change` を送信しない。要素の中の要素がフォーカスを持たない場合は、フォーカスを移さない。
+`definition` の代入による描き直しの前に、要素の中の要素がフォーカスを持つ場合は、次の要素へフォーカスを戻す。戻す際に、スクロールの位置を変えず、`mdmark-param-change` を送信しない。
+要素の中の要素がフォーカスを持たない場合は、フォーカスを移さない。
 
 | 前にフォーカスを持つ要素 | 後にフォーカスを持つ要素 |
 | --- | --- |
@@ -3545,7 +4633,9 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 | キー | 必須 / 任意 | 型 | 説明 |
 | --- | --- | --- | --- |
-| `definition` | 必須 | `object` | 描く図の部品の定義。キーと意味は、グラフは `chart`、操作できる部品は `param` のマーカーの範囲に記載する JSON と同じで、同じ構造の確認を実行する |
+| `definition` | 必須 | `object` | 描く図の部品の定義 |
+
+- `definition`: キーと意味は、グラフは `chart`、操作できる部品は `param` のマーカーの範囲に記載する JSON と同じで、同じ構造の確認を実行する
 
 ### 関連ページ
 
@@ -3563,11 +4653,11 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 | --- | --- | --- | --- | --- |
 | `source` | 必須 | `string` |  | Mermaid（要素のプロパティ）。[map の図のカスタム要素の指定](./API.mark.md#プロパティの構造-6)の `source`<br>map の範囲が描ける種類 |
 | `data` | 任意 | `object` | なし（補足の無い図） | 補足。map の範囲の補足と同じキーと検査 |
-| `options` | 任意 | `{ title?: string; focus?: string; before?: string; raw?: boolean; wheelZoom?: boolean; fill?: boolean; unsupported?: "notice" \| "mermaid" }` | なし（map のマーカーの引数を省いたときと同じ） | map の設定。`title`・`focus` は map のマーカーと同じで、ほかにこの要素だけの `before`・`raw`・`wheelZoom`・`fill`・`unsupported` を受け付ける<br>`collapse` は受け付けない |
+| `options` | 任意 | `{ title?: string; focus?: string; before?: string; raw?: boolean; wheelZoom?: boolean; fill?: boolean; unsupported?: "notice" \| "mermaid" }` | なし（map のマーカーの引数を省いたときと同じ） | map の設定<br>`collapse` は受け付けない。`title`・`focus` は map のマーカーと同じで、ほかにこの要素だけの `before`・`raw`・`wheelZoom`・`fill`・`unsupported` を受け付ける |
 | `options.before` | 任意 | `string` | なし（差分を出さない） | 変更前の Mermaid。`source` と比べて追加・削除したノード・線を、補足の計画した変更と同じ外観で描き、図の枠の中の図の下に追加・削除の凡例を出す<br>補足の `changes` と同じノード・線を指すときは、補足の指定を優先する |
 | `options.raw` | 任意 | `boolean` | `false` | `true` のとき、図の右上のボタンのパネルの倍率の前に、押した状態（`aria-pressed`）を持つ Raw の切り替えのボタンを出す |
 | `options.wheelZoom` | 任意 | `boolean` | `false` | `true` のとき、図の上のホイールで拡大・縮小する。省くとホイールはページをスクロールする |
-| `options.unsupported` | 任意 | `"notice" \| "mermaid"` | `"notice"` | map が描かない種類の `source` を受けたときの表示。`notice` は描ける図の種類を並べた通知、`mermaid` は mermaid のコードブロックと同じ図 |
+| `options.unsupported` | 任意 | `"notice" \| "mermaid"` | `"notice"` | map が描かない種類の `source` を受けたときの表示<br>`notice` は描ける図の種類を並べた通知、`mermaid` は mermaid のコードブロックと同じ図 |
 | `options.fill` | 任意 | `boolean` | `false` | `true` のとき、図の枠を要素の高さいっぱいに広げ、全体が収まる倍率を表示する枠の幅と高さの両方で決める。リサイズハンドルは出さない<br>要素の高さはアプリが CSS で指定する。高さが無いときは `fill` を省いたときと同じ高さと倍率で描く |
 
 <!-- /table -->
@@ -3582,11 +4672,11 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 ### エラー
 
-| 名前 | 発生条件 | 内容 |
-| --- | --- | --- |
-| なし（正常終了） | 指定を確認して図を描く |  |
-| なし（通知ブロック・データの誤り） | `source` が文字列でないか、`options.unsupported` が `mermaid` でないときに map が描けない種類、`data` が補足の検査に通らない、`options` が受け付けないキーを持つか、`before` が文字列でない、`raw`・`wheelZoom`・`fill` が真偽値でない、`unsupported` が `notice`・`mermaid` でない | プロパティの代入は例外を投げない。通知ブロックのタイトルは `この図を表示できません` |
-| なし（通知ブロック・モジュールを読み込めない） | map の部品のモジュールを読み込めないか、[モジュールの読み込みを待つ上限](./API.mark.md#モジュールの読み込みを待つ上限)までに読み込み終わらない | 文書の map の範囲と同じ読み込めない旨の通知ブロックを配置する。部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める |
+| 名前 | 発生条件 |
+| --- | --- |
+| なし（正常終了） | 指定を確認して図を描く |
+| なし（通知ブロック・データの誤り） | ・`source` が文字列でないか、`options.unsupported` が `mermaid` でないときに map が描けない種類、`data` が補足の検査に通らない、`options` が受け付けないキーを持つか、`before` が文字列でない、`raw`・`wheelZoom`・`fill` が真偽値でない、`unsupported` が `notice`・`mermaid` でない<br>・プロパティの代入は例外を投げない。通知ブロックのタイトルは `この図を表示できません` |
+| なし（通知ブロック・モジュールを読み込めない） | ・map の部品のモジュールを読み込めないか、[モジュールの読み込みを待つ上限](./API.mark.md#モジュールの読み込みを待つ上限)までに読み込み終わらない<br>・文書の map の範囲と同じ読み込めない旨の通知ブロックを配置する。部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める |
 
 ### 決まり
 
@@ -3616,15 +4706,20 @@ Chrome 99・Firefox 98・Safari 16.4 以上
 
 #### 型の配布
 
-次の型を `dist/index.d.ts` から import できる: `MdmarkMapElement`・`MdmarkNodeClickDetail`。`HTMLElementTagNameMap` は `mdmark-map` を、`HTMLElementEventMap` は `mdmark-node-click` を持つ
+- 次の型を `dist/index.d.ts` から import できる: `MdmarkMapElement`・`MdmarkNodeClickDetail`
+- `HTMLElementTagNameMap` は `mdmark-map` を、`HTMLElementEventMap` は `mdmark-node-click` を持つ
 
 #### 差分
 
-`options.before` を持つときは、変更前と今のノード・線を ID で比べ、今にだけあるものを追加、変更前にだけあるものを削除として配置に含めて描く。図の枠の中の図の下に追加・削除の凡例を並べる。`before` を Mermaid として読み込めないときと、`source` と図の種類が違うときは、差分を出さずに `source` だけを描き、図の枠の上に差分を出せない理由の警告を出す
+- `options.before` を持つときは、変更前と今のノード・線を ID で比べ、今にだけあるものを追加、変更前にだけあるものを削除として配置に含めて描く
+- 図の枠の中の図の下に追加・削除の凡例を並べる
+- `before` を Mermaid として読み込めないときと、`source` と図の種類が違うときは、差分を出さずに `source` だけを描き、図の枠の上に差分を出せない理由の警告を出す
 
 #### Raw の切り替え
 
-Raw のボタンを押すと、図の枠の中で図を隠して `source` を `pre` で出し、ボタンを `aria-pressed="true"` にする。もう一度押すと図に戻し、倍率・移動・中へ入ったグループを保つ。記法はパネルの下から始め、パネルで隠さない
+- Raw のボタンを押すと、図の枠の中で図を隠して `source` を `pre` で出し、ボタンを `aria-pressed="true"` にする
+- もう一度押すと図に戻し、倍率・移動・中へ入ったグループを保つ
+- 記法はパネルの下から始め、パネルで隠さない
 
 #### ホイールでの拡大・縮小
 
@@ -3632,15 +4727,24 @@ Raw のボタンを押すと、図の枠の中で図を隠して `source` を `p
 
 #### 描かない種類の図
 
-`options.unsupported` が `mermaid` のとき、map が描かない種類の `source` は mermaid のコードブロックを描くときと同じ部品と図の枠で描き、描ける図の種類の通知は出さない。`mdmark-node-click` は送信しない
+- `options.unsupported` が `mermaid` のとき、map が描かない種類の `source` は mermaid のコードブロックを描くときと同じ部品と図の枠で描き、描ける図の種類の通知は出さない
+- `mdmark-node-click` は送信しない
 
 #### 要素の高さいっぱいの表示
 
-`options.fill` が `true` のときだけ、要素をブロックレベルの縦の flex（`display: flex`・`flex-direction: column`）にし、図の枠を要素の高さいっぱいに広げて、表示する枠にタイトルと凡例を除いた残りの高さを全て使用させる。`--mdmark-diagram-max-height` は適用しない。全体が収まる倍率は全画面のモーダルと同じく幅と高さの両方で決め、リサイズハンドルは出さない。表示する枠の大きさが変わると、全体が収まる倍率で表示しているときは変わった後の大きさで収まる倍率に合わせ直し、拡大・縮小した後は倍率を保つ。表示する枠に割り当てる高さが 0 のときは、`fill` を省いたときの高さと倍率で描く。`options.unsupported` が `mermaid` で mermaid の図を描くときも同じ
+- `options.fill` が `true` のときだけ、要素をブロックレベルの縦の flex（`display: flex`・`flex-direction: column`）にし、図の枠を要素の高さいっぱいに広げて、
+  表示する枠にタイトルと凡例を除いた残りの高さを全て使用させる
+- `--mdmark-diagram-max-height` は適用しない
+- 全体が収まる倍率は全画面のモーダルと同じく幅と高さの両方で決め、リサイズハンドルは出さない
+- 表示する枠の大きさが変わると、全体が収まる倍率で表示しているときは変わった後の大きさで収まる倍率に合わせ直し、拡大・縮小した後は倍率を保つ
+- 表示する枠に割り当てる高さが 0 のときは、`fill` を省いたときの高さと倍率で描く
+- `options.unsupported` が `mermaid` で mermaid の図を描くときも同じ
 
 #### 描き直しの後のフォーカス
 
-プロパティの代入による描き直しの前に、要素の中の要素がフォーカスを持つ場合は、次の要素へフォーカスを戻す。戻す際に、スクロールの位置と図の位置を変えず、`mdmark-node-click` を送信しない。要素の中の要素がフォーカスを持たない場合は、フォーカスを移さない。部品のモジュールの読み込みと、`options.unsupported` が `mermaid` の図を描き終えるのを待つ間に、利用者が別の要素へフォーカスを移した場合は戻さない。
+プロパティの代入による描き直しの前に、要素の中の要素がフォーカスを持つ場合は、次の要素へフォーカスを戻す。戻す際に、スクロールの位置と図の位置を変えず、`mdmark-node-click` を送信しない。
+要素の中の要素がフォーカスを持たない場合は、フォーカスを移さない。
+部品のモジュールの読み込みと、`options.unsupported` が `mermaid` の図を描き終えるのを待つ間に、利用者が別の要素へフォーカスを移した場合は戻さない。
 
 | 前にフォーカスを持つ要素 | 後にフォーカスを持つ要素 |
 | --- | --- |
@@ -3657,12 +4761,15 @@ Raw のボタンを押すと、図の枠の中で図を隠して `source` を `p
 3. 前の並びで前にあったもの（近い順）
 4. 描いた先頭のもの
 
-同じ ID のノードが図のデータに残っていて、閉じたグループの中にある場合は、その閉じたグループのノードへ、中へ入ったグループの外にある場合は、図を表示する枠へフォーカスを移す。この扱いは、構成図の上に描く種類（`flowchart`・`erDiagram`・`stateDiagram-v2`・`classDiagram`・`architecture-beta`・C4 の図）のみとし、ほかの種類で描かれなくなった項目は、無くなった項目として扱う。閉じたグループの中に入って描かれなくなった線は、無くなった線として扱う。
+同じ ID のノードが図のデータに残っていて、閉じたグループの中にある場合は、その閉じたグループのノードへ、中へ入ったグループの外にある場合は、図を表示する枠へフォーカスを移す。
+この扱いは、構成図の上に描く種類（`flowchart`・`erDiagram`・`stateDiagram-v2`・`classDiagram`・`architecture-beta`・C4 の図）のみとし、
+ほかの種類で描かれなくなった項目は、無くなった項目として扱う。閉じたグループの中に入って描かれなくなった線は、無くなった線として扱う。
 該当する要素が無い場合（ノードが 0 件の図・線が 1 本も無い図・グループが 1 つも無い図を含む）は、図を表示する枠（`.mdmark-diagram-viewport`）へフォーカスを移す
 
 #### 図の状態の保持
 
-利用者が変えた図の状態（開閉・中へ入ったグループ・選択・動かしたノードとグループの位置・動かした線の区間・参加者の並び順・グループの大きさ・図の枠の高さ）を要素ごとに持ち、プロパティの代入と、要素をページから取り除いて戻した後も保つ。`source` の図の種類によらず同じにする。
+利用者が変えた図の状態（開閉・中へ入ったグループ・選択・動かしたノードとグループの位置・動かした線の区間・参加者の並び順・グループの大きさ・図の枠の高さ）を要素ごとに持ち、プロパティの代入と、要素をページから取り除いて戻した後も保つ。
+`source` の図の種類によらず同じにする。
 
 <!-- table: {"kind": "data"} -->
 
@@ -3683,11 +4790,14 @@ Raw のボタンを押すと、図の枠の中で図を隠して `source` を `p
 
 #### 描き直しの間の表示位置
 
-プロパティの代入による描き直しで、[描き直しの間の表示位置](./API.mark.md#描き直しの間の表示位置)と同じにする。部品のモジュールの読み込みを待つ間は、前の図と表示位置を変えない
+- プロパティの代入による描き直しで、[描き直しの間の表示位置](./API.mark.md#描き直しの間の表示位置)と同じにする。部品のモジュールの読み込みを待つ間は、前の図と表示位置を変えない
 
 ### 副作用
 
-要素の中身を書き換え、map の図の操作を付ける。初めて描くときに map の部品のモジュール（`dist/map.js`）を読み込む。要素から `mdmark-node-click` を送信する。指定された文字列とオブジェクトは書き換えない
+- 要素の中身を書き換え、map の図の操作を付ける
+- 初めて描くときに map の部品のモジュール（`dist/map.js`）を読み込む
+- 要素から `mdmark-node-click` を送信する
+- 指定された文字列とオブジェクトは書き換えない
 
 ### 重ねて呼んだ場合
 
@@ -3701,14 +4811,24 @@ Raw のボタンを押すと、図の枠の中で図を隠して `source` を `p
 | --- | --- | --- | --- |
 | `source` | 必須 | `string` | map の範囲に記載する Mermaid のコードブロックの中身。描ける種類は map の範囲と同じ |
 | `data` | 任意 | `object` | map の範囲の補足と同じキーと意味の JSON。省くと補足の無い図を描く |
-| `options` | 任意 | `object` | `title`・`focus` は map のマーカーの設定と同じキーと意味。ほかに、この要素だけの `before`・`raw`・`wheelZoom`・`fill`・`unsupported` を受け付ける。`collapse` は受け付けず、要素の場所に誤りの通知を出す |
-| `options.before` | 任意 | `string` | 指定すると、`source` と比べて追加・削除したノード・線を、補足の計画した変更と同じ外観で描き、図の枠の中の図の下に追加・削除の凡例を出す。削除したノード・線も配置に残す。補足の計画した変更と同じノードを指すときは、補足の指定を優先する。Mermaid として読み込めないときと、`source` と図の種類が違うときは、差分を出さずに `source` だけを描き、要素の場所の上に差分を出せない理由の警告を出す。省くと差分を出さない |
-| `options.raw` | 任意 | `bool` | `true` のとき、図の右上のボタンのパネルに Raw の切り替えのボタンを出す。押すと図の枠の中で図の代わりに `source` を出し、もう一度押すと図に戻す。省くと `false` |
+| `options` | 任意 | `object` | `title`・`focus` は map のマーカーの設定と同じキーと意味 |
+| `options.before` | 任意 | `string` | 指定すると、`source` と比べて追加・削除したノード・線を、補足の計画した変更と同じ外観で描き、図の枠の中の図の下に追加・削除の凡例を出す |
+| `options.raw` | 任意 | `bool` | `true` のとき、図の右上のボタンのパネルに Raw の切り替えのボタンを出す |
 | `options.wheelZoom` | 任意 | `bool` | `true` のとき、図の上のホイールで図を拡大・縮小する。省くと `false`（ホイールはページをスクロールする） |
-| `options.unsupported` | 任意 | `enum` | map が描かない種類の `source` を受けたときの表示。`notice`（描ける図の種類を並べた通知）/ `mermaid`（Mermaid で描いた図）。省くと `notice` |
-| `options.fill` | 任意 | `bool` | `true` のとき、図の枠を要素の高さいっぱいに広げ、表示する枠にタイトルと凡例を除いた残りの高さを全て使用させる。全体が収まる倍率を表示する枠の幅と高さの両方で決め、リサイズハンドルを出さない。要素はブロックレベルの縦の flex（`display: flex`・`flex-direction: column`）にする。要素に高さが無く、表示する枠に割り当てる高さが 0 のときは、省いたときと同じ高さと幅で決める倍率で描く。`unsupported: "mermaid"` で描く mermaid の図にも適用する。省くと `false`（表示する枠の高さは、幅で全体が収まる倍率の図の高さと `--mdmark-diagram-max-height` の小さいほう） |
+| `options.unsupported` | 任意 | `enum` | map が描かない種類の `source` を受けたときの表示 |
+| `options.fill` | 任意 | `bool` | `true` のとき、図の枠を要素の高さいっぱいに広げ、表示する枠にタイトルと凡例を除いた残りの高さを全て使用させる |
 
 <!-- /table -->
+
+- `options`: ほかに、この要素だけの `before`・`raw`・`wheelZoom`・`fill`・`unsupported` を受け付ける。`collapse` は受け付けず、要素の場所に誤りの通知を出す
+- `options.before`: 削除したノード・線も配置に残す。補足の計画した変更と同じノードを指すときは、補足の指定を優先する。Mermaid として読み込めないときと、`source` と図の種類が違うときは、
+  差分を出さずに `source` だけを描き、要素の場所の上に差分を出せない理由の警告を出す。省くと差分を出さない
+- `options.raw`: 押すと図の枠の中で図の代わりに `source` を出し、もう一度押すと図に戻す。省くと `false`
+- `options.unsupported`: `notice`（描ける図の種類を並べた通知）/ `mermaid`（Mermaid で描いた図）。省くと `notice`
+- `options.fill`: 全体が収まる倍率を表示する枠の幅と高さの両方で決め、
+  リサイズハンドルを出さない。要素はブロックレベルの縦の flex（`display: flex`・`flex-direction: column`）にする。要素に高さが無く、表示する枠に割り当てる高さが 0 のときは、
+  省いたときと同じ高さと幅で決める倍率で描く。`unsupported: "mermaid"` で描く mermaid の図にも適用する。
+  省くと `false`（表示する枠の高さは、幅で全体が収まる倍率の図の高さと `--mdmark-diagram-max-height` の小さいほう）
 
 ### 関連ページ
 
@@ -3739,14 +4859,14 @@ Raw のボタンを押すと、図の枠の中で図を隠して `source` を `p
 
 <!-- table: {"kind": "data"} -->
 
-| 名前 | 発生条件 | 内容 |
-| --- | --- | --- |
-| なし（正常終了） | 読み込んだコメントにマーカーを付け、`{ destroy }` で解決する |  |
-| TypeError | `el` が HTMLElement でない、`store` が `load`・`save` の関数を持たないか `update`・`remove` を関数でない値で持つ、`docId` が空か文字列でない、`matchIgnore` を文字列でない値で持つ | 同期で投げ、`el` を書き換えない。メッセージに誤った引数の名前を含める |
-| なし（読み込めない） | `load` が reject するか、返却した値がコメントの構造に合わない | 例外を投げず、マーカーを付けずに解決する。新規のコメントは付けられる。`load`・`docId`・元のエラーか合わなかった値を `console.error` に出す |
-| なし（保存できない） | `save` が reject するか、返却した値がコメントの構造に合わない | 例外を投げず、入力欄に記載した本文を残して通知を出し、マーカーを付けない。`save`・`docId`・元のエラーを `console.error` に出す |
-| なし（修正・削除できない） | `update`・`remove` が reject する | [文書を描く](./API.mark.md#文書を描く)の例外の「なし（コメントを修正・削除できない）」と同じ |
-| なし（読み込みの失敗） | コメントの部品のモジュールを読み込めないか、[モジュールの読み込みを待つ上限](./API.mark.md#モジュールの読み込みを待つ上限)までに読み込み終わらない | `el` を書き換えず、`load` を呼ばずに、Promise を元のエラーで reject する。部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める |
+| 名前 | 発生条件 |
+| --- | --- |
+| なし（正常終了） | 読み込んだコメントにマーカーを付け、`{ destroy }` で解決する |
+| TypeError | ・`el` が HTMLElement でない、`store` が `load`・`save` の関数を持たないか `update`・`remove` を関数でない値で持つ、`docId` が空か文字列でない、`matchIgnore` を文字列でない値で持つ<br>・同期で投げ、`el` を書き換えない。メッセージに誤った引数の名前を含める |
+| なし（読み込めない） | ・`load` が reject するか、返却した値がコメントの構造に合わない<br>・例外を投げず、マーカーを付けずに解決する。新規のコメントは付けられる。`load`・`docId`・元のエラーか合わなかった値を `console.error` に出す |
+| なし（保存できない） | `save` が reject するか、返却した値がコメントの構造に合わない。例外を投げず、入力欄に記載した本文を残して通知を出し、マーカーを付けない。`save`・`docId`・元のエラーを `console.error` に出す |
+| なし（修正・削除できない） | `update`・`remove` が reject する。[文書を描く](./API.mark.md#文書を描く)の例外の「なし（コメントを修正・削除できない）」と同じ |
+| なし（読み込みの失敗） | ・コメントの部品のモジュールを読み込めないか、[モジュールの読み込みを待つ上限](./API.mark.md#モジュールの読み込みを待つ上限)までに読み込み終わらない<br>・`el` を書き換えず、`load` を呼ばずに、Promise を元のエラーで reject する。部品の名前・URL・元のエラーを `console.error` に出し、時間切れの場合のエラーの文に、上限の秒数と `setDefaultTimeouts` を含める |
 
 <!-- /table -->
 
@@ -3754,23 +4874,33 @@ Raw のボタンを押すと、図の枠の中で図を隠して `source` を `p
 
 #### コメントの操作
 
-[コメントの操作](./API.mark.md#コメントの操作)・[コメントの箇所](./API.mark.md#コメントの箇所)・[コメントの本文の文字](./API.mark.md#コメントの本文の文字)・[コメントの箇所の探し方](./API.mark.md#コメントの箇所の探し方)・[重なる範囲とマーカーの構造](./API.mark.md#重なる範囲とマーカーの構造)・[色分けの後のマーカー](./API.mark.md#色分けの後のマーカー)・[コメントの修正と削除](./API.mark.md#コメントの修正と削除)と同じ要素と操作にする。範囲は `el` の中。本文は `mount` のコメントと同じ Markdown の表示にする。`resolveIdLink` を受け取らないため、本文の `id:` のリンク先は許可しないリンク先として扱う
+- [コメントの操作](./API.mark.md#コメントの操作)・[コメントの箇所](./API.mark.md#コメントの箇所)・[コメントの本文の文字](./API.mark.md#コメントの本文の文字)・[コメントの箇所の探し方](./API.mark.md#コメントの箇所の探し方)・[重なる範囲とマーカーの構造](./API.mark.md#重なる範囲とマーカーの構造)・[色分けの後のマーカー](./API.mark.md#色分けの後のマーカー)・[コメントの修正と削除](./API.mark.md#コメントの修正と削除)と同じ要素と操作にする。
+  範囲は `el` の中。本文は `mount` のコメントと同じ Markdown の表示にする。`resolveIdLink` を受け取らないため、本文の `id:` のリンク先は許可しないリンク先として扱う
 
 #### 部品のモジュールの読み込み
 
-コメントの部品のモジュールは、初めて `mountComments` を呼んだときか、`mount` でコメントの機能がオンになったときに 1 回だけ読み込む
+- コメントの部品のモジュールは、初めて `mountComments` を呼んだときか、`mount` でコメントの機能がオンになったときに 1 回だけ読み込む
 
 #### 型の配布
 
-次の型を `dist/index.d.ts` から import できる: `MdmarkCommentStore`（省略可能な `update`・`remove` を含む）・`MdmarkComment`・`MdmarkCommentDraft`・`MdmarkCommentsHandle`
+次の型を `dist/index.d.ts` から import できる: `MdmarkCommentStore`（省略可能な `update`・`remove` を含む）・`MdmarkComment`・
+`MdmarkCommentDraft`・`MdmarkCommentsHandle`
 
 #### 箇所の比べ方
 
-`matchIgnore` を指定すると、空白（`\s` に該当する文字。ブロックの間とソフト改行の `\n` を含む）と `matchIgnore` に含む文字を、本文の文字とコメントの `quote`・`prefix`・`suffix` の両方から除外してから、[コメントの箇所の探し方](./API.mark.md#コメントの箇所の探し方)と同じ順で箇所を探す（以前の規則の文字からも同じ文字を除外する）。見つけた始まりと終わりは除外する前の本文の文字の位置に戻し、その範囲にマーカーを付ける。`matchIgnore` はコードポイントの単位で文字に分ける。除外した結果 `quote` が空になるコメントは見つからないコメントにする。省くと除外せずに比べる
+- `matchIgnore` を指定すると、空白（`\s` に該当する文字。ブロックの間とソフト改行の `\n` を含む）と `matchIgnore` に含む文字を、
+  本文の文字とコメントの `quote`・`prefix`・`suffix` の両方から除外してから、[コメントの箇所の探し方](./API.mark.md#コメントの箇所の探し方)と同じ順で箇所を探す（以前の規則の文字からも同じ文字を除外する）
+- 見つけた始まりと終わりは除外する前の本文の文字の位置に戻し、その範囲にマーカーを付ける
+- `matchIgnore` はコードポイントの単位で文字に分ける
+- 除外した結果 `quote` が空になるコメントは見つからないコメントにする
+- 省くと除外せずに比べる
 
 ### 副作用
 
-`store.load` を 1 回呼び、読み込んだコメントの箇所をマーカーの要素で包む（`el` の文字は変えない）。`document` の `selectionchange` を受け取り、コメントのボタンを選んだ最後の文字を含むブロックの直後（表のセルのときはセルを含む表の直後、コードブロックのときは帯を含むコードブロックの直後）に、入力欄・吹き出しを `document.body` に配置する。保存で `store.save`、`store` が持つときは吹き出しの修正で `store.update`・削除で `store.remove` を呼ぶ
+- `store.load` を 1 回呼び、読み込んだコメントの箇所をマーカーの要素で包む（`el` の文字は変えない）
+- `document` の `selectionchange` を受け取り、コメントのボタンを選んだ最後の文字を含むブロックの直後（表のセルのときはセルを含む表の直後、コードブロックのときは帯を含むコードブロックの直後）に、
+  入力欄・吹き出しを `document.body` に配置する
+- 保存で `store.save`、`store` が持つときは吹き出しの修正で `store.update`・削除で `store.remove` を呼ぶ
 
 ### 重ねて呼んだ場合
 
@@ -3782,14 +4912,14 @@ Raw のボタンを押すと、図の枠の中で図を隠して `source` を `p
 
 ## 部品のモジュールを指定する
 
-利用側のページが、map・ビュー・コメントの部品と mermaid のモジュールを返却する関数を mdmark に指定する。指定した部品は配布物の隣へ、指定した mermaid は設定の `mermaid.url` へ要求せず、その関数で読み込む。配布物を 1 枚の HTML に埋めて、アドレスを持たない場所から読み込むページで使用する。
+利用側が、map・ビュー・コメントの部品と mermaid を読み込む関数を指定する。配布物を 1 枚の HTML に埋めて、URL を持たない場所から読み込むページで使用する
 
 ### リクエスト
 
 | 名前 | 必須 / 任意 | 型 | 説明 |
 | --- | --- | --- | --- |
 | `name` | 必須 | `"map" \| "view" \| "comments" \| "mermaid"` | 部品の名前か `mermaid`<br>4 つの名前のどれか |
-| `loader` | 必須 | `() => Promise<Record<string, unknown>>` | 部品のモジュールを返却する関数。利用側が埋めた部品の配布ファイル（`dist/map.js`・`dist/view.js`・`dist/comments.js`）を `import()` した結果を返却する。`mermaid` は、利用側が 1 つのモジュールにまとめて埋めた mermaid を `import()` した結果を返却する<br>関数<br>部品を初めて使用するときに 1 回だけ呼ぶ。指定しない部品は今と同じく `dist/index.js` の隣から読み込む。`mermaid` は mermaid で描くコードブロックがある文書を初めて描くときに 1 回だけ呼ぶ。指定しない `mermaid` は、書き出した HTML の起動の処理がまとめた mermaid か、設定の `mermaid.url` から読み込む |
+| `loader` | 必須 | `() => Promise<Record<string, unknown>>` | 部品のモジュールを返却する関数<br>・関数<br>・利用側が埋めた部品の配布ファイル（`dist/map.js`・`dist/view.js`・`dist/comments.js`）を `import()` した結果を返却する。`mermaid` は、利用側が 1 つのモジュールにまとめて埋めた mermaid を `import()` した結果を返却する<br>・部品を初めて使用するときに 1 回だけ呼ぶ。指定しない部品は今と同じく `dist/index.js` の隣から読み込む。`mermaid` は mermaid で描くコードブロックがある文書を初めて描くときに 1 回だけ呼ぶ。指定しない `mermaid` は、書き出した HTML の起動の処理がまとめた mermaid か、設定の `mermaid.url` から読み込む |
 
 ```js
 const map = await import(URL.createObjectURL(new Blob([mapSource], { type: "text/javascript" })));
@@ -3804,11 +4934,11 @@ setPartModuleLoader({ name: "map", loader: () => Promise.resolve(map) });
 
 ### エラー
 
-| 名前 | 発生条件 | 内容 |
-| --- | --- | --- |
-| なし（正常終了） | 名前と関数が正しい |  |
-| TypeError | `name` が 4 つの名前のどれでもないか、`loader` が関数でない | 記録を変えずに同期で投げる |
-| なし（読み込みの失敗） | `loader` が拒否するか、[モジュールの読み込みを待つ上限](./API.mark.md#モジュールの読み込みを待つ上限)までに解決しないか、返却したモジュールが部品の関数を export していないか（`mermaid` は既定の export が `initialize`・`render` を持たないか）、指定しなかった部品の隣の URL を作れない | `setPartModuleLoader` は投げない。部品を使用する `mount` は `console.error` に部品の名前と元のエラーを出して描画を続け、`mountView`・`mountComments` は戻り値の Promise を拒否する。`mermaid` を読み込めないときは、[文書を描く](./API.mark.md#文書を描く)の mermaid を読み込めないときと同じく描き、`mermaid.url` へ再要求しない |
+| 名前 | 発生条件 |
+| --- | --- |
+| なし（正常終了） | 名前と関数が正しい |
+| TypeError | `name` が 4 つの名前のどれでもないか、`loader` が関数でない。記録を変えずに同期で投げる |
+| なし（読み込みの失敗） | ・`loader` が拒否するか、[モジュールの読み込みを待つ上限](./API.mark.md#モジュールの読み込みを待つ上限)までに解決しないか、返却したモジュールが部品の関数を export していないか（`mermaid` は既定の export が `initialize`・`render` を持たないか）、指定しなかった部品の隣の URL を作れない<br>・`setPartModuleLoader` は投げない。部品を使用する `mount` は `console.error` に部品の名前と元のエラーを出して描画を続け、`mountView`・`mountComments` は戻り値の Promise を拒否する。`mermaid` を読み込めないときは、[文書を描く](./API.mark.md#文書を描く)の mermaid を読み込めないときと同じく描き、`mermaid.url` へ再要求しない |
 
 ### 決まり
 
@@ -3818,11 +4948,12 @@ setPartModuleLoader({ name: "map", loader: () => Promise.resolve(map) });
 
 #### モジュールの構造
 
-返却したモジュールは、`map` は `attachMap`、`view` は `drawView`・`attachView`、`comments` は `attachComments` を関数として export する。`mermaid` は既定の export が `initialize`・`render` を関数として持つ
+- 返却したモジュールは、`map` は `attachMap`、`view` は `drawView`・`attachView`、`comments` は `attachComments` を関数として export する。
+  `mermaid` は既定の export が `initialize`・`render` を関数として持つ
 
 #### 配布ファイルのサイズ
 
-`dist/index.js` に部品と mermaid のモジュールを含めない
+`dist/index.js` に部品と mermaid のモジュールを含めない。
 
 #### 型の配布
 
@@ -3830,7 +4961,7 @@ setPartModuleLoader({ name: "map", loader: () => Promise.resolve(map) });
 
 #### mermaid の読み込み先の優先
 
-`mermaid` は、この関数で指定した `loader`、書き出した HTML の起動の処理が指定したまとめた mermaid、設定の `mermaid.url` の順に、最初にあるものから読み込む
+- `mermaid` は、この関数で指定した `loader`、書き出した HTML の起動の処理が指定したまとめた mermaid、設定の `mermaid.url` の順に、最初にあるものから読み込む
 
 #### 配布物を埋めたページ
 
@@ -3871,20 +5002,21 @@ await mountView({ el, columns, items });
 
 ### エラー
 
-| 名前 | 発生条件 | 内容 |
-| --- | --- | --- |
-| なし（正常終了） | 値が正しい |  |
-| TypeError | `moduleSec` が 1〜3600 の整数でない | 記録を変えずに同期で投げる。メッセージに `moduleSec` と記載できる範囲を含める |
+| 名前 | 発生条件 |
+| --- | --- |
+| なし（正常終了） | 値が正しい |
+| TypeError | `moduleSec` が 1〜3600 の整数でない。記録を変えずに同期で投げる。メッセージに `moduleSec` と記載できる範囲を含める |
 
 ### 決まり
 
 #### 上限の優先
 
-`mount` は `config.timeouts.moduleSec`、この関数で指定した値、既定の 60 秒の順に、最初にある値を使用する。`mountView`・`mountComments`・`<mdmark-view>`・`<mdmark-comments>`・`<mdmark-map>` は、この関数で指定した値、既定の 60 秒の順
+- `mount` は `config.timeouts.moduleSec`、この関数で指定した値、既定の 60 秒の順に、最初にある値を使用する
+- `mountView`・`mountComments`・`<mdmark-view>`・`<mdmark-comments>`・`<mdmark-map>` は、この関数で指定した値、既定の 60 秒の順
 
 #### 呼ぶ時期
 
-部品を使用する関数とカスタム要素のプロパティの代入より前に呼ぶ
+部品を使用する関数とカスタム要素のプロパティの代入より前に呼ぶ。
 
 #### 時間切れの扱い
 
@@ -3937,7 +5069,7 @@ await mountView({ el, columns, items });
 | `--mdmark-table-rule-inline` | `1px` |  | 表のセルの左右の線の太さ（`plain` の種類は `0`） |
 | `--mdmark-back-to-top-size` | `2.75rem` |  | 先頭へ戻るボタンの幅と高さ |
 | `--mdmark-back-to-top-gap` | `1rem` |  | 先頭へ戻るボタンと、スクロールする場所の右端・下端の間 |
-| `--mdmark-sticky-top` | `0px` |  | 表の見出し行と、右側の目次・狭い幅の目次を出すボタンを留める位置と、hover で開く右側の目次の枠の上端の、スクロールする場所の上端からのずれ。スクロールする場所は、文書を縦にスクロールする要素の中に描いたときはその要素、そうでなければ画面。ページの上端に固定したヘッダーを持つ利用側は、その高さを指定する。`<mdmark-table>` と `<mdmark-view>` の `fill` で要素の高さに収め、表の中で縦にスクロールする表では、見出し行を留める位置には適用せず、移った行とセルを隠さない余白にのみ適用する。`px` のほか `rem`・`em`・`vh`・`calc()` などの長さも指定でき、どのブラウザでも同じ位置に留まる |
+| `--mdmark-sticky-top` | `0px` |  | 表の見出し行と、右側の目次・狭い幅の目次を出すボタンを留める位置と、hover で開く右側の目次の枠の上端の、スクロールする場所の上端からのずれ |
 | `--mdmark-icon-inline-size` | `1em` |  | 行内のアイコン（`icon\:`）の幅と高さ |
 | `--mdmark-highlight-bg` | `var(--mdmark-color-accent-yellow-bg)` |  | 色を指定しない蛍光ペンの面の色 |
 | `--mdmark-color-footnote-ref` | `var(--mdmark-color-link)` |  | 本文の脚注の番号（`[1]`）の色 |
@@ -3946,8 +5078,8 @@ await mountView({ el, columns, items });
 | `--mdmark-color-avoided-underline` | `var(--mdmark-color-notice-border)` |  | やめた言い方の単語の、波線の下線の色 |
 | `--mdmark-tooltip-max-width` | `22rem` |  | ツールチップの幅の上限。画面の幅から `2rem` を減算した幅を超えない |
 | `--mdmark-tooltip-max-height` | `18rem` |  | ツールチップの高さの上限。画面の高さの 60% を超えない。超える分はツールチップの中でスクロールする |
-| `--mdmark-diagram-max-height` | `36rem` |  | 文書の中の図の表示する枠の最初の高さの上限。開いたときと全体が収まる倍率に戻したときは、図の高さ × 全体が収まる倍率とこの値の小さいほうにする（全体が収まる倍率は枠の幅で決める）。利用側が高さを変えたときはこの値で止めず、図の高さ × 今の倍率まで広げられる。`<mdmark-map>` の `options.fill` が `true` のときもこの値で止めず、表示する枠は要素の残りの高さを全て使用する |
-| `--mdmark-diagram-box-shadow` | `inset 0 0 0 1px var(--mdmark-color-border)` |  | 図の表示するノード（右上に重ねたボタンのパネルと表示する枠をまとめたノード）の線（`box-shadow` の値）。枠を持つ面に文書を描く利用側は、面で `none` を指定して線を削除する。操作できる部品の中の図は線を描かず、全画面のモーダルの中の図はこの値を受け継がず既定の線で描く |
+| `--mdmark-diagram-max-height` | `36rem` |  | 文書の中の図の表示する枠の最初の高さの上限 |
+| `--mdmark-diagram-box-shadow` | `inset 0 0 0 1px var(--mdmark-color-border)` |  | 図の表示するノード（右上に重ねたボタンのパネルと表示する枠をまとめたノード）の線（`box-shadow` の値） |
 | `--mdmark-map-packet-1` | `var(--mdmark-color-accent-blue-text)` |  | 色を指定したノードの無い map の図で、線ごとに順に使うデータの印の 1 番目の色。明るい配色と暗い配色で値が変わる |
 | `--mdmark-map-packet-2` | `var(--mdmark-color-accent-green-text)` |  | `--mdmark-map-packet-1` と同じ用途の 2 番目の色 |
 | `--mdmark-map-packet-3` | `var(--mdmark-color-accent-orange-text)` |  | `--mdmark-map-packet-1` と同じ用途の 3 番目の色 |
@@ -3956,25 +5088,25 @@ await mountView({ el, columns, items });
 | `--mdmark-map-packet-gray` | `var(--mdmark-color-accent-gray-text)` |  | 色を指定したノードがある map の図で、色の指定の無いノードから出る線のデータの印の色 |
 | `--mdmark-diff-minimap-width` | `14px` |  | 差分のミニマップの帯の幅 |
 | `--mdmark-diff-minimap-z-index` | `10` |  | 差分のミニマップの帯の重なり順。利用側のページの固定のヘッダーなどに隠れるときに上げる |
-| `--mdmark-code-fold-width` | `2.75ch` |  | 畳める行を持つコードブロックで、行番号の右に取る開閉のボタンの列の幅。`pre.mdmark-code-foldable code` で宣言するため、上書きは `.mdmark` ではなくこの要素に記載する |
+| `--mdmark-code-fold-width` | `2.75ch` |  | 畳める行を持つコードブロックで、行番号の右に取る開閉のボタンの列の幅 |
 | `--mdmark-tab-strong-weight` | `700` |  | タブ名の強調（`**`）の太さ |
 | `--mdmark-tab-strong-color` | `var(--mdmark-color-heading)` |  | タブ名の強調（`**`）の色。選んでいないタブでもこの色にする |
 | `--mdmark-view-column-width` | `12rem` |  | ビューのボードの列の最小の幅。描く先の幅に収まらない列はボードの中で横にスクロールする |
 | `--mdmark-comment-margin-width` | `2.25rem` |  | `mount` でコメントを付けた文書の、本文の列の右に配置する余白の列の幅。余白のマーカーをこの列に並べる |
 | `--mdmark-comment-margin-overlay-below` | `48rem` |  | 描く先の要素の内側の幅がこれより狭い間、余白の列を本文の列に重ね、余白のマーカーを本文の列の右端の内側に出す。本文の列は余白の列が無いときと同じ幅になる |
 | `--mdmark-table-code-wrap-max` | `32` |  | 表のセルの中の行内のコードを折り返す最大の文字数（単位を付けない数）。これより長い行内のコードだけを折り返す |
-| `--mdmark-table-code-wrap-start` | `16` |  | 表のセルの中の行内のコードで、折り返す位置の区切りの記号を探し始める文字数（単位を付けない数）。この文字数目から最大の文字数目までで最も後ろの記号の後ろで折り返し、記号が無ければ最大の文字数目の後ろで折り返す |
+| `--mdmark-table-code-wrap-start` | `16` |  | 表のセルの中の行内のコードで、折り返す位置の区切りの記号を探し始める文字数（単位を付けない数） |
 | `--mdmark-h1-marker` | `""` |  | 見出し 1 の前に配置する記号。引用符で囲んだ文字列で記載する。既定は記号を出さない |
 | `--mdmark-h2-marker` | `""` |  | 見出し 2 の前に配置する記号。引用符で囲んだ文字列で記載する。既定は記号を出さない |
 | `--mdmark-h3-marker` | `""` |  | 見出し 3 の前に配置する記号。引用符で囲んだ文字列で記載する。既定は記号を出さない |
 | `--mdmark-color-bg` | `#ffffff` | `#131316` | 描く先の要素とまとめた HTML の背景 |
-| `--mdmark-color-bg-opaque` | `#ffffff` | `#131316` | ツールチップ・メニュー・全画面の図などの浮く部品、表の本文の行・留める見出し・選んだタブの背景、注意書き・図・バッジで色を混ぜる先の色、「コメントを保存」のボタンの文字。`--mdmark-color-bg` を不透明な色にすればその色、透明にすれば既定の背景色、半透明にすれば既定の背景色に重ねた色になる（相対色の構文を使用できないブラウザでは既定の背景色）。直接指定するとその色になる |
+| `--mdmark-color-bg-opaque` | `#ffffff` | `#131316` | 浮く部品・表の行・図・バッジなどの、後ろを透かさない面の背景色 |
 | `--mdmark-color-text` | `#18181b` | `#ededef` | 本文の文字、`focusComment` で移ったコメントのマーカーの文字、コメントの入力欄の「コメントを保存」のボタンの背景と線 |
 | `--mdmark-color-heading` | `#18181b` | `#ededef` | 見出しの文字 |
 | `--mdmark-color-muted` | `#52525b` | `#b4b4bc` | 引用・読み込み中のブロックの文字 |
 | `--mdmark-color-link` | `#0f766e` | `#2dd4bf` | リンクとフォーカスの枠 |
 | `--mdmark-color-border` | `#e4e4e7` | `#26262b` | 枠・罫線・読み込み中のブロックの破線 |
-| `--mdmark-color-border-muted` | `color-mix(in oklab, var(--mdmark-color-border) 70%, var(--mdmark-color-bg))` |  | 見出し 1・見出し 2 の下の線。テーマの `--mdmark-color-border` と `--mdmark-color-bg` から作るため、テーマごとの値を持たない。`.mdmark` で宣言するため、上書きは `:root` ではなく `.mdmark` に記載する |
+| `--mdmark-color-border-muted` | `color-mix(in oklab, var(--mdmark-color-border) 70%, var(--mdmark-color-bg))` |  | 見出し 1・見出し 2 の下の線 |
 | `--mdmark-color-surface` | `#f4f4f5` | `#1b1b1f` | コード・引用の面 |
 | `--mdmark-color-scroll-shadow` | `rgb(24 24 27 / 0.14)` | `rgb(0 0 0 / 0.6)` | コードブロックに横の続きがあることを示す影 |
 | `--mdmark-color-notice-bg` | `#f9eee8` | `#2a251d` | 通知ブロックの背景 |
@@ -4036,10 +5168,25 @@ await mountView({ el, columns, items });
 <!-- /table -->
 
 - 記載しなかった変数は既定の値になる
-- `--mdmark-back-to-top-size`・`--mdmark-back-to-top-gap`・`--mdmark-comment-margin-width`・`--mdmark-color-border-muted` は `.mdmark` で宣言するため、上書きは `:root` ではなく `.mdmark` に記載する
-- `--mdmark-map-packet-1`〜`--mdmark-map-packet-5` の既定は、設定の `map.packets.palette` の色合いの 5 色。既定の `accent` は、色の名前 `blue`・`green`・`orange`・`purple`・`red` の文字の色
+- `--mdmark-back-to-top-size`・`--mdmark-back-to-top-gap`・`--mdmark-comment-margin-width`・
+  `--mdmark-color-border-muted` は `.mdmark` で宣言するため、上書きは `:root` ではなく `.mdmark` に記載する
+- `--mdmark-map-packet-1`〜`--mdmark-map-packet-5` の既定は、設定の `map.packets.palette` の色合いの 5 色。
+  既定の `accent` は、色の名前 `blue`・`green`・`orange`・`purple`・`red` の文字の色
 - 注意書きの面は種類の色を背景色に 7%、枠の線は 40% 混ぜた色で、混ぜる割合の変数は持たない
 - 色のプリセット（`--mdmark-color-accent-*`）は、どの組も文字と面のコントラストを 4.5:1 以上にする
+
+- `--mdmark-sticky-top`: スクロールする場所の上端からのずれ。固定のヘッダーを持つ利用側は、その高さを指定する。
+  `rem`・`calc()` なども指定できる。`fill` で高さに収めた表では、移った行を隠さない余白にのみ適用する
+- `--mdmark-diagram-max-height`: 開いたときと、全体が収まる倍率に戻したときの上限。利用側が高さを変えたときと、
+  `<mdmark-map>` の `options.fill` では、この値で止めない
+- `--mdmark-diagram-box-shadow`: `none` を指定すると線を削除する。操作できる部品の中の図は線を描かず、
+  全画面のモーダルの中の図は既定の線で描く
+- `--mdmark-code-fold-width`: 上書きは、`.mdmark` ではなく `pre.mdmark-code-foldable code` に記載する
+- `--mdmark-table-code-wrap-start`: この文字数目から最大の文字数目までの、最も後ろの記号の後ろで折り返し、
+  記号が無ければ最大の文字数目の後ろで折り返す
+- `--mdmark-color-bg-opaque`: `--mdmark-color-bg` を透明か半透明にすると、既定の背景色か、それに重ねた色になる
+  （相対色の構文を使用できないブラウザでは既定の背景色）。直接指定すると、その色になる
+- `--mdmark-color-border-muted`: `--mdmark-color-border` と `--mdmark-color-bg` から作る。上書きは `.mdmark` に記載する
 
 ### 選べるテーマ
 

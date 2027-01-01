@@ -6,6 +6,7 @@ import {
   type TimeoutLimit,
 } from "./shared/timeout.logic.ts";
 
+// 部品の配布ファイル（`dist/map.js` など）から import すると、この値を持たないコピーを読み取る。部品へは、`dist/index.js` の側が決めた上限を引数で指定する
 /** `setDefaultTimeouts` が入れる、ページ全体の読み込みの上限の秒数 */
 let pageModuleSec: number | undefined;
 

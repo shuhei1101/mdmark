@@ -7,7 +7,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、設定を指定して文書を描く HTML
       - name: リンクだけの行を持つ Markdown
-        description: '`https://example.com/docs/guide` だけの段落、`[設計の資料](https://example.com/design)` だけの段落、`[仕様書](files/spec.pdf)` だけの段落を持つ文書'
+        description: 'URL のみ・外部のリンクのみ・ファイルのリンクのみの、3 つの段落を持つ文書'
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える。`example.com` への要求を数える
     flow: |-
@@ -37,7 +37,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 文の中にリンクを持つ Markdown
-        description: '`詳しくは https://example.com/docs を確認する。` と `[仕様書](files/spec.pdf) と [導入の手順](https://example.com/setup)` の 2 つの段落を持つ文書'
+        description: '文中に URL を持つ段落と、2 つのリンクを文でつないだ段落を持つ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-

@@ -8,7 +8,8 @@ scenarios:
         description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、設定を指定して文書を描く HTML
         notes: 画面と描く先の要素の幅は 1280px
       - name: columns の範囲を持つ Markdown
-        description: '`<!-- columns -->` 〜 `<!-- /columns -->` を `<!-- column -->` 1 つで区切って段落とリストを 2 列に分けた範囲と、`<!-- column -->` 2 つで 3 列に分けた範囲を並べた文書。どの列も見出しを持たない'
+        description: '段落とリストを、2 列と 3 列に分けた `columns` の範囲を並べた文書'
+        notes: どの列も見出しを持たない
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える
     flow: |-
@@ -66,7 +67,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 列の数が 2〜3 でない Markdown
-        description: '`<!-- column -->` を持たない columns の範囲と、`<!-- column -->` 3 つで 4 列に分けた columns の範囲を並べた文書'
+        description: '区切りの無い `columns` の範囲と、4 列に分けた範囲を並べた文書'
       - *id001
     flow: |-
       <!-- map -->

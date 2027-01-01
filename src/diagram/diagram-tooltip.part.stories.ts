@@ -49,6 +49,18 @@ export const Merged: Story = {
   args: { kind: "merged", open: true },
 };
 
+export const RoundTrip: Story = {
+  name: "RoundTrip",
+  parameters: { server: { id: "diagram-tooltip" } },
+  args: { kind: "merged", roundTrip: true, open: true },
+};
+
+export const NodeName: Story = {
+  name: "NodeName",
+  parameters: { server: { id: "diagram-tooltip" } },
+  args: { kind: "name", open: true },
+};
+
 export const Annotation: Story = {
   name: "Annotation",
   parameters: { server: { id: "diagram-tooltip" } },

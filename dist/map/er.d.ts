@@ -91,13 +91,16 @@ export declare const erColumnNotes: ({ table, notes, }: {
         text?: string | undefined;
     }>;
 }) => Record<string, string>;
-/** テーブルのノードの幅・大きさ（列を閉じたテーブルはテーブル名の行だけ）の上書きと、テーブル名ごとの名前の行の高さ */
-export declare const erOverrides: ({ er, collapsed, measureText, }: {
+/** テーブルのノードの幅・大きさ（列を閉じたテーブルはテーブル名の行だけ）の上書きと、テーブル名ごとの名前の行の高さと行の数 */
+export declare const erOverrides: ({ er, collapsed, measureText, nameLines: drawnLines, }: {
     er: ErDiagram;
     collapsed: ReadonlySet<string>;
     /** 名前の 1 行の幅を測る関数（layoutMap の measureText と同じ） */
     measureText: MeasureText;
+    /** 描いて測った、テーブル名ごとの名前の行の数（無いテーブルは見積もる） */
+    nameLines?: Readonly<Record<string, number>>;
 }) => {
     overrides: Record<string, MapOverride>;
     heads: Record<string, number>;
+    nameLines: Record<string, number>;
 };

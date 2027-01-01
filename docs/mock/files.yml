@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v14.4.0/schemas/knowledge-files.schema.yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v17.0.0/schemas/knowledge-files.schema.yaml
 files:
   - path: assets/style.css
     visibility: internal
@@ -2563,6 +2563,98 @@ files:
     visibility: internal
     description: '重なる文字のマーカーの外観と、範囲ごとにまとめた吹き出しの並びを案ごとに持ち、範囲が重なるコメントのモックの外観を変える際に参照する。'
     tags: [topic:モック, topic:コメント, topic:吹き出し, tool:css]
+  - path: components/map-wrapped-text/index.html
+    visibility: internal
+    description: '部品『mapのシーケンス図』などのモック: 改行を持たない長いノート・名前・項目を、折り返す案と省略する案で図の種類ごとに並べ、長い文字の収め方を決める際に参照する。'
+    tags: [topic:モック, topic:図, topic:文字, topic:折り返し]
+  - path: refs/1155/index.md
+    visibility: internal
+    description: '折り返した長い文字のモックへのリンクを案と文字の量ごとに並べ、モックを開く際に参照する。'
+    tags: [topic:モック, topic:図, topic:文字]
+  - path: refs/1155/assets/wrapped-text.js
+    visibility: internal
+    description: '配布物で描いた map の図に、折り返した行数を反映した配置と、省略した文字のツールチップを案ごとに再現し、折り返した文字のモックの表示を変える際に参照する。'
+    tags: [topic:モック, topic:図, topic:折り返し, tool:javascript]
+  - path: refs/1155/assets/wrapped-text.css
+    visibility: internal
+    description: '長い文字の省略・クラスの名前の幅と種類のラベル・全文のツールチップの規則を案ごとに持ち、折り返した文字のモックの外観を変える際に参照する。'
+    tags: [topic:モック, topic:図, topic:文字, tool:css]
+  - path: refs/1155/assets/samples.js
+    visibility: internal
+    description: '長い文字・切れ目の無い英数字・短い文字を持つ map の図の Markdown を種類ごとに作り、折り返した文字のモックの見本を変える際に参照する。'
+    tags: [topic:モック, topic:図, tool:javascript]
+  - path: components/map-round-trip/index.html
+    visibility: internal
+    description: '部品『mapの構成図』のモック: 往復の線を 1 本にまとめる案と 2 本のまま引く案を図の向きとデータの量ごとに並べ、往復の線の示し方を決める際に参照する。'
+    tags: [topic:モック, topic:図, topic:線]
+  - path: components/map-mermaid-shapes/index.html
+    visibility: internal
+    description: '部品『mapの構成図』のモック: Mermaid の形状 53 種類を再現したノードを、枠線の濃さ・角の丸さ・分岐・人・名前の表示の案ごとに並べ、形状の見せ方を決める際に参照する。'
+    tags: [topic:モック, topic:図, topic:ノード]
+  - path: refs/1165/index.md
+    visibility: internal
+    description: '往復の線とノードの形状のモックへのリンクを場面ごとに並べ、モックを開く際に参照する。'
+    tags: [topic:モック, topic:図, topic:線]
+  - path: refs/1165/assets/scene.js
+    visibility: internal
+    description: 'URL のクエリから場面を決め、操作列のリンクと図を描く要素を作る共通の処理を持ち、往復の線とノードの形状のモックの場面を増やす際に参照する。'
+    tags: [topic:モック, topic:図, tool:javascript]
+  - path: refs/1165/assets/scene.css
+    visibility: internal
+    description: '往復の線とノードの形状のモックで共通のカタログの並びを持ち、モックの余白と見出しの外観を変える際に参照する。'
+    tags: [topic:モック, tool:css]
+  - path: refs/1165/assets/samples.js
+    visibility: internal
+    description: '往復の線を持つ構成図の Mermaid を案とデータの量ごとに作り、修正後の並びの座標を持ち、往復の線のモックの見本を変える際に参照する。'
+    tags: [topic:モック, topic:図, topic:線, tool:javascript]
+  - path: refs/1165/assets/shapes.js
+    visibility: internal
+    description: 'Mermaid の形状ごとの輪郭・中の線・大きさ・余白を持ち、形状の描き方を変える際に参照する。'
+    tags: [topic:モック, topic:図, topic:ノード, tool:javascript]
+  - path: refs/1165/assets/node-shapes.js
+    visibility: internal
+    description: '配布物の mount で描いたノードに形状の輪郭を重ね、線の端を輪郭に合わせ、形状のモックの場面を増やす際に参照する。'
+    tags: [topic:モック, topic:図, topic:ノード, tool:javascript]
+  - path: refs/1165/assets/node-shapes.css
+    visibility: internal
+    description: '形状の輪郭の面・枠線・選択の線と、名前を表示しない形状の名前の規則を持ち、形状のモックの外観を変える際に参照する。'
+    tags: [topic:モック, topic:図, topic:ノード, tool:css]
+  - path: refs/1165/assets/round-trip.js
+    visibility: internal
+    description: '配布物の mount で往復の線の案を場面ごとに描き、往復の線のモックの表示を変える際に参照する。'
+    tags: [topic:モック, topic:図, topic:線, tool:javascript]
+  - path: components/map-label-overflow/index.html
+    visibility: internal
+    description: '部品『mapの構成図』『図の枠』のモック: 図の外へはみ出す長いラベルの画面の表示と書き出した画像を、案・枠の幅・データの量ごとに並べ、はみ出すラベルの見せ方を決める際に参照する。'
+    tags: [topic:モック, topic:図, topic:ラベル]
+  - path: refs/1171/index.md
+    visibility: internal
+    description: 'はみ出すラベルのモックへのリンクを図の表示と書き出しの場面ごとに並べ、案ごとの表示を開く際に参照する。'
+    tags: [topic:モック, topic:図]
+  - path: refs/1171/assets/label-overflow.js
+    visibility: internal
+    description: '配布物の mount で描いた図のラベルがはみ出す長さを測り、案ごとの表示の範囲と書き出した画像を作り、はみ出すラベルのモックの場面を増やす際に参照する。'
+    tags: [topic:モック, topic:図, topic:ラベル, tool:javascript]
+  - path: refs/1171/assets/label-overflow.css
+    visibility: internal
+    description: 'はみ出すラベルのモックで、書き出した画像を等倍で表示する枠の規則を持ち、画像の枠の外観を変える際に参照する。'
+    tags: [topic:モック, topic:図, tool:css]
+  - path: components/map-block-label/index.html
+    visibility: internal
+    description: '部品『mapの軸と格子の配置の図』のモック: ブロック図の線のラベルとブロックの重なりの避け方を、案・枠の幅・データの量ごとに並べ、線のラベルの配置を決める際に参照する。'
+    tags: [topic:モック, topic:図, topic:ラベル, topic:ブロック図]
+  - path: refs/1175/index.md
+    visibility: internal
+    description: 'ブロック図の線のラベルのモックへのリンクを場面ごとに並べ、案ごとの表示を開く際に参照する。'
+    tags: [topic:モック, topic:図, topic:ブロック図]
+  - path: refs/1175/assets/block-label.js
+    visibility: internal
+    description: '配布物の mount で描いたブロック図のブロックと線のラベルを案ごとに配置し直し、ブロック図の線のラベルのモックの場面を増やす際に参照する。'
+    tags: [topic:モック, topic:図, topic:ラベル, topic:ブロック図, tool:javascript]
+  - path: refs/1175/assets/block-label.css
+    visibility: internal
+    description: 'ブロック図の線のラベルのモックで、ラベルの折り返しと背景の規則を持ち、ラベルの外観を変える際に参照する。'
+    tags: [topic:モック, topic:図, topic:ブロック図, tool:css]
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166
   reviewed: []

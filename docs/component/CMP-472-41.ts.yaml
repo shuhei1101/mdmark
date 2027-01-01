@@ -41,7 +41,7 @@ args:
     type: boolean
     required: false
     default: 'false'
-    description: 列より広いか。`true` のとき class `is-wide` と `tabindex="0"` を付け、中で横にスクロールさせる。`mount` が幅の変化ごとに決める
+    description: 列より広いか。`true` のとき class `is-wide` と `tabindex="0"` を付け、中で横にスクロールさせる
   - name: scope
     type: integer
     required: false
@@ -58,7 +58,7 @@ args:
     required: false
     default: なし
     enabled_when: '`scope` を指定したとき'
-    description: 範囲の `ts`・`js`（`{ lang, code }`）。実行しない `template.mdmark-html-script` を根の要素の末尾に配置する（動かすのは `mount`）
+    description: 範囲の `ts`・`js`（`{ lang, code }`）
 slots:
   - name: default
     description: 記載した人の HTML。`<mdmark-chart>` などは図の枠に、`data-hint` を持つ要素はヒントに置き換わる
@@ -91,3 +91,7 @@ tags:
   - name: tool:html
     main: true
   - name: action:埋め込み
+notes:
+  引数の詳細: |-
+    - `wide`: `mount` が幅の変化ごとに決める
+    - `script`: 実行しない `template.mdmark-html-script` を根の要素の末尾に配置する（動かすのは `mount`）

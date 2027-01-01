@@ -5,14 +5,15 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: 空の端末
-        description: 端末の設定（`MDMARK_CONFIG` が指すパス）・状態の配置場所（`MDMARK_STATE_DIR`）・Claude Code の設定のフォルダ（`CLAUDE_CONFIG_DIR`）を、どれも空の一時フォルダにする
+        description: 設定・状態・Claude Code の設定の場所を、空の一時フォルダに向けた端末
       - name: 文書のフォルダ
         description: '`mdmark.config.yaml` と索引の無いフォルダに、Markdown を 1 つ配置する'
       - name: systemd --user が使用できる端末と空いたポート
-        description: '`systemctl --user is-system-running` が `running` か `degraded` を返却する端末で、`MDMARK_PORT` に待ち受けるプロセスの無いポートを指定する'
-        notes: 手元の常駐サーバーの unit（`mdmark-mcp`）とポート 8782 を回避するため、unit の名前はテスト専用の名前にし、テストの後に unit を止めて unit のファイルを削除する
+        description: 'systemd --user が使用でき、`MDMARK_PORT` に空いたポートを指定した端末'
+        notes: unit の名前はテスト専用にし、手元の `mdmark-mcp` と 8782 を回避する。テストの後に削除する
       - name: Mock
-        description: スキルを読み込むモデルの代わりに、スキルの手順が呼ぶスクリプトを手順の順に実行し、利用者への確認には決めた回答を返却する。unit の名前にはテスト専用の名前を回答する。Claude Code のセッションの代わりに、SessionStart のフックを実行し、`.mcp.json` の接続先へ HTTP でつなぐ MCP のクライアントを使用する
+        description: スキルの手順のスクリプトを順に実行し、フックと MCP のクライアントでセッションを代える
+        notes: 利用者への確認には決めた回答を返却し、unit はテスト専用の名前にする
     flow: |-
       <!-- map -->
 
@@ -127,8 +128,12 @@ trigger: 文書の作成者が、新規の端末かもう一度入れた端末�
 preconditions:
   - 文書の作成者の手元に Claude Code・git・Node 24 以降と、systemd --user か tmux 3.4 以降のどちらかがある
   - 文書の作成者の手元から GitHub と npm のレジストリへ届く
-success_guarantee: 端末の設定と文書のフォルダの `mdmark.config.yaml` が、文書の作成者が回答した値で書き込まれ、常駐サーバーが systemd --user の unit か tmux のセッションの中で 1 つだけ待ち受ける。次に開いたセッションで、MCP の `instructions` から常駐サーバーが動いている unit かセッションが伝わり、MCP のツールがそのセッションの作業のフォルダに対して働く。
-minimal_guarantee: 文書の作成者が書き込むことを認めなかった値は、端末の設定にも `mdmark.config.yaml` にも書き込まない。常駐サーバーが起動していないときも Claude Code のセッションは開け、セッションの開始で起動していないことと `global-setup` で起動できることが伝わる。
+success_guarantee: |-
+  - 端末の設定と文書のフォルダの `mdmark.config.yaml` が、文書の作成者が回答した値で書き込まれ、常駐サーバーが systemd --user の unit か tmux のセッションの中で 1 つだけ待ち受ける
+  - 次に開いたセッションで、MCP の `instructions` から常駐サーバーが動いている unit かセッションが伝わり、MCP のツールがそのセッションの作業のフォルダに対して働く
+minimal_guarantee: |-
+  - 文書の作成者が書き込むことを認めなかった値は、端末の設定にも `mdmark.config.yaml` にも書き込まない
+  - 常駐サーバーが起動していないときも Claude Code のセッションは開け、セッションの開始で起動していないことと `global-setup` で起動できることが伝わる
 test_file: tests/e2e/複合ユースケース/プラグインを入れて端末と文書のフォルダをセットアップする.spec.ts
 tags:
   - name: topic:セットアップ

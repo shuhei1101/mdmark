@@ -5,9 +5,11 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: 見本のワークスペース
-        description: 見出し・表・注意書き・map の構成図を持ち、画面の高さを超える長さの Markdown を 1 つと、`features`・`libraries`・`theme` を記載した `mdmark.config.yaml` と、`theme` が指す CSS を配置したフォルダ
+        description: 見出し・表・注意書き・構成図を持つ長い文書と、設定・CSS のフォルダ
+        notes: 設定は `features`・`libraries`・`theme` を持つ
       - name: Mock
-        description: jsDelivr の代わりに、このブランチでビルドした配布物を版付きの構造の URL で配る手元のサーバー。npm の registry は、そのバージョンを `dist-tags.latest` に `X.Y.Z` で返却する代役。既定のブラウザで開く操作は、開いた URL を記録する代役
+        description: 配布物を配る手元のサーバー・そのバージョンを返却する registry・ブラウザを開く操作の代役
+        notes: ブラウザを開く操作は、開いた URL を記録する
     flow: |-
       <!-- map -->
 
@@ -44,7 +46,8 @@ scenarios:
       - name: 見本のワークスペース
         description: 正常シナリオと同じ
       - name: Mock
-        description: 配布物を配る手元のサーバーは、初めは配布物の要求に応えず（オフラインの代わり）、再描画する前に配る状態へ戻す。npm の registry は正常シナリオと同じ代役
+        description: 配布物を配る手元のサーバーは、初めは配布物の要求に応えず（オフラインの代わり）、再描画する前に配る状態へ戻す
+        notes: npm の registry は正常シナリオと同じ代役
     flow: |-
       <!-- map -->
 

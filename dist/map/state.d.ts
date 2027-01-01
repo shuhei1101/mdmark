@@ -1,6 +1,4 @@
 import type { DiagramHeightRecord } from "../diagram/diagram.interact.ts";
-import type { MapSide } from "./data.ts";
-export type { MapSide } from "./data.ts";
 /** 図の最初の見せ方の指定 */
 export type MapSpec = {
     /** 最初に入るグループの指定（省いた場合は持たない） */
@@ -17,16 +15,12 @@ export type MapState = {
         x: number;
         y: number;
     }>;
-    /** 動かした線の区間のずらし。count は動かしたときの線の点の数（配置し直して変わったら捨てる） */
+    /** 動かした線の区間のずらし。動かした順に並べ、自動配置の経路へ同じ順に適用する。count は、動かし始めたときの線（それまでのずらしを適用し、形状の輪郭につなぐ前）の点の数（1 つでも合わなければ、その線のずらしを全て使用しない） */
     wireShifts: Record<string, Array<{
         segment: number;
         offset: number;
         count?: number;
     }>>;
-    attachments: Record<string, {
-        from?: MapSide;
-        to?: MapSide;
-    }>;
     order: string[] | undefined;
     /** 図を付けたときに記録にあった表示する枠の高さ。変えた高さは `mapHeightRecord` が記録へ入れる */
     height: number | undefined;

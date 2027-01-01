@@ -106,7 +106,7 @@ const paintedChannels = (color: string): number[] => {
 const hex2 = (value: number): string =>
   Math.round(value).toString(16).padStart(2, "0");
 
-/** `scope` の中に試しの要素を配置して CSS 変数の計算済みの色を読み込み、sRGB の hex にする。`rgb()`・`rgba()` は値を読み込み、ほかの記載方法は canvas で変換する */
+/** `scope` の中に試しの要素を配置して CSS 変数の計算済みの色を読み込み、sRGB の hex にする。`rgb()`・`rgba()` は値を読み込み、ほかの記載方法は canvas で変換する（canvas を通すと、透明度の低い色の RGB が丸めでずれるため） */
 export const cssColorToHex = ({
   scope,
   name,

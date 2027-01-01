@@ -5,9 +5,7 @@ implementation: src/map/map.part.ts#renderMapFlow
 story: Parts/MapFlow
 states:
   - name: Default
-    description: 入れ子のグループ 2 つ・色を持つグループ・種類を持つノードと持たないノード・破線と太い線・両向きの線。凡例が無く、種類を持たないノードは種類の行を持たず、名前をノードの上下の中央に描く
-    notes:
-      定義: モックの `FLOW`・`DATA`・`CONFIG`（`docs/mock/refs/445/assets/samples.js`）
+    description: 入れ子のグループ・色・種類・線の模様を持つ図。種類の無いノードは、名前を中央に描く
   - name: Entered
     description: 「記法の読み取り」の中へ入った。外の要素が薄く、入ったグループのタイトルがボタンでない
     args:
@@ -34,10 +32,8 @@ states:
     description: 線の真ん中の区間をノードの上へ動かした。線と矢じりがノードの上の辺に付く
   - name: NodeFitWidth
     description: '`map.node_fit` が `width`。名前の長いノードが幅 360px まで広がってから折り返す'
-    notes:
-      定義: モックの `docs/mock/components/map-kinds/` の「長い名前のノードの広げ方」
   - name: LinkedNode
-    description: Mermaid の `click` の行でリンク先を持つノード。名前が本文のリンクと同じ色と下線で、ノードの全体がリンクになり、説明のマーカーはリンクの後ろにある。リンク先を持たないノードは今のまま
+    description: リンク先を持つノード。名前がリンクの外観になり、ノードの全体がリンクになる
     args:
       - name: links
         value: '{"mount": "https://example.com/spec"}'
@@ -61,109 +57,93 @@ states:
   - name: Narrow
     description: 幅 390px の置き場所。図は倍率 1 のまま表示する枠の中で横にスクロールする
   - name: Plain
-    description: map の範囲の外の純粋な Mermaid の flowchart（`data-map-plain`）。補足が無く、種類を持たないノードだけで、説明のマーカーとツールチップを持たない
+    description: 範囲の外の純粋な Mermaid の flowchart。補足が無く、マーカーとツールチップを持たない
   - name: ParallelWires
-    description: 同じグループの同じ列に並ぶ 3 つのノードから、別のグループのノードへ 1 本ずつ出る線。3 本の線が同じ区間を重ならず、区間と直角の向きにずらして並ぶ。線は配置の結果の点の並びのとおりに描き、ずらすのは配置（インターフェース定義の制約『map の線の通り道』）が持つ
-    notes:
-      定義: ストーリーの中で記載する Mermaid。`flowchart LR` で、`subgraph A` の中の縦に並ぶ 3 つのノード（`a1`・`a2`・`a3`）から、`subgraph B` の中の 3 つのノード（`b1`・`b2`・`b3`）へ `a1 --> b3`・`a2 --> b1`・`a3 --> b2` の 3 本の線を引く
+    description: 同じ列の 3 つのノードから、別のグループへ出る線。同じ区間を重ならずに、ずらして並ぶ
   - name: WrappedName
-    description: 種類の行を持ち、名前（「注文の明細を月ごとに集計する」）がノードの幅で 2 行に折り返すノード。ノードは種類の行と折り返した名前の行が全て入る高さで、名前の最後の行がノードの下の余白（`padding-bottom`）より上にある
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map の構成図・状態遷移図で折り返すノードの名前をノードに収めて描く）の構成図
+    description: 名前が 2 行に折り返すノード。種類と名前の行が全て入る高さで、下の余白に食い込まない
   - name: Styled
-    description: '`style`・`classDef`・`linkStyle` の色を適用した。ノード A の面と枠線が指定の色、D・E の面が classDef の色で文字が黒、2 本目の線が赤。ほかは map の配色'
-    notes:
-      定義: モック `docs/mock/components/plain-mermaid-style/` の「style と classDef を持つ flowchart」の案 B
+    description: '`style`・`classDef`・`linkStyle` の色を適用した。ほかのノードと線は、map の配色のまま'
   - name: WireEndsAndShapes
     description: 端に丸・×を付けた線・見えない線でつないだノード・長さを指定した線と、平行四辺形・台形・二重の円・文書の形状のノード
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（flowchart の線の端・見えない線・線の長さ・形状の指定）の Mermaid
   - name: PlannedChanges
-    description: '補足の `changes` を持つ。種類の色 `green` の「利用側のページ」と線 1 本が追加の色、`layout` の `color: blue` を持つ「mount」が orange の枠線、「旧版の読み取り」とそこへの線が削除の色の破線で名前に取り消し線があり、3 つのノードの右上に「追加」「変更」「削除」のバッジがある。種類のアイコンと名前の行は種類の色のまま'
+    description: '追加・変更・削除を示したノードと線。枠線の色・破線・取り消し線と、名前のバッジを持つ'
     args:
       - name: changes
         value: '{"user": "added", "user->mount": "added", "mount": "changed", "legacy": "removed", "mount->legacy": "removed"}'
-    notes:
-      定義: 'モック `docs/mock/components/map-changes/` の「計画した変更」の図（`docs/mock/refs/740/assets/map-extra.js` の見た目）に、`mount` へ `layout` の `color: blue` を追加した図'
   - name: SharedSide
-    description: 1 つのノードの下の辺から 4 本、上の辺に 2 本の線が出入りする。端が辺の中点 1 か所に集まらず、相手のノードの並びの順に 16px 間隔で並び、並んで同じ向きに走る区間も 16px 離れる
-    notes:
-      定義: モック `docs/mock/components/map-wire-ports/` の「1 つのノードの上下の辺に 4 本と 2 本」（`FAN`）
+    description: 1 つのノードの上下の辺に、複数の線が出入りする。端も並走する区間も、16px 間隔で並ぶ
   - name: PacketVariety
-    description: 1 つのノードから同じ長さの 3 本の線が出て、そのノードを選んだ。印の形状が丸・四角・ひし形、色が色合い `accent` の 1〜3 番目、塗り方が `tinted` で、3 本の印が同じ位置に並ばずに流れる
-    notes:
-      定義: モック `docs/mock/components/map-wire-packet/` の「今の見た目と案」の図（同じ長さの 3 本）
+    description: 同じ長さの 3 本の線の、データの印。形状と色が異なり、同じ位置に並ばずに流れる
   - name: PacketFills
-    description: PacketVariety の図を、`packetStyle.fill` を `solid`・`ring`・`tinted`・`glow`・`shine`・`random` にして並べた。どの塗り方も、外側の輪郭・光を含めた印の大きさが `shine` と同じ
-    notes:
-      定義: モック `docs/mock/components/map-wire-packet/` の「印の塗り方の案」。ストーリーの引数で `packetStyle.fill` を切り替える
+    description: PacketVariety の図を、6 通りの塗り方で並べた。印の大きさは、どれも同じになる
   - name: PacketPalettes
-    description: PacketVariety の図を、`packetStyle.palette` を 5 つの色合いにして、明るい配色と暗い配色で並べた。どの色も背景とのコントラスト比が 3:1 以上
-    notes:
-      定義: モック `docs/mock/components/map-wire-packet/` の「印の色合いの案」
+    description: PacketVariety の図を、5 つの色合いと明暗の配色で並べた。コントラスト比は 3:1 以上
   - name: PacketSourceColor
-    description: ノード 1 つに `style` で色を指定した図。そのノードから出る線の印がノードの色、指定の無いノードから出る線の印が `--mdmark-map-packet-gray` で、形状は線ごとに順に変わる。印は線のラベルとノードの下を通る
-    notes:
-      定義: モック `docs/mock/components/map-wire-packet/` の「ノードに色を指定した図」「線のラベルとノードとの重なり」
+    description: ノードに色を指定した図の印。指定のあるノードからはノードの色、無いノードからは灰色
   - name: LongWireLabel
     description: 横の線と縦の線に、置く区間より長いラベルを持つ。ラベルは線に重ならず、横の線は線の上、縦の線は線の右に 6px 離れてあり、線と矢じりが見え、ノードに重ならない
-    notes:
-      定義: モック `docs/mock/components/map-wire-label/` の案 A
   - name: WireRouteAfterDrag
-    description: 左下のノードの右の辺から出て右上のノードの下の辺に入る L 字の線の縦の区間を、右上のノードの右端より右へ動かした。線は右上のノードの右の辺へ回り込んでつながり、端はどちらもノードの辺に付き、つながらないノードの下を通る
-    notes:
-      定義: モック `docs/mock/components/map-wire-drag-route/` の 2 回目の図（直した後）
+    description: 線の区間をノードの右端より右へ動かした。右の辺へ回り込んでつながり、端が辺に付く
   - name: IconsAndShapes
-    description: '`@{ icon: "fa:database" }`・`@{ img: … }`・円柱（`[( )]`・`@{ shape: cyl }`）のノードと、対応の無い `@{ icon: "mdi:queue-unknown" }` のノード。アイコンは種類の行に、画像は名前の上に 28px で、円柱は上下の端を楕円にして描き、対応の無い名前のノードは既定のアイコンで描き、図の前に記載の警告がある。読み込めない画像のノードは名前だけ'
-    notes:
-      定義: モック `docs/mock/components/map-node-shapes/` の「アイコン・画像・円柱のノード（#911）」
+    description: 'アイコン・画像・円柱のノード。対応の無いアイコンは既定で描き、記載の警告を出す'
   - name: DecisionNode
-    description: 分岐のノード（`{保存先を持つか}`）と、30 文字を超える名前の分岐のノードを通常のノードと並べた。分岐のノードは四角のまま、通常のノードと同じ幅と行数で名前を描き、種類の行に分岐のアイコン（Lucide の `split`）がある
-    notes:
-      定義: モック `docs/mock/components/map-node-shapes/` の「分岐のノードの見せ方（#910）」の案 A2
+    description: 分岐のノード。名前が収まる大きさのひし形で描き、文字を中央に配置する。分岐のアイコンを付けない
   - name: NameLineBreaks
-    description: ラベルに `<br>` を持つ 3 つのノードと、持たない 1 つのノード。`<br>` の位置で改行し、分けた行がノードの幅を超えるとさらに折り返す。どのノードも、高さが表示する行数の高さで、名前の下に余分な行の空きを残さず、長い半角の単語を持つノードの名前も下の余白に食い込まない
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map の構成図のノードの名前を改行する）の構成図
-      ストーリー: '`mount` で描いた結果を定義にする。Storybook のストーリーは、部品の描画のサーバーが文字の幅を見積もり（半角を文字の大きさの 0.6 倍）で配置するため、ノードの幅が `mount` と異なる場合がある'
+    description: 名前に `<br>` を持つノード。改行と折り返しの行数に合う高さで、余分な空きを残さない
   - name: LabelLineBreaks
-    description: 線のラベルとグループのタイトルに改行を持つ構成図。ラベルの札が 2 行の高さで線の上に中央を合わせてあり、2 行のタイトルの下に、中のノードが重ならずに並ぶ。同じ書式のタイトルを持つ閉じたグループは、改行の位置を空白にした 1 行のタイトルを出す。改行を持たない長いタイトルのグループは、タイトルをグループの幅で折り返し、幅を広げない
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map の構成図の部品で描く図の文字を改行する）の `flowchart` に、改行を持つタイトルの閉じたグループと、改行を持たない長いタイトルのグループを 1 つずつ加えた構成図
+    description: 線のラベルとタイトルの改行。札は線の上に中央を合わせ、中のノードはタイトルと重ならない
   - name: HeadlessWires
-    description: 矢じりの無い線（`---`・`-.-`・`===` と、ラベルを持つ `---|線|`）と、対になる矢印（`-->`・`-.->`・`==>`）。矢じりの無い線は両端に矢じりを持たず、対になる矢印と同じ模様・太さ・色で描かれる
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map の矢じりの無い線を描く）の `flowchart` に、設定 `map.lines` の `-->`・`-.->`・`==>` の指定を加えた図
+    description: 矢じりの無い線と、対になる矢印。矢じりの有無のみが異なり、模様・太さ・色は同じ
   - name: LongGroupTitle
-    description: 改行を持たない 40 文字のタイトルのグループと、2 文字のタイトルのグループ。長いタイトルはグループの幅で折り返して全文を描き、中のノードがその下から始まる。開閉のボタンは 24px 四方のままで、タイトルの右に幅 24px のグループを動かす範囲がある。グループの外から中へ入る線はタイトルの後ろを通り、線のラベルはタイトルの行に重ならない。2 文字のタイトルは 1 行で、行の高さは 36px
-    notes:
-      定義: モック `docs/mock/components/map-long-text/` の「構成図」（`?plan=a&data=long`）
-      ストーリー: '`mount` で描いた結果を定義にする。Storybook のストーリーは、部品の描画のサーバーが文字の幅を見積もり（半角を文字の大きさの 0.6 倍）で配置するため、ノードの幅が `mount` と異なる場合がある'
+    description: 40 文字のタイトルのグループ。幅で折り返して全文を描き、中のノードはその下から始まる
   - name: WireLabelsClear
-    description: 左右に並べる図で、1 つのノードから 3 つのノードへ出る線・グループの中と外をつなぐ線・往復する 2 本の線が、日本語 10〜20 文字のラベルを持つ。隣り合う段の間がラベルの幅に合わせて広がり、全てのラベルが、ノードにもほかのラベルにも重ならずに見える。2 文字のラベルのみの段の間は 64px のまま
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map の線のラベルをノードとほかのラベルに重ねない）の `LR` の `flowchart`
+    description: 段の間隔を広げて、10〜20 文字のラベルを、ノードにもほかのラベルにも重ならずに描く
   - name: WireLabelInTooltip
-    description: 16px の間隔で隣り合わせて固定した 2 つのノードの間の線。日本語 20 文字のラベルの置き場所が無いため、線のみが見え、ラベルの要素が無い。線の押せる帯が、ラベルを見出し、補足の説明を本文にしたツールチップの持ち主になる
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map の線のラベルをノードとほかのラベルに重ねない）の、置き場所が無いラベルを持つ `flowchart`
+    description: ラベルの置き場所が無い線。ラベルを描かず、線のツールチップの見出しに出す
   - name: WireCrossesTitle
-    description: グループの外から中へ入る線が、1 行のタイトルの行を通る。線はタイトルの文字の後ろに隠れ、開閉のボタン・タイトル・説明のマーカーの全体が線の押せる帯より前面にある
+    description: 線がグループのタイトルの行を通る。線は文字の後ろに隠れ、ボタンは線より前面にある
     args:
       - name: notes
         value: '{"inner": "保存と完了の工程"}'
-    notes:
-      定義: シナリオ『図のグループの中へ入る・開閉する』の「正常シナリオ（線がグループのタイトルの行を通る）」の補足『図のソース』の `flowchart` の `LR`
   - name: GroupTitleWidths
-    description: 1 文字のタイトルのグループと、グループの幅に 1 行で収まるが、右にグループを動かす範囲が残らない長さのタイトルのグループ。1 文字のタイトルのボタンは 24px 四方以上で、長いタイトルは 2 行に折り返し、右に幅 24px 以上のグループを動かす範囲がある
-    notes:
-      定義: '`flowchart` の `LR` に、1 つのノードを持つグループを 2 つ配置する。長いタイトルは、描くフォントで測った幅が、グループの幅から 42px を引いた幅と 72px を引いた幅の間になる文字にする'
-lead: map の `flowchart` を自動配置した結果のノードと線（線の交差の飛び越えを含む）を描き、その上に入れ子のグループの面を重ねる。グループの開閉と中へ入るボタン、ノードと線の選択・移動、強調しない要素を薄くする表示、線の上を流れるデータの印を持つ。
+    description: 短いタイトルと、幅の余りの無いタイトルのグループ。後者は折り返し、動かす範囲を残す
+  - name: NodeShapes
+    description: Mermaid の形状 53 種類。線の端が輪郭に接し、名前を描く形状は文字が輪郭の内側にある
+  - name: NodeShapesLongName
+    description: 名前が 2 行以上になる形状。大きさが名前に合わせて広がり、文字が輪郭からはみ出さない
+  - name: DecisionWithKind
+    description: 種類の名前とアイコンを持つ分岐。名前の上に種類の行があり、2 行を合わせてひし形の中央にある
+  - name: PersonNode
+    description: 短い名前と長い名前の人。頭と肩の大きさが同じで、種類の行と名前がその下にある
+  - name: UnnamedShapes
+    description: 名前を図に描かない 7 種類の形状。説明を持つ形状にもマーカーが無い
+  - name: ShapeSelected
+    description: ひし形・丸・人・開始の点を選んだ。強調の線が輪郭に沿い、形状が変わらない
+  - name: ShapeChangesAndNotes
+    description: 分岐・丸・人に、計画した変更と説明を持つ。バッジとマーカーが輪郭の右上の外側に並ぶ
+  - name: CyclicLayout
+    description: 線が循環する図。最初に記載した始点が先頭にある
+  - name: RoundTripWires
+    description: 往復の線。両端に矢じりを持つ 1 本の線で、ラベルの行頭に向きのアイコンがある
+  - name: RoundTripVertical
+    description: 上から下の図の往復の線。向きのアイコンが上下を指す
+  - name: RoundTripLabels
+    description: 長いラベルと 6 本の往復の線。行ごとの省略と、3 行の後の「ほか 3 件」がある
+  - name: RoundTripSeparate
+    description: 外観が異なる往復の線と、`ends` を指定した線。まとめずに 2 本で描く
+  - name: RoundTripFocused
+    description: 往復の線を指した。データの印が両方の向きに流れる
+  - name: RoundTripCollapsed
+    description: グループを閉じて往復になった線。両端に矢じりを持つ 1 本で、ラベルを出さない
+  - name: RoundTripLabelInTooltip
+    description: ラベルの置き場所が無い往復の線。ラベルを描かず、線のツールチップに全ての行を出す
+lead: map の `flowchart` を自動配置した結果の、ノードと線を描き、グループの面を重ねる。開閉・選択・移動・強調と、線の上を流れるデータの印を持つ
 args:
   - name: layout
     type: object
     required: true
-    description: 自動配置の結果（`MapLayout`。`width`・`height`・`nodes`・`groups`・`wires`）。ノードと線を描き、グループは外側から順に面とタイトルの行を重ねる。ノードの幅は、描くフォントで測った名前の幅に左右の余白（左 10px。`pill` の形状は 16px。右 28px）と左右の枠線（1.5px ずつ）を加えた幅（下限と上限の間）で、描いた名前の行の数は見積もりの行の数と一致する（一致しない名前は、描いた行の数で高さを決める）。名前は、改行の文字（`<br>` から変換した文字）の位置で改行する（補足『名前の改行と行数』）。ノードは、種類の行と、ノードの幅から左右の余白と左右の枠線を除いた幅で折り返した名前の行が全て入り、名前の最後の行がノードの下の余白（`padding-bottom`）より上にある高さで描く
+    description: 自動配置の結果（`MapLayout`。`width`・`height`・`nodes`・`groups`・`wires`）
   - name: layout.groups[].id
     type: string
     required: true
@@ -180,37 +160,37 @@ args:
   - name: layout.nodes[].kind
     type: object
     required: false
-    default: なし（種類の行を空にし、角の丸い四角で描く）
+    default: なし（種類の行を空にし、`layout.nodes[].outline.shape` の形状で描く）
     description: 設定の `map.kinds` のそのノードのクラスの値（`{ label, icon, shape, color }`）。ノードの種類の行・形・色に使用する
   - name: layout.wires[].line
     type: object
     required: false
     default: なし（実線・太さ normal・塗りの矢じり）
-    description: 設定の `map.lines` のその線の矢印か名前の値（`{ dash, width, head, color }`）。線の模様・太さ・矢じり・色に使用する。矢じりの無い線（`---`・`-.-`・`===`）は、`head` を `none` にした値を受け取る（設定のキーの参照の順は、インターフェース定義の制約『map の矢じりの無い線』）
+    description: 設定の `map.lines` のその線の矢印か名前の値（`{ dash, width, head, color }`）。線の模様・太さ・矢じり・色に使用する
   - name: layout.wires[].merged
     type: array
     required: false
-    description: 閉じたグループへの線を 1 本にまとめたときの元の線（`{ from, to, label }`）。まとめた線は本数とラベルを出さず、補足の `notes` に説明を持つ元の線だけを「{元の名前} → {先の名前}：{説明}」で図のツールチップに並べる（説明を持つ元の線が無ければツールチップを付けない）（要素はオブジェクト）
+    description: 閉じたグループへの線を 1 本にまとめた場合の元の線（`{ from, to, label }`）
   - name: notes
     type: object
     required: false
     default: '{}'
-    description: 補足の `notes` の ID ごとの説明。ノードとグループの説明は右上（グループはタイトルの右）のマーカーと `hint` のツールチップ、線の説明は線の押せる帯の `wire` のツールチップにする
+    description: 補足の `notes` の ID ごとの説明
   - name: hints
     type: boolean
     required: false
     default: 'true'
-    description: '`false` のとき、`notes` の説明と注記のツールチップと、ノード・グループのマーカーを作らず、線の押せる帯に `aria-describedby` を付けない（置き場所が無いラベルのツールチップを除く）。注記の持ち主の `id` はノード・グループのタイトル・線の押せる帯に付ける。ER 図・状態遷移図の map（ER 図の列の説明のボタンを含む）も同じ'
+    description: '`false` のとき、説明と注記のツールチップと、ノード・グループのマーカーを作らない'
   - name: links
     type: object
     required: false
     default: '{}'
-    description: Mermaid の `click` の行のノードの ID からリンク先への対応（許可したものだけ）。ノードの全体を覆う `a.mdmark-diagram-node-link` にし、ノードに class `has-link` を付ける
+    description: Mermaid の `click` の行のノードの ID からリンク先への対応（許可したものだけ）
   - name: collapsed
     type: array
     required: false
     default: '[]'
-    description: 閉じたグループの ID。閉じたグループは、左上に開くボタンを持つ二重の枠線の 1 つのノード（`map-closed-group`）で描き、1 行目のタイトルの行（開くボタン・名前・説明のマーカー）の下の行に、中のノードの数を「ノード {数} 件」で出す。2 つの行は重ならず、ノードの高さは配置の結果のまま描く（2 つの行が収まる高さは配置が決める）。ER 図・状態遷移図・クラス図・アーキテクチャ図・C4 図の閉じたグループも同じ
+    description: 閉じたグループの ID
   - name: entered
     type: string
     required: false
@@ -220,22 +200,22 @@ args:
     type: array
     required: false
     default: '[]'
-    description: 選んだノードの ID。選んだノードに `data-selected` を付け、`focus` より優先して強調する範囲を決める（1 つならそのノードとそのノードの線、2 つ以上なら選んだノードどうしの線）
+    description: 選んだノードの ID
   - name: focus
     type: object
     required: false
     default: なし（薄くしない）
-    description: 案内・再生・線のホバーで強調するノードと線（`{ nodes, wires }`）。強調する要素に `map-focus`、ほかのノード・線・ラベルに `map-dim` を付ける
+    description: 案内・再生・線のホバーで強調するノードと線（`{ nodes, wires }`）
   - name: packets
     type: array
     required: false
     default: '[]'
-    description: データの印を流す線（`{ wire, direction, color, shape, fill }`。`direction` は `forward`・`backward`・`both`、`shape` は `circle`・`square`・`diamond`・`triangle`、`fill` は `packetStyle.fill` と同じ値）。指定している間、元から先へ繰り返し流す。`color` は色の名前か `line`・`source`・`target`。省いた `shape`・`color`・`fill` は、図の中の線の記載の順番（線の番号）と `packetStyle` から決める（補足『データの印の見た目』）。知らない値は省いたときと同じ（要素はオブジェクト）
+    description: データの印を流す線（`{ wire, direction, color, shape, fill }`）
   - name: groupSizes
     type: object
     required: false
     default: '{}'
-    description: 角で大きさを変えたグループの ID → `{ w, h }`（px）。配置はそのグループをこの大きさ以上で描き、外のグループを中身に合わせて広げる。中のノードとグループを囲む大きさより小さくはしない
+    description: 角で大きさを変えたグループの ID → `{ w, h }`（px）。配置はそのグループをこの大きさ以上で描き、外のグループを中身に合わせて広げる
   - name: dragging
     type: string
     required: false
@@ -245,28 +225,30 @@ args:
     type: object
     required: false
     default: なし（下線を付けない）
-    description: 用語から、部品『Markdownの値』で描いた意味の HTML への対応（`data-map-terms`）。ノードの名前の中の用語を `span.mdmark-term` にし、意味を図のツールチップにする。説明のツールチップの文の中の用語はフォーカスを持たない下線にし、末尾に「{用語}：{意味}」の行を並べる。行の意味は `interactive` を `false` にした表示にする。グループのタイトルと線のラベルには付けない
+    description: 用語から、部品『Markdownの値』で描いた意味の HTML への対応（`data-map-terms`）
   - name: layout.nodes[].style
     type: object
     required: false
     default: なし（map の配色）
-    description: Mermaid の `style`・`classDef`（`class` の行・`:::` で当てたもの）から読み取った色（`{ fill, stroke, color }`）。ノードの面・枠線・名前の文字の色にする。`color` が無く `fill` があるときの文字の色は、面に対するコントラスト比が高い方の `#000000` か `#ffffff`。明るい配色と暗い配色で変えない。同じノードが補足の `changes` を持つときは、枠線を変更の色にし、面と文字の色はこの色のままにする
-  - name: layout.nodes[].shape
+    description: Mermaid の `style`・`classDef` から読み取った色（`{ fill, stroke, color }`）
+  - name: layout.nodes[].outline.shape
     type: enum
     required: false
     default: '`rect`'
-    choices: '今の形状（`rect`・`round`・`stadium`・`circle`・`cylinder`・`subroutine`・`hexagon`・`rhombus`・`flag`）に加え `lean-right`（`[/ /]`）・`lean-left`（`[\ \]`）・`trapezoid`（`[/ \]`）・`trapezoid-alt`（`[\ /]`）・`double-circle`（`(((`　`)))`）と、`@{ shape: … }` の mermaid の形状の名前'
-    description: 'ノードの形状。`cylinder`（`[( )]`・`@{ shape: cyl }`・`database`・`db`）は上下の端を楕円にした円柱で、`lean-right`・`lean-left`・`trapezoid`・`trapezoid-alt`・`double-circle`・`doc` はその形状で面と枠線を描き、名前は形状の内側に収める。`rhombus`（`{ }`・`@{ shape: diamond }`・`decision`・`question`）は四角のまま、通常のノードと同じ幅と行数で名前を描き、種類の行に分岐のアイコン（Lucide の `split`）を描く（確認ログ『map の図の分岐のノードの見せ方』）。ほかの形状は `layout.nodes[].kind` の形状（無ければ角の丸い四角）で描く'
+    choices: |-
+      Mermaid の形状の短い名前 53 種類（`rect`・`rounded`・`stadium`・`circle`・`fr-rect`・`cyl`・`hex`・`odd`・`diam`・
+      `lean-r`・`lean-l`・`trap-b`・`trap-t`・`dbl-circ`・`doc`・`person`・`sm-circ` など）。括弧の記号と別名は、読み取る際に短い名前へ変換する
+    description: 'ノードの形状'
   - name: layout.nodes[].icon
     type: string
     required: false
     default: なし（`layout.nodes[].kind` のアイコン）
-    description: 'Mermaid の `@{ icon: … }` に記載したアイコンの名前。種類の行（`layout.nodes[].kind` のアイコンと同じ場所）に同じ大きさで描き、`kind` のアイコンより優先する。外部のアイコン集の名前（`fa:`・`logos:`・`mdi:` などの頭を持つ名前）は、対応表で Lucide のアイコンに対応付けて描き、対応の無い名前は既定のアイコン（Lucide の `box`）で描いて記載の警告と点検で通知する（確認ログ『map の図に記載したアイコンを描く場所』）'
+    description: 'Mermaid の `@{ icon: … }` に記載したアイコンの名前'
   - name: layout.nodes[].img
     type: string
     required: false
     default: なし（画像を描かない）
-    description: 'Mermaid の `@{ img: … }` に記載した画像の URL（書き出した HTML では埋めた `data:` URL）。名前の上に高さ 28px で描き、ノードの高さに画像の高さを加える。読み込めない画像は描かず、名前だけを描く（確認ログ『map の図のノードの画像が読み込めないときの見せ方』）'
+    description: 'Mermaid の `@{ img: … }` に記載した画像の URL（書き出した HTML では埋めた `data:` URL）'
   - name: layout.wires[].style
     type: object
     required: false
@@ -276,7 +258,7 @@ args:
     type: object
     required: false
     default: なし（矢印のとおり）
-    description: 線の端の記号（`{ from, to }`。値は `circle`・`cross`）。`--o`・`--x`・`o--o`・`x--x` の端に丸・×を線の色で描く
+    description: 線の端の記号（`{ from, to }`。値は `circle`・`cross`）
   - name: layout.wires[].invisible
     type: boolean
     required: false
@@ -286,17 +268,27 @@ args:
     type: object
     required: false
     default: '{}'
-    description: '補足の `changes` のノード・グループ・線の ID から `added`・`changed`・`removed` への対応（使用できない値・種類のものは除いた後）。`added` は `--mdmark-color-diff-add-sign`、`changed` は色の名前 `orange`、`removed` は `--mdmark-color-diff-del-sign` の色をノード・グループの枠線と線に適用し（`layout` の `color` と種類の色より優先。種類のアイコンと名前の行は種類の色のまま）、`removed` は枠線と線を破線、名前を 2px の取り消し線（`word-break: normal`）にする。ノードとグループのタイトルの右上に、枠線をまたいで変更の名前のバッジ（`span.mdmark-map-change`、`data-change` に値）を配置する。ER 図・状態遷移図・クラス図・アーキテクチャ図・C4 図の map も同じ'
+    description: '補足の `changes` の ID から、`added`・`changed`・`removed` への対応'
   - name: packetStyle
     type: object
     required: false
     default: '`{ fill: "tinted", palette: "accent" }`'
-    description: 設定の `map.packets`（`{ fill, palette }`）。`fill` は `solid`・`ring`・`tinted`・`glow`・`shine`・`random`、`palette` は `accent`・`vivid`・`pastel`・`muted`・`cool`。図の要素に `data-packet-palette` を付け、色合いの CSS 変数を切り替える
+    description: 設定の `map.packets`（`{ fill, palette }`）
   - name: layout.wires[].label
     type: string
     required: false
     default: なし（ラベルを描かない）
-    description: 線のラベル。ノードにもほかのラベルにも重ならない位置に描き、置き場所が無ければ描かずに線の押せる帯のツールチップへ出す（補足『線のラベルの置き場所』）。まとめた線（`layout.wires[].merged`）では使用しない
+    description: 線のラベル。ノードにもほかのラベルにも重ならない位置に描き、置き場所が無ければ描かずに線の押せる帯のツールチップへ出す（補足『線のラベルの置き場所』）
+  - name: layout.wires[].roundTrip
+    type: object
+    required: false
+    default: なし（`layout.wires[].label` を描く）
+    description: 往復の線の `members`（元の線）・`labelRows`（行の `{ text, direction }`）・`truncated`（省略の有無）
+  - name: layout.nodes[].outline.marks
+    type: object
+    required: false
+    default: 'なし（四角と同じ位置に配置する）'
+    description: 配置の計算に使用した、説明のマーカーと変更のバッジの有無（`{ info, badge }`）
 events:
   - name: 開閉する
     when: グループの左上の山形のボタンか、閉じたグループの開くボタンを押す（Shift を押しながら押すと中のグループも）
@@ -311,13 +303,16 @@ events:
     value: ノードの ID（`data-node`）か、線の両端の ID
     description: '`mount` が `selected` のノードを切り替える。線は、両端が選ばれていれば両方を解き、それ以外は両方を選ぶ'
   - name: 動かす
-    when: ノード・グループのタイトルの行（上端から 36px。タイトルが 2 行以上の場合は、補足『名前の改行と行数』の高さ。ボタンの外）・グループの左・右・下の縁（内側 8px。右下の角を除く）・線の区間を 4px 以上ドラッグする。フォーカスして Alt + 矢印キーを押す（8px ずつ。Shift も押すと 32px ずつ。線は真ん中の区間を動かす）
+    when: |-
+      - ノード・グループのタイトルの行（上端から 36px。タイトルが 2 行以上の場合は、インターフェース定義『文書を描く』の制約「map の名前の行数と高さ」の高さ。ボタンの外）・グループの左・右・下の縁（内側 8px。
+        右下の角を除く）・線の区間を 4px 以上ドラッグする
+      - フォーカスして Alt + 矢印キーを押す（8px ずつ。Shift も押すと 32px ずつ。線は、矢印の向きへ動かせる区間のうち、真ん中に最も近い区間を動かす）
     value: 動かした要素の ID と動いた量（px）
-    description: '`mount` が位置を固定して再配置し、`documentKey` を指定していれば文書のキーの状態に保つ。ほかのノード・グループとの間が 16px より狭くなる位置と、グループの左端・上端より外へは動かさない'
+    description: '`mount` が位置を固定して再配置し、`documentKey` を指定していれば文書のキーの状態に保つ'
   - name: 大きさを変える
     when: 開いたグループの右下の角のボタンを 4px 以上ドラッグする。角にフォーカスして矢印キーを押す（→・↓ で広げ、←・↑ で狭める。8px ずつ、Shift も押すと 32px ずつ）
     value: グループの ID と大きさ（px）
-    description: '`mount` が `groupSizes` を変えて再配置し、`documentKey` を指定していれば文書のキーの状態に保つ。中のノードとグループを囲む大きさより小さくせず、ほかのノード・グループとの間が 16px より狭くなる大きさへは広げない。「配置と選択を元に戻す」で空にする'
+    description: '`mount` が `groupSizes` を変えて再配置し、`documentKey` を指定していれば文書のキーの状態に保つ'
   - name: 線を指す
     when: 線にポインターを乗せるかフォーカスする。離す
     value: 線の ID
@@ -337,17 +332,17 @@ css_properties:
     description: 色を持たないグループの枠線の色
   - name: --mdmark-map-packet-1
     syntax: <color>
-    description: 色を指定したノードの無い図で、線の番号を 5 で割った余りが 0 の線の印の色。`--mdmark-map-packet-2`〜`-5` も同じく余り 1〜4 の線の色で、色合いごとの値は補足『データの印の色合い』。利用側のテーマで上書きできる
+    description: 色を指定したノードの無い図で、線の番号を 5 で割った余りが 0 の線の印の色
   - name: --mdmark-map-packet-gray
     syntax: <color>
     description: 色を指定したノードがある図で、色の指定の無いノードから出る線の印の色
 uses:
   - component: CMP-472-38#
-    how: 置き場所の無い線のラベル・ノード・グループ・線の補足の `notes`・まとめた線の元の線
+    how: 置き場所の無い線のラベル・ノード・グループ・線の補足の `notes`・まとめた線の元の線・名前を図に描かない形状の名前
   - component: CMP-472-8#
-    how: ノードの種類の行の Lucide のアイコン（記載したアイコン・分岐のアイコンを含む）と、開閉の山形
+    how: ノードの種類の行の Lucide のアイコン（記載したアイコンを含む）と、開閉の山形
 persisted_state:
-  - what: 開閉・入ったグループかブロック・選択・ノードの位置・線のずれ・線の付く辺・参加者の並び・表示する枠の高さ・グループの大きさ
+  - what: 開閉・入ったグループかブロック・選択・ノードの位置・線のずれ・参加者の並び・表示する枠の高さ・グループの大きさ
     store: session_storage
     key: 文書のキーの状態の map の図（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」。図の番号ごと）
     save_on: '`documentKey` を指定した文書で、図の状態を変えたとき'
@@ -355,21 +350,49 @@ persisted_state:
     precedence: 入ったグループかブロックは、クエリ文字列 `map-{図の番号}`・文書のキーの状態・マーカーの `focus` の順に優先し、`url_state` が真なら `history.replaceState` でクエリ文字列に書き戻す
 accessibility:
   rules:
-    - 開いたグループの右下の角のボタンは `button` で、押せる大きさが 24px 四方、`aria-label="{タイトル}の大きさを変える"`、ポインターの形状が `nwse-resize` で、キーボードでフォーカスでき、フォーカスの枠が見える。見た目は 16px の 2 本の斜線で、閉じたグループと中へ入っているときの外のグループには置かない
+    - |-
+      開いたグループの右下の角のボタンは `button` で、押せる大きさが 24px 四方、`aria-label="{タイトル}の大きさを変える"`、ポインターの形状が `nwse-resize` で、キーボードでフォーカスでき、
+      フォーカスの枠が見える
+    - 見た目は 16px の 2 本の斜線で、閉じたグループと中へ入っているときの外のグループには置かない
     - グループの左・右・下の縁の内側 8px は、タイトルの行と同じくポインターの形状が `grab` で、ドラッグでグループを動かす。キーボードではタイトルの行と同じ Alt + 矢印キーで動かす
     - グループの開閉のボタンは `aria-expanded` と `aria-label="{タイトル}を開く"`（開いているときは `閉じる`）を持つ。タイトルのボタンは `aria-label="{タイトル}の中へ入る"` を持つ
-    - リンク先を持たないノードは、ノードの `div` がフォーカスを受けず、ノードの全体を覆う押せる要素（`span.mdmark-diagram-node-hit`）がノードの代わりにフォーカスを受ける（ノードの中にフォーカスできる要素を入れ子にしない）。押せる要素は `role="button"`・`tabindex="0"`・`aria-roledescription="ノード"`・`aria-keyshortcuts="Enter Space Alt+ArrowLeft Alt+ArrowUp Alt+ArrowDown Alt+ArrowRight"` と、ノードの名前のスクリーンリーダー向けの名前を持ち、フォーカスの枠をノードの外側に出す。選んだかをノードの `data-selected` と、スクリーンリーダー向けの名前の末尾の `（選択中）` で伝える（`aria-pressed` は付けない）
-    - 押せる要素は、ノードの中の種類の行・名前の文字・説明のマーカー・ノードの中に入れた部品（ER 図の列の行と、列の開閉・列の説明のボタン）の下に重ね、それらを押せる要素の中に入れない。名前の中の用語・説明のマーカー・ノードの中に入れた部品のボタンは、押せる要素とは別にフォーカスできる（Tab の順は押せる要素、ノードの中の並び）。名前の文字と ER 図の列の名前の文字は、押せる要素の上で選んでコピーできる
-    - 線の押せる範囲は、線ごとの `g.map-wire-hit` に区間ごとの幅 14px の帯を並べる。最も長い区間の帯が `tabindex="0"` と `aria-label="{元}から{先}への線"`（ラベルがあれば末尾に `「{ラベル}」`）を持ち、ほかの帯は `aria-hidden="true"` でフォーカスを受けない。ポインターの形状は区間の向きで `ns-resize` か `ew-resize`。フォーカスしたときは `g.map-wire-hit:focus-within` で全ての区間の帯にフォーカスの色を付ける
+    - |-
+      リンク先を持たないノードは、ノードの `div` がフォーカスを受けず、
+      ノードの全体を覆う押せる要素（`span.mdmark-diagram-node-hit`）がノードの代わりにフォーカスを受ける（ノードの中にフォーカスできる要素を入れ子にしない）
+    - |-
+      押せる要素は `role="button"`・`tabindex="0"`・`aria-roledescription="ノード"`・
+      `aria-keyshortcuts="Enter Space Alt+ArrowLeft Alt+ArrowUp Alt+ArrowDown Alt+ArrowRight"` と、ノードの名前のスクリーンリーダー向けの名前を持ち、
+      フォーカスの枠をノードの外側に出す
+    - 選んだかをノードの `data-selected` と、スクリーンリーダー向けの名前の末尾の `（選択中）` で伝える（`aria-pressed` は付けない）
+    - 押せる要素は、ノードの中の種類の行・名前の文字・説明のマーカー・ノードの中に入れた部品（ER 図の列の行と、列の開閉・列の説明のボタン）の下に重ね、それらを押せる要素の中に入れない
+    - 名前の中の用語・説明のマーカー・ノードの中に入れた部品のボタンは、押せる要素とは別にフォーカスできる（Tab の順は押せる要素、ノードの中の並び）。名前の文字と ER 図の列の名前の文字は、押せる要素の上で選んでコピーできる
+    - 線の押せる範囲は、線ごとの `g.map-wire-hit` に区間ごとの幅 14px の帯を並べる
+    - 最も長い区間の帯が `tabindex="0"` と `aria-label="{元}から{先}への線"`（ラベルがあれば末尾に `「{ラベル}」`）を持ち、ほかの帯は `aria-hidden="true"` でフォーカスを受けない
+    - ポインターの形状は区間の向きで `ns-resize` か `ew-resize`。フォーカスしたときは `g.map-wire-hit:focus-within` で全ての区間の帯にフォーカスの色を付ける
     - 'ノードの名前の文字は選んでコピーでき（ポインターの形状は `text`）、種類の行の文字は選べない（`user-select: none`）。ドラッグできる場所のポインターの形状は `grab`'
-    - '強調しない要素（`map-dim`、`map-focus` の中の `map-keep` でない要素、中へ入ったときに外側に残す `map-faded`）のうち文字を持つ要素は、`opacity` で薄くせず、文字を本文の文字色と背景の色を 68% : 32% で混ぜた色にし、ノード・グループ・線のラベル・多重度の枠と面も背景の色と混ぜる（mdmark のテーマのライトとダークで、文字の背景に対するコントラスト 4.5:1 以上）。文字を持たない線・ライフライン・関係の端は `--mdmark-map-dim-opacity` の `opacity` で薄くする。データの印は `aria-hidden`。読者が始めた印は `prefers-reduced-motion` でも流し、再配置したときのノードとグループの移動は止める'
+    - |-
+      強調しない要素（`map-dim`、`map-focus` の中の `map-keep` でない要素、中へ入ったときに外側に残す `map-faded`）のうち文字を持つ要素は、`opacity` で薄くせず、
+      文字を本文の文字色と背景の色を 68% : 32% で混ぜた色にし、ノード・グループ・線のラベル・多重度の枠と面も背景の色と混ぜる（mdmark のテーマのライトとダークで、文字の背景に対するコントラスト 4.5:1 以上）
+    - 文字を持たない線・ライフライン・関係の端は `--mdmark-map-dim-opacity` の `opacity` で薄くする。データの印は `aria-hidden`
+    - 読者が始めた印は `prefers-reduced-motion` でも流し、再配置したときのノードとグループの移動は止める
     - 色を持たないグループの枠線は背景とのコントラスト比 3:1 以上
-    - 記載したアイコン・分岐のアイコンは `aria-hidden` で、ノードの画像は `alt=""` にし、どちらも名前を読み上げの対象にする。分岐のノードは、押せる要素のスクリーンリーダー向けの名前の末尾に「、分岐」を追加する
-    - リンク先を持つノードは、ノードの `div` がフォーカスを受けず、`a.mdmark-diagram-node-link` がノードの代わりにフォーカスを受ける（ノードの中にフォーカスできる要素を入れ子にしない）。リンクはスクリーンリーダー向けの名前がノードの名前（選んでいれば `（選択中）`）で、`aria-roledescription="ノード"`・`aria-keyshortcuts="Space Alt+ArrowLeft Alt+ArrowUp Alt+ArrowDown Alt+ArrowRight"` を持ち、Enter でリンク先を開き、Space で選び、Alt + 矢印キーで動かす。説明のマーカーとは別にフォーカスできる（Tab の順はリンク、マーカー）。グループの説明のマーカーはタイトルのボタンの外にあり、`aria-describedby` で説明のツールチップを指す
-    - ノードの右上とグループのタイトルの右の説明のマーカーは、押せる大きさを 24px 四方以上にする（閉じたグループのタイトルの行と、ER 図・状態遷移図・クラス図・アーキテクチャ図・C4 図のノードも同じ）。ノードの種類の行は、マーカーと重ならないよう右にマーカーの幅の余白を取る
+    - 記載したアイコンは `aria-hidden` で、ノードの画像は `alt=""` にし、どちらも名前を読み上げの対象にする。分岐のノードは、押せる要素のスクリーンリーダー向けの名前の末尾に「、分岐」を追加する
+    - リンク先を持つノードは、ノードの `div` がフォーカスを受けず、`a.mdmark-diagram-node-link` がノードの代わりにフォーカスを受ける（ノードの中にフォーカスできる要素を入れ子にしない）
+    - |-
+      リンクはスクリーンリーダー向けの名前がノードの名前（選んでいれば `（選択中）`）で、
+      `aria-roledescription="ノード"`・`aria-keyshortcuts="Space Alt+ArrowLeft Alt+ArrowUp Alt+ArrowDown Alt+ArrowRight"` を持ち、
+      Enter でリンク先を開き、Space で選び、Alt + 矢印キーで動かす
+    - 説明のマーカーとは別にフォーカスできる（Tab の順はリンク、マーカー）。グループの説明のマーカーはタイトルのボタンの外にあり、`aria-describedby` で説明のツールチップを指す
+    - ノードの右上とグループのタイトルの右の説明のマーカーは、押せる大きさを 24px 四方以上にする（閉じたグループのタイトルの行と、ER 図・状態遷移図・クラス図・アーキテクチャ図・C4 図のノードも同じ）
+    - ノードの種類の行は、マーカーと重ならないよう右にマーカーの幅の余白を取る
     - 計画した変更は色だけで伝えず、変更の名前のバッジ（`removed` は破線の枠線のバッジと名前の取り消し線）で示す。ノードの押せる要素のスクリーンリーダー向けの名前の末尾に「、{変更の名前}」を追加し、バッジは `aria-hidden`
-    - ノードの名前は 13px・種類の行と線のラベルは 11px で、どれも標準の太さ（400）にする（確認ログ『map の図のノードの名前・種類の行・線のラベルの文字の大きさと太さ』）。ノードの幅と名前の行の数は、この大きさで測る。ER 図・状態遷移図・クラス図・アーキテクチャ図・C4 図・軸と格子の配置の図のノードの名前と種類の行も同じ値にする
+    - ノードの名前は 13px・種類の行と線のラベルは 11px で、どれも標準の太さ（400）にする（確認ログ『map の図のノードの名前・種類の行・線のラベルの文字の大きさと太さ』）
+    - ノードの幅と名前の行の数は、この大きさで測る。ER 図・状態遷移図・クラス図・アーキテクチャ図・C4 図・軸と格子の配置の図のノードの名前と種類の行も同じ値にする
     - データの印の色は、どの色合いも明るい配色・暗い配色の背景とのコントラスト比 3:1 以上。色だけで線を見分けさせず、形状も線ごとに変える
+    - 1 本にまとめた線の帯は、元の線の名前を記載した順に「、」でつないだ `aria-label` を持つ。ラベルの向きのアイコンは `aria-hidden` にする
+    - 名前を図に描かない 7 種類の形状の押せる要素は 24px 四方以上で、`aria-describedby` で名前のツールチップを指す。`hints` が `false` でも同じにする
+    - 選択とフォーカスの線は、四角以外の形状でも輪郭の外側に沿わせる。人は、頭と肩と名前の範囲を囲む
+    - 名前を図に描かない形状がリンク先を持つ場合、タッチの端末のタップではリンク先を開く。名前は一覧の表示で確認できる
 refs:
   - to: IF-472-35
     type: references
@@ -390,6 +413,18 @@ refs:
     item: constraints[map の線のラベルの置き場所]
     type: references
     when: インターフェース定義『文書を描く』の制約「map の線のラベルの置き場所」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[map の往復する線]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「map の往復する線」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[map のノードの形状]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「map のノードの形状」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[map の段の並び]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「map の段の並び」を変えるときに、この部品の外観と挙動を突き合わせる。
 test_file: tests/integration/lib/map-flow.story.test.ts
 tags:
   - name: topic:map
@@ -400,54 +435,62 @@ tags:
   - name: topic:折り返し
   - name: topic:ラベル
 notes:
-  再利用と新規作成の判定: |-
-    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
-    | --- | --- | --- | --- |
-    | 引数 `layout.nodes[].icon`（記載したアイコンを種類の行に描く） | アイコン・icon・種類の行・Lucide | `layout.nodes[].kind` のアイコン（設定の `map.kinds`。`map.part.ts` の `span.mdmark-map-icon`）、行内の `icon:` のアイコン（`inline-icons.ts` のまとめていない名前の読み込み） | 描く要素と読み込みは既存を使用する。名前の出所だけが違うため、引数を追加して `kind` のアイコンより優先させる |
-    | 外部のアイコン集の名前を Lucide の名前へ対応付ける対応表 | 対応表・アイコンの名前・Lucide・archIcon | アーキテクチャ図の `archIcon` の 5 種類の対応（`architecture.ts` の `ARCH_LUCIDE_ICONS`） | 既存を広げる。どちらも「Mermaid に記載したアイコンの名前 → Lucide の名前」という意味が同じ知識のため、1 つの対応表に外部のアイコン集の名前を加え、構成図とアーキテクチャ図が共有する配置先へ移す（配置先はモジュール構成で決める） |
-    | 引数 `layout.nodes[].img`（ノードの画像） | 画像・img・data URL | 書き出しの画像の `data:` URL への置き換え（インターフェース定義『文書をHTMLに書き出す』）。map のノードに画像を描く既存は無い | 埋める処理は既存を使用する。ノードの中に画像を描く要素は、同じ役割の既存が無いため別に新規作成する |
-    | 分岐のアイコン（`split`）と対応の無い名前の既定のアイコン（`box`） | 既定のアイコン・fallback・分岐 | ビューの値の既定のアイコン（`views/spec.ts` の `FALLBACK_VALUE_ICON`） | 役割が似るが、ビューの値の既定で意味が違う知識のため、別に新規作成する |
-    | 状態 IconsAndShapes・DecisionNode | 形状・shape・ストーリー | 状態 WireEndsAndShapes（線の端と平行四辺形などの形状） | 役割が似るが、見せるもの（線の端と別の形状）が違うため、別に新規作成する |
-    | 状態 WireLabelsClear・WireLabelInTooltip | 線のラベル・LongWireLabel・ツールチップ | 状態 LongWireLabel（区間より長いラベルを線から離す） | 役割が似るが、見せるもの（ノードとほかのラベルに重ねない配置と、置き場所が無いラベル）が違うため、別に新規作成する |
   データの印の見た目: |-
     - 大きさ: 外側の輪郭・光を含めて、丸は半径 5.6px、四角は 9.6px 四方（角の丸み 1.6px）、ひし形は中心から頂点まで 6.4px、三角は上向きで高さと幅 11.2px（今の 8 割）。どの塗り方もこの大きさの中に収める
-    - 塗り方: `solid` は印の色で塗り、背景の色の 1.5px の縁を内側に付ける。`ring` は 6 割の大きさで塗り、外側に同じ色の 1px の輪郭を `opacity` 0.6 で重ねる。`tinted` は印の色を背景の色と 30% : 70% で混ぜた面に、印の色の 1.5px の輪郭を付ける。`glow` は 6 割の大きさで塗り、外側に同じ色の広がりを `opacity` 0.3 で重ねる。`shine` は `solid` の左上に半径 1.6px の白の照りを `opacity` 0.8 で入れる
+    - 塗り方: `solid` は印の色で塗り、背景の色の 1.5px の縁を内側に付ける。`ring` は 6 割の大きさで塗り、外側に同じ色の 1px の輪郭を `opacity` 0.6 で重ねる。
+      `tinted` は印の色を背景の色と 30% : 70% で混ぜた面に、印の色の 1.5px の輪郭を付ける。`glow` は 6 割の大きさで塗り、外側に同じ色の広がりを `opacity` 0.3 で重ねる。
+      `shine` は `solid` の左上に半径 1.6px の白の照りを `opacity` 0.8 で入れる
     - 形状と色の順番: 線の番号（Mermaid に記載した順、0 から）を 4 で割った余りで形状（丸・四角・ひし形・三角）、5 で割った余りで色を決める
-    - 速さ: 今の速さ（毎秒 60px）に、線の ID の FNV-1a のハッシュから求めた 0.9〜1.1 の倍率（0.9 + 0.2 × (ハッシュ mod 1001) / 1000）を掛ける。線の中の印の出始めは、同じハッシュから求めた 1 周の時間の割合だけずらす
-    - `random`: 線の ID に `:fill` を続けた文字列の FNV-1a のハッシュを 5 で割った余りで、`solid`・`ring`・`tinted`・`glow`・`shine` から選ぶ。同じ図を描き直しても同じ塗り方になる
+    - 速さ: 今の速さ（毎秒 60px）に、線の ID の FNV-1a のハッシュから求めた 0.9〜1.1 の倍率（0.9 + 0.2 × (ハッシュ mod 1001) / 1000）を掛ける。
+      線の中の印の出始めは、同じハッシュから求めた 1 周の時間の割合だけずらす
+    - `random`: 線の ID に `:fill` を続けた文字列の FNV-1a のハッシュを 5 で割った余りで、`solid`・`ring`・`tinted`・`glow`・`shine` から選ぶ。
+      同じ図を描き直しても同じ塗り方になる
     - 重なりの順: 線 → データの印 → ノード → 線のラベルの順に重ね、印をラベルとノードの下に描く
   データの印の色合い: |-
-    値は明るい配色 / 暗い配色の順。どの色も、選べるテーマの背景（明るい配色 `#ffffff`・`#fbf8f1`・`#f8fafc`、暗い配色 `#131316`・`#1c1915`・`#0f172a`・`#000000`）とのコントラスト比 3:1 以上。明るい配色の値は、最も暗い明るい背景 `#fbf8f1` で 3:1 以上になるまで、色相と彩度を保って明度を下げた
+    値は明るい配色 / 暗い配色の順で、全てのテーマの背景に対して 3:1 以上にする。同じ値は 1 つのみを記載する。
 
     | 色合い | 1 | 2 | 3 | 4 | 5 |
     | --- | --- | --- | --- | --- | --- |
     | `accent` | アクセントの青の文字の色 | 緑 | 橙 | 紫 | 赤 |
-    | `vivid` | `#3b82f6` / `#3b82f6` | `#1ca34d` / `#22c55e` | `#ed6506` / `#f97316` | `#a855f7` / `#a855f7` | `#ef4444` / `#ef4444` |
+    | `vivid` | `#3b82f6` | `#1ca34d` / `#22c55e` | `#ed6506` / `#f97316` | `#a855f7` | `#ef4444` |
     | `pastel` | `#2e8ffb` / `#93c5fd` | `#15a249` / `#86efac` | `#da7103` / `#fdba74` | `#b26bfd` / `#d8b4fe` | `#fa5454` / `#fca5a5` |
-    | `muted` | `#5b7fa6` / `#5b7fa6` | `#6b9080` / `#6b9080` | `#bf8153` / `#c08457` | `#8e7cc3` / `#8e7cc3` | `#b56576` / `#b56576` |
-    | `cool` | `#2563eb` / `#2563eb` | `#0d98d6` / `#0ea5e9` | `#119e8f` / `#14b8a6` | `#6366f1` / `#6366f1` | `#8b5cf6` / `#8b5cf6` |
+    | `muted` | `#5b7fa6` | `#6b9080` | `#bf8153` / `#c08457` | `#8e7cc3` | `#b56576` |
+    | `cool` | `#2563eb` | `#0d98d6` / `#0ea5e9` | `#119e8f` / `#14b8a6` | `#6366f1` | `#8b5cf6` |
 
     `accent` は各色の `--mdmark-color-accent-{色}-text` を指し、配色で切り替わる
-  名前の改行と行数: |-
-    - 改行の指定: map の全種類の図のノードの名前（`.mdmark-diagram-node-name`）に `white-space: pre-line` を適用する。名前に改行の文字を持たない図の表示は変わらない
-    - 線のラベルの改行: 改行の文字の位置のみで改行し、自動では折り返さない（`white-space: pre`）。札は行数の高さにし、札の中央を今の位置に合わせる
-    - グループのタイトルの改行: 改行の文字の位置で改行し、グループの幅を超える行は自動で折り返す（`white-space: pre-line`）。空白の無い長い英数字は、単語の途中でも折り返す（`overflow-wrap: anywhere`）。グループの幅から、開閉のボタン・アイコン・説明のマーカーと、右のグループを動かす範囲（30px）を除いた幅に 1 行で収まるタイトルは折り返さない
-    - グループのタイトルの行の高さ: 改行の文字の有無によらず、描いたタイトルの行数 n が 2 以上なら、`max(36px, 12px + 18px × n)`（2 行で 48px、3 行で 66px）にし、グループの中身を増えた分下げる。1 行の高さが利用側の `--mdmark-line-height` で変わらないよう、2 行以上のタイトルのみ `line-height: 18px` を指定する。1 行のタイトルは 36px のままにする。グループを動かす範囲の高さと、左・右の縁の範囲の上端も、この高さに合わせる
-    - 折り返したタイトルの配置: タイトルの行（`map-group-head`）の右端をグループの右端から 30px 空け、グループを動かす範囲を残す。1 行のタイトルでも、右の 30px に重なる長さなら折り返す。開閉のボタンと説明のマーカーは縮めない（`flex-shrink: 0`）
-    - タイトルと線の重なり: 開いたグループのタイトルの行を、行数によらず、線と線の押せる帯（`map-wire-hits`）より前面に描く（`z-index: 1`）。タイトルの文字の後ろに、グループの面と同じ色を図の背景の不透明な色（`--mdmark-color-bg-opaque`）に重ねて敷く。面が透明な C4 図の境界は、図の背景の不透明な色のみを敷く。中へ入ったグループの、ボタンでないタイトルも同じにする。
-    - タイトルの行と、重ねて動かしたノード・グループの重なり: タイトルの行を前面に描く。押せる帯がノードより前面にあるため、タイトルの行のみをノードの後ろに配置することはできない。2 行以上のタイトルの今の順と同じになる
-    - タイトルのボタンの大きさ: `min-width` と `min-height` を 24px にし、1 文字のタイトルでも 24px 四方以上にする
-    - タイトルの行と線のラベル: 線のラベルは、タイトルの行と重ならない位置に配置する
-    - 改行の前後の空白: `<br>` を改行の文字に変換する際に、前後の空白を除く。`white-space: pre` は空白をまとめないため、線のラベルは連続する半角空白も 1 つにまとめた文字を出す
-    - 1 行で出す文字: 閉じたグループのタイトル・スクリーンリーダー向けの名前・ツールチップでは、改行の文字を空白 1 つにする
-    - 折り返し: 日本語は文節の切れ目（`word-break: auto-phrase`）、半角の単語は単語の切れ目で折り返す
-    - 行数の差: 高さの見積もりは 1 文字ごとに折り返すため、長い半角の単語を持つ名前などで、描いた行数が見積もりより多くなる。描いた後に名前の行数を測り、見積もりより多いノードは、描いた行数の高さで配置し直す
-    - 行数ごとのノードの高さ: 1 行 62px・2 行 80px・3 行 98px・4 行 117px・5 行 135px（`leafHeight`）
   線のラベルの置き場所: |-
     - 重ねない対象: ノード（閉じたグループと、中へ入った場合に外側に残す薄いノードを含む）・先に配置した線のラベル・開いたグループのタイトルの行（行数によらない）
     - 位置: 線の区間を長い順に参照し、区間の中ほどに最も近い、図の中に収まる重ならない位置に配置する。区間より長いラベルは、どの区間でも、横の区間は線の上、縦の区間は線の右に 6px 離す。まっすぐ続く区間は 1 つの区間として扱う
     - 反対側: 全ての区間に位置が無い場合のみ、図の中に収まる範囲で、線から 6px 離した位置を、横の区間は上・下、縦の区間は右・左の順に、区間を長い順に参照して探す
-    - 図の外: 反対側にも位置が無い場合のみ、図の外へはみ出す位置を「位置」と同じ順に参照する
+    - 図の外: 反対側にも位置が無い場合のみ、図の外へはみ出す位置を「位置」と同じ順に参照する。はみ出すラベルは、部品設計『図の枠』が図の大きさに含める
     - 順番: 線を記載した順に置き場所を決める。先に決めたラベルは、後の線のラベルのために動かさない
-    - 置き場所が無いラベル: ラベルの要素を作らない。線の押せる帯のツールチップの見出しにラベル、本文に補足の `notes` の説明、その後ろに注記の区分を出す。説明も注記も無ければ見出しのみにし、注記のみを持つ線でも見出しを出す。`hints` が `false` の場合は、見出しのみを出す
+    - 置き場所が無いラベル: ラベルの要素を作らない。線の押せる帯のツールチップの見出しにラベル、本文に補足の `notes` の説明、その後ろに注記の区分を出す。説明も注記も無ければ見出しのみにし、注記のみを持つ線でも見出しを出す。
+      `hints` が `false` の場合は、見出しのみを出す
     - 強調との関係: 薄くした線のラベルも置き場所を保つ。選択と強調では、ラベルの位置を変えない
+  ノードの形状の描き方: |-
+    `flowchart` のノードにのみ適用する。
+
+    - 輪郭: 1.5px の線の SVG で描く。面・中の線・余白と、固定の大きさ・大きさの下限は、モック `docs/mock/components/map-mermaid-shapes/` と同じにする
+    - 大きさ: 描いた種類の行と名前を測り、その矩形の四隅が輪郭の内側に収まる大きさにする。内側に配置するマーカーとも重ねない
+    - 折り返し: 名前を折り返す幅の上限は、設定 `map.node_fit` に従う
+    - 文字の左右の配置: 丸・ひし形・六角形・三角・クラウド・爆発・バケット・人は中央寄せ、ほかは左寄せにする
+
+    説明のマーカーと、計画した変更のバッジの配置（モックの「説明と変更」）:
+
+    | 形状 | マーカー | バッジ |
+    | --- | --- | --- |
+    | 右上のマーカーが輪郭の内側に収まる（四角など） | 内側の右上 | 上の辺の右 |
+    | 収まらない（ひし形・丸など） | 輪郭の右上の外側 | 同じ |
+    | 人 | 頭の右 | 同じ |
+    | 名前を描かない 7 種類 | 付けない | 輪郭の右上の外側 |
+
+    - 外側に両方を配置する場合は、バッジ・マーカーの順に右へ並べる
+    - 外側の範囲は、ノードの間隔・グループの大きさ・図の幅の計算に含め、線と線のラベルを重ねない。線の端は輪郭に接する
+    - マーカーの色は、種類の色。無ければ `--mdmark-color-diagram-line` にする
+  往復する線のラベル: |-
+    - 行: ラベルの行を左に寄せ、向きのアイコンの位置を縦に統一する。アイコンは文字と同じ高さで、色は `--mdmark-color-text` にする
+    - アイコン: `right`・`left`・`up`・`down` は lucide の `arrow-{向き}`、`horizontal`・`vertical` は `move-{向き}`。
+      書き出した HTML でも読み込みが発生しないように、配布物にまとめる
+    - 「ほか {数} 件」の行: アイコンを付けない
+    - 置き場所: 全ての行を 1 つの矩形として、始めに、ほかの線と矢じり・端の記号にも重ならない位置を、補足『線のラベルの置き場所』の「位置」「反対側」と同じ順に探す。無ければ、同じ補足のとおりに決める
+    - 置き場所が無い場合: 図に描かず、線の押せる帯のツールチップに全ての行を出す

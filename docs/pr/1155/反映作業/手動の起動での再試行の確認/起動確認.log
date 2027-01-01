@@ -1,0 +1,11 @@
+$ python3 docs/pr/1155/反映作業/手動の起動での再試行の確認/疎通確認.py
+workflow の状態: ok
+  active
+workflow の入力 test_purge: failed
+  develop の workflow の内容で判定
+終了コード: 1
+
+$ python3 docs/pr/1155/反映作業/手動の起動での再試行の確認/確認.py
+develop-dist の起動: failed
+  実行がありません: ['flaky', 'reject']
+終了コード: 1

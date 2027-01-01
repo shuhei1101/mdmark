@@ -63,30 +63,43 @@ for (const url of data.extensions) {
   }
 }`;
 
-/** 印刷を待つ処理。外部ライブラリのマーカーの場所が無くなり、フォントを読み込み終えたら 1 回だけ `window.print()` を呼ぶ。待ちの上限を超えたら、上限と変更方法を `console.warn` に出してそのまま呼ぶ */
+/** 印刷を待つ処理。描画の完了・フォントの読み込み・読み込んだ後の再配置の順に待ち、1 回だけ `window.print()` を呼ぶ。`whenDrawn` を持たないバージョンの配布物では、外部ライブラリのマーカーの場所が無くなり、フォントを読み込み終えたら呼ぶ。待ちの上限を超えたら、上限と変更方法を `console.warn` に出してそのまま呼ぶ */
 const printScript = ({ waitSec }: { waitSec: number }): string => `
 let printed = false;
-let fontsReady = false;
-const placeholders = () => main.querySelector('.mdmark-embed[role="status"]') !== null;
 const print = () => {
   if (printed) {
     return;
   }
   printed = true;
-  observer.disconnect();
   window.print();
 };
-const check = () => {
-  if (fontsReady && !placeholders()) {
+const printWhenDrawn = async () => {
+  await handle.whenDrawn();
+  // 描いた文字がフォントの読み込みを始めるため、描き終えた後に取得する
+  await document.fonts.ready;
+  await handle.whenDrawn();
+  print();
+};
+const printWhenPlaceholdersGone = async () => {
+  await document.fonts.ready;
+  const placeholders = () => main.querySelector('.mdmark-embed[role="status"]') !== null;
+  const observer = new MutationObserver(() => {
+    if (!placeholders()) {
+      observer.disconnect();
+      print();
+    }
+  });
+  if (placeholders()) {
+    observer.observe(main, { childList: true, subtree: true, attributes: true });
+  } else {
     print();
   }
 };
-const observer = new MutationObserver(check);
-observer.observe(main, { childList: true, subtree: true, attributes: true });
-document.fonts.ready.then(() => {
-  fontsReady = true;
-  check();
-});
+if (handle.whenDrawn) {
+  printWhenDrawn();
+} else {
+  printWhenPlaceholdersGone();
+}
 setTimeout(() => {
   if (!printed) {
     console.warn(${escapeScriptJson(
@@ -205,7 +218,7 @@ ${themeStyle}${importMap}</head>
 import { mount${extensions.length === 0 ? "" : ", registerExtension"} } from ${escapeScriptJson(distJs)};
 const main = document.querySelector("main");
 const data = JSON.parse(document.getElementById("mdmark-data").textContent);${register}
-mount({ el: main, rendered: data.rendered, pureMarkdown: data.pureMarkdown, config: data.config${aliases === undefined ? "" : ", aliases: data.aliases"}${documentKey === undefined ? "" : ", documentKey: data.documentKey"} });${print === undefined ? "" : printScript(print)}
+${print === undefined ? "" : "const handle = "}mount({ el: main, rendered: data.rendered, pureMarkdown: data.pureMarkdown, config: data.config${aliases === undefined ? "" : ", aliases: data.aliases"}${documentKey === undefined ? "" : ", documentKey: data.documentKey"} });${print === undefined ? "" : printScript(print)}
 </script>
 </body>
 </html>

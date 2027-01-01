@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v14.4.0/schemas/knowledge-files.schema.yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/shuhei1101/knowledge/design-schemas/v17.0.0/schemas/knowledge-files.schema.yaml
 files:
   - path: integration/ClaudeCodeプラグイン/build-site.test.ts
     description: インターフェース定義『複数の文書を1枚のHTML にまとめる』の正常系と異常系のフローを確認する結合テストで、この操作の入出力を変えた際に参照する。
@@ -184,7 +184,7 @@ files:
     description: mermaid の見本を作成するスクリプトが描いた、mermaid の図のストーリーの見本の SVG（flowchart-link）で、このストーリーや、mermaid のバージョンを変える際に参照する。
     tags: [topic:ストーリー, tool:storybook, topic:図]
   - path: integration/fixtures-plugin.ts
-    description: 結合テストが使用する外部ライブラリと拡張のモジュールの代役と、動画と音声の応答の記録を受け持ち、結合テストの準備や確認方法を変える際に参照する。
+    description: 結合テストが使用する外部ライブラリと拡張のモジュールの代役と、モジュールとフォントの応答の停止と、動画と音声の応答の記録を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:拡張, topic:モック, topic:動画, topic:音声]
   - path: integration/global-setup.ts
     description: ブラウザの結合テストが読み込む配布物を一時フォルダにビルドする処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
@@ -204,8 +204,11 @@ files:
   - path: integration/pointer-commands.ts
     description: 結合テストの画面から呼ぶ、本物のマウス・ホイール・タップを Playwright で送信する処理を受け持ち、Chromium と WebKit で送信する操作を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:ブラウザ, topic:イベント]
+  - path: integration/gate-commands.ts
+    description: 結合テストの画面から呼ぶ、止めたモジュールとフォントの応答の解除を Node.js から送信する処理を受け持ち、応答を止める結合テストの準備を変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:ブラウザ, topic:モック]
   - path: integration/media-commands.ts
-    description: 結合テストの画面から呼ぶ、印刷の媒体への切り替えを Playwright で送信する処理を受け持ち、Chromium と WebKit で切り替える媒体を変える際に参照する。
+    description: 結合テストの画面から呼ぶ、印刷の媒体への切り替えと実際の印刷を Playwright で実行する処理を受け持ち、切り替える媒体や印刷の方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:ブラウザ, topic:印刷]
   - path: integration/pointer.ts
     description: 結合テストで、本物のマウスで要素を押す・離す処理と、プロジェクトごとにマウスとタップを切り替える処理を受け持ち、押下を確認する結合テストの準備を変える際に参照する。
@@ -472,8 +475,6 @@ files:
     related:
       - to: scripts/storybook-render.ts
         type: tests
-      - to: MOD-472-47
-        type: see_also
   - path: integration/lib/hint.story.test.ts
     description: 部品設計『ヒント』のストーリーを実際のブラウザで開き、状態ごとの描画を確認する結合テストで、部品の引数や状態を変えた際に参照する。
     tags: [topic:結合テスト, topic:ストーリー, tool:playwright, tool:vitest]
@@ -759,9 +760,15 @@ files:
   - path: integration/plugin.ts
     description: 結合テストで MCP サーバーのツールを呼んで結果を受け取る処理を受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, tool:mcp, tool:claude-code]
+  - path: integration/long-labels.ts
+    description: map の図の長い文字を折り返して全文を描き、枠に収め、ほかの要素と線に重ねないことの確認を受け持ち、長い文字の折り返しを確認する結合テストを変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:図, topic:折り返し]
   - path: integration/map-lines.ts
     description: 改行を持つ map の図の文字を描いた行ごとに読む処理と、図の種類ごとの期待値・重なりとはみ出しの確認を受け持ち、図の文字の改行を確認する結合テストを変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:図, topic:改行]
+  - path: integration/map-outlines.ts
+    description: 構成図のノードの形状ごとに、文字が輪郭の内側にあるかと、線の端と輪郭の距離を読む処理を受け持ち、ノードの形状を確認する結合テストを変える際に参照する。
+    tags: [topic:結合テスト, tool:vitest, topic:図, topic:形状]
   - path: integration/story.ts
     description: 結合テストでストーリーを開いて描画を確認する処理と画面の大きさを受け持ち、結合テストの準備や確認方法を変える際に参照する。
     tags: [topic:結合テスト, tool:vitest, topic:ストーリー, tool:storybook]
@@ -808,6 +815,9 @@ files:
   - path: unit/helpers/limits.ts
     description: 時間切れを確認する短い上限と、時間切れにならない上限の値を持ち、待ちの上限を引数に受ける処理のテストを書く際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:タイムアウト]
+  - path: unit/helpers/wrapped-text.ts
+    description: 描いた文字の矩形・矩形の重なり・配置に使用した行の数を確認する処理を受け持ち、折り返した長い文字のテストを書く際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:折り返し]
   - path: unit/helpers/stalled.ts
     description: 応答を終えないサーバーと、SIGTERM を無視して動き続けるコマンドの代役を作り、待ちの上限で打ち切る処理のテストを書く際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:タイムアウト]
@@ -862,6 +872,12 @@ files:
   - path: unit/helpers/filled-table.ts
     description: 単体テストで、要素の高さに収めた `mdmark-table` の表を配置して取り除く処理を受け持ち、収めた表のスクロール・留め方・列の幅の単体テストの準備を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:テーブル, topic:スクロール, topic:高さ, topic:フィクスチャ]
+  - path: unit/helpers/map-round-trips.ts
+    description: 往復の線と循環する線を持つ構成図の見本と、閉路を持たない図の座標の期待値を受け持ち、線のまとめ方と段の並びを確認するテストの準備を変える際に参照する。
+    tags: [topic:単体テスト, topic:結合テスト, tool:vitest, topic:図, topic:フィクスチャ]
+  - path: unit/helpers/map-block-labels.ts
+    description: 単体テスト・結合テスト・ストーリーが使用する、線のラベルを持つブロック図の見本と、ラベルが重なる相手を列挙する処理を受け持ち、ブロック図の線のラベルの配置を確認するテストの準備を変える際に参照する。
+    tags: [topic:単体テスト, topic:結合テスト, tool:vitest, topic:図, topic:ブロック図, topic:ラベル, topic:フィクスチャ]
   - path: unit/helpers/map-wire-labels.ts
     description: 単体テスト・結合テスト・ストーリーが使用する、線のラベルを重ねずに描ける図と、置き場所が無いラベルを持つ図の見本を受け持ち、線のラベルの配置を確認するテストの準備を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:フィクスチャ]
@@ -902,6 +918,9 @@ files:
     name: 部品の読み込みと描画の完了待ち
     description: 部品のモジュールの読み込みと、続く描画か失敗時の処理が終わるまで待つ処理を受け持ち、部品を描く単体テストで完了を待つ際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:部品, topic:カスタム要素]
+  - path: unit/helpers/signal.ts
+    description: テストの合図で解決か reject をする Promise を作る処理と、Promise が終わったかを次のタスクで判定する処理を受け持ち、単体テストで完了前の待ちを確認する際に参照する。
+    tags: [topic:単体テスト, tool:vitest]
   - path: unit/helpers/render.ts
     description: 単体テストで、機能のオン・オフを重ねた設定で Markdown を描いて HTML を返却する処理を受け持ち、単体テストの準備や比べ方を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:フィクスチャ]
@@ -925,6 +944,12 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:リファレンス, topic:css]
     related:
       - to: scripts/css-values.ts
+        type: tests
+  - path: unit/scripts/setting-defaults.test.ts
+    description: 「リファレンスに出す設定の既定値を原本から読み込む」を確認する単体テストで、setting-defaults.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:設定, topic:既定値, topic:リファレンス]
+    related:
+      - to: scripts/setting-defaults.ts
         type: tests
   - path: unit/scripts/reference-pages.test.ts
     description: 「リファレンスのページを設計書から組み立てて書き出す」を確認する単体テストで、reference-pages.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
@@ -955,6 +980,18 @@ files:
     tags: [topic:単体テスト, tool:vitest, tool:npm, topic:ci]
     related:
       - to: scripts/fake-npm-registry.ts
+        type: tests
+  - path: unit/scripts/purge-cache.test.ts
+    description: 「jsDelivr のキャッシュの削除と再試行」を確認する単体テストで、purge-cache.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, tool:jsdelivr, topic:キャッシュ, topic:ci]
+    related:
+      - to: scripts/purge-cache.ts
+        type: tests
+  - path: unit/scripts/fake-purge-server.test.ts
+    description: 「develop-dist の workflow がテストで起動するキャッシュの削除の代役」を確認する単体テストで、fake-purge-server.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, tool:jsdelivr, topic:キャッシュ, topic:ci]
+    related:
+      - to: scripts/fake-purge-server.ts
         type: tests
   - path: unit/scripts/spawn.test.ts
     description: 「入出力を引き継ぐ子プロセスの実行と上限での強制終了」を確認する単体テストで、spawn.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
@@ -1670,6 +1707,12 @@ files:
     related:
       - to: src/mount.ts
         type: tests
+  - path: unit/src/drawn-waits.test.ts
+    description: 「描画の待ちの記録を作る createDrawnWaits（本体の配布物）」を確認する単体テストで、drawn-waits.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, action:描画]
+    related:
+      - to: src/drawn-waits.ts
+        type: tests
   - path: unit/src/part-modules.test.ts
     description: 「部品のモジュールのファイル名・URL の差し替え・1 回だけ読み込む loadPartModule（本体の配布物）」を確認する単体テストで、part-modules.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:ビュー, topic:コメント]
@@ -1837,6 +1880,12 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:部品, tool:html]
     related:
       - to: src/inline/highlight.part.ts
+        type: tests
+  - path: unit/src/diagram/label-overflow.interact.browser.test.ts
+    description: 「図の端より外へはみ出すラベルの計測」を確認する単体テストで、label-overflow.interact.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:ラベル]
+    related:
+      - to: src/diagram/label-overflow.interact.ts
         type: tests
   - path: unit/src/diagram/hint.part.test.ts
     description: 「埋め込んだ HTML のヒントのマーカーと中身」を確認する単体テストで、hint.part.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
@@ -2577,11 +2626,8 @@ files:
       - to: vscode/src/webview/shared/lib/media-error.ts
         type: tests
   - path: git-env.ts
-    description: モジュール構成『ライブラリ本体 / 検査』のうち「clearGitLocalEnv（Git のリポジトリの場所を指す環境変数を削除する）」を受け持ち、テストの起動で削除する環境変数を変える際に参照する。
+    description: 「clearGitLocalEnv（Git のリポジトリの場所を指す環境変数を削除する）」を受け持ち、テストの起動で削除する環境変数を変える際に参照する。
     tags: [topic:単体テスト, tool:vitest, tool:git]
-    related:
-      - to: MOD-472-253
-        type: implements
   - path: unit/wait-setup.test.ts
     description: 「条件の成立を待つ関数の既定の上限の置き換え」を確認する単体テストで、wait-setup.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:タイムアウト]
@@ -2600,9 +2646,6 @@ files:
   - path: migrations-dir.ts
     description: テストが参照する、移行の手順のスクリプトを持つリポジトリの移行の手順のフォルダ（`migrations/next/` か `migrations/v{バージョン}/`）を探す処理を受け持ち、テストが移行の手順を参照する場所を変える際に読む。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行]
-    related:
-      - to: MOD-1051-3
-        type: implements
   - path: unit/migrations-dir.test.ts
     description: 「移行の手順のスクリプトを持つフォルダを探す」を確認する単体テストで、migrations-dir.ts を変えたときに、合わせて修正するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:バージョン, topic:移行]
@@ -2618,6 +2661,12 @@ files:
   - path: unit/helpers/map-line-breaks.ts
     description: 単体テスト・結合テスト・ストーリーが使用する、文字に改行を持つ map の図の見本の Mermaid と補足を受け持ち、図の文字の改行を確認するテストの準備を変える際に参照する。
     tags: [topic:単体テスト, topic:結合テスト, tool:vitest, topic:図, topic:改行, topic:フィクスチャ]
+  - path: unit/helpers/map-long-labels.ts
+    description: 改行を持たない長い文字を持つ map の図の種類ごとの Mermaid を持ち、長い文字の折り返しのストーリーとテストを書く際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:折り返し, topic:フィクスチャ]
+  - path: unit/helpers/map-overflow-labels.ts
+    description: 図の外へはみ出す長いラベルを持つ map の図の種類ごとの Mermaid を持ち、はみ出すラベルのストーリーとテストを書く際に参照する。
+    tags: [topic:単体テスト, topic:結合テスト, tool:vitest, topic:図, topic:ラベル, topic:フィクスチャ]
   - path: unit/src/map/convert.test.ts
     description: 「廃止した flow・sequence の範囲を map の範囲へ書き換える convertRetiredDiagrams」を確認する単体テストで、convert.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, topic:移行]
@@ -2672,6 +2721,18 @@ files:
     related:
       - to: src/map/layout.ts
         type: tests
+  - path: unit/src/map/node-outline.test.ts
+    description: 「構成図のノードの形状の輪郭・大きさ・線の端・マーカーの位置」を確認する単体テストで、node-outline.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:ノード]
+    related:
+      - to: src/map/node-outline.ts
+        type: tests
+  - path: unit/src/map/round-trip.test.ts
+    description: 「構成図の往復の線のまとめ方とラベルの行」を確認する単体テストで、round-trip.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:線]
+    related:
+      - to: src/map/round-trip.ts
+        type: tests
   - path: unit/src/map/sequence-rows.test.ts
     description: 「シーケンス図の表示する行の sequenceRows」を確認する単体テストで、sequence-rows.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
@@ -2713,6 +2774,24 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:図]
     related:
       - to: src/map/flow-view.ts
+        type: tests
+  - path: unit/src/map/block-labels.test.ts
+    description: 「ブロック図の線のラベルの折り返しと位置、ラベルに合わせた列と行の間」を確認する単体テストで、block-labels.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:ブロック図, topic:ラベル]
+    related:
+      - to: src/map/block-labels.ts
+        type: tests
+  - path: unit/src/map/text-measurer.browser.test.ts
+    description: 「描く書体での 1 行の文字の幅の計測」を確認する単体テストで、text-measurer.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:文字]
+    related:
+      - to: src/map/text-measurer.ts
+        type: tests
+  - path: unit/src/map/wrapped-lines.browser.test.ts
+    description: 「折り返した長い文字の描いた行の数の計測」を確認する単体テストで、wrapped-lines.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図, topic:折り返し]
+    related:
+      - to: src/map/wrapped-lines.ts
         type: tests
   - path: unit/src/map/sequence-view.browser.test.ts
     description: 「シーケンス図の attachMapSequence」を確認する単体テストで、sequence-view.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
@@ -3258,11 +3337,8 @@ files:
       - to: src/map/mindmap-view.ts
         type: tests
   - path: unit/src/map/mermaid-style.test.ts
-    description: モジュール構成『mermaid-style.ts』の Mermaid の色の指定の読み取りと文字の色の決め方を確認する単体テストで、map の図に適用する色の読み取りを変えた際に参照する。
+    description: Mermaid の色の指定の読み取りと文字の色の決め方を確認する単体テストで、map の図に適用する色の読み取りを変えた際に参照する。
     tags: [topic:単体テスト, tool:vitest, topic:map, tool:mermaid]
-    related:
-      - to: MOD-747-1
-        type: see_also
   - path: unit/src/map/mindmap.test.ts
     description: 「Mermaid の mindmap の読み取りと、補足とマーカーの引数の focus のキーが指す項目の解決」を確認する単体テストで、mindmap.ts を変えたときに、合わせて再確認するケースを探す際に参照する。
     tags: [topic:単体テスト, tool:vitest]
@@ -3563,15 +3639,9 @@ files:
   - path: timeouts.ts
     description: テスト 1 件・準備と片付け・条件の成立を待つ上限の値を受け持ち、テストの待ちの上限を変える際に参照する。
     tags: [topic:タイムアウト, topic:テスト, tool:vitest]
-    related:
-      - to: MOD-1142-6
-        type: implements
   - path: wait-setup.ts
     description: 条件の成立を待つ関数の既定の上限の置き換えを受け持ち、テストの待ちの既定を変える際に参照する。
     tags: [topic:タイムアウト, topic:テスト, tool:vitest]
-    related:
-      - to: MOD-1142-7
-        type: implements
   - path: unchecked.ts
     description: テストで型に合わない値や一部のみの偽物を、受ける側の型として渡す処理を受け持ち、テストで不正な値を渡す方法を変える際に参照する。
     tags: [tool:vitest, tool:typescript, topic:モック]

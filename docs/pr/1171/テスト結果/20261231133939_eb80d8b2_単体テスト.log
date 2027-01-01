@@ -1,0 +1,50 @@
+Red の確認（動かした端の区間が、もう一方のノードの高さに入る場合。テストコードの commit eb80d8b2 の src/map/drag.ts で、後から再実行した記録）
+
+$ npx vitest run --project 'unit*' tests/unit/src/map/drag.browser.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-map-wire-shift-and-label-overflow
+
+ ❯ |unit-browser (chromium)| tests/unit/src/map/drag.browser.test.ts (51 tests | 1 failed) 173ms
+   × test_start_drag_when_end_segment_reaches_other_node 119ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/drag.browser.test.ts > test_start_drag_when_end_segment_reaches_other_node
+AssertionError: expected [ [ 168, 84 ], [ 168, 190 ], …(1) ] to deeply equal [ [ 168, 84 ], [ 168, 190 ], …(1) ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/drag.browser.test.ts/test_start_drag_when_end_segment_reaches_other_node.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -6,9 +6,9 @@[39m
+[2m    [[22m
+[2m      168,[22m
+[2m      190,[22m
+[2m    ],[22m
+[2m    [[22m
+[32m-     144,[39m
+[32m-     190,[39m
+[31m+     108,[39m
+[31m+     212,[39m
+[2m    ],[22m
+[2m  ][22m
+
+ ❯ tests/unit/src/map/drag.browser.test.ts:1264:18
+    1262|   });
+    1263|   // 検証: A の下の辺の中央から出て、C の右の辺に入る
+    1264|   expect(points).toEqual([
+       |                  ^
+    1265|     [168, 84],
+    1266|     [168, 190],
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=cbf04388:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 50 passed (51)
+   Start at  13:39:38
+   Duration  1.42s (import 30%, tests 29%, setup 21%, worker 20%)
+

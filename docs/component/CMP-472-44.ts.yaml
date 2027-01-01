@@ -36,7 +36,9 @@ args:
   - name: kind
     type: enum
     required: true
-    choices: '`same`（`選んだ 2 つのリビジョンの本文に、変更はありません。`）・`single`（`この文書のリビジョンは 1 つだけのため、比較対象のリビジョンがありません。`）・`loading`（`変更を読み込んでいます`）・`identical`（`差分なし`）'
+    choices: |-
+      `same`（`選んだ 2 つのリビジョンの本文に、変更はありません。`）・`single`（`この文書のリビジョンは 1 つだけのため、比較対象のリビジョンがありません。`）・`loading`（`変更を読み込んでいます`）・
+      `identical`（`差分なし`）
     description: 出す文
   - name: spinner
     type: boolean

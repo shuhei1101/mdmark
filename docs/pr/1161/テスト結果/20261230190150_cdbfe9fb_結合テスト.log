@@ -1,0 +1,15 @@
+$ npx vitest run --project 'integration*' tests/integration/ClaudeCodeプラグイン/setup-keys.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/chore-docs-remove-file-unit-module-docs
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  18:57:18
+   Duration  25.44s (import 56%, tests 30%, transform 11%, setup 2%, worker 1%)
+
+
+real	0m26.732s
+user	0m12.196s
+sys	0m2.513s
+終了コード: 0

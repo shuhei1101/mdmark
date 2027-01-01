@@ -74,3 +74,36 @@ test("test_link_annotation_owners", async () => {
   // 検証
   expect(range.querySelector("button")?.id).toBe("mdmark-note-owner-3-1-judge");
 });
+
+// 1 本にまとめた線の注記の戻るリンクを、まとめた線の帯へ向け、分けた後は元の行き先へ戻す（正常系）
+test("test_link_annotation_owners_when_merged", async () => {
+  // 準備
+  const { linkAnnotationOwners } = await loadAnnotations();
+  const back = (id: string) =>
+    `<li class="mdmark-fn-item"><a class="mdmark-fn-back" href="#mdmark-note-owner-3-1-${id}" data-note-owner="mdmark-note-owner-1-${id}">戻る</a></li>`;
+  const root = createRootFromHtml(
+    `<div class="mdmark-map" data-map="1"></div><details class="mdmark-footnotes mdmark-notes"><ol>${back("a")}${back("b")}</ol></details>`,
+  );
+  const range = root.querySelector<HTMLElement>(".mdmark-map");
+  if (!range) throw new Error("範囲が無い");
+  const hrefs = () =>
+    [...root.querySelectorAll(".mdmark-fn-back")].map((link) =>
+      link.getAttribute("href"),
+    );
+  // 実行・検証
+  range.innerHTML = `<button id="mdmark-note-owner-1-a" data-note-owners='["mdmark-note-owner-1-b"]'></button>`;
+  linkAnnotationOwners(range);
+  expect(range.querySelector("button")?.id).toBe("mdmark-note-owner-3-1-a");
+  expect(hrefs()).toEqual([
+    "#mdmark-note-owner-3-1-a",
+    "#mdmark-note-owner-3-1-a",
+  ]);
+  range.innerHTML =
+    '<i id="mdmark-note-owner-1-a"></i><b id="mdmark-note-owner-1-b"></b>';
+  linkAnnotationOwners(range);
+  expect(range.querySelector("b")?.id).toBe("mdmark-note-owner-3-1-b");
+  expect(hrefs()).toEqual([
+    "#mdmark-note-owner-3-1-a",
+    "#mdmark-note-owner-3-1-b",
+  ]);
+});

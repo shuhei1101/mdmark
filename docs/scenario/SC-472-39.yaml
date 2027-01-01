@@ -7,7 +7,11 @@ primary_actor: 読者
 trigger: 読者が、大きい構成図の 1 つのグループを詳しく確認したくなる、またはグループの中を隠して全体を確認したくなる
 preconditions:
   - 文書に map の構成図が描かれている（『Mermaidと補足で図を描く』）
-success_guarantee: 中へ入るとグループの中だけが再配置され、外は薄く残り、戻るボタンと Esc で 1 段ずつ外へ戻れる。閉じたグループへの線は 1 本にまとまり、説明を持つ元の線はポインターを重ねるとツールチップに出る。開閉と中へ入った状態は、利用側のページが `documentKey` を指定して描いたとき、同じタブの中でページを再読み込みしても保つ。開閉と、最初に入るグループから外へ戻った状態は、利用側のページが本文を再描画しても保つ。
+success_guarantee: |-
+  - 中へ入るとグループの中だけが再配置され、外は薄く残り、戻るボタンと Esc で 1 段ずつ外へ戻れる
+  - 閉じたグループへの線は 1 本にまとまり、説明を持つ元の線はポインターを重ねるとツールチップに出る
+  - 開閉と中へ入った状態は、利用側のページが `documentKey` を指定して描いたとき、同じタブの中でページを再読み込みしても保つ
+  - 開閉と、最初に入るグループから外へ戻った状態は、利用側のページが本文を再描画しても保つ
 minimal_guarantee: 戻る・開くと、元の図と同じ配置に戻る。
 scenarios:
   - name: 正常シナリオ
@@ -76,7 +80,8 @@ scenarios:
       - 閉じたグループの外の同じノードへの 2 本の線が 1 本にまとまり、本数とラベルが出ない
       - まとめた線にポインターを重ねると線と両端のノードのほかが薄くなり、ツールチップに補足の `notes` に説明を持つ元の線の端のノードの名前と説明が出る。説明を持つ線が無いときはツールチップが出ない
       - ページを再読み込みしても、グループを閉じた状態で描かれる
-      - グループの中へ入ると、URL のクエリ文字列に `map-1={グループの ID}` が入り、その URL を別のタブで開くと同じグループの中から描かれる。戻るボタンで外へ戻ると値が外のグループの ID になり、全体の図に戻ると消える。ページの履歴は増えない
+      - グループの中へ入ると、URL のクエリ文字列に `map-1={グループの ID}` が入り、その URL を別のタブで開くと同じグループの中から描かれる
+      - 戻るボタンで外へ戻ると値が外のグループの ID になり、全体の図に戻ると消える。ページの履歴は増えない
       - 開くと閉じる前と同じ配置に戻る
       - 開閉のボタンがスクリーンリーダー向けの名前と、開いているか閉じているかの状態を持つ
     test: test_normal_when_collapsed
@@ -138,8 +143,8 @@ scenarios:
   - name: 正常シナリオ（クエリ文字列に保たない設定と、まとめた HTML の文書の切り替え）
     setup:
       - name: 図を描いたページ
-        description: 設定の `map.url_state` を `false` にして map の構成図を描いたページと、map の構成図を 1 つずつ持つ文書 A・B を `mdmark build` でまとめた HTML
-        notes: '`map.url_state` が `false` のページは、`mount` に `documentKey` を指定して描く'
+        description: '`map.url_state` が `false` の構成図のページと、構成図の文書 2 つをまとめた HTML'
+        notes: '前者は `documentKey` を指定して描く'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -159,7 +164,8 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - '`map.url_state` が `false` のページでは、グループの中へ入ってもクエリ文字列が変わらず、`map-1` を付けた URL を開いても全体の図から描かれる。ページを再読み込みすると、sessionStorage の状態のまま描かれる'
+      - '`map.url_state` が `false` のページでは、グループの中へ入ってもクエリ文字列が変わらず、`map-1` を付けた URL を開いても全体の図から描かれる'
+      - ページを再読み込みすると、sessionStorage の状態のまま描かれる
       - まとめた HTML で文書 A から文書 B へ切り替えると、クエリ文字列から `map-1` が消え、文書 B の図は全体の図から描かれる
     test: test_normal_when_url_state_disabled_or_document_switched
   - name: 正常シナリオ（シーケンス図のブロックを開閉し、中だけを確認する）
@@ -198,7 +204,8 @@ scenarios:
   - name: 正常シナリオ（ER 図の列と分類の箱を開閉する）
     setup:
       - name: 図を描いたページ
-        description: 『Mermaidと補足で図を描く』の正常シナリオ（ER 図）の ER 図を描いたページ。補足の `layout` で、列を 8 つ持つテーブルを最初に閉じる指定を持つ
+        description: 『Mermaidと補足で図を描く』の正常シナリオ（ER 図）の ER 図を描いたページ
+        notes: 補足の `layout` で、列を 8 つ持つテーブルを最初に閉じる指定を持つ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -222,7 +229,8 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - 列を閉じたテーブルは、テーブル名の 1 行で描かれ、関連の線はテーブル名の行の辺につながる。開閉のボタンは、グループの開閉のボタンと同じ枠線の無い山形で、開いているとき下向き、閉じているとき右向きになり、列の数の文字を出さない（列の数はボタンのスクリーンリーダー向けの名前に持つ）。説明のマーカーの見た目は変わらない
+      - 列を閉じたテーブルは、テーブル名の 1 行で描かれ、関連の線はテーブル名の行の辺につながる
+      - 開閉のボタンは、グループの開閉のボタンと同じ枠線の無い山形で、開いているとき下向き、閉じているとき右向きになり、列の数の文字を出さない（列の数はボタンのスクリーンリーダー向けの名前に持つ）。説明のマーカーの見た目は変わらない
       - 列を開くと、列の行が出て、関連の線が FK の列の行の高さへ再接続される
       - 分類の箱の中へ入る・戻る・閉じる・まとめた線のツールチップは、構成図のグループと同じに動く（正常シナリオ・正常シナリオ（グループを閉じる））
       - 全て開く・全て閉じるが、テーブルの列と分類の箱の両方に該当する
@@ -315,7 +323,8 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - メンバーを閉じたクラスは、クラス名の 1 行で描かれ、関係の線はその箱の辺につながる。開閉のボタンは ER 図のテーブルと同じく、枠線の無い山形で開閉の状態を示し、メンバーの数の文字を出さない（メンバーの数はボタンのスクリーンリーダー向けの名前に持つ）
+      - メンバーを閉じたクラスは、クラス名の 1 行で描かれ、関係の線はその箱の辺につながる
+      - 開閉のボタンは ER 図のテーブルと同じく、枠線の無い山形で開閉の状態を示し、メンバーの数の文字を出さない（メンバーの数はボタンのスクリーンリーダー向けの名前に持つ）
       - namespace の中へ入る・戻る・閉じる・まとめた線のツールチップは、構成図のグループと同じに動く（正常シナリオ・正常シナリオ（グループを閉じる））
       - 全て開く・全て閉じるが、クラスのメンバーと namespace の両方に該当する
       - 開閉と中へ入った状態は、構成図と同じく同じタブで再読み込みしても保ち、クエリ文字列に `map-{図の番号}={namespace の名前}` が入る
@@ -324,7 +333,7 @@ scenarios:
   - name: 正常シナリオ（アーキテクチャ図・C4 図の入れ子に入る・開閉する）
     setup:
       - name: 図を描いたページ
-        description: 『Mermaidと補足で図を描く』の正常シナリオ（アーキテクチャ図）・正常シナリオ（C4 図）・正常シナリオ（C4 のコンテナ図・コンポーネント図・動的図・配置図）の図を描いたページ
+        description: 『Mermaidと補足で図を描く』の、アーキテクチャ図・C4 図・C4 の 4 種類の図を描いたページ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -349,8 +358,8 @@ scenarios:
   - name: 正常シナリオ（マインドマップの枝を開閉する）
     setup:
       - name: 図を描いたページ
-        description: 『Mermaidと補足で図を描く』の正常シナリオ（マインドマップ）のマインドマップを描いたページ
-        notes: 開閉する枝は 1 レイヤー目にあり、子孫を 4 つ持つ。別の 1 レイヤー目の枝 2 つの下に、ID を持たず同じ文字（「課題」）を持ち、子を持つ枝が 1 つずつある。文書のキー（`documentKey`）を指定して描く
+        description: 『Mermaidと補足で図を描く』のマインドマップを描いたページ
+        notes: '`documentKey` を指定する。開閉する枝は子孫 4 つを持ち、同じ文字の枝「課題」も 2 つある'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -373,7 +382,8 @@ scenarios:
       - 閉じた枝は、枝の名前と子孫の数を持つ 1 つの項目で描かれ、子孫とその線が出ない。閉じた枝の下の兄弟は詰めて上から記載した順に並ぶ
       - 開閉のボタンは項目の枠線の内側にあり、構成図のグループの開閉のボタンと同じ外観で、開いているかをスクリーンリーダー向けに持つ。開閉のボタンを押しても項目の選択は変わらない
       - 根と、子を持たない項目には開閉のボタンが無い。どの項目にも中へ入るボタンが無く、図のパネルに戻るボタンが出ない
-      - 全て開く・全て閉じると、同じタブで再読み込みしたときの開閉の状態の保持は、構成図のグループと同じに動く。枝のキーは項目の ID、ID を持たない項目は表示する文字で、同じ文字の項目が 2 つ以上あるときはその項目だけ Mermaid の記載順の `n{番号}` になる
+      - 全て開く・全て閉じると、同じタブで再読み込みしたときの開閉の状態の保持は、構成図のグループと同じに動く
+      - 枝のキーは項目の ID、ID を持たない項目は表示する文字で、同じ文字の項目が 2 つ以上あるときはその項目だけ Mermaid の記載順の `n{番号}` になる
       - 再読み込みした後も、1 つ目ではなく 2 つ目の「課題」の枝が閉じている
       - マインドマップの上で Esc を押しても、開閉の状態と配置は変わらない（選んでいる項目があるときは選択だけが解ける）
     test: test_normal_when_mindmap_toggled
@@ -411,7 +421,8 @@ scenarios:
       - ジャーニーの section の中へ入ると、その section のタスクだけが再配置され、点数の高さの目盛りは変わらない
       - 3 つの種類とも、中へ入ったときはほかの section を描かず、図の上端のパンくずに section の名前が出る。section を持たない項目には開閉と中へ入るボタンが無い
       - 3 つの種類とも、全て開く・全て閉じる・戻るボタンと Esc・同じタブで再読み込みしたときの状態の保持は、構成図のグループと同じに動き、開く・戻ると閉じる前・入る前と同じ配置に戻る
-      - クエリ文字列のキーは section の名前で、同じ名前の section が 2 つ以上あるときはその section だけ Mermaid の記載順の `s{番号}` になる。再読み込みした後も、1 つ目ではなく 2 つ目の「準備」の中が描かれる
+      - クエリ文字列のキーは section の名前で、同じ名前の section が 2 つ以上あるときはその section だけ Mermaid の記載順の `s{番号}` になる
+      - 再読み込みした後も、1 つ目ではなく 2 つ目の「準備」の中が描かれる
     test: test_normal_when_section_toggled
   - name: 正常シナリオ（ブロック図の入れ子のブロックに入る・開閉する）
     setup:
@@ -470,8 +481,8 @@ scenarios:
   - name: 正常シナリオ（ER 図の subgraph のグループを閉じる）
     setup:
       - name: 図を描いたページ
-        description: erDiagram の map の範囲を持つ文書を描いたページ
-        notes: '`subgraph` の「外の枠」の中に、テーブル 1 つと、テーブル 2 つを持つ `subgraph` の「中の枠」を入れ子にする。枠の外に、補足の `groups` でテーブル 2 つをまとめた分類「記録」と、どこにも属さないテーブル 1 つを持つ'
+        description: 入れ子の `subgraph`・分類「記録」・どこにも属さないテーブルを持つ ER 図を描いたページ
+        notes: '外の枠にテーブル 1 つ、中の枠に 2 つを持つ'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -528,10 +539,10 @@ scenarios:
   - name: 正常シナリオ（線がグループのタイトルの行を通る）
     setup:
       - name: 図を描いたページ
-        description: 線がグループの 1 行のタイトルの行を通る map の図を、種類と向きごとに 1 つずつ描いたページ。画面幅は 1600px と 390px
-        notes: '図のソースは、このシナリオの補足『図のソース』のとおり。どの図も、修正前の配布物で線がボタンに重なることを確認済み。`flowchart` の `LR` は、補足の `notes` の `inner` に説明を記載する'
+        description: 線がグループのタイトルの行を通る図を、種類と向きごとに描いたページ
+        notes: '画面の幅は 1600px と 390px。図は補足『図のソース』のとおりで、修正前は線がボタンに重なる'
       - name: タイトルの長さの違うグループ
-        description: 1 文字のタイトルのグループと、グループの幅に 1 行で収まるが、右にグループを動かす範囲が残らない長さのタイトルのグループを持つ `flowchart` を描いたページ
+        description: 1 文字のタイトルと、右に動かす範囲が残らない長さのタイトルのグループを持つ `flowchart` のページ
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -563,88 +574,6 @@ scenarios:
       - どの図も、axe の `target-size` の検出が 0 件。グループの中へ入った図でも 0 件
       - タイトルの行の外で線を押すと、線と両端のノードのほかが薄くなる
     test: test_normal_when_wire_crosses_title
-    notes:
-      図のソース: |-
-        `flowchart` は次のソースを使用し、1 行目の向きを `LR`・`RL`・`TB`・`BT` に変える。
-
-        ```text
-        flowchart LR
-          start[受付] --> check[検査]
-          start --> reject[差し戻し]
-          start --> urgent[至急]
-          subgraph inner[内側]
-            store[(保存)] --> done[完了]
-            done --> store
-          end
-          check --> store
-          urgent --> done
-          done --> notice[通知先]
-        ```
-
-        入れ子のグループは、同じソースの `subgraph inner[内側]` 〜 `end` を `subgraph outer[外側]` 〜 `end` で囲み、`LR` と `TB` で描く。
-        `LR` では線が `outer` の開閉のボタンに、`TB` では `inner` の 2 つのボタンに重なる。
-
-        ```text
-        stateDiagram-v2
-          direction LR
-          start --> check
-          start --> reject
-          start --> urgent
-          state inner {
-            store --> done
-            done --> store
-          }
-          check --> store
-          urgent --> done
-          done --> notice
-        ```
-
-        ```text
-        classDiagram
-          Start --> Check
-          Start --> Reject
-          Start --> Urgent
-          namespace inner {
-            class Store
-            class Done
-          }
-          Store --> Done
-          Check --> Store
-          Urgent --> Done
-          Done --> Notice
-        ```
-
-        ```text
-        erDiagram
-          START ||--o{ CHECK : a
-          START ||--o{ REJECT : b
-          START ||--o{ URGENT : c
-          subgraph inner [内側]
-            STORE
-            DONE
-          end
-          STORE ||--o{ DONE : d
-          CHECK ||--o{ STORE : e
-          URGENT ||--o{ DONE : f
-          DONE ||--o{ NOTICE : g
-        ```
-      修正前の計測: |-
-        修正前の配布物の Chromium と WebKit で、画面幅 1600px と 390px のどちらも、次の割合になる。
-        値は、ボタンの中でポインターを受ける面積の割合（Chromium）。
-
-        <!-- table: {"kind": "data"} -->
-
-        | 図 | 開閉のボタン | タイトルのボタン |
-        | --- | --- | --- |
-        | `flowchart` の `LR`・`RL` | 62% | 62% |
-        | `flowchart` の `TB`・`BT` | 45% | 45% |
-        | 入れ子の `LR` の `outer` | 45% | 99% |
-        | 入れ子の `TB` の `inner` | 45% | 45% |
-        | `stateDiagram-v2` | 62% | 62% |
-        | `classDiagram` | 70% | 100% |
-        | `erDiagram` | 46% | 67% |
-
-        <!-- /table -->
 tags:
   - name: topic:map
     main: true
@@ -654,3 +583,87 @@ tags:
   - name: topic:状態
   - name: topic:ボタン
   - name: topic:アクセシビリティ
+notes:
+  図のソース: |-
+    `flowchart` は次のソースを使用し、1 行目の向きを `LR`・`RL`・`TB`・`BT` に変える。
+
+    ```text
+    flowchart LR
+      start[受付] --> check[検査]
+      start --> reject[差し戻し]
+      start --> urgent[至急]
+      subgraph inner[内側]
+        store[(保存)] --> done[完了]
+        done --> store
+      end
+      check --> store
+      urgent --> done
+      done --> notice[通知先]
+    ```
+
+    入れ子のグループは、同じソースの `subgraph inner[内側]` 〜 `end` を `subgraph outer[外側]` 〜 `end` で囲み、`LR` と `TB` で描く。
+    `LR` では線が `outer` の開閉のボタンに、`TB` では `inner` の 2 つのボタンに重なる。
+
+    ```text
+    stateDiagram-v2
+      direction LR
+      start --> check
+      start --> reject
+      start --> urgent
+      state inner {
+        store --> done
+        done --> store
+      }
+      check --> store
+      urgent --> done
+      done --> notice
+      start --> done
+    ```
+  図のソース（2）: |-
+    ```text
+    classDiagram
+      Start --> Check
+      Start --> Reject
+      Start --> Urgent
+      namespace inner {
+        class Store
+        class Done
+      }
+      Store --> Done
+      Check --> Store
+      Urgent --> Done
+      Done --> Notice
+    ```
+
+    ```text
+    erDiagram
+      START ||--o{ CHECK : a
+      START ||--o{ REJECT : b
+      START ||--o{ URGENT : c
+      subgraph inner [内側]
+        STORE
+        DONE
+      end
+      STORE ||--o{ DONE : d
+      CHECK ||--o{ STORE : e
+      URGENT ||--o{ DONE : f
+      DONE ||--o{ NOTICE : g
+    ```
+  修正前の計測: |-
+    修正前の配布物の Chromium と WebKit で、画面幅 1600px と 390px のどちらも、次の割合になる。
+    値は、ボタンの中でポインターを受ける面積の割合（Chromium）。
+    `stateDiagram-v2` は、図のソースに `start --> done` が無い図の値。
+
+    <!-- table: {"kind": "data"} -->
+
+    | 図 | 開閉のボタン | タイトルのボタン |
+    | --- | --- | --- |
+    | `flowchart` の `LR`・`RL` | 62% | 62% |
+    | `flowchart` の `TB`・`BT` | 45% | 45% |
+    | 入れ子の `LR` の `outer` | 45% | 99% |
+    | 入れ子の `TB` の `inner` | 45% | 45% |
+    | `stateDiagram-v2` | 62% | 62% |
+    | `classDiagram` | 70% | 100% |
+    | `erDiagram` | 46% | 67% |
+
+    <!-- /table -->

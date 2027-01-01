@@ -1,0 +1,86 @@
+# lint（commit 259a71ed）
+# コマンド: 設計書『テスト実行方法』（TP-472-1）の lint 層の run_all の検査を、1 つずつ分けて実行
+
+$ npm run lint
+
+> lint
+> biome check .
+
+tests/unit/src/map/band.browser.test.ts:51:15 lint/complexity/useIndexOf  FIXABLE  ━━━━━━━━━━━━━━━━━
+
+  i Prefer Array#indexOf() over Array#findIndex() when looking for the index of an item.
+  
+    49 │           step === undefined
+    50 │             ? undefined
+  > 51 │             : steps.findIndex((item) => item === step),
+       │               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    52 │         ),
+    53 │       onStep: ({ index }) => stepped.push(index),
+  
+  i This callback only tests for equality against a single value. This value can be passed directly to indexOf() instead.
+  
+  i Unsafe fix: Replace Array#findIndex() with Array#indexOf()
+  
+     49  49 │             step === undefined
+     50  50 │               ? undefined
+     51     │ - ············:·steps.findIndex((item)·=>·item·===·step),
+         51 │ + ············:·steps.indexOf(step),
+     52  52 │           ),
+     53  53 │         onStep: ({ index }) => stepped.push(index),
+  
+
+Checked 1224 files in 3s. No fixes applied.
+Found 1 info.
+exit 0
+
+$ npm run lint:eslint
+
+> lint:eslint
+> node scripts/eslint.ts
+
+exit 0
+
+$ npm run typecheck
+
+> typecheck
+> tsc --noEmit
+
+exit 0
+
+$ npm --prefix vscode run typecheck
+
+> mdmark-vscode@0.4.6 typecheck
+> tsc --noEmit
+
+exit 0
+
+$ npm run lint:py
+
+> lint:py
+> uv run ruff check && uv run ruff format --check
+
+All checks passed!
+176 files already formatted
+exit 0
+
+$ npm run typecheck:py
+
+> typecheck:py
+> uv run basedpyright --baselinemode=lock
+
+0 errors, 0 warnings, 0 notes
+exit 0
+
+$ actionlint
+exit 0
+
+$ uses: のバージョンの実在の検査（gh api）
+ok actions/cache@v4
+ok actions/checkout@v4
+ok actions/setup-node@v4
+ok actions/upload-artifact@v4
+exit 0
+
+$ ai_monitor.design_docs validate（テスト関数の不足を除く）
+設計書の検証: 違反なし
+exit 0

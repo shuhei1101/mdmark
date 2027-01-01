@@ -234,3 +234,75 @@ export const GitBranchWalked: Story = {
   parameters: server,
   args: { kind: "gitGraph", focus: '{"nodes": [], "branches": ["feat"]}' },
 };
+
+export const TimelineLongItems: Story = {
+  name: "TimelineLongItems",
+  parameters: server,
+  args: {
+    kind: "timeline",
+    sample: "long-items",
+    itemLines:
+      '{"n1": 7, "n2": 7, "MarkdownDocumentRendererFactoryProvider1": 4, "MarkdownDocumentRendererFactoryProvider2": 4}',
+  },
+};
+
+export const GitGraphLongItems: Story = {
+  name: "GitGraphLongItems",
+  parameters: server,
+  args: {
+    kind: "gitGraph",
+    sample: "long-items",
+    itemLines: '{"MarkdownDocumentRendererFactoryProvider1": 3}',
+  },
+};
+
+export const JourneyLongItems: Story = {
+  name: "JourneyLongItems",
+  parameters: server,
+  args: { kind: "journey", sample: "long-items" },
+};
+
+export const BlockLongItems: Story = {
+  name: "BlockLongItems",
+  parameters: server,
+  args: { kind: "block", sample: "long-items" },
+};
+
+export const BlockLongWireLabels: Story = {
+  name: "BlockLongWireLabels",
+  parameters: server,
+  args: { kind: "block", sample: "wire-long" },
+};
+
+export const BlockWireLabelPlaces: Story = {
+  name: "BlockWireLabelPlaces",
+  parameters: server,
+  args: { kind: "block", sample: "wire-places" },
+};
+
+export const BlockNestedWireLabels: Story = {
+  name: "BlockNestedWireLabels",
+  parameters: server,
+  args: { kind: "block", sample: "wire-nested" },
+};
+
+export const BlockNestedWireLabelsCollapsed: Story = {
+  name: "BlockNestedWireLabelsCollapsed",
+  parameters: server,
+  args: {
+    kind: "block",
+    sample: "wire-nested",
+    collapsed: '["application_receipt_and_review"]',
+  },
+};
+
+export const BlockNestedWireLabelsEntered: Story = {
+  name: "BlockNestedWireLabelsEntered",
+  parameters: server,
+  args: {
+    kind: "block",
+    sample: "wire-nested",
+    entered: "application_receipt_and_review",
+    trail: '{"right": 225, "bottom": 26}',
+  },
+};

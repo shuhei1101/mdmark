@@ -1,0 +1,55 @@
+==> 置き換えた箇所
+/home/shuhei2441/repo/knowledge/.claude/worktrees/develop -> /tmp/ri1161/k/develop（複製したクローン）
+origin -> /tmp/ri1161/origin.git（複製した bare リポジトリ）
+
+# 現在の develop の索引（398a544）。実行の差分は dry-run.log と同じため省略
+==> 実行
+前提確認: ok
+切り替えた索引の照合: ok（348 件の操作）
+検証: ok
+ルール索引の書き換え: changed
+端末の worktree への取り込み: changed
+終了コード: 0
+==> 確認
+案内される文書: ok（348 件の操作）
+origin の索引: ok（348 件の操作）
+終了コード: 0
+==> 実行（適用済み）
+前提確認: ok
+切り替えた索引の照合: ok（348 件の操作）
+検証: ok
+ルール索引の書き換え: skipped
+端末の worktree への取り込み: skipped
+終了コード: 0
+
+# 実行の後に、ほかの作業が origin の索引のみへ dev-docs の条件を追加した場合
+==> 確認
+案内される文書: ok（348 件の操作）
+origin の索引: ok（348 件の操作）
+終了コード: 0
+
+# 追加を取り消した後の切り戻し
+==> 切り戻し
+前提確認: ok
+検証: ok
+ルール索引の書き戻し: changed
+端末の worktree への取り込み: changed
+終了コード: 0
+==> 切り戻し（戻し済み）
+前提確認: ok
+検証: ok
+ルール索引の書き戻し: skipped
+端末の worktree への取り込み: skipped
+終了コード: 0
+==> 切り戻しの後の比較
+rules.yaml: ok（元の内容と一致）
+
+# 一部のエントリのみに mdmark の条件がある索引
+==> 実行
+前提確認: failed
+一部のエントリのみに mdmark の条件がある
+終了コード: 1
+
+==> 実行後の片付け
+/tmp/ri1161（複製のフォルダ）: 削除済み
+本物の rules.yaml と worktree の commit: 変更なし

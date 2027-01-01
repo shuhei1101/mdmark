@@ -5,8 +5,8 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: mdmark を読み込むページ
-        description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、要素・Markdown・比較元の Markdown を指定して文書を描く HTML
-        notes: '`diffSource` は指定しない'
+        description: 固定のバージョンの配布物を読み込み、比較元の Markdown を指定して描く HTML
+        notes: '`diffSource` は省く'
       - name: 比較元の Markdown
         description: 段落 A・段落 B・段落 C の 3 つの段落を持つ文書
       - name: 描く Markdown
@@ -245,7 +245,7 @@ scenarios:
       - 部品 B のグラフが、部品 B の値 7 の点に再描画される
       - 削除した部品 A のグラフが、部品 A の値 7 の点に再描画される
     test: test_normal_when_param_deleted
-lead: 利用側のページが、描く Markdown と一緒に比較元の Markdown を文字列で `mount` に指定し、本文の中で比較元から追加・変更したブロックと削除したブロックの位置を差分のブロックで強調する。`update` で本文と比較元を差し替える。
+lead: 利用側のページが、比較元の Markdown を `mount` に指定し、本文の中で、追加・変更・削除したブロックを強調する
 primary_actor: mdmark を使用するアプリのページ
 stakeholders:
   - name: 利用側のアプリの開発者
@@ -256,10 +256,16 @@ trigger: 利用側のページが、比較元の Markdown を持った状態で�
 preconditions:
   - ページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込んでいる
   - 描く先の要素がページにある
-success_guarantee: 比較元から追加・変更したブロックは追加の色、削除したブロックは本文のその位置に削除の色で出る。右側の目次では、比較元から変わったブロックを持つセクションの項目に変更のマーカーが付く。操作できる部品は、削除したブロックの中の部品も含めて、部品ごとに自分の定義で再描画される。比較元を省くか `null` にしたときは強調の無い文書を描く。
+success_guarantee: |-
+  - 比較元から追加・変更したブロックは追加の色、削除したブロックは本文のその位置に削除の色で出る
+  - 右側の目次では、比較元から変わったブロックを持つセクションの項目に変更のマーカーが付く
+  - 操作できる部品は、削除したブロックの中の部品も含めて、部品ごとに自分の定義で再描画される
+  - 比較元を省くか `null` にしたときは強調の無い文書を描く
 minimal_guarantee: 比較元が文字列でも `null` でもないときは、何も描かずに `TypeError` を投げる。
 notes:
-  取り出し元との関係: '`diffSource` と比較元を両方渡したときは、本文の中の強調に比較元を使用し、取り出し元はリビジョンを選ぶ差分の UI だけに使用する。`diffMode: blocks` と比較元を両方渡したときも、取り出し元からリビジョンを読み込まずに比較元で強調する。'
+  取り出し元との関係: |-
+    - `diffSource` と比較元を両方渡したときは、本文の中の強調に比較元を使用し、取り出し元はリビジョンを選ぶ差分の UI だけに使用する
+    - `diffMode: blocks` と比較元を両方渡したときも、取り出し元からリビジョンを読み込まずに比較元で強調する
 test_file: tests/e2e/単一ユースケース/比較元のMarkdownを指定して変更を強調する.spec.ts
 tags:
   - name: topic:差分

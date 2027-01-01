@@ -22,7 +22,7 @@ export declare let embeddedMermaid: {
 export declare const setEmbeddedMermaid: (module: {
     default?: unknown;
 } | undefined) => void;
-/** `scope` の中に試しの要素を配置して CSS 変数の計算済みの色を読み込み、sRGB の hex にする。`rgb()`・`rgba()` は値を読み込み、ほかの記載方法は canvas で変換する */
+/** `scope` の中に試しの要素を配置して CSS 変数の計算済みの色を読み込み、sRGB の hex にする。`rgb()`・`rgba()` は値を読み込み、ほかの記載方法は canvas で変換する（canvas を通すと、透明度の低い色の RGB が丸めでずれるため） */
 export declare const cssColorToHex: ({ scope, name, }: {
     scope: HTMLElement;
     name: string;

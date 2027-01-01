@@ -9,9 +9,11 @@ flows:
     summary: Markdown と同じフォルダに書き出し、通知からブラウザで開く
     setup:
       - name: 見本のワークスペース
-        description: 見出し・表・注意書き・map の構成図と `./images/figure.png` を持つ `docs/guide.md` を開いた状態。`mdmark.export.outputDir` は既定の空。`</script>` を含むコードブロックと、原本だけの目印の HTML コメント `<!-- 原本だけの目印 6 -->` を持つ
+        description: 見出し・表・注意書き・map の構成図・画像を持つ `docs/guide.md` を開いた状態
+        notes: '`</script>` を含むコードブロックと、原本のみの目印のコメントを持つ。`mdmark.export.outputDir` は空'
       - name: Mock
-        description: プレビューを開く.ts の正常系と同じ配信元と registry の代役。`showInformationMessage` は「ブラウザで開く」を返却する代役、`env.openExternal` は URL を記録する代役、`window.withProgress` は呼び出しを記録する代役。書き出した HTML は Playwright の Chromium で file:// で開く
+        description: プレビューを開く.ts の正常系と同じ代役と、VS Code の API の代役
+        notes: 通知は「ブラウザで開く」を返却し、URL と進捗の呼び出しは記録する。HTML は file:// で開く
     flow: |-
       <!-- map -->
 
@@ -91,7 +93,8 @@ flows:
       - name: 見本のワークスペース
         description: 正常系と同じ。`mdmark.lastVersion` は空
       - name: Mock
-        description: registry の代役は応えない。`showErrorMessage` は文字を記録する代役。`mdmark.timeouts.responseSec` を `2` にする
+        description: registry の代役は応えない。`showErrorMessage` は文字を記録する代役。
+        notes: '`mdmark.timeouts.responseSec` を `2` にする'
     flow: |-
       <!-- map -->
 
@@ -113,9 +116,10 @@ flows:
     summary: 設定ファイルの `colorTheme` を `mdmark.colorTheme` で上書きしたテーマで、書き出した HTML を描く
     setup:
       - name: テーマを選んだワークスペース
-        description: '正常系と同じ `docs/guide.md` を開き、`mdmark.config.yaml` は `colorTheme: theme-paper`、`mdmark.colorTheme` は `theme-slate`'
+        description: '正常系と同じ `docs/guide.md` を開き、設定ファイルと拡張機能で異なるテーマを指定した状態'
+        notes: 設定ファイルの `colorTheme` は `theme-paper`、拡張機能の設定は `theme-slate`
       - name: Mock
-        description: '正常系と同じ。書き出した HTML は Playwright の Chromium で file:// で開き、配色はライト（`prefers-color-scheme: light`）にする'
+        description: '正常系と同じ。書き出した HTML は Chromium の file:// で開き、配色はライトにする'
     flow: |-
       <!-- map -->
 
@@ -137,10 +141,11 @@ flows:
       - 開いた HTML で、描く先の要素の背景色の計算値が theme-slate の明るい配色の `--mdmark-color-bg` の値
     test: test_normal_when_color_theme_selected
   - name: 正常系（相対パスの外部ライブラリを埋める）
-    summary: 相対パスの `libraries` と `html-scripts.url` を `data:` の URL で埋め、Chromium で file:// で開いて描く
+    summary: '`libraries` と `html-scripts.url` の手元のモジュールを埋め、file:// で開いて描く'
     setup:
       - name: 手元のライブラリを指すワークスペース
-        description: '`mdmark.config.yaml` の `libraries` に、`test-lib` として同じフォルダの別のファイルを import する手元のモジュールと、`unused-lib` として目印の文字列を持つモジュールを相対パスで記載し、`features.html-scripts: true` と `html-scripts.url` に変換のライブラリの手元のコピーを相対パスで記載する。Markdown は `test-lib` のマーカーと `ts` の範囲を持ち、`unused-lib` のマーカーを持たない'
+        description: '`libraries` と `html-scripts.url` に、手元のモジュールの相対パスを記載したワークスペース'
+        notes: '`test-lib` は別のファイルを import し、文書は `test-lib` と `ts` の範囲のみを使用する（`unused-lib` は未使用）'
       - name: Mock
         description: 正常系と同じ。書き出した HTML は Playwright の Chromium で file:// で開き、要求を記録する
     flow: |-
@@ -160,7 +165,9 @@ flows:
 
       <!-- /map -->
     expected:
-      - 書き出した HTML に埋めた `config.libraries["test-lib"]` と `config["html-scripts"].url` が `data:text/javascript` で始まり、`config.libraries` に `unused-lib` が無い
+      - |-
+        書き出した HTML に埋めた `config.libraries["test-lib"]` と `config["html-scripts"].url` が `data:text/javascript` で始まり、
+        `config.libraries` に `unused-lib` が無い
       - 書き出した HTML の `data:` の URL を復号した中に、`unused-lib` の目印の文字列が無い
       - 開いた HTML で、`test-lib` のマーカーの場所がそのライブラリで描かれ、通知ブロック（`.mdmark-notice`）が無い
       - 開いた HTML で、範囲の `ts` が記載した結果が範囲の要素に出る
@@ -170,9 +177,10 @@ flows:
     summary: '`mdmark.preview.theme` によらず、設定ファイルの `colorScheme` を埋めた HTML を書き出す'
     setup:
       - name: 明暗を記載したワークスペース
-        description: '正常系と同じ `docs/guide.md` を開き、`mdmark.config.yaml` は `colorScheme: dark`、`mdmark.preview.theme` は `light`'
+        description: '正常系と同じ `docs/guide.md` を開き、設定ファイルと拡張機能で異なる明暗を指定した状態'
+        notes: '`mdmark.config.yaml` は `colorScheme: dark`、`mdmark.preview.theme` は `light`'
       - name: Mock
-        description: '正常系と同じ。書き出した HTML は Playwright の Chromium で file:// で開き、配色はライト（`prefers-color-scheme: light`）にする'
+        description: '正常系と同じ。書き出した HTML は Chromium の file:// で開き、配色はライトにする'
     flow: |-
       <!-- map -->
 
@@ -201,7 +209,8 @@ flows:
     summary: 設定ファイルの `labels` を埋めた HTML を書き出し、開いた HTML で操作できる部品のボタンを設定の文言で描く
     setup:
       - name: 部品の文言を記載したワークスペース
-        description: '`docs/guide.md` は `<!-- param -->` のマーカーで操作できる部品の定義を 1 つ持ち、`mdmark.config.yaml` は `labels.paramCopy: コピー`'
+        description: '操作できる部品を 1 つ持つ `docs/guide.md` と、部品の文言を変えた設定'
+        notes: '`mdmark.config.yaml` は `labels.paramCopy: コピー`'
       - name: Mock
         description: 正常系と同じ。書き出した HTML は Playwright の Chromium で file:// で開く
     flow: |-
@@ -229,10 +238,11 @@ flows:
         type: references
         when: フロー「正常系（設定ファイルの部品の文言で書き出す）」を変えるときに、シナリオ『HTMLに書き出す』の手順と期待値に一致するかを確認する。
   - name: 正常系（相対パスの mermaid を読み込む）
-    summary: 相対パスの `mermaid.url` を、本体と chunk をまとめた `data:` の URL で埋め、Chromium で file:// で開いて描く
+    summary: '`mermaid.url` の手元の本体と chunk を埋め、file:// で開いて描く'
     setup:
       - name: 手元の mermaid を指すワークスペース
-        description: '`mdmark.config.yaml` の `mermaid.url` に、mermaid の本体と chunk の手元のコピーを相対パスで記載し、Markdown は言語 `mermaid` の flowchart のコードブロックを 1 つ持つ。Markdown は、map で描かずに mermaid の図にするよう、先頭に `<!-- features: {"map": false} -->` を記載する'
+        description: '`mermaid.url` に手元のコピーの相対パスを記載し、mermaid の flowchart を 1 つ持つ文書'
+        notes: map で描かないよう、文書の先頭で機能 `map` をオフにする
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -255,11 +265,11 @@ flows:
       - Chromium で開くと、mermaid のコードブロックの場所に `figure.mdmark-diagram[data-diagram="mermaid"]` があり、通知ブロックが出ない
     test: test_normal_when_relative_mermaid
   - name: 正常系（ツールチップの位置と相対パスの色分けのライブラリ）
-    summary: 相対パスの `syntax.url` の本体と文書が使用する言語のモジュールを `data:` の URL にして import map で割り当て、Chromium で file:// で開いて色分けし、ツールチップを参照の下に出す
+    summary: 手元の色分けのライブラリを埋め、file:// で開いて色分けし、ツールチップを下に出す
     setup:
       - name: 見本のワークスペース
-        description: '`ts` のコードブロックと脚注の参照を 1 つずつ持つ Markdown と、`tooltips.placement: bottom` と `syntax.url: ./hljs/` を記載した `mdmark.config.yaml` と、`@highlightjs/cdn-assets` の `es/` フォルダのコピーの `hljs/` を配置したフォルダ'
-        notes: '`hljs/languages/` の、Markdown が使用しない言語のモジュール 1 つの末尾に、他のファイルに出ない目印のコメントを追加する'
+        description: '`ts` のコードブロックと脚注を持つ文書と、手元の `hljs/` を指す設定のフォルダ'
+        notes: '設定は `tooltips.placement: bottom` も持つ。使用しない言語のモジュール 1 つに、目印のコメントを加える'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -280,8 +290,13 @@ flows:
 
       <!-- /map -->
     expected:
-      - '書き出した HTML に埋めた `config.tooltips` が `{ placement: "bottom" }` で、`config.syntax.url` が `hljs/` フォルダの `file:` の URL で `/` で終わる'
-      - 書き出した HTML の `<script type="importmap">` の `imports` が、`{config.syntax.url}core.min.js` と `{config.syntax.url}languages/typescript.min.js` の 2 つだけを `data:text/javascript` で始まる URL に割り当てる
+      - |-
+        書き出した HTML に埋めた `config.tooltips` が `{ placement: "bottom" }` で、
+        `config.syntax.url` が `hljs/` フォルダの `file:` の URL で `/` で終わる
+      - |-
+        書き出した HTML の `<script type="importmap">` の `imports` が、
+        `{config.syntax.url}core.min.js` と `{config.syntax.url}languages/typescript.min.js` の 2 つだけを `data:text/javascript`
+        で始まる URL に割り当てる
       - 書き出した HTML に目印の文字列が無い
       - Chromium で開くと、`ts` のコードブロックの中に class が `hljs-` で始まる要素があり、脚注の参照にフォーカスを移すと `role="tooltip"` のツールチップの上端が参照の下端より下にある
       - 開いている間に、書き出した HTML 以外の `file:` の URL への要求が出ない
@@ -295,7 +310,7 @@ flows:
     summary: 設定の `aliases` から作ったエイリアスを HTML に埋め、`mount` の `aliases` に指定して下線とツールチップを出す
     setup:
       - name: エイリアスを持つワークスペース
-        description: プレビューを開く.ts の正常系（設定の aliases のエイリアス）と同じ `mdmark.config.yaml`・`glossary.yaml`・`guide.md` を配置したフォルダ
+        description: プレビューを開く.ts の正常系（設定の aliases のエイリアス）と同じ設定・用語・文書のフォルダ
       - name: Mock
         description: 正常系と同じ。書き出した HTML は Playwright の Chromium で file:// で開く
     flow: |-
@@ -329,7 +344,8 @@ flows:
     summary: '`aliases` の行の `paths` に該当するファイルが無いとき、その行を除いたエイリアスを埋めて書き出し、出力チャネルに警告を記録する'
     setup:
       - name: エイリアスを持つワークスペース
-        description: 正常系（設定の aliases のエイリアス）の `aliases` の 2 行目に、`paths` が `missing/*.yaml`（該当するファイルが無い）の行を追加したもの
+        description: 正常系（設定の aliases のエイリアス）の 2 行目に、該当するファイルの無い行を加えたもの
+        notes: '`paths` は `missing/*.yaml`'
       - name: Mock
         description: 正常系と同じ。出力チャネルへ書き込んだ行を記録する
     flow: |-
@@ -359,7 +375,7 @@ flows:
         type: references
         when: フロー「異常系（aliases の YAML が無い・行を除いて書き出す）」を変えるときに、シナリオ『HTMLに書き出す』の「異常シナリオ（aliases の YAML が無い）」の手順と期待値に一致するかを確認する。
   - name: 正常系（コードブロックの既定の折り返しと動画の大きさ）
-    summary: 設定の `code` と `media` を書き出した HTML の `config` に埋め、Chromium で file:// で開いて、`wrap` のマーカーの無いコードブロックを折り返し、`{width=…}`・`{max-height=…}` の無い動画を設定の幅と高さの上限で描く
+    summary: 設定の `code` と `media` を書き出した HTML に埋め、折り返しと動画の大きさを適用する
     setup:
       - name: 見本のワークスペース
         description: プレビューを開く.ts の正常系（コードブロックの既定の折り返しと動画の大きさ）と同じ Markdown と `mdmark.config.yaml`
@@ -461,9 +477,11 @@ flows:
     summary: '`develop` の配布物を取得できないときは、保存したものへ戻らずに理由を通知する'
     setup:
       - name: 見本のワークスペース
-        description: 正常系と同じ。`mdmark.version` は `develop` で、同じバージョンを一度書き出した後に `docs/guide.html` を削除したもの
+        description: 正常系と同じ
+        notes: '`mdmark.version` は `develop` で、同じバージョンを一度書き出した後に `docs/guide.html` を削除したもの'
       - name: Mock
-        description: 正常系と同じ。registry の代役は応え、配信元の代役は応えない。`showErrorMessage` は文字を記録する代役。`mdmark.timeouts.responseSec` を `2` にする
+        description: 正常系と同じ。registry の代役は応え、配信元の代役は応えない。`showErrorMessage` は文字を記録する代役。
+        notes: '`mdmark.timeouts.responseSec` を `2` にする'
     flow: |-
       <!-- map -->
 
@@ -493,7 +511,8 @@ flows:
       - name: 見本のワークスペース
         description: 正常系と同じ。拡張機能の保存先に配布物が無い。`mdmark.timeouts.responseSec` を `2` にする
       - name: Mock
-        description: 正常系と同じ。配信元の代役は、接続を受け付けて応答を返却しない。`showErrorMessage` は文字を記録する代役、`withProgress` は呼び出しと終了を記録する代役
+        description: 正常系と同じ。配信元の代役は、接続を受け付けて応答を返却しない。
+        notes: '`showErrorMessage` は文字を記録する代役、`withProgress` は呼び出しと終了を記録する代役'
     flow: |-
       <!-- map -->
 
@@ -523,7 +542,12 @@ flows:
         when: フロー「異常系（配布物の応答が上限まで返らない・通知）」を変える際に、シナリオ『HTMLに書き出す』の「異常シナリオ（配布物の応答が上限まで返らない）」の手順と期待値に一致するかを確認する。
 lead: 開いている Markdown を、jsDelivr の配布物を読み込んで `mount` で描く 1 つの HTML に書き出し、書き出したパスを通知で通知する。
 idempotent: true
-side_effects: 書き出す先に `{Markdown の名前}.html` を書き込む（あれば上書きする）。`mdmark.version` が `latest`・`develop` のときは registry の dist-tags を 1 回取る。設定に `aliases` があるときは、その行の `paths` の YAML を読み込む。取得した配布物を拡張機能の保存先に書き込み、`develop` の配布物を取得したときは、保存先のほかのフォルダのうちリリースバージョンでないものを削除する。Markdown は書き換えない
+side_effects: |-
+  - 書き出す先に `{Markdown の名前}.html` を書き込む（あれば上書きする）
+  - `mdmark.version` が `latest`・`develop` のときは registry の dist-tags を 1 回取る
+  - 設定に `aliases` があるときは、その行の `paths` の YAML を読み込む
+  - 取得した配布物を拡張機能の保存先に書き込み、`develop` の配布物を取得したときは、保存先のほかのフォルダのうちリリースバージョンでないものを削除する
+  - Markdown は書き換えない
 callers:
   - SC-472-6#
 exclusivity: 同じ書き出す先への書き出しが重なったら、後に書き込み終えた内容が残る（一時ファイルから置き換えるため、書き込みかけは残らない）
@@ -543,69 +567,145 @@ exceptions:
   - name: なし（正常終了）
     condition: HTML を書き込み、書き出したパスと「ブラウザで開く」の通知を出す
   - name: なし（書き出せない）
-    condition: 書き出す先に書き込めない
-    notes: 例外を投げず、書き出す先のパスと理由を `showErrorMessage` で出す。一時ファイルは削除する
+    condition: 書き出す先に書き込めない。例外を投げず、書き出す先のパスと理由を `showErrorMessage` で出す。一時ファイルは削除する
   - name: なし（バージョンを決められない）
-    condition: '`mdmark.version` が `latest` で、registry の dist-tags を取れず `mdmark.lastVersion` も無いか、`mdmark.version` が `develop` で registry の `dist-tags.develop` を取れない'
-    notes: 記載せずに、理由を `showErrorMessage` で出す
+    condition: |-
+      - `mdmark.version` が `latest` で、registry の dist-tags を取れず `mdmark.lastVersion` も無いか、
+        `mdmark.version` が `develop` で registry の `dist-tags.develop` を取れない
+      - 記載せずに、理由を `showErrorMessage` で出す
   - name: なし（aliases の YAML を使用できない）
-    condition: '`aliases` の行の `paths` に該当するファイルが無い・YAML として読み込めない・行やレコードが `buildAliases` で使用できない'
-    notes: 例外を投げず、使用できない行・レコードを除いたエイリアスを埋めて書き出し、出力チャネルに警告を記載する
+    condition: |-
+      - `aliases` の行の `paths` に該当するファイルが無い・YAML として読み込めない・行やレコードが `buildAliases` で使用できない
+      - 例外を投げず、使用できない行・レコードを除いたエイリアスを埋めて書き出し、出力チャネルに警告を記載する
   - name: なし（配布物を取得できない）
-    condition: 決めたバージョンの `dist/index.js` を jsDelivr から取得できない。リリースバージョンは、拡張機能の保存先にもそのバージョンが無い場合に限る。`develop` などのプレリリースは、保存先の有無によらない
-    notes: 記載せずに、取得できないバージョンと理由を `showErrorMessage` で出す。応答が上限まで返らない場合の理由には、上限の秒数と `mdmark.timeouts.responseSec` を含める
+    condition: |-
+      - 決めたバージョンの `dist/index.js` を jsDelivr から取得できない。リリースバージョンは、拡張機能の保存先にもそのバージョンが無い場合に限る。`develop` などのプレリリースは、保存先の有無によらない
+      - 記載せずに、取得できないバージョンと理由を `showErrorMessage` で出す。応答が上限まで返らない場合の理由には、上限の秒数と `mdmark.timeouts.responseSec` を含める
   - name: なし（描いた HTML から起動できないバージョン）
-    condition: 決めたバージョンの配布物が `renderForMount` を公開していない（`renderForMount` を追加したバージョンより前）
-    notes: 元の Markdown を埋めずには書き出せないため記載せずに、そのバージョンでは書き出せない旨と `mdmark.version` を上げる旨を `showErrorMessage` で出す
+    condition: |-
+      - 決めたバージョンの配布物が `renderForMount` を公開していない（`renderForMount` を追加したバージョンより前）
+      - 元の Markdown を埋めずには書き出せないため記載せずに、そのバージョンでは書き出せない旨と `mdmark.version` を上げる旨を `showErrorMessage` で出す
 constraints:
   - item: 書き出す先
-    constraint: '`mdmark.export.outputDir` が空なら Markdown と同じフォルダ、相対パスなら Markdown を含むワークスペースのフォルダから、絶対パスならそのまま。ファイル名は Markdown の拡張子を `.html` に替えたもの。フォルダが無ければ作る。同じフォルダの一時ファイルに書き込んでから置き換える'
+    constraint: |-
+      - `mdmark.export.outputDir` が空なら Markdown と同じフォルダ、相対パスなら Markdown を含むワークスペースのフォルダから、絶対パスならそのまま
+      - ファイル名は Markdown の拡張子を `.html` に替えたもの
+      - フォルダが無ければ作る
+      - 同じフォルダの一時ファイルに書き込んでから置き換える
   - item: 書き出す中身
-    constraint: '制約「バージョンと描く処理」で読み込んだ配布物の `renderForMount`（インターフェース定義『書き出す文書を描く』）で `TextDocument.getText()` の全文（保存していない書き換えを含む）を描き、返却した描いた結果（`mount` の `rendered`。本文の HTML・機能のオン・オフ・ページの設定・`param` と拡張の定義）と純粋な Markdown を、`<script type="application/json">` に JSON で埋める（JSON の中の `<` は、JSON の Unicode エスケープであるバックスラッシュ・`u`・`003c` の 6 文字に置き換え、本文の `</script>` で `script` 要素が閉じないようにする）。元の Markdown と取り込む文書の本文は埋めない。取り込む文書はプレビューと同じ読み込み方で集めて `renderForMount` に指定する。`<link>` と `<script type="module">` で描いたのと同じバージョンの jsDelivr の `dist/index.css`・`dist/index.js` を読み込み、`mount({ el: document.querySelector("main"), rendered, pureMarkdown, config, documentKey })` を呼ぶ（`documentKey` は Markdown を含むワークスペースのフォルダからの Markdown の相対パス。ワークスペースの外ならファイル名。インターフェース定義『文書をHTMLに書き出す』の制約「文書のキー」と同じく、読者が変えた部品の状態を同じタブで開き直したときに戻す）。外部ライブラリと拡張のマーカーは、`renderForMount` が残したマーカーの場所に、開いたときモジュールで描く。制約「エイリアス」のエイリアスがあるときは、`renderForMount` と `mount` の `aliases` に指定し、同じ JSON に `aliases` を埋める'
+    constraint: |-
+      - 制約「バージョンと描く処理」で読み込んだ配布物の `renderForMount`（インターフェース定義『書き出す文書を描く』）で `TextDocument.getText()` の全文（保存していない書き換えを含む）を描き、
+        返却した描いた結果（`mount` の `rendered`。本文の HTML・機能のオン・オフ・ページの設定・`param` と拡張の定義）と純粋な Markdown を、
+        `<script type="application/json">` に JSON で埋める（JSON の中の `<` は、
+        JSON の Unicode エスケープであるバックスラッシュ・`u`・`003c` の 6 文字に置き換え、本文の `</script>` で `script` 要素が閉じないようにする）
+      - 元の Markdown と取り込む文書の本文は埋めない
+      - 取り込む文書はプレビューと同じ読み込み方で集めて `renderForMount` に指定する
+      - `<link>` と `<script type="module">` で描いたのと同じバージョンの jsDelivr の `dist/index.css`・`dist/index.js` を読み込み、
+        `mount({ el: document.querySelector("main"), rendered, pureMarkdown, config, documentKey })` を呼ぶ（`documentKey` は
+        Markdown を含むワークスペースのフォルダからの Markdown の相対パス。ワークスペースの外ならファイル名。インターフェース定義『文書をHTMLに書き出す』の制約「文書のキー」と同じく、
+        読者が変えた部品の状態を同じタブで開き直したときに戻す）
+      - 外部ライブラリと拡張のマーカーは、`renderForMount` が残したマーカーの場所に、開いたときモジュールで描く
+      - 制約「エイリアス」のエイリアスがあるときは、`renderForMount` と `mount` の `aliases` に指定し、同じ JSON に `aliases` を埋める
   - item: 設定と相対パス
-    constraint: '`config` はプレビューを再描画する.ts の制約「設定の取り出し方」と同じ。
-
+    constraint: |-
+      `config` はプレビューを再描画する.ts の制約「設定の取り出し方」と同じ。
       `colorScheme` は `mdmark.preview.theme` によらず設定ファイルの値を指定する（`mdmark.preview.theme` はプレビューのパネルだけの配色）。
-
       `colorTheme` は `mdmark.colorTheme` が空でないときはその値で上書きする（プレビューを再描画する.ts の制約「送信する中身」と同じ）。
-
       重ねた設定はインターフェース定義『設定を重ねて読み込む』を `purpose: export` で呼んで得る。
-
       `libraries` と `html-scripts.url` の相対パスは、その値を記載した設定ファイルのフォルダから解決し、制約「埋めるライブラリ」のとおり HTML に埋める。
-
       `syntax.url` の相対パスは、同じく解決し、制約「埋める色分けのライブラリ」のとおり HTML に埋める。
+      `theme` の CSS は HTML の `<style>` に埋め、`extensions` のモジュールは、インターフェース定義『文書をHTMLに書き出す』の制約「まとめるスクリプト」と同じ引数で、
+      拡張機能の中では esbuild-wasm でまとめて HTML に埋め（`.ts` も読み込む。まとめられない拡張は飛ばして書き出す）、
+      `mount` の前に登録する（`file:` のページから `file:` のモジュールを `import()` すると Chromium 系のブラウザが読み込まないため）。
+      HTML に `<base href="{Markdown のフォルダの file: の URL}/">` を配置し、本文の相対パスの画像とリンクを Markdown のフォルダから解決する
 
-      `theme` の CSS は HTML の `<style>` に埋め、`extensions` のモジュールは、インターフェース定義『文書をHTMLに書き出す』の制約「まとめるスクリプト」と同じ引数で、拡張機能の中では esbuild-wasm でまとめて HTML に埋め（`.ts` も読み込む。まとめられない拡張は飛ばして書き出す）、`mount` の前に登録する（`file:` のページから `file:` のモジュールを `import()` すると Chromium 系のブラウザが読み込まないため）。
+      <!-- 公開しない補足 -->
 
-      HTML に `<base href="{Markdown のフォルダの file: の URL}/">` を配置し、本文の相対パスの画像とリンクを Markdown のフォルダから解決する'
-    notes: '`http:`・`https:` の `libraries`・`html-scripts.url`・`mermaid.url`・`syntax.url` は URL のまま読み込む。相対パスの `mermaid.url` は、`html-scripts.url` と同じく本体と chunk をまとめた `data:` の URL で埋める'
+      - `http:`・`https:` の `libraries`・`html-scripts.url`・`mermaid.url`・`syntax.url` は URL のまま読み込む。
+        相対パスの `mermaid.url` は、`html-scripts.url` と同じく本体と chunk をまとめた `data:` の URL で埋める
   - item: 通信
-    constraint: 書き出した HTML を開くときは、jsDelivr へ届く必要がある。書き出すときは、保存済みのリリースバージョンの配布物を使用する場合を除き、jsDelivr へ届く必要がある。配布物を HTML に埋めない
-    notes: 書き出す HTML の作り方は確認ログの決定。外へ要求しない 1 枚の HTML は CLI の `mdmark export` が作る
+    constraint: |-
+      - 書き出した HTML を開くときは、jsDelivr へ届く必要がある。書き出すときは、保存済みのリリースバージョンの配布物を使用する場合を除き、jsDelivr へ届く必要がある。配布物を HTML に埋めない
+
+      <!-- 公開しない補足 -->
+
+      - 書き出す HTML の作り方は確認ログの決定。外へ要求しない 1 枚の HTML は CLI の `mdmark export` が作る
   - item: 通知
     constraint: 書き出せたら `showInformationMessage` で書き出したパスと「ブラウザで開く」のボタンを出し、押されたら `env.openExternal` で開く。文言は画面設計で決める
   - item: 埋めるライブラリ
-    constraint: 相対パスの `libraries` は、文書にマーカーがある名前のモジュールだけを、相対パスの `html-scripts.url` は、文書に `ts`・`js` の範囲があり重ねた設定と文書のマーカーで `html-scripts` がオンのときだけ変換のライブラリを、`extensions` と同じく esbuild-wasm で import する先も含めて 1 つの ES モジュールにまとめ、`data:text/javascript` の URL にして `config` のそのキーの値に配置する。文書にマーカー・範囲が無い相対パスの値は `config` から除外する。まとめられないモジュールは埋めず、出力チャネルに警告を記録して書き出しを続ける（開いたときそのマーカー・範囲に mdmark が通知ブロックを出す）
-    notes: Chromium 系のブラウザは `file:` のページから `file:` の ES モジュールを動的 `import()` で読み込まないため。変換のライブラリは範囲を変換して埋めずにそのまま埋め、配布物の `mount` の公開の引数を変えない
+    constraint: |-
+      - 相対パスの `libraries` は、文書にマーカーがある名前のモジュールだけを、相対パスの `html-scripts.url` は、
+        文書に `ts`・`js` の範囲があり重ねた設定と文書のマーカーで `html-scripts` がオンのときだけ変換のライブラリを、
+        `extensions` と同じく esbuild-wasm で import する先も含めて 1 つの ES モジュールにまとめ、
+        `data:text/javascript` の URL にして `config` のそのキーの値に配置する。文書にマーカー・範囲が無い相対パスの値は `config` から除外する。
+        まとめられないモジュールは埋めず、出力チャネルに警告を記録して書き出しを続ける（開いたときそのマーカー・範囲に mdmark が通知ブロックを出す）
+
+      <!-- 公開しない補足 -->
+
+      - Chromium 系のブラウザは `file:` のページから `file:` の ES モジュールを動的 `import()` で読み込まないため。
+        変換のライブラリは範囲を変換して埋めずにそのまま埋め、配布物の `mount` の公開の引数を変えない
   - item: 埋める色分けのライブラリ
-    constraint: '相対パスの `syntax.url` は、文書に色分けの対象のコードブロックがあるときだけ（使用する言語は `src/render/used.ts` の `usedSyntaxLanguages` で求める）、解決したフォルダの `core.min.js` と、使用する言語の `languages/{言語}.min.js` を 1 つずつ esbuild-wasm でまとめて `data:text/javascript` の URL にする。HTML の `<script type="module">` より前に `<script type="importmap">` を配置し、`imports` で `{解決したフォルダの file: の URL}/core.min.js`・`{同}/languages/{言語}.min.js` をその URL に割り当て、`config.syntax.url` を解決したフォルダの `file:` の URL（末尾に `/`）にする。色分けの対象が無いときは `syntax.url` を `config` から除外し、import map を配置しない。まとめられないモジュールは割り当てず、出力チャネルに警告を記録して書き出しを続ける（開いたとき、そのモジュールを使用するコードブロックは色分けせずに描かれる）'
-    notes: '`syntax.url` は本体と言語のモジュールを読み込むフォルダの URL で、1 つの `data:` の URL では表せない。配布物の公開の引数を変えないため、CLI が使用する `setEmbeddedSyntax` は使用しない'
+    constraint: |-
+      - 相対パスの `syntax.url` は、文書に色分けの対象のコードブロックがあるときだけ（使用する言語は `src/render/used.ts` の `usedSyntaxLanguages` で求める）、
+        解決したフォルダの `core.min.js` と、使用する言語の `languages/{言語}.min.js` を 1 つずつ esbuild-wasm でまとめて `data:text/javascript` の URL
+        にする。
+        HTML の `<script type="module">` より前に `<script type="importmap">` を配置し、
+        `imports` で `{解決したフォルダの file: の URL}/core.min.js`・`{同}/languages/{言語}.min.js` をその URL に割り当て、
+        `config.syntax.url` を解決したフォルダの `file:` の URL（末尾に `/`）にする。
+        色分けの対象が無いときは `syntax.url` を `config` から除外し、import map を配置しない。
+        まとめられないモジュールは割り当てず、出力チャネルに警告を記録して書き出しを続ける（開いたとき、そのモジュールを使用するコードブロックは色分けせずに描かれる）
+
+      <!-- 公開しない補足 -->
+
+      - `syntax.url` は本体と言語のモジュールを読み込むフォルダの URL で、1 つの `data:` の URL では表せない。
+        配布物の公開の引数を変えないため、CLI が使用する `setEmbeddedSyntax` は使用しない
   - item: エイリアス
-    constraint: '重ねた設定に `aliases` があるとき、プレビューを開く.ts の制約「エイリアス」と同じ読み込み方（`src/cli/aliases.ts` の `loadAliases`、指定する設定ファイルも同じ）でエイリアスを作り、HTML に埋める（`buildAliases` が返却する `aliases` で、`env` を含まない）。設定に `aliases` が無いときは、埋めた JSON に `aliases` を持たず、`mount` に `aliases` を指定しない。使用できない行・レコードは除き、ずれごとにプレビューと同じ書式の警告を出力チャネルに書き込み、書き出しを続ける'
-    notes: '`mdmark.openInBrowser`・`mdmark.printToPdf` も同じ HTML を組むため、同じエイリアスを埋める'
+    constraint: |-
+      - 重ねた設定に `aliases` があるとき、プレビューを開く.ts の制約「エイリアス」と同じ読み込み方（`src/cli/aliases.ts` の `loadAliases`、指定する設定ファイルも同じ）でエイリアスを作り、
+        HTML に埋める（`buildAliases` が返却する `aliases` で、`env` を含まない）。
+        設定に `aliases` が無いときは、埋めた JSON に `aliases` を持たず、`mount` に `aliases` を指定しない。
+        使用できない行・レコードは除き、ずれごとにプレビューと同じ書式の警告を出力チャネルに書き込み、書き出しを続ける
+
+      <!-- 公開しない補足 -->
+
+      - `mdmark.openInBrowser`・`mdmark.printToPdf` も同じ HTML を組むため、同じエイリアスを埋める
   - item: ページのタイトル
-    constraint: 書き出す HTML の `<title>` は、文書の先頭のフロントマターの使用できる `title`（インターフェース定義『参照の表を作る』の制約「フロントマターのメタデータ」と同じ判定）、無ければ Markdown のファイル名。索引は参照しない
+    constraint: |-
+      - 書き出す HTML の `<title>` は、文書の先頭のフロントマターの使用できる `title`（インターフェース定義『参照の表を作る』の制約「フロントマターのメタデータ」と同じ判定）、無ければ Markdown のファイル名
+      - 索引は参照しない
   - item: バージョンと描く処理
-    constraint: バージョンはプレビューを開く.ts の制約「バージョンの決め方」で決める。書き出すときに、そのバージョンの jsDelivr の `dist/index.js` を取得し、拡張機能のホストで ES モジュールとして読み込んで `renderForMount` を呼ぶ（`dist/index.js` は外部ライブラリのほかへ import しない 1 つのファイル）。取得した `dist/index.js` はバージョンごとに拡張機能の保存先（`ExtensionContext.globalStorageUri`）に保存し、決めた npm のバージョンがリリースバージョン（`{X}.{Y}.{Z}`）のときは、次の書き出しで取得せずに保存したものを読み込む。`develop` のバージョン（`{X}.{Y}.{Z}-develop.g{短縮 SHA}`）などのプレリリースは書き出すたびに取得し、取得できないときは保存したものへ戻らず例外「配布物を取得できない」にする。プレリリースを取得して保存したときは、保存先の `dist/` のほかのフォルダのうち、名前がリリースバージョンでないものを削除する。削除に失敗しても書き出しを続ける。拡張機能に同梱した `src/` の描く処理は使用しない
-    notes: '開いたときに読み込む配布物のバージョンと、描いたバージョンを一致させるため（要件の #769 の案 A）。描いた HTML の class と操作の付け方はバージョンごとに変わりうる'
+    constraint: |-
+      - バージョンはプレビューを開く.ts の制約「バージョンの決め方」で決める。
+        書き出すときに、そのバージョンの jsDelivr の `dist/index.js` を取得し、
+        拡張機能のホストで ES モジュールとして読み込んで `renderForMount` を呼ぶ（`dist/index.js` は外部ライブラリのほかへ import しない 1 つのファイル）。
+        取得した `dist/index.js` はバージョンごとに拡張機能の保存先（`ExtensionContext.globalStorageUri`）に保存し、
+        決めた npm のバージョンがリリースバージョン（`{X}.{Y}.{Z}`）のときは、次の書き出しで取得せずに保存したものを読み込む。
+        `develop` のバージョン（`{X}.{Y}.{Z}-develop.g{短縮 SHA}`）などのプレリリースは書き出すたびに取得し、取得できないときは保存したものへ戻らず例外「配布物を取得できない」にする。
+        プレリリースを取得して保存したときは、保存先の `dist/` のほかのフォルダのうち、名前がリリースバージョンでないものを削除する。削除に失敗しても書き出しを続ける。拡張機能に同梱した `src/` の描く処理は使用しない
+
+      <!-- 公開しない補足 -->
+
+      - 開いたときに読み込む配布物のバージョンと、描いたバージョンを一致させるため（要件の #769 の案 A）。描いた HTML の class と操作の付け方はバージョンごとに変わりうる
   - item: コマンドの表示
     constraint: "コマンドパレットの表示は「mdmark: HTML に書き出す」で、`when` は `editorLangId == markdown || activeWebviewPanelId == 'mdmark.preview'`"
   - item: 応答の待ち
-    constraint: registry の待ちの上限はプレビューを開く.ts の制約「registry の待ち」と同じ。配布物の `dist/index.js` の取得の待ちの上限は設定 `mdmark.timeouts.responseSec`（既定 60 秒）で、本文を読み終えるまでにかけ、超えたら要求を打ち切って例外「配布物を取得できない」にする。まとめて埋めるモジュールが URL を import する場合の取得の待ちの上限は、重ねた設定の `timeouts.moduleSec`（既定 60 秒）で、超えたモジュールは、まとめられないモジュールと同じく埋めずに、上限の秒数と設定のキーを含む警告を出力チャネルに記録する。再試行しない
+    constraint: |-
+      - registry の待ちの上限はプレビューを開く.ts の制約「registry の待ち」と同じ
+      - 配布物の `dist/index.js` の取得の待ちの上限は設定 `mdmark.timeouts.responseSec`（既定 60 秒）で、本文を読み終えるまでにかけ、
+        超えたら要求を打ち切って例外「配布物を取得できない」にする
+      - まとめて埋めるモジュールが URL を import する場合の取得の待ちの上限は、重ねた設定の `timeouts.moduleSec`（既定 60 秒）で、超えたモジュールは、まとめられないモジュールと同じく埋めずに、
+        上限の秒数と設定のキーを含む警告を出力チャネルに記録する
+      - 再試行しない
     decided_by: NFR-472-1#requirements[モジュールと配布物の応答を待つ上限]
   - item: 待つ間の表示
-    constraint: registry の照会（バージョンを固定した場合は配布物の読み込み）を始めてから 1 秒経っても、配布物を読み込み終えておらず失敗もしていない場合に、`window.withProgress`（`ProgressLocation.Notification`、取り消しのボタンは持たない）で進捗の通知を出し、成功・失敗のどちらでも閉じる。1 秒未満で読み込み終えるか失敗した場合は呼ばない。`mdmark.openInBrowser`・`mdmark.printToPdf` でも同じ通知を出す。文言は画面設計『VSCodeのコマンドと通知』
-    notes: 表示することと文言は確認ログの決定
+    constraint: |-
+      - registry の照会（バージョンを固定した場合は配布物の読み込み）を始めてから 1 秒経っても、配布物を読み込み終えておらず失敗もしていない場合に、
+        `window.withProgress`（`ProgressLocation.Notification`、取り消しのボタンは持たない）で進捗の通知を出し、成功・失敗のどちらでも閉じる。
+        1 秒未満で読み込み終えるか失敗した場合は呼ばない。`mdmark.openInBrowser`・`mdmark.printToPdf` でも同じ通知を出す。文言は画面設計『VSCodeのコマンドと通知』
+
+      <!-- 公開しない補足 -->
+
+      - 表示することと文言は確認ログの決定
 tags:
   - name: topic:書き出し
     main: true

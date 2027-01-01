@@ -39,7 +39,9 @@ scenarios:
       - '`dist/index.js` の公開関数が `v0.0.0` を返却する'
       - lint の違反と型エラーが 0 件
       - '`dist/index.d.ts` があり、公開関数と拡張の型を持つ'
-      - '`plugin/` にフックのスクリプト `scripts/pre-tool-use.js`・`scripts/session-start.js` があり、ガイド（`guide/`）・MCP サーバー（`server/`・`dist/`）が無く、`plugin/.claude-plugin/plugin.json` のバージョンが `v0.0.0`'
+      - |-
+        `plugin/` にフックのスクリプト `scripts/pre-tool-use.js`・`scripts/session-start.js` があり、
+        ガイド（`guide/`）・MCP サーバー（`server/`・`dist/`）が無く、`plugin/.claude-plugin/plugin.json` のバージョンが `v0.0.0`
     test: test_normal
   - name: 正常シナリオ（バージョンを指定してビルドする）
     setup:
@@ -66,8 +68,6 @@ scenarios:
       - '`dist/index.js` の公開関数が `v0.0.1` を返却する'
       - '`plugin/.claude-plugin/plugin.json` のバージョンが `v0.0.1`'
     test: test_normal_when_version_given
-    notes:
-      用途: バージョンのタグが `version.ini` と合わない hotfix で、打つタグの値を指定してビルドする。
   - name: 異常シナリオ（バージョンの書式が違う）
     setup:
       - name: 依存を入れた作業ツリー
@@ -122,8 +122,8 @@ scenarios:
   - name: 正常シナリオ（広げるだけのスキーマの変更を一覧に記載する）
     setup:
       - name: スキーマを広げた作業ツリー
-        description: '`npm ci` を実行し、バージョンのタグを取ってある作業ツリー。`schemas/mdmark.config.schema.json` に省いてよいキーを 1 つ追加してある'
-        notes: 最新のバージョンのタグと `version.ini` はどちらも `v0.3.0`。`migrations/next/steps.yaml` は無く、`no-steps.yaml` に `next`・理由・変えた後の Schema の SHA-256 の行がある
+        description: '設定の Schema に省略できるキーを追加し、手順の無い記録を加えた作業ツリー'
+        notes: タグと `version.ini` は `v0.3.0`。`no-steps.yaml` に、変えた後の SHA-256 を記載する
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -150,8 +150,8 @@ scenarios:
   - name: 異常シナリオ（スキーマを変えたのに移行の手順が無い）
     setup:
       - name: スキーマを変えた作業ツリー
-        description: '`npm ci` を実行し、バージョンのタグを取ってある作業ツリー。`schemas/mdmark.index.schema.json` の必須のキーの名前を変えてある'
-        notes: 最新のバージョンのタグと `version.ini` はどちらも `v0.3.0`。`migrations/next/steps.yaml` も、`no-steps.yaml` の `next` の行も無い
+        description: '索引の Schema の必須のキーを改名し、移行の手順も記録も無い作業ツリー'
+        notes: タグと `version.ini` は `v0.3.0`
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -177,8 +177,8 @@ scenarios:
   - name: 異常シナリオ（release のビルドで出していないバージョンの手順が残る）
     setup:
       - name: バージョンを上げた作業ツリー
-        description: '`npm ci` を実行し、バージョンのタグを取ってある作業ツリー。`version.ini` を最新のバージョンのタグより新しいバージョンに上げてある'
-        notes: 最新のバージョンのタグは `v0.3.0`、`version.ini` は `v0.4.0`。`migrations/next/steps.yaml` が残っていて、`migrations/v0.4.0/` は無い
+        description: '`next` の手順を残したまま、`version.ini` を `v0.4.0` に上げた作業ツリー'
+        notes: 最新のタグは `v0.3.0` で、`migrations/v0.4.0/` は無い
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -204,8 +204,8 @@ scenarios:
   - name: 異常シナリオ（対応ブラウザの下限に無い API を使用する）
     setup:
       - name: 下限に無い API を使用する作業ツリー
-        description: '`npm ci` を実行した作業ツリー。`src/index.ts` のモジュールの最上位に、有無を確認せずに `new Intl.Segmenter("ja")` を呼ぶ行を追加してある'
-        notes: '`Intl.Segmenter` は Firefox 98 に無い（Firefox 125 から）'
+        description: '`Intl.Segmenter` を、有無の確認なしで最上位で呼ぶ行を加えた作業ツリー'
+        notes: 'Firefox 98 に無い API のため、下限の検査に該当する'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -232,8 +232,8 @@ scenarios:
   - name: 正常シナリオ（出したバージョンの移行の手順を書き換えない）
     setup:
       - name: 出したバージョンの移行の手順を持つ作業ツリー
-        description: '`npm ci` を実行し、バージョンのタグを取ってある作業ツリー。`migrations/v0.3.0/` と `migrations/next/` がどちらも `retired-diagrams.mjs` を持ち、`migrations/v0.3.0/` は `retired-diagrams.js`・`THIRD_PARTY_LICENSES.txt` も持って commit 済み'
-        notes: 最新のバージョンのタグは `v0.3.0`、`version.ini` は `v0.3.0`。`migrations/v0.3.0/retired-diagrams.js` は今のソースからビルドした内容と違う
+        description: '`v0.3.0` の手順に、今のビルドと異なる成果物を commit 済みの作業ツリー'
+        notes: '`next` にも同じスクリプトを持つ。タグと `version.ini` は `v0.3.0`'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -259,15 +259,13 @@ scenarios:
       - '`migrations/next/retired-diagrams.js` が今のソースからビルドした内容になっている'
       - '`--develop` を付けずにビルドしても同じ'
     test: test_normal_when_released_migrations_kept
-    notes:
-      出したバージョン: '`migrations/` のフォルダの名前と同じ `v{X}.{Y}.{Z}` のタグがあるバージョン。タグを打つ手順で `migrations/next/` を `migrations/v{バージョン}/` へ移した後のビルドは、まだタグが無いため、そのフォルダへ書き込む。'
   - name: 異常シナリオ（結合テストで配布ファイルが上限を超える）
     setup:
       - name: 依存を入れた作業ツリー
         description: '`npm ci` を実行した作業ツリー'
       - name: Mock
-        description: 非機能要件の配布ファイル 1 つの上限（`scripts/build.ts` の `MAX_DIST_FILE_BYTES`）をテスト用に小さく差し替える
-        notes: 上限を 1 バイトにして、結合テストのビルドが必ず超えるようにする。結合テストのビルドが jsDelivr の 20MB ではなくこの上限で検査することを確認する
+        description: 配布ファイル 1 つの上限の `MAX_DIST_FILE_BYTES` を、1 バイトに差し替える
+        notes: 結合テストのビルドが、jsDelivr の 20MB ではなく、この上限で検査することを確認する
     flow: |-
       <!-- map -->
 
@@ -290,7 +288,8 @@ scenarios:
       - name: 作業 PR のブランチ
         description: '`src/` を変え、VS Code 拡張機能の結合テストに影響する変更を push したテスト用のブランチ。テストの終わりに削除する'
       - name: Mock
-        description: 差し替える依存は無い（`gh workflow run` で GitHub Actions のテストの全件実行の workflow を実際に起動し、`gh run view` で job の step の結果を取得する）
+        description: なし。テストの全件実行の workflow を実際に起動し、job の step の結果を取得する
+        notes: '`gh workflow run` と `gh run view` を使用する'
       - name: gh の認証
         description: リポジトリの workflow を起動できるトークンで `gh` を認証した手元
         notes: 'トークンは `actions: write` と `contents: write` の権限を持つ'
@@ -327,3 +326,8 @@ tags:
   - name: action:ビルド
   - name: topic:検査
   - name: topic:移行
+notes:
+  用途: バージョンのタグが `version.ini` と合わない hotfix で、打つタグの値を指定してビルドする。
+  出したバージョン: |-
+    - `migrations/` のフォルダの名前と同じ `v{X}.{Y}.{Z}` のタグがあるバージョン
+    - タグを打つ手順で `migrations/next/` を `migrations/v{バージョン}/` へ移した後のビルドは、まだタグが無いため、そのフォルダへ書き込む

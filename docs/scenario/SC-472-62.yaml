@@ -10,7 +10,8 @@ scenarios:
       - name: 機能を解除する Markdown
         description: '先頭に `<!-- features: {"print": false} -->` を持ち、閉じた折り畳み（`details`）を持つ文書'
       - name: Mock
-        description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える。印刷は、媒体を `print` にして印刷の前のイベントを送信することで代える
+        description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える
+        notes: 印刷は、媒体を `print` にして印刷の前のイベントを送信することで代える
     flow: |-
       <!-- map -->
 
@@ -119,7 +120,7 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 設定の `features` は表・注意書きの機能を記載しない（既定のオン）
       - name: 記法の機能を解除する Markdown
-        description: '先頭に `<!-- features: {"table": false, "callout": false} -->` を持ち、`<!-- table: {"kind": "data"} -->` 〜 `<!-- /table -->` で囲んだ表と `> [!NOTE]` の引用を持つ文書'
+        description: '先頭で機能 `table`・`callout` をオフにし、表と注意書きを持つ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -154,8 +155,7 @@ scenarios:
         description: '`command` の `単体テスト`（コマンド `npm run test:unit`）'
         notes: '-'
       - name: 機能を解除する Markdown
-        description: '先頭に `<!-- features: {"glossary": false, "backlinks": false} -->` を持ち、段落に `ワークスペース`・やめた言い方 `作業場`・`単体テスト` が出て、`<!-- glossary: {"term": {"column": "用語"}, "meaning": {"column": "意味"}} -->` で囲んだ表を持つ文書'
-        notes: '-'
+        description: '先頭で機能 `glossary`・`backlinks` をオフにし、用語・使用しない言い方・用語集の表を持つ文書'
       - name: Mock
         description: 正常シナリオと同じ
         notes: '-'
@@ -187,7 +187,8 @@ scenarios:
         description: 索引・描く文書の `id`・ほかの文書から算出した参照を指定して文書を描く。ほかは正常シナリオと同じ
         notes: 設定の `features` は `glossary`・`backlinks` を記載しない（既定のオン）
       - name: 用語と別名を持つ索引
-        description: 用語 `索引` を持ち、文書 `api`（`aliases` に `公開関数`）と文書 `index-ref`（`aliases` に `索引`）を持ち、`api` の `related` が描く文書を指す索引
+        description: 文書の別名と同じ用語 `索引` と、別名を持つ文書 `api` の索引
+        notes: '`api` の `related` は、描く文書を指す'
       - name: 被参照を削除する Markdown
         description: '先頭に `<!-- features: {"backlinks": false} -->` を持ち、段落に `索引` と `公開関数` が出る文書'
       - name: Mock
@@ -312,8 +313,7 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 設定の `features` はこれらの機能を記載しない（既定のオン）
       - name: 新しい記法の機能を解除する Markdown
-        description: '先頭に、本文の文字の色・画像の属性・ライトボックス・リンクと添付のカードの機能を解除する `<!-- features: {...} -->` を持ち、`[決め手の 1 文]{color=blue}`、`![グラフ](chart.png){width=300}`、`https://example.com/docs` だけの段落を持つ文書'
-        notes: 機能名はインターフェース定義で決める
+        description: '先頭で、文字の色・画像・ライトボックス・カードの機能をオフにし、各記法を持つ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -344,7 +344,7 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 設定の `features` は `footnotes` を記載しない（既定のオン）
       - name: 脚注の機能を解除する Markdown
-        description: '先頭に `<!-- features: {"footnotes": false} -->` を持ち、段落に `[^src]` と定義 `[^src]: 出典の説明` を持つ文書'
+        description: '先頭で機能 `footnotes` をオフにし、脚注の参照と定義を持つ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -378,7 +378,7 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 設定の `features` は `html-scripts` を記載しない（既定のオフ）
       - name: 範囲のスクリプトをオンにする Markdown
-        description: '先頭に `<!-- features: {"html-scripts": true} -->` を持ち、`<!-- html -->` の範囲に `html`・`css`・`ts` のコードブロックを 1 つずつ配置した文書'
+        description: '先頭で機能 `html-scripts` をオンにし、`html`・`css`・`ts` の範囲を持つ文書'
       - name: Mock
         description: 正常シナリオと同じ。加えて、範囲の `ts` の型を削除する変換のライブラリを手元のモジュールに差し替える
     flow: |-
@@ -407,8 +407,7 @@ scenarios:
         description: 正常シナリオと同じ。取り込む文書の表に `part.md` を指定する
         notes: 設定の `features` はこれらの機能を記載しない（既定のオン）
       - name: 新しい記法の機能を解除する Markdown
-        description: '先頭に、アイコン・段組み・蛍光ペン・キー・details・改ページ・取り込み・wide・CSV の表の機能を解除する `<!-- features: {...} -->` を持ち、それぞれの記法を 1 つずつ持つ文書'
-        notes: 機能名はインターフェース定義で決める
+        description: '先頭で、アイコン・段組み・取り込みなど 9 つの機能をオフにし、各記法を持つ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -501,7 +500,7 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 設定は `features` を指定しない（`features.frontmatter` は既定の `false`）
       - name: フロントマターとマーカーを持つ Markdown
-        description: '1〜4 行目に `---`・`title: テスト`・`tags: [a, b]`・`---` のフロントマター、6 行目に `<!-- features: {"frontmatter": true} -->`、8 行目に `# 見出し` を配置した文書'
+        description: 'フロントマターの後に、機能 `frontmatter` をオンにするマーカーと見出しを持つ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -521,7 +520,9 @@ scenarios:
       <!-- /map -->
     expected:
       - '`見出し` の要素より前に、フロントマターの表示の要素がある'
-      - 'マーカーを `<!-- features: {"frontmatter": false} -->` にして設定の `features.frontmatter` を `true` にすると、フロントマターの表示の要素も `title: テスト` の文字も無い'
+      - |-
+        マーカーを `<!-- features: {"frontmatter": false} -->` にして設定の `features.frontmatter` を `true` にすると、
+        フロントマターの表示の要素も `title: テスト` の文字も無い
     test: test_normal_when_frontmatter_enabled_by_mark
   - name: 正常シナリオ（map の機能を解除する）
     setup:
@@ -529,8 +530,7 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 設定の `features` は `map` を記載しない（既定のオン）
       - name: map の機能を解除する Markdown
-        description: '先頭に `map` の機能を解除する `<!-- features: {...} -->` を持ち、map の範囲を 1 つと、範囲の外に言語 `mermaid` の flowchart のコードブロックを 1 つ持つ文書'
-        notes: 機能名はインターフェース定義で決める
+        description: '先頭で機能 `map` をオフにし、map の範囲と、範囲の外の flowchart を持つ文書'
       - name: Mock
         description: 正常シナリオと同じ。mermaid の本体と chunk も jsDelivr と同じパスで返却する
     flow: |-
@@ -559,7 +559,7 @@ scenarios:
         description: 正常シナリオと同じ
         notes: 設定の `features.compare` は記載しない（既定のオン）
       - name: 記法を解除する Markdown
-        description: '先頭に `<!-- features: {"compare": false} -->` を持ち、`<!-- compare -->` 〜 `<!-- /compare -->` で `### 現状`・`### 今後` とそれぞれの下の段落を囲んだ文書'
+        description: '先頭で機能 `compare` をオフにし、比較の範囲を持つ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -586,7 +586,7 @@ scenarios:
       - to: SC-928-1
         type: references
         when: シナリオ「正常シナリオ（2 つの文を比べる記法を解除する）」を変えるときに、シナリオ『2つの文を見せ方を切り替えて比べる』の手順と期待値に矛盾しないかを確認する。
-lead: '利用側が設定の `features` で機能のオン・オフの既定を決め、文書の作成者が文書の `<!-- features: {"機能": true か false} -->` でその文書だけ上書きする。機能の印刷（`print`）で確認する。'
+lead: '利用側が設定で機能のオン・オフの既定を決め、文書の作成者が、文書のマーカーで、その文書のみ上書きする'
 primary_actor: 文書の作成者
 stakeholders:
   - name: 利用側のアプリの開発者

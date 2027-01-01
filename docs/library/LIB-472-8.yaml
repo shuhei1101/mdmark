@@ -80,7 +80,13 @@ catalogs:
           - name: filter
             type: Condition | Group
             required: false
-            description: 'メタデータの条件。`docs` の行の文書をタグで絞るときは `{"and": [{"field": "tags", "op": "eq", "values": ["topic:ガイド"]}, {"field": "kind", "op": "eq", "values": ["docs"]}]}`'
+            description: 'メタデータの条件'
+            constraints: |-
+              `docs` の行の文書をタグで絞るときは次の値
+
+              ```text
+              {"and": [{"field": "tags", "op": "eq", "values": ["topic:ガイド"]}, {"field": "kind", "op": "eq", "values": ["docs"]}]}
+              ```
           - name: view
             type: "'ids' | 'summary' | 'full' | 'count'"
             required: false
@@ -90,7 +96,8 @@ catalogs:
             type: boolean
             required: false
             default: 'false'
-            description: '`true` のとき、作業場所が `scope` に該当しない配信元も `outside_read` が真なら読み込む。`source` に ID を 1 つ指定したときだけ有効になる'
+            description: '`true` のとき、作業場所が `scope` に該当しない配信元も `outside_read` が真なら読み込む'
+            constraints: '`source` に ID を 1 つ指定したときだけ有効になる'
         returns:
           - name: '-'
             type: string
@@ -108,7 +115,9 @@ official_url: https://github.com/shuhei1101/dev-docs
 docs_url: https://github.com/shuhei1101/dev-docs/blob/develop/docs/リファレンス/文書のMCP.md
 limitations:
   - item: 作業範囲の外の読み取り
-    content: '作業場所が配信元の `scope.read` に該当しないときは、`search_docs` に `source` の ID を 1 つと `outside_scope: true` を指定したときだけ読み込める。`source` に配列・`*` を指定すると読み込めない'
+    content: |-
+      - 作業場所が配信元の `scope.read` に該当しないときは、`search_docs` に `source` の ID を 1 つと `outside_scope: true` を指定したときだけ読み込める
+      - `source` に配列・`*` を指定すると読み込めない
 tags:
   - name: tool:dev-docs
     main: true

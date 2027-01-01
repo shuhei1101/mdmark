@@ -1,0 +1,21 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: run_only
+    detail: 閉じた折りたたみに入れた表を開いた後の表示と列の幅が、今の期待値のままであることを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: run_only
+    detail: 折りたたむ表の印刷と、印刷後の表示の復元が、今の期待値のままであることを確認する
+    depends_on: []
+scope_out:
+  - item: 閉じた折りたたみに入れた表で、レイアウト計算の回数が表の数に比例することの解消
+    reason: ブラウザが折りたたみごとに計算するための設計どおりの動作で、モジュール構成『table.interact.ts』とインターフェース定義『文書を描く』が対象外と定めているため
+    plan: none
+  - item: 注意書き・`details`・タブ・ステップ・セクション・比較の折り畳みに入れた表の処理の変更
+    reason: '`foldOf` は折りたたむ表のみに値を返却し、余白を読み取る処理がこれらの折り畳みでは動かないため'
+    plan: none
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: Sprint の区切りでタグを打つ際に、release の作業で実施するため
+    plan: none

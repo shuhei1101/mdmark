@@ -8,16 +8,17 @@ import {
 } from "../../helpers/dom.ts";
 import { runSteps } from "../../helpers/layout-steps.ts";
 
-/** `attachColumnResize` の引数。通知の関数は工程に区切らない関数で指定する */
+/** `attachColumnResize` の引数。通知の関数は工程に区切らない関数で指定する（`onChange` は省くと何もせず、`isDrawable` は省くと全ての列を描ける） */
 type AttachParams = {
   table: HTMLTableElement;
   options: Omit<
     ColumnResizeOptions,
-    "onResize" | "onWidthWritten" | "schedule"
-  > & {
-    onResize: (column: number) => void;
-    onWidthWritten?: () => void;
-  };
+    "onResize" | "onWidthWritten" | "schedule" | "onChange" | "isDrawable"
+  > &
+    Partial<Pick<ColumnResizeOptions, "onChange" | "isDrawable">> & {
+      onResize: (column: number) => void;
+      onWidthWritten?: () => void;
+    };
 };
 
 /** 列の幅のつまみの操作を、工程に区切った処理を最後まで進める関数にして返却する（実装が無い間は各テストが個別に失敗する） */
@@ -35,6 +36,8 @@ const loadResize = async () => {
         attachColumnResize({
           table,
           options: {
+            onChange: () => undefined,
+            isDrawable: () => true,
             ...options,
             onResize: function* (column) {
               yield "write";
@@ -59,12 +62,28 @@ const loadResize = async () => {
         refreshValues: () => {
           runSteps(attached.refreshValues());
         },
+        restoreWidth: (params: { column: number; width: number }) => {
+          runSteps(attached.restoreWidth(params));
+        },
+        drawPending: () => {
+          runSteps(attached.drawPending());
+        },
       };
     },
   };
 };
 
 const detachers: Array<() => void> = [];
+
+/** 利用側のページが全ての要素に `box-sizing` を指定した状態にする */
+const setPageBoxSizing = (value: "border-box" | "content-box"): void => {
+  const style = document.createElement("style");
+  style.textContent = `* { box-sizing: ${value} }`;
+  document.head.append(style);
+  detachers.push(() => {
+    style.remove();
+  });
+};
 
 /** 付けた操作の `detach` をテストの終わりに呼ぶ一覧へ登録し、付けた操作をそのまま返却する */
 const track = <T extends { detach: () => void }>(attached: T): T => {
@@ -193,7 +212,7 @@ test("test_attach_column_resize_when_dragged", async () => {
   ).toBe(INITIAL_MIN_WIDTH);
 });
 
-// 自動で列の幅を決めた表では、ほかの列の幅を止めず、幅を入れた後・測る前に onWidthWritten を呼ぶ（正常系）
+// 自動で列の幅を決めた表では、ほかの列の幅を止めず、幅を入れた後に onWidthWritten を呼ぶ（正常系）
 test("test_attach_column_resize_when_auto_width", async () => {
   // 準備
   addStyles();
@@ -637,3 +656,166 @@ test("test_attach_column_resize_when_failed", async () => {
     );
   }
 });
+
+// 利用側が余白を幅に含める指定をしても、操作した列のみを、動かした分だけ変える（正常系）
+test("test_attach_column_resize_when_border_box", async () => {
+  // 準備
+  addStyles();
+  setPageBoxSizing("border-box");
+  stubPointerCapture();
+  const { attachColumnResize } = await loadResize();
+  const { table, headCells, handles } = resizableTable();
+  track(
+    attachColumnResize({
+      table,
+      options: {
+        headCells,
+        maxWidth: () => 2000,
+        onResize: () => undefined,
+      },
+    }),
+  );
+  const widths = () => headCells.map((cell) => cell.offsetWidth);
+  const [first = 0, ...others] = widths();
+  // 実行
+  drag({ handle: defined(handles[0]), dx: 80 });
+  const dragged = widths();
+  press({ handle: defined(handles[0]), key: "ArrowRight" });
+  const pressed = widths();
+  // 検証
+  [first + 80, ...others].forEach((...[width, column]) => {
+    expect(Math.abs((dragged[column] ?? 0) - width)).toBeLessThanOrEqual(1);
+  });
+  [first + 96, ...others].forEach((...[width, column]) => {
+    expect(Math.abs((pressed[column] ?? 0) - width)).toBeLessThanOrEqual(1);
+  });
+});
+
+// restoreWidth は通知せずに範囲に収めて描き、指定された幅を保持する（正常系）
+test("test_attach_column_resize_when_restored", async () => {
+  // 準備
+  addStyles();
+  const { attachColumnResize } = await loadResize();
+  const { table, headCells, handles } = resizableTable();
+  const onChange = vi.fn();
+  const { restoreWidth, widths } = track(
+    attachColumnResize({
+      table,
+      options: {
+        headCells,
+        maxWidth: () => 200,
+        onResize: () => undefined,
+        onChange,
+      },
+    }),
+  );
+  // 実行
+  restoreWidth({ column: 0, width: 180 });
+  restoreWidth({ column: 1, width: 400 });
+  // 検証
+  expect(headCells[0]?.offsetWidth).toBe(180);
+  expect(headCells[1]?.offsetWidth).toBe(200);
+  expect(widths()).toEqual([
+    { column: 0, width: 180 },
+    { column: 1, width: 400 },
+  ]);
+  expect(onChange).not.toHaveBeenCalled();
+  // 実行: 読者の操作で狭める
+  press({ handle: defined(handles[1]), key: "ArrowLeft" });
+  // 検証
+  expect(headCells[1]?.offsetWidth).toBe(184);
+  expect(widths()).toEqual([
+    { column: 0, width: 180 },
+    { column: 1, width: 184 },
+  ]);
+  expect(onChange).toHaveBeenCalledTimes(1);
+});
+
+// 描けない列の幅は保持のみし、描けるようになった後の drawPending で 1 回描く（正常系）
+test("test_attach_column_resize_when_pending", async () => {
+  // 準備
+  addStyles();
+  const { attachColumnResize } = await loadResize();
+  const { table, headCells } = resizableTable();
+  const head = defined(headCells[0]);
+  const onResize = vi.fn();
+  let drawable = false;
+  const { restoreWidth, drawPending, widths } = track(
+    attachColumnResize({
+      table,
+      options: {
+        headCells,
+        maxWidth: () => 2000,
+        onResize,
+        isDrawable: () => drawable,
+      },
+    }),
+  );
+  // 実行
+  restoreWidth({ column: 0, width: 180 });
+  drawPending();
+  // 検証
+  expect(widths()).toEqual([{ column: 0, width: 180 }]);
+  expect(head.classList.contains("is-resized")).toBe(false);
+  expect(head.style.width).toBe("");
+  // 実行
+  drawable = true;
+  drawPending();
+  drawPending();
+  // 検証
+  expect(head.offsetWidth).toBe(180);
+  expect(onResize).toHaveBeenCalledTimes(1);
+});
+
+// 幅の指定を解除した列は、保持した幅を破棄する（正常系）
+test("test_attach_column_resize_when_width_reset", async () => {
+  // 準備
+  addStyles();
+  const { attachColumnResize } = await loadResize();
+  const { table, headCells, handles } = resizableTable();
+  const head = defined(headCells[0]);
+  const onChange = vi.fn();
+  const { restoreWidth, widths } = track(
+    attachColumnResize({
+      table,
+      options: {
+        headCells,
+        maxWidth: () => 2000,
+        onResize: () => undefined,
+        onChange,
+      },
+    }),
+  );
+  const before = head.offsetWidth;
+  restoreWidth({ column: 0, width: before + 80 });
+  // 実行
+  defined(handles[0]).dispatchEvent(
+    new MouseEvent("dblclick", { bubbles: true, cancelable: true }),
+  );
+  // 検証
+  expect(widths()).toEqual([]);
+  expect(head.offsetWidth).toBe(before);
+  expect(onChange).toHaveBeenCalledTimes(1);
+});
+
+// 余白と利用側の指定によらず、外側の幅を指定した幅にする（正常系）
+test.each(["content-box", "border-box"] as const)(
+  "test_write_column_width (%s)",
+  async (boxSizing) => {
+    // 準備
+    setPageBoxSizing(boxSizing);
+    const { writeColumnWidth } = await loadResize();
+    const root = createRootFromHtml(
+      '<table style="table-layout: fixed; width: 200px; border-spacing: 0"><thead><tr><th style="padding: 0 56px 0 12px">名前</th></tr></thead></table>',
+    );
+    const cell = defined(root.querySelector("th"));
+    // 実行
+    writeColumnWidth({ cell, width: 200 });
+    const written = cell.offsetWidth;
+    defined(root.querySelector("table")).style.width = "auto";
+    cell.style.paddingRight = "24px";
+    // 検証
+    expect(written).toBe(200);
+    expect(cell.offsetWidth).toBe(200);
+  },
+);

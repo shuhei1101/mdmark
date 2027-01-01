@@ -5,9 +5,7 @@ implementation: src/map/map.part.ts#renderMapStateDiagram
 story: Parts/MapState
 states:
   - name: Default
-    description: 開始（黒丸）・終了（二重丸）・分岐（ひし形）・状態・入れ子の状態 2 つ（中に `[*]` を持つ「実行中」と、開始・終了を補った「保留」）・同じ状態への遷移・`note right of` のノート
-    notes:
-      定義: モックの `STATE`・`STATE_DATA`（`docs/mock/refs/531/assets/samples.js`）
+    description: 開始・終了・分岐・状態・入れ子の状態 2 つ・同じ状態への遷移・ノートを持つ図
   - name: Playing
     description: 遷移の再生の 6 本目。その遷移と両端の状態のほかが薄く、その線の上をデータの印が流れる
     args:
@@ -36,32 +34,26 @@ states:
   - name: Narrow
     description: 幅 390px の置き場所
   - name: WrappedName
-    description: 設定の `map.kinds` の `state` で種類の行を持ち、名前（「支払いの確認を待っている状態」）がノードの幅で 2 行に折り返す状態。ノードは種類の行と折り返した名前の行が全て入る高さで、名前の最後の行がノードの下の余白（`padding-bottom`）より上にある
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map の構成図・状態遷移図で折り返すノードの名前をノードに収めて描く）の状態遷移図
+    description: 種類の行を持ち、名前が 2 行に折り返す状態。全ての行が入る高さで、下の余白に食い込まない
   - name: LineBreaks
     description: 状態の名前と説明・遷移のラベル・ノート・入れ子の状態のタイトルに改行を持つ。どれも 2 行で、ノードとノートは行数の高さになり、遷移のラベルが状態に重ならない
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map の構成図の部品で描く図の文字を改行する）の `stateDiagram-v2`
   - name: WireLabelsClear
-    description: '`direction LR` の状態遷移図で、遷移が日本語 10〜20 文字のラベルを持ち、同じ状態への遷移を 1 つ含む。隣り合う段の間がラベルの幅に合わせて広がり、全てのラベルが、状態にもほかのラベルにも重ならずに見える'
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map の線のラベルをノードとほかのラベルに重ねない）の `stateDiagram-v2` に、同じ状態への遷移を 1 つ加えた図
-lead: map の `stateDiagram-v2`・`stateDiagram` を、状態をノード、入れ子の状態をグループにして構成図の部品の上に描く。開始・終了・分岐の形状、同じ状態への遷移の線、ノートのノード、入れ子の状態の開始・終了の補いを持つ。
+    description: '`LR` の図で、10〜20 文字のラベルを、状態にもほかのラベルにも重ならずに描く'
+lead: map の `stateDiagram-v2`・`stateDiagram` を、状態をノード、入れ子の状態をグループにして描く。開始・終了・分岐の形状とノートを持つ
 args:
   - name: layout
     type: object
     required: true
-    description: 自動配置の結果（`MapLayout`）。状態はノード、入れ子の状態はグループ。入れ子の状態そのものへの遷移は中の開始、入れ子の状態からの遷移は中の終了を端にした線で描く
+    description: 自動配置の結果（`MapLayout`）。状態はノード、入れ子の状態はグループ
   - name: layout.nodes[].stateKind
     type: string
     required: true
-    description: '`state`（角の丸いノード）・`start`（黒丸。32px）・`end`（二重丸。32px）・`choice`（ひし形。40px の幅と高さいっぱいに `clip-path` で切り抜く）・`note`（種類の行「ノート」を持つノード）。`start`・`end`・`choice` は名前と種類の行を出さない'
+    description: '状態の形状。`state`・`start`（黒丸）・`end`（二重丸）・`choice`（ひし形）・`note`'
   - name: layout.loops
     type: array
     required: false
     default: '[]'
-    description: 同じ状態への遷移（`{ wire, node, label }`）。状態の右の辺から出て上を回り、上の辺へ戻る線とラベルを描く。ラベルは、線の上の区間のすぐ上に、ほかの遷移のラベルより先に配置する。重ねない対象は、部品設計『mapの構成図』の補足『線のラベルの置き場所』の対象と同じにする。重なる場合は、上の区間に沿って最も近い重ならない位置へ左右にずらし、置き場所が無ければ描かずに押せる帯のツールチップへ出す（要素はオブジェクト）
+    description: 同じ状態への遷移（`{ wire, node, label }`）。状態の右の辺から出て上を回り、上の辺へ戻る線とラベルを描く
   - name: collapsed
     type: array
     required: false
@@ -91,12 +83,12 @@ args:
     type: object
     required: false
     default: なし（下線を付けない）
-    description: 用語から、部品『Markdownの値』で描いた意味の HTML への対応（`data-map-terms`）。状態の名前とノートの文の中の用語を `span.mdmark-term` にする
+    description: 用語から、部品『Markdownの値』で描いた意味の HTML への対応（`data-map-terms`）
   - name: layout.nodes[].style
     type: object
     required: false
     default: なし（map の配色）
-    description: Mermaid の `style` と、`class` の行・`:::` で当てた `classDef` から読み取った色（`{ fill, stroke, color }`）。部品設計『mapの構成図』の `layout.nodes[].style` と同じく、状態のノードの面・枠線・文字の色にする
+    description: Mermaid の `style` と `classDef` から読み取った色（`{ fill, stroke, color }`）
 events:
   - name: 開閉する・中へ入る
     when: 入れ子の状態の山形・タイトルのボタンを押す
@@ -117,7 +109,10 @@ uses:
     how: 状態と遷移の説明
 accessibility:
   rules:
-    - 状態のノードは構成図のノードと同じく、ノードの全体を覆う押せる要素（`span.mdmark-diagram-node-hit`）が `tabindex="0"` を持ってノードの代わりにフォーカスを受け、選んだかを `（選択中）` で伝える。開始・終了・分岐は `aria-label` に「開始」「終了」「分岐」を持ち、フォーカスを持たない
+    - |-
+      状態のノードは構成図のノードと同じく、ノードの全体を覆う押せる要素（`span.mdmark-diagram-node-hit`）が `tabindex="0"` を持ってノードの代わりにフォーカスを受け、
+      選んだかを `（選択中）` で伝える
+    - 開始・終了・分岐は `aria-label` に「開始」「終了」「分岐」を持ち、フォーカスを持たない
     - ノートと破線の線は `aria-hidden` にせず、ノートの文を読み上げの対象にする
     - 同じ状態への遷移の線は、ほかの遷移と同じく押せる帯と `aria-label="{状態}から{状態}への線"` を持つ
 refs:
@@ -136,7 +131,18 @@ tags:
   - name: topic:状態遷移
   - name: topic:図
 notes:
-  再利用と新規作成の判定: |-
-    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
-    | --- | --- | --- | --- |
-    | 状態 WireLabelsClear | 遷移のラベル・同じ状態への遷移 | 部品設計『mapの構成図』の同じ名前の状態・状態 LineBreaks | 役割が似るが、同じ状態への遷移のラベルを含む配置は状態遷移図のみが持つため、別に新規作成する |
+  引数の詳細: |-
+    - `layout`: 入れ子の状態そのものへの遷移は中の開始、入れ子の状態からの遷移は中の終了を端にした線で描く
+    - `layout.nodes[].stateKind`: `state`（角の丸いノード）・`start`（黒丸。32px）・`end`（二重丸。32px）・`choice`（ひし形。
+      40px の幅と高さいっぱいに `clip-path` で切り抜く）・`note`（種類の行「ノート」を持つノード）。`start`・`end`・`choice` は名前と種類の行を出さない
+    - `layout.loops`: ラベルは、線の上の区間のすぐ上に、ほかの遷移のラベルより先に配置する。重ねない対象は、部品設計『mapの構成図』の補足『線のラベルの置き場所』の対象と同じにする。重なる場合は、
+      上の区間に沿って最も近い重ならない位置へ左右にずらし、置き場所が無ければ描かずに押せる帯のツールチップへ出す（要素はオブジェクト）
+    - `terms`: 状態の名前とノートの文の中の用語を `span.mdmark-term` にする
+    - `layout.nodes[].style`: Mermaid の `style` と、
+      `class` の行・`:::` で当てた `classDef` から読み取った色（`{ fill, stroke, color }`）。部品設計『mapの構成図』の `layout.nodes[].style` と同じく、
+      状態のノードの面・枠線・文字の色にする
+  状態の補足: |-
+    - `Default`: モックの `STATE`・`STATE_DATA`（`docs/mock/refs/531/assets/samples.js`）
+    - `WrappedName`: インターフェース定義『文書を描く』の正常系（map の構成図・状態遷移図で折り返すノードの名前をノードに収めて描く）の状態遷移図
+    - `LineBreaks`: インターフェース定義『文書を描く』の正常系（map の構成図の部品で描く図の文字を改行する）の `stateDiagram-v2`
+    - `WireLabelsClear`: インターフェース定義『文書を描く』の正常系（map の線のラベルをノードとほかのラベルに重ねない）の `stateDiagram-v2` に、同じ状態への遷移を 1 つ加えた図

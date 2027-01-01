@@ -3,28 +3,28 @@ visibility: internal
 title: mapのマインドマップ
 implementation: src/map/map.part.ts#renderMapMindmap
 story: Parts/MapMindmap
-lead: map の `mindmap` を、根を左端に配置して子を右へ記載順に上から並べる配置（既定）か根を中央に配置する配置で、記載した形状の項目と 1 レイヤー目の枝ごとの色の曲線にして描き、項目の枠線の内側の開閉のボタンと、根からの道筋と子孫を残す選択を持つ。
+lead: map の `mindmap` を、根を左端か中央に配置し、記載した形状の項目と枝ごとの色の曲線で描く。開閉のボタンと、道筋を残す選択を持つ
 args:
   - name: tree
     type: object
     required: true
-    description: 木の配置の結果。項目ごとの位置と大きさ・形状・側（`left`・`right`・`root`。`arrange` が `tidy` のときは根のほかは全て `right`）・枝の色・子を持つか・子孫の数と、親から子への曲線の始点と終点（親の子の側の辺から、子の親の側の辺へ）。項目の幅は、描くフォントで測った名前の幅に左右の余白と枠線を加え（上限 200px。上限を超える名前だけを文節の切れ目で折り返し、高さを行の数に合わせる）、開閉のボタン（24px）と説明のマーカー（24px）の幅を上限の外に加えた幅
+    description: 木の配置の結果
   - name: tree.items[].shape
     type: enum
     required: true
     choices: square・rounded・circle・bang・cloud・hexagon・plain
-    description: 項目の形状。`plain` は枝の色の 1px の枠線を持つ角の丸い四角（角の半径 6px）、`bang`・`hexagon` は切り抜いて枝の色を薄く混ぜた面で描く。切り抜く形状は開閉のボタンを枠線から離して内側に配置し、ボタンの側の余白を広げる
+    description: 項目の形状
   - name: tree.items[].color
     type: string
     required: false
     default: なし（根は文字の色）
-    description: 縁と線の色の名前。根からの 1 レイヤー目の枝で決める（`blue`・`green`・`orange`・`purple`・`red`・`yellow` の順）。補足の `layout` の `color` を持つ項目は、形状の指定の有無によらず、その色の名前の面も付ける。`bang`・`hexagon` が持つ面より優先し、ポインターを重ねた項目と選んだ項目の面はこの面より優先する
+    description: 縁と線の色の名前。根からの 1 レイヤー目の枝で決める（`blue`・`green`・`orange`・`purple`・`red`・`yellow` の順）
   - name: arrange
     type: enum
     required: false
     choices: tidy・radial
     default: tidy
-    description: 配置。`tidy` は根を左端に配置し、子を親の右へ記載順に上から並べ、親を子の並びの縦の中央に配置する。`radial` は根を中央に配置し、根の子を左右に振り分けて外へ広げる。最初に描いたときのスクロールは、`tidy` は左端、`radial` は根を表示する枠の中央にする
+    description: 配置。`tidy` は根を左端に配置し、子を親の右へ記載順に上から並べ、親を子の並びの縦の中央に配置する
   - name: collapsed
     type: array
     required: false
@@ -39,7 +39,7 @@ args:
     type: object
     required: false
     default: なし（薄くしない）
-    description: 案内で強調する項目（`{ nodes }`。構成図の部品の `focus` と補足の `walkthroughs` と同じキー）。強調する項目と根からの道筋のほかを薄くする。選択を優先する
+    description: 案内で強調する項目（`{ nodes }`。構成図の部品の `focus` と補足の `walkthroughs` と同じキー）
   - name: hints
     type: boolean
     required: false
@@ -49,7 +49,7 @@ args:
     type: object
     required: false
     default: なし（下線を付けない）
-    description: 用語から、部品『Markdownの値』で描いた意味の HTML への対応（`data-map-terms`）。項目の名前の中の用語を `span.mdmark-term` にする
+    description: 用語から、部品『Markdownの値』で描いた意味の HTML への対応（`data-map-terms`）
 events:
   - name: 開閉する
     when: 子を持つ項目の枠線の内側の開閉のボタンを押す
@@ -61,9 +61,7 @@ events:
     description: '`mount` が `selected` を切り替える。説明のマーカー・開閉のボタンでは選ばない'
 states:
   - name: Default
-    description: 根 1 つ・1 レイヤー目の枝 4 つ・項目 14 個を、根を左端に配置する配置で描く。形状 6 種と形状の指定の無い項目、30 文字の名前、説明を持つ項目 2 つ。子を持つ項目の枠線の内側の名前の前に開閉のボタン
-    notes:
-      定義: モックの `MINDMAP`・`MINDMAP_DATA`（`docs/mock/refs/649/assets/samples.js`）。外観はモック `docs/mock/components/map-mindmap-tidy/` の親を子の並びの縦の中央に配置する案と、開閉のボタンを名前の前に配置する案（確認ログ）
+    description: 根を左端に配置した、枝 4 つ・項目 14 個の図。形状 6 種・長い名前・説明を持つ
   - name: Radial
     description: '`arrange` を `radial` にした。根を中央に配置し、1 レイヤー目の枝を左右に分けて外へ広げる。開閉のボタンは項目の枠線の内側'
     args:
@@ -85,9 +83,7 @@ states:
       - name: selected
         value: 利用者を増やす
   - name: Colored
-    description: 補足の `layout` で「目的」（四角）に `purple`、形状の指定の無い「利用者を増やす」に `green`、六角形の「スケジュール」に `red`、「予算」に `collapsed` を持つ。色を指定した 3 つはその色の面で、「目的」と「利用者を増やす」は縁もその色で描かれ、「予算」は閉じて描かれる
-    notes:
-      定義: モックの `MINDMAP_LAYOUT_DATA` に、「利用者を増やす」の `green` と「スケジュール」の `red` を加えたもの。座標と並び順の記載の警告は `mount` が図の枠の前に出すため、この部品の状態には含めない
+    description: 3 つの項目の色と、閉じた枝を指定した。色は面に適用し、六角形のほかは縁も同じ色にする
   - name: Walked
     description: 案内の手順 2。全体の図のまま「人手が足りない」と根からそこまでの道筋のほかが薄い
     args:
@@ -101,9 +97,7 @@ states:
   - name: Narrow
     description: 幅 390px の置き場所。等倍のまま、左端から表示した状態
   - name: LineBreaks
-    description: 根・子を持つ項目・末端の項目の名前に改行を持つ。どれも 2 行で、項目は行数の高さになり、上下の兄弟に重ならない。子を持つ項目の開閉のボタンは、2 行の名前の縦の中央にある
-    notes:
-      定義: インターフェース定義『文書を描く』の正常系（map のマインドマップと軸と格子の配置の図の文字を改行する）の `mindmap`
+    description: 根・枝・末端の名前の改行。どれも 2 行で兄弟に重ならず、ボタンは名前の縦の中央にある
 uses:
   - component: CMP-472-5#
     how: 項目のノードと押せる要素・説明のマーカー・強調の薄い表示・グループの開閉のボタンと同じ山形のアイコン。入れ子の自動配置・グループ・線の矢じり・ドラッグ・中へ入る・戻るボタンは使用しない
@@ -111,12 +105,17 @@ uses:
     how: 項目の説明
 accessibility:
   rules:
-    - 項目は構成図のノードと同じく、項目の `div` がフォーカスを受けず、項目の全体を覆う押せる要素（`role="button"`・`tabindex="0"`・`aria-roledescription="項目"`）が項目の名前のスクリーンリーダー向けの名前を持ってフォーカスを受ける。項目の中にフォーカスできる要素を入れ子にせず、開閉のボタンと説明のマーカーは押せる要素と兄弟にする。フォーカスの枠線を項目の外側に出す
+    - |-
+      項目は構成図のノードと同じく、項目の `div` がフォーカスを受けず、
+      項目の全体を覆う押せる要素（`role="button"`・`tabindex="0"`・`aria-roledescription="項目"`）が項目の名前のスクリーンリーダー向けの名前を持ってフォーカスを受ける
+    - 項目の中にフォーカスできる要素を入れ子にせず、開閉のボタンと説明のマーカーは押せる要素と兄弟にする。フォーカスの枠線を項目の外側に出す
     - 選んだかを項目の `data-selected` と、スクリーンリーダー向けの名前の末尾の `（選択中）` で伝える（`aria-pressed` は付けない）
-    - 開閉のボタンは `aria-expanded` と、「{名前}の子孫を閉じる」「{名前}の子孫 {数} 件を開く」の名前を持つ。開閉のボタンと説明のマーカーは押せる範囲を 24px 四方以上にし、項目の枠線の内側の名前の前（開閉のボタン）と右端（説明のマーカー）に配置する
+    - 開閉のボタンは `aria-expanded` と、「{名前}の子孫を閉じる」「{名前}の子孫 {数} 件を開く」の名前を持つ
+    - 開閉のボタンと説明のマーカーは押せる範囲を 24px 四方以上にし、項目の枠線の内側の名前の前（開閉のボタン）と右端（説明のマーカー）に配置する
     - 枝の曲線と子孫の数のバッジは飾りとして `aria-hidden` にする（子孫の数は開閉のボタンの名前が伝える）
     - 枝の色だけで枝を区別させず、線で親子を示す
-    - 項目の名前は 13px・標準の太さ（400）、根の名前は 15px・600 にする（構成図のノードの名前と同じ大きさ。確認ログ）。ポインターを重ねた項目は面に枝の色（補足の `color` を持つ項目はその色）を 10%、選んだ項目は 18% 敷き、名前の文字の上のポインターの形状も `pointer` にする（選んだ項目は今の外側の枠線も保つ）
+    - 項目の名前は 13px・標準の太さ（400）、根の名前は 15px・600 にする（構成図のノードの名前と同じ大きさ。確認ログ）
+    - ポインターを重ねた項目は面に枝の色（補足の `color` を持つ項目はその色）を 10%、選んだ項目は 18% 敷き、名前の文字の上のポインターの形状も `pointer` にする（選んだ項目は今の外側の枠線も保つ）
 refs:
   - to: IF-472-35
     item: constraints[map のマインドマップ]
@@ -129,3 +128,21 @@ tags:
   - name: topic:マインドマップ
   - name: topic:図
   - name: topic:色
+notes:
+  引数の詳細: |-
+    - `tree`: 項目ごとの位置と大きさ・形状・側（`left`・`right`・`root`。`arrange` が `tidy` のときは根のほかは全て `right`）・枝の色・子を持つか・子孫の数と、
+      親から子への曲線の始点と終点（親の子の側の辺から、子の親の側の辺へ）。項目の幅は、描くフォントで測った名前の幅に左右の余白と枠線を加え（上限 200px。上限を超える名前だけを文節の切れ目で折り返し、高さを行の数に合わせる）、
+      開閉のボタン（24px）と説明のマーカー（24px）の幅を上限の外に加えた幅
+    - `tree.items[].shape`: `plain` は枝の色の 1px の枠線を持つ角の丸い四角（角の半径 6px）、
+      `bang`・`hexagon` は切り抜いて枝の色を薄く混ぜた面で描く。切り抜く形状は開閉のボタンを枠線から離して内側に配置し、ボタンの側の余白を広げる
+    - `tree.items[].color`: 補足の `layout` の `color` を持つ項目は、形状の指定の有無によらず、その色の名前の面も付ける。`bang`・`hexagon` が持つ面より優先し、
+      ポインターを重ねた項目と選んだ項目の面はこの面より優先する
+    - `arrange`: `radial` は根を中央に配置し、根の子を左右に振り分けて外へ広げる。最初に描いたときのスクロールは、`tidy` は左端、`radial` は根を表示する枠の中央にする
+    - `focus`: 強調する項目と根からの道筋のほかを薄くする。選択を優先する
+    - `terms`: 項目の名前の中の用語を `span.mdmark-term` にする
+  状態の補足: |-
+    - `Default`: モックの `MINDMAP`・`MINDMAP_DATA`（`docs/mock/refs/649/assets/samples.js`）。
+      外観はモック `docs/mock/components/map-mindmap-tidy/` の親を子の並びの縦の中央に配置する案と、開閉のボタンを名前の前に配置する案（確認ログ）
+    - `Colored`: モックの `MINDMAP_LAYOUT_DATA` に、
+      「利用者を増やす」の `green` と「スケジュール」の `red` を加えたもの。座標と並び順の記載の警告は `mount` が図の枠の前に出すため、この部品の状態には含めない
+    - `LineBreaks`: インターフェース定義『文書を描く』の正常系（map のマインドマップと軸と格子の配置の図の文字を改行する）の `mindmap`

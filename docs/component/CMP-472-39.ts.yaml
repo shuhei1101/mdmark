@@ -5,9 +5,7 @@ implementation: "src/diagram/diagram.part.ts#renderDiagramFrame"
 story: "Parts/DiagramFrame"
 states:
   - name: Fit
-    description: 開いたとき。全体が収まる倍率（倍率のボタンは 100%）で、右上のパネルは畳んで倍率のボタンと開閉のボタンだけを出す。表示する枠は `data-at-fit` を持ち、縦にスクロールしない
-    notes:
-      定義: 部品設計『グラフ』の SixSeries と同じグラフの定義
+    description: 開いた直後。全体が収まる倍率（100%）で、パネルは畳み、縦にスクロールしない。部品設計『グラフ』の SixSeries と同じグラフの定義
   - name: Zoomed
     description: 1 段拡大して位置を動かし、パネルを開いた。縮小・倍率・拡大・全画面・開閉のボタンが 1 行に並び、表示する枠は縦にもスクロールできる
     args:
@@ -22,8 +20,6 @@ states:
         value: '5'
       - name: panelOpen
         value: 'true'
-    notes:
-      定義: 全体が収まる倍率が 1 の図で描く（`zoom` は定義の大きさを 1 とする値のため）
   - name: Narrow
     description: 狭い枠（幅 30rem 未満）で拡大してパネルを開いた。凡例を折り返し、パネルはボタンを 1.5rem 四方にして間を詰め、折り返さず 1 行に収める
     args:
@@ -40,15 +36,11 @@ states:
         value: 'true'
   - name: InFramedSurface
     description: '利用側の枠を持つ面の中。面で `--mdmark-diagram-box-shadow: none` を指定し、表示するノードの線が無い'
-    notes:
-      定義: 'ストーリーは図の枠を線と影を持つ面の要素で包み、面に `--mdmark-diagram-box-shadow: none` を指定する'
   - name: InFramedSurfaceFullscreen
-    description: '枠を持つ面の中の図を全画面で開いたとき。面に指定した `--mdmark-diagram-box-shadow: none` を受け継がず、モーダルの中の表示するノードに既定の線がある'
+    description: '影の無い面の中の図を全画面で開いた。モーダルの中の図の枠には、既定の線がある。`InFramedSurface` と同じ面で包む'
     args:
       - name: modal
         value: 'true'
-    notes:
-      定義: '`InFramedSurface` と同じ面で包む'
   - name: Resized
     description: リサイズハンドルで表示する枠を低くした。全体が収まる倍率を幅と高さで求め、倍率のボタンは 100%
     args:
@@ -62,7 +54,7 @@ states:
       - name: resizable
         value: "'false'"
   - name: Mermaid
-    description: 種類 `mermaid`。タイトルは題名だけで範囲と更新日を出さず、凡例の場所を取らない
+    description: 種類 `mermaid`。タイトルは題名だけで範囲と更新日を出さず、凡例の場所を取らない。部品設計『mermaid の図』の Flowchart と同じ SVG
     args:
       - name: kind
         value: mermaid
@@ -70,10 +62,8 @@ states:
         value: 問い合わせの受付
       - name: legend
         value: "'[]'"
-    notes:
-      定義: 部品設計『mermaid の図』の Flowchart と同じ SVG
   - name: Map
-    description: 種類 `map`。タイトルは題名だけで範囲と更新日と凡例が無く、置き場所の幅いっぱいで、開いたパネルの先頭に外へ戻る（押せない）・全て開く・全て閉じる・配置と選択を元に戻す（押せない）が並ぶ
+    description: 種類 `map`。タイトルは題名のみで凡例が無く、開いたパネルの先頭に map のボタンが並ぶ。部品設計『mapの構成図』の Default
     args:
       - name: kind
         value: map
@@ -83,15 +73,11 @@ states:
         value: "'true'"
       - name: panelOpen
         value: 'true'
-    notes:
-      定義: 部品設計『mapの構成図』の Default
   - name: ResizedToFit
     description: リサイズハンドルをダブルクリックした。倍率は変わらず、表示する枠の高さが今の倍率の図の全体が収まる高さになる
     args:
       - name: zoom
         value: '1.25'
-    notes:
-      定義: '`Zoomed` と同じ見本の図を描く。`height` には、見本の図の等倍の高さに `zoom` を掛けた値を指定する'
   - name: MapInGroup
     description: 種類 `map` で外のグループの中へ入った。畳んだパネルに、外へ戻る（押せる）・倍率・開閉のボタンが並ぶ
     args:
@@ -101,10 +87,8 @@ states:
         value: "'[]'"
       - name: wide
         value: "'true'"
-    notes:
-      定義: 部品設計『mapの構成図』の Default を、外のグループの中へ入った状態で描く。`tools` の外へ戻るは `disabled` が `false`
   - name: PlainMap
-    description: 種類 `map` で、map の範囲の外の純粋な Mermaid を描いた図（`data-map-plain`）。front matter の `title` も `accTitle` も無いので、タイトルが図の種類の名前（シーケンス図）
+    description: map の範囲の外の純粋な Mermaid の図。タイトルは、図の種類の名前（シーケンス図）になる。部品設計『mapのシーケンス図』の Plain
     args:
       - name: kind
         value: map
@@ -114,16 +98,12 @@ states:
         value: "'[]'"
       - name: wide
         value: "'true'"
-    notes:
-      定義: 部品設計『mapのシーケンス図』の Plain
   - name: SequenceHeadsStuck
-    description: map のシーケンス図で、文書をスクロールして表示する枠の上端が画面の上端より上へ出た。参加者の行が画面の上端から `--mdmark-sticky-top` の位置に留まり、表示する枠の左と上の枠線が欠けない
+    description: スクロールで枠の上端が隠れたシーケンス図。参加者の行が、画面の上端の下に留まる。部品設計『mapのシーケンス図』の HeadsStuck
     args:
       - name: kind
         value: map
     screenshot: false
-    notes:
-      定義: 部品設計『mapのシーケンス図』の HeadsStuck
   - name: Min
     description: 下限（全体が収まる倍率の 0.25 倍。倍率のボタンは 25%）でパネルを開いた。縮小は押せず、表示する枠は `data-at-fit` を持つ
     args:
@@ -131,10 +111,8 @@ states:
         value: '0.25'
       - name: panelOpen
         value: 'true'
-    notes:
-      定義: 全体が収まる倍率が 1 の図で描く（`zoom` は定義の大きさを 1 とする値のため）
   - name: MapExportOpen
-    description: 種類 `map` でパネルを開き、書き出すボタンを押した。全画面のボタンの隣の書き出すボタンが `aria-expanded="true"` で、その下に「SVG」「PNG」の 2 つのボタンの要素が表示する枠の中に重なる
+    description: 書き出すボタンを押した map の図。下に「SVG」「PNG」の 2 つのボタンが重なる
     args:
       - name: kind
         value: map
@@ -150,10 +128,8 @@ states:
         value: 'true'
       - name: listable
         value: 'true'
-    notes:
-      定義: 部品設計『mapの構成図』の Default。モック `docs/mock/components/map-export-list/` の「メニューを開いた状態」と同じ見た目（モックは popover で開くが、この部品は絶対配置の要素で開く）
   - name: MapListView
-    description: 種類 `map` で一覧の表示のボタンを押した。ボタンが `aria-pressed="true"` で、表示する枠の中に部品『mapの一覧』の Flow が出て、最初の項目がパネルの下から始まる
+    description: 一覧の表示のボタンを押した map の図。枠の中に一覧が出て、パネルの下から始まる。部品設計『mapの一覧』の Flow を表示する枠に差し込む
     args:
       - name: kind
         value: map
@@ -167,8 +143,6 @@ states:
         value: 'true'
       - name: listView
         value: 'true'
-    notes:
-      定義: 部品設計『mapの一覧』の Flow を表示する枠に差し込む
   - name: MapListViewNarrow
     description: 幅 390px の置き場所で一覧の表示にした。計画した変更のバッジを持つ最初の項目がパネルと重ならない
     args:
@@ -184,10 +158,8 @@ states:
         value: 'true'
       - name: listView
         value: 'true'
-    notes:
-      定義: 部品設計『mapの一覧』の WithChanges を差し込む
   - name: MapNoList
-    description: 種類 `map` のガントチャートでパネルを開いた。書き出すボタンがあり、一覧の表示のボタンが無い
+    description: 種類 `map` のガントチャートでパネルを開いた。書き出すボタンがあり、一覧の表示のボタンが無い。部品設計『mapの軸と格子の配置の図』のガントチャート
     args:
       - name: kind
         value: map
@@ -201,10 +173,8 @@ states:
         value: 'true'
       - name: listable
         value: 'false'
-    notes:
-      定義: 部品設計『mapの軸と格子の配置の図』のガントチャート
   - name: MapExportFailed
-    description: PNG を選んだが canvas を作れなかった。「SVG」「PNG」のボタンの下に「この大きさの図は PNG にできません。SVG で書き出してください。」があり、要素は開いたまま
+    description: PNG の canvas を作れなかった。SVG での書き出しを案内する文を出し、要素は開いたまま
     args:
       - name: kind
         value: map
@@ -220,14 +190,12 @@ states:
         value: 'true'
       - name: listable
         value: 'true'
-    notes:
-      定義: MapExportOpen と同じ図で、PNG にできなかった後の状態（`role="status"` の文を入れた要素）を描く。`HTMLCanvasElement.prototype.toBlob` を `null` を渡す関数に差し替えて PNG を押す動きは、単体テスト `test_attach_map_export_when_png_unavailable` で確認する
   - name: FitTall
-    description: 縦に長い図を `--mdmark-diagram-max-height` で切られた表示する枠で開いたとき。全体が収まる倍率でも図が枠に縦に収まらず、表示する枠は `data-at-fit` を持たずに縦にもスクロールする（指の縦の移動で図の中を動かせる）
+    description: 枠の高さが上限で切られた縦長の図。全体が収まる倍率でも、縦にスクロールする
   - name: ResizeHandleHover
     description: リサイズハンドルにポインターを乗せた。中央の横棒の色が `--mdmark-color-text` になる
   - name: MapRaw
-    description: 種類 `map` で Raw を押した。パネルの倍率の前の `Raw` のボタンが `aria-pressed="true"` で、表示する枠の中に記法がパネルの下から出て図が隠れている
+    description: '`Raw` のボタンを押した map の図。枠の中に記法が出て、図が隠れる'
     args:
       - name: kind
         value: map
@@ -274,25 +242,28 @@ states:
         value: 'true'
       - name: exportable
         value: 'true'
-    notes:
-      定義: 表示する枠には部品『mapの構成図』の PlannedChanges と同じ `changes` を持つ図を差し込む
   - name: Fill
-    description: 置き場所の高さいっぱいに広げた。図の枠の上端と下端が置き場所にそろい、表示する枠はタイトルと凡例を除いた残りの高さで、縦に長い図の全体が収まる（倍率のボタンは 100%、表示する枠は `data-at-fit` を持つ）。リサイズハンドルが無い
+    description: 置き場所の高さいっぱいに広げた縦長の図。全体が収まり、リサイズハンドルが無い
     args:
       - name: fill
         value: "'true'"
-    notes:
-      定義: 'FitTall と同じ縦に長い図。ストーリーは図の枠を、`data-fill` を持つ高さ 480px の `mdmark-map` の要素（カスタム要素は登録しない）で包む'
   - name: FillNoHeight
     description: 高さの無い置き場所で `fill` を指定した。表示する枠の高さと倍率は FitTall と同じで、リサイズハンドルが無い
     args:
       - name: fill
         value: "'true'"
-    notes:
-      定義: 'FitTall と同じ縦に長い図。ストーリーは図の枠を、`data-fill` を持ち高さを指定しない `mdmark-map` の要素（カスタム要素は登録しない）で包む'
+  - name: MapLabelOverflow
+    description: 左右へはみ出すラベルを先頭から表示する。図は SC-472-8 のはみ出すラベルのシナリオの `TD` の分岐
+    args:
+      - name: kind
+        value: map
+      - name: legend
+        value: "'[]'"
+      - name: wide
+        value: "'true'"
 lead: |-
-  図の部品（グラフ・mermaid の図・map の図）を囲む枠。タイトル（題名・範囲・更新日）・図を出す表示する枠・凡例をこの順に配置し、表示する枠の右上に重ねたボタンのパネルと、拡大・縮小・移動・ピンチ・全画面のモーダルと、表示する枠の高さを変える下端のリサイズハンドルを持つ。
-  パネルと表示する枠は、表示するノード（`.mdmark-diagram-box`）にまとめる。ボタンは 1.75rem 四方（図の枠の幅が 30rem 未満のとき 1.5rem）、パネルの余白は 0.125rem。
+  グラフ・mermaid の図・map の図を囲む枠。タイトル・表示する枠・凡例を配置し、
+  拡大・移動・全画面のボタンのパネルと、高さを変えるリサイズハンドルを持つ
 args:
   - name: kind
     type: enum
@@ -314,11 +285,11 @@ args:
   - name: legend
     type: array
     required: true
-    description: 凡例の項目（`{ sample, label }`。`sample` はノードの種類・線の種類・系列のどれか）。図の下に並べる。空のときは凡例の `ul` に `hidden` を付け、凡例の場所を取らない（要素はオブジェクト）
+    description: 凡例の項目（`{ sample, label }`。`sample` はノードの種類・線の種類・系列のどれか）。図の下に並べる
   - name: zoom
     type: number
     default: 全体が収まる倍率
-    description: 今の倍率（定義の大きさを 1 とする）。全体が収まる倍率の 0.25 倍から 5 倍まで。全体が収まる倍率以下で、図の高さが表示する枠の高さに収まるときは表示する枠に `data-at-fit` を付け、縦にスクロールさせない
+    description: 今の倍率（定義の大きさを 1 とする）。全体が収まる倍率の 0.25 倍から 5 倍まで
   - name: fit
     type: number
     default: '1'
@@ -330,7 +301,7 @@ args:
   - name: resizable
     type: boolean
     default: "'true'"
-    description: 表示する枠の下端にリサイズハンドルを配置するか。`modal` が `true` のときと、`fill` が `true` のときと、機能 `diagram-resize` がオフのときは `false`
+    description: 表示する枠の下端にリサイズハンドルを配置するか
   - name: height
     type: number
     required: false
@@ -339,15 +310,15 @@ args:
   - name: wide
     type: boolean
     default: 'false'
-    description: 置き場所の幅いっぱいに広げるか（右側の目次をピン止めしていないときは右端の線の手前、ピン止めしたときはパネルの手前まで）。`true` のときは本文の幅との切り替えのボタンを出さず、倍率を 1 より小さくしない。種類 `map` は `true`
+    description: 置き場所の幅いっぱいに広げるか（右側の目次をピン止めしていないときは右端の線の手前、ピン止めしたときはパネルの手前まで）
   - name: panelOpen
     type: boolean
     default: '''false'''
-    description: 右上のパネルを開いているか。`false` のときは倍率のボタンと開閉のボタン（グループの中では外へ戻るも）だけを出し、`true` のときは `tools`・縮小・倍率・拡大・全画面・開閉のボタンを 1 行に並べる。開閉のボタンの `aria-expanded` に入れる
+    description: 右上のパネルを開いているか
   - name: tools
     type: array
     default: '[]'
-    description: パネルの先頭に並べるボタン（`{ name, label, disabled }`。`name` はアイコン、`label` はスクリーンリーダー向けの名前と `title`）。`panelOpen` が `true` のときだけ出し、外へ戻るは `disabled` が `false` の間は畳んだパネルにも出す。種類 `map` は、構成図では外へ戻る・全て開く・全て閉じる・配置と選択を元に戻す、シーケンス図では外へ戻る・全て開く・全て閉じる・参加者の並び順と選択を元に戻す（要素はオブジェクト）
+    description: パネルの先頭に並べるボタン（`{ name, label, disabled }`）。開いたパネルに出す
   - name: exportable
     type: boolean
     required: false
@@ -358,29 +329,29 @@ args:
     required: false
     default: "'false'"
     enabled_when: '`exportable` が `true` のとき'
-    description: 書き出すボタンの下の「SVG」「PNG」の 2 つのボタンの要素（`div.mdmark-diagram-export`）を表示しているか。表示する枠の中に絶対配置し、表示・非表示を `hidden` で切り替える（Popover API は使用しない）。書き出すボタンの `aria-expanded` に入れる
+    description: 書き出すボタンの下の「SVG」「PNG」の 2 つのボタンの要素（`div.mdmark-diagram-export`）を表示しているか
   - name: listable
     type: boolean
     required: false
     default: "'false'"
-    description: パネルの `tools` の先頭に一覧の表示のボタン（lucide の `list-tree`）を配置するか。種類 `map` の構成図の部品の上に描く図とシーケンス図は `true`、マインドマップと軸と格子の配置の図は `false`
+    description: パネルの `tools` の先頭に一覧の表示のボタン（lucide の `list-tree`）を配置するか
   - name: listView
     type: boolean
     required: false
     default: "'false'"
     enabled_when: '`listable` が `true` のとき'
-    description: 表示する枠の中を図から一覧（部品『mapの一覧』）に替えているか。一覧の表示のボタンの `aria-pressed` に入れ、`true` のときは図を `hidden` にする。倍率・位置・開閉は保ち、一覧の上の余白をパネルの高さ分とる。一覧は先頭から出し（図の位置は図に戻すときに戻す）、畳んだパネルでも押した一覧の表示のボタンは隠さない
+    description: 表示する枠の中を図から一覧（部品『mapの一覧』）に替えているか
   - name: rawable
     type: boolean
     required: false
     default: 'false'
-    description: パネルの倍率のボタンの前に、コードブロックの Raw のボタンと同じアイコンと文字 `Raw` のボタン（`aria-pressed` に `rawShown` を入れる）を配置するか。`map` のカスタム要素の `options.raw` が `true` のときだけ `true`。畳んだパネルでも押した Raw のボタンは隠さない
+    description: パネルに `Raw` のボタンを配置するか。`<mdmark-map>` の `options.raw` が `true` のときに指定する
   - name: rawShown
     type: boolean
     required: false
     default: 'false'
     enabled_when: '`rawable` が `true` のとき'
-    description: 表示する枠の中を図から記法（`rawSource`）に替えているか。`true` のときは図を `hidden` にし、表示する枠の中に `pre.mdmark-diagram-raw` を出す。記法はパネルの下から始め（上の余白をパネルの高さ分とる）、長い行は折り返さず表示する枠の中で横にスクロールする。倍率・位置・開閉は保つ
+    description: 表示する枠の中を図から記法（`rawSource`）に替えているか
   - name: rawSource
     type: string
     required: false
@@ -391,12 +362,12 @@ args:
     type: enum
     required: true
     choices: ノードの種類・線の種類・系列・`change-added`・`change-removed`
-    description: '凡例の項目の見本。`change-added` は `--mdmark-color-diff-add-sign` の 2px の実線の枚、`change-removed` は `--mdmark-color-diff-del-sign` の 2px の破線の枚で描き、map の計画した変更の追加・削除の外観と統一する。`map` のカスタム要素は `options.before` で差分を出したとき、`{ sample: "change-added", label: "追加したもの" }`・`{ sample: "change-removed", label: "削除したもの" }` を指定する'
+    description: '凡例の項目の見本'
   - name: fill
     type: boolean
     required: false
     default: "'false'"
-    description: 図の枠を置き場所の高さいっぱいに広げるか。`true` のときは図の枠に `data-fill` を付け、図の枠・表示するノードを縦の flex にして、表示する枠にタイトルと凡例を除いた残りの高さを全て使用させる。全体が収まる倍率は幅と高さの両方で求め、リサイズハンドルを配置しない。置き場所に高さが無く表示する枠に割り当てる高さが 0 のときは、`false` と同じ高さと倍率で描く。`map` のカスタム要素の `options.fill` が `true` のときだけ `true`
+    description: 図の枠を置き場所の高さいっぱいに広げるか
 slots:
   - name: default
     description: 表示する枠の中に配置する図の本体
@@ -413,23 +384,23 @@ events:
   - name: 拡大・縮小する
     when: 拡大・縮小・倍率のボタンを押すか、表示する枠にフォーカスして `+`・`-`・`0` を押す
     value: 倍率のボタンの文字とスクリーンリーダー向けの名前
-    description: '`mount` が倍率を 1.25 倍ずつ変え（倍率のボタンと `0` は開いたときの倍率と位置に戻す）、ボタンの `disabled` と倍率のボタンの文字・スクリーンリーダー向けの名前と、文書の中の表示する枠の高さの上限（定義の高さ × 今の倍率。`kind` が `map` の図は上限を持たず、リサイズハンドルで図の高さを越えて広げられる）を付け替える'
+    description: '倍率を 1.25 倍ずつ変え、ボタンの状態・名前と、表示する枠の高さの上限を付け替える'
   - name: 動かす
     when: 余白をマウスでドラッグする、矢印キーを押す、指で表示する枠をスクロールする
     value: 表示する枠の `scrollLeft`・`scrollTop`
-    description: '`mount` が表示する枠をスクロールさせる。指の移動はブラウザのスクロールで、ポインターのイベントでは動かさない（表示する枠の `touch-action` は `pan-x pan-y`）'
+    description: '`mount` が表示する枠をスクロールさせる'
   - name: ピンチで拡大・縮小する
     when: 表示する枠の上で 2 本の指の間隔を変える
     value: '倍率のボタンの文字とスクリーンリーダー向けの名前'
-    description: '`mount` が 2 本の指の中点の下の図の点を保って倍率を変え、`touchmove` と Safari の `gesturestart`・`gesturechange` を取り消してページの拡大を止める'
+    description: '2 本の指の中点を保って倍率を変え、ページの拡大を止める'
   - name: 全画面で開く・閉じる
     when: 全画面のボタンを押す。閉じるボタンか Esc を押す
     value: '`dialog` の `open`'
-    description: '`mount` が `modal` を `true` にした枠を `dialog` に描いて開き、閉じたら削除して全画面のボタンへフォーカスを戻す。種類 `map` の図は、複製した図にも通常の表示と同じ map の操作（選択・線の強調とデータの印・開閉・中へ入る・移動・グループの大きさ・案内と再生・書き出す・一覧の表示）を付け直し、開閉・位置・グループの大きさは元の図と同じ状態を使う。Esc は、ツールチップを閉じる・選択を解く・中へ入ったグループから外へ戻る、の順に 1 回に 1 つ行い、どれも無いときに閉じる'
+    description: '`mount` が `modal` を `true` にした枠を `dialog` に描いて開き、閉じたら削除して全画面のボタンへフォーカスを戻す'
   - name: 高さを変える・戻す
     when: リサイズハンドルをドラッグする、フォーカスして `↑`・`↓` を押す。ダブルクリックする
     value: 表示する枠の高さとリサイズハンドルの `aria-valuenow`
-    description: '`mount` が表示する枠の高さを変え（`↑`・`↓` は 32px ずつ。120px 以上。`kind` が `map` の図を除き、今の倍率の図の全体が収まる高さを超えない）、全体が収まる倍率をもう一度求める。ダブルクリックで倍率を変えずに、今の倍率の図の全体が収まる高さにする'
+    description: '表示する枠の高さを変え、全体が収まる倍率をもう一度求める（`↑`・`↓` は 32px ずつ）'
   - name: パネルを開く・畳む
     when: 開閉のボタンを押す
     value: '`panelOpen`（開閉のボタンの `aria-expanded`）'
@@ -437,21 +408,21 @@ events:
   - name: 書き出す
     when: 書き出すボタンを押して「SVG」か「PNG」のボタンを押す
     value: 書き出す形式（`data-export` の `svg`・`png`）
-    description: '`mount` がインターフェース定義の制約『map の図の書き出し』のとおり、今の開閉のまま等倍の図の全体を SVG か 2 倍の PNG にして保存させ、要素を閉じる。PNG の canvas を作れないとき（`getContext` が `null`・`toBlob` が `null`・例外）は保存せず、要素を開いたままその中に「この大きさの図は PNG にできません。SVG で書き出してください。」を `role="status"` で出す。Esc・要素の外側のクリック・もう一度の書き出すボタンでも閉じ、Esc のときは書き出すボタンへフォーカスを戻す'
+    description: '今の開閉のまま、等倍の図の全体を SVG か 2 倍の PNG にして保存させ、要素を閉じる'
   - name: 一覧の表示を切り替える
     when: 一覧の表示のボタンを押す
     value: '`listView`（一覧の表示のボタンの `aria-pressed`）'
-    description: '`mount` が `true` にしたときは部品『mapの一覧』を作って表示する枠に入れ、`false` にしたときは一覧を破棄して図を表示する。図の倍率・位置・開閉は保ち、状態は保存しない'
+    description: '`mount` が `true` にしたときは部品『mapの一覧』を作って表示する枠に入れ、`false` にしたときは一覧を破棄して図を表示する'
 css_properties:
   - name: --mdmark-color-bg-opaque
     syntax: <color>
     description: 右上のパネルと全画面のモーダルの背景色
   - name: --mdmark-diagram-max-height
     syntax: <length>
-    description: 文書の中の表示する枠の最初の高さの上限。開いたときと全体が収まる倍率に戻したときは、高さを定義の高さ × 全体が収まる倍率とこの値の小さいほうにする（全体が収まる倍率は枠の幅で決める）。利用側が高さを変えたときと、`fill` が `true` のときはこの値で止めない
+    description: 文書の中の表示する枠の最初の高さの上限
   - name: --mdmark-diagram-box-shadow
     syntax: none | <shadow>
-    description: 表示するノードの線（`box-shadow` の値）。既定値は `:root` に配置せず `var()` のフォールバックで持ち、描く先の要素で変えた `--mdmark-color-border` に追従する。利用側は枠を持つ面で `none` を指定して線を削除する。操作できる部品の中は mdmark が `none` にし、全画面のモーダルの中はこの値を受け継がず既定の線で描く
+    description: 表示するノードの線（`box-shadow` の値）
 persisted_state:
   - what: 表示する枠の高さ（`kind` が `map` の図を除く）
     store: session_storage
@@ -465,12 +436,29 @@ persisted_state:
     restore_on: 同じタブで同じ `documentKey` の文書の同じ番号の図を描いたとき（再読み込みを含む）。`documentKey` を省いたときは保たない
 accessibility:
   rules:
-    - タイトルは `figcaption` で、表示する枠は `role="group"`・`aria-roledescription="図"`・`aria-labelledby`（タイトル）・`aria-keyshortcuts="+ - 0 ArrowLeft ArrowUp ArrowDown ArrowRight"`・`tabindex="0"` を持ち、フォーカスの枠を見せる
-    - パネルは `role="toolbar"` と `aria-label="「{題名}」の表示"` を持つ。縮小・拡大・全画面・開閉のボタンはアイコンだけで、スクリーンリーダー向けの名前を `縮小`・`拡大`・`全画面で開く`・`全画面を閉じる`・`表示の操作を開く`（開いたとき `表示の操作を閉じる`）にする。開閉のボタンは `aria-expanded` を持ち、畳んだときも開いたときもパネルの右上の同じ位置にある。ボタンは 24px 四方を下回らない
-    - 倍率は縮小と拡大の間のボタンに、全体が収まる倍率を 100% とした今の倍率を `125%` の構造（等幅の数字）で出し、スクリーンリーダー向けの名前を `倍率 {今の倍率}。全体が収まる倍率に戻す` にする（今の名前 `全体が収まる倍率に戻す` で探せる。[コードブロックの HTML を表示し、図・チャートの部品とヒントを持たせる](https://github.com/shuhei1101/mdmark/issues/6) の確認ログ）
+    - |-
+      タイトルは `figcaption` で、表示する枠は `role="group"`・`aria-roledescription="図"`・`aria-labelledby`（タイトル）・
+      `aria-keyshortcuts="+ - 0 ArrowLeft ArrowUp ArrowDown ArrowRight"`・`tabindex="0"` を持ち、フォーカスの枠を見せる
+    - パネルは `role="toolbar"` と `aria-label="「{題名}」の表示"` を持つ
+    - 縮小・拡大・全画面・開閉のボタンはアイコンだけで、スクリーンリーダー向けの名前を `縮小`・`拡大`・`全画面で開く`・`全画面を閉じる`・`表示の操作を開く`（開いたとき `表示の操作を閉じる`）にする
+    - 開閉のボタンは `aria-expanded` を持ち、畳んだときも開いたときもパネルの右上の同じ位置にある。ボタンは 24px 四方を下回らない
+    - |-
+      倍率は縮小と拡大の間のボタンに、全体が収まる倍率を 100% とした今の倍率を `125%` の構造（等幅の数字）で出し、
+      スクリーンリーダー向けの名前を `倍率 {今の倍率}。全体が収まる倍率に戻す` にする（今の名前 `全体が収まる倍率に戻す` で探せる。
+      [コードブロックの HTML を表示し、図・チャートの部品とヒントを持たせる](https://github.com/shuhei1101/mdmark/issues/6) の確認ログ）
     - 凡例は `aria-label="凡例"` の `ul` で、色の見本に名前を並べ、色だけで意味を伝えない
-    - リサイズハンドルは、表示する枠の下端（横のスクロールバーの下）に配置する枠線と面を持たない高さ 24 CSS px 以上の帯で、中央に 40×4 CSS px の角の丸い横棒（`span.mdmark-diagram-resize-bar`。色は平常時 `--mdmark-color-muted`、ポインターを乗せたとき・フォーカスの間・操作している間は `--mdmark-color-text`）を持ち、帯のどこでもドラッグできる `role="separator"`・`aria-orientation="horizontal"`・`tabindex="0"` の要素。`aria-label="「{題名}」の表示の高さ"`・`aria-keyshortcuts="ArrowUp ArrowDown"`・`aria-valuenow`・`aria-valuemin`・`aria-valuemax`（px。`aria-valuemax` は 120px・今の倍率の図の全体が収まる高さ・今の高さの最大）・`aria-valuetext="{高さ}px"` と、操作を記載した `title` を持ち、フォーカスの枠を見せる。ポインターの形状は `ns-resize`
-    - 書き出すボタンはアイコンだけで、スクリーンリーダー向けの名前を `図を書き出す` にし、`aria-expanded` と、開く要素を指す `aria-controls` を持つ（`aria-haspopup` は付けない）。開く要素の 2 つのボタンは文字「SVG」「PNG」を持ち、Tab で移る
+    - |-
+      リサイズハンドルは、表示する枠の下端（横のスクロールバーの下）に配置する枠線と面を持たない高さ 24 CSS px 以上の帯で、
+      中央に 40×4 CSS px の角の丸い横棒（`span.mdmark-diagram-resize-bar`。
+      色は平常時 `--mdmark-color-muted`、ポインターを乗せたとき・フォーカスの間・操作している間は `--mdmark-color-text`）を持ち、
+      帯のどこでもドラッグできる `role="separator"`・`aria-orientation="horizontal"`・`tabindex="0"` の要素
+    - |-
+      `aria-label="「{題名}」の表示の高さ"`・`aria-keyshortcuts="ArrowUp ArrowDown"`・`aria-valuenow`・`aria-valuemin`・
+      `aria-valuemax`（px。`aria-valuemax` は 120px・今の倍率の図の全体が収まる高さ・今の高さの最大）・`aria-valuetext="{高さ}px"` と、操作を記載した `title` を持ち、
+      フォーカスの枠を見せる
+    - ポインターの形状は `ns-resize`
+    - 書き出すボタンはアイコンだけで、スクリーンリーダー向けの名前を `図を書き出す` にし、`aria-expanded` と、開く要素を指す `aria-controls` を持つ（`aria-haspopup` は付けない）
+    - 開く要素の 2 つのボタンは文字「SVG」「PNG」を持ち、Tab で移る
     - 一覧の表示のボタンはアイコンだけで、スクリーンリーダー向けの名前を `一覧で表示` にし、`aria-pressed` で切り替えた状態を伝える
     - '拡大した図は、表示する枠のスクロールバー（`overflow: auto`）でも動かせる。リサイズハンドルは押してもメニューを開かず、高さはドラッグ・`↑`・`↓`・ダブルクリックで変える'
     - Raw のボタンは押した状態を `aria-pressed` で伝え、スクリーンリーダー向けの名前を `Raw（元の記法を表示）` にする
@@ -482,12 +470,54 @@ tags:
   - name: topic:枠
   - name: topic:高さ
 notes:
-  再利用と新規作成の判定: |-
-    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
-    | --- | --- | --- | --- |
-    | Raw のボタン（`rawable`） | Raw・記法・元の表示・切り替え | コードブロックの Raw のボタン（`renderCodeRaw`）・表の元の CSV の切り替え（`renderRawToggle`） | 既存を使用する。`renderCodeRaw` と同じアイコン・文字・`aria-pressed` で描き、パネルの高さに合わせる CSS だけを図の枠に追加する |
-    | Raw の記法の表示（`rawShown`・`rawSource`） | 記法・表示する枠・切り替え | 一覧の表示（`listView`） | 既存を広げる。表示する枠の中を図から別の中身に替え、倍率・位置・開閉を保つ同じ知識で、上の余白の取り方を統一する |
-    | 差分の凡例（`legend[].sample` の `change-added`・`change-removed`） | 凡例・差分・追加・削除 | 凡例（`legend`）・map の計画した変更（`changes`） | 既存を広げる。凡例の見本の種類を 2 つ追加し、外観は計画した変更の色と線に統一する |
+  各項目の詳細: |-
+    - `legend`: 空のときは凡例の `ul` に `hidden` を付け、凡例の場所を取らない（要素はオブジェクト）
+    - `zoom`: 全体が収まる倍率以下で、図の高さが表示する枠の高さに収まるときは表示する枠に `data-at-fit` を付け、縦にスクロールさせない
+    - `resizable`: `modal` が `true` のときと、`fill` が `true` のときと、機能 `diagram-resize` がオフのときは `false`
+    - `wide`: `true` のときは本文の幅との切り替えのボタンを出さず、倍率を 1 より小さくしない。種類 `map` は `true`
+    - `panelOpen`: `false` のときは倍率のボタンと開閉のボタン（グループの中では外へ戻るも）だけを出し、
+      `true` のときは `tools`・縮小・倍率・拡大・全画面・開閉のボタンを 1 行に並べる。開閉のボタンの `aria-expanded` に入れる
+    - `tools`: パネルの先頭に並べるボタン（`{ name, label, disabled }`。`name` はアイコン、`label` はスクリーンリーダー向けの名前と `title`）。
+      `panelOpen` が `true` のときだけ出し、外へ戻るは `disabled` が `false` の間は畳んだパネルにも出す。種類 `map` は、構成図では外へ戻る・全て開く・全て閉じる・配置と選択を元に戻す、
+      シーケンス図では外へ戻る・全て開く・全て閉じる・参加者の並び順と選択を元に戻す（要素はオブジェクト）
+  各項目の詳細（2）: |-
+    - `exportOpen`: 表示する枠の中に絶対配置し、表示・非表示を `hidden` で切り替える（Popover API は使用しない）。書き出すボタンの `aria-expanded` に入れる
+    - `listable`: 種類 `map` の構成図の部品の上に描く図とシーケンス図は `true`、マインドマップと軸と格子の配置の図は `false`
+    - `listView`: 一覧の表示のボタンの `aria-pressed` に入れ、`true` のときは図を `hidden` にする。倍率・位置・開閉は保ち、
+      一覧の上の余白をパネルの高さ分とる。一覧は先頭から出し（図の位置は図に戻すときに戻す）、畳んだパネルでも押した一覧の表示のボタンは隠さない
+    - `rawable`: パネルの倍率のボタンの前に、コードブロックの Raw のボタンと同じアイコンと文字 `Raw` のボタン（`aria-pressed` に `rawShown` を入れる）を配置するか。
+      `map` のカスタム要素の `options.raw` が `true` のときだけ `true`。畳んだパネルでも押した Raw のボタンは隠さない
+    - `rawShown`: `true` のときは図を `hidden` にし、表示する枠の中に `pre.mdmark-diagram-raw` を出す。記法はパネルの下から始め（上の余白をパネルの高さ分とる）、
+      長い行は折り返さず表示する枠の中で横にスクロールする。倍率・位置・開閉は保つ
+  各項目の詳細（3）: |-
+    - `legend[].sample`: `change-added` は `--mdmark-color-diff-add-sign` の 2px の実線の枚、
+      `change-removed` は `--mdmark-color-diff-del-sign` の 2px の破線の枚で描き、
+      map の計画した変更の追加・削除の外観と統一する。`map` のカスタム要素は `options.before` で差分を出したとき、
+      `{ sample: "change-added", label: "追加したもの" }`・`{ sample: "change-removed", label: "削除したもの" }` を指定する
+    - `fill`: `true` のときは図の枠に `data-fill` を付け、図の枠・表示するノードを縦の flex にして、表示する枠にタイトルと凡例を除いた残りの高さを全て使用させる。全体が収まる倍率は幅と高さの両方で求め、
+      リサイズハンドルを配置しない。置き場所に高さが無く表示する枠に割り当てる高さが 0 のときは、
+      `false` と同じ高さと倍率で描く。`map` のカスタム要素の `options.fill` が `true` のときだけ `true`
+    - `--mdmark-diagram-max-height`: 開いたときと全体が収まる倍率に戻したときは、
+      高さを定義の高さ × 全体が収まる倍率とこの値の小さいほうにする（全体が収まる倍率は枠の幅で決める）。利用側が高さを変えたときと、`fill` が `true` のときはこの値で止めない
+  各項目の詳細（4）: |-
+    - `--mdmark-diagram-box-shadow`: 既定値は `:root` に配置せず `var()` のフォールバックで持ち、
+      描く先の要素で変えた `--mdmark-color-border` に追従する。利用側は枠を持つ面で `none` を指定して線を削除する。操作できる部品の中は mdmark が `none` にし、
+      全画面のモーダルの中はこの値を受け継がず既定の線で描く
+    - `拡大・縮小する`: `mount` が倍率を 1.25 倍ずつ変え（倍率のボタンと `0` は開いたときの倍率と位置に戻す）、ボタンの `disabled` と倍率のボタンの文字・スクリーンリーダー向けの名前と、
+      文書の中の表示する枠の高さの上限（定義の高さ × 今の倍率。`kind` が `map` の図は上限を持たず、リサイズハンドルで図の高さを越えて広げられる）を付け替える
+    - `動かす`: 指の移動はブラウザのスクロールで、ポインターのイベントでは動かさない（表示する枠の `touch-action` は `pan-x pan-y`）
+    - `ピンチで拡大・縮小する`: `mount` が 2 本の指の中点の下の図の点を保って倍率を変え、
+      `touchmove` と Safari の `gesturestart`・`gesturechange` を取り消してページの拡大を止める
+  各項目の詳細（5）: |-
+    - `全画面で開く・閉じる`: 種類 `map` の図は、複製した図にも通常の表示と同じ map の操作（選択・線の強調とデータの印・開閉・中へ入る・移動・グループの大きさ・案内と再生・書き出す・一覧の表示）を付け直し、
+      開閉・位置・グループの大きさは元の図と同じ状態を使う。Esc は、ツールチップを閉じる・選択を解く・中へ入ったグループから外へ戻る、の順に 1 回に 1 つ行い、どれも無いときに閉じる
+    - `高さを変える・戻す`: `mount` が表示する枠の高さを変え（`↑`・`↓` は 32px ずつ。120px 以上。`kind` が `map` の図を除き、今の倍率の図の全体が収まる高さを超えない）、
+      全体が収まる倍率をもう一度求める。ダブルクリックで倍率を変えずに、今の倍率の図の全体が収まる高さにする
+    - `書き出す`: `mount` がインターフェース定義の制約『map の図の書き出し』のとおり、今の開閉のまま等倍の図の全体を SVG か 2 倍の PNG にして保存させ、
+      要素を閉じる。PNG の canvas を作れないとき（`getContext` が `null`・`toBlob` が `null`・例外）は保存せず、
+      要素を開いたままその中に「この大きさの図は PNG にできません。SVG で書き出してください。」を `role="status"` で出す。Esc・要素の外側のクリック・もう一度の書き出すボタンでも閉じ、
+      Esc のときは書き出すボタンへフォーカスを戻す
+    - `一覧の表示を切り替える`: 図の倍率・位置・開閉は保ち、状態は保存しない
 refs:
   - to: IF-797-5
     item: constraints[差分]
@@ -505,3 +535,7 @@ refs:
     item: constraints[要素の高さいっぱいの表示]
     type: references
     when: インターフェース定義『map の図をカスタム要素で描く』の制約「要素の高さいっぱいの表示」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[map の図の外へはみ出すラベル]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「map の図の外へはみ出すラベル」を変えるときに、この部品の外観と挙動を突き合わせる。

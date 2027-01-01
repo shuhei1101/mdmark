@@ -5,8 +5,8 @@ scenarios:
   - name: 正常シナリオ
     setup:
       - name: テーマを選ぶ設定
-        description: テーマを選ぶキーに theme-slate を記載した設定のオブジェクト
-        notes: 'キーは `colorTheme`、値は `dev-swiss`・`theme-paper`・`theme-slate`・`theme-contrast`（インターフェース定義『文書を描く』）。OS の配色はライト（`prefers-color-scheme: light`）'
+        description: '`colorTheme` に `theme-slate` を記載した設定'
+        notes: 'ほかに `dev-swiss`・`theme-paper`・`theme-contrast` を試す。OS の配色はライト'
       - name: 見本の Markdown
         description: 段落とリンクと、言語 `mermaid` の pie（map が描けない種類）のコードブロックを持つ文書
       - name: Mock

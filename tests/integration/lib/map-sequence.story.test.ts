@@ -1,7 +1,14 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { defined } from "../../../src/shared/narrow.logic.ts";
+import { LONG_NAME } from "../../unit/helpers/map.ts";
+import { LONG_ID, LONG_NOTES } from "../../unit/helpers/map-long-labels.ts";
 import { recordAt } from "../../value-at.ts";
+import {
+  boxesIn,
+  expectTextsClear,
+  expectWrappedTexts,
+} from "../long-labels.ts";
 import {
   expectLineTexts,
   expectNoBreakTags,
@@ -663,4 +670,110 @@ test("test_heads_stuck", async () => {
   expect(Math.abs(layout.heads - layout.viewport)).toBeLessThanOrEqual(1);
   expect(layout.line).toContain("0px 0px 0px 1px inset");
   expect(layout.toolOnTop).toBe(true);
+});
+
+// 長いノートを箱の幅で折り返して全文を描き、直後のメッセージに重ねず、2 文字のノートの後の間隔以上を空ける（LongNotes）
+test("test_long_notes", async () => {
+  // 準備・実行
+  const page = await openSequence("long-notes");
+  // 検証
+  const reader = figureReaderOf(page);
+  const notes = await expectWrappedTexts({
+    label: "ノート",
+    reader,
+    selector: ".map-seq-note",
+    holder: ".map-seq-note",
+    contents: [...LONG_NOTES, "終了"],
+  });
+  const labels = await boxesIn({
+    reader,
+    selector: ".mdmark-diagram-label[data-message]",
+  });
+  // 見本は、どのノートも前後にメッセージを持つ
+  const gaps = notes.map(
+    (...[note, index]) => defined(labels[index + 1]).top - note.holder.bottom,
+  );
+  expect(gaps).toHaveLength(5);
+  const shortGap = defined(gaps.at(-1));
+  expect(shortGap).toBeGreaterThan(0);
+  for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(shortGap - 0.5);
+  await expectTextsClear({
+    label: "ノート",
+    reader,
+    texts: notes,
+    others: ".mdmark-diagram-label[data-message]",
+  });
+});
+
+// 参加者の長い名前を箱の幅で折り返して全文を描き、最も高い箱の下から最初の行を始める（LongParticipants）
+test("test_long_participants", async () => {
+  // 準備・実行
+  const page = await openSequence("long-participants");
+  // 検証
+  const reader = figureReaderOf(page);
+  await expectWrappedTexts({
+    label: "参加者",
+    reader,
+    selector: ".map-participant .mdmark-diagram-node-name",
+    holder: ".map-participant",
+    contents: [LONG_NAME, LONG_ID, "画面"],
+  });
+  const heads = await boxesIn({ reader, selector: ".map-participant" });
+  const labels = await boxesIn({
+    reader,
+    selector: ".mdmark-diagram-label[data-message]",
+  });
+  expect(Math.max(...heads.map((head) => head.bottom))).toBeLessThan(
+    Math.min(...labels.map((label) => label.top)),
+  );
+});
+
+// 図の左へはみ出すラベルの全体を図の中に入れ、縦に動かすと、留まる参加者の行の背景がラベルの左右の端まで覆う（LabelOverflow）
+test("test_label_overflow", async () => {
+  // 準備・実行
+  const page = await openSequence("label-overflow");
+  const read = () =>
+    page.locator(".mdmark-diagram-viewport").evaluate((viewport) => {
+      const sizer = viewport.querySelector(".mdmark-diagram-sizer");
+      const stage = viewport.querySelector(".mdmark-diagram-stage");
+      const heads = viewport.querySelector(".mdmark-diagram-seq-heads");
+      const label = viewport.querySelector(".mdmark-diagram-label");
+      if (!sizer || !stage || !heads || !label)
+        throw new Error("図の要素が無い");
+      const edgesOf = (element: Element) => {
+        const { left, right } = element.getBoundingClientRect();
+        return { left, right };
+      };
+      const row = edgesOf(heads);
+      const background = getComputedStyle(heads, "::before");
+      return {
+        sizer: edgesOf(sizer),
+        stage: edgesOf(stage),
+        label: edgesOf(label),
+        background: {
+          left: row.left + Number.parseFloat(background.left),
+          right: row.right - Number.parseFloat(background.right),
+        },
+      };
+    });
+  // 検証
+  await expect(page.locator(".mdmark-diagram-label").count()).resolves.toBe(1);
+  const opened = await read();
+  expect(opened.label.left).toBeLessThan(opened.stage.left);
+  expect(opened.label.left).toBeGreaterThan(opened.sizer.left);
+  expect(opened.label.right).toBeLessThan(opened.sizer.right);
+  // 実行: 表示する枠の中を縦に動かす
+  await page.locator(".mdmark-diagram-viewport").evaluate((viewport) => {
+    (viewport as HTMLElement).style.height = "120px";
+    viewport.scrollTop = 60;
+  });
+  await page.waitForFunction(() =>
+    document
+      .querySelector(".mdmark-diagram-seq-heads")
+      ?.classList.contains("is-stuck"),
+  );
+  // 検証
+  const { background, label } = await read();
+  expect(background.left).toBeLessThan(label.left);
+  expect(background.right).toBeGreaterThan(label.right);
 });

@@ -1,0 +1,51 @@
+# 実装後（d81bca14）の単体テストの全件実行（全 pass）
+# GitHub Actions が利用制限中（2027-01-01 まで）でジョブが開始されないため、ランナーではなく手元で実行した
+# npm run test:unit（--project 'unit*'）を、プロジェクトとシャードで 4 つに分けて同時に実行した。対象は全件実行と同じ
+
+$ npx vitest run --project unit
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-table-restore-column-width
+
+
+ Test Files  289 passed (289)
+      Tests  2722 passed (2722)
+   Start at  11:50:24
+   Duration  173.52s (tests 75%, transform 11%, import 10%, setup 3%, worker 1%)
+
+終了コード: 0
+
+$ npx vitest run --project unit-browser --shard=1/2
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-table-restore-column-width
+
+
+ Test Files  60 passed (60)
+      Tests  739 passed (739)
+   Start at  11:50:27
+   Duration  145.88s (worker 87%, import 6%, tests 6%, setup 1%)
+
+終了コード: 0
+
+$ npx vitest run --project unit-browser --shard=2/2
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-table-restore-column-width
+
+
+ Test Files  60 passed (60)
+      Tests  999 passed (999)
+   Start at  11:50:28
+   Duration  164.07s (worker 88%, tests 8%, import 4%)
+
+終了コード: 0
+
+$ npx vitest run --project unit-browser-scrollbar
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-table-restore-column-width
+
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  11:50:28
+   Duration  15.94s (import 54%, worker 23%, tests 19%, setup 3%)
+
+終了コード: 0

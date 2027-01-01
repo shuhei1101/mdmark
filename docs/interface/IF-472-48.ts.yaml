@@ -1,7 +1,7 @@
 id: IF-472-48
 visibility: internal
 title: 文書を純粋なMarkdownにする
-lead: 利用側（CLI・MCP の書き出しとビュワーのボタン）が、画面を持たずに mdmark の文書を純粋な Markdown（GFM と Mermaid）にする。`chart`・`param`・埋め込んだ HTML は、指定した関数が返却する Markdown に置き換えるか取り除く。
+lead: 画面を持たずに、mdmark の文書を純粋な Markdown（GFM と Mermaid）にする。`chart`・`param`・HTML は、指定した関数の値に置き換えるか取り除く
 entry:
   kind: operation
   value: '`toPureMarkdown({ markdown, … })`（配布物 `dist/index.js` の公開関数）'
@@ -24,7 +24,8 @@ request:
     required: false
     location: argument
     default: なし（全ての機能をオンとして変換する）
-    description: '`render` の `config` と同じ。この操作が読み込むのは `features`。オフの機能の記法は変換せずに元の文字のまま残すが、マーカー（HTML のコメント）は取り除く'
+    description: '`render` の `config` と同じ。この操作が読み込むのは `features`'
+    constraints: オフの機能の記法は変換せずに元の文字のまま残すが、マーカー（HTML のコメント）は取り除く
   - name: index
     type: MdmarkIndex
     required: false
@@ -48,8 +49,8 @@ request:
     required: false
     location: argument
     default: なし（`chart`・`param`・埋め込んだ HTML を取り除く）
-    description: '`chart`・`param`・埋め込んだ HTML ごとに呼び、返却した Markdown をその場所に入れる関数。`undefined` を返却した図は取り除く'
-    notes: CLI と MCP は SVG のファイルを書き込んで画像のリンクを返却する関数を指定し、ビュワーのボタンは指定しない
+    description: '`chart`・`param`・埋め込んだ HTML ごとに呼び、返却した Markdown をその場所に入れる関数'
+    constraints: '`undefined` を返却した図は取り除く。CLI と MCP は SVG のファイルを書き込んで画像のリンクを返却する関数を指定し、ビュワーのボタンは指定しない'
   - name: figure.kind
     type: '"chart" | "param" | "html"'
     required: true
@@ -64,7 +65,8 @@ request:
     type: string
     required: true
     location: argument
-    description: '`figure` が受ける、`render` がその図に返却する HTML 文字列。埋め込んだ HTML は、範囲のスクリプト（`ts`・`js`）を除いた HTML'
+    description: '`figure` が受ける、`render` がその図に返却する HTML 文字列'
+    constraints: 埋め込んだ HTML は、範囲のスクリプト（`ts`・`js`）を除いた HTML
   - name: figure.title
     type: string | undefined
     required: false
@@ -99,8 +101,7 @@ exceptions:
   - name: TypeError
     condition: '`markdown` が文字列でない、または `figure` が関数でない'
   - name: なし（書き出しのフックが例外を送出する）
-    condition: 拡張の `toMarkdown` が例外を送出するか、文字列でない値を返却する
-    notes: そのマーカーを取り除き、`warnings` に拡張の名前と場所を入れる
+    condition: 拡張の `toMarkdown` が例外を送出するか、文字列でない値を返却する。そのマーカーを取り除き、`warnings` に拡張の名前と場所を入れる
 constraints:
   - item: HTML のコメント
     constraint: マーカーを含め、HTML のコメントを全て取り除く。マーカーで囲んだ範囲の中身（表・タブ・ステップ・セクション・行の詳細・用語集の表・ビュー）は残す
@@ -123,12 +124,23 @@ constraints:
   - item: map の範囲
     constraint: Mermaid のコードブロックだけを残し、補足（`map-data` と注記）を取り除く
   - item: chart・param・埋め込んだ HTML
-    constraint: '`figure` が返却する Markdown に置き換える。指定が無いか `undefined` を返却したら取り除く。`chart`・`param` のタイトルと凡例は `figure` の返却する Markdown に含めず、呼ぶ側が決める'
+    constraint: |-
+      - `figure` が返却する Markdown に置き換える
+      - 指定が無いか `undefined` を返却したら取り除く
+      - `chart`・`param` のタイトルと凡例は `figure` の返却する Markdown に含めず、呼ぶ側が決める
   - item: 拡張のマーカー
-    constraint: 登録した拡張が書き出しのフック（`registerExtension` の `toMarkdown`）を持てば、その戻り値をマーカーの場所に入れる。持たなければマーカーと範囲の定義を取り除き、`warnings` に入れる。拡張のモジュール（`load`）は読み込まない
-    notes: フックの入出力はインターフェース定義『拡張を登録する』
+    constraint: |-
+      - 登録した拡張が書き出しのフック（`registerExtension` の `toMarkdown`）を持てば、その戻り値をマーカーの場所に入れる。持たなければマーカーと範囲の定義を取り除き、`warnings` に入れる。
+        拡張のモジュール（`load`）は読み込まない
+
+      <!-- 公開しない補足 -->
+
+      - フックの入出力はインターフェース定義『拡張を登録する』
   - item: そのほかの記法
-    constraint: 色の名前・アイコン・キー・ルビ・蛍光ペン・脚注・注記・画像の属性・カードなど mdmark だけの書き方は、mdmark の無い表示で読み取れる文字（ルビは親文字、キーはキーの名前の行内のコード、カードはリンク、画像は属性 `{…}` を除いた画像）だけを残す。注記は GFM の脚注（`[^note-{ID}]`）にし、GFM の脚注はそのまま、行内の脚注 `^[中身]` は `（中身）` にする
+    constraint: |-
+      - 色の名前・アイコン・キー・ルビ・蛍光ペン・脚注・注記・画像の属性・カードなど mdmark だけの書き方は、
+        mdmark の無い表示で読み取れる文字（ルビは親文字、キーはキーの名前の行内のコード、カードはリンク、画像は属性 `{…}` を除いた画像）だけを残す
+      - 注記は GFM の脚注（`[^note-{ID}]`）にし、GFM の脚注はそのまま、行内の脚注 `^[中身]` は `（中身）` にする
   - item: フロントマター
     constraint: そのまま残す
   - item: 動く環境
@@ -293,7 +305,7 @@ flows:
     summary: compare の範囲のマーカーを取り除き、2 つの名前の見出しと中身を記載した順に残す
     setup:
       - name: compare の範囲を持つ文書
-        description: '`<!-- compare: {"mode": "side-by-side"} -->` 〜 `<!-- /compare -->` で、`### 現状`・`### 今後` とそれぞれの下の箇条書きを囲んだ文書'
+        description: '`### 現状`・`### 今後` の箇条書きを、`side-by-side` で比べる範囲の文書'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-

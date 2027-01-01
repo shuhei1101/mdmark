@@ -9,9 +9,11 @@ flows:
     summary: 3 つの文書を、文書をまたぐ用語と被参照が有効になる 1 枚にまとめる
     setup:
       - name: 見本の文書群
-        description: 起点の文書 `README.md`・用語集の表を持つ `用語集.md`・`test-lib` のマーカーと画像を持つ `使い方/guide.md` と、3 つを記載した索引。`README.md` から他の 2 つへリンクし、本文に用語集の表の単語を持つ
+        description: 起点・用語集・ライブラリのマーカーと画像を持つ文書と、その 3 つの索引
+        notes: '`README.md` は他の 2 つへリンクし、用語集の単語を本文に持つ'
       - name: build の設定
-        description: '`include: ["**/*.md"]`・`glossary: ["用語集.md"]`・`entry: README.md`・`out: dist/docs.html`'
+        description: '全ての `.md` を対象にし、用語集・起点・書き出し先を指定した `build`'
+        notes: '`glossary` は `用語集.md`、`entry` は `README.md`、`out` は `dist/docs.html`'
       - name: Mock
         description: 外部ライブラリは相対パスの手元のモジュール。書き出した HTML は Playwright の Chromium で file:// で開く
     flow: |-
@@ -170,7 +172,8 @@ flows:
     summary: 設定の aliases の YAML から作ったエイリアスを埋め、まとめた全ての文書で有効にする
     setup:
       - name: エイリアスを持つフォルダ
-        description: '正常系のフォルダの設定に `aliases` の 2 行（`alias_type` が `command` で `paths: aliases/commands.yaml`、`env` で `paths: aliases/servers.yaml`）を記載し、`aliases/commands.yaml` にレコード（`id: run-test`・`name: テストを実行する`・`command: npm test`）、`aliases/servers.yaml` にレコード（`id: dev-server`・`name: 開発サーバー`・`url: http://127.0.0.1:8767/`）を配置したフォルダ。まとめる 2 つの文書の本文に `テストを実行する` と `開発サーバー` がある'
+        description: '正常系のフォルダに、コマンドと環境のエイリアス 2 行とレコードを加えたもの'
+        notes: まとめる 2 つの文書の本文に、`テストを実行する` と `開発サーバー` がある
       - name: Mock
         description: 差し替える依存は無い。書き出した HTML は Playwright の Chromium で file:// で開く
     flow: |-
@@ -203,7 +206,7 @@ flows:
       - name: テーマを選ぶフォルダ
         description: '正常系のフォルダの設定に `colorTheme: theme-slate` を記載したフォルダ'
       - name: Mock
-        description: '差し替える依存は無い。書き出した HTML は Playwright の Chromium で file:// で開き、OS の配色はライト（`prefers-color-scheme: light`）にする'
+        description: 'なし。書き出した HTML は Playwright の Chromium の file:// で開き、OS の配色はライトにする'
     flow: |-
       <!-- map -->
 
@@ -227,8 +230,8 @@ flows:
     summary: page のマーカーを持つ文書と持たない文書を行き来すると、開いた文書の明暗で再描画する
     setup:
       - name: ページの設定を持つフォルダ
-        description: '正常系のフォルダで、`entry` の文書の先頭の行に `<!-- page: {"scheme": "dark", "theme": "theme-slate"} -->` を記載し、もう 1 つの文書はマーカーを持たない'
-        notes: 設定は `colorScheme` を持たない。開くブラウザの配色はライト
+        description: '正常系のフォルダで、起点の文書のみの先頭に、配色とテーマの `page` を記載したもの'
+        notes: 配色は `dark`、テーマは `theme-slate`。設定は `colorScheme` を持たず、ブラウザはライト
       - name: Mock
         description: 差し替える依存は無い（記載した HTML だけを空のフォルダへコピーして file:// で開く）
     flow: |-
@@ -260,7 +263,8 @@ flows:
     summary: 2 つの文書が指す同じ画像を 1 回だけ埋め、動画・音声を出力の隣のフォルダへコピーする
     setup:
       - name: まとめる文書とファイル
-        description: 設定の `build` の `a.md` と `sub/b.md` が、同じ `images/chart.png`（`a.md` からは `images/chart.png`、`sub/b.md` からは `../images/chart.png`）と `images/flow.svg`（指し方は `images/chart.png` と同じ）と、別々の `media/demo.mp4`・`sub/media/voice.mp3` を相対パスで指す。`build.out` は `dist/docs.html`
+        description: 階層の異なる 2 つの文書が、同じ画像 2 つと、別々の動画と音声を相対パスで指すフォルダ
+        notes: '`build.out` は `dist/docs.html`'
       - name: Mock
         description: 差し替える依存は無い。まとめた HTML は Playwright の Chromium で file:// で開き、要求を記録する
     flow: |-
@@ -295,10 +299,11 @@ flows:
     summary: 'まとめる全ての文書が使用するモジュールを 1 つのスクリプトにまとめて埋め、blob: と動的 import を許可しない環境でも文書を移って描く'
     setup:
       - name: 埋めるモジュールを使用する文書群
-        description: '起点の文書 `README.md`（`greet` のマーカーと言語 `ts` のコードブロック）と、`README.md` からリンクする `guide.md`（ビューのマーカーと `test-lib` のマーカー）。`build` と、`extensions`（マーカー `greet` の拡張）・`libraries`（`test-lib` に相対パスの手元のモジュール）・`syntax.url`（手元の `vendor/highlightjs/es/`）を記載した設定'
-        notes: '`greet` の拡張は `load` の中で同じフォルダの別のファイルを動的 `import()` で読み込む'
+        description: '拡張・ビュー・外部ライブラリ・色分けを、2 つの文書で使用するフォルダ'
+        notes: 'モジュールは手元のもので、`greet` の拡張は別のファイルを動的 `import()` で読み込む'
       - name: Mock
-        description: "外部ライブラリと色分けのライブラリは手元のモジュール。まとめた HTML を、`Content-Security-Policy: script-src 'unsafe-inline'` のヘッダーを付けて返却する手元のサーバーから Playwright の Chromium で開く（`blob:` と `data:` のスクリプトと、動的 `import()` で読み込むスクリプトを許可しない）"
+        description: "ライブラリは手元のモジュール。HTML は、CSP のヘッダーを付ける手元のサーバーから開く"
+        notes: CSP は `script-src 'unsafe-inline'` で、`blob:`・`data:` と動的 `import()` を許可しない
     flow: |-
       <!-- map -->
 
@@ -331,8 +336,8 @@ flows:
     summary: 範囲の `ts` を変換してまとめ、文書を移るときに範囲の `destroy` を呼ぶ
     setup:
       - name: 範囲のスクリプトを持つフォルダ
-        description: '`features.html-scripts` を `true` にし、`build` に、`<!-- html -->` の範囲に `html`・`css`・`ts` を配置した文書と、範囲を持たない文書の 2 つを指定した設定'
-        notes: '`ts` はノードを押すと根の要素に class `is-open` を付与・解除し、`destroy` で `window.__mdmarkDestroyed` を 1 増やす'
+        description: '範囲のスクリプトをオンにし、`html` の範囲を持つ文書と持たない文書をまとめる設定'
+        notes: '`ts` は、ノードを押すと class を切り替え、`destroy` の呼び出しを数える'
       - name: Mock
         description: '正常系（blob: と動的 import を許可しない環境で開く）と同じ'
     flow: |-
@@ -365,7 +370,8 @@ flows:
     summary: まとめる文書の取り込み先とまとめていない名前のアイコンの形状を埋め、外へ要求せずに描く
     setup:
       - name: 取り込みとアイコンを持つ文書群
-        description: '設定の `build.include` が `docs/a.md` と `docs/b.md` に該当する。`a.md` が `<!-- include: {"path": "b.md", "heading": "使い方"} -->`・`<!-- include: {"path": "../共通/手順.md"} -->`・段落の `` `icon:sailboat` `` を持ち、`b.md` が `## 使用方法` を持つ。`共通/手順.md` は `build.include` に該当しない'
+        description: '互いの見出しと、対象外のファイルの取り込み、アイコンを持つ文書のフォルダ'
+        notes: '`build.include` は `a.md` と `b.md` に該当し、`共通/手順.md` に該当しない'
       - name: Mock
         description: 差し替える依存は無い。書き出した HTML は Playwright の Chromium で file:// で開き、要求を記録する
     flow: |-
@@ -399,7 +405,8 @@ flows:
     summary: まとめる文書のどれかに mermaid のコードブロックがあるときだけ mermaid を 1 回まとめて埋める
     setup:
       - name: mermaid を使用する文書を含むフォルダ
-        description: 起点の文書と、言語 `mermaid` の flowchart のコードブロックを持つ文書の 2 つ。`mermaid.url` に手元の `vendor/mermaid/mermaid.esm.min.mjs` を記載した設定
+        description: 起点の文書と、言語 `mermaid` の flowchart のコードブロックを持つ文書の 2 つ
+        notes: '`mermaid.url` に手元の `vendor/mermaid/mermaid.esm.min.mjs` を記載した設定'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -424,8 +431,8 @@ flows:
     summary: 文書間のリンクで移ってから戻る・進むと、その履歴の項目を離れたときのスクロール位置で描く
     setup:
       - name: 長い文書を持つフォルダ
-        description: '`entry` の `a.md` は段落を 200 個持ち、100 個目の段落に `b.md` へのリンクを持つ。`b.md` は段落を 200 個持ち、末尾に `a.md` へのリンクを持つ'
-        notes: 開く画面は 1280 × 800px
+        description: '`entry` の `a.md` は段落を 200 個持ち、100 個目の段落に `b.md` へのリンクを持つ'
+        notes: '`b.md` は段落を 200 個持ち、末尾に `a.md` へのリンクを持つ。開く画面は 1280 × 800px'
       - name: Mock
         description: 差し替える依存は無い（記載した HTML だけを空のフォルダへコピーして Playwright の Chromium で file:// で開く）
     flow: |-
@@ -499,7 +506,8 @@ flows:
     summary: 開閉と group の無いタブを変えてから移り、戻ると開閉とタブを戻してから位置を戻す
     setup:
       - name: 開閉とタブを持つフォルダ
-        description: '`entry` の `a.md` は、`<!-- section: {"open": false} -->` の h2 のセクション（中に `group` の無い 2 つのタブ。2 つ目のタブに段落 100 個と `b.md` へのリンク）、閉じた表（`<!-- table: {"kind": "data", "collapse": {"open": false}} -->`）、フォルダを持つファイルツリーを持つ。`b.md` は 1 段落'
+        description: '閉じたセクション・タブ・閉じた表・ツリーを持つ起点の文書と、1 段落の文書のフォルダ'
+        notes: 2 つ目のタブは、段落 100 個と `b.md` へのリンクを持つ
       - name: Mock
         description: 正常系（戻る・進むで離れたときの位置に戻る）と同じ
     flow: |-
@@ -539,7 +547,7 @@ flows:
       - name: 長い文書を持つフォルダ
         description: 正常系（戻る・進むで離れたときの位置に戻る）と同じ
       - name: Mock
-        description: 開く前に `addInitScript` で `window.sessionStorage` を読み取ると `SecurityError` を投げるように差し替える
+        description: 開く前に、`window.sessionStorage` の読み取りが `SecurityError` を投げるように差し替える
     flow: |-
       <!-- map -->
 
@@ -602,7 +610,8 @@ flows:
     summary: 設定の `map` を埋める設定にコピーし、まとめた全ての文書の map の図を設定の種類と線で描く
     setup:
       - name: map の設定
-        description: '`map.kinds` に `store`（`label: 保存先`・`icon: database`・`shape: rect`・`color: purple`）、`map.lines` に `-.->`（`dash: dashed`）、`map.node_fit: width` を持つ設定と、`entry` の `a.md` と `b.md` がそれぞれ `:::store` のノードを持つ map の範囲を 1 つ持つフォルダ'
+        description: '`map` の種類・線・幅の設定と、`:::store` のノードを持つ文書 2 つのフォルダ'
+        notes: '`store` はラベル・アイコン・形・色を指定し、`node_fit` は `width`'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -628,7 +637,8 @@ flows:
     summary: 隠さない書き出しを指定しないとき、インターフェース定義『文書をHTMLに書き出す』と同じく隠し、ファイル名に `mdmark` を含む文書へも行き来できる
     setup:
       - name: mdmark の名前を持つフォルダ
-        description: インターフェース定義『文書をHTMLに書き出す』の正常系（mdmark を使用していることを隠す）のフォルダに、`mdmark-intro.md` からリンクされ `mdmark-intro.md` へ戻るリンクを持つ `guide.md` を加え、`build.include` が 2 つに該当する設定
+        description: 『文書をHTMLに書き出す』の mdmark の使用を隠す正常系に、`guide.md` を加えたフォルダ
+        notes: '`mdmark-intro.md` と互いにリンクし、`build.include` は 2 つに該当する'
       - name: Mock
         description: 同じ流れの Mock と同じ。比べる HTML は、同じフォルダを `--keep-traces` でまとめたもの
     flow: |-
@@ -754,7 +764,12 @@ flows:
         when: フロー「正常系（狭い幅で長いタイトルの文書を開く）」を変える場合に、画面設計『まとめたHTML』の要素「帯のタイトル」の長い値の扱いに一致するかを確認する。
 lead: 文書の作成者が設定の `build` で決めた文書を、参照・被参照・用語のツールチップが有効になり、文書を行き来できる 1 枚の HTML にまとめる。埋めるものと外へ要求しないことはインターフェース定義『文書をHTMLに書き出す』と同じ。
 idempotent: true
-side_effects: '`build.out` に HTML を書き込む（既にあれば上書きする）。文書が指す動画・音声を、`build.out` の隣の `_files/` のフォルダへコピーする。文書が使用する外部ライブラリの URL の先を読み込む。書き出した HTML を開いたページでは、`history.scrollRestoration` を `manual` にし、履歴の項目ごとのスクロール位置と、文書ごとの部品の状態（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）を sessionStorage に記載する'
+side_effects: |-
+  - `build.out` に HTML を書き込む（既にあれば上書きする）
+  - 文書が指す動画・音声を、`build.out` の隣の `_files/` のフォルダへコピーする
+  - 文書が使用する外部ライブラリの URL の先を読み込む
+  - 書き出した HTML を開いたページでは、`history.scrollRestoration` を `manual` にし、履歴の項目ごとのスクロール位置と、
+    文書ごとの部品の状態（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）を sessionStorage に記載する
 callers:
   - SC-472-76#
 request:
@@ -764,14 +779,14 @@ request:
     default: 'なし（端末の設定と、今のフォルダから上のフォルダの `mdmark.config.yaml` を重ねる。インターフェース定義『設定を重ねて読み込む』を `purpose: export` で呼ぶ）'
     location: argument
     description: 使用する設定ファイルのパス
-    notes: 指定した場合は上のフォルダを探さず、このファイルと端末の設定のみを重ねる。まとめる文書と書き出す先は設定の `build` が持つ
+    constraints: 指定した場合は上のフォルダを探さず、このファイルと端末の設定のみを重ねる。まとめる文書と書き出す先は設定の `build` が持つ
   - name: --keep-traces
     type: boolean
     required: false
     default: なし（制約「mdmark の痕跡」のとおり隠してまとめる）
     location: argument
     description: 開発のときに、mdmark の名前・HTML のコメント・バージョン・mdmark 自身のライセンスの表記を残してまとめる
-    notes: 値を取らないフラグ
+    constraints: 値を取らないフラグ
 response:
   - name: 標準出力
     type: string
@@ -779,13 +794,16 @@ response:
   - name: 標準エラー
     type: string
     description: '警告 1 つを 1 行（`警告: {ファイル}: {内容}`）で並べる'
-    notes: インターフェース定義『文書をHTMLに書き出す』の警告に、まとめた HTML に含まれない文書へのリンク・`build.glossary` と `build.entry` がまとめる文書に該当しないことを追加する
+    constraints: インターフェース定義『文書をHTMLに書き出す』の警告に、まとめた HTML に含まれない文書へのリンク・`build.glossary` と `build.entry` がまとめる文書に該当しないことを追加する
   - name: 終了コード
     type: 0 | 1
     description: 書き出したら（警告があっても）0、書き出せなかったら 1
   - name: 出力の HTML
     type: ファイル
-    description: インターフェース定義『文書をHTMLに書き出す』と同じものを埋め、文書はまとめる全ての文書の描いた結果と純粋な Markdown をパスで参照できる構造で埋め、元の Markdown は埋めない。開くと、文書の一覧と、URL が指す文書（指していなければ `build.entry`）を描く
+    description: 全ての文書の描いた結果と純粋な Markdown を埋めた、1 枚で完結する HTML
+    constraints: |-
+      - インターフェース定義『文書をHTMLに書き出す』と同じものを埋め、文書はまとめる全ての文書の描いた結果と純粋な Markdown をパスで参照できる構造で埋め、元の Markdown は埋めない
+      - 開くと、文書の一覧と、URL が指す文書（指していなければ `build.entry`）を描く
 response_example: |-
   ```text
   書き出した: dist/docs.html（文書 3 件）
@@ -798,23 +816,33 @@ exceptions:
   - name: なし（正常終了）
     condition: '`build.out` に HTML を書き込んだ（読み込めなかったものと 1 枚に含まれない文書へのリンクは警告に出す）。終了コード 0'
   - name: 設定ファイルの誤り（終了コード 1）
-    condition: 設定ファイルが無い・読み込めない・Schema に合わない（空の設定ファイルを含む。重ねた設定ファイルのどれかでも同じ）、または重ねた設定に `build` が無い。`build` の glob と `build.out` は `build` を記載した設定ファイルのフォルダから適用する
-    notes: 標準エラーに原因と修正方法の 1 文を出す
+    condition: |-
+      - 設定ファイルが無い・読み込めない・Schema に合わない（空の設定ファイルを含む。重ねた設定ファイルのどれかでも同じ）、または重ねた設定に `build` が無い。
+        `build` の glob と `build.out` は `build` を記載した設定ファイルのフォルダから適用する
+      - 標準エラーに原因と修正方法の 1 文を出す
   - name: 対象の文書が 0 件（終了コード 1）
-    condition: '`build.include` に該当し `build.exclude` に該当しない文書が 0 件'
-    notes: 標準エラーに、対象が 0 件であることと `build.include` を修正することを出す。HTML は記載しない
+    condition: '`build.include` に該当し `build.exclude` に該当しない文書が 0 件。標準エラーに、対象が 0 件であることと `build.include` を修正することを出す。HTML は記載しない'
   - name: 出力先へ書き込めない（終了コード 1）
-    condition: '`build.out` か、動画・音声のコピー先の `_files/` へ書き込めない'
-    notes: 標準エラーに書き込めなかったパスと修正方法を出す。HTML は記載しない
+    condition: '`build.out` か、動画・音声のコピー先の `_files/` へ書き込めない。標準エラーに書き込めなかったパスと修正方法を出す。HTML は記載しない'
 constraints:
   - item: まとめる文書
-    constraint: '`build.include` の glob に該当し `build.exclude` に該当しない `.md` のファイル。並びは glob の並び、同じ glob の中はパスの順で、重なりは最初の 1 つだけを残す。文書のパスは設定ファイルのあるフォルダからの相対パス（区切りは `/`）'
+    constraint: |-
+      - `build.include` の glob に該当し `build.exclude` に該当しない `.md` のファイル
+      - 並びは glob の並び、同じ glob の中はパスの順で、重なりは最初の 1 つだけを残す
+      - 文書のパスは設定ファイルのあるフォルダからの相対パス（区切りは `/`）
     decided_by: CFG-472-3#settings[build.include]
   - item: 文書間のリンク
-    constraint: まとめる文書への相対リンク（map の図のノードの `click` のリンク先を含む）は、開いたとき 1 枚の中の文書へ移る。それ以外の文書への相対リンクは記載したままの `href` で残し、リンクを持つ文書とリンク先を警告に出す
-    notes: 1 枚の中の文書を指す URL の記載方法は画面設計で決める
+    constraint: |-
+      - まとめる文書への相対リンク（map の図のノードの `click` のリンク先を含む）は、開いたとき 1 枚の中の文書へ移る。それ以外の文書への相対リンクは記載したままの `href` で残し、リンクを持つ文書とリンク先を警告に出す
+
+      <!-- 公開しない補足 -->
+
+      - 1 枚の中の文書を指す URL の記載方法は画面設計で決める
   - item: 参照の表
-    constraint: 設定に `index` があるとき、索引と、索引の `docs` の文書とまとめる文書と、それらの文書の先頭のフロントマターの中身を YAML として解析した値（`frontmatter`。解析できない文書は入れない）を `collectReferences` に指定して作った参照の表を埋め、参照の表の `docs` にある文書（フロントマターで加えた文書を含む）はその `id` を `mount` の `docId` に指定する
+    constraint: |-
+      設定に `index` があるとき、索引と、索引の `docs` の文書とまとめる文書と、
+      それらの文書の先頭のフロントマターの中身を YAML として解析した値（`frontmatter`。解析できない文書は入れない）を `collectReferences` に指定して作った参照の表を埋め、
+      参照の表の `docs` にある文書（フロントマターで加えた文書を含む）はその `id` を `mount` の `docId` に指定する
     decided_by: IF-472-31#
   - item: 用語集の文書
     constraint: '`build.glossary` の文書の用語集の表の用語を、まとめた全ての文書で有効にする（索引が無いときも）。まとめる文書に該当しないパスは飛ばして警告に出す'
@@ -823,7 +851,12 @@ constraints:
     constraint: '`build.entry`。無いかまとめる文書に該当しないときは、まとめる文書の最初の 1 つ（該当しないときは警告に出す）'
     decided_by: CFG-472-3#settings[build.entry]
   - item: 埋めるもの
-    constraint: インターフェース定義『文書をHTMLに書き出す』と同じ。外部ライブラリ・部品・色分けの言語はまとめる文書のどれかが使用するものだけを、同じものは 1 つだけ、1 つのスクリプトにまとめて埋める。画像・動画・音声はそれぞれの文書のフォルダを基準に探し、無ければ `assets.root` で探す。複数の文書が指す同じ画像は 1 回だけ埋め、文書からは同じ埋めた画像を指す。動画・音声は `build.out` と同じフォルダの `{build.out のファイル名から拡張子を除いた名前}_files/` へ、同じファイルを 1 回だけ、HTML を書き込む前にコピーする
+    constraint: |-
+      - インターフェース定義『文書をHTMLに書き出す』と同じ
+      - 外部ライブラリ・部品・色分けの言語はまとめる文書のどれかが使用するものだけを、同じものは 1 つだけ、1 つのスクリプトにまとめて埋める
+      - 画像・動画・音声はそれぞれの文書のフォルダを基準に探し、無ければ `assets.root` で探す
+      - 複数の文書が指す同じ画像は 1 回だけ埋め、文書からは同じ埋めた画像を指す
+      - 動画・音声は `build.out` と同じフォルダの `{build.out のファイル名から拡張子を除いた名前}_files/` へ、同じファイルを 1 回だけ、HTML を書き込む前にコピーする
     decided_by: IF-472-33#
   - item: 外部への要求
     constraint: 開いてから、文書を移っても、ページ自身・`_files/` の下にコピーした動画と音声と画像の `data:` のほかへ要求しない
@@ -834,18 +867,35 @@ constraints:
     constraint: Node 24 以降
     decided_by: NFR-472-1#requirements[CLI が動く Node のバージョン]
   - item: 取り込みとアイコン
-    constraint: インターフェース定義『文書をHTMLに書き出す』の制約「埋める取り込み」「埋めるアイコン」と同じ。取り込む文書の表はまとめる文書ごとに、その文書のフォルダからのパスをキーにして作る。取り込み先が `build` の対象外のファイルでも、設定ファイルのフォルダの中なら読み込んで描画に使用し、文書の一覧には出さない（取り込む文書の表は埋めない）。同じ名前のアイコンの形状は 1 回だけ埋める
+    constraint: |-
+      - インターフェース定義『文書をHTMLに書き出す』の制約「埋める取り込み」「埋めるアイコン」と同じ
+      - 取り込む文書の表はまとめる文書ごとに、その文書のフォルダからのパスをキーにして作る
+      - 取り込み先が `build` の対象外のファイルでも、設定ファイルのフォルダの中なら読み込んで描画に使用し、文書の一覧には出さない（取り込む文書の表は埋めない）
+      - 同じ名前のアイコンの形状は 1 回だけ埋める
   - item: 文書ごとのページの設定
-    constraint: 文書の page のマーカーの値は各文書の `docs[].rendered.page` に埋め、開いた文書を `mount` の `rendered` で描くときにその値で明暗・テーマ・右側の目次の出し方をもう一度決める。マーカーを持たない文書は、埋めた設定の `colorScheme`・`colorTheme`・`side-toc.mode` で描く
+    constraint: |-
+      - 文書の page のマーカーの値は各文書の `docs[].rendered.page` に埋め、開いた文書を `mount` の `rendered` で描くときにその値で明暗・テーマ・右側の目次の出し方をもう一度決める
+      - マーカーを持たない文書は、埋めた設定の `colorScheme`・`colorTheme`・`side-toc.mode` で描く
     decided_by: IF-472-35#constraints[ページの設定のマーカー]
   - item: 埋める mermaid
     constraint: 文書をHTMLに書き出す.ts の制約「埋める mermaid」と同じ。まとめる文書のどれかに mermaid のコードブロックがあるときだけ、mermaid を 1 回埋める
     decided_by: NFR-472-1#requirements[mermaid を埋めた書き出しの HTML のサイズ]
   - item: 戻る・進む・再読み込みの表示の状態
-    constraint: 書き出した HTML は開いたとき `history.scrollRestoration` を `manual` にし、履歴の項目ごとに縦横のスクロール位置を保存する。保存するのは `popstate`・文書の一覧と文書間のリンクのクリック・`pagehide`・間引いたスクロールのとき。文書は文書のパスを `documentKey` にして `mount` で描き、開閉（行の詳細・表のツリーと見本を含む）・`group` の無いタブで選んだタブ・map の図などの部品の状態は、インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」で文書ごとに戻す。戻る・進む・再読み込みで保存した位置を持つ項目へ戻ったときは、文書を描いた後に位置を戻す。保存した位置を持たない項目（文書の一覧・文書間のリンクで新規に移った項目）は、今どおり見出しか文書の頭から描く
-    notes: 表のメニュー・ドロワー、右側の目次、差分のパネル、コメントの吹き出しは戻さない（制約「文書のキーで状態を保つ」の対象外）。位置は URL に出さない
+    constraint: |-
+      - 書き出した HTML は開いたとき `history.scrollRestoration` を `manual` にし、履歴の項目ごとに縦横のスクロール位置を保存する。
+        保存するのは `popstate`・文書の一覧と文書間のリンクのクリック・`pagehide`・間引いたスクロールのとき。
+        文書は文書のパスを `documentKey` にして `mount` で描き、開閉（行の詳細・表のツリーと見本を含む）・`group` の無いタブで選んだタブ・map の図などの部品の状態は、
+        インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」で文書ごとに戻す。戻る・進む・再読み込みで保存した位置を持つ項目へ戻ったときは、文書を描いた後に位置を戻す。
+        保存した位置を持たない項目（文書の一覧・文書間のリンクで新規に移った項目）は、今どおり見出しか文書の頭から描く
+
+      <!-- 公開しない補足 -->
+
+      - 表のメニュー・ドロワー、右側の目次、差分のパネル、コメントの吹き出しは戻さない（制約「文書のキーで状態を保つ」の対象外）。位置は URL に出さない
   - item: 表示の状態の保存先
-    constraint: sessionStorage。キーは履歴の項目ごとに振る ID（`history.state` に持たせる）を含む。sessionStorage を取り出せない・書き込めないときは `console.warn` に出し、保存した状態を持たない項目と同じく描く
+    constraint: |-
+      - sessionStorage
+      - キーは履歴の項目ごとに振る ID（`history.state` に持たせる）を含む
+      - sessionStorage を取り出せない・書き込めないときは `console.warn` に出し、保存した状態を持たない項目と同じく描く
     decided_by: SC-472-13#scenarios[異常シナリオ（sessionStorage が使用できない）]
   - item: map のクエリ文字列
     constraint: 文書の一覧と文書間のリンクで別の文書へ移るときは、クエリ文字列から `map-` で始まるキーを削除してから移る。戻る・進む・再読み込みでは削除せず、移った先の文書の map の図は文書のキーの状態で描く
@@ -857,7 +907,10 @@ constraints:
     constraint: 文書をHTMLに書き出す.ts の制約「mdmark の痕跡」と同じ。まとめる全ての文書の埋める本文の HTML に同じ規則を適用し、文書のパスと文書間のリンクの `href` は置き換えない
     decided_by: IF-472-33#constraints[mdmark の痕跡]
   - item: 文書のタイトル
-    constraint: 文書の一覧・帯のタイトル・ページのタイトルに出す文書のタイトルは、参照の表の `docs` のその文書の `title`（索引の `title`、無ければフロントマターの `title`）、無ければ本文の最初の h1、無ければ拡張子を除いたファイル名。設定に `index` が無いときも、文書の先頭のフロントマターの使用できる `title`（インターフェース定義『参照の表を作る』の制約「フロントマターのメタデータ」と同じ判定）を本文の最初の h1 より先に使用する
+    constraint: |-
+      - 文書の一覧・帯のタイトル・ページのタイトルに出す文書のタイトルは、参照の表の `docs` のその文書の `title`（索引の `title`、無ければフロントマターの `title`）、無ければ本文の最初の h1、
+        無ければ拡張子を除いたファイル名
+      - 設定に `index` が無いときも、文書の先頭のフロントマターの使用できる `title`（インターフェース定義『参照の表を作る』の制約「フロントマターのメタデータ」と同じ判定）を本文の最初の h1 より先に使用する
   - item: モジュールの取得を待つ上限
     constraint: インターフェース定義『文書をHTMLに書き出す』の制約「モジュールの取得を待つ上限」と同じ。複数の文書が使用する同じ URL は 1 回のみ要求し、時間切れの結果も共有する
     decided_by: NFR-472-1#requirements[モジュールと配布物の応答を待つ上限]

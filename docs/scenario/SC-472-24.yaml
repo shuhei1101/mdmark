@@ -37,7 +37,7 @@ scenarios:
       - name: 文書を描くページ
         description: 正常シナリオと同じ
       - name: 読み込めない定義を配置した Markdown
-        description: '`html` のコードブロックに、JSON として読み込めない `<mdmark-chart>` 1 つと、正しい `<mdmark-chart>` 1 つと段落を配置する文書'
+        description: '定義を読み込めない `<mdmark-chart>` と、正しい `<mdmark-chart>`・段落を持つ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -65,7 +65,7 @@ scenarios:
       - name: 文書を描くページ
         description: 正常シナリオと同じ
       - name: 追加した種類のチャートを配置した Markdown
-        description: '`<!-- html -->` の範囲の `html` のコードブロックに、種類がドーナツの `<mdmark-chart>` と、種類が折れ線と棒の組み合わせの `<mdmark-chart>` を配置する文書'
+        description: 'ドーナツと、折れ線と棒の組み合わせの `<mdmark-chart>` を配置した文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -87,7 +87,7 @@ scenarios:
       - 2 つの `<mdmark-chart>` の場所に、`<!-- chart -->` で描いたときと同じドーナツと、折れ線と棒の組み合わせのグラフが、タイトルと凡例つきで図の枠に載って描かれている
       - 記載の警告が無い
     test: test_normal_when_more_chart_types
-lead: 文書の作成者が、埋め込んだ HTML の中に図の部品の custom element（`<mdmark-chart>` など）を配置し、中身に部品の定義（JSON）だけを記載する。mdmark が、`<!-- chart -->` などのマーカーと同じ図の部品で、HTML のその場所に図の枠に記載して描く。グラフの種類ごとの描き方は『図を描く』が確認する。
+lead: 埋め込んだ HTML に `<mdmark-chart>` などを配置し、定義の JSON のみを記載すると、マーカーと同じ図の部品で描く
 primary_actor: 文書の作成者（AI を含む）
 stakeholders:
   - name: 文書の作成者

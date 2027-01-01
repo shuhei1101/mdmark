@@ -1,7 +1,7 @@
 id: ER-472-3
 visibility: internal
 title: "ER 図: エイリアス"
-lead: 利用側が設定の `aliases` に並べるエイリアスの元の行と、その行と元の YAML から作ったエイリアス。元の行の構造は alias-inject v0.3.0 の `schemas/aliases.schema.yaml` を取り込んで縛り、作ったエイリアスを `mount`・`render`・`collectMatches` に指定する。
+lead: 設定の `aliases` に並べる元の行と、それから作ったエイリアス。元の行の構造は、alias-inject v0.3.0 の Schema を取り込む
 er:
   entities:
     - name: エイリアスの元の行
@@ -20,6 +20,10 @@ tables:
     source: DATA-472-6#
     datastore: YAML
     summary: どの YAML のどの列からエイリアスを作るかを決める行。`mdmark.config.yaml` の `aliases` に並べる
+    description: |-
+      - `paths`: 並びは記載した順、glob の中はパスの順
+      - `metadata`: - 記載しないキーは同じ名前の列から取る キーは `id`・`name`・`aliases`・`description`・`related`・`command`・`cwd`・`url`・`avoid`・
+        `skill`・`tool`・`path`・`port`・`replacement`。行と `metadata` のほかのキーは拒まず使用しない
     primary_key: id
     scale: ~100
     access: 全件
@@ -47,7 +51,7 @@ tables:
         type: array
         not_null: true
         check: 要素が 1 つ以上で、どれも空でない文字列
-        description: 読み込む YAML のパスか glob。設定ファイルのあるフォルダからの相対パスで、ファイルと glob を混ぜてよい。並びは記載した順、glob の中はパスの順
+        description: 読み込む YAML のパスか glob。設定ファイルのあるフォルダからの相対パスで、ファイルと glob を混ぜてよい
         example: '[terms/*.yaml]'
       - name: alias_type
         title: 引用の種類
@@ -75,9 +79,8 @@ tables:
         title: エイリアスのキーの列
         source: DATA-472-6#fields[metadata]
         type: object
-        description: エイリアスのキーごとに、値を取るレコードの列の名前を文字列で配置する。入れ子の列は `meta.summary` のように `.` でつなぐ。記載しないキーは同じ名前の列から取る
+        description: エイリアスのキーごとに、値を取るレコードの列の名前を文字列で配置する。入れ子の列は `meta.summary` のように `.` でつなぐ
         example: '{name: term, description: meta.meaning}'
-        notes: キーは `id`・`name`・`aliases`・`description`・`related`・`command`・`cwd`・`url`・`avoid`・`skill`・`tool`・`path`・`port`・`replacement`。行と `metadata` のほかのキーは拒まず使用しない
     refs:
       - to: CFG-472-3
         item: settings[aliases]
@@ -88,7 +91,13 @@ tables:
     title: エイリアス
     source: DATA-472-7#
     datastore: JSON
-    summary: 元の行の `metadata` を適用して作ったエイリアス 1 件。`buildAliases` が返却し、`mount`・`render`・`collectMatches` の `aliases` に並べて指定する
+    summary: 元の行から作ったエイリアス 1 件。`buildAliases` が返却し、`mount` などに指定する
+    description: |-
+      - `alias_type`: `env` は値にシークレットキーを含みうるため `buildAliases` が作らない。`mount` などに直接渡されても照合しない
+      - `details`: 無ければ持たない
+      - 種類ごとの必須のキー: `term`・`doc`: `id`・`name`・`description`。`command`: `id`・`name`・`command`。`url`: `id`・`name`・`url`。
+        `skill`: `id`・`name`・`skill`。`tool`: `id`・`name`・`tool`。`path`: `id`・`name`・`path`。
+        `avoid`: `id`・`name`・`replacement`（alias-inject の定義のとおり）。必須のキーが空のエイリアスは照合しない
     primary_key: id
     scale: ~1000
     access: 全件
@@ -100,7 +109,6 @@ tables:
         not_null: true
         description: エイリアスの種類。ツールチップの区分と、照合したときの扱いを決める
         enum_values: "'term'（用語）/ 'doc'（文書）/ 'command'（コマンド）/ 'url'（URL）/ 'skill'（スキル）/ 'tool'（ツール）/ 'path'（パス）/ 'avoid'（やめた言い方）"
-        notes: '`env` は値にシークレットキーを含みうるため `buildAliases` が作らない。`mount` などに直接渡されても照合しない'
       - name: id
         title: ID
         source: DATA-472-7#fields[id]
@@ -123,9 +131,8 @@ tables:
         source: DATA-472-7#fields[aliases]
         type: array
         default: '`[]`'
-        description: 名前と同じく照合する単語
+        description: 名前と同じく照合する単語。要素は空でない文字列
         example: '[ユニットテスト]'
-        notes: 要素は空でない文字列
       - name: description
         title: 説明
         source: DATA-472-7#fields[description]
@@ -137,8 +144,7 @@ tables:
         source: DATA-472-7#fields[related]
         type: array
         default: '`[]`'
-        description: '`term` の関連する単語。ツールチップには出さない'
-        notes: alias-inject の任意のキーを受け取るだけで使用しない
+        description: '`term` の関連する単語。ツールチップには出さない。alias-inject の任意のキーを受け取るだけで使用しない'
       - name: command
         title: コマンド
         source: DATA-472-7#fields[command]
@@ -198,12 +204,10 @@ tables:
         title: 詳細のページ
         source: DATA-472-7#fields[details[]]
         type: array
-        description: '`term` の種類の、用語を説明するページの `{ title, href }` の並び。`href` は設定ファイルのフォルダからの相対パスか URL。無ければ持たない'
+        description: '`term` の種類の、用語を説明するページの `{ title, href }` の並び。`href` は設定ファイルのフォルダからの相対パスか URL'
         example: '[{"title": "文書を描く仕組み", "href": "docs/guide/コアコンセプト/文書を描く仕組み.md"}]'
     refs:
       - to: IF-472-26
         item: response[aliases]
         type: references
         when: テーブル「MdmarkAlias」を変えるときに、インターフェース定義『エイリアスを作る』の出力 `aliases` での扱いに矛盾しないかを確認する。
-    notes:
-      種類ごとの必須のキー: '`term`・`doc`: `id`・`name`・`description`。`command`: `id`・`name`・`command`。`url`: `id`・`name`・`url`。`skill`: `id`・`name`・`skill`。`tool`: `id`・`name`・`tool`。`path`: `id`・`name`・`path`。`avoid`: `id`・`name`・`replacement`（alias-inject の定義のとおり）。必須のキーが空のエイリアスは照合しない'

@@ -1,14 +1,34 @@
-import type { MdmarkMermaidShape } from "../diagram/definition.ts";
+import { DIAGRAM_MARGIN } from "../diagram/geometry.ts";
 import { toSingleLineLabel } from "../shared/label-lines.logic.ts";
-import { arrayOf, defined, isString, oneOf } from "../shared/narrow.logic.ts";
+import { arrayOf, defined, isString } from "../shared/narrow.logic.ts";
 import type { MapSide } from "./data.ts";
 import type {
   Direction,
   FlowArrow,
   Flowchart,
+  FlowEdge,
   FlowEnd,
   FlowNode,
 } from "./flowchart.ts";
+import {
+  type MermaidShape,
+  markRectsOf,
+  type NodeContent,
+  type NodeMarks,
+  type OutlineSize,
+  outlineSizeOf,
+  placeNodeMarks,
+} from "./node-outline.ts";
+import {
+  groupRoundTrips,
+  labelRowsOf,
+  labelRowsSizeOf,
+  pairClosedWires,
+  type RoundTrip,
+  type RoundTripMember,
+  type WireLookOf,
+  wireDirectionOf,
+} from "./round-trip.ts";
 
 /** 描いた文書の CSS の `.mdmark-diagram-node` と同じ文字の大きさ（px）・行の高さの倍率・余白（px）。`padRight` は map のノードが右上の i と開閉の山形の分だけ右に空ける幅、`padPill` は種類の形状が `pill` のノードの左の余白、`border` はノードの枠線の幅。CSS を修正したときは合わせて修正する */
 export const LABEL_METRICS = {
@@ -23,6 +43,7 @@ export const LABEL_METRICS = {
   border: 1.5,
 };
 
+// 入れ子の内側から配置し、段と重心の掃引で並べ、線は格子の A* で経路を決める
 /** 配置の寸法（px）と経路の重み */
 export const MAP_LAYOUT = {
   maxWidth: 220,
@@ -32,7 +53,7 @@ export const MAP_LAYOUT = {
   gapRank: 64,
   groupPad: 24,
   groupTitle: 36,
-  margin: 24,
+  margin: DIAGRAM_MARGIN,
   /** 線を引く通り道の、矩形からの離れ */
   clearance: 12,
   bendCost: 30,
@@ -44,6 +65,8 @@ export const MAP_LAYOUT = {
   minGap: 16,
   /** 先に引いた線が通った同じ向きの格子の区間 1 つの重み（曲がり 2 回分。別の通り道へ回るほうを選ばせる） */
   usedCost: 60,
+  /** 先に引いた線と直角に交わる 1 回の重み（段の計算に閉路を持つ図のみ） */
+  crossCost: 120,
   /** 同じ区間を通る線を並べるときの線の間と、同じ辺に並べる線の端の間 */
   wireGap: 16,
   /** 閉じたグループの数の行の高さ（補足の文字 12px × 行の高さ 1.4 の切り上げ） */
@@ -106,6 +129,17 @@ export type MapOverride = {
   titleLines?: number | undefined;
 };
 
+/** 構成図（`flowchart`）のみが指定する、形状と往復の線の決まり。省いた図は、ノードを四角で配置し、往復の線をまとめない */
+export type FlowchartRules = {
+  /** 描いて測った、ノードの ID ごとの文字の範囲（測っていないノードは見積もる） */
+  contents: Record<string, NodeContent>;
+  /** ノードの ID ごとの、説明のマーカーと変更のバッジ */
+  marks: Record<string, NodeMarks>;
+  lookOf: WireLookOf;
+  /** 補足の `ends` か `via` を指定した線の ID */
+  apart: ReadonlySet<string>;
+};
+
 /** 辺ごとの、線が辺から出ていく向き（routeEdges の向きの番号） */
 const SIDE_DIRECTION: Record<MapSide, number> = {
   right: 0,
@@ -115,6 +149,57 @@ const SIDE_DIRECTION: Record<MapSide, number> = {
 };
 
 export type Rect = { x: number; y: number; w: number; h: number };
+
+/** 矩形が、`avoid` の矩形のどれにも重ならないか（辺が接する矩形は重ならない） */
+export const isClearOf = ({
+  rect,
+  avoid,
+}: {
+  rect: Rect;
+  avoid: Rect[];
+}): boolean =>
+  avoid.every(
+    (other) =>
+      rect.x + rect.w <= other.x ||
+      other.x + other.w <= rect.x ||
+      rect.y + rect.h <= other.y ||
+      other.y + other.h <= rect.y,
+  );
+
+/** 今の位置に最も近い、`avoid` の矩形のどれにも重ならない矩形の位置（`axis` の座標）。`allows` を満たす位置に無ければ undefined */
+export const nearestClear = ({
+  rect,
+  axis,
+  avoid,
+  allows,
+}: {
+  /** 動かす前の矩形 */
+  rect: Rect;
+  axis: "x" | "y";
+  avoid: Rect[];
+  allows: (at: number) => boolean;
+}): number | undefined => {
+  const start = rect[axis];
+  const size = axis === "x" ? "w" : "h";
+  const [cross, depth] =
+    axis === "x" ? (["y", "h"] as const) : (["x", "w"] as const);
+  // 動かす向きと直交する向きで離れた矩形には、どこへ動かしても重ならない
+  const near = avoid.filter(
+    (other) =>
+      rect[cross] < other[cross] + other[depth] &&
+      other[cross] < rect[cross] + rect[depth],
+  );
+  return [
+    start,
+    ...near.flatMap((other) => [
+      other[axis] - rect[size],
+      other[axis] + other[size],
+    ]),
+  ]
+    .filter(allows)
+    .sort((...[a, b]) => Math.abs(a - start) - Math.abs(b - start))
+    .find((at) => isClearOf({ rect: { ...rect, [axis]: at }, avoid: near }));
+};
 
 type ViewLeaf = {
   kind: "leaf";
@@ -129,7 +214,11 @@ type ViewLeaf = {
   above: number;
   /** w のうち、ノードの左右それぞれに空ける幅 */
   aside: number;
+  /** 輪郭で描く形状。w・h は、線をつなぐ高さと輪郭の外側のマーカーを中央に対して対称に含む */
+  outline?: LeafOutline;
 };
+/** 葉の中の、輪郭で描くノードの矩形（左上からの位置と大きさ）と描き方 */
+type LeafOutline = NonNullable<PlacedNode["outline"]> & { rect: Rect };
 type ViewBox = {
   kind: "box";
   id: string;
@@ -163,41 +252,31 @@ export type PlacedNode = Rect & {
   label?: string;
   /** Mermaid のクラス（設定の map.kinds を引く） */
   classes?: string[];
-  /** Mermaid の記法で指定した、map の種類の形状に無い形状（`[/ /]`・`(((`　`)))`・`@{ shape: doc }` など） */
-  shape?: MdmarkMermaidShape;
   /** `@{ icon: … }` に記載したアイコンの名前 */
   icon?: string;
   /** `@{ img: … }` に記載した画像の URL */
   img?: string;
-  /** 形状が `rhombus`（分岐）のノードか */
-  decision?: boolean;
+  /** 輪郭で描く形状と、線をつなぐ高さと、大きさの計算に使用したマーカーとバッジと、名前を折り返す幅（`FlowchartRules` を指定した図のみ） */
+  outline?: {
+    shape: MermaidShape;
+    marks: NodeMarks;
+    nameWidth: number;
+  } & Pick<OutlineSize, "wireAt">;
 };
 
-/** 配置したノードに読み取ったノードから写す、クラス・形状で描く形状・アイコン・画像・分岐か */
+/** 配置したノードに読み取ったノードから写す、クラス・アイコン・画像 */
 const placedNodeExtras = (
   source: FlowNode | undefined,
-): Pick<PlacedNode, "classes" | "shape" | "icon" | "img" | "decision"> => {
+): Pick<PlacedNode, "classes" | "icon" | "img"> => {
   if (source === undefined) return { classes: [] };
-  const { shape, icon, img } = source;
+  const { icon, img } = source;
   return {
     classes: source.classes,
-    ...(oneOf(MERMAID_ONLY_SHAPES)(shape) ? { shape } : {}),
     ...(icon === undefined ? {} : { icon }),
     ...(img === undefined ? {} : { img }),
-    ...(shape === "rhombus" ? { decision: true } : {}),
   };
 };
 
-/** map の種類の形状に無く、ノードの形状として描く Mermaid の形状 */
-export const MERMAID_ONLY_SHAPES: readonly MdmarkMermaidShape[] = [
-  "lean-right",
-  "lean-left",
-  "trapezoid",
-  "trapezoid-alt",
-  "double-circle",
-  "doc",
-  "cylinder",
-];
 /** 配置したグループ。閉じたグループは collapsed が true の 1 つのノードの大きさ */
 export type PlacedGroup = Rect & {
   id: string;
@@ -217,7 +296,11 @@ export type PlacedWire = {
   to: string;
   label: string | undefined;
   merged: MergedWire[] | undefined;
+  /** 1 本にまとめた往復の線。閉じたグループへの線は `merged` のみを持つ */
+  roundTrip?: RoundTrip | undefined;
   points: Array<[number, number]>;
+  /** 形状の輪郭につなぐときに、始点の側で除いた区間の数。描いた区間の番号に加えると、除く前の線の区間の番号になる（省くと 0） */
+  firstSegment?: number;
   /** Mermaid の矢印（設定の map.lines を引く） */
   arrow?: FlowArrow;
   /** 両向きの矢印か */
@@ -241,6 +324,10 @@ type ViewWire = {
   to: string;
   label: string | undefined;
   merged: MergedWire[] | undefined;
+  /** 1 本にまとめた往復の線の元の線（閉じたグループへまとめた線は持たない） */
+  members?: RoundTripMember[];
+  /** 両方の向きの線をまとめたか */
+  paired?: true;
 };
 type InnerLeaf = PlacedNode & { collapsed: boolean; title: string };
 
@@ -293,17 +380,22 @@ export const textWidth = ({
   measure: MeasureText;
 }): number => Math.max(...text.split("\n").map((line) => measure(line)));
 
-/** 改行を持つ文字を `width` で折り返した行の数。改行を持たない文字は、折り返しても高さを広げないため 1 */
-export const brokenLineCount = ({
+/** 文字を `width` で折り返した行の数。改行を持たない文字は、描いて測った行の数があればその数、無ければ見積もりの数 */
+export const wrappedLineCount = ({
   text,
   width,
   measure,
+  drawn,
 }: {
   text: string;
   width: number;
   measure: MeasureText;
+  /** 描いて測った行の数（測っていない文字は `undefined`） */
+  drawn?: number | undefined;
 }): number =>
-  text.includes("\n") ? splitLines({ text, width, measure }).length : 1;
+  drawn === undefined || text.includes("\n")
+    ? splitLines({ text, width, measure }).length
+    : drawn;
 
 /** 描く前に見積もる、グループのタイトルの行の数。グループを動かす範囲を右に残した幅で折り返す */
 const estimatedTitleLines = ({
@@ -354,8 +446,11 @@ export const groupTitleHeight = ({
     : Math.max(groupTitle, groupTitlePad + groupTitleLine * count);
 };
 
+/** 線の横に配置するラベルと線の間（px） */
+export const LABEL_BESIDE_GAP = 6;
+
 /** 線のラベルの文字の大きさと、左右の余白と枠線の幅の和 */
-const WIRE_LABEL = { size: 12, inset: 14 } as const;
+export const WIRE_LABEL = { size: 12, inset: 14 } as const;
 
 /** 線のラベルの、最も広い行の幅の見積もり（px）。段の間に使用しても要素の座標が整数のままになるよう、切り上げる */
 export const wireLabelWidth = (text: string): number =>
@@ -368,6 +463,40 @@ export const wireLabelWidth = (text: string): number =>
 export const wireLabelHeight = (text: string): number =>
   MAP_LAYOUT.wireLabel +
   (text.split("\n").length - 1) * MAP_LAYOUT.wireLabelLine;
+
+/** 線のラベルの文字（11px）の 1 行の幅。名前の文字の幅を、文字の大きさの比で縮める */
+const wireTextMeasure =
+  (measure: MeasureText): MeasureText =>
+  (text) =>
+    (measure(text) * LABEL_METRICS.kindSize) / LABEL_METRICS.nameSize;
+
+/** まとめた往復の線のラベルの行（向きは、ノードを配置した後に決める） */
+const roundTripLabelOf = ({
+  members,
+  measureText,
+  directionOf = () => "right",
+}: {
+  members: RoundTripMember[];
+  measureText: MeasureText;
+  directionOf?: Parameters<typeof labelRowsOf>[0]["directionOf"];
+}): Pick<RoundTrip, "labelRows" | "truncated"> =>
+  labelRowsOf({
+    members,
+    directionOf,
+    measure: wireTextMeasure(measureText),
+    maxWidth: MAP_LAYOUT.wireLabelMax,
+  });
+
+/** まとめた往復の線のラベルの札の大きさの見積もり。行は、描くフォントで測って幅の上限に収めてある */
+export const roundTripLabelSize = (
+  rows: RoundTrip["labelRows"],
+): { w: number; h: number } => {
+  const { w, h } = labelRowsSizeOf({
+    rows,
+    measure: wireTextMeasure(estimateTextWidth),
+  });
+  return { w: Math.min(w, MAP_LAYOUT.wireLabelMax), h };
+};
 
 /** 種類の行と名前の行の数から見積もるノードの高さ */
 export const leafHeight = (lines: number): number => {
@@ -426,6 +555,7 @@ type ViewContext = {
   measureText: MeasureText;
   /** 閉じたグループ */
   collapsed: Set<string>;
+  flowchart: FlowchartRules | undefined;
 };
 
 /** 要素の祖先のグループ（内側から）を返す関数 */
@@ -476,12 +606,15 @@ const visibleOfView = ({
   };
 };
 
-/** 線を描く線に足す。閉じたグループへの線は、同じ両端の線を 1 本にまとめる */
+/** 線を描く線に足す。閉じたグループへの線は、同じ両端の線を 1 本にまとめる。グループの ID へ直接記載した線とは、別の線にする */
 const addViewWire = ({
   merged,
   wire,
+  edgeIds,
 }: {
   merged: Map<string, ViewWire>;
+  /** 図の全ての線の ID（まとめた線の ID を重ねない） */
+  edgeIds: ReadonlySet<string>;
   wire: {
     edge: Flowchart["edges"][number];
     from: Visible;
@@ -491,7 +624,9 @@ const addViewWire = ({
 }): void => {
   const { edge, from, to, original } = wire;
   const toClosed = from.id !== edge.from || to.id !== edge.to;
-  const key = toClosed ? `${from.id}->${to.id}` : edge.id;
+  const key = toClosed
+    ? closedWireId({ id: `${from.id}->${to.id}`, edgeIds })
+    : edge.id;
   const found = merged.get(key);
   if (found) {
     found.merged?.push(original);
@@ -507,6 +642,88 @@ const addViewWire = ({
   });
 };
 
+/** 閉じたグループへまとめた線の ID。直接記載した線の ID と重なる場合は、番号を付ける */
+const closedWireId = ({
+  id,
+  edgeIds,
+}: {
+  id: string;
+  edgeIds: ReadonlySet<string>;
+}): string => {
+  let unique = id;
+  for (let count = 2; edgeIds.has(unique); count += 1)
+    unique = `${id}#${String(count)}`;
+  return unique;
+};
+
+/** 往復の線を 1 本にまとめる。閉じたグループへまとめた線は、向きごとの 2 本を 1 本にする */
+const mergeRoundTrips = ({
+  chart,
+  wires,
+  rules,
+}: {
+  chart: Flowchart;
+  wires: ViewWire[];
+  rules: FlowchartRules;
+}): ViewWire[] => {
+  const edgeById = new Map(chart.edges.map((edge) => [edge.id, edge]));
+  const orderOf = new Map(
+    chart.edges.map((...[{ from, to, label }, index]) => [
+      JSON.stringify([from, to, label]),
+      index,
+    ]),
+  );
+  const isShown = new Set(wires.map((wire) => wire.id));
+  const groups = groupRoundTrips({
+    edges: chart.edges.filter((edge) => isShown.has(edge.id)),
+    lookOf: rules.lookOf,
+    apart: rules.apart,
+  });
+  const membersOf = new Map(
+    groups.map((group) => [defined(group[0]).id, group]),
+  );
+  const pairOf = new Map(
+    pairClosedWires(
+      wires.flatMap((wire) => {
+        const first = wire.merged?.[0];
+        if (first === undefined) return [];
+        const source = chart.edges.find(
+          (edge) => edge.from === first.from && edge.to === first.to,
+        );
+        // 閉じている間は、元の線の ID への指定を適用しない
+        const look =
+          source === undefined
+            ? undefined
+            : rules.lookOf({ ...source, id: wire.id });
+        return [{ id: wire.id, from: wire.from, to: wire.to, look }];
+      }),
+    ),
+  );
+  const wireById = new Map(wires.map((wire) => [wire.id, wire]));
+  const absorbed = new Set([
+    ...groups.flatMap((group) => group.slice(1).map((item) => item.id)),
+    ...pairOf.values(),
+  ]);
+  const placeOf = ({ from, to, label }: MergedWire): number =>
+    orderOf.get(JSON.stringify([from, to, label])) ?? edgeById.size;
+  return wires
+    .filter((wire) => !absorbed.has(wire.id))
+    .map((wire): ViewWire => {
+      const members = membersOf.get(wire.id);
+      if (members !== undefined)
+        return { ...wire, label: undefined, members, paired: true };
+      const other = wireById.get(pairOf.get(wire.id) ?? "");
+      if (other === undefined) return wire;
+      return {
+        ...wire,
+        paired: true,
+        merged: [...(wire.merged ?? []), ...(other.merged ?? [])].sort(
+          (...[a, b]) => placeOf(a) - placeOf(b),
+        ),
+      };
+    });
+};
+
 /** 描く線と、線の端にする葉 */
 const mergeViewWires = ({
   chart,
@@ -517,6 +734,7 @@ const mergeViewWires = ({
 }): { merged: Map<string, ViewWire>; used: Set<string> } => {
   const merged = new Map<string, ViewWire>();
   const used = new Set<string>();
+  const edgeIds = new Set(chart.edges.map((edge) => edge.id));
   const labelOf = (id: string): string =>
     chart.nodes.find((node) => node.id === id)?.label ?? id;
   for (const edge of chart.edges) {
@@ -527,6 +745,7 @@ const mergeViewWires = ({
     }
     addViewWire({
       merged,
+      edgeIds,
       wire: {
         edge,
         from,
@@ -598,6 +817,83 @@ const nodeLeafHeight = ({
   )
     ? leaf.h + MAP_LAYOUT.imageHeight + MAP_LAYOUT.imageGap
     : leaf.h;
+
+/** 描く前に見積もる、名前の文字の範囲（名前の行の高さは CSS の `.mdmark-diagram-node` の `line-height` の 1.35） */
+const estimatedContent = ({
+  lines,
+  hasImage,
+  measureText,
+}: {
+  lines: string[];
+  hasImage: boolean;
+  measureText: MeasureText;
+}): NodeContent => ({
+  w: Math.max(...lines.map(measureText)),
+  h:
+    lines.length * LABEL_METRICS.nameSize * 1.35 +
+    (hasImage ? MAP_LAYOUT.imageHeight + MAP_LAYOUT.imageGap : 0),
+});
+
+/** 構成図のノードを、形状の輪郭の大きさにした葉。四角は大きさを変えない */
+const outlinedLeaf = ({
+  context,
+  leaf,
+  direction,
+}: {
+  context: ViewContext;
+  leaf: ViewLeaf;
+  /** ノードを並べる向き */
+  direction: Direction;
+}): ViewLeaf => {
+  const { chart, flowchart: rules, measureText } = context;
+  const node = chart.nodes.find((item) => item.id === leaf.id);
+  if (rules === undefined || node === undefined) return leaf;
+  const { shape } = node;
+  const marks = rules.marks[leaf.id] ?? { info: false, badge: false };
+  const { padX, padRight, border } = LABEL_METRICS;
+  const nameWidth =
+    (context.overrides[leaf.id]?.width ?? context.maxWidth) -
+    padX -
+    padRight -
+    border * 2;
+  if (shape === "rect") {
+    const { w, h } = leaf;
+    const wireAt = h / 2;
+    return {
+      ...leaf,
+      outline: { shape, marks, nameWidth, wireAt, rect: { x: 0, y: 0, w, h } },
+    };
+  }
+  const size = outlineSizeOf({
+    shape,
+    content:
+      rules.contents[leaf.id] ??
+      estimatedContent({
+        lines: leaf.lines,
+        hasImage: node.img !== undefined,
+        measureText,
+      }),
+    marks,
+    direction,
+    base: { w: leaf.w, h: leaf.h },
+  });
+  const { w, h, wireAt } = size;
+  const { overhang } = placeNodeMarks({ node: { shape, w, h }, marks });
+  // 線をつなぐ高さと左右の中央を葉の中央に合わせ、同じ段の並びのノードとまっすぐつなぐ
+  const half = Math.max(wireAt + overhang.top, h - wireAt);
+  return {
+    ...leaf,
+    w: w + overhang.right * 2,
+    h: half * 2,
+    outline: {
+      shape,
+      marks,
+      nameWidth,
+      wireAt,
+      rect: { x: overhang.right, y: half - wireAt, w, h },
+    },
+  };
+};
 
 /** 描く木の葉（ノードか閉じたグループ） */
 const makeLeaf = ({
@@ -683,9 +979,13 @@ const makeBox = ({
   }
   for (const node of chart.nodes.filter((item) => item.parent === boxId)) {
     children.push(
-      makeLeaf({
+      outlinedLeaf({
         context,
-        leaf: { id: node.id, label: node.label, faded: false },
+        leaf: makeLeaf({
+          context,
+          leaf: { id: node.id, label: node.label, faded: false },
+        }),
+        direction,
       }),
     );
   }
@@ -711,17 +1011,21 @@ const outsideLeaf = ({
 }): ViewLeaf => {
   const { chart } = context;
   const box = chart.groups.find((item) => item.id === id);
-  return makeLeaf({
+  return outlinedLeaf({
     context,
-    leaf: {
-      id,
-      label:
-        box === undefined
-          ? (chart.nodes.find((node) => node.id === id)?.label ?? id)
-          : toSingleLineLabel(box.title),
-      faded: true,
-      collapsedGroup: box !== undefined,
-    },
+    leaf: makeLeaf({
+      context,
+      leaf: {
+        id,
+        label:
+          box === undefined
+            ? (chart.nodes.find((node) => node.id === id)?.label ?? id)
+            : toSingleLineLabel(box.title),
+        faded: true,
+        collapsedGroup: box !== undefined,
+      },
+    }),
+    direction: chart.direction,
   });
 };
 
@@ -771,6 +1075,7 @@ const buildView = ({
     overrides: Record<string, MapOverride>;
     maxWidth: number;
     measureText: MeasureText;
+    flowchart: FlowchartRules | undefined;
   };
 }): { root: ViewBox; edges: ViewWire[] } => {
   const enter = view.entered;
@@ -790,7 +1095,14 @@ const buildView = ({
           },
         })
       : enteredRoot({ context, view: { enter, fadedIds } });
-  return { root, edges: [...merged.values()] };
+  const wires = [...merged.values()];
+  return {
+    root,
+    edges:
+      fit.flowchart === undefined
+        ? wires
+        : mergeRoundTrips({ chart, wires, rules: fit.flowchart }),
+  };
 };
 
 type Local = { item: ViewItem; x: number; y: number };
@@ -866,6 +1178,10 @@ type LabeledLink = { from: string; to: string; width: number };
 
 /** 箱を配置するときに引く値 */
 type BoxContext = {
+  /** どれかの箱の、直下の子どうしに持ち上げた線が閉路を持つか（layoutBox が書き込む） */
+  cycles: { found: boolean };
+  /** ノードと閉じたグループの ID ごとの、記載した順 */
+  order: Map<string, number>;
   links: Array<RankLink>;
   overrides: Record<string, MapOverride>;
   /** 箱の ID ごとの、箱の中身の配置 */
@@ -876,7 +1192,41 @@ type BoxContext = {
   labelHeight: number;
   /** 左右に並べる箱の段の間を広げるラベルを持つ線 */
   labeled: LabeledLink[];
+  /** まとめた往復の線のラベルの高さの最大（無ければ 0） */
+  roundTripHeight: number;
   measureText: MeasureText;
+};
+
+/** ノードとグループの ID ごとの、記載した順（グループは、中のノードのうち最初に記載したものの順） */
+const writtenNodes = (chart: Flowchart): Map<string, number> => {
+  const order = new Map(
+    chart.nodes.map((...[node, index]): [string, number] => [node.id, index]),
+  );
+  const parentOf = new Map(
+    chart.groups.map((group) => [group.id, group.parent]),
+  );
+  for (const [index, node] of chart.nodes.entries())
+    for (let at = node.parent; at !== undefined; at = parentOf.get(at))
+      if (!order.has(at)) order.set(at, index);
+  return order;
+};
+
+/** 箱の直下の子の ID を、記載した順に並べる */
+const inWrittenOrder = ({
+  box,
+  order,
+}: {
+  box: ViewBox;
+  order: Map<string, number>;
+}): string[] => {
+  const first = new Map<string, number>();
+  for (const [id, top] of childOwners(box)) {
+    const at = order.get(id);
+    if (at !== undefined) first.set(top, Math.min(first.get(top) ?? at, at));
+  }
+  return box.children
+    .map((child) => child.id)
+    .sort((...[a, b]) => (first.get(a) ?? 0) - (first.get(b) ?? 0));
 };
 
 /** 箱の中の要素の ID から、それを含む箱の直下の子の ID */
@@ -961,9 +1311,11 @@ const rankRows = ({
   context: {
     lifted: Array<RankLink>;
     overrides: Record<string, MapOverride>;
+    /** 記載した順に並べた子（段の計算でたどる順） */
+    written: string[];
   };
 }): string[][] => {
-  const rank = assignRanks({ ids, links: context.lifted });
+  const rank = assignRanks({ ids: context.written, links: context.lifted });
   for (const id of ids) {
     const target = context.overrides[id]?.align;
     if (target !== undefined && rank.has(target)) {
@@ -1068,6 +1420,8 @@ const placeRows = ({
     spread: number;
     /** 段ごとの、次の段との間に収めるラベルの大きさ（上から下は高さ、左から右は幅） */
     labelRooms: number[];
+    /** 段の、並べる向きと直交する大きさの下限（左から右の図で、線の中央に重ねる複数行のラベルを収める） */
+    minCross: number;
   };
 }): Local[] => {
   const { rows, overrides, vertical, spread } = context;
@@ -1086,7 +1440,7 @@ const placeRows = ({
       row.reduce((...[sum, id]) => sum + cross(defined(byId.get(id))), 0) +
       Math.max(0, row.length - 1) * gapItem,
   );
-  const widest = Math.max(0, ...rowCross);
+  const widest = Math.max(context.minCross, ...rowCross);
   const locals: Local[] = [];
   let along = 0;
   rows.forEach((...[row, index]) => {
@@ -1154,6 +1508,15 @@ const pushLocal = ({
   return moved;
 };
 
+/** 要素の左上から、描くノードの左上までの距離 */
+const leafInset = (item: ViewItem): { x: number; y: number } =>
+  item.kind === "leaf"
+    ? {
+        x: item.aside + (item.outline?.rect.x ?? 0),
+        y: item.above + (item.outline?.rect.y ?? 0),
+      }
+    : { x: 0, y: 0 };
+
 /** 座標の固定: 指定の位置に置き、重なる要素を交差軸の向きへ押し出す */
 const pinLocals = ({
   locals,
@@ -1169,8 +1532,9 @@ const pinLocals = ({
   for (const local of fixed) {
     const pos = defined(overrides[local.item.id]?.pos);
     // 固定の位置はノードの左上。ノードの左と上に空ける分だけずらして配置する
-    local.x = pos.x - (local.item.kind === "leaf" ? local.item.aside : 0);
-    local.y = pos.y - (local.item.kind === "leaf" ? local.item.above : 0);
+    const inset = leafInset(local.item);
+    local.x = pos.x - inset.x;
+    local.y = pos.y - inset.y;
   }
   for (let pass = 0; pass < locals.length * 2; pass++) {
     if (!pushApart({ locals, fixed, vertical })) {
@@ -1279,9 +1643,12 @@ const layoutBox = ({
   }
   const { links, overrides, placed, spread, measureText } = context;
   const lifted = liftLinks({ box, links });
+  const written = inWrittenOrder({ box, order: context.order });
+  if (forwardLinksOf({ ids: written, links: lifted }).length < lifted.length)
+    context.cycles.found = true;
   const rows = rankRows({
     ids: box.children.map((child) => child.id),
-    context: { lifted, overrides },
+    context: { lifted, overrides, written },
   });
   orderRows({ rows, context: { lifted, overrides } });
   const vertical = box.direction === "TB";
@@ -1290,7 +1657,14 @@ const layoutBox = ({
     : labelRoomsOf({ box, rows, labeled: context.labeled });
   const locals = placeRows({
     box,
-    context: { rows, overrides, vertical, spread, labelRooms },
+    context: {
+      rows,
+      overrides,
+      vertical,
+      spread,
+      labelRooms,
+      minCross: vertical || rows.length < 2 ? 0 : context.roundTripHeight,
+    },
   });
   pinLocals({ locals, context: { overrides, vertical } });
   storeBox({
@@ -1389,7 +1763,16 @@ type Grid = {
 };
 
 /** 線を引く矩形（葉・箱・ノードの上に空けた場所） */
-type RouteRect = Rect & { id: string; leaf: boolean };
+type RouteRect = Rect & {
+  id: string;
+  leaf: boolean;
+  outline?: PlacedNode["outline"];
+};
+
+/** ノードの左右の辺につなぐ線の高さ */
+const sideHeightOf = (
+  leaf: Rect & { outline?: PlacedNode["outline"] },
+): number => leaf.y + (leaf.outline?.wireAt ?? leaf.h / 2);
 
 /** 向きの番号ごとの、格子の左右と上下の進み */
 const DX = [1, 0, -1, 0];
@@ -1414,7 +1797,7 @@ const gridOf = ({
     ysSet
       .add(rect.y - m)
       .add(rect.y + rect.h + m)
-      .add(rect.y + rect.h / 2);
+      .add(sideHeightOf(rect));
     if (!rect.leaf) {
       // 箱の枠の内側の通り道
       xsSet.add(rect.x + m).add(rect.x + rect.w - m);
@@ -1580,7 +1963,7 @@ const portsOf = ({
   const facing = facingDirection({ self: leaf, other, horizontal });
   const m = MAP_LAYOUT.clearance;
   const cx = leaf.x + leaf.w / 2;
-  const cy = leaf.y + leaf.h / 2;
+  const cy = sideHeightOf(leaf);
   const list: Array<{
     x: number;
     y: number;
@@ -1634,6 +2017,8 @@ type Routing = {
   cells: Cells;
   edgeId: string;
   used: UsedSteps;
+  /** 先に引いた線と直角に交わる 1 回の重み */
+  crossCost: number;
   /** 両端以外のノードの出入り口の点（通ると usedCost の重み。そのノードに入る線と重ねない） */
   foreignPorts: Set<number>;
 };
@@ -1686,6 +2071,18 @@ const heuristicOf = ({
   };
 };
 
+/** 点を向き d へ直進して抜けるときの重み（先に引いた線がその点を直角に通り抜けていれば crossCost） */
+const crossingCost = ({
+  routing: { grid, used, crossCost },
+  step: { point, d },
+}: {
+  routing: Routing;
+  step: { point: number; d: number };
+}): number => {
+  const [lines, back] = d % 2 === 0 ? [used.down, grid.nx] : [used.right, 1];
+  return lines[point] === 1 && lines[point - back] === 1 ? crossCost : 0;
+};
+
 /** 1 つ進む区間の重み（先に引いた線が通った区間と、両端以外のノードの出入り口の点） */
 const reuseCost = ({
   routing,
@@ -1734,10 +2131,11 @@ const visitSteps = ({
       bitCount(defined(cells.maskAt[point]) ^ defined(cells.maskAt[next])) *
       MAP_LAYOUT.borderCost;
     const reuse = reuseCost({ routing, step: { point, next, d } });
-    visit({
-      next: next * 4 + d,
-      cost: length + (d === dir ? 0 : MAP_LAYOUT.bendCost) + cross + reuse,
-    });
+    const turn =
+      d === dir
+        ? crossingCost({ routing, step: { point, d } })
+        : MAP_LAYOUT.bendCost;
+    visit({ next: next * 4 + d, cost: length + turn + cross + reuse });
   }
 };
 
@@ -1900,6 +2298,8 @@ type RouteContext = {
   grid: Grid;
   ancestorsOf: Map<string, string[]>;
   used: UsedSteps;
+  /** 先に引いた線と直角に交わる 1 回の重み */
+  crossCost: number;
 };
 
 /** 引いた線が通った格子の区間を、次の線の重みへ記録する */
@@ -1939,7 +2339,7 @@ const foreignPortsOf = ({
   for (const leaf of context.leaves) {
     if (context.ends.includes(leaf.id)) continue;
     const cx = leaf.x + leaf.w / 2;
-    const cy = leaf.y + leaf.h / 2;
+    const cy = sideHeightOf(leaf);
     const horizontal = context.overrides[leaf.id]?.sides === "horizontal";
     const sides: Array<[number, number]> = horizontal
       ? [
@@ -1986,6 +2386,7 @@ const routeEdge = ({
     cells,
     edgeId: edge.id,
     used: context.used,
+    crossCost: context.crossCost,
     foreignPorts: foreignPortsOf({
       grid,
       context: {
@@ -2043,7 +2444,15 @@ const routeEdge = ({
     ...path,
     ...(goal ? [goal.border] : []),
   ];
-  return { ...edge, points: simplifyPoints({ points, via }) };
+  const { id, from, to, label, merged } = edge;
+  return {
+    id,
+    from,
+    to,
+    label,
+    merged,
+    points: simplifyPoints({ points, via }),
+  };
 };
 
 /** 経由点を図の座標にする（両端の共通の祖先のグループの中身の左上、無ければ図の外の余白の内側が原点） */
@@ -2084,9 +2493,10 @@ const routeEdges = ({
     edges: ViewWire[];
     overrides: Record<string, MapOverride>;
     reserved?: Array<Rect & { id: string }>;
+    crossCost: number;
   };
 }): PlacedWire[] => {
-  const { edges, overrides, reserved = [] } = options;
+  const { edges, overrides, reserved = [], crossCost } = options;
   const vias = new Map(
     edges.map((edge) => [
       edge.id,
@@ -2121,6 +2531,7 @@ const routeEdges = ({
     overrides,
     vias,
     grid,
+    crossCost,
     ancestorsOf: new Map([
       ...[...groupEnds.values()].map((end): [string, string[]] => [
         end.id,
@@ -2135,6 +2546,53 @@ const routeEdges = ({
   };
   // 記載順に 1 本ずつ引き、引いた線の区間を次の線の重みにする
   return edges.map((edge) => routeEdge({ context, edge }));
+};
+
+/** 配置したノードに持たせる、輪郭の描き方（矩形を除く） */
+const outlineFieldOf = (
+  outline: LeafOutline | undefined,
+): Pick<PlacedNode, "outline"> => {
+  if (outline === undefined) return {};
+  const { shape, marks, nameWidth, wireAt } = outline;
+  return { outline: { shape, marks, nameWidth, wireAt } };
+};
+
+/** 描く線の矢印と端の記号を決める、始めの元の線 */
+const sourceEdgeOf = ({
+  chart,
+  wire: { id, merged },
+}: {
+  chart: Flowchart;
+  wire: Pick<PlacedWire, "id" | "merged">;
+}): FlowEdge => {
+  const first = merged?.[0];
+  return defined(
+    chart.edges.find((edge) =>
+      first === undefined
+        ? edge.id === id
+        : edge.from === first.from && edge.to === first.to,
+    ),
+  );
+};
+
+/** 往復の線をまとめた線が持つ、両端の印と元の線（まとめていない線は空） */
+const pairedFields = ({
+  wire,
+  ends,
+  roundTrip,
+}: {
+  wire: ViewWire;
+  /** 始めの線の端の記号 */
+  ends: PlacedWire["ends"];
+  roundTrip: RoundTrip | undefined;
+}): Pick<PlacedWire, "both" | "ends" | "roundTrip"> => {
+  if (wire.paired === undefined) return {};
+  const end = ends?.to ?? ends?.from;
+  return {
+    both: true,
+    ...(end === undefined ? {} : { ends: { from: end, to: end } }),
+    ...(roundTrip === undefined ? {} : { roundTrip }),
+  };
 };
 
 /** 構成図と見せ方と上書きから、ノード・グループ・線の配置を返す */
@@ -2152,6 +2610,8 @@ export const layoutMap = ({
     spread?: number | undefined;
     /** 左右に並べる箱の段の間を、線のラベルの幅に合わせて広げるか（省くと広げる） */
     labelGap?: boolean | undefined;
+    /** 構成図（`flowchart`）だけが指定する、形状と往復の線の決まり */
+    flowchart?: FlowchartRules | undefined;
     /** 名前の 1 行の幅を測る関数（ブラウザは描くフォントで測り、DOM を持たない呼び出しは estimateTextWidth） */
     measureText: MeasureText;
   };
@@ -2161,6 +2621,7 @@ export const layoutMap = ({
     nodeFit,
     spread = 0,
     labelGap = true,
+    flowchart,
     measureText,
   } = options;
   const maxWidth =
@@ -2172,6 +2633,7 @@ export const layoutMap = ({
       overrides,
       maxWidth,
       measureText,
+      flowchart,
     },
   });
   // 段を決める処理で使わない線（閉じたグループへまとめた線は使う）を除く
@@ -2187,8 +2649,20 @@ export const layoutMap = ({
         : [edge.from, edge.to, length];
     });
   const placed = new Map<string, Local[]>();
-  const labelHeight = Math.max(
+  /** まとめた往復の線の ID ごとの、ラベルの札の大きさ（ラベルの無い線は持たない） */
+  const roundTripSizes = new Map(
+    edges.flatMap(({ id, members }) => {
+      if (members === undefined) return [];
+      const rows = roundTripLabelOf({ members, measureText }).labelRows;
+      return rows.length === 0 ? [] : [[id, roundTripLabelSize(rows)] as const];
+    }),
+  );
+  const roundTripHeight = Math.max(
     0,
+    ...[...roundTripSizes.values()].map(({ h }) => h),
+  );
+  const labelHeight = Math.max(
+    roundTripHeight,
     ...edges.map(({ label }) =>
       label === undefined || label === "" ? 0 : wireLabelHeight(label),
     ),
@@ -2196,15 +2670,21 @@ export const layoutMap = ({
   const labeled = labelGap
     ? edges.flatMap((edge): LabeledLink[] => {
         const { from, to, label, merged } = edge;
+        const size = roundTripSizes.get(edge.id);
+        if (size !== undefined) return [{ from, to, width: size.w }];
         if (merged !== undefined || label === undefined || label === "")
           return [];
         if (edgeById.get(edge.id)?.invisible) return [];
         return [{ from, to, width: wireLabelWidth(label) }];
       })
     : [];
+  const cycles = { found: false };
   layoutBox({
     box: root,
     context: {
+      cycles,
+      order: writtenNodes(chart),
+      roundTripHeight,
       links,
       overrides,
       placed,
@@ -2239,17 +2719,34 @@ export const layoutMap = ({
             w: item.w - item.aside * 2,
             h: item.above,
           });
+        const { x: left, y: top } = leafInset(item);
+        const rect: Rect = {
+          x: x + left,
+          y: y + top,
+          w: item.outline?.rect.w ?? item.w - item.aside * 2,
+          h: item.outline?.rect.h ?? item.h - item.above,
+        };
+        if (item.outline !== undefined)
+          reserved.push(
+            ...markRectsOf({
+              node: { shape: item.outline.shape, w: rect.w, h: rect.h },
+              marks: item.outline.marks,
+            }).map((...[mark, index]) => ({
+              ...mark,
+              id: `${item.id}::mark-${String(index)}`,
+              x: rect.x + mark.x,
+              y: rect.y + mark.y,
+            })),
+          );
         leaves.push({
           id: item.id,
-          x: x + item.aside,
-          y: y + item.above,
-          w: item.w - item.aside * 2,
-          h: item.h - item.above,
+          ...rect,
           lines: item.lines,
           faded: item.faded,
           ancestors,
           collapsed: item.collapsed,
           title: item.label,
+          ...outlineFieldOf(item.outline),
         });
       } else {
         boxes.push({
@@ -2278,6 +2775,24 @@ export const layoutMap = ({
   const shown = edges.filter(
     (edge) => edge.merged !== undefined || !edgeById.get(edge.id)?.invisible,
   );
+  const viewWireOf = new Map(edges.map((edge) => [edge.id, edge]));
+  /** 線の端のノードかグループの矩形 */
+  const rectOf = (id: string): Rect =>
+    defined([...leaves, ...boxes].find((rect) => rect.id === id));
+  const roundTripOf = (id: string): RoundTrip | undefined => {
+    const members = viewWireOf.get(id)?.members;
+    return members === undefined
+      ? undefined
+      : {
+          members,
+          ...roundTripLabelOf({
+            members,
+            measureText,
+            directionOf: ({ from, to, both }) =>
+              wireDirectionOf({ from: rectOf(from), to: rectOf(to), both }),
+          }),
+        };
+  };
   const wires = routeEdges({
     leaves,
     boxes,
@@ -2285,21 +2800,20 @@ export const layoutMap = ({
       edges: shown,
       overrides,
       reserved,
+      crossCost: cycles.found ? MAP_LAYOUT.crossCost : 0,
     },
   }).map((wire) => {
-    const first = wire.merged?.[0];
-    const source =
-      edgeById.get(wire.id) ??
-      (first === undefined
-        ? undefined
-        : chart.edges.find(
-            (edge) => edge.from === first.from && edge.to === first.to,
-          ));
+    const { arrow, both, ends } = sourceEdgeOf({ chart, wire });
     return {
       ...wire,
-      arrow: source?.arrow ?? "-->",
-      both: source?.both ?? false,
-      ...(source?.ends === undefined ? {} : { ends: source.ends }),
+      arrow,
+      both,
+      ...(ends === undefined ? {} : { ends }),
+      ...pairedFields({
+        wire: defined(viewWireOf.get(wire.id)),
+        ends,
+        roundTrip: roundTripOf(wire.id),
+      }),
     };
   });
   const nodes: PlacedNode[] = [];

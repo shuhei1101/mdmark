@@ -2,6 +2,7 @@ import { type DiagramAnnotation } from "../diagram/diagram.part.ts";
 import type { AxisGrid, AxisGridSelection } from "./axis-grid.ts";
 import { type AxisGridLayout } from "./axis-grid-layout.ts";
 import type { MapChange } from "./data.ts";
+import type { FlowEdge } from "./flowchart.ts";
 import { type MapLayout } from "./layout.ts";
 import { type MermaidNodeStyle, type MermaidWireStyle } from "./mermaid-style.ts";
 import type { Mindmap } from "./mindmap.ts";
@@ -87,12 +88,21 @@ export type MapMermaidStyles = {
 };
 /** 状態遷移図のノードの形状（`junction` はアーキテクチャ図の分岐点） */
 export type MapStateShape = "start" | "end" | "choice" | "note" | "junction" | "fork";
-/** ノードの中へ入れる HTML（`head` は種類の行の末尾、`body` はノードの末尾。`nameRow` はテーブルとクラスの名前の行の高さ） */
+/** ノードの中へ入れる HTML（`head` は種類の行の末尾、`body` はノードの末尾。`nameRow` はテーブルとクラスの名前の行） */
 export type MapNodePart = {
     head: string;
     body: string;
     tips: string;
-    nameRow?: number;
+    nameRow?: MapNameRow;
+};
+/** テーブルとクラスの名前の行 */
+type MapNameRow = {
+    /** 行の高さ（px） */
+    height: number;
+    /** 配置に使用した名前の行の数 */
+    lines: number;
+    /** ノードの `style` に加える CSS 変数（名前から値） */
+    variables?: Record<string, string>;
 };
 /** 構成図の線の上のデータの印の SVG。線の番号・出発点のノードの色・設定の塗り方から見た目を決める */
 export declare const renderMapPackets: ({ args, marks, }: {
@@ -128,10 +138,16 @@ export declare const placeWireLabels: ({ layout, reserved, }: {
     /** 図の種類が先に配置した矩形 */
     reserved?: Rect[] | undefined;
 }) => Map<string, PlacedWireLabel>;
+/** 線の外観を文字列にする関数を返却する。設定・補足・`linkStyle`・計画した変更を適用した後の外観で、向きは含めない。向きを持たない線・見えない線・片側だけに記号を持つ線は `undefined` */
+export declare const wireLookOf: (args: Pick<MapFlowArgs, "lines" | "wireLines" | "colors" | "styles" | "changes">) => ((edge: FlowEdge) => string | undefined);
 /** 計画した変更の名前（バッジとスクリーンリーダー向けの名前） */
 export declare const MAP_CHANGE_LABELS: Readonly<Record<MapChange, string>>;
 /** 計画した変更のバッジ（読み上げは押せる要素の名前に足すため `aria-hidden`） */
-export declare const mapChangeBadge: (change: MapChange) => string;
+export declare const mapChangeBadge: ({ change, at, }: {
+    change: MapChange;
+    /** 輪郭の外側に配置する位置（ノードの左上から。省くと右上の枠線に重ねる） */
+    at?: [number, number] | undefined;
+}) => string;
 /** 部品『mapの構成図』の HTML。ノードと線（`notes` の説明を `hint`、`links` のリンク先を `href` にする）を renderFlow で描き、グループの面とタイトルの行・開閉と中へ入るボタン・説明のマーカー・閉じたグループを重ねる */
 export declare const renderMapFlow: ({ layout, id: idArg, hints: hintsArg, annotations: annotationsArg, packetStyle, packets, terms, nodeParts, kinds, lines, wireLines, notes, links, colors, collapsed, entered, selected, focus, dragging, collapsedTag, shapes, keep, changes, styles, reserved, drawnLabels, }: MapFlowArgs) => MapPart;
 /** 再生で進める単位 */
@@ -172,6 +188,11 @@ export type MapSequenceArgs = {
     participants: string[];
     /** 参加者の名前の、2 行目からの行の数（`sequenceRows` の `headRows`。省くと 0） */
     headRows?: number | undefined;
+    /** 描いて測った、参加者の ID ごとの名前の行の数と、ノートの番号ごとの行の数（省くと見積もる） */
+    textLines?: {
+        participants: Readonly<Record<string, number>>;
+        notes: Readonly<Record<number, number>>;
+    } | undefined;
     collapsed: number[];
     entered: number | undefined;
     selected: string[];
@@ -195,7 +216,7 @@ export declare const MAP_SEQ: {
     readonly pad: 24;
 };
 /** 部品『mapのシーケンス図』の HTML。参加者・ライフライン・メッセージに、ブロックのタブの開閉と名前のボタン・区間・ノート・活性化の帯・参加者の選択を重ねる */
-export declare const renderMapSequence: ({ rows, participants, headRows, id, terms, sequence, notes, annotations, hints, packetStyle, collapsed, entered, selected, focus, kinds, }: MapSequenceArgs) => MapPart;
+export declare const renderMapSequence: ({ rows, participants, headRows, textLines, id, terms, sequence, notes, annotations, hints, packetStyle, collapsed, entered, selected, focus, kinds, }: MapSequenceArgs) => MapPart;
 /** 部品『mapのER図』のテーブルのノードの寸法（px）。列の行は、テーブル名の行の下から同じ高さで並ぶ */
 export declare const MAP_ER: {
     readonly width: 240;
@@ -320,11 +341,13 @@ export type MapErArgs = MapFlowArgs & {
     tables: Array<Omit<MapErTableArgs, "collapsed" | "id" | "head">>;
     /** テーブル名ごとの名前の行の高さ（`erOverrides` の `heads`。無いテーブルは `MAP_ER.head`） */
     heads?: Record<string, number> | undefined;
+    /** テーブル名ごとの名前の行の数（`erOverrides` の `nameLines`。無いテーブルは 1） */
+    nameLines?: Record<string, number> | undefined;
     relations: MapErRelation[];
     fanouts: MapErFanout[];
 };
 /** 部品『mapのER図』の HTML。構成図の部品のテーブルのノードに列の行と開閉のボタンを入れ、関連の多重度・ラベルと行が増える関連のマーカーを重ねる */
-export declare const renderMapErDiagram: ({ id: idArg, layout, tables, heads, annotations, collapsed, hints, selected, relations, keep: keepArg, lines: linesArg, fanouts: fanoutsArg, terms, kinds, wireLines, notes: notesArg, links, colors, entered, focus, packets, dragging, collapsedTag, shapes, nodeParts: nodePartsArg, changes, styles, packetStyle, }: MapErArgs) => MapPart;
+export declare const renderMapErDiagram: ({ id: idArg, layout, tables, heads, nameLines, annotations, collapsed, hints, selected, relations, keep: keepArg, lines: linesArg, fanouts: fanoutsArg, terms, kinds, wireLines, notes: notesArg, links, colors, entered, focus, packets, dragging, collapsedTag, shapes, nodeParts: nodePartsArg, changes, styles, packetStyle, }: MapErArgs) => MapPart;
 /** 部品『mapの状態遷移図』の同じ状態への遷移の引数 */
 export type MapStateLoopArgs = {
     wire: string;
@@ -405,6 +428,8 @@ export declare const MAP_CLASS: {
     /** 名前の行（名前と種類と開閉のボタンの 1 行）の高さ */
     readonly head: 36;
     readonly row: 22;
+    /** 種類のラベルの幅の上限（超えるラベルは省略する） */
+    readonly annotationMax: 88;
     /** 折り返したメンバーの 2 行目からの 1 行の高さ（メンバーの文字の line-height） */
     readonly line: 16;
     /** 属性とメソッドの区画を分ける区切り線の分の高さ */
@@ -445,6 +470,10 @@ export type MapClassNode = {
     annotation: string | undefined;
     /** 名前の行の高さ */
     head: number;
+    /** 名前の文字の幅（種類のラベルと開閉のボタンを除いた残り） */
+    nameWidth: number;
+    /** 配置に使用した名前の行の数（1 以上） */
+    nameLines: number;
     members: Array<{
         visibility: string;
         name: string;
@@ -495,9 +524,11 @@ export declare const renderMapClassEnds: ({ layout, ends, dim, labels: labelsArg
 export type MapClassArgs = MapFlowArgs & {
     classes: MapClassNode[];
     ends: MapClassEnd[];
+    /** 種類のラベルを省略したクラスの ID */
+    truncated?: readonly string[] | undefined;
 };
 /** 部品『mapのクラス図』の HTML。クラスのノードに注釈・メンバーの区画・開閉のボタンを入れ、関係の端の形・多重度・ラベルを重ねる */
-export declare const renderMapClassDiagram: ({ id: idArg, layout, classes, notes: notesArg, collapsed, annotations, hints, shapes: shapesArg, lines: linesArg, ends: endsArg, terms, kinds, wireLines, links, colors, entered, selected, focus, packets, dragging, collapsedTag, nodeParts: nodePartsArg, keep, changes, styles, packetStyle, }: MapClassArgs) => MapPart;
+export declare const renderMapClassDiagram: ({ id: idArg, layout, classes, notes: notesArg, collapsed, annotations, hints, shapes: shapesArg, lines: linesArg, ends: endsArg, truncated, terms, kinds, wireLines, links, colors, entered, selected, focus, packets, dragging, collapsedTag, nodeParts: nodePartsArg, keep, changes, styles, packetStyle, }: MapClassArgs) => MapPart;
 /** アーキテクチャ図の線の辺の指定（部品が引く値。`fromGroup`・`toGroup` は group の枠の辺を端にする） */
 export type MapArchEdge = {
     id: string;

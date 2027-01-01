@@ -11,7 +11,7 @@ export const DOCUMENT_STATE_KEY_PREFIX = "mdmark-document-state:";
 /** 状態を書き込んだ文書のキーを、書き込んだ順に並べた JSON の配列を記載する sessionStorage のキー */
 export const DOCUMENT_STATE_ORDER_KEY = "mdmark-document-state-order";
 
-/** 状態を保つ文書のキーの数の上限。超えたら最も前に書き込んだキーから削除する */
+/** 状態を保つ文書のキーの数の上限。超えたら最も前に書き込んだキーから削除する。sessionStorage の上限 5 MiB の 20% を割り当て、最も大きい記録の約 90 KB と安全率 20% から求めた値 */
 export const DOCUMENT_STATE_LIMIT = 9;
 
 /** 開閉の記録の値 */
@@ -21,6 +21,11 @@ type OpenState = { open: boolean; marker: string };
 type TableSortFilterState =
   TableSortFilterStates extends Map<string, infer Value> ? Value : never;
 
+// 状態を保つ部品を追加する場合は、部品ごとに別の sessionStorage・localStorage のキーを作らず、次のとおりにする
+// - `DocumentState` と `DocumentStates` に、部品の状態のキーと記録を加える
+// - `readDocumentState` に値の確認、`documentStateOf` に記録から状態への変換を加える
+// - `mount` が、加えた記録を部品へ渡す
+// - `DOCUMENT_STATE_LIMIT` の見積もりを見直す
 /** sessionStorage に JSON で記載する、1 つの文書の読者が変えた部品の状態 */
 export type DocumentState = {
   /** セクションの開閉 */

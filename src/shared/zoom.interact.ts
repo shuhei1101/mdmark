@@ -74,7 +74,27 @@ export const scrollParentOf = (element: HTMLElement): Element => {
 export type ZoomChange = (args: {
   zoom: number;
   fit: number;
+  /** 中身の上下左右に加えた長さ */
+  inset: ZoomInset;
 }) => LayoutSteps<void> | void;
+
+/** 中身の上下左右に加える長さ（倍率を掛ける前の px）。中身の座標は変えず、加えた長さも含めて、スクロールの範囲と全体が収まる倍率を求める */
+export type ZoomInset = {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+};
+
+/** 長さを加えない指定 */
+const NO_INSET: ZoomInset = { left: 0, right: 0, top: 0, bottom: 0 };
+
+/** 2 つの加える長さが同じか */
+const isSameInset = ({ a, b }: { a: ZoomInset; b: ZoomInset }): boolean =>
+  a.left === b.left &&
+  a.right === b.right &&
+  a.top === b.top &&
+  a.bottom === b.bottom;
 
 /** `attachZoom` が返却する操作 */
 export type ZoomControl = {
@@ -95,6 +115,8 @@ export type ZoomControl = {
   resize(next: { width: number; height: number }): void;
   /** `resize` と同じ処理を、工程に区切って返却する */
   resizeSteps(next: { width: number; height: number }): LayoutSteps<void>;
+  /** 中身の上下左右に加える長さを差し替える処理。`keep` が真なら、今の倍率と、中身の画面上の位置を保つ（スクロールの範囲が足りない分は動く）。偽なら `resize` と同じく倍率の比を保つ */
+  setInsetSteps(args: { inset: ZoomInset; keep: boolean }): LayoutSteps<void>;
   /** 全体が収まる倍率に対する今の倍率の比を返却する */
   ratio(): number;
   /** 倍率を「全体が収まる倍率 × `ratio`」（下限・上限に収める）にし、表示する枠の中央にあった中身の座標を中央に保つ */
@@ -271,11 +293,7 @@ export const attachZoomSteps = function* ({
       place({ scale: target, cx: to.x, cy: to.y });
       return;
     }
-    const from = {
-      scale: state.scale,
-      x: (viewport.scrollLeft + viewport.clientWidth / 2) / state.scale,
-      y: (viewport.scrollTop + viewport.clientHeight / 2) / state.scale,
-    };
+    const from = { scale: state.scale, ...viewCenter() };
     const start = performance.now();
     const step = (now: number): void => {
       const progress = Math.min(1, (now - start) / duration);
@@ -295,7 +313,21 @@ export const attachZoomSteps = function* ({
   const zoomText = tools.querySelector<HTMLElement>('[data-tool="fit"]');
   const button = (name: string): HTMLButtonElement | null =>
     tools.querySelector<HTMLButtonElement>(`[data-tool="${name}"]`);
-  const state = { scale: 1, fit: 1, atFit: true };
+  const state = { scale: 1, fit: 1, atFit: true, inset: NO_INSET };
+  /** 加えた長さを含む中身の大きさ */
+  const outerSize = (): { width: number; height: number } => ({
+    width: size.width + state.inset.left + state.inset.right,
+    height: size.height + state.inset.top + state.inset.bottom,
+  });
+  /** 表示する枠の中央にある中身の座標 */
+  const viewCenter = (): { x: number; y: number } => ({
+    x:
+      (viewport.scrollLeft + viewport.clientWidth / 2) / state.scale -
+      state.inset.left,
+    y:
+      (viewport.scrollTop + viewport.clientHeight / 2) / state.scale -
+      state.inset.top,
+  });
   /** 全体が収まる倍率を高さでも決めるか */
   const useHeight = (): boolean =>
     typeof fitHeight === "function" ? fitHeight() : fitHeight;
@@ -313,7 +345,7 @@ export const attachZoomSteps = function* ({
       : Math.max(
           minFit(),
           fitScale({
-            content: size,
+            content: outerSize(),
             box: {
               width: viewport.clientWidth,
               height: useHeight()
@@ -332,21 +364,42 @@ export const attachZoomSteps = function* ({
     Math.min(ceil(), Math.max(floor(), scale));
 
   /** 中身が表示する枠からはみ出しているか */
-  const overflows = (): boolean =>
-    size.width * state.scale > viewport.clientWidth + 1 ||
-    size.height * state.scale > viewport.clientHeight + 1;
+  const overflows = (): boolean => {
+    const { width, height } = outerSize();
+    return (
+      width * state.scale > viewport.clientWidth + 1 ||
+      height * state.scale > viewport.clientHeight + 1
+    );
+  };
+
+  /** 左と上に加えた長さの分、中身をずらす（全画面の図は、ずらした図の複製から始まるため、0 に戻す場合も書き込む） */
+  const placeContent = (scale: number): void => {
+    const { style } = content;
+    const inline = `${String(state.inset.left * scale)}px`;
+    const block = `${String(state.inset.top * scale)}px`;
+    if ((style.insetInlineStart || "0px") !== inline)
+      style.insetInlineStart = inline;
+    if ((style.insetBlockStart || "0px") !== block)
+      style.insetBlockStart = block;
+  };
 
   /** 倍率を当て、ボタンの有効・無効と倍率の文字を合わせる処理。当てた後のスクロールの位置を返却する */
   const applySteps = function* (
     scale: number,
   ): LayoutSteps<{ left: number; top: number }> {
     state.scale = scale;
+    const outer = outerSize();
+    placeContent(scale);
     content.style.transform = `scale(${String(scale)})`;
     // 倍率で縮む押せる部品が、倍率の逆数で大きさを補えるようにする
     content.style.setProperty("--mdmark-zoom", String(scale));
-    sizer.style.width = `${String(size.width * scale)}px`;
-    sizer.style.height = `${String(size.height * scale)}px`;
-    const change = onChange?.({ zoom: scale, fit: state.fit });
+    sizer.style.width = `${String(outer.width * scale)}px`;
+    sizer.style.height = `${String(outer.height * scale)}px`;
+    const change = onChange?.({
+      zoom: scale,
+      fit: state.fit,
+      inset: state.inset,
+    });
     if (typeof change === "object") {
       yield* change;
       yield "write";
@@ -367,7 +420,7 @@ export const attachZoomSteps = function* ({
     viewport.toggleAttribute(
       "data-at-fit",
       scale <= state.fit + ZOOM_EPSILON &&
-        size.height * scale <= clientHeight + 1,
+        outer.height * scale <= clientHeight + 1,
     );
     keepFocus();
     return { left: scrollLeft, top: scrollTop };
@@ -724,8 +777,8 @@ export const attachZoomSteps = function* ({
     yield "read";
     const { clientWidth, clientHeight } = viewport;
     yield "write";
-    viewport.scrollLeft = cx * scale - clientWidth / 2;
-    viewport.scrollTop = cy * scale - clientHeight / 2;
+    viewport.scrollLeft = (cx + state.inset.left) * scale - clientWidth / 2;
+    viewport.scrollTop = (cy + state.inset.top) * scale - clientHeight / 2;
   };
   const place = (target: { scale: number; cx: number; cy: number }): void => {
     runLayoutSteps([placeSteps(target)]);
@@ -749,10 +802,10 @@ export const attachZoomSteps = function* ({
 
   /** 中身の座標の矩形の全体が表示する枠に見えているか */
   const isVisible = (rect: FocusRect): boolean => {
-    const left = viewport.scrollLeft / state.scale;
-    const top = viewport.scrollTop / state.scale;
-    const right = (viewport.scrollLeft + viewport.clientWidth) / state.scale;
-    const bottom = (viewport.scrollTop + viewport.clientHeight) / state.scale;
+    const left = viewport.scrollLeft / state.scale - state.inset.left;
+    const top = viewport.scrollTop / state.scale - state.inset.top;
+    const right = left + viewport.clientWidth / state.scale;
+    const bottom = top + viewport.clientHeight / state.scale;
     return (
       rect.x >= left - ZOOM_EPSILON &&
       rect.y >= top - ZOOM_EPSILON &&
@@ -775,19 +828,12 @@ export const attachZoomSteps = function* ({
     moveTo({ target: state.scale, to: centerOf(rect), duration });
   };
 
-  const resizeSteps = function* (next: {
-    width: number;
-    height: number;
-  }): LayoutSteps<void> {
-    stopMoving();
+  /** 中身の大きさを `change` で変え、全体が収まる倍率に対する今の倍率の比と、表示する枠の中央にある中身の座標を保つ処理 */
+  const rescaleSteps = function* (change: () => void): LayoutSteps<void> {
     yield "read";
     const ratio = state.scale / state.fit;
-    const center = {
-      x: (viewport.scrollLeft + viewport.clientWidth / 2) / state.scale,
-      y: (viewport.scrollTop + viewport.clientHeight / 2) / state.scale,
-    };
-    size.width = next.width;
-    size.height = next.height;
+    const center = viewCenter();
+    change();
     if (state.atFit) {
       yield* resetSteps();
       return;
@@ -801,12 +847,51 @@ export const attachZoomSteps = function* ({
     });
   };
 
+  const resizeSteps = function* (next: {
+    width: number;
+    height: number;
+  }): LayoutSteps<void> {
+    stopMoving();
+    yield* rescaleSteps(() => {
+      size.width = next.width;
+      size.height = next.height;
+    });
+  };
+
+  /** 加える長さを差し替え、今の倍率と、中身の画面上の位置を保つ処理 */
+  const keepInsetSteps = function* (inset: ZoomInset): LayoutSteps<void> {
+    yield "read";
+    const { scale } = state;
+    const left = viewport.scrollLeft + (inset.left - state.inset.left) * scale;
+    const top = viewport.scrollTop + (inset.top - state.inset.top) * scale;
+    state.inset = inset;
+    state.fit = computeFit();
+    state.atFit = state.atFit && Math.abs(scale - state.fit) < ZOOM_EPSILON;
+    yield "write";
+    const now = yield* applySteps(scale);
+    if (now.left !== left) viewport.scrollLeft = left;
+    if (now.top !== top) viewport.scrollTop = top;
+  };
+
+  const setInsetSteps = function* ({
+    inset,
+    keep,
+  }: {
+    inset: ZoomInset;
+    keep: boolean;
+  }): LayoutSteps<void> {
+    if (isSameInset({ a: inset, b: state.inset })) return;
+    // 矩形へ移している途中のアニメーションは止めない（移す先は、加えた長さを含まない中身の座標で持つ）
+    if (keep) yield* keepInsetSteps(inset);
+    else
+      yield* rescaleSteps(() => {
+        state.inset = inset;
+      });
+  };
+
   const setRatio = (ratio: number): void => {
     stopMoving();
-    const center = {
-      x: (viewport.scrollLeft + viewport.clientWidth / 2) / state.scale,
-      y: (viewport.scrollTop + viewport.clientHeight / 2) / state.scale,
-    };
+    const center = viewCenter();
     place({ scale: clamp(ratio * state.fit), cx: center.x, cy: center.y });
   };
 
@@ -820,6 +905,7 @@ export const attachZoomSteps = function* ({
       runLayoutSteps([resizeSteps(next)]);
     },
     resizeSteps,
+    setInsetSteps,
     ratio: () => state.scale / state.fit,
     setRatio,
     detach: () => {

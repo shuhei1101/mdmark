@@ -77,6 +77,8 @@ export type MountHandle = {
     reloadComments: () => Promise<void>;
     /** その `id` のコメントのマーカーへ移って強調する。マーカーが無い `id` と `destroy` の後は何もしない */
     focusComment: (id: string) => void;
+    /** 完了を待たずに始めた描画の処理が、全て終わったら解決する。reject しない。待つ間に再描画した場合は最後の描画まで待ち、`destroy` の後は解決する */
+    whenDrawn: () => Promise<void>;
 };
 /** Markdown を描いた結果 */
 type RenderedDocument = ReturnType<typeof renderDocument>;

@@ -253,7 +253,7 @@ export type TableOptions = {
     pager?: TablePager | undefined;
     /** 本文のセルが値の配列の列の位置 */
     arrayColumns?: number[] | undefined;
-    /** 行ごとの、値の配列の列の位置をキーにした行の値の配列 */
+    /** 行ごとの、値の配列の列の位置をキーにした行の値の配列。`td` の `data-values` に入れ、`render` で中身を差し替えたセルでも、絞り込みの候補と照合に同じ値を使用する */
     arrayValues?: Array<Record<number, readonly string[]>> | undefined;
 };
 /** 元の CSV の右上に重ねる「表で表示」のボタンの HTML を返却する（元の CSV を出していなければ `hidden` を付ける） */
@@ -559,7 +559,7 @@ type TablePager = {
     /** 絞り込みを適用した後で、区切る前の行の数 */
     total: number;
 };
-/** 表の下に配置するページの操作（件数と範囲・前へ・`{今} / {全}`・次へ）の HTML を返却する */
+/** 表の下に配置するページの操作（件数と範囲・前へ・`{今} / {全}`・次へ）の HTML を返却する。1 つのページに表が複数並ぶため、ランドマーク（`nav`）ではなく `role="group"` にする */
 export declare const renderTablePager: ({ page, pageSize, total, }: TablePager) => string;
 /** 表の下の左端に配置する `行追加` のボタンの HTML を返却する */
 export declare const renderAddRow: () => string;

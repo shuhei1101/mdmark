@@ -1,6 +1,8 @@
 import type { MdmarkDiagramWire } from "./definition.ts";
 /** line jump の弧の半径（px） */
 export declare const JUMP_RADIUS = 6;
+/** 図の端の余白（px）。最も外側のノード・グループ・ラベルの端から、図の端までの長さ */
+export declare const DIAGRAM_MARGIN = 24;
 /** 同じ向きで重なる線をずらす幅（px） */
 export declare const OVERLAP_OFFSET = 4;
 /** 拡大・縮小と移動の量: 1 回の倍率・全体が収まる倍率に対する下限と上限の比・1 回の移動量（px） */

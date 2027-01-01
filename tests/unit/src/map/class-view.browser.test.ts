@@ -8,6 +8,12 @@ import {
 import { runSteps } from "../../helpers/layout-steps.ts";
 import { CLASS, CLASS_DATA, mapRange } from "../../helpers/map.ts";
 import { renderDoc } from "../../helpers/render.ts";
+import {
+  expectLinesPlaced,
+  expectTextInside,
+  rectsOverlap,
+  textRectOf,
+} from "../../helpers/wrapped-text.ts";
 
 /** クラス図を付ける処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadClassView = () => import("../../../../src/map/class-view.ts");
@@ -337,9 +343,87 @@ test("test_attach_map_class_when_label_gap", async () => {
       widths: {},
       maxWidth: 220,
       measureText: estimateTextWidth,
+      measureLabel: estimateTextWidth,
     },
   });
   const aside = (overrides["A"]?.aside ?? 0) + (overrides["B"]?.aside ?? 0);
   // 検証
   expect(await gapWith(label)).toBeCloseTo(64 + aside, 0);
+});
+
+/** 長い名前と長い種類のクラスと、短い名前のクラス */
+const LONG_NAMES = [
+  "classDiagram",
+  `  class Long["${"集約の根と領域の処理をまとめて受け持つクラス".repeat(2)}"] {`,
+  "    <<AggregateRootAndDomainService>>",
+  "    +save() void",
+  "  }",
+  "  class Short {",
+  "    <<interface>>",
+  "    +load() void",
+  "  }",
+  '  click Long href "#long"',
+  "",
+].join("\n");
+
+/** クラスの種類のラベル */
+const labelOf = ({ root, id }: { root: HTMLElement; id: string }) =>
+  nodeOf({ root, id }).querySelector<HTMLElement>(
+    ".map-class-annotation",
+  ) as HTMLElement;
+
+// 改行を持たない長い名前と種類のラベル（正常系）
+test("test_attach_map_class_when_long_name", async () => {
+  // 準備・実行
+  addStyles();
+  const root = await setUp({ mermaid: LONG_NAMES, data: '{"version": 1}' });
+  // 検証
+  const node = nodeOf({ root, id: "Long" });
+  const name = node.querySelector(".mdmark-diagram-node-name") as HTMLElement;
+  expectTextInside({ text: name, box: name });
+  expectLinesPlaced(root);
+  for (const other of node.querySelectorAll(
+    ".map-class-annotation, .map-class-toggle, .map-class-member",
+  ))
+    expect(
+      rectsOverlap({ a: textRectOf(name), b: other.getBoundingClientRect() }),
+    ).toBe(false);
+  const label = labelOf({ root, id: "Long" });
+  expect(label.classList.contains("is-truncated")).toBe(true);
+  expect(label.offsetWidth).toBeLessThanOrEqual(88);
+  expect(
+    labelOf({ root, id: "Short" }).classList.contains("is-truncated"),
+  ).toBe(false);
+});
+
+// 省略した種類のラベルの押下（正常系）
+test("test_attach_map_class_when_truncated_label_pressed", async () => {
+  // 準備
+  addStyles();
+  const root = await setUp({ mermaid: LONG_NAMES, data: '{"version": 1}' });
+  const label = labelOf({ root, id: "Long" });
+  const box = label.getBoundingClientRect();
+  const point = {
+    bubbles: true,
+    cancelable: true,
+    pointerId: 1,
+    button: 0,
+    clientX: box.x + box.width / 2,
+    clientY: box.y + box.height / 2,
+  };
+  // 実行
+  expect(document.elementFromPoint(point.clientX, point.clientY)).toBe(label);
+  label.dispatchEvent(new PointerEvent("pointerdown", point));
+  label.focus();
+  label.dispatchEvent(new PointerEvent("pointerup", point));
+  const click = new MouseEvent("click", point);
+  label.dispatchEvent(click);
+  // 検証
+  const tip = document.getElementById(
+    label.getAttribute("aria-describedby") ?? "",
+  );
+  expect(tip?.textContent).toContain("«AggregateRootAndDomainService»");
+  expect(tip?.hidden).toBe(false);
+  expect(root.querySelector("[data-selected]")).toBeNull();
+  expect(click.defaultPrevented).toBe(true);
 });

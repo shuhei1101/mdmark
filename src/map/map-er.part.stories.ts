@@ -91,3 +91,18 @@ export const WireLabelInTooltip: Story = {
   parameters: { server: { id: "map-er" } },
   args: { sample: "unplaced-label" },
 };
+
+export const LongNames: Story = {
+  name: "LongNames",
+  parameters: { server: { id: "map-er" } },
+  args: { sample: "long-names" },
+};
+
+export const LongNamesCollapsed: Story = {
+  name: "LongNamesCollapsed",
+  parameters: { server: { id: "map-er" } },
+  args: {
+    sample: "long-names",
+    collapsed: '["long_ja", "MarkdownDocumentRendererFactoryProvider1"]',
+  },
+};

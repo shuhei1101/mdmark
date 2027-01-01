@@ -119,8 +119,8 @@ scenarios:
   - name: 正常シナリオ（wide の範囲を持つ文書）
     setup:
       - name: まとめた HTML
-        description: 文書 A（`entry`）が `<!-- wide -->` 〜 `<!-- /wide -->` で 8 列の表を囲んだ範囲を持つ、文書 A・B をまとめた HTML
-        notes: 画面の幅は 1280px。設定の `theme` の CSS で `--mdmark-content-width` を `640px` にしている
+        description: 8 列の表を囲む `wide` の範囲を持つ文書 A と、文書 B をまとめた HTML
+        notes: 画面の幅は 1280px。`theme` の CSS で、本文の幅を `640px` にする
       - name: Mock
         description: 差し替える依存は無い（HTML だけを空のフォルダへコピーして file:// で開く）
     flow: |-
@@ -171,8 +171,8 @@ scenarios:
   - name: 正常シナリオ（文書ごとのページの設定）
     setup:
       - name: まとめた HTML
-        description: '先頭の行に `<!-- page: {"scheme": "dark"} -->` を持つ文書 A（`entry`）と、マーカーを持たない文書 B をまとめた HTML'
-        notes: 設定ファイルは明暗のキーを持たない。ブラウザの配色はライト
+        description: '先頭の `page` で配色を `dark` にした文書 A と、マーカーの無い文書 B をまとめた HTML'
+        notes: 設定は明暗を持たず、ブラウザの配色はライト
       - name: Mock
         description: 差し替える依存は無い（HTML だけを空のフォルダへコピーして file:// で開く）
     flow: |-
@@ -204,8 +204,8 @@ scenarios:
   - name: 正常シナリオ（戻る・進むで離れたときの位置に戻る）
     setup:
       - name: まとめた HTML
-        description: 画面の高さの 5 倍より長い文書 A（`entry`）と B をまとめた HTML。A は中ほどの段落に B へのリンクを持ち、B は末尾に A へのリンクを持つ
-        notes: 画面の幅は 1280px、高さは 800px
+        description: 画面の高さの 5 倍より長い文書 A（`entry`）と B をまとめた HTML
+        notes: A は中ほどの段落に B へのリンクを持ち、B は末尾に A へのリンクを持つ。画面の幅は 1280px、高さは 800px
       - name: Mock
         description: 差し替える依存は無い（HTML だけを空のフォルダへコピーして file:// で開く）
     flow: |-
@@ -261,8 +261,8 @@ scenarios:
   - name: 正常シナリオ（戻る・進むで開閉と選んだタブを戻す）
     setup:
       - name: まとめた HTML
-        description: '文書 A（`entry`）が、`<!-- section: {"open": false} -->` で既定で閉じた h2 のセクションと、その中の `group` の無い 2 つのタブを持ち、2 つ目のタブの中に B へのリンクを持つ、文書 A・B をまとめた HTML'
-        notes: セクションの中身は画面の高さより長い
+        description: '閉じたセクションの中の 2 つ目のタブに、B へのリンクを持つ文書 A と、文書 B をまとめた HTML'
+        notes: セクションの中身は、画面の高さより長い
       - name: Mock
         description: 差し替える依存は無い（HTML だけを空のフォルダへコピーして file:// で開く）
     flow: |-
@@ -346,7 +346,12 @@ primary_actor: 読者
 trigger: 読者が、受け取った 1 枚の HTML を開く
 preconditions:
   - 読者のブラウザが非機能要件『対応ブラウザ』の版以降
-success_guarantee: 開くと URL が指す文書（指していなければ `entry` の文書）が出る。文書を移るたびに履歴に追加し、戻る・進むで確認してきた順に行き来できる。一覧のパネルの開閉は履歴に追加しない。戻る・進む・再読み込みで履歴の項目へ戻ったときは、その項目を離れたときの開閉・選んだタブ・スクロール位置から表示し、文書の一覧・文書間のリンクで移ったときは見出しか文書の頭から表示する。外への要求は 0 件。
+success_guarantee: |-
+  - 開くと URL が指す文書（指していなければ `entry` の文書）が出る
+  - 文書を移るたびに履歴に追加し、戻る・進むで確認してきた順に行き来できる
+  - 一覧のパネルの開閉は履歴に追加しない
+  - 戻る・進む・再読み込みで履歴の項目へ戻ったときは、その項目を離れたときの開閉・選んだタブ・スクロール位置から表示し、文書の一覧・文書間のリンクで移ったときは見出しか文書の頭から表示する
+  - 外への要求は 0 件
 minimal_guarantee: URL が 1 枚に無い文書を指していても、`entry` の文書を出して読み込める状態にする。離れたときの状態を残せない・読み取れないときも、見出しか文書の頭から文書を出す。
 test_file: tests/e2e/単一ユースケース/まとめたHTMLで文書を行き来する.spec.ts
 tags:

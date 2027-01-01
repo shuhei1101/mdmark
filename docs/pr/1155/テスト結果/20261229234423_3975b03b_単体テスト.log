@@ -1,0 +1,23 @@
+$ npx vitest run --project unit
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry
+
+
+ Test Files  289 passed (289)
+      Tests  2720 passed (2720)
+   Start at  23:40:10
+   Duration  68.45s (tests 74%, import 11%, transform 10%, setup 4%, worker 1%)
+
+終了コード: 0
+
+$ npx vitest run --project 'unit-browser*'
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-diagram-wrapped-text-and-purge-retry
+
+
+ Test Files  122 passed (122)
+      Tests  1731 passed (1731)
+   Start at  23:41:23
+   Duration  119.25s (worker 93%, tests 4%, import 2%)
+
+終了コード: 0

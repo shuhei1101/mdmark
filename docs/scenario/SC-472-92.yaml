@@ -7,10 +7,11 @@ scenarios:
       - name: mdmark を読み込むページ
         description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、描く先の要素を 1 つ持つ HTML
       - name: 見本の文書の 3 つのリビジョン
-        description: 1 つ目から 2 つ目で段落の単語を書き換え、行を 1 つ追加して 1 つ削除する。2 つ目から 3 つ目で `<!-- html -->` の範囲の表のセルの値を変える
-        notes: リビジョンの `id` は `r1`・`r2`・`r3`、`at` は古い順に 1 日ずつ進める
+        description: 段落と行を変えた 2 つ目と、`html` の範囲の表の値を変えた 3 つ目のリビジョン
+        notes: '`id` は `r1`・`r2`・`r3`。`at` は 1 日ずつ進める'
       - name: Mock
-        description: 取り出し元は、見本の 3 つのリビジョンをメモリーから返却するページの中の `DiffSource`。jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える
+        description: 取り出し元は、見本の 3 つのリビジョンをメモリーから返却するページの中の `DiffSource`
+        notes: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える
     flow: |-
       <!-- map -->
 

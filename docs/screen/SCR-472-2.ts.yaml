@@ -8,12 +8,15 @@ elements:
     id: preview-title
     kind: label
     position: エディタの列のタブ
-    description: パネルのタブに出すタイトル。VS Code がタブの幅に収まらない分を省き、タブにポインターを乗せると全文をツールチップに出す。テストで入れるファイル名は 100 文字にする
+    description: パネルのタブに出すタイトル。VS Code がタブの幅に収まらない分を省き、タブにポインターを乗せると全文をツールチップに出す
+    display_format: テストで入れるファイル名は 100 文字にする
     label: プレビュー {ファイル名}（差分のパネルは `差分プレビュー {ファイル名}`）
     io: output
     type: 文字列
     visible_when: 常時
-    source: プレビューを再描画するの Webview とのメッセージ `render.uri`（描いている Markdown のファイル名だけ。アクティブな Markdown のエディタを切り替えて描き替えると、その文書のファイル名に変わる。差分のパネルは差分ビューの `modified` のファイル名）
+    source: |-
+      プレビューを再描画するの Webview とのメッセージ `render.uri`（描いている Markdown のファイル名だけ。アクティブな Markdown のエディタを切り替えて描き替えると、その文書のファイル名に変わる。
+      差分のパネルは差分ビューの `modified` のファイル名）
     overflow:
       type: truncate
       unbounded: true
@@ -21,7 +24,10 @@ elements:
     id: preview-root
     kind: pane
     position: Webview の `body` の直下
-    description: 状態の表示、設定ファイルを読み込めない帯、描く先の要素を入れる。`mdmark.preview.theme` が `light`・`dark` のとき class `mdmark-theme-light`・`mdmark-theme-dark` を持つ。プレビューの倍率を CSS の `zoom` に適用し、`body` には適用しない
+    description: 状態の表示、設定ファイルを読み込めない帯、描く先の要素を入れる
+    display_format: |-
+      - `mdmark.preview.theme` が `light`・`dark` のとき class `mdmark-theme-light`・`mdmark-theme-dark` を持つ
+      - プレビューの倍率を CSS の `zoom` に適用し、`body` には適用しない
     visible_when: 常時
     source: プレビューを開くの Webview とのメッセージ `render.theme`。倍率はプレビューを拡大・縮小するの Webview とのメッセージ `zoom.level`
     refs:
@@ -41,15 +47,22 @@ elements:
         store: server
         save_on: 拡大・縮小・倍率を戻すを実行したとき
         restore_on: パネルを開いたとき・リロードしたとき・背面から戻したとき・VS Code を再起動したとき
-        reason: 拡張機能の `globalState` の `mdmark.previewZoom` に保存し、差分のパネルを含む全てのパネルで共有する（インターフェース定義『プレビューを拡大・縮小する』の制約「倍率の保持」）。Webview の外に保持するため `server` にする
+        reason: |-
+          - 拡張機能の `globalState` の `mdmark.previewZoom` に保存し、差分のパネルを含む全てのパネルで共有する（インターフェース定義『プレビューを拡大・縮小する』の制約「倍率の保持」）
+          - Webview の外に保持するため `server` にする
   - name: 描いた文書
     id: preview-document
     kind: pane
     position: 描く先を包む要素
-    description: 'mdmark の `mount` に指定する描く先の要素。React が中身を持たない要素として配置し、中身は mdmark の `mount`・`update` だけが書き換える。中身と外観は画面設計『文書』のままで、拡張機能は手を加えない。差分のパネルは `diffMode: "blocks"` で描き、画面設計『文書』の差分のブロックを出す'
+    description: 'mdmark の `mount` に指定する描く先の要素'
     visible_when: 配布物を読み込み終え、最初の `rendered` を送信した後
-    source: プレビューを再描画するの送信する中身（全文・差分のパネルの `previous`・重ねた設定のうち `mount` の `config` が読み込むキー）。重ねた設定の `theme` の CSS と `extensions` の部品が該当する
-    action: 本文のリンクを押すと `#` で始まるリンクはこの中で移り、それ以外は `openLink` を送信する。スクロールすると `revealLine` を送信する
+    source: |-
+      - プレビューを再描画するの送信する中身（全文・差分のパネルの `previous`・重ねた設定のうち `mount` の `config` が読み込むキー）
+      - 重ねた設定の `theme` の CSS と `extensions` の部品が該当する
+    action: |-
+      - React が中身を持たない要素として配置し、中身は mdmark の `mount`・`update` だけが書き換える。中身と外観は画面設計『文書』のままで、拡張機能は手を加えない。
+        差分のパネルは `diffMode: "blocks"` で描き、画面設計『文書』の差分のブロックを出す
+      - 本文のリンクを押すと `#` で始まるリンクはこの中で移り、それ以外は `openLink` を送信する。スクロールすると `revealLine` を送信する
     action_ref: SCR-472-4#
     refs:
       - to: IF-472-19
@@ -71,7 +84,10 @@ elements:
         value: '`loading`'
     position: 描く先を包む要素
     description: registry の応答を待つ間と、配布物を読み込んでいる間、文書の代わりに出す
-    visible_when: パネルを開いてから（リロードした場合はリロードしてから）1 秒経っても、最初の `rendered` を送信しておらず描けない理由も出ていないとき。バージョンの決定後に HTML を入れ替えても、経過した時間を引き継ぐ。`rendered` か描けない理由で削除する
+    visible_when: |-
+      - パネルを開いてから（リロードした場合はリロードしてから）1 秒経っても、最初の `rendered` を送信しておらず描けない理由も出ていないとき
+      - バージョンの決定後に HTML を入れ替えても、経過した時間を引き継ぐ
+      - `rendered` か描けない理由で削除する
     reason: 1 秒未満で描き終えるときに読み込み中が一瞬だけ出てちらつかないようにする（計画書『VS Code 拡張機能』の読み込み中）
   - name: 描けない理由
     id: preview-error
@@ -83,9 +99,11 @@ elements:
       - name: version
         value: 読み込もうとしたバージョン（`versionUndecidable` では指定しない）
     position: 描く先を包む要素
-    description: 配布物を読み込めないときと、差分のパネルで読み込んだ配布物が差分の表示に対応しないとき、文書の代わりに理由と「リロード」を出す。配布物の応答が待ちの上限を超えた場合は `offline`、registry の応答が超えてバージョンを決められない場合は `versionUndecidable` の理由を出し、上限の秒数と設定のキーは出力チャネルに記載する
+    description: 配布物を読み込めないときと、差分のパネルで読み込んだ配布物が差分の表示に対応しないとき、文書の代わりに理由と「リロード」を出す
     visible_when: Webview が `loadFailed` を送信したときか、拡張機能がバージョンを決められず配布物を読み込まない HTML を入れたとき
-    action: 「リロード」を押すと `reload` を送信する
+    action: |-
+      - 配布物の応答が待ちの上限を超えた場合は `offline`、registry の応答が超えてバージョンを決められない場合は `versionUndecidable` の理由を出し、上限の秒数と設定のキーは出力チャネルに記載する
+      - 「リロード」を押すと `reload` を送信する
     action_ref: IF-472-20#
   - name: 設定ファイルを読み込めない帯
     id: preview-config-band
@@ -99,9 +117,12 @@ elements:
       - name: settingKey
         value: '`configError.settingKey`（設定の構造に合わないとき）'
     position: 描く先を包む要素 > 描いた文書の前
-    description: 重ねた設定ファイル（端末の設定を含む）のどれかを読み込めない・設定の構造に合わないことを、端末の設定 → 上 → 近いの順で最初の 1 つだけ、文書を描いたまま文書の先頭で通知する。固定せずスクロールに合わせて動かす。描いた文書は React の外の DOM のため、帯の子にせず帯の後ろに並べる
+    description: 読み込めないか、構造に合わない設定ファイルを、文書の先頭で 1 つだけ通知する帯
     visible_when: '`configError` を受けてから `configOk` を受けるまで'
-    action: 「設定ファイルを開く」を押すと `openConfig` を送信する
+    action: |-
+      - 重ねた設定ファイル（端末の設定を含む）のどれかを読み込めない・設定の構造に合わないことを、端末の設定 → 上 → 近いの順で最初の 1 つだけ、文書を描いたまま文書の先頭で通知する。固定せずスクロールに合わせて動かす。
+        描いた文書は React の外の DOM のため、帯の子にせず帯の後ろに並べる
+      - 「設定ファイルを開く」を押すと `openConfig` を送信する
     action_ref: IF-472-25#
   - name: 再生できない動画・音声の通知
     id: preview-media-error

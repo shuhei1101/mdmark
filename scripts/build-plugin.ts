@@ -18,6 +18,7 @@ import {
 } from "./bundle.ts";
 import { writeSkills } from "./skill-md.ts";
 
+// `plugin.json` には `version` を持たせない。Claude Code が commit の短縮 SHA をバージョンにし、develop の変更がそのまま利用者へ届く
 /** プラグインにまとめるソースと記載する先 */
 const PLUGIN_ENTRY_POINTS = [
   { in: "src/plugin/pre-tool-use.ts", out: "scripts/pre-tool-use" },
@@ -34,6 +35,7 @@ const PLUGIN_OUTPUTS = [
   "mdmark-style/hooks/mod",
   "mdmark-style/THIRD_PARTY_LICENSES.txt",
 ];
+// mod はプラグインの外のファイルを import できないため、用語の照合・markdown-it・yaml もまとめる。`claude-code` は外部にする
 /** mod のプラグイン mdmark-style の入口と記載する先 */
 const MDMARK_STYLE_ENTRY = {
   from: "src/mdmark-style/mod.tsx",
@@ -46,6 +48,7 @@ const CONFIG_TEMPLATE = {
   from: "templates/mdmark.config.yaml",
   to: "plugin/templates/mdmark.config.yaml",
 };
+// ガイドの索引はビルドで検査するのみで、プラグインは参照しない
 /** リポジトリの直下からのガイドの索引のパス */
 const GUIDE_SOURCE = "plugin/guide-index.yaml";
 /** まとめたプラグインのライセンスを記載する、プラグインの直下のファイル名 */
