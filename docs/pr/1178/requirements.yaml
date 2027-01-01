@@ -2,14 +2,24 @@ docs:
   - page: docs/test-procedure/TP-472-1.yaml
     new: false
     change: lint の説明に、テストの直前のコメントの有無と末尾の正常系・異常系の記載を検査する規則を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2027-01-01T13:51:24.057490+00:00'
   - page: docs/layout/LAY-472-1.yaml
     new: false
-    change: tools/eslint/ に追加する規則のファイルと、その単体テストの配置先を追加する
-    status: todo
-  - page: files.yaml
+    change: scripts/ にテストの直前のコメントを検査する規則のファイルを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2027-01-01T13:51:24.057490+00:00'
+  - page: scripts/files.yaml
     new: false
-    change: tools/eslint/ に追加する規則のファイルの行を追加する
+    change: テストの直前のコメントを検査する規則のファイルの行を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2027-01-01T13:51:24.057490+00:00'
+  - page: tests/files.yaml
+    new: false
+    change: 規則の単体テストのファイルの行を追加する
     status: todo
 scope_out:
   - item: 期待する結果の記載が無い既存のコメントの一括修正
