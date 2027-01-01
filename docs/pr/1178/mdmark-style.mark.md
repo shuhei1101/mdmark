@@ -19,5 +19,6 @@
 
 ### 結合
 
-未実施（実行範囲の表の確認を受けた後に実行する）。
-mod の結合テストは、手元の `npm run test:mdmark-style -- screen.test.tsx` で実行する。
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| [screen.test.tsx](https://github.com/shuhei1101/mdmark/blob/develop/tests/integration/ClaudeCode%E3%83%97%E3%83%A9%E3%82%B0%E3%82%A4%E3%83%B3/mdmark-style/screen.test.tsx) | 全実行 | 変更（コメントのみ） | ✓ | 33 テスト pass（手元）<br>`テスト結果/20270101234328_7957e4893_結合テスト.log` |

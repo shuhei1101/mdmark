@@ -19,5 +19,6 @@
 
 ### 結合
 
-未実施（実行範囲の表の確認を受けた後に実行する）。
-拡張機能の結合テストは、`xvfb-run -a npm --prefix vscode run test:integration` かランナーで実行する。
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| [vscode/tests/integration](https://github.com/shuhei1101/mdmark/tree/develop/vscode/tests/integration) | 全実行 | 変更（コメントのみ） | ✓ | VS Code 1.141.0 と stable のそれぞれで 123 テスト pass<br>`テスト結果/20270101234328_7957e4893_結合テスト.log` |
