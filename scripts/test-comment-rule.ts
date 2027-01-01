@@ -46,6 +46,25 @@ const isTestCallee = (callee: CallNode["callee"]): boolean => {
   );
 };
 
+/** 文の 1 行前で終わるコメント。空行を挟んだコメントと、前の文の行末のコメントは含めない */
+const findAdjacentComment = ({
+  sourceCode,
+  statement,
+}: {
+  sourceCode: Rule.RuleContext["sourceCode"];
+  statement: Rule.Node;
+}): Comment | undefined => {
+  const comment = sourceCode.getCommentsBefore(statement).at(-1);
+  if (!comment?.loc || !statement.loc) {
+    return undefined;
+  }
+  const endsOnPreviousLine =
+    comment.loc.end.line === statement.loc.start.line - 1;
+  const previousToken = sourceCode.getTokenBefore(statement);
+  const isTrailing = previousToken?.loc.end.line === comment.loc.start.line;
+  return endsOnPreviousLine && !isTrailing ? comment : undefined;
+};
+
 /** コメントの最後の行の末尾が、正常系か異常系を示す書式か */
 const hasResultTypeSuffix = ({ value }: Comment): boolean =>
   RESULT_TYPE_SUFFIX.test(value.trimEnd().split("\n").at(-1) ?? "");
@@ -71,14 +90,11 @@ export const testCommentRule: Rule.RuleModule = {
       ) {
         return;
       }
-      const { sourceCode } = context;
-      const comment = sourceCode.getCommentsBefore(statement).at(-1);
-      const previousToken = sourceCode.getTokenBefore(statement);
-      // 空行を挟んだコメントと、前の文の行末のコメントは、テストの直前のコメントにしない
-      const isAdjacent =
-        comment?.loc?.end.line === (statement.loc?.start.line ?? 0) - 1 &&
-        previousToken?.loc.end.line !== comment?.loc?.start.line;
-      if (!comment || !isAdjacent) {
+      const comment = findAdjacentComment({
+        sourceCode: context.sourceCode,
+        statement,
+      });
+      if (!comment) {
         context.report({ node, messageId: "missing" });
       } else if (!hasResultTypeSuffix(comment)) {
         context.report({ node, messageId: "invalidSuffix" });
