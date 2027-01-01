@@ -11,6 +11,8 @@ SOURCE_TAG=v0.17.1
 LABEL=e2e-pr1147
 NOT_BEFORE=20270101
 STATE_DIR=tmp/pr1147
+# 既定のブランチと異なる workflow のファイルを持つ commit への ref の作成には、ボットに無い workflow の権限が必要なため、ユーザー自身の認証を使用する
+USER_GH=(env -u GH_TOKEN -u GH_CONFIG_DIR gh)
 
 # スクリプト全体の上限（秒）。実行のコマンドの待ちの上限 600 秒に、10% の余裕を残した値
 LIMIT_SEC=540
@@ -132,15 +134,18 @@ ref_exists() {
   [ -n "$sha" ]
 }
 
+# create_ref {ref} {commit} {gh のコマンド...}
 create_ref() {
+  local target=$2
   ref=$1
+  shift 2
   if ref_exists; then
     echo "$ref の作成: skipped"
     return 0
   fi
-  echo "$ref -> $2"
+  echo "$ref -> $target"
   if [ "$DRY_RUN" != "--dry-run" ]; then
-    try_write ref_exists gh api "repos/$REPO/git/refs" -f ref="$ref" -f sha="$2" --silent || fail "$ref の作成" "作成できません"
+    try_write ref_exists "$@" api "repos/$REPO/git/refs" -f ref="$ref" -f sha="$target" --silent || fail "$ref の作成" "作成できません"
   fi
   echo "$ref の作成: changed"
 }
@@ -222,8 +227,8 @@ dispatch() {
 }
 
 create_label
-create_ref "refs/heads/$TEST_BRANCH" "$work_sha"
-create_ref "refs/tags/$TEST_TAG" "$source_sha"
+create_ref "refs/heads/$TEST_BRANCH" "$work_sha" gh
+create_ref "refs/tags/$TEST_TAG" "$source_sha" "${USER_GH[@]}"
 dispatch test-unit test.yml "$WORK_BRANCH" -f layer=unit
 dispatch test-integration test.yml "$WORK_BRANCH" -f layer=integration -f paths="tests/integration vscode/tests/integration"
 dispatch develop-dist develop-dist.yml develop -f ref="$TEST_BRANCH" -f test_registry=accept -f failure_label="$LABEL"

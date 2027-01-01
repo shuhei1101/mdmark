@@ -73,3 +73,10 @@ for workflow in test.yml develop-dist.yml npm-publish.yml; do
     exit 1
   fi
 done
+# 確認用のタグの作成に使用する、ユーザー自身の認証の権限
+if scopes=$(try_read env -u GH_TOKEN -u GH_CONFIG_DIR gh api -i user) && grep -i '^x-oauth-scopes:' <<< "$scopes" | grep -qw workflow; then
+  echo "ユーザーの認証の workflow の権限: ok"
+else
+  echo "ユーザーの認証の workflow の権限: failed"
+  exit 1
+fi
