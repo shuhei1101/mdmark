@@ -12,7 +12,7 @@ workflow のランナーでの起動:
   失敗時: 自動で再実行せずに依頼元へ返却し、planner が原因を調べて workflow を修正する
   確認方法: 'test.yml の 2 つの実行と、develop-dist.yml・npm-publish.yml の実行の結論が success で、所要時間がジョブの上限の半分以下である。test.yml の実行の commit の workflow が、作業ブランチのものと同じで、単体テスト・結合テスト・VS Code 拡張機能の結合テストの step が成功している。develop-dist.yml のログの「キャッシュを削除する」に HTTP 200 があり、npm-publish.yml の成果物 npm-registry-state の dist-tags.latest が 0.17.1 である。ラベル e2e-pr1147 の Issue が起票されていない'
   事前の実行: 対象外
-  状態: todo
+  状態: done
 確認用のブランチとタグの削除:
   説明: '作業「workflow のランナーでの起動」が作成した、確認用のブランチ e2e-dist-1147・タグ e2e-npm-1147・ラベル e2e-pr1147 を GitHub から削除し、そのラベルの open の Issue を閉じる。変更する本物の対象はこれらのみ。確認専用で中身を残す必要が無く、前の作業の再実行で再作成できるため、バックアップを取得せず、切り戻しも持たない'
   タグ: [workflow, 削除]
