@@ -192,8 +192,8 @@ jobs:
   cache:
     if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
-    # 取得と導入の step 6 つに、長い処理の下限値 10 分を乗じた値
-    timeout-minutes: 60
+    # 実測の最大 109 秒の 10 倍を、5 分単位に切り上げた値
+    timeout-minutes: 20
     steps:
       - name: ブランチを取得する
         uses: actions/checkout@v4

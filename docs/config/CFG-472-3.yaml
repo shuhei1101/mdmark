@@ -1348,7 +1348,7 @@ settings:
       - 1〜3600 の整数。ほかの値は設定ファイルの誤りにする。`mount` は使用しない
       - 上限を超えた子プロセスは強制終了し、CLI のコマンドを失敗にする
       - MCP のツールの `check` は、`base` を指定した場合に git を 4 回実行し、合計 60 分で Claude Code に打ち切られる（プラグインが指定する、ツールの応答を待つ上限）。
-        900 秒より長くして合計が 60 分を超える場合は、CLI の `mdmark check --base` を使用する
+        830 秒より長くすると、git 以外の処理を含む合計が 60 分を超える可能性があるため、CLI の `mdmark check --base` を使用する
     reload: reload
     refs:
       - to: IF-472-39
@@ -1359,7 +1359,11 @@ settings:
         item: constraints[スクリプトの呼び方]
         type: requires
         when: 設定 `timeouts.commandSec` を変える際に、インターフェース定義『バージョンを上げる』の制約「スクリプトの呼び方」に従っているかを確認する。
-    reason: 役目はハングの検知のみで、実測が無いため、長い処理の下限値の 10 分にする
+    reason: |-
+      - 役目はハングの検知のみ
+      - 最も重い入力の実測は、git が 2.4 秒（5 万ファイルの差分。20 回の最大）、
+        移行の手順のスクリプトが 11.6 秒（8,677 文書。スクリプト 6 件を 3 回ずつ実行した最大）
+      - 10 倍が長い処理の下限値 10 分を下回るため、下限値にする
     visibility: user
   - key: serve.timeouts.startSec
     title: 常駐サーバーの待ち受けを待つ上限
@@ -1371,7 +1375,7 @@ settings:
       - 1〜3600 の整数。端末の設定のみが持ち、`mdmark.config.yaml` に書き込んでも読み込まない
       - 環境変数 `MDMARK_START_TIMEOUT_SEC` があれば、その値を優先する
       - 起動のコマンドが待つ最大は `startSec` + `portReleaseSec` + `commandSec` × 7 + `responseSec` で、
-        既定は 380 秒（`commandSec` は 1 回の実行の上限で、起動に成功するまでに最大 7 回実行する）。
+        既定は 440 秒（`commandSec` は 1 回の実行の上限で、起動に成功するまでに最大 7 回実行する）。
         延長してこの値が 600 秒を超える場合は、Claude Code の環境変数 `BASH_MAX_TIMEOUT_MS` も延長する
     reload: restart
     refs:
@@ -1397,7 +1401,7 @@ settings:
         item: constraints[移し替え]
         type: requires
         when: 設定 `serve.timeouts.portReleaseSec` を変える際に、インターフェース定義『常駐サーバーを起動する』の制約「移し替え」に従っているかを確認する。
-    reason: 条件の成立を待つ待機の下限値
+    reason: 実測の最大（起動した常駐サーバーを停止した 92 回で 69 ミリ秒）の 10 倍が、条件の成立を待つ待機の下限値 10 秒を下回るため、下限値にする
     visibility: user
   - key: serve.timeouts.connectSec
     title: 常駐サーバーのポートへの接続を待つ上限
@@ -1416,7 +1420,7 @@ settings:
         item: constraints[ポートの確認]
         type: requires
         when: 設定 `serve.timeouts.connectSec` を変える際に、インターフェース定義『端末の状態を調べる』の制約「ポートの確認」に従っているかを確認する。
-    reason: 条件の成立を待つ待機の下限値
+    reason: 実測の最大（1,840 回で 64 ミリ秒）の 10 倍が、条件の成立を待つ待機の下限値 10 秒を下回るため、下限値にする
     visibility: user
   - key: serve.timeouts.commandSec
     title: systemctl・tmux の完了を待つ上限
@@ -1431,7 +1435,7 @@ settings:
         item: constraints[待ち]
         type: requires
         when: 設定 `serve.timeouts.commandSec` を変える際に、インターフェース定義『常駐サーバーを起動する』の制約「待ち」に従っているかを確認する。
-    reason: 起動・停止・状態の取得は条件の成立を待つ待機のため、その下限値にする
+    reason: 起動・停止・状態の取得は条件の成立を待つ待機とする。実測の最大（2,800 回で 586 ミリ秒）の 10 倍が、その下限値 10 秒を下回るため、下限値にする
     visibility: user
   - key: serve.timeouts.responseSec
     title: 常駐サーバーの応答を待つ上限
@@ -1446,7 +1450,7 @@ settings:
         item: constraints[待ち]
         type: requires
         when: 設定 `serve.timeouts.responseSec` を変える際に、インターフェース定義『常駐サーバーを起動する』の制約「待ち」に従っているかを確認する。
-    reason: MCP の応答を待つ待機の下限値。MCP-SDK の既定値に頼らず明示する
+    reason: 実測の p99.9（1,840 回で 133 ミリ秒。最大 562 ミリ秒）の 3 倍が、MCP の応答を待つ待機の下限値 60 秒を下回るため、下限値にする。MCP-SDK の既定値に頼らず明示する
     visibility: user
 refs:
   - to: IF-472-35
@@ -1735,5 +1739,5 @@ notes:
     ```yaml
     serve:
       timeouts:
-        startSec: 300
+        startSec: 360
     ```

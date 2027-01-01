@@ -8,10 +8,10 @@ import {
 import type { PreviewConfig } from "../config.ts";
 import { escapeHtml } from "../escape.ts";
 
-/** 印刷を待つ上限の既定を決める、モジュール 1 つの読み込みの上限に対する倍率。読み込みの時間切れより先に印刷しないための余裕 */
-const PRINT_WAIT_RATIO = 1.5;
+/** 印刷を待つ上限の既定を決める際に、モジュール 1 つの読み込みの上限に加える秒数。読み込んだ後の描画を待つための余裕 */
+const PRINT_DRAW_MARGIN_SEC = 60;
 
-/** 印刷のダイアログを出すまでの待ちの上限の秒数を決める。設定 `mdmark.timeouts.printSec`、無ければモジュールの読み込みの上限の `PRINT_WAIT_RATIO` 倍にする */
+/** 印刷のダイアログを出すまでの待ちの上限の秒数を決める。設定 `mdmark.timeouts.printSec`、無ければモジュールの読み込みの上限に `PRINT_DRAW_MARGIN_SEC` を加えた値にする */
 export const printWaitSec = ({
   printSec,
   config,
@@ -22,7 +22,7 @@ export const printWaitSec = ({
   config: PreviewConfig;
 }): number =>
   printSec ??
-  Math.ceil(configLimit({ config, name: "moduleSec" }).sec * PRINT_WAIT_RATIO);
+  configLimit({ config, name: "moduleSec" }).sec + PRINT_DRAW_MARGIN_SEC;
 
 /** 書き出す HTML のパスを決める。`outputDir` が空なら Markdown と同じフォルダ、相対パスならワークスペースのフォルダから、絶対パスならそのまま。拡張子を `.html` に替えた名前を付ける */
 export const resolveExportPath = ({

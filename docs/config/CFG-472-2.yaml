@@ -571,7 +571,7 @@ settings:
         type: requires
         when: 設定 `mdmark.timeouts.printSec` を変える際に、非機能要件の要件「印刷のダイアログを出すまでの待ちの上限」が定める値と一致するかを確認する。
     visibility: user
-    missing: 重ねた設定の `timeouts.moduleSec` の 1.5 倍を切り上げた秒数にする（`null` も同じ）。`timeouts.moduleSec` が既定の場合は 90 秒
+    missing: 重ねた設定の `timeouts.moduleSec` に 60 秒を加えた秒数にする（`null` も同じ）。`timeouts.moduleSec` が既定の場合は 120 秒
   - key: timeouts
     title: 待ちの上限（拡張機能が指定する）
     file: mdmark.config.yaml

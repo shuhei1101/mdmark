@@ -1,0 +1,13 @@
+前提確認: ok
+ラベル e2e-pr1147 の作成: skipped
+refs/heads/e2e-dist-1147 の作成: skipped
+refs/tags/e2e-npm-1147 -> 8ba79ec47482ee6235f7af2177d1e180987ef503
+refs/tags/e2e-npm-1147 の作成: changed
+gh workflow run test.yml --ref chore/timeouts/measure-wait-limits -f layer=unit
+test-unit の起動: changed
+gh workflow run test.yml --ref chore/timeouts/measure-wait-limits -f layer=integration -f paths=tests/integration vscode/tests/integration
+test-integration の起動: changed
+gh workflow run develop-dist.yml --ref develop -f ref=e2e-dist-1147 -f test_registry=accept -f failure_label=e2e-pr1147
+develop-dist の起動: changed
+gh workflow run npm-publish.yml --ref develop -f tag=e2e-npm-1147 -f version=0.17.1 -f test_registry=accept -f failure_label=e2e-pr1147
+npm-publish の起動: changed

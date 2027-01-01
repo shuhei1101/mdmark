@@ -109,13 +109,13 @@ test("test_build_export_html_when_print", async () => {
   const html = buildExportHtml({
     ...BUILD_OPTIONS,
     ...payloadOf({ html: "<h1>タイトル</h1>" }),
-    print: { waitSec: 90 },
+    print: { waitSec: 120 },
   });
   // 検証
   expect(html).toContain("window.print()");
   expect(html).toContain("whenDrawn");
   expect(html).toContain("document.fonts.ready");
-  expect(html).toContain("90 秒");
+  expect(html).toContain("120 秒");
   expect(html).toContain("mdmark.timeouts.printSec");
 });
 
@@ -263,5 +263,5 @@ test("test_print_wait_sec", async () => {
     printWaitSec({ printSec: null, config: { timeouts: { moduleSec: 5 } } }),
   ];
   // 検証
-  expect(seconds).toEqual([20, 90, 8]);
+  expect(seconds).toEqual([20, 120, 65]);
 });

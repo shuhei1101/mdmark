@@ -89,7 +89,7 @@ test("test_read_serve_timeouts", async () => {
   // 準備
   const { readServeTimeouts } = await loadPaths();
   const defaults = {
-    startSec: 240,
+    startSec: 300,
     portReleaseSec: 10,
     connectSec: 10,
     commandSec: 10,

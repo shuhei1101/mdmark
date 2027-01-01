@@ -30,7 +30,7 @@ systemd --user が使用できる端末では unit `mdmark-mcp`（端末の設�
 
 #### 起動が時間切れになる場合に、待つ時間を延長する
 
-`global-setup` は、待ち受けるまで既定で 240 秒待ちます。
+`global-setup` は、待ち受けるまで既定で 300 秒待ちます。
 初回の起動は依存を取得するため、ネットワークが遅いと時間切れになる場合があります。
 端末の設定（`~/.config/mdmark/settings.yaml`）の `serve.timeouts.startSec` に秒数（1〜3600）を記載し、`/mdmark:global-setup` をもう一度呼んでください。
 
@@ -41,7 +41,7 @@ serve:
 ```
 
 起動のコマンドを待つ Claude Code の上限は 10 分です。
-起動のコマンドが待つ最大は、`serve.timeouts` の `startSec` + `portReleaseSec` + `commandSec` × 7 + `responseSec` で、既定は 380 秒です。
+起動のコマンドが待つ最大は、`serve.timeouts` の `startSec` + `portReleaseSec` + `commandSec` × 7 + `responseSec` で、既定は 440 秒です。
 この値が 600 秒を超える場合（ほかの値が既定なら、`startSec` が 460 秒を超える場合）は、`~/.claude/settings.json` の `env` の `BASH_MAX_TIMEOUT_MS` も延長してください。
 ほかの処理を待つ上限は、[常駐サーバーの待ちの上限](../設定.mark.md#常駐サーバーの待ちの上限) にあります。
 

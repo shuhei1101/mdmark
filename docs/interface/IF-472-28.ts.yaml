@@ -1147,7 +1147,7 @@ constraints:
 
       <!-- 公開しない補足 -->
 
-      - 待ちの上限は規約『資源値の決め方』の長い処理の下限値で、ハングの検知のみを役目にする（実測が無い）。
+      - 待ちの上限はハングの検知のみを役目にする（根拠と実測は、設定の設計書『ライブラリ本体』の `timeouts.commandSec`）。
         `npx` が入れたパッケージは `node_modules` の下にあり、
         Node はそこの `.ts` の型を落とさない（`ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`）ため `.ts` は受けない
   - item: 点検

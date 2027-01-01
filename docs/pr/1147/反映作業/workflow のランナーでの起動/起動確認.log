@@ -1,0 +1,21 @@
+$ bash docs/pr/1147/反映作業/workflow のランナーでの起動/疎通確認.sh
+gh コマンド: ok
+git コマンド: ok
+jq コマンド: ok
+test.yml の参照: ok
+develop-dist.yml の参照: ok
+npm-publish.yml の参照: ok
+ユーザーの認証の workflow の権限: ok
+終了コード: 0
+
+$ bash docs/pr/1147/反映作業/workflow のランナーでの起動/確認.sh
+test-unit: failed
+run の記録 tmp/pr1147/test-unit がありません
+test-integration: failed
+run の記録 tmp/pr1147/test-integration がありません
+develop-dist: failed
+run の記録 tmp/pr1147/develop-dist がありません
+npm-publish: failed
+run の記録 tmp/pr1147/npm-publish がありません
+失敗の Issue: ok
+終了コード: 1

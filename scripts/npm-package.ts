@@ -65,7 +65,7 @@ export const VISIBLE_POLL_INTERVAL_MS = 30_000;
 /** 公開したバージョンが `GET /{package}` に現れるまで待つ上限（ミリ秒。実測の最大 454 秒に余裕 50% を加えた約 11.4 分を切り上げた 15 分） */
 export const VISIBLE_TIMEOUT_MS = 900_000;
 
-/** registry への照会 1 回の、本文を読み終えるまでの上限（ミリ秒） */
+/** registry への照会 1 回の、本文を読み終えるまでの上限（ミリ秒。外部の応答の下限値） */
 export const FETCH_TIMEOUT_MS = 60_000;
 
 /** npm のバージョン（semver。プレリリースを含む） */

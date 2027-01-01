@@ -1889,7 +1889,7 @@ constraints:
 
       <!-- 公開しない補足 -->
 
-      - 規約『資源値の決め方』の長い処理の下限値。実測が無く、ハングの検知のみを役目にする
+      - ハングの検知のみを役目にする（根拠と実測は、設定の設計書『ライブラリ本体』の `timeouts.commandSec`）
 test_file: tests/integration/lib/check-config.test.ts
 tags:
   - name: action:点検

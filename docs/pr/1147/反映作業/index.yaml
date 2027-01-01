@@ -1,0 +1,59 @@
+workflow のランナーでの起動:
+  説明: 'test.yml（unit と integration の 2 回）・develop-dist.yml・npm-publish.yml をランナーで手動で起動し、#1144 の「確認の内容」の成功条件を満たすかを確認する。利用者の指示により 2027-01-01 以降に実行する（それより前に依頼する時点になった場合は、planner が wait_for_issues の deadline_hours で待つ）。test.yml はこの作業 PR で変更するため、--ref に作業ブランチを指定し、変更後の workflow を起動する。変更するジョブ cache は、develop でのみ実行されるためここでは確認せず、作業「キャッシュを作るジョブの確認」で確認する。develop-dist.yml と npm-publish.yml は、テスト用の registry（test_registry=accept）と、確認用のブランチ・タグ・failure_label を指定し、本物の npm と develop を変更しない。変更する本物の対象は、GitHub Actions の実行と、確認用のブランチ e2e-dist-1147・タグ e2e-npm-1147・ラベル e2e-pr1147（次の作業で削除する）。確認用のタグの作成のみ、ボットに無い workflow の権限が必要なため、ユーザー自身の認証の gh を使用する。起動した run の ID は、worktree の tmp/pr1147/ に記録し、確認のスクリプトが参照する。起動の応答を取得できなかった場合は、要求の前より新しい run を検索して ID を記録し、同じ workflow を二重に起動しない。確認のスクリプトは run の完了を最大 11,100 秒待つため、その後の参照の 300 秒と余裕を加え、確認のコマンドの待ちの上限は 11,700 秒にする（結合テストの実測は約 30 分）。vscode-release.yml は公開まで進むため起動しない'
+  タグ: [workflow, 確認]
+  実行者: planner
+  時期: マージの前
+  回数: 1 回限り
+  可逆: true
+  疎通確認: workflow のランナーでの起動/疎通確認.sh
+  実行: workflow のランナーでの起動/実行.sh
+  確認: workflow のランナーでの起動/確認.sh
+  切り戻し: null
+  失敗時: 自動で再実行せずに依頼元へ返却し、planner が原因を調べて workflow を修正する
+  確認方法: 'test.yml の 2 つの実行と、develop-dist.yml・npm-publish.yml の実行の結論が success で、所要時間がジョブの上限の半分以下である。test.yml の実行の commit の workflow が、作業ブランチのものと同じで、単体テスト・結合テスト・VS Code 拡張機能の結合テストの step が成功している。develop-dist.yml のログの「キャッシュを削除する」に HTTP 200 があり、npm-publish.yml の成果物 npm-registry-state の dist-tags.latest が 0.17.1 である。ラベル e2e-pr1147 の Issue が起票されていない'
+  事前の実行: 対象外
+  状態: done
+確認用のブランチとタグの削除:
+  説明: '作業「workflow のランナーでの起動」が作成した、確認用のブランチ e2e-dist-1147・タグ e2e-npm-1147・ラベル e2e-pr1147 を GitHub から削除し、そのラベルの open の Issue を閉じる。変更する本物の対象はこれらのみ。確認専用で中身を残す必要が無く、前の作業の再実行で再作成できるため、バックアップを取得せず、切り戻しも持たない'
+  タグ: [workflow, 削除]
+  実行者: planner
+  時期: マージの前
+  回数: 1 回限り
+  可逆: true
+  疎通確認: 確認用のブランチとタグの削除/疎通確認.sh
+  実行: 確認用のブランチとタグの削除/実行.sh
+  確認: 確認用のブランチとタグの削除/確認.sh
+  切り戻し: null
+  失敗時: 1 回再実行し、2 回続けて失敗したら依頼元へ返却する
+  確認方法: ブランチ e2e-dist-1147・タグ e2e-npm-1147・ラベル e2e-pr1147 が GitHub に無い
+  事前の実行: 対象外
+  状態: done
+キャッシュを作るジョブの確認:
+  説明: 'test.yml のジョブ cache（上限 20 分）が、変更後の workflow で成功するかを確認する。test.yml を変更する push は cache を起動するため、この作業 PR のマージ以降で最新の、develop への push の実行を参照する。手動では起動しない。確認のスクリプトは run の完了を最大 900 秒待つため、確認のコマンドの待ちの上限は 1,080 秒にする（実測の最大は 109 秒）'
+  タグ: [workflow, 確認]
+  実行者: planner
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: キャッシュを作るジョブの確認/確認.sh
+  切り戻し: null
+  失敗時: 自動で再実行せずに依頼元へ返却し、planner が原因を調べて workflow を修正する
+  確認方法: 'マージ以降で最新の、develop への push による test.yml の実行で、ジョブ cache の結論が success、所要時間が 10 分以下（上限 20 分の半分以下）である'
+  状態: skipped
+VS Code 拡張機能の入れ替え:
+  説明: 拡張機能のバージョン 0.4.7 の .vsix を作り、利用者の VS Code の拡張機能を入れ替える。変更する本物の対象は、利用者の端末の VS Code の拡張機能と、クローンの node_modules・vscode/node_modules・.vsix（利用者の端末の VS Code へ入れる操作は AI が行えない）
+  タグ: [拡張機能, 入れ替え]
+  実行者: ユーザー
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: VS Code 拡張機能の入れ替え/疎通確認.sh
+  実行: VS Code 拡張機能の入れ替え/実行.sh
+  確認: VS Code 拡張機能の入れ替え/確認.sh
+  切り戻し: null
+  失敗時: 実行者が出力の失敗した手順と stderr を確認して 1 回再実行し、2 回続けて失敗したら依頼元へ返却する
+  確認方法: code --list-extensions --show-versions の一覧に ShuheiNishikawa.mdmark-vscode@0.4.7 がある
+  事前の実行: 対象外
+  状態: skipped

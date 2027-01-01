@@ -161,7 +161,8 @@ settings:
         when: 設定 `mcpServers.mdmark.timeout` を変える際に、設定の設計書『ライブラリ本体』の設定 `timeouts.commandSec` で待つ時間の合計を下回らないかを確認する。
     reason: |-
       - 内側の待ちは、`check` の `base` が呼ぶ git 4 回（1 回 10 分）の合計 40 分
-      - 余裕の実測が無いため、規約『資源値の決め方』の仮の値 50% を加えた 60 分にする
+      - git 以外の処理の実測の最大 259 秒（索引の無い設定で、8,677 文書・4,305 万文字を点検した 3 回。ほかの処理で CPU が混雑した状態）
+        を余裕として加えた約 44 分を、60 分に切り上げる
       - Claude Code の既定の 60 秒では、内側の `timeouts.moduleSec` の時間切れと同時に打ち切られ、原因を記載した警告が届かない
     visibility: developer
 tags:

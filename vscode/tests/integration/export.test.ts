@@ -1421,26 +1421,26 @@ suite("PDF に印刷", () => {
     return warnings;
   };
 
-  // 描き終えたことを確認できないまま待ちの上限（既定は 90 秒）を超えたら、そのまま印刷する
+  // 描き終えたことを確認できないまま待ちの上限（既定は 120 秒）を超えたら、そのまま印刷する
   test("test_normal_when_wait_limit_reached", async () => {
     // 準備
     await openPrintGuide();
     // 実行・検証
-    await assertPrintedAt(90);
+    await assertPrintedAt(120);
   });
 
-  // 印刷を待つ上限は、モジュールの読み込みの上限の 1.5 倍か、mdmark.timeouts.printSec にする
+  // 印刷を待つ上限は、モジュールの読み込みの上限に 60 秒を加えた値か、mdmark.timeouts.printSec にする
   test("test_normal_when_print_limit_configured", async () => {
     // 準備: printSec は既定（null）のまま、モジュールの読み込みの上限のみを変える
     await openPrintGuide({ config: "timeouts:\n  moduleSec: 100\n" });
     // 実行・検証
-    const derived = await assertPrintedAt(150);
+    const derived = await assertPrintedAt(160);
     // 準備: printSec を指定する
     await setSetting({ key: "timeouts.printSec", value: 5 });
     // 実行・検証
     const configured = await assertPrintedAt(5);
     for (const [warnings, limit] of [
-      [derived, "150 秒"],
+      [derived, "160 秒"],
       [configured, "5 秒"],
     ] as const) {
       assert.ok(
@@ -1664,7 +1664,7 @@ suite("PDF に印刷", () => {
       },
     });
     try {
-      // 検証: `waitForFunction` の上限（30 秒）は、待ちの上限の既定（90 秒）より短い
+      // 検証: `waitForFunction` の上限（30 秒）は、待ちの上限の既定（120 秒）より短い
       const { printed } = await waitPrinted({
         page: exported.page,
         stillMs: 1000,
