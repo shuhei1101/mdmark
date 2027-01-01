@@ -7,6 +7,7 @@ import jsxA11y from "eslint-plugin-jsx-a11y";
 import reactHooks from "eslint-plugin-react-hooks";
 import sonarjs from "eslint-plugin-sonarjs";
 import tseslint from "typescript-eslint";
+import { testCommentRule } from "../../scripts/test-comment-rule.ts";
 
 /** リポジトリの直下（`files` と plugin のパスの基準） */
 const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -21,6 +22,12 @@ const COMPLEXITY_FILES = [
   "plugin/**/*.ts",
   "tests/**/*.{ts,tsx}",
   "vscode/tests/**/*.{ts,tsx}",
+];
+
+/** テストの直前のコメントの規則を適用するテスト */
+const TEST_FILES = [
+  "tests/**/*.test.{ts,tsx}",
+  "vscode/tests/**/*.test.{ts,tsx}",
 ];
 
 /** tsconfig の対象から除外したため、型の情報を使用する規則を適用しない TypeScript */
@@ -140,6 +147,12 @@ export default defineConfig([
         { assertionStyle: "as", objectLiteralTypeAssertions: "never" },
       ],
     },
+  },
+  {
+    basePath: REPO_ROOT,
+    files: TEST_FILES,
+    plugins: { local: { rules: { "test-comment": testCommentRule } } },
+    rules: { "local/test-comment": "error" },
   },
   {
     // mod の `$` を受け取る関数は、`claude plugin validate` が最上位の `function` 宣言と先頭の引数の `$` だけを認める
