@@ -15654,7 +15654,7 @@ var mdmark_settings_schema_default = {
               type: "integer",
               minimum: 1,
               maximum: 3600,
-              default: 240
+              default: 300
             },
             portReleaseSec: {
               title: "\u505C\u6B62\u3057\u305F\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u306E\u30DD\u30FC\u30C8\u306E\u89E3\u653E\u3092\u5F85\u3064\u4E0A\u9650",
@@ -15691,7 +15691,7 @@ var mdmark_settings_schema_default = {
           },
           examples: [
             {
-              startSec: 300
+              startSec: 360
             }
           ]
         }
@@ -17372,7 +17372,7 @@ var readLauncherSetting = (settings) => {
   return value === "systemd" || value === "tmux" ? value : "auto";
 };
 var DEFAULT_SERVE_TIMEOUTS = {
-  startSec: 240,
+  startSec: 300,
   portReleaseSec: 10,
   connectSec: 10,
   commandSec: 10,
@@ -42166,7 +42166,7 @@ if (import.meta.main) {
     argv: process.argv.slice(2),
     env: process.env,
     pluginRoot: join5(import.meta.dirname, ".."),
-    version: localVersionOf("v0.17.2+develop.6ac6dd3"),
+    version: localVersionOf("v0.17.2+develop.f7026ce"),
     run: createRunExternal({ commandSec: await readCommandSec(process.env) }),
     stdout: (line) => {
       console.log(line);

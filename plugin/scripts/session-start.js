@@ -19891,7 +19891,7 @@ var readServeValue = ({
   return isRecord(serve) ? serve[key] : void 0;
 };
 var DEFAULT_SERVE_TIMEOUTS = {
-  startSec: 240,
+  startSec: 300,
   portReleaseSec: 10,
   connectSec: 10,
   commandSec: 10,
